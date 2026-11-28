@@ -649,6 +649,11 @@ const VISUALS = {
 };
 
 export class Projectiles {
+  // o modelo de um projétil avulso (cenas que montam o próprio voo, como a Vigília em equipe)
+  visual(name, color, ability) {
+    return projectileVisual(name, color, ability);
+  }
+
   constructor(world) {
     this.world = world;
     this.list = [];

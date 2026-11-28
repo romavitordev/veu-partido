@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.55.0';
+export const VERSION = '5.56.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '5.56.0',
+    date: '2026-11-28',
+    title: 'A Noite do Samhain',
+    items: [
+      'A VIGÍLIA — especial em equipe com cena própria, A NOITE DO SAMHAIN: os cinco com as fantasias, cada um com o golpe e a frase dele — o sigilo dourado do Mael, a flecha em chamas do Gwayne na cabeça, o pote de abelhas em chamas da Eileen, os três cortes da Zuri e a investida com a lança do Bran — e no fim a Chama de Proteção sobe do sigilo e os cinco golpeiam juntos: "Até o amanhecer!"',
+    ],
+  },
   {
     v: '5.55.0',
     date: '2026-11-28',

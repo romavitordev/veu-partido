@@ -7,6 +7,7 @@ import { twoShot, orbit, pullBack, overShoulder, lowAngle, faceClose, impactClos
 import { ROSTER } from '../characters/index.js';
 import { bateriaEloy } from '../models/weapons.js';
 import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry } from '../config/teamLinks.js';
+import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
 // ESPECIAL EM EQUIPE = CINEMÁTICA DA EQUIPE INTEIRA (pedido do dono, 2026-11-01: "não são apenas assistências atacando no
 // mapa, é um especial com cinematic, de todos atacando em equipe, e isso vale pra todos os especiais em equipe").
@@ -2661,6 +2662,272 @@ const CHOREO = {
     });
     tl.add(F, () => { ring.on = false; });
     tl.add(END, () => { ring.on = false; world.ui && world.ui.subtitle && world.ui.subtitle(null); });
+    return F;
+  },
+
+  // A VIGÍLIA — A NOITE DO SAMHAIN (PROPOSTA; dono, 2026-11-28: "agora melhore o especial da Vigília" — antes era a sequência
+  // genérica). A noite do Samhain em Treb Ciach: os cinco com as fantasias (link.sceneForms) defendem a vila em volta da
+  // CHAMA DE PROTEÇÃO. Cada um entra com o gesto DELE, com a câmera nele e a frase dele:
+  //   MAEL    risca o SIGILO DOURADO do ritual debaixo do alvo, e a chama amarela acende na borda — "Esse é meu destino."
+  //   GWAYNE  de longe, acende e solta a flecha na cabeça — "Esse lugar é minha única chance."
+  //   EILEEN  arremessa o POTE DE ABELHAS EM CHAMAS em arco; o enxame e o fogo envolvem o alvo — "Elas não picam quem eu gosto."
+  //   ZURI    avança colada e corta os três pontos fracos — "Fica parado. Deixa eu ver isso."
+  //   BRAN    corre de longe com a lança baixada e crava — "Eu preciso voltar, mais uma vez."
+  // e no fim os cinco fecham o círculo em volta do alvo, a CHAMA DE PROTEÇÃO sobe do sigilo numa coluna e todos golpeiam
+  // juntos: "Até o amanhecer!"
+  a_vigilia({ tl, S, f, opp, world, crew, guests, crewTotal, live }) {
+    const FLAME_Y = 0xffd84a, EMBER = 0xff9a2a, BEE = 0xf2c230, FIRE = 0xff7a2a, GOLD = 0xf0c860;
+    const END = S + 6.1;
+    const tools = choreographyTools({ f, opp, world, crew, guests, live, end: END });
+    const mael = tools.get('mael'), gwayne = tools.get('gwayne'), eileen = tools.get('eileen'), zuri = tools.get('zuri'), bran = tools.get('bran');
+    const actors = [mael, gwayne, eileen, zuri, bran].filter(Boolean);
+    const shares = splitDamage(crewTotal, (actors.length || 1) + 1);
+    const damageOf = (actor) => shares[actors.indexOf(actor)] || 0;
+    const say = sayer(world);
+    const head = () => (opp.rig.joints && opp.rig.joints.hd ? opp.rig.joints.hd.getWorldPosition(new THREE.Vector3()) : opp.chestPos().add(new THREE.Vector3(0, 0.45, 0)));
+    const feet = () => new THREE.Vector3(opp.pos.x, 0.07, opp.pos.z);
+
+    // ---- o sigilo dourado debaixo do alvo (a cena inteira), com a chama lambendo a borda
+    const R = 2.3;
+    const sig = { mesh: null, mat: null, t: 0, flare: 0, gone: false };
+    const dropSigil = () => {
+      if (sig.gone || !sig.mesh) return;
+      sig.gone = true;
+      world.scene.remove(sig.mesh);
+      sig.mesh.geometry.dispose();
+      sig.mat.dispose();
+    };
+    // ---- as peças que voam ou ficam (o pote, o enxame)
+    let jar = null;
+    let swarm = null;
+    const dropJar = () => {
+      if (!jar) return;
+      world.scene.remove(jar.mesh);
+      jar.mesh.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      if (jar.trail) jar.trail.stop();
+      jar = null;
+    };
+    const cleanup = () => {
+      dropSigil();
+      dropJar();
+      if (swarm) { swarm.stop(); swarm = null; }
+    };
+
+    // um ticker só cuida do sigilo e limpa tudo se a cena acabar antes (golpe final, cancelamento)
+    let done = false;
+    tl.add(S, () => {
+      world.addTicker({
+        update(dt) {
+          if (done) return true;
+          if (!live()) { cleanup(); done = true; return true; }
+          if (!sig.mesh || sig.gone) return false;
+          sig.t += dt;
+          sig.flare = Math.max(0, sig.flare - dt * 1.6);
+          sig.mesh.position.set(opp.pos.x, 0.06, opp.pos.z);
+          sig.mesh.scale.setScalar(Math.min(1, 0.05 + sig.t * 2.4) * (1 + sig.flare * 0.25));
+          sig.mesh.rotation.z += dt * (0.3 + sig.flare * 2);
+          sig.mat.opacity = Math.min(0.9, sig.t * 2) * (0.85 + 0.15 * Math.sin(sig.t * 7)) + sig.flare * 0.1;
+          if (Math.random() < 0.6 + sig.flare) {
+            const a = Math.random() * Math.PI * 2;
+            world.fx.burst(new THREE.Vector3(opp.pos.x + Math.cos(a) * R, 0.15, opp.pos.z + Math.sin(a) * R), { count: 2, color: Math.random() < 0.6 ? FLAME_Y : EMBER, speed: 0.4, up: 2.4 + sig.flare * 4, life: 0.45, size: 0.2 });
+          }
+          return false;
+        },
+        dispose: cleanup,
+      });
+    });
+
+    if (mael) {
+      tl.add(S, () => {
+        if (!live()) return;
+        tools.enter(mael, -1.5, 3.3);
+        mael.play('cast_up', 0.95);
+        say(mael, 'Esse é meu destino.', 0);
+        world.audio.play('ritual', { volume: 0.9, pitch: 0.8 });
+        world.cameraRig.playShots([{ ...lowAngle(mael, { dur: 0.6, dist: 2.3, fov: 44 }), cut: true }, { ...orbit(opp, { dur: 0.5, radius: 3.2, height: 4.6, a0: 0.2, a1: 0.7, lookH: 0.2, fov: 52 }), cut: true }]);
+        sig.mat = new THREE.MeshBasicMaterial({ map: sigilMap(), color: FLAME_Y, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+        sig.mesh = new THREE.Mesh(new THREE.PlaneGeometry(R * 2.2, R * 2.2), sig.mat);
+        sig.mesh.rotation.x = -Math.PI / 2;
+        sig.mesh.scale.setScalar(0.05);
+        world.scene.add(sig.mesh);
+      });
+      tl.add(S + 0.55, () => {
+        if (!live()) return;
+        world.fx.ring(feet(), { color: FLAME_Y, radius: R, life: 0.5 });
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          world.fx.burst(new THREE.Vector3(opp.pos.x + Math.cos(a) * R, 0.15, opp.pos.z + Math.sin(a) * R), { count: 3, color: i % 3 ? FLAME_Y : EMBER, speed: 0.5, up: 3.6, life: 0.5, size: 0.24 });
+        }
+        tools.impact(mael, damageOf(mael), { sound: 'drain', color: FLAME_Y });
+        // de cima: o sigilo inteiro aceso debaixo do alvo, a chama na borda
+        world.cameraRig.playShots([{ ...orbit(opp, { dur: 0.45, radius: 2.6, height: 5.2, a0: 0.6, a1: 0.9, lookH: 0.1, fov: 54 }), cut: true }]);
+      });
+    }
+
+    if (gwayne) {
+      tl.add(S + 1.0, () => {
+        if (!live()) return;
+        tools.enter(gwayne, 0.85, 7);
+        gwayne.play('bow_aim', 0.5);
+        say(gwayne, 'Esse lugar é minha única chance.', 1);
+        world.audio.play('smoke', { volume: 0.6, pitch: 1.6 });
+        world.cameraRig.playShots([{ ...overShoulder(gwayne, opp, { dur: 0.6, back: 1.3, side: -0.55, height: 1.6, fov: 30 }), cut: true }]);
+        world.fx.flash(gwayne.chest(), { color: FIRE, size: 0.9, life: 0.2 });
+      });
+      tl.add(S + 1.45, () => {
+        if (!live()) return;
+        gwayne.play('bow_shot', 0.45);
+        world.audio.play('sniper', { volume: 0.9, pitch: 1.2 });
+        world.fx.tracer(gwayne.chest(), head(), { color: FIRE, life: 0.22, width: 0.07 });
+        // de LADO do alvo (de frente, o rastro da flecha passava na lente e estourava a tela): a flecha cruza o quadro
+        const from = gwayne.pos.clone();
+        const side = () => {
+          const d = new THREE.Vector3(opp.pos.x - from.x, 0, opp.pos.z - from.z).normalize();
+          return new THREE.Vector3(-d.z, 0, d.x);
+        };
+        world.cameraRig.playShots([{ dur: 0.55, fov: 42, pos: () => head().addScaledVector(side(), 2.6).add(new THREE.Vector3(0, 0.1, 0)), look: () => head().add(new THREE.Vector3(0, -0.15, 0)), cut: true }]);
+      });
+      tl.add(S + 1.55, () => {
+        if (!live()) return;
+        const p = head();
+        world.fx.flash(p, { color: FIRE, size: 0.8, life: 0.12 });
+        emberBurst(world, p, { color: FIRE });
+        tools.impact(gwayne, damageOf(gwayne), { sound: 'impact', color: FIRE });
+      });
+    }
+
+    if (eileen) {
+      tl.add(S + 2.0, () => {
+        if (!live()) return;
+        tools.enter(eileen, 2.3, 5);
+        eileen.play('throw_r', 0.55);
+        say(eileen, 'Elas não picam quem eu gosto.', 0);
+        world.audio.play('swarm', { volume: 0.6 });
+        // por cima do ombro dela: o arremesso e o pote em chamas voando até o alvo no mesmo plano
+        world.cameraRig.playShots([{ ...overShoulder(eileen, opp, { dur: 0.9, back: 1.6, side: 0.75, height: 1.75, fov: 46 }), cut: true }]);
+      });
+      tl.add(S + 2.18, () => {
+        if (!live()) return;
+        const mesh = world.projectiles.visual('beeJar', BEE, { lit: true }); // (sem importar projectiles.js: ciclo de módulos)
+        const from = eileen.chest().add(new THREE.Vector3(0, 0.3, 0));
+        mesh.position.copy(from);
+        world.scene.add(mesh);
+        jar = { mesh, from, t: 0, dur: 0.4 };
+        jar.trail = world.fx.emitter({ rate: 50, follow: () => (jar ? jar.mesh.position.clone() : feet()), particle: { color: FIRE, speed: 0.4, up: 1.2, spread: 0.15, life: 0.3, size: 0.15 } });
+      });
+      tl.each((time, dt) => {
+        if (!jar || !live()) return;
+        jar.t += dt || 1 / 60;
+        const u = Math.min(1, jar.t / jar.dur);
+        jar.mesh.position.lerpVectors(jar.from, opp.chestPos(), u);
+        jar.mesh.position.y += Math.sin(u * Math.PI) * 1.6;
+        if (jar.mesh.userData.tumble) jar.mesh.userData.tumble.rotation.x += 0.2;
+      });
+      tl.add(S + 2.6, () => {
+        if (!live()) { dropJar(); return; }
+        dropJar();
+        const p = opp.chestPos();
+        world.fx.flash(p, { color: FIRE, size: 1.4, life: 0.18 });
+        world.fx.burst(p, { count: 30, color: FIRE, speed: 5, up: 2, life: 0.5, size: 0.2 });
+        world.fx.burst(p, { count: 30, color: BEE, speed: 4, life: 0.6, size: 0.07 });
+        world.fx.burst(p, { count: 10, color: 0xc8d8c0, speed: 5, life: 0.4, size: 0.06 });
+        world.audio.play('blockHit', { volume: 0.8, pitch: 1.6 });
+        swarm = world.fx.emitter({ rate: 90, follow: () => opp.chestPos().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.3, (Math.random() - 0.5) * 1.4)), particle: { color: BEE, speed: 1.4, spread: 0.4, life: 0.35, size: 0.06 } });
+        tools.impact(eileen, damageOf(eileen), { sound: 'impact', color: BEE });
+      });
+    }
+
+    if (zuri) {
+      tl.add(S + 3.0, () => {
+        if (!live()) return;
+        tools.enter(zuri, -0.6, 1.5);
+        zuri.play('slash_h', 0.3);
+        say(zuri, 'Fica parado. Deixa eu ver isso.', 1);
+        // os três pontos fracos acendem no corpo dele
+        for (let i = 0; i < 3; i++) world.fx.flash(opp.chestPos().add(new THREE.Vector3((i - 1) * 0.22, 0.35 - i * 0.3, 0)), { color: GOLD, size: 0.7, life: 0.5 });
+        world.cameraRig.playShots([{ ...twoShot(zuri, opp, { dur: 0.85, dist: 2.4, height: 1.45, side: -1, fov: 38 }), cut: true }]);
+      });
+      const cuts = [[3.12, 'slash_h'], [3.34, 'slash_d'], [3.6, 'knife_final']];
+      const third = Math.floor(damageOf(zuri) / 3);
+      cuts.forEach(([t, anim], i) => tl.add(S + t, () => {
+        if (!live()) return;
+        if (i) zuri.play(anim, 0.3);
+        world.fx.slash(opp.chestPos(), zuri.yaw, { color: GOLD, radius: 1.5, arc: 2.4, life: 0.25, width: 0.32, roll: (i - 1) * 0.9 });
+        tools.impact(zuri, i < 2 ? third : damageOf(zuri) - third * 2, { sound: i === 2 ? 'slashFinal' : 'bladeHit', color: GOLD });
+      }));
+    }
+
+    if (bran) {
+      let start = null;
+      const target = tools.around(bran, 0.15, 1.5);
+      const runStart = S + 3.95, runEnd = S + 4.45;
+      tl.add(runStart, () => {
+        if (!live()) return;
+        const at = tools.around(bran, 0.15, 7.5);
+        bran.show(END - runStart, at);
+        bran.pos.set(at.x, 0, at.z);
+        bran.face(opp);
+        bran.play('run', 0.55);
+        say(bran, 'Eu preciso voltar, mais uma vez.', 0);
+        start = bran.pos.clone();
+        world.cameraRig.playShots([{ ...overShoulder(bran, opp, { dur: 0.75, back: 2, side: 0.6, height: 1.7, fov: 42 }), cut: true }]);
+      });
+      tl.each((time) => {
+        if (!start || time < runStart || time > runEnd || !live()) return;
+        const t = smooth((time - runStart) / (runEnd - runStart));
+        bran.pos.set(start.x + (target.x - start.x) * t, 0, start.z + (target.z - start.z) * t);
+        bran.face(opp);
+        if (Math.random() < 0.3) world.fx.burst(new THREE.Vector3(bran.pos.x, 0.05, bran.pos.z), { count: 2, color: 0x8a7a60, kind: 'smoke', speed: 0.5, life: 0.4, size: 0.25 });
+      });
+      tl.add(runEnd, () => {
+        if (!live()) return;
+        bran.play('spear_lunge', 0.5);
+      });
+      tl.add(runEnd + 0.18, () => {
+        if (!live()) return;
+        world.fx.burst(opp.chestPos(), { count: 24, color: 0xd8dce0, speed: 5, life: 0.4, size: 0.14 });
+        tools.impact(bran, damageOf(bran), { sound: 'bladeHit', color: 0xd8dce0, slash: true });
+      });
+    }
+
+    // ---- o fecho: o círculo fechado, a coluna da Chama de Proteção e o golpe dos cinco juntos
+    const RING0 = S + 4.85, F = S + 5.45;
+    const FIN_ANIM = { mael: 'slash_finisher', gwayne: 'bow_shot', eileen: 'slash_finisher', zuri: 'knife_final', bran: 'spear_lunge' };
+    tl.add(RING0, () => {
+      if (!live() || !actors.length) return;
+      if (swarm) { swarm.stop(); swarm = null; }
+      const n = actors.length;
+      actors.forEach((actor, k) => {
+        const id = linkId(actor.def);
+        const a = (k / n) * Math.PI * 2;
+        const at = tools.around(actor, a, id === 'gwayne' ? 3.6 : 1.7);
+        actor.pos.set(at.x, 0, at.z);
+        actor.face(opp);
+        actor.play(id === 'gwayne' ? 'bow_aim' : id === 'mael' ? 'cast_up' : 'concentrate', 0.45);
+      });
+      say(bran || actors[0], 'Até o amanhecer!', 1);
+      sig.flare = 1;
+      world.audio.play('powerUp', { volume: 0.9, pitch: 0.7 });
+      world.cameraRig.playShots([{ ...orbit(opp, { dur: 0.6, radius: 5.2, height: 4.8, a0: -0.5, a1: 0.3, lookH: 0.8, fov: 50 }), cut: true }]);
+    });
+    tl.add(RING0 + 0.4, () => {
+      if (!live() || !actors.length) return;
+      actors.forEach((actor) => actor.play(FIN_ANIM[linkId(actor.def)] || 'heavy_punch', 0.45));
+      // a coluna de chama amarela subindo do sigilo
+      sig.flare = 1.5;
+      const c = feet();
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        world.fx.burst(new THREE.Vector3(c.x + Math.cos(a) * 0.9, 0.2, c.z + Math.sin(a) * 0.9), { count: 4, color: i % 3 ? FLAME_Y : EMBER, speed: 0.5, up: 7, life: 0.7, size: 0.32, spread: 0.3 });
+      }
+      world.fx.flash(opp.chestPos(), { color: FLAME_Y, size: 1.6, life: 0.2 });
+      world.fx.ring(c, { color: FLAME_Y, radius: R * 1.3, life: 0.5 });
+      world.screenFlash && world.screenFlash('#3a2a06', 0.18);
+      world.cameraRig.playShots([{ ...orbit(opp, { dur: 0.8, radius: 4.4, height: 1.8, a0: 0.4, a1: 1.1, lookH: 1.3, fov: 46 }), cut: true }]);
+      emberBurst(world, opp.chestPos(), { big: true });
+      tools.impact(actors[0], shares[shares.length - 1], { sound: 'heavyPunch', color: FLAME_Y });
+    });
+    tl.add(END, () => { cleanup(); done = true; world.ui && world.ui.subtitle && world.ui.subtitle(null); });
     return F;
   },
 

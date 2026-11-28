@@ -161,6 +161,16 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   (picadas, QUEIMANDO, lento e tonto, e o chão fica em chamas onde ele estoura); o Golpe de Escudo; A Colmeia queima.
 - Cenas: Zuri + Eileen ("as sobreviventes de Treb Ciach") e o vínculo de equipe A Vigília (3 ou mais dos cinco).
 
+## Especial em equipe — A Noite do Samhain (PROPOSTA; dono, 2026-11-28: "melhore o especial da Vigília")
+Com 3 ou mais da Vigília na Batalha em Equipe, os cinco entram com as FANTASIAS do Samhain e defendem a vila em volta
+da Chama de Proteção (combat/teamSpecials.js → a_vigilia):
+- Mael risca o sigilo dourado do ritual debaixo do alvo e a chama amarela acende na borda — "Esse é meu destino."
+- Gwayne, de longe, solta a flecha em chamas na cabeça — "Esse lugar é minha única chance."
+- Eileen arremessa o pote de abelhas em chamas; o enxame e o fogo envolvem o alvo — "Elas não picam quem eu gosto."
+- Zuri avança colada e corta os três pontos fracos — "Fica parado. Deixa eu ver isso."
+- Bran corre de longe com a lança baixada e crava — "Eu preciso voltar, mais uma vez."
+- Os cinco fecham o círculo, a Chama de Proteção sobe do sigilo numa coluna e todos golpeiam juntos: "Até o amanhecer!"
+
 ## Próximos da Vigília (títulos do dono, TODO 2026-11-21)
 Zuri (A Curandeira / ?), Mael (O Druida / Herói da Vigília), Gwayne (O Forasteiro / O Morto que Caminha),
 Eileen (A Apicultora / ?). O "?" não deve ser inventado.

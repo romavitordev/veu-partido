@@ -98,7 +98,8 @@ export const TEAM_LINKS = {
     color: 0x3ae8b8,
   },
   // A VIGÍLIA (Treb Ciach, 890; TODO do dono 2026-11-21: o vínculo quando houvesse 2 ou mais): vale com 3 da equipe e
-  // aparecem todos os membros (as versões transformadas contam como o mesmo personagem). Coreografia genérica por enquanto
+  // aparecem todos os membros (as skins da fantasia contam como o mesmo personagem). Coreografia própria "A Noite do Samhain"
+  // (combat/teamSpecials.js → CHOREO.a_vigilia, 2026-11-28): os cinco com as fantasias do Samhain em volta da Chama de Proteção
   a_vigilia: {
     id: 'a_vigilia',
     kind: 'group',
@@ -107,7 +108,9 @@ export const TEAM_LINKS = {
     group: ['bran', 'mael', 'gwayne', 'zuri', 'eileen'],
     min: 3,
     order: ['bran', 'mael', 'gwayne', 'zuri', 'eileen'],
-    color: 0x7a8aa8,
+    color: 0xffd84a, // o amarelo da Chama de Proteção (antes um cinza-azulado genérico)
+    choreo: 'a_vigilia',
+    sceneForms: { bran: 'bran_inquebravel', mael: 'mael_heroi', gwayne: 'gwayne_morto', zuri: 'zuri_guerreira', eileen: 'eileen_fantasia' },
   },
   // Dupla Zuri + Eileen (cânone: melhores amigas, as únicas sobreviventes do Samhain e, depois, um casal). PROPOSTA: o nome
   zuri_eileen: {

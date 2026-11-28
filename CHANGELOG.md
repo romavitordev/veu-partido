@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.56.0 — A Noite do Samhain
+
+- A VIGÍLIA — especial em equipe com cena própria, A NOITE DO SAMHAIN: os cinco com as fantasias, cada um com o golpe e a frase dele — o sigilo dourado do Mael, a flecha em chamas do Gwayne na cabeça, o pote de abelhas em chamas da Eileen, os três cortes da Zuri e a investida com a lança do Bran — e no fim a Chama de Proteção sobe do sigilo e os cinco golpeiam juntos: "Até o amanhecer!"
+
 ## v5.55.0 — As Fantasias do Samhain
 
 - A VIGÍLIA — a fantasia do Samhain vira SKIN: na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente usam os mesmos golpes, habilidades, especial e vida do personagem; ao se transformar na luta, ganham o kit da forma.

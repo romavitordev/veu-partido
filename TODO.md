@@ -6,6 +6,12 @@
 
 ## A Vigília: a fantasia vira skin (pedido do dono, 2026-11-28)
 
+- [x] (v5.56.0) **Especial em equipe da Vigília com cena própria** ("agora melhore o especial da Vigília"; antes era a sequência
+      genérica): A NOITE DO SAMHAIN — os cinco com as fantasias, cada um com o gesto e a frase dele (o sigilo do Mael, a
+      flecha em chamas do Gwayne, o pote em chamas da Eileen, os três cortes da Zuri, a investida do Bran) e a Chama de
+      Proteção subindo do sigilo no golpe dos cinco juntos (`teamSpecials.js` → `a_vigilia`).
+- [ ] A dupla Zuri + Eileen ("As Sobreviventes de Treb Ciach") ainda usa a sequência genérica.
+
 - [x] (v5.55.0) **As versões transformadas da Vigília viram SKIN** ("não faz sentido ter os personagens da Vigília versão
       transformados à parte"): na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e
       Eileen — A Sobrevivente usam o kit do personagem base (golpes, habilidades, especial, vida e balanço); ao se

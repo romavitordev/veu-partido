@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v5.55.0**.
+Versão atual do jogo: **v5.56.0**.
 
 > Jogo **fan made**: projeto de fã sem fins lucrativos, baseado em *Ordem Paranormal* (Cellbit). Não é um jogo oficial.
 
@@ -145,7 +145,8 @@ npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
 - **Vampiros (5):** Raziel, Sabara, Alvira, Velisar, Zéfero.
 - **A Vigília (5):** Bran, Mael, Gwayne, Zuri, Eileen. Cada um tem a fantasia do Samhain como **skin** na seleção
   (RB/LB): mesmo kit do personagem; ao se transformar na luta, ganha o kit da forma (O Inquebrável, Herói da Vigília,
-  O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente).
+  O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente). Com 3 ou mais na Batalha em Equipe, o especial
+  em equipe é **A Noite do Samhain**: os cinco fantasiados, cada um com o próprio golpe, e a Chama de Proteção no fim.
 - **Ordo Calamitas (13):** Cascadia, Cornelius, Karise, Marcellus, Celestine, Amalia, Faustus, Marius, Remus, Veritus,
   Sacrifício do Rancor, Nero, Gaius.
 - **Relíquias (5):** Ferreiro, O Diabo, O Deus da Morte, A Magistrada, Amphitruo.
