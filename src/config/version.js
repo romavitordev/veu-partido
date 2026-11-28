@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.56.0';
+export const VERSION = '5.57.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '5.57.0',
+    date: '2026-11-28',
+    title: 'As Sobreviventes de Treb Ciach',
+    items: [
+      'ZURI + EILEEN — especial em dupla com cena própria, AS SOBREVIVENTES DE TREB CIACH: a Eileen cobre o alvo com a fumaça do apicultor e estoura o pote de abelhas no meio dela, a Zuri sai da fumaça, acende os três pontos fracos e corta um por um, e no fim as duas, costas com costas, acertam juntas — "Sobrou a gente." / "Então a gente basta."',
+    ],
+  },
   {
     v: '5.56.0',
     date: '2026-11-28',

@@ -121,6 +121,7 @@ export const TEAM_LINKS = {
     members: ['eileen', 'zuri'],
     order: ['eileen', 'zuri'],
     color: 0xe0a83a,
+    choreo: 'zuri_eileen', // combat/teamSpecials.js: a fumaça e o pote da Eileen, os três cortes da Zuri, costas com costas
   },
   // Dupla Arnaldo + Veríssimo (os melhores amigos da Ordo Realitas, a MESMA espada da fita vermelha): o Veríssimo abre a
   // guarda com a estocada do veterano e o Arnaldo fecha com o corte teatral

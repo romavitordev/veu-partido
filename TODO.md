@@ -10,7 +10,10 @@
       genérica): A NOITE DO SAMHAIN — os cinco com as fantasias, cada um com o gesto e a frase dele (o sigilo do Mael, a
       flecha em chamas do Gwayne, o pote em chamas da Eileen, os três cortes da Zuri, a investida do Bran) e a Chama de
       Proteção subindo do sigilo no golpe dos cinco juntos (`teamSpecials.js` → `a_vigilia`).
-- [ ] A dupla Zuri + Eileen ("As Sobreviventes de Treb Ciach") ainda usa a sequência genérica.
+- [x] (v5.57.0) **A dupla Zuri + Eileen com cena própria** ("As Sobreviventes de Treb Ciach"; antes era a sequência genérica):
+      a Eileen cobre o alvo com a fumaça do apicultor e estoura o pote de abelhas no meio dela; a Zuri sai da fumaça,
+      acende os três pontos fracos e corta um por um; no fim, costas com costas, as duas acertam juntas
+      (`teamSpecials.js` → `zuri_eileen`).
 
 - [x] (v5.55.0) **As versões transformadas da Vigília viram SKIN** ("não faz sentido ter os personagens da Vigília versão
       transformados à parte"): na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e

@@ -1,5 +1,9 @@
 # Changelog
 
+## v5.57.0 — As Sobreviventes de Treb Ciach
+
+- ZURI + EILEEN — especial em dupla com cena própria, AS SOBREVIVENTES DE TREB CIACH: a Eileen cobre o alvo com a fumaça do apicultor e estoura o pote de abelhas no meio dela, a Zuri sai da fumaça, acende os três pontos fracos e corta um por um, e no fim as duas, costas com costas, acertam juntas — "Sobrou a gente." / "Então a gente basta."
+
 ## v5.56.0 — A Noite do Samhain
 
 - A VIGÍLIA — especial em equipe com cena própria, A NOITE DO SAMHAIN: os cinco com as fantasias, cada um com o golpe e a frase dele — o sigilo dourado do Mael, a flecha em chamas do Gwayne na cabeça, o pote de abelhas em chamas da Eileen, os três cortes da Zuri e a investida com a lança do Bran — e no fim a Chama de Proteção sobe do sigilo e os cinco golpeiam juntos: "Até o amanhecer!"

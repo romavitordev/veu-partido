@@ -161,6 +161,13 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   (picadas, QUEIMANDO, lento e tonto, e o chão fica em chamas onde ele estoura); o Golpe de Escudo; A Colmeia queima.
 - Cenas: Zuri + Eileen ("as sobreviventes de Treb Ciach") e o vínculo de equipe A Vigília (3 ou mais dos cinco).
 
+## Especial em dupla — As Sobreviventes de Treb Ciach (PROPOSTA; dono, 2026-11-28)
+Zuri e Eileen juntas na Batalha em Equipe, sem um terceiro da Vigília (combat/teamSpecials.js → zuri_eileen):
+- Eileen sopra a fumaça do apicultor em cone até o alvo e estoura o pote de abelhas no meio dela — "Zuri, fica perto de mim."
+- Zuri sai de dentro da fumaça, a análise acende os três pontos fracos e ela corta um por um — "Fica parado. Deixa eu ver isso."
+- As duas ficam costas com costas em volta do alvo — "Sobrou a gente." / "Então a gente basta." — e acertam juntas;
+  um sopro verde de cura volta para as duas.
+
 ## Especial em equipe — A Noite do Samhain (PROPOSTA; dono, 2026-11-28: "melhore o especial da Vigília")
 Com 3 ou mais da Vigília na Batalha em Equipe, os cinco entram com as FANTASIAS do Samhain e defendem a vila em volta
 da Chama de Proteção (combat/teamSpecials.js → a_vigilia):

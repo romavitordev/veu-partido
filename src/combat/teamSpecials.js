@@ -2931,6 +2931,131 @@ const CHOREO = {
     return F;
   },
 
+  // AS SOBREVIVENTES DE TREB CIACH (PROPOSTA; dono, 2026-11-28 — antes era a sequência genérica). Zuri e Eileen: as
+  // melhores amigas e as únicas que saíram vivas do Samhain (cânone). A apicultora cobre, a curandeira lê e corta:
+  //   EILEEN  a FUMAÇA DO APICULTOR em cone engole o alvo, e o POTE DE ABELHAS estoura no meio da fumaça
+  //   ZURI    sai de dentro da fumaça, a ANÁLISE acende os três pontos fracos e ela corta um por um
+  //   JUNTAS  costas com costas em volta do alvo (a câmera gira em volta das duas); a pedra da funda e a faca acertam
+  //           ao mesmo tempo. As falas são PROPOSTA.
+  zuri_eileen({ tl, S, f, opp, world, crew, guests, crewTotal, live }) {
+    const BEE = 0xf2c230, SMOKE = 0xb8b0a0, GOLD = 0xf0c860, GREEN = 0x7dffb0;
+    const END = S + 4.6;
+    const tools = choreographyTools({ f, opp, world, crew, guests, live, end: END });
+    const eileen = tools.get('eileen'), zuri = tools.get('zuri');
+    const actors = [eileen, zuri].filter(Boolean);
+    // a Eileen: fumaça e pote; a Zuri: os três cortes; o golpe das duas juntas
+    const [dSmoke, dJar, dCuts, dBoth] = splitDamage(crewTotal, 4);
+    const say = sayer(world);
+    let swarm = null;
+    let smoke = null;
+    const stopFx = () => {
+      if (swarm) { swarm.stop(); swarm = null; }
+      if (smoke) { smoke.stop(); smoke = null; }
+    };
+    // se a cena acabar antes (golpe final, cancelamento), os efeitos param junto
+    let done = false;
+    tl.add(S, () => world.addTicker({ update() { if (done) return true; if (!live()) { stopFx(); done = true; return true; } return false; }, dispose: stopFx }));
+
+    if (eileen) {
+      tl.add(S, () => {
+        if (!live()) return;
+        tools.enter(eileen, -0.9, 3.2);
+        eileen.play('breath', 0.7);
+        say(eileen, 'Zuri, fica perto de mim.', 0);
+        world.audio.play('smoke', { volume: 0.8 });
+        world.cameraRig.playShots([{ ...overShoulder(eileen, opp, { dur: 0.85, back: 1.5, side: 0.7, height: 1.6, fov: 44 }), cut: true }]);
+        // o cone de fumaça saindo das mãos dela até o alvo
+        const from = eileen.chest();
+        for (let i = 0; i < 5; i++) {
+          const p = from.clone().lerp(opp.chestPos(), 0.2 + i * 0.2);
+          world.after(i * 0.06, () => world.fx.burst(p, { count: 6, color: SMOKE, kind: 'smoke', speed: 0.8, life: 1.1, size: 0.5 + i * 0.18, grow: 1.2 }));
+        }
+      });
+      tl.add(S + 0.45, () => {
+        if (!live()) return;
+        smoke = world.fx.emitter({ rate: 14, follow: () => opp.chestPos().add(new THREE.Vector3((Math.random() - 0.5) * 1.6, (Math.random() - 0.5) * 1.2, (Math.random() - 0.5) * 1.6)), particle: { color: SMOKE, kind: 'smoke', speed: 0.3, life: 1.0, size: 0.7, grow: 1 } });
+        opp.notify('ESFUMAÇADO', true);
+        tools.impact(eileen, dSmoke, { sound: 'impact', color: SMOKE });
+      });
+      tl.add(S + 0.85, () => {
+        if (!live()) return;
+        eileen.play('throw_r', 0.5);
+        world.audio.play('swarm', { volume: 0.7 });
+      });
+      tl.add(S + 1.15, () => {
+        if (!live()) return;
+        const p = opp.chestPos();
+        world.fx.burst(p, { count: 34, color: BEE, speed: 4, life: 0.6, size: 0.07 });
+        world.fx.burst(p, { count: 10, color: 0xc8d8c0, speed: 5, life: 0.4, size: 0.06 });
+        world.audio.play('blockHit', { volume: 0.8, pitch: 1.6 });
+        swarm = world.fx.emitter({ rate: 80, follow: () => opp.chestPos().add(new THREE.Vector3((Math.random() - 0.5) * 1.4, (Math.random() - 0.5) * 1.3, (Math.random() - 0.5) * 1.4)), particle: { color: BEE, speed: 1.4, spread: 0.4, life: 0.35, size: 0.06 } });
+        opp.notify('PICADAS!', true);
+        tools.impact(eileen, dJar, { sound: 'impact', color: BEE });
+      });
+    }
+
+    if (zuri) {
+      tl.add(S + 1.6, () => {
+        if (!live()) return;
+        tools.enter(zuri, 0.7, 1.5);
+        world.fx.burst(zuri.chest(), { count: 16, color: SMOKE, kind: 'smoke', speed: 1.4, life: 0.7, size: 0.6, grow: 1 }); // sai da fumaça
+        zuri.play('point', 0.4);
+        say(zuri, 'Fica parado. Deixa eu ver isso.', 1);
+        world.audio.play('fearGaze', { volume: 0.5, pitch: 1.3 });
+        for (let i = 0; i < 3; i++) world.after(i * 0.09, () => world.fx.flash(opp.chestPos().add(new THREE.Vector3((i - 1) * 0.22, 0.35 - i * 0.3, 0)), { color: GOLD, size: 0.7, life: 0.6 }));
+        world.cameraRig.playShots([{ ...faceClose(zuri, { dur: 0.45, from: 1.9, to: 1.4, side: 0.4, height: 1.55, fov: 36 }), cut: true }, { ...twoShot(zuri, opp, { dur: 0.9, dist: 2.4, height: 1.45, side: 1, fov: 38 }), cut: true }]);
+      });
+      const cuts = [[2.05, 'slash_h'], [2.28, 'slash_d'], [2.55, 'knife_final']];
+      const third = Math.floor(dCuts / 3);
+      cuts.forEach(([t, anim], i) => tl.add(S + t, () => {
+        if (!live()) return;
+        zuri.play(anim, 0.3);
+        world.fx.slash(opp.chestPos(), zuri.yaw, { color: GOLD, radius: 1.5, arc: 2.4, life: 0.25, width: 0.32, roll: (i - 1) * 0.9 });
+        world.fx.flash(opp.chestPos(), { color: GOLD, size: 0.6, life: 0.12 });
+        // o impact da caixa de ferramentas troca para o close; aqui a câmera segue o plano das duas
+        if (i < 2) {
+          applyHit(world, f, opp, { damage: third, kind: 'special', reaction: false, ignoreInvuln: true, sound: 'bladeHit', color: GOLD, scale: 1.2 });
+          opp.anim.play('hit', { restart: true, blend: 0.03 });
+          world.hitstop(0.04);
+        } else tools.impact(zuri, dCuts - third * 2, { sound: 'slashFinal', color: GOLD });
+      }));
+    }
+
+    // JUNTAS: costas com costas em volta do alvo, a pedra e a faca no mesmo instante
+    const BACK = S + 3.0, F = S + 3.75;
+    tl.add(BACK, () => {
+      if (!live() || !actors.length) return;
+      if (swarm) { swarm.stop(); swarm = null; }
+      if (eileen) { const at = tools.around(eileen, -0.5, 1.6); eileen.pos.set(at.x, 0, at.z); eileen.face(opp); eileen.play('throw_r', 0.6); }
+      if (zuri) { const at = tools.around(zuri, Math.PI - 0.5, 1.4); zuri.pos.set(at.x, 0, at.z); zuri.face(opp); zuri.play('concentrate', 0.5); }
+      say(eileen || zuri, 'Sobrou a gente.', 0);
+      world.audio.play('swing', { volume: 0.6, pitch: 0.8 });
+      world.cameraRig.playShots([{ ...orbit(opp, { dur: 0.75, radius: 3.4, height: 1.9, a0: -0.9, a1: 0.2, lookH: 1.2, fov: 44 }), cut: true }]);
+    });
+    tl.add(BACK + 0.4, () => {
+      if (!live() || !actors.length) return;
+      if (zuri) say(zuri, 'Então a gente basta.', 1);
+    });
+    tl.add(F - 0.2, () => {
+      if (!live() || !actors.length) return;
+      if (eileen) eileen.play('slash_finisher', 0.45);
+      if (zuri) zuri.play('knife_final', 0.45);
+      world.cameraRig.playShots([{ ...orbit(opp, { dur: 0.7, radius: 4.2, height: 2.6, a0: 0.3, a1: 0.9, lookH: 1, fov: 46 }), cut: true }]);
+    });
+    tl.add(F - 0.05, () => {
+      if (!live() || !actors.length) return;
+      const p = opp.chestPos();
+      if (eileen) world.fx.slash(p, eileen.yaw, { color: BEE, radius: 1.9, arc: 2.8, life: 0.3, width: 0.45, roll: 0.5 });
+      if (zuri) world.fx.slash(p, zuri.yaw, { color: GOLD, radius: 1.7, arc: 2.6, life: 0.3, width: 0.4, roll: -0.6 });
+      world.fx.burst(p, { count: 30, color: BEE, speed: 5, life: 0.45, size: 0.12 });
+      // a curandeira: um sopro verde volta para as duas
+      for (const a of actors) world.fx.burst(a.chest(), { count: 10, color: GREEN, speed: 0.8, up: 1.2, life: 0.6, size: 0.14 });
+      tools.impact(actors[0], dBoth, { sound: 'slashFinal', color: BEE });
+    });
+    tl.add(END, () => { stopFx(); done = true; world.ui && world.ui.subtitle && world.ui.subtitle(null); });
+    return F;
+  },
+
   // EXECUÇÃO DOS MASCARADOS (pedido do dono, 2026-11-01): a Kemi (Fantasma) atira de longe, o X (Jae) surge atrás e
   // crava a faca, o ??? (Labirinto) carrega um raio de energia e solta, e o Dalmo e o Aguiar fecham juntos — o Dalmo nos
   // socos e o Aguiar cortando com o machado. O Juan (se estiver na equipe) abre a carne com o Descarnar no meio da dupla.
