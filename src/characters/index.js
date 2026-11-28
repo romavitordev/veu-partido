@@ -105,7 +105,8 @@ export const ROSTER = [
   estrangeiro, amigo, carnical, degolificada, espreitador, quibungo, // Outro Lado (o Quibungo, o chefe do Sertão, jogável desde 2026-11-20; os Sinos de Tenebris: Transmissão e Tinta; o Carniçal, a criatura de Morte; a Degolificada e o Espreitador, os chefes do modo Outro Lado — jogáveis desde 2026-11-06)
 ];
 
-// VERSÕES do mesmo personagem (seleção: RB/LB trocam a versão sem sair do cartão, como no Naruto Storm). A ordem é a do
+// VERSÕES do mesmo personagem (seleção: RB/LB trocam a versão sem sair do cartão). As da Vigília são SKINS (o mesmo kit;
+// selectableForms.js). A ordem é a do
 // ciclo: no Henri, RB → Juan → Henri; LB volta pelo outro lado. Cada versão também tem o próprio cartão na grade.
 export const VERSION_GROUPS = [
   ['juan', 'juan_odio'], // Henri → Juan (Portador)
@@ -116,7 +117,7 @@ export const VERSION_GROUPS = [
   ['mael', 'mael_heroi'], // Mael → Herói da Vigília (a máscara de casca e a capa de folhas)
   ['gwayne', 'gwayne_morto'], // Gwayne → O Morto que Caminha (o crânio de lobo e a pele cinza)
   ['zuri', 'zuri_guerreira'], // Zuri → Guerreira da Vigília (o crânio de cervo e a capa)
-  ['eileen', 'eileen_fantasia'], // Eileen → Fantasiada (o saco costurado, os galhos e o escudo)
+  ['eileen', 'eileen_fantasia'], // Eileen → A Sobrevivente (o saco costurado, os galhos e o escudo)
 ];
 
 // índices no ROSTER das versões do lutador do índice i (ele mesmo incluído; só ele quando não tem outras)

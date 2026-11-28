@@ -468,7 +468,7 @@ export function addEileenProps(rig, { vigilia = false } = {}) {
   for (const p of ['sackMask', 'twigs', 'blackHood']) if (rig.props[p]) rig.showProp(p, false);
 }
 
-// EILEEN FANTASIADA (o título da transformação ainda é "?" no cânone): o saco costurado com os galhos e o capuz preto;
+// EILEEN — A SOBREVIVENTE (a fantasia; nome do dono, 2026-11-28): o saco costurado com os galhos e o capuz preto;
 // o capuz amarelo e a franja somem. Cânone (ep. 3): "Eileen se protegendo com o ESCUDO" — o Escudo da Vigília no braço
 // esquerdo, na mesma pegada do Mael Herói, e a foice de aço da Vigília
 export function addEileenFantasiaProps(rig) {

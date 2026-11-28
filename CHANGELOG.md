@@ -1,5 +1,10 @@
 # Changelog
 
+## v5.55.0 — As Fantasias do Samhain
+
+- A VIGÍLIA — a fantasia do Samhain vira SKIN: na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente usam os mesmos golpes, habilidades, especial e vida do personagem; ao se transformar na luta, ganham o kit da forma.
+- EILEEN — a forma transformada agora se chama EILEEN — A SOBREVIVENTE.
+
 ## v5.54.1 — Mira Sozinha
 
 - FLECHA DE CAÇA e as outras miras (Amalia, Artemis, Beatrice, Cindy, Gwayne, Kemi, Rubens e o Fantasma): não precisa mais segurar — a barra enche sozinha e o tiro sai com ela cheia (+10%); andar durante a mira cancela o tiro.

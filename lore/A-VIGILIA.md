@@ -42,7 +42,7 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   broquel), Linha de Frente ("se atirando em cima de criaturas": avança atrás do broquel e quebra a defesa).
 - Especial Até o Amanhecer (v5.50.1): finca o broquel, se atira em cima do adversário, crava a Justiça três vezes, varre a haste e fecha com a estocada de corpo inteiro na luz do amanhecer.
 - Passivas: Casca Grossa (resistente a físico e projétil), pele grossa (empurrão menor) e escapar da morte (Inquebrável).
-- Transformação e versão O Inquebrável: a máscara de crânio de corvo e a gola de penas; o Guardião vira o Voo do Corvo (PROPOSTA: uma investida com a lança baixada; antes era um teleporte — o dono pediu sem teleporte, 2026-11-28)
+- Transformação O Inquebrável (na seleção, a fantasia é uma skin do Bran, com o kit dele): a máscara de crânio de corvo e a gola de penas; o Guardião vira o Voo do Corvo (PROPOSTA: uma investida com a lança baixada; antes era um teleporte — o dono pediu sem teleporte, 2026-11-28)
   (some nas penas e reaparece ao lado do adversário); +100 de vida e golpes 12% mais fortes.
 - Relações (wiki, para falas futuras): Fergus (irmão), Eileen, Gwayne, Mael, Zuri.
 
@@ -89,7 +89,7 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   rápido), Raízes de Treb Ciach (raízes prendem o adversário) e Chama de Proteção (anel de fogo amarelo em volta dele).
 - Passivas: Ímpeto (apanhar enche a barra) e Resoluto (barra de energia maior).
 - Especial O Círculo do Samhain: o símbolo dourado do ritual acende no chão em volta do adversário e a chama sobe.
-- Transformação e versão Herói da Vigília: a máscara de casca com galhos, a gola de folhas e a capa esfarrapada.
+- Transformação Herói da Vigília (na seleção, skin do Mael): a máscara de casca com galhos, a gola de folhas e a capa esfarrapada.
 - Polimento (v5.50.4, fx/vigiliaFx.js): o Chamado levanta um redemoinho de folhas verdes e folhas caem em volta enquanto
   dura; a Chama de Proteção acende o sigilo dourado sob os pés com um anel de chamas; os golpes fortes soltam as brasas
   amarelas da chama; o Pisão na Raiz pega quem está no chão e as raízes se fecham sobre ele; no Círculo do Samhain as
@@ -117,7 +117,7 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   voltam e ele fica mais rápido) e Esquiva (cânone: a janela de acrobacia que desvia o golpe).
 - Especial A Flecha de Gwyneth (specials/vigiliaSpecials.js → twinArrows): com o arco da irmã, ele tira uma flecha,
   acende a ponta, diz a frase dele e acerta a CABEÇA do alvo, que cai queimando (sem teleporte; dono, 2026-11-28).
-- Transformação e versão O Morto que Caminha: a Esquiva vira o Passo do Morto (some na névoa azul do Samhain e reaparece
+- Transformação O Morto que Caminha (na seleção, skin do Gwayne): a Esquiva vira o Passo do Morto (some na névoa azul do Samhain e reaparece
   cravando a adaga); as flechas queimam mais.
 - Cenas: Bran + Gwayne ("fica atrás de mim e atira por cima") e Gwayne + Mael (o arco da Gwyneth e as raízes).
 
@@ -136,15 +136,15 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   25% a mais).
 - Especial Ponto Fraco (specials/vigiliaSpecials.js → weakPoint): marca três pontos no adversário, avança colada e corta
   os três; o último lança, e ela se cura com 25% do dano.
-- Transformação e versão GUERREIRA DA VIGÍLIA: a ESPADA DA VIGÍLIA no lugar da faca (dono, 2026-11-28), a Pomada mais
+- Transformação GUERREIRA DA VIGÍLIA (na seleção, skin da Zuri): a ESPADA DA VIGÍLIA no lugar da faca (dono, 2026-11-28), a Pomada mais
   forte e a Investida do Cervo (avança com a galhada na frente).
 
-## Eileen — A Apicultora / Fantasiada (o título ainda é "?")
+## Eileen — A Apicultora / A Sobrevivente
 - Cânone usado no jogo: a APICULTORA, elemento ENERGIA, a FOICE de colher, a FUNDA, os potes de abelha e o ESCUDO da
   Vigília no Samhain (ep. 3: "Eileen se protegendo com o escudo"). Visual: o capuz amarelo de abelha com a coroa,
   as tranças ruivas, as sardas, a heterocromia, o avental branco com a flor vermelha. Fantasia: o SACO costurado com os
   olhos e os dentes, os galhos na cabeça e o capuz preto com a capa esfarrapada.
-- O título da forma fantasiada ainda é "?": no jogo ela aparece só como "Fantasiada".
+- A forma fantasiada se chama "Eileen — A Sobrevivente" (nome do dono, 2026-11-28; PROPOSTA, o cânone não dá título).
 
 ### Kit no jogo (PROPOSTA, v5.53.0 — src/characters/eileen.js)
 - De perto, a FOICE (o fio para o adversário); □ a FUNDA (pedra em arco).
@@ -157,7 +157,7 @@ Tudo que não estiver aqui e entrar no jogo é PROPOSTA e deve ser marcado como 
   arco, como a granada da Supernova da Erin (dá para sair de baixo; errando, fica exposta). Acertando, o enxame prende o
   adversário (PICADAS e QUEIMANDO), ela CORRE até ele e fecha com a pedra da funda na cabeça (sem teleporte nem linha;
   dono, 2026-11-28).
-- Transformação e versão FANTASIADA: a ESPADA E O ESCUDO DA VIGÍLIA (dono, 2026-11-28); o POTE DE ABELHAS PEGANDO FOGO
+- Transformação EILEEN — A SOBREVIVENTE (nome do dono, 2026-11-28; na seleção, skin da Eileen): a ESPADA E O ESCUDO DA VIGÍLIA (dono, 2026-11-28); o POTE DE ABELHAS PEGANDO FOGO
   (picadas, QUEIMANDO, lento e tonto, e o chão fica em chamas onde ele estoura); o Golpe de Escudo; A Colmeia queima.
 - Cenas: Zuri + Eileen ("as sobreviventes de Treb Ciach") e o vínculo de equipe A Vigília (3 ou mais dos cinco).
 

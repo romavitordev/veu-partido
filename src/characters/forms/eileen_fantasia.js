@@ -1,5 +1,5 @@
-// EILEEN — FANTASIADA (A Vigília). A Transformação da Eileen (Barra cheia + vida baixa, segurando △) e também uma VERSÃO
-// na seleção. O título dela no cânone ainda é "?" (TODO, 2026-11-21): não inventado — no jogo, só "Fantasiada".
+// EILEEN — A SOBREVIVENTE (A Vigília; o nome é do dono, 2026-11-28). A Transformação da Eileen (Barra cheia + vida
+// baixa, segurando △); na seleção, a fantasia é só uma SKIN da Eileen (selectableForms.js).
 // Visual (a fantasia do Samhain): o SACO costurado com os olhos e os dentes, os GALHOS saindo da cabeça e o capuz preto
 // com a capa esfarrapada — o mesmo modelo com as peças da fantasia ligadas (vigiliaProps.js → addEileenFantasiaProps).
 // Cânone (ep. 3): "Eileen se protegendo com o ESCUDO" da Vigília — o escudo no braço esquerdo, defesa mais firme.
@@ -31,13 +31,13 @@ export default {
   id: 'eileen_fantasia',
   form: true,
   baseId: 'eileen',
-  name: 'EILEEN — FANTASIADA',
+  name: 'EILEEN — A SOBREVIVENTE',
   model: 'eileen_fantasia',
   info: {
     ...base.info,
     weapon: 'A Espada e o Escudo da Vigília, a funda e o pote de abelhas em chamas',
     style: 'A fantasia do Samhain: o escudo segura, a Espada da Vigília alcança mais e o pote de abelhas vai pegando fogo',
-    identity: 'Fantasiada para o Samhain (até o fim do round)',
+    identity: 'A Sobrevivente: fantasiada para o Samhain (até o fim do round)',
     tagline: 'No Samhain, vivos e mortos são iguais.',
   },
   stats: { ...base.stats, maxHealth: 1600 },

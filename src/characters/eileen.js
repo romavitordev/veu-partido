@@ -8,7 +8,7 @@
 // Visual (cânone): pele clara com sardas pelo rosto todo, olhos verdes com o centro castanho (heterocromia central), dentes
 // encavalados; o cabelo ruivo com franja em duas tranças longas jogadas para a frente, com a mecha loira na esquerda.
 // PROPOSTA de jogo (marcada): as sequências da foice, os números, o especial "A Colmeia" e a forma transformada (o título
-// dela ainda é "?" no cânone: no jogo, "Eileen — Fantasiada"; forms/eileen_fantasia.js).
+// dela é "Eileen — A Sobrevivente", nome do dono em 2026-11-28; forms/eileen_fantasia.js).
 const BEE = 0xf2c230;
 const BRASS = 0xc8a050;
 
@@ -172,7 +172,7 @@ export default {
     sound: 'specialStart',
   },
 
-  // EILEEN FANTASIADA (o título do cânone é "?": não inventado; a fantasia do Samhain como Transformação): o saco
+  // EILEEN — A SOBREVIVENTE (nome do dono, 2026-11-28; a fantasia do Samhain como Transformação): o saco
   // costurado com os galhos, o capuz preto e o escudo da Vigília
   awakening: {
     name: 'Fantasia do Samhain',
@@ -180,7 +180,7 @@ export default {
     type: 'maskTransform',
     prop: 'sackMask',
     form: 'eileen_fantasia',
-    formBanner: 'EILEEN — FANTASIADA',
+    formBanner: 'EILEEN — A SOBREVIVENTE',
     swap: [['twigs', true], ['blackHood', true], ['hood', false], ['crown', false]],
     sound: 'maskOn',
     tint: 0xc8a040,

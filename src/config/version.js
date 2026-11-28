@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.54.1';
+export const VERSION = '5.55.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,15 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '5.55.0',
+    date: '2026-11-28',
+    title: 'As Fantasias do Samhain',
+    items: [
+      'A VIGÍLIA — a fantasia do Samhain vira SKIN: na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente usam os mesmos golpes, habilidades, especial e vida do personagem; ao se transformar na luta, ganham o kit da forma.',
+      'EILEEN — a forma transformada agora se chama EILEEN — A SOBREVIVENTE.',
+    ],
+  },
   {
     v: '5.54.1',
     date: '2026-11-28',

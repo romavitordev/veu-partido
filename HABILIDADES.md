@@ -2280,17 +2280,17 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## BRAN — O INQUEBRÁVEL
 
-*O Inquebrável (até o fim do round)* · arma: A lança "Justiça", as azagaias e o broquel
+*Skin: O INQUEBRÁVEL (o kit é o do personagem; na Transformação, o da forma)* · arma: A lança "Justiça", as azagaias e o broquel
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Estocada Dupla | 34 (2 acertos) | 3.3 m |  |
-| ○ 2 | Broquel na Cara | 34 | 1.7 m |  |
-| ○ 3 | Cravada por Cima | 36 | 3.4 m |  |
-| ○ 4 | Haste Varrida | 34 | 3.1 m |  |
-| ○ 5 | Lança da Vigília | 67 | 3.6999999999999997 m | finalizador: lança |
+| ○ 1 | Estocada Dupla | 30 (2 acertos) | 2.9 m |  |
+| ○ 2 | Broquel na Cara | 30 | 1.7 m |  |
+| ○ 3 | Cravada por Cima | 32 | 3 m |  |
+| ○ 4 | Haste Varrida | 30 | 2.7 m |  |
+| ○ 5 | Justiça | 60 | 3.3 m | finalizador: lança |
 | Frente + ○ | Se Atira em Cima | 38 | 2 m |  |
 | Trás + ○ | Recuo de Lança | 32 | 3 m | invulnerável no começo |
 | Lado + ○ | Roda da Lança | 32 | 2.8 m |  |
@@ -2301,29 +2301,30 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Principal (□ / X): Azagaia
 
 - Dano 32 · alcance 20 m · cooldown 2.4 s · custo 0
-- Trás + □: **Inquebrável** (habilidade)
 
 ### Habilidades
 
-- **Cravar a Lança da Vigília** — △ + ○ / Y + B · custo 26 · cooldown 12 s · dano 84 · alcance 3.3 m
-  Recua a "Justiça" e crava com o corpo todo: alcance longo, quebra a defesa e derruba. Preparação longa; errar deixa ele aberto.
+- **Barril** — Energia + Pulo (△+× / Y+A) · custo 22 · cooldown 10 s
+  Joga um barril de carvalho por cima, em arco: estoura no chão onde o adversário está e derruba quem estiver perto (pega quem defende parado).
 - **Salva de Azagaias** — △ + □ / Y + X · custo 22 · cooldown 11 s
   Tira três azagaias do cinto e arremessa uma atrás da outra, em leque: cada uma empurra e a última quebra a defesa.
-- **Barril em Chamas** — Energia + Pulo (△+× / Y+A) · custo 22 · cooldown 10 s
-  Joga um barril PEGANDO FOGO por cima, em arco: estoura numa labareda onde o adversário está, derruba e deixa QUEIMANDO.
-- **Voo do Corvo** — △ + L2 / Y + LT · custo 18 · cooldown 8 s · dano 56 · alcance 3.2 m
-  Baixa a Lança da Vigília e dispara em linha reta até o adversário: a ponta crava, quebra a defesa e joga para cima.
+- **Cravar a Justiça** — △ + ○ / Y + B · custo 26 · cooldown 12 s · dano 84 · alcance 3.3 m
+  Recua a "Justiça" e crava com o corpo todo: alcance longo, quebra a defesa e derruba. Preparação longa; errar deixa ele aberto.
+- **Guardião** — △ + L2 / Y + LT · custo 24 · cooldown 20 s
+  Planta o broquel e segura a linha: por 7 s recebe 40% menos dano e aguenta 3 golpes sem recuar, um pouco mais lento.
 - **Prontidão** — R2 + × / RT + A · custo 18 · cooldown 9 s · dano 50 · alcance 3 m
   Fica pronto, de broquel erguido: um golpe físico ou habilidade que chegar de frente é segurado — ele empurra o broquel na cara e crava a lança. Não segura projéteis nem especiais; no vazio, fica aberto.
 - **Linha de Frente** — R2 + △ / RT + Y · custo 20 · cooldown 10 s · dano 52 · alcance 2.2 m
   Se atira em cima do adversário atrás do broquel: quebra a defesa e joga longe.
-- **Inquebrável** — Trás + □ / Trás + X · custo 30 · cooldown 30 s
-  Por 8 s ele não cai: o golpe que o derrubaria o levanta com 20% da vida; de novo, 10%; de novo, 5% (no máximo três vezes por round).
-- **Passiva — Resistente:** −18% de dano físico e de tiros e projéteis recebido
+- **Passiva — Resistente:** −10% de dano físico e de tiros e projéteis recebido
 
 ### Especial: Até o Amanhecer
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Inquebrável
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -2374,17 +2375,17 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## MAEL — O HERÓI DA VIGÍLIA
 
-*Herói da Vigília (até o fim do round)* · arma: A lâmina e o escudo da Vigília, e as pedras do druida
+*Skin: O HERÓI DA VIGÍLIA (o kit é o do personagem; na Transformação, o da forma)* · arma: A machadinha, os punhos e as pedras do druida
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Talho da Lâmina | 29 | 2.25 m |  |
-| ○ 2 | Escudada | 25 | 1.6 m |  |
-| ○ 3 | Talho de Volta | 31 | 2.25 m |  |
-| ○ 4 | Escudo de Baixo | 36 | 1.7 m |  |
-| ○ 5 | Golpe da Lâmina do Peregrino | 65 | 2.45 m | finalizador: lança |
+| ○ 1 | Talho da Machadinha | 26 | 2 m |  |
+| ○ 2 | Soco do Druida | 22 | 1.6 m |  |
+| ○ 3 | Talho de Volta | 28 | 2 m |  |
+| ○ 4 | Gancho | 32 | 1.7 m |  |
+| ○ 5 | Machadada do Peregrino | 58 | 2.2 m | finalizador: lança |
 | Frente + ○ | Ímpeto | 38 | 1.9 m |  |
 | Trás + ○ | Recua e Corta | 32 | 2.1 m | invulnerável no começo |
 | Lado + ○ | Talho de Passagem | 30 | 2 m |  |
@@ -2400,8 +2401,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Machadada** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 76 · alcance 2.4 m
   Ergue a machadinha com as duas mãos e desce com o corpo todo: quebra a defesa e derruba. Preparação longa; errar deixa ele aberto.
-- **Capa de Folhas** — △ + L2 / Y + LT · custo 18 · cooldown 8 s
-  Some num redemoinho de folhas secas e reaparece: na direção do analógico ou, sem direção, colado ao lado do adversário.
+- **Chamado** — △ + L2 / Y + LT · custo 20 · cooldown 18 s
+  Chama a força da floresta: por 7 s bate 20% mais forte e ataca mais rápido.
 - **Raízes de Treb Ciach** — R2 + △ / RT + Y · custo 24 · cooldown 13 s · dano 40 · alcance 14 m
   Bate a mão no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.
 - **Chama de Proteção** — R2 + × / RT + A · custo 22 · cooldown 20 s
@@ -2410,6 +2411,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Especial: O Círculo do Samhain
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Herói da Vigília
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -2462,17 +2467,17 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## GWAYNE — O MORTO QUE CAMINHA
 
-*O Morto que Caminha (até o fim do round)* · arma: O arco recurvo da Gwyneth, as flechas de penas vermelhas e a adaga
+*Skin: O MORTO QUE CAMINHA (o kit é o do personagem; na Transformação, o da forma)* · arma: O arco recurvo da Gwyneth, as flechas de penas vermelhas e a adaga
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Corte da Adaga | 26 | 1.7 m |  |
-| ○ 2 | Golpe do Arco | 29 | 2 m |  |
-| ○ 3 | Estocada | 31 | 1.8 m |  |
-| ○ 4 | Joelhada | 33 | 1.5 m |  |
-| ○ 5 | Flecha à Queima-Roupa | 62 | 3.2 m | finalizador: lança |
+| ○ 1 | Corte da Adaga | 24 | 1.7 m |  |
+| ○ 2 | Golpe do Arco | 26 | 2 m |  |
+| ○ 3 | Estocada | 28 | 1.8 m |  |
+| ○ 4 | Joelhada | 30 | 1.5 m |  |
+| ○ 5 | Flecha à Queima-Roupa | 56 | 3.2 m | finalizador: lança |
 | Frente + ○ | Investida do Forasteiro | 34 | 2.1 m |  |
 | Trás + ○ | Esquiva e Adaga | 36 | 1.8 m | invulnerável no começo |
 | Lado + ○ | Giro do Arco | 30 | 2.2 m |  |
@@ -2480,9 +2485,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 | ↑ + ○ (no combo) | Arco para Cima | 36 | 2 m | finalizador: lança alto (combo aéreo) |
 | ↓ + ○ (no combo) | Adaga no Chão | 40 | 1.8 m | finalizador: derruba |
 
-### Principal (□ / X): Flecha da Vigília
+### Principal (□ / X): Flecha
 
-- Dano 30 · alcance 28 m · cooldown 0 s · custo 0
+- Dano 22 · alcance 28 m · cooldown 0 s · custo 0
 
 ### Habilidades
 
@@ -2490,16 +2495,20 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Mira com calma e solta a flecha mais forte: atravessa o campo e derruba. A mira deixa ele parado um instante.
 - **Salva de Flechas** — △ + ○ / Y + B · custo 20 · cooldown 9 s
   Quatro flechas em leque, uma atrás da outra: fecha o caminho de quem tenta chegar perto.
-- **Prontidão** — △ + L2 / Y + LT · custo 18 · cooldown 16 s
-  Fica de prontidão: as esquivas voltam na hora e, por 7 s, ataca e atira mais rápido.
 - **Flechas Flamejantes** — R2 + △ / RT + Y · custo 20 · cooldown 15 s
   Acende as flechas: por 9 s o □ sai em chamas, 25% mais forte, e deixa o alvo QUEIMANDO.
-- **Passo do Morto** — R2 + × / RT + A · custo 18 · cooldown 8 s
-  Some na névoa azul do Samhain e reaparece: na direção do analógico ou, sem direção, do lado do adversário já cravando a adaga.
+- **Prontidão** — △ + L2 / Y + LT · custo 18 · cooldown 16 s
+  Fica de prontidão: as esquivas voltam na hora e, por 7 s, ataca e atira mais rápido.
+- **Esquiva** — R2 + × / RT + A · custo 14 · cooldown 9 s
+  Fica atento por um instante: o golpe que chegar nessa janela é esquivado por acrobacia. Precisa de tempo certo; não vale contra especiais.
 
 ### Especial: A Flecha de Gwyneth
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Morto que Caminha
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -2550,23 +2559,23 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## ZURI — GUERREIRA DA VIGÍLIA
 
-*Guerreira da Vigília (até o fim do round)* · arma: A Espada da Vigília, as ervas e a galhada do crânio de cervo
+*Skin: GUERREIRA DA VIGÍLIA (o kit é o do personagem; na Transformação, o da forma)* · arma: A faca, as ervas e os frascos da bolsa
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Corte Curto | 25 | 1.9 m |  |
-| ○ 2 | Corte de Volta | 27 | 1.9 m |  |
-| ○ 3 | Joelhada | 31 | 1.4 m |  |
-| ○ 4 | Ponto da Espada | 34 | 2.1 m |  |
-| ○ 5 | Corte Fundo | 56 | 2.2 m | finalizador: derruba |
-| Frente + ○ | Empurrão | 34 | 1.9 m |  |
-| Trás + ○ | Recuo e Corte | 38 | 2.1 m | invulnerável no começo |
-| Lado + ○ | Corte de Lado | 31 | 2.2 m |  |
-| No ar + ○ | Espada do Alto | 34 | 2.3 m | desce com impacto |
-| ↑ + ○ (no combo) | Espada para Cima | 38 | 2.1 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Espada no Chão | 43 | 2.1 m | finalizador: derruba |
+| ○ 1 | Corte Curto | 22 | 1.6 m |  |
+| ○ 2 | Corte de Volta | 24 | 1.6 m |  |
+| ○ 3 | Joelhada | 28 | 1.4 m |  |
+| ○ 4 | Ponto da Faca | 30 | 1.8 m |  |
+| ○ 5 | Corte Fundo | 50 | 1.9 m | finalizador: derruba |
+| Frente + ○ | Empurrão | 30 | 1.9 m |  |
+| Trás + ○ | Recuo e Corte | 34 | 1.8 m | invulnerável no começo |
+| Lado + ○ | Corte de Lado | 28 | 1.9 m |  |
+| No ar + ○ | Faca do Alto | 30 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Faca para Cima | 34 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Faca no Chão | 38 | 1.8 m | finalizador: derruba |
 
 ### Principal (□ / X): Frasco de Ervas
 
@@ -2578,14 +2587,18 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Estuda o adversário: por 7 s ele recebe 15% a mais de dano, e ela ganha 1 marcador de Análise (o próximo golpe dela sai mais forte).
 - **Pomada de Mel** — R2 + △ / RT + Y · custo 26 · cooldown 20 s
   Passa a pomada de mel nas feridas: recupera vida por 3 s (mais parada) e fecha sangramento e queimadura. Curandeira: rende 25% a mais.
+- **Elixir Calmante** — △ + L2 / Y + LT · custo 0 · cooldown 18 s
+  Bebe o elixir: recupera 35 de energia na hora e, por 6 s, apanha 10% menos.
 - **Tônico Fortificante** — △ + ○ / Y + B · custo 22 · cooldown 18 s
   Toma o tônico: por 8 s bate 18% mais forte e ataca mais rápido.
-- **Investida do Cervo** — △ + L2 / Y + LT · custo 18 · cooldown 9 s · dano 50 · alcance 2.6 m
-  Baixa a galhada do crânio de cervo e dispara em linha reta: quem estiver no caminho é jogado para cima.
 
 ### Especial: Ponto Fraco
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Guerreira da Vigília
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -2634,25 +2647,25 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
-## EILEEN — FANTASIADA
+## EILEEN — A SOBREVIVENTE
 
-*Fantasiada para o Samhain (até o fim do round)* · arma: A Espada e o Escudo da Vigília, a funda e o pote de abelhas em chamas
+*Skin: A SOBREVIVENTE (o kit é o do personagem; na Transformação, o da forma)* · arma: A foice, a funda e o pote de abelhas
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Talho | 25 | 2.1 m |  |
-| ○ 2 | Talho de Volta | 28 | 2.1 m |  |
-| ○ 3 | Chute Baixo | 26 | 1.6 m |  |
-| ○ 4 | Espada de Cima | 33 | 2.2 m |  |
-| ○ 5 | Colheita | 57 | 2.4 m | finalizador: derruba |
-| Frente + ○ | Avanço da Espada | 35 | 2.4 m |  |
-| Trás + ○ | Recuo e Talho | 35 | 2.2 m | invulnerável no começo |
-| Lado + ○ | Roda da Espada | 33 | 2.4 m |  |
-| No ar + ○ | Espada do Alto | 34 | 2.3 m | desce com impacto |
-| ↑ + ○ (no combo) | Espada para Cima | 37 | 2.2 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Gancho no Pé | 40 | 2.3 m | finalizador: derruba |
+| ○ 1 | Talho | 23 | 1.8 m |  |
+| ○ 2 | Talho de Volta | 25 | 1.8 m |  |
+| ○ 3 | Chute Baixo | 24 | 1.6 m |  |
+| ○ 4 | Foice de Cima | 30 | 1.9 m |  |
+| ○ 5 | Colheita | 52 | 2.1 m | finalizador: derruba |
+| Frente + ○ | Avanço da Foice | 32 | 2.1 m |  |
+| Trás + ○ | Recuo e Talho | 32 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Roda da Foice | 30 | 2.1 m |  |
+| No ar + ○ | Foice do Alto | 31 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Foice para Cima | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Gancho no Pé | 36 | 2 m | finalizador: derruba |
 
 ### Principal (□ / X): Funda
 
@@ -2660,10 +2673,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Pote de Abelhas em Chamas** — △ + □ / Y + X · custo 24 · cooldown 12 s
-  Joga o pote de abelhas pegando fogo: o chão fica em chamas onde ele estoura e o enxame persegue o adversário — picadas e QUEIMANDO, LENTO e TONTO no começo.
-- **Golpe de Escudo** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 46 · alcance 2.4 m
-  Avança com o Escudo da Vigília na frente: quebra a defesa e derruba.
+- **Pote de Abelhas** — △ + □ / Y + X · custo 24 · cooldown 12 s
+  Joga o pote de abelhas em arco: estoura no adversário e o enxame persegue ele picando por 5 s — LENTO e TONTO no começo.
+- **Rolo da Foice** — △ + ○ / Y + B · custo 20 · cooldown 10 s · dano 56
+  Gira com a foice aberta: dois talhos em volta dela, o último joga longe.
 - **Dedicada** — △ + L2 / Y + LT · custo 18 · cooldown 16 s
   Firma a mão: por 8 s a funda sai 25% mais forte e ela ataca mais rápido.
 - **Fumaça do Apicultor** — R2 + △ / RT + Y · custo 22 · cooldown 18 s
@@ -2672,6 +2685,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Especial: A Colmeia
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Fantasia do Samhain
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 

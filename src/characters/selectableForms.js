@@ -13,6 +13,11 @@ import maelHeroi from './forms/mael_heroi.js';
 import gwayneMorto from './forms/gwayne_morto.js';
 import zuriGuerreira from './forms/zuri_guerreira.js';
 import eileenFantasia from './forms/eileen_fantasia.js';
+import bran from './bran.js';
+import mael from './mael.js';
+import gwayne from './gwayne.js';
+import zuri from './zuri.js';
+import eileen from './eileen.js';
 
 const copyMelee = (m) => {
   if (!m) return m;
@@ -29,9 +34,23 @@ export const deusMorteReliquia = selectable(deusMorte, { origin: 'Relíquias', t
 // o Anfitrião das Relíquias é o AMPHITRUO (o Gaius consumido; 2026-10-29) — mantém o id anfitriao (falas, Torre, Destronar)
 export const anfitriaoReliquia = selectable(amphitruo, { id: 'anfitriao', origin: 'Relíquias', teams: [], relic: 'energia' });
 
-// A VIGÍLIA (dono, 2026-11-21): cada membro tem a forma normal e a TRANSFORMADA (a fantasia do Samhain) como versões
-export const branInquebravelVersao = selectable(branInquebravel, { origin: 'A Vigília', teams: [] });
-export const maelHeroiVersao = selectable(maelHeroi, { origin: 'A Vigília', teams: [] });
-export const gwayneMortoVersao = selectable(gwayneMorto, { origin: 'A Vigília', teams: [] });
-export const zuriGuerreiraVersao = selectable(zuriGuerreira, { origin: 'A Vigília', teams: [] });
-export const eileenFantasiaVersao = selectable(eileenFantasia, { origin: 'A Vigília', teams: [] });
+// A VIGÍLIA — a fantasia do Samhain como SKIN (dono, 2026-11-28: "não faz sentido ter os personagens da Vigília versão
+// transformados à parte, transforme como se fosse uma skin diferente, vai ter os mesmos golpes, e quando se transformar
+// adquire as habilidades da versão transformada"). A versão na seleção é o PERSONAGEM BASE (mesmos golpes, habilidades,
+// especial, vida e balanço) com o modelo, o nome e o retrato da fantasia; a Transformação continua trocando para o kit
+// da forma (forms/*.js). Mantém o id da forma: retrato, falas (BASE_CHARACTER), agarrão e desbloqueio já apontam para ele.
+const skin = (base, form) => ({
+  ...base,
+  id: form.id,
+  baseId: base.id,
+  name: form.name,
+  model: form.model,
+  skinOf: base.id,
+  melee: copyMelee(base.melee), // cópia própria: o ritmo de ataque (applyAttackSpeed) não pode escalar os golpes duas vezes
+  info: { ...base.info, identity: `Skin: ${form.name.split('—').pop().trim()} (o kit é o do personagem; na Transformação, o da forma)` },
+});
+export const branInquebravelVersao = skin(bran, branInquebravel);
+export const maelHeroiVersao = skin(mael, maelHeroi);
+export const gwayneMortoVersao = skin(gwayne, gwayneMorto);
+export const zuriGuerreiraVersao = skin(zuri, zuriGuerreira);
+export const eileenFantasiaVersao = skin(eileen, eileenFantasia);

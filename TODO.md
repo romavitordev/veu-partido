@@ -4,6 +4,17 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## A Vigília: a fantasia vira skin (pedido do dono, 2026-11-28)
+
+- [x] (v5.55.0) **As versões transformadas da Vigília viram SKIN** ("não faz sentido ter os personagens da Vigília versão
+      transformados à parte"): na seleção, O Inquebrável, Herói da Vigília, O Morto que Caminha, Guerreira da Vigília e
+      Eileen — A Sobrevivente usam o kit do personagem base (golpes, habilidades, especial, vida e balanço); ao se
+      transformar na luta, ganham o kit da forma (`characters/selectableForms.js` → `skin`).
+- [x] (v5.55.0) **Renomear a Eileen transformada**: "Eileen — Fantasiada" virou **"Eileen — A Sobrevivente"**.
+- [ ] Ideia do dono, a decidir: as versões na seleção virarem as **ASSOMBRAÇÕES** (a Vigília depois de mortos), com kit e
+      skin próprios — falta criar kit e skin pós-Vigília para a Eileen e a Zuri (as sobreviventes). Conferir o cânone
+      antes; o que não for cânone, PROPOSTA.
+
 ## Mira em barra e as cenas da Vigília (pedido do dono, 2026-11-28)
 
 - [x] (v5.54.0) **Habilidades de mira sem a linha até o inimigo** ("é feia essa linha"): a Flecha de Caça e afins enchem uma barra
