@@ -85,7 +85,7 @@ export default {
       name: 'Guardião',
       input: 'block+jump',
       type: 'arenaCounterStance',
-      description: 'Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.',
+      description: 'Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e agarra e joga o adversário longe. Não segura projéteis nem especiais; no vazio, fica aberto.',
       window: [0.06, 0.75],
       recovery: 0.4,
       reach: 2.6,
@@ -110,12 +110,14 @@ export default {
       },
     },
     {
-      // △ + ○ CUIDADO, BRAN! (a fala é cânone): corre e se joga atrás do escudo, sem pensar duas vezes
-      id: 'cuidadoBran',
-      name: 'Cuidado, Bran!',
+      // △ + ○ CORRIDA DO VIGIA (PROPOSTA; cânone: o vigia diurno, "sempre tentando tomar a frente"): corre e se joga
+      // atrás do escudo, sem pensar duas vezes. Antes se chamava "Cuidado, Bran!", o mesmo nome do especial (dono,
+      // 2026-11-29: "tem uma habilidade repetida") — a fala do cânone ficou só no especial
+      id: 'corridaVigia',
+      name: 'Corrida do Vigia',
       input: 'carga+physical',
       type: 'dashStrike',
-      description: 'Grita e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.',
+      description: 'Desce do posto de vigia correndo e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.',
       energyCost: 20,
       cooldown: 9,
       anim: 'shoulder_charge',
@@ -127,7 +129,7 @@ export default {
       damage: 46,
       knockback: 3.6,
       guardBreak: true,
-      shout: 'CUIDADO, BRAN!',
+      shout: 'EU TOMO A FRENTE!',
       hitSound: 'heavyPunch',
       color: SKY,
       ai: { when: 'far', min: 3, max: 7 },

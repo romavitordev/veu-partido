@@ -5,6 +5,8 @@
 //   fight    entra o PULSO do baixo (colcheias) e a PERCUSSÃO; o sino quase some;
 //   boss     tudo junto + os ACORDES do chefe (o trítono no começo de cada compasso) e o chimbal em semicolcheias;
 //   quiet    só um resto do zumbido (morte, saída).
+//   rest     o ALÍVIO (o almoxarifado, sala sem luta): o zumbido baixo e o sino sozinho, sem pulso nem percussão
+//            (TODO "Suspense e sensações por fase", item 7, PROPOSTA).
 // Durante falas, especiais e a apresentação do chefe a música ABAIXA (~ −8 dB, "ducking") e volta depois.
 // Harmonia: Ré menor, com a segunda menor (Mi♭, frígio) para a tensão. Progressão de 4 compassos: Ré · Ré · Si♭ · Lá.
 // Agendamento com antecedência (o relógio do AudioContext, não o setInterval), como o "A Tale of Two Clocks".
@@ -19,6 +21,7 @@ const hz = (m) => 440 * 2 ** ((m - 69) / 12);
 // quanto de cada camada em cada nível (0..1)
 const MIX = {
   quiet: { drone: 0.35, bell: 0, pulse: 0, perc: 0, boss: 0 },
+  rest: { drone: 0.4, bell: 0.6, pulse: 0, perc: 0, boss: 0 },
   explore: { drone: 1, bell: 0.8, pulse: 0, perc: 0, boss: 0 },
   fight: { drone: 0.75, bell: 0.25, pulse: 0.9, perc: 0.8, boss: 0 },
   boss: { drone: 0.9, bell: 0, pulse: 1, perc: 1, boss: 1 },

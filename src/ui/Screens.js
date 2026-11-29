@@ -422,7 +422,7 @@ export class SelectScreen {
             <img src="${portraits[c.id]}" alt="${c.name}">
             <span class="tm">${teamTags(c)}</span>
             ${vs.length > 1 ? `<span class="vr" title="${vs.map((k) => ROSTER[k].name).join(' · ')}">⇄ ${vs.length}</span>` : ''}
-            <div class="cn"><b style="color:${c.color}">${c.name}</b></div><i class="cbar"></i>
+            <div class="cn"><b style="color:${c.color}">${c.cardName || c.name}</b></div><i class="cbar"></i>
           </div>`; }).join('')}
         </div>
       </div>`;
@@ -582,7 +582,7 @@ export class SelectScreen {
         return `<span class="${c2 ? 'on' : ''}"><small>${lab}</small><b style="color:${c2 ? c2.color : 'inherit'}">${c2 ? c2.name : '—'}</b></span>`;
       }).join('')}</div>${this.teamLinkLine(p)}${this.duoLine(p)}` : '';
       this.plates[p].innerHTML = `
-        <div class="pn"><span class="ptag">${this.M.slots[p]}</span><b style="--c:${front.color}">${front.name}</b></div>
+        <div class="pn"><span class="ptag">${this.M.slots[p]}</span><b style="--c:${front.color}">${front.cardName || front.name}</b></div>
         <div class="po">${defTeams(front).join(' / ')} · <span style="color:${ELEMENTS[front.element].color}">${ELEMENTS[front.element].name}</span></div>
         <div class="pt">“${front.info.tagline}”</div>${this.versionLine(p, front)}${teamLine}`;
       // nome longo (dono, 2026-11-27: "GWAYNE — O MORTO QUE CAM..." "poderia aparecer inteiro"): a fonte encolhe até o

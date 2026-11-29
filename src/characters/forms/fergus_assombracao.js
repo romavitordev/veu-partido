@@ -35,7 +35,7 @@ export default {
   },
   abilities: [
     { ...byId.guardiao, color: GHOST, riposte: { ...byId.guardiao.riposte, blowDamage: 18, finalDamage: 30, color: GHOST } },
-    { ...byId.cuidadoBran, damage: 52, color: GHOST },
+    { ...byId.corridaVigia, damage: 52, color: GHOST },
     {
       // △ + □ GRITO DA ASSOMBRAÇÃO (PROPOSTA): o grito do Samhain — quem está na frente fica com MEDO e trava
       id: 'gritoAssombracao',

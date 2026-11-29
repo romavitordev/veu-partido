@@ -92,6 +92,45 @@ const PAINT = {
     }
   },
   mud(g, r) { PAINT.dirt(g, r, '62,48,32', 0.42); }, // mais claro e fino que a terra: à noite não vira buraco
+  // LODO PRETO do Santo Berço (cânone: o Lodo de Morte do Santo Berço é hipnótico e "cria tentáculos"): a poça preta
+  // brilhante, a borda violeta do Parasita e uns fios escorrendo para fora como tentáculos finos
+  lodo(g, r) {
+    blob(g, r, 9, 70, '10,6,14', 0.92);
+    for (let i = 0; i < 6; i++) {
+      const a = r() * Math.PI * 2, len = 40 + r() * 50;
+      g.strokeStyle = 'rgba(14,8,20,0.85)';
+      g.lineWidth = 5 + r() * 5;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(S / 2 + Math.cos(a) * 30, S / 2 + Math.sin(a) * 30);
+      g.quadraticCurveTo(S / 2 + Math.cos(a + 0.4) * (30 + len * 0.6), S / 2 + Math.sin(a + 0.4) * (30 + len * 0.6), S / 2 + Math.cos(a - 0.2) * (30 + len), S / 2 + Math.sin(a - 0.2) * (30 + len));
+      g.stroke();
+    }
+    // o brilho: um arco violeta e um reflexo claro na superfície
+    g.strokeStyle = 'rgba(138,90,255,0.35)';
+    g.lineWidth = 3;
+    g.beginPath(); g.arc(S / 2, S / 2, 52, r() * 6, r() * 6 + 2.4); g.stroke();
+    g.fillStyle = 'rgba(200,180,255,0.22)';
+    g.beginPath(); g.ellipse(S / 2 - 12, S / 2 - 14, 16, 6, -0.5, 0, Math.PI * 2); g.fill();
+  },
+  // CALÇAMENTO velho (a vila medieval dos Luzidios; PROPOSTA a forma): pedras arredondadas aparecendo pela terra, mais
+  // cheias no meio e sumindo na borda
+  cobble(g, r) {
+    const n = 46;
+    for (let i = 0; i < n; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 100;
+      const x = S / 2 + Math.cos(a) * d, y = S / 2 + Math.sin(a) * d;
+      const fade = Math.max(0, 1 - d / 105);
+      const w = 14 + r() * 12, h = 10 + r() * 8, rot = r() * Math.PI;
+      const c = 120 + Math.floor(r() * 40);
+      g.save(); g.translate(x, y); g.rotate(rot);
+      g.fillStyle = `rgba(40,30,24,${0.45 * fade})`; // a junta escura
+      g.beginPath(); g.ellipse(0, 0, w / 2 + 2.5, h / 2 + 2.5, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(${c},${c - 14},${c - 30},${0.8 * fade})`;
+      g.beginPath(); g.ellipse(0, 0, w / 2, h / 2, 0, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }
+  },
   // poça d'água: escura, a borda clara (o céu refletido)
   puddle(g, r) {
     blob(g, r, 8, 84, '46,60,78', 0.42);
@@ -139,7 +178,8 @@ export const DECALS = {
   orfanato: { items: [['leaves', 7, 1.2, 2.0], ['dirt', 3, 1.8, 2.8]], leaves: LEAF_GREEN },
   orfanato_noite: { items: [['puddle', 5, 1.4, 2.6], ['leaves', 5, 1.2, 2.0], ['mud', 3, 1.6, 2.6]], leaves: LEAF_GREEN },
   suvaco: { items: [['oil', 3, 0.8, 1.4], ['crack', 3, 1.2, 2.0], ['blood', 1, 0.6, 1.0]] }, // briga de bar
-  santo_berco: { items: [['crack', 4, 1.4, 2.4], ['dirt', 3, 1.8, 2.6], ['leaves', 2, 1.0, 1.6]], leaves: LEAF_AUTUMN },
+  santo_berco: { items: [['cobble', 4, 2.2, 3.4], ['crack', 3, 1.4, 2.4], ['lodo', 2, 1.0, 1.6], ['dirt', 2, 1.8, 2.6], ['leaves', 2, 1.0, 1.6]], leaves: LEAF_AUTUMN },
+  santo_berco_noite: { items: [['cobble', 4, 2.2, 3.4], ['lodo', 4, 1.2, 2.0], ['crack', 3, 1.4, 2.4], ['dirt', 2, 1.8, 2.6]] },
   acampamento: { items: [['dirt', 4, 2, 3], ['leaves', 6, 1.2, 2.0], ['scorch', 1, 1.2, 1.6]], leaves: LEAF_GREEN },
   igreja: { items: [['crack', 4, 1.4, 2.4], ['blood', 2, 0.8, 1.4], ['dirt', 2, 1.6, 2.4]] },
   igreja_dia: { items: [['crack', 4, 1.4, 2.4], ['blood', 1, 0.8, 1.2], ['leaves', 3, 1.0, 1.6]], leaves: LEAF_AUTUMN },
@@ -215,6 +255,9 @@ export function addGroundDecals(arena, arenaId, parent) {
       map, transparent: true, depthWrite: false, roughness: kind === 'puddle' || kind === 'oil' ? 0.6 : 1, metalness: 0,
       polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     });
+    // o LODO PRETO brilha de leve (o reflexo violeta do Parasita): o preto da poça continua preto, só o arco e o reflexo
+    // acendem — à noite é o que mostra a poça no escuro
+    if (kind === 'lodo') { mat.emissive = new THREE.Color(0x8a5aff); mat.emissiveMap = map; mat.emissiveIntensity = 0.9; }
     map.userData.sharedMap = true; // o World.dispose não apaga: o desenho volta na próxima luta
     for (let i = 0; i < count; i++) {
       const size = s0 + r() * (s1 - s0);

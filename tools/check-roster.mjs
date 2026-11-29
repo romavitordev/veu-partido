@@ -86,7 +86,7 @@ try {
 const PAIRS = ids.length * (ids.length - 1);
 ok(validIntroScenes && validIntroPairs === PAIRS && sampleIntro.length === 2 && randomSelectionValid, `introduções: ${PAIRS} confrontos, duas cenas alternadas e aleatórias, sem falas de resultado`);
 ok(validVictoryLines && validVictoryPairs === PAIRS && VICTORY_LINES.kaiser.erin.includes(sampleVictory) && randomSelectionValid, `vitórias: ${PAIRS} confrontos com duas falas selecionáveis aleatoriamente`);
-ok(SEL_FORMS.length === 11 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
+ok(SEL_FORMS.length === 12 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
   const intro = introLines(f.id, o);
   const back = introLines(o, f.id);
   return intro.length === 2 && back.length === 2 && typeof victoryLine(f.id, o) === 'string' && typeof victoryLine(o, f.id) === 'string';
@@ -96,7 +96,7 @@ ok(get('juan_odio')?.origin === 'Mascarados' && get('juan_odio').awakening.form 
   && get('arnaldo').origin === 'Ordo Realitas' && !(get('arnaldo').teams || []).length && get('celestine').origin === 'Ordo Calamitas' && !(get('celestine').teams || []).includes('Portadores'),
 'equipes (2026-11-20): HENRI nos Mascarados → JUAN (Portador) → Portador do Trono; PORTADORES (Juan, Arnaldo) ≠ RELÍQUIAS (Diabo, Deus da Morte, Magistrada, Anfitrião, Ferreiro); OUTRO LADO (Estrangeiro, Amigo, Carniçal); CELESTINE na Ordo Calamitas');
 ok(VICTORY_LINES.anfitriao.default.length >= 16 && new Set(VICTORY_LINES.anfitriao.default).size === VICTORY_LINES.anfitriao.default.length && hostRandomSelectionValid, 'Anfitrião: falas caóticas próprias, variadas e selecionadas aleatoriamente');
-ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,MAEDB,MAEDB — A ASSOMBRAÇÃO,FERGUS,FERGUS — A ASSOMBRAÇÃO,MARBAN,MARBAN — TUATHA DÉ DANANN,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
+ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,MAEDB,MAEDB — A ASSOMBRAÇÃO,FERGUS,FERGUS — A ASSOMBRAÇÃO,MARBAN,MARBAN — TUATHA DÉ DANANN,AED,AED — A ASSOMBRAÇÃO,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
 const jae = get('jae');
 ok(jae && jae.origin === 'Mascarados' && jae.element === 'intencao' && jae.awakening.form === 'jae_x' && jae.awakening.scene === 'hood' && ['dashStrike', 'shadowVeil', 'teleportBehind', 'whisperZone'].every((t) => jae.abilities.some((a) => a.type === t)) && jae.abilities.find((a) => a.type === 'dashStrike').blind > 0 && jae.abilities.find((a) => a.type === 'teleportBehind').strike && jae.passives.some((p) => p.type === 'backstab' && p.surprised), 'Jae: Mascarada de Intenção (tocou a Coroa) — Punhal X (cega), Shhh... (some nas sombras), Assassinato Furtivo (apunhala as costas), Zona dos Sussurros, bônus em desprevenido e o Capuz de X');
 const dalmo = get('dalmo');
@@ -198,13 +198,13 @@ ok(mae && mae.origin === 'A Vigília' && mae.model === 'maedb' && mae.companion 
   && maeF.abilities.some((a) => a.id === 'passoAssombracao') && !maeF.awakening,
 'Maedb: o machado de lenhadora, a machadinha, o Din que pastoreia, A Caçada de Samhain e a Assombração de Maedb (forma e skin, sem o Din)');
 // FERGUS (A Vigília, 2026-11-29): a espada pequena e o escudo pequeno, o GUARDIÃO (cânone) como contra-ataque no
-// escudo, o "Cuidado, Bran!" e a Assombração de Fergus como Transformação e skin
+// escudo, a Corrida do Vigia (o "Cuidado, Bran!" é só o especial) e a Assombração de Fergus como Transformação e skin
 const fgs = get('fergus');
 const fgsSkin = get('fergus_assombracao');
 const fgsF = getForm('fergus_assombracao');
 ok(fgs && fgs.origin === 'A Vigília' && fgs.model === 'fergus'
-  && ['guardiao', 'cuidadoBran', 'anotacao', 'escudoErguido', 'pequenoCorvo'].every((id) => fgs.abilities.some((a) => a.id === id))
-  && fgs.abilities.find((a) => a.id === 'guardiao').type === 'arenaCounterStance' && fgs.abilities.find((a) => a.id === 'cuidadoBran').shout === 'CUIDADO, BRAN!'
+  && ['guardiao', 'corridaVigia', 'anotacao', 'escudoErguido', 'pequenoCorvo'].every((id) => fgs.abilities.some((a) => a.id === id))
+  && fgs.abilities.find((a) => a.id === 'guardiao').type === 'arenaCounterStance' && fgs.special.name === 'Cuidado, Bran!' && !fgs.abilities.some((a) => a.name === fgs.special.name)
   && fgs.awakening.form === 'fergus_assombracao'
   && fgsSkin && fgsSkin.skinOf === 'fergus' && fgsSkin.abilities === fgs.abilities && fgsF && fgsF.form
   && fgsF.abilities.some((a) => a.id === 'passoAssombracao') && fgsF.abilities.some((a) => a.id === 'guardiao') && !fgsF.awakening,
@@ -221,6 +221,27 @@ ok(mbn && mbn.origin === 'A Vigília' && mbn.model === 'marban'
   && mbnSkin && mbnSkin.skinOf === 'marban' && mbnSkin.abilities === mbn.abilities && mbnF && mbnF.form && mbnF.stats.size > 1.1
   && mbnF.abilities.some((a) => a.id === 'espiralMontes' && a.type === 'hypnoSpiral') && mbnF.abilities.some((a) => a.id === 'passoLongo') && !mbnF.awakening,
 'Marban: o cajado com a ametista, os sonhos, o Toque do Cadáver e a forma real dos Tuatha Dé Danann (forma e skin)');
+// AED · CATHAL · TADG (A Vigília, 2026-11-29): UM lutador com TRÊS fichas — o Aed é a base e o Cathal e o Tadg são
+// formas; a troca é em roda (R2 + × o próximo, △ + L2 o anterior), com o golpe de entrada, e as duas trocas entram em
+// recarga juntas. Só o Aed se transforma (a Assombração de Aed: forma e skin)
+const aed = get('aed');
+const cth = getForm('cathal');
+const tdg = getForm('tadg');
+const aedF = getForm('aed_assombracao');
+const aedSkin = get('aed_assombracao');
+const swapTo = (d, input) => d && d.abilities.find((a) => a.type === 'partnerSwap' && a.input === input);
+const nextOf = { aed: 'cathal', cathal: 'tadg', tadg: 'aed' };
+const prevOf = { aed: 'tadg', cathal: 'aed', tadg: 'cathal' };
+ok(aed && cth && tdg && aed.origin === 'A Vigília' && aed.cardName && aed.model === 'aed' && cth.model === 'cathal' && tdg.model === 'tadg'
+  && cth.form && tdg.form && cth.baseId === 'aed' && tdg.baseId === 'aed' && !cth.stats.maxHealth && !tdg.stats.maxHealth
+  && [aed, cth, tdg].every((d) => d.abilities.length === 5 && new Set(d.abilities.map((a) => a.input)).size === 5
+    && (swapTo(d, 'block+jump').to || 'aed') === nextOf[d.id] && (swapTo(d, 'carga+dodge').to || 'aed') === prevOf[d.id]
+    && d.abilities.filter((a) => a.type === 'partnerSwap').every((a) => a.syncSwaps && a.entry && a.entry.damage > 0 && !a.energyCost))
+  && aed.awakening.form === 'aed_assombracao' && !cth.awakening && !tdg.awakening
+  && aedF && aedF.form && !aedF.awakening && !aedF.abilities.some((a) => a.type === 'partnerSwap')
+  && aedSkin && aedSkin.skinOf === 'aed' && aedSkin.abilities === aed.abilities
+  && aed.melee.name !== cth.melee.name && cth.melee.name !== tdg.melee.name && cth.special.name !== tdg.special.name,
+'Aed · Cathal · Tadg: um lutador, três fichas em roda (R2 + × o próximo, △ + L2 o anterior, golpe de entrada) e a Assombração de Aed (forma e skin)');
 const gwa = get('gwayne');
 const gwaFSkin = get('gwayne_morto');
 const gwaF = getForm('gwayne_morto');

@@ -46,7 +46,7 @@ export const BALANCE = {
   // v4.13 (39 personagens, 1482 lutas): entram os que ainda não tinham ajuste
   juan_odio: { dealt: 0.82, taken: 1.1 }, // 91 → 91% (a linha só passou a valer com a correção do balanceOf) → 58% → 61%
   anfitriao: { dealt: 0.92, taken: 1.05 }, // 75 → 89% (usava a linha do Gaius; idem) → 64% → 63%
-  amalia: { dealt: 0.93, taken: 1.04 }, // 71 → 59% → 54% → 64%
+  amalia: { dealt: 0.85, taken: 1.09 }, // 71 → 59% → 54% → 64% | v5.59 (focada, 154 lutas, com 0.93/1.04): 80% — a mira sozinha e o arco sem recarga
   veritus: { dealt: 1, taken: 1 }, // Ordo Calamitas (v5.32.0): neutro até a próxima telemetria
   veritus_rancor: { dealt: 1, taken: 1 }, // Ordo Calamitas (v5.32.0): neutro até a próxima telemetria
   nero: { dealt: 1, taken: 1 }, // Ordo Calamitas (v5.32.0): neutro até a próxima telemetria
@@ -89,6 +89,16 @@ export const BALANCE = {
   franco: { dealt: 1.22, taken: 0.86 }, // 6% (sem ajuste) → 55% (com o Fogo em Geral, cânone; 110 lutas)
   ale: { dealt: 1.22, taken: 0.87 }, // 15% (sem ajuste) → 54% (110 lutas)
   cindy: { dealt: 1.15, taken: 0.92 }, // 18% (sem ajuste) → 50% (78 lutas)
+  // 2026-11-29 — A VIGÍLIA focada (154 lutas cada contra os 77 outros kits, sem ajuste; dono: "faça balanceamento de
+  // personagens"): Gwayne 80%, Eileen 32%, Maedb 23%, Fergus 17%, Zuri 12%, Marban 12%. As skins (fantasias e
+  // Assombrações) e as Transformações herdam a linha do personagem. A Zuri apanha muito (≈4250 por luta contra ≈3400
+  // dos outros): a Pomada e o Elixir não seguram; o Marban e o Fergus batem pouco (≈2500–2700)
+  gwayne: { dealt: 0.86, taken: 1.08 }, // 80% (sem ajuste) → ?
+  eileen: { dealt: 1.06, taken: 0.96 }, // 32% (sem ajuste) → ?
+  maedb: { dealt: 1.13, taken: 0.92 }, // 23% (sem ajuste) → ?
+  fergus: { dealt: 1.18, taken: 0.89 }, // 17% (sem ajuste) → ?
+  zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
+  marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → ?
 };
 
 // o coeficiente de um lutador (transformado: o do personagem de origem). As formas selecionáveis (o Portador, o Anfitrião

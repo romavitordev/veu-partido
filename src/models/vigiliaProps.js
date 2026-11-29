@@ -764,3 +764,141 @@ export function addMarbanTuathaProps(rig) {
     rig.props['longFingers' + sock] = fingers;
   }
 }
+
+// ================================================================ AED · CATHAL · TADG (A Vigília): os três soldados do
+// Exército Real. O uniforme (o manto amarelo e azul, a cota de malha, o gambesão, o elmo) e a ALJAVA do Aed são o .glb;
+// as armas na mão são estas (PROPOSTA, menos a bainha do Tadg, que é cânone)
+
+// o ARCO CURTO do Aed (a aljava é cânone; o arco é PROPOSTA): madeira clara, a empunhadura de couro e a corda
+export function aedBow() {
+  const g = new THREE.Group();
+  const grip = part(new THREE.CylinderGeometry(0.019, 0.019, 0.12, 8), LEATHER);
+  grip.rotation.x = Math.PI / 2;
+  g.add(grip);
+  const tips = [];
+  for (const s of [1, -1]) {
+    const pts = [];
+    for (let i = 0; i <= 8; i++) {
+      const k = i / 8;
+      pts.push(new THREE.Vector3(0, 0.13 * k * k + 0.015, s * (0.06 + 0.46 * k)));
+    }
+    const limb = part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.016, 6), 0x9a7448);
+    limb.scale.x = 0.7;
+    g.add(limb);
+    tips.push(pts[8]);
+  }
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, Math.abs(tips[0].z - tips[1].z), 4), new THREE.MeshBasicMaterial({ color: 0xd8d0c0 }));
+  str.rotation.x = Math.PI / 2;
+  str.position.set(0, tips[0].y, 0);
+  g.add(str);
+  return g;
+}
+export function addAedProps(rig) {
+  const bow = aedBow();
+  rig.sockets.handL.add(bow);
+  rig.props.bow = bow;
+}
+
+// A ASSOMBRAÇÃO DE AED (a arte da wiki "Assombrado"): sem o arco, as mãos em GARRA, o corpo azul translúcido e as chamas
+// frias; as garras são três unhas compridas em cada mão
+export function addAedAssombracaoProps(rig) {
+  ghostify(rig);
+  for (const [sock, flip] of [['handL', 1], ['handR', -1]]) {
+    if (!rig.sockets[sock]) continue;
+    const claws = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const c = part(new THREE.ConeGeometry(0.009, 0.12, 4), 0, { mat: glowMat(0xbfe8ff, 0.7), outline: false });
+      c.position.set((-0.03 + i * 0.02) * flip, -0.12, 0.02);
+      c.rotation.x = Math.PI + 0.5;
+      c.rotation.z = (i - 1.5) * 0.08 * flip;
+      claws.add(c);
+    }
+    rig.sockets[sock].add(claws);
+    rig.props['claws' + sock] = claws;
+  }
+}
+
+// o CUTELO DE AÇOUGUEIRO do Cathal (PROPOSTA: ele caçou e carneou o porco da costeleta): a lâmina larga e retangular, o
+// furo de pendurar e o cabo de madeira com rebites. Mesma convenção da espada (o cabo na origem, a lâmina pelo −Y)
+export function cathalCleaver() {
+  const g = new THREE.Group();
+  const grip = part(new THREE.CylinderGeometry(0.018, 0.02, 0.14, 7), WOOD);
+  grip.position.y = 0.02;
+  g.add(grip);
+  for (const y of [0.0, 0.05]) {
+    const rivet = part(new THREE.SphereGeometry(0.008, 6, 4), IRON, { outline: false });
+    rivet.position.set(0.019, y, 0);
+    g.add(rivet);
+  }
+  const blade = part(new THREE.BoxGeometry(0.012, 0.3, 0.13), 0, { mat: toon(0xc0c4c8) });
+  blade.position.set(0, -0.2, 0.035);
+  g.add(blade);
+  const edge = part(new THREE.BoxGeometry(0.014, 0.3, 0.018), 0, { mat: toon(0xe6e8ea) });
+  edge.position.set(0, -0.2, 0.1);
+  g.add(edge);
+  const hole = part(new THREE.CylinderGeometry(0.014, 0.014, 0.016, 10), 0x2a2a2a, { outline: false });
+  hole.rotation.z = Math.PI / 2;
+  hole.position.set(0, -0.31, 0.0);
+  g.add(hole);
+  return g;
+}
+export function addCathalProps(rig) {
+  const cl = cathalCleaver();
+  cl.rotation.set(...SWORD_ROT);
+  cl.position.y = FIST;
+  rig.sockets.handR.add(cl);
+  rig.props.blade = cl;
+}
+
+// a ESPADA DO TADG (a bainha no boldrié é cânone): a lâmina reta e comprida de ferro, a guarda reta e o pomo de disco;
+// a BAINHA de couro com a ponteira de metal fica pendurada na frente, presa ao cinto e ao boldrié (a arte)
+export function tadgSword() {
+  const g = new THREE.Group();
+  const grip = part(new THREE.CylinderGeometry(0.016, 0.018, 0.15, 7), LEATHER);
+  grip.position.y = 0.01;
+  g.add(grip);
+  const pommel = part(new THREE.CylinderGeometry(0.03, 0.03, 0.022, 10), IRON);
+  pommel.rotation.z = Math.PI / 2;
+  pommel.position.y = 0.1;
+  g.add(pommel);
+  const guard = part(new THREE.BoxGeometry(0.026, 0.024, 0.18), IRON);
+  guard.position.y = -0.07;
+  g.add(guard);
+  const blade = part(new THREE.BoxGeometry(0.011, 0.62, 0.048), 0, { mat: toon(0xc8ccd0) });
+  blade.position.y = -0.39;
+  g.add(blade);
+  const fuller = part(new THREE.BoxGeometry(0.013, 0.48, 0.01), 0x8a9098);
+  fuller.position.y = -0.34;
+  g.add(fuller);
+  const tip = part(new THREE.ConeGeometry(0.034, 0.08, 4), 0, { mat: toon(0xc8ccd0) });
+  tip.rotation.x = Math.PI;
+  tip.scale.x = 0.3;
+  tip.position.y = -0.74;
+  g.add(tip);
+  return g;
+}
+export function addTadgProps(rig) {
+  const sw = tadgSword();
+  sw.rotation.set(...SWORD_ROT);
+  sw.position.y = FIST;
+  rig.sockets.handR.add(sw);
+  rig.props.blade = sw;
+  const sheath = new THREE.Group();
+  const body = part(new THREE.BoxGeometry(0.03, 0.62, 0.07), 0x4a2c1a);
+  body.position.y = -0.31;
+  sheath.add(body);
+  const chape = part(new THREE.ConeGeometry(0.042, 0.08, 4), IRON);
+  chape.rotation.x = Math.PI;
+  chape.scale.x = 0.5;
+  chape.position.y = -0.64;
+  sheath.add(chape);
+  for (const y of [-0.04, -0.22]) {
+    const band = part(new THREE.BoxGeometry(0.036, 0.025, 0.078), LEATHER);
+    band.position.y = y;
+    sheath.add(band);
+  }
+  sheath.rotation.set(0.08, 0, 0.05);
+  sheath.position.set(0.02, -0.02, 0.16);
+  rig.sockets.hip.add(sheath);
+  rig.props.sheath = sheath;
+}

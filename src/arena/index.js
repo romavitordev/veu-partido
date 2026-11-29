@@ -1,10 +1,10 @@
 import { createGLBArena, preloadArena } from './glbArena.js';
-import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
+import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
 
 // cenários do Blender carregados no início do jogo
 const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo_berco: SANTO_BERCO, acampamento: ACAMPAMENTO, igreja: IGREJA, palco: PALCO, tipora: TIPORA, mansao_luta: MANSAO_LUTA, escola_luta: ESCOLA_LUTA, ferro_velho: FERRO_VELHO, circo: CIRCO, treb_ciach: TREB_CIACH, passaros: PASSAROS, sertao: SERTAO };
 // variantes de horário (mesmo .glb, outra luz): não carregam de novo, só seguem a disponibilidade do original
-const VARIANTS = { orfanato: ['orfanato_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
+const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
 export async function preloadArenas() {
   await Promise.all(Object.values(GLB_ARENAS).map((cfg) => preloadArena(cfg).catch((e) => {
     console.warn('Cenário indisponível:', cfg.id, e);
@@ -58,6 +58,14 @@ export const ARENAS = {
     available: true,
     thumbCamera: { pos: [0, 4.5, 16], look: [0, 3, -30] }, // a praça com o labirinto e as estátuas ao fundo
     create: () => createGLBArena(SANTO_BERCO),
+  },
+  santo_berco_noite: {
+    name: 'Santo Berço (A Noite)',
+    description: 'Quando o Santo Berço se sente ameaçado, a tarde dourada some: a onda de névoa sai do Labirinto Infinito e cobre a praça, os cristais acendem no escuro, o Lodo Preto brilha hipnótico e o Símbolo Espiral pulsa em violeta no chão.',
+    colors: ['#120c20', '#6a5a90', '#8a5aff'],
+    available: true,
+    thumbCamera: { pos: [0, 4.5, 16], look: [0, 3, -30] },
+    create: () => createGLBArena(SANTO_BERCO_NOITE),
   },
   acampamento: {
     name: 'Acampamento Varminho',
@@ -232,5 +240,5 @@ export async function preloadPveArena(id) {
   return preloadArena(cfg);
 }
 
-export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
+export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
 export const DEFAULT_ARENA = 'ferro_velho';

@@ -54,6 +54,9 @@ export const BATTLE_RECENT = {
     maedb: 'Din... fica comigo. Ainda não acabou.',
     fergus: 'Eu não vou correr. Eu não vou correr...',
     marban: 'Hm. Ainda não. Eu decido quando.',
+    aed: 'Cathal! Tadg! Alguém me cobre!',
+    cathal: 'Eu não caio antes da janta!',
+    tadg: 'Hm. De pé.',
   },
   special: {
     veritus: 'A gente não tava nessa Ordem pra lutar uns contra os outros!',
@@ -101,6 +104,9 @@ export const BATTLE_RECENT = {
     maedb: 'Din! Pega!',
     fergus: 'CUIDADO, BRAN!', // (cânone)
     marban: 'Você é um morto que caminha.', // (cânone)
+    aed: 'Os três soldados de Treb Ciach!',
+    cathal: 'Passei a noite inteira nessa costeleta!',
+    tadg: 'Hm.',
   },
   transform: {
     veritus_rancor: 'O Estigma acordou. O Trono lembra de mim.',
@@ -122,6 +128,7 @@ export const BATTLE_RECENT = {
     maedb_assombracao: '(o corpo vira névoa azul, o cabelo arde frio) O Samhain me levou. Eu voltei.',
     fergus_assombracao: '(o manto cai, o corpo vira névoa azul) Eu ainda te protejo, Bran.',
     marban_tuatha: '(o velho se estica, a pele fica cinza, os dedos crescem) Marbán quer dizer cadáver.',
+    aed_assombracao: '(o rapaz se curva e flutua, azul e frio) Maedb... abre a porta...',
   },
 };
 
@@ -172,6 +179,9 @@ export const BATTLE_REPLIES_RECENT = {
     maedb: 'Já levei corte pior rachando lenha.',
     fergus: 'Tô tremendo. Mas tô de pé.',
     marban: 'Corte. Que coisa jovem.',
+    aed: 'Ai! Tadg, tua vez! Tua vez!',
+    cathal: 'Isso doeu até na barriga!',
+    tadg: 'Arranhão.',
   },
   special: {
     veritus: 'A Ordo aguenta. Eu aguento.',
@@ -219,6 +229,9 @@ export const BATTLE_REPLIES_RECENT = {
     maedb: '(assobia, e o Din abaixa a cabeça) Pode vir.',
     fergus: '(ergue o escudo pequeno) Vem! Eu seguro! Eu acho!',
     marban: '(bate o cajado no chão) Anda logo. Eu não tenho paciência.',
+    aed: 'Formação! Quer dizer... um de cada vez!',
+    cathal: '(estala os dedos) Vem pro abraço!',
+    tadg: '(ergue a espada, calado)',
   },
   transform: {
     carina: 'Mudou de forma. A minha mira continua a mesma.',
@@ -256,5 +269,8 @@ export const BATTLE_REPLIES_RECENT = {
     maedb: 'Fantasia bonita. Machado não liga pra fantasia.',
     fergus: 'Ai. Isso é Assombração? Bran! Ah, não, é tu.',
     marban: 'Fantasia. Eu também uso uma. Há muito tempo.',
+    aed: 'Isso é uma Assombração? Cathal! CATHAL!',
+    cathal: 'Que bicho é esse? Dá pra cozinhar?',
+    tadg: 'Fantasia. Hm.',
   },
 };

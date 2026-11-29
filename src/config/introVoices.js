@@ -477,6 +477,20 @@ export const VOICES = {
       any: [(o) => `Tu respira alto, ${o.name}. Já sei onde bater.`, (o) => `Depois eu te remendo, ${o.name}. Se der.`],
     },
   },
+  // AED · CATHAL · TADG (A Vigília): os três soldados do Exército Real; quem abre é o Aed, o mais novo e inseguro
+  // (PROPOSTA)
+  aed: {
+    open: {
+      ally: (o) => `${o.name}! A gente cobre o portão. O Cathal e o Tadg também.`,
+      rival: (o) => `${o.name}. Em nome do rei e de Treb Ciach. Os três.`,
+      any: [(o) => `Soldados do Exército Real, ${o.name}. Um de cada vez, mas os três.`, (o) => `É Samhain, ${o.name}. Ninguém entra na vila hoje.`],
+    },
+    reply: {
+      ally: (o) => `Boa, ${o.name}! Depois tu me ajuda com um bilhete?`,
+      rival: (o) => `Fala o que quiser, ${o.name}. O Tadg nem vai responder.`,
+      any: [(o) => `O Cathal disse que tu é grande, ${o.name}. Eu não acho.`, (o) => `Tu não assusta o exército do rei, ${o.name}.`],
+    },
+  },
   // MARBAN (A Vigília): o druida velho e sem paciência, mestre do Mael — e um dos Tuatha Dé Danann escondido (PROPOSTA; as duas
   // frases entre aspas na abertura são do cânone)
   marban: {

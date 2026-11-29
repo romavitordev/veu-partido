@@ -3275,6 +3275,51 @@ export const MATERIAL_TEXTURES = {
   }),
   // ---------------- FERGUS (A Vigília; wiki "Fergus"): o rosto jovem e sem barba, MUITAS SARDAS, olhos azul-acinzentados
   // e a cara de preocupado (ansioso e inseguro — cânone), as sobrancelhas ruivas erguidas no meio
+  // ---------------- AED · CATHAL · TADG (A Vigília; wiki e as artes de frente): os três soldados do Exército Real.
+  // AED: o rapaz LOIRO, o bigodinho FINO e ralo, o rosto magro e um pouco preocupado (inseguro)
+  face_aed: face((g) => {
+    g.strokeStyle = 'rgba(190,150,80,0.85)'; g.lineWidth = 1.6; // o bigodinho fino, ralo, de pontas caídas
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 3, MOUTH_Y - 7); g.quadraticCurveTo(CX + s * 14, MOUTH_Y - 9, CX + s * 22, MOUTH_Y - 1); g.stroke(); }
+    g.strokeStyle = 'rgba(150,100,80,0.3)'; g.lineWidth = 1.1; // a ruga de preocupação entre as sobrancelhas
+    g.beginPath(); g.moveTo(CX - 4, EYE_Y - 26); g.lineTo(CX - 2, EYE_Y - 16); g.moveTo(CX + 4, EYE_Y - 26); g.lineTo(CX + 2, EYE_Y - 16); g.stroke();
+  }, {
+    skin: '#f0c8aa',
+    eye: { iris: '#6a8aa0', irisLight: '#a8c4d4', w: 12.5, h: 6.6, tilt: -0.14, lid: 2.6 },
+    brow: { angry: -0.45, thick: 3.0, color: '#c8a060' },
+    mouth: { mouthW: 11, smile: -0.25, lip: 'rgba(170,90,80,0.5)' },
+  }),
+  // CATHAL: careca, as bochechas cheias e coradas, o BIGODE RUIVO de pontas curvadas para cima e o CAVANHAQUE ruivo meio
+  // grisalho (o volume é malha: prop_beard); simpático
+  face_cathal: face((g) => {
+    g.fillStyle = 'rgba(220,110,100,0.26)'; // as bochechas coradas e cheias
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(CX + sx * 46, EYE_Y + 32, 22, 13, 0, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = 'rgba(150,90,70,0.35)'; g.lineWidth = 1.3;
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(CX + sx * 22, EYE_Y + 36); g.quadraticCurveTo(CX + sx * 34, EYE_Y + 52, CX + sx * 30, EYE_Y + 64); g.stroke(); }
+    g.fillStyle = '#b0502a'; // o cavanhaque ruivo pintado no queixo (debaixo da malha)
+    g.beginPath(); g.moveTo(CX - 28, MOUTH_Y + 8); g.quadraticCurveTo(CX, MOUTH_Y + 52, CX + 28, MOUTH_Y + 8); g.quadraticCurveTo(CX, MOUTH_Y + 18, CX - 28, MOUTH_Y + 8); g.fill();
+    g.strokeStyle = '#b0502a'; g.lineWidth = 5; g.lineCap = 'round'; // o bigode de pontas curvadas para cima
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX, MOUTH_Y - 8); g.quadraticCurveTo(CX + s * 26, MOUTH_Y - 6, CX + s * 34, MOUTH_Y - 20); g.stroke(); }
+    g.strokeStyle = 'rgba(220,210,200,0.6)'; g.lineWidth = 1.2; // os fios grisalhos
+    const rnd = seeded(2401);
+    for (let i = 0; i < 30; i++) { const x = CX - 22 + rnd() * 44, y = MOUTH_Y + 10 + rnd() * 30; g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 6); g.stroke(); }
+  }, {
+    skin: '#ecb898',
+    eye: { iris: '#6a7a5a', irisLight: '#a0b090', w: 11.5, h: 5.8, tilt: 0.04, lid: 3.0 },
+    brow: { angry: -0.1, thick: 3.8, color: '#b0603a' },
+    mouth: { mouthW: 13, smile: 0.45, lip: 'rgba(170,90,80,0.5)' },
+  }),
+  // TADG: a BARBA CHEIA escura (o volume é malha: prop_beard), a expressão SÉRIA, as sobrancelhas baixas — o ar de
+  // superioridade
+  face_tadg: face((g) => {
+    beardPaint(g, '#2a2018', { mustache: '#2a2018' });
+    g.strokeStyle = 'rgba(120,80,60,0.35)'; g.lineWidth = 1.2;
+    for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(CX + sx * 18, EYE_Y + 30); g.quadraticCurveTo(CX + sx * 24, EYE_Y + 40, CX + sx * 22, EYE_Y + 48); g.stroke(); }
+  }, {
+    skin: '#d8a888',
+    eye: { iris: '#4a3a2a', irisLight: '#7a6448', w: 12, h: 5.4, tilt: 0.06, lid: 3.6 },
+    brow: { angry: 0.55, thick: 4.2, color: '#2a2018' },
+    mouth: { mouthW: 12, smile: -0.15, lip: 'rgba(120,70,60,0.45)' },
+  }),
   face_fergus: face((g) => {
     const rnd = seeded(2201);
     for (let i = 0; i < 170; i++) {

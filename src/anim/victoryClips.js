@@ -143,6 +143,12 @@ export function addVictoryClips(CLIPS, k) {
     // Maedb: o machado de lenhadora apoiado no ombro direito, a esquerda na cintura (o Din ao lado) e o queixo erguido
     // Fergus: a espada pequena erguida para o alto, o escudo no peito e o sorriso de quem ganhou do irmão
     // Marban: o cajado plantado no chão à frente, as duas mãos em cima, a cabeça erguida e o olhar de quem já sabia
+    // Aed: o arco erguido para o alto, a outra mão no peito (o bilhete guardado), a cabeça erguida
+    vic_aed: pose({ sp: [-0.05, 0, 0], hd: [-0.2, 0.1, 0], sL: [-2.8, 0, 0.25], eL: [-0.2, 0, 0], sR: [-0.6, 0.6, -0.2], eR: [-1.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.12] }),
+    // Cathal: as mãos na barriga, rindo para trás, o cutelo pendurado
+    vic_cathal: pose({ sp: [-0.18, 0, 0], hd: [-0.35, 0, 0], sR: [-0.3, 0.3, -0.35], eR: [-1.6, 0, 0], sL: [-0.3, -0.3, 0.35], eL: [-1.6, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.05, 0, -0.16] }),
+    // Tadg: a espada de pé na frente, as duas mãos no pomo, o queixo erguido (o ar de superioridade)
+    vic_tadg: pose({ sp: [0.02, 0, 0], hd: [-0.18, 0, 0], sR: [-0.75, -0.3, 0.1], eR: [-1.0, 0, 0], sL: [-0.75, 0.3, -0.1], eL: [-1.0, 0, 0], lL: [0, 0, 0.1], lR: [0, 0, -0.1] }),
     vic_marban: pose({ sp: [0.04, 0, 0], hd: [-0.12, -0.15, 0], sR: [-0.9, -0.3, 0.1], eR: [-1.2, 0, 0], sL: [-0.9, 0.35, -0.1], eL: [-1.3, 0, 0], lL: [0, 0, 0.06], lR: [0, 0, -0.06] }),
     vic_fergus: pose({ sp: [-0.06, 0, 0], hd: [-0.25, 0.1, 0], sR: [-2.9, 0, -0.25], eR: [-0.3, 0, 0], sL: [-0.9, 0.5, 0.3], eL: [-1.7, 0, 0], lL: [-0.1, 0, 0.12], lR: [0.06, 0, -0.12] }),
     vic_maedb: pose({ sp: [-0.04, 0, 0], hd: [-0.15, -0.2, 0], sR: [-2.5, 0.2, -0.5], eR: [-2.0, 0, 0], sL: [-0.25, -0.3, 0.6], eL: [-1.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),

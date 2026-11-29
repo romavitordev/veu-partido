@@ -2472,7 +2472,7 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
-      if (a.shout) f.notify(a.shout, true); // o grito antes de se jogar (ex.: "CUIDADO, BRAN!" do Fergus)
+      if (a.shout) f.notify(a.shout, true); // o grito antes de se jogar (ex.: "EU TOMO A FRENTE!" do Fergus)
       const dashTime = a.distance / a.speed;
       // prelude: um gesto antes do avanço (ex.: a provocação teatral da Finta do Arnaldo)
       if (a.preludeAnim) {
@@ -4330,8 +4330,24 @@ Object.assign(ABILITY_TYPES, {
         if (a.grace) f.invuln = Math.max(f.invuln || 0, a.grace);
         // a habilidade de voltar (com o nome do outro) começa em recarga: sem trocar duas vezes no mesmo segundo
         if (a.pairWith) f.cooldowns[a.pairWith] = f.cooldownMax[a.pairWith] ?? a.cooldown;
+        // a.syncSwaps (Aed · Cathal · Tadg): TODAS as trocas da ficha nova entram em recarga juntas
+        if (a.syncSwaps) for (const ab of f.def.abilities) if (ab.type === 'partnerSwap') f.cooldowns[ab.id] = f.cooldownMax[ab.id] ?? ab.cooldown;
       });
-      tl.end(a.time ?? 0.4);
+      // a.entry (Aed · Cathal · Tadg): quem entra já chega golpeando, se o adversário estiver perto
+      const en = a.entry;
+      if (en) {
+        tl.add(en.at ?? 0.3, () => {
+          const opp = f.opponent;
+          if (!opp || opp.state === 'ko' || distXZ(f.pos, opp.pos) - opp.radius > en.range) return;
+          f.yaw = yawTo(f.pos, opp.pos);
+          f.anim.play(en.anim || 'slash_h', { restart: true, duration: en.dur || 0.34 });
+          tl.add((en.at ?? 0.3) + 0.12, () => {
+            if (opp.state === 'ko' || opp.isInvulnerable() || distXZ(f.pos, opp.pos) - opp.radius > en.range + 0.4) return;
+            applyHit(world, f, opp, { damage: en.damage, kind: 'ability', element: f.def.element, knockback: 1.6, hitstun: 0.45, sound: 'heavyPunch', color: a.color, scale: 1.1, dir: new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize() });
+          });
+        });
+      }
+      tl.end(en ? (en.at ?? 0.3) + (en.dur || 0.34) : a.time ?? 0.4);
       return seqFrom(tl);
     },
   },

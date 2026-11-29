@@ -1,5 +1,5 @@
 import { addKaiserProps, addArthurProps, addJouiProps, addAghataProps, addGalSalProps, addKianProps, addErinProps, addAguiarProps, addLabirintoProps, addXandeProps, addLirioProps, addFerreiroProps, addJuanProps, addKemiProps, addFantasmaProps, addBaluProps, addErinCaosProps, addLabirintoElmoProps, addAguiarMutiladorProps, addArnaldoProps, addAnfitriaoProps, addVerissimoProps, addJaeProps, addJaeXProps, addDalmoProps, addColossoProps, addGuizoProps, addGuizoETProps, addKianCalamidadeProps, addJuanOdioProps, addMagistradaProps, addGuizoBombadoProps, addGuizoVelhoProps, addCristinoProps, addCristinoDesertorProps, addDanteProps, addDanteAbertoProps, addJouiShinokageProps, addRazielProps, addRazielVerdadeiroProps, addCelestineProps, addCelestineMagistradaProps, addSeitaProps, addGaiusProps, addAmphitruoProps, addDoppelProps, addAmaliaProps, addMoratoProps, addDaraProps, addChicoProps, addCarinaProps, addCarinaLeoneProps, addRubensProps, addBeatriceProps, addBeatriceExistidaProps, addEspreitadorProps, addDegolificadaProps, addFernandoProps, addLucianoProps, addTristanProps, addIveteProps, addBorisProps, addDamirProps, addArtemisProps, addEloyProps, addSabaraProps, addAlviraProps, addCindyProps, addCaioProps, addFrancoProps, addAleProps, addZeferoProps } from './props.js';
-import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps } from './vigiliaProps.js';
+import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps, addAedProps, addCathalProps, addTadgProps, addAedAssombracaoProps } from './vigiliaProps.js';
 import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroProps, addFaustusProps, addMariusProps, addRemusProps, addCascadiaProps, addCorneliusProps, addKariseProps, addMarcellusProps } from './ordoProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
 import { preloadNpcModels } from './npcRig.js';
@@ -44,6 +44,9 @@ const BLENDER_MODELS = {
   mael: { url: 'models/mael.glb', props: addMaelProps }, // A Vigília: a machadinha (vigiliaProps.js); a fantasia vem do Blender
   gwayne: { url: 'models/gwayne.glb', props: addGwayneProps }, // A Vigília: o arco da Gwyneth e a adaga (vigiliaProps.js); a fantasia vem do Blender
   zuri: { url: 'models/zuri.glb', props: addZuriProps }, // A Vigília: a faca (vigiliaProps.js); a fantasia vem do Blender
+  aed: { url: 'models/aed.glb', props: addAedProps }, // A Vigília: o soldado loiro com o arco e a aljava (vigiliaProps.js)
+  cathal: { url: 'models/cathal.glb', props: addCathalProps }, // o soldado corpulento com o cutelo
+  tadg: { url: 'models/tadg.glb', props: addTadgProps }, // o soldado sério com a espada
   marban: { url: 'models/marban.glb', props: addMarbanProps }, // A Vigília: o cajado torcido com a ametista (vigiliaProps.js)
   fergus: { url: 'models/fergus.glb', props: addFergusProps }, // A Vigília: a espada pequena e o escudo pequeno (vigiliaProps.js)
   maedb: { url: 'models/maedb.glb', props: addMaedbProps }, // A Vigília: o machado de lenhadora e a machadinha do cinto (vigiliaProps.js)
@@ -113,6 +116,7 @@ const MODEL_VARIANTS = {
   bran_inquebravel: { base: 'bran', props: addBranInquebravelProps }, // a fantasia de corvo do Samhain: a máscara de crânio e as penas
   mael_heroi: { base: 'mael', props: addMaelHeroiProps }, // a fantasia do Samhain: a máscara de casca, a gola de folhas e a capa
   zuri_guerreira: { base: 'zuri', props: addZuriGuerreiraProps }, // a fantasia do Samhain: o crânio de cervo, o capuz e a capa
+  aed_assombracao: { base: 'aed', props: addAedAssombracaoProps }, // a Assombração de Aed: azul translúcido, sem o arco, as garras
   marban_tuatha: { base: 'marban', props: addMarbanTuathaProps }, // Marban — Tuatha Dé Danann: tudo desbotado em preto e cinza, mais alto, os dedos longos
   fergus_assombracao: { base: 'fergus', props: addFergusAssombracaoProps }, // a Assombração de Fergus: azul translúcido, sem o manto
   maedb_assombracao: { base: 'maedb', props: addMaedbAssombracaoProps }, // a Assombração de Maedb: o corpo azul translúcido e as chamas frias

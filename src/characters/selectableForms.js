@@ -16,6 +16,7 @@ import eileenFantasia from './forms/eileen_fantasia.js';
 import maedbAssombracao from './forms/maedb_assombracao.js';
 import fergusAssombracao from './forms/fergus_assombracao.js';
 import marbanTuatha from './forms/marban_tuatha.js';
+import aedAssombracao from './forms/aed_assombracao.js';
 import bran from './bran.js';
 import mael from './mael.js';
 import gwayne from './gwayne.js';
@@ -24,6 +25,7 @@ import eileen from './eileen.js';
 import maedb from './maedb.js';
 import fergus from './fergus.js';
 import marban from './marban.js';
+import aed from './aed.js';
 
 const copyMelee = (m) => {
   if (!m) return m;
@@ -62,4 +64,5 @@ export const zuriGuerreiraVersao = skin(zuri, zuriGuerreira);
 export const eileenFantasiaVersao = skin(eileen, eileenFantasia);
 export const maedbAssombracaoVersao = skin(maedb, maedbAssombracao); // a Assombração de Maedb (a arte da wiki)
 export const fergusAssombracaoVersao = skin(fergus, fergusAssombracao); // a Assombração de Fergus (a arte da wiki)
+export const aedAssombracaoVersao = skin(aed, aedAssombracao); // a Assombração de Aed (a arte da wiki)
 export const marbanTuathaVersao = skin(marban, marbanTuatha); // Marban na forma real dos Tuatha Dé Danann (o cadáver do ep. 2)

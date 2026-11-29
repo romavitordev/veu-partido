@@ -38,6 +38,13 @@ const SOUND = {
   revive: ['levelUp', 1], bigPickup: ['levelUp', 1], discovery: ['levelUp', 0.8], bossDown: ['levelUp', 0.7],
 };
 
+// ADRENALINA (TODO "Suspense e sensações por fase", item 8, PROPOSTA): o golpe que derruba um chefe ganha meio segundo
+// de câmera lenta e um clarão quente. Só o chefe: os outros eventos grandes (fusão descoberta) não param o jogo. O
+// clarão some com "Efeitos de tela reduzidos" (World.screenFlash); a câmera lenta fica (não pisca).
+export const ADRENALINE = {
+  bossDown: { slow: 0.55, scale: 0.3, flash: '#fff2c8', flashTime: 0.12 },
+};
+
 export const weightOf = (event) => EVENT_WEIGHT[event] || 'small';
 export const tierOf = (event) => FEEDBACK_TIERS[weightOf(event)];
 
@@ -56,5 +63,10 @@ export function feedback(world, event, opts = {}) {
   }
   if (T.shake && world.cameraRig) world.cameraRig.shake(T.shake, T.shakeTime);
   if (T.hitstop && world.hitstop) world.hitstop(T.hitstop);
+  const A = ADRENALINE[event];
+  if (A) {
+    if (world.slowMo) world.slowMo(A.slow, A.scale);
+    if (world.screenFlash) world.screenFlash(A.flash, A.flashTime);
+  }
   return T;
 }

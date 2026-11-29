@@ -193,6 +193,10 @@ export const GRAB_SCENES = {
   // MAEDB: a ombrada, o cabo do machado na cara e o Racha-Tora por cima
   // FERGUS: o escudo na cara, o corte curto e a estocada
   // MARBAN: o cajado na barriga, a varrida e a batida da ametista no chão
+  // AED · CATHAL · TADG: o Aed com o arco, o Cathal com o cutelo e o Tadg com a espada (cada ficha agarra do seu jeito)
+  aed: scene({ ...S('bow_swipe', 0.32), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('knee', 0.32), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'side_kick', fx: 'slam', sound: 'kick' }),
+  cathal: scene({ ...S('headbutt', 0.32), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.34), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'shoulder_bash', fx: 'slam', sound: 'heavyPunch' }),
+  tadg: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('slash_h_back', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
   marban: scene({ ...S('hammer_h', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hammer_diag', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'slashFinal' }),
   fergus: scene({ ...S('hook_l', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
   maedb: scene({ ...S('shoulder_bash', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'slash_v', fx: 'slam', sound: 'slashFinal' }),
@@ -297,6 +301,7 @@ GRAB_SCENES.zuri_guerreira = GRAB_SCENES.zuri; // a Guerreira da Vigília agarra
 GRAB_SCENES.maedb_assombracao = GRAB_SCENES.maedb;
 GRAB_SCENES.fergus_assombracao = GRAB_SCENES.fergus; // a Assombração agarra como o Fergus
 GRAB_SCENES.marban_tuatha = GRAB_SCENES.marban; // a forma real agarra como o Marban
+GRAB_SCENES.aed_assombracao = GRAB_SCENES.aed; // a Assombração agarra como o Aed
 GRAB_SCENES.eileen_fantasia = GRAB_SCENES.eileen; // a Eileen fantasiada agarra como a Eileen
 GRAB_SCENES.juan_odio = GRAB_SCENES.juan; // o Ódio do Diabo agarra como o Juan (as garras no lugar da faca)
 // CARNIÇAL: as duas garras e, com a vítima presa, encara de perto — a espiral da testa entra na mente — e rasga

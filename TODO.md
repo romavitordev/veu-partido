@@ -348,8 +348,11 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
   - [ ] 4. Mansão Endiabrada: batimento e borda da tela pulsando quando o Espreitador vai sair de um armário.
   - [ ] 5. Sertão do Quibungo: antes da onda final a música corta; só vento e moitas balançando para onde ele vai sair.
   - [ ] 6. Sanidade baixa (todas as fases): a visão afunila, as cores perdem saturação, sussurros.
-  - [ ] 7. Alívio: almoxarifado e loja com luz quente e música calma.
-  - [ ] 8. Adrenalina: meio segundo de câmera lenta + flash no golpe que derruba um chefe.
+  - [x] 7. (v5.59.0) Alívio: no almoxarifado (a sala sem luta) a lamparina do jogador fica quente e mais forte e a
+        música vira o nível "rest" (o zumbido baixo e o sino, sem pulso nem percussão). A "loja" da Aghata é um menu
+        fora da fase, então ficou só o almoxarifado.
+  - [x] 8. (v5.59.0) Adrenalina: o golpe que derruba um chefe ganha 0,55 s de câmera lenta (30% da velocidade,
+        `World.slowMo`) e um clarão quente (some com "Efeitos de tela reduzidos").
   - [ ] 9. Pressa nas ondas: borda vermelha e som acelerado quando o alçapão ou a lamparina estão para cair.
   - [x] 10. (v5.46.4) **Proteja a Ilha de Tipora (dono):** gotas de tinta escorrendo na tela, mais a cada onda (a tinta do Amigo
         Imaginário tomando a vila).
@@ -921,6 +924,10 @@ baixado sem o OK do dono.
         - [x] (v5.58.0) **Fergus** (irmão do Bran): espada pequena e escudo pequeno, o **Guardião** como contra-ataque
           no escudo, o "Cuidado, Bran!" e a **Assombração de Fergus** (sem o manto) como transformação e skin. Modelo
           feito no Blender MCP.
+          - [x] (v5.59.0) **Habilidade repetida** (dono, 2026-11-29): a △+○ "Cuidado, Bran!" tinha o mesmo nome (e
+            quase o mesmo golpe) do especial; virou a **Corrida do Vigia** (o vigia diurno "sempre tentando tomar a
+            frente"; grito "EU TOMO A FRENTE!"). A fala do cânone ficou só no especial. A descrição do Guardião
+            também foi corrigida: a devolução fecha agarrando e jogando longe, não com a estocada.
         - [x] (v5.58.0) **Marban** (o druida mestre do Mael; em segredo um dos Tuatha Dé Danann): cajado torcido com a ametista,
           "Fora da Ordem Natural" (os sonhos), o Toque do Cadáver, as raízes, a Chama de Proteção e **Marban — Tuatha Dé Danann**
           (a forma real do ep. 2: tudo em preto e cinza, cabelo e barba brancos, faixas pretas, dedos longos, mais alto) como transformação e skin. Modelo feito no
@@ -1009,6 +1016,12 @@ baixado sem o OK do dono.
   - [ ] Afogados vagando na borda do pântano na versão pós-tempestade (como os Existidos do Orfanato), quando houver
         modelo.
 - [x] **Acampamento dos Pássaros** — v4.46.0: dia (manhã com névoa) e noite de lua de sangue.
+- [x] (v5.59.0) **Santo Berço — A Noite** (dono, 2026-11-29: "melhore algum mapa que faz tempo que não é atualizado";
+      o Santo Berço estava parado desde 2026-10-02). Cânone (wiki "Santo Berço"): a "Noite" é a onda de névoa que sai do
+      Labirinto Infinito e cobre a cidade quando ela se sente ameaçada. Variante nova com o céu violeta, a névoa grossa
+      rolando do labirinto, os cristais acesos, o Lodo hipnótico e o Símbolo Espiral aceso (PROPOSTA a forma). No chão
+      dos dois horários: o CALÇAMENTO velho aparecendo pela terra e poças de LODO PRETO com fios como tentáculos.
+  - [ ] As criaturas de Morte da Noite vagando na borda (como os Existidos do Orfanato), quando houver modelo.
 - [ ] **Mapas que ainda faltam do repertório:** ~~Sertão~~ (feito: Sertão do Quibungo, dia e noite), Lua da Benquerença, Granja
       Abobrinha e Mansão Leone.
 - [x] **Mapas de Hexatombe em duas versões, dia e noite de lua de sangue** (pedido do dono, 2026-11-12): Ferro Velho,

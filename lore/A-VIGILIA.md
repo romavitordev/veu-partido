@@ -232,7 +232,9 @@ de RPG, então quase todo kit é PROPOSTA.
 - Conhecimento (o único da vila que sabia ler e escrever). Corpo a corpo "Espada e Escudo": cortes curtos e rápidos, a
   escudada e a estocada; o tiro é a PEDRADA (o vigia de dia não tem as azagaias do irmão).
 - **Guardião** (R2+×; cânone): ergue o escudo e se joga na frente — segura o golpe que chega e devolve com dois cortes
-  e a escudada. **Cuidado, Bran!** (△+○; a fala é cânone): grita e se joga atrás do escudo, quebrando a defesa.
+  e agarra e joga o adversário longe. **Corrida do Vigia** (△+○; PROPOSTA, o vigia diurno "sempre tentando tomar a
+  frente"): desce do posto correndo e se joga atrás do escudo, quebrando a defesa (antes tinha o mesmo nome do especial;
+  dono, 2026-11-29: "tem uma habilidade repetida").
 - **Anotação do Vigia** (△+□): anota o jeito do adversário, que fica exposto. **Escudo Erguido** (△+L2) e **Pequeno
   Corvo** (R2+△, o apelido: corre e ataca mais rápido).
 - Especial **Cuidado, Bran!**: segura no escudo, corta, bate com o escudo e fecha com a estocada ("EU SEGURO, IRMÃO!").

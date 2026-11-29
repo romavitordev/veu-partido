@@ -71,6 +71,8 @@ export class World {
     this.cinematic = null;
     this.victoryActors = null;
     this.hitstopTime = 0;
+    this.slowMoTime = 0; // CÂMERA LENTA (segundos de tempo real que faltam) e a escala do tempo enquanto dura
+    this.slowMoScale = 1;
     this.inputTime = 0;
     this.time = 0;
   }
@@ -375,6 +377,13 @@ export class World {
     this.hitstopTime = Math.max(this.hitstopTime, t);
   }
 
+  // CÂMERA LENTA: por `t` segundos de tempo real o jogo anda a `scale` da velocidade (o golpe que derruba um chefe do
+  // Outro Lado; TODO "Suspense e sensações", item 8). Dois pedidos juntos ficam com o mais longo e o mais lento.
+  slowMo(t, scale = 0.3) {
+    this.slowMoScale = this.slowMoTime > 0 ? Math.min(this.slowMoScale, scale) : scale;
+    this.slowMoTime = Math.max(this.slowMoTime, t);
+  }
+
   // ------------------------------------------------ loop
   update(dt, { simulate = true } = {}) {
     this.time += dt;
@@ -396,6 +405,13 @@ export class World {
       this.fx.update(dt * 0.15);
       this.cameraRig.update(dt, this.cameraFocus ? this.cameraFocus() : this.fighters);
       return;
+    }
+
+    if (this.slowMoTime > 0) {
+      // conta em tempo real (a câmera lenta dura o mesmo em qualquer quadro) e o resto do quadro anda devagar
+      this.slowMoTime -= dt;
+      dt *= this.slowMoTime > 0 ? this.slowMoScale : 1;
+      if (this.slowMoTime <= 0) this.slowMoScale = 1;
     }
 
     if (this.riddle) {

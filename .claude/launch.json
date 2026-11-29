@@ -3,6 +3,7 @@
   "configurations": [
     { "name": "arena-blood", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "3041", "--strictPort"], "port": 3041 },
     { "name": "arena-paranormal", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "--port", "3030", "--strictPort"], "port": 3030 },
+    { "name": "arena-bal", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/Vitor/AppData/Local/Temp/claude/6ad85f6bd3d88f7b/47015829-a115-4cbd-ba74-2e6c109d2fa2/scratchpad/wt/node_modules/vite/bin/vite.js", "C:/Users/Vitor/AppData/Local/Temp/claude/6ad85f6bd3d88f7b/47015829-a115-4cbd-ba74-2e6c109d2fa2/scratchpad/wt", "--port", "3050", "--strictPort"], "port": 3050 },
     { "name": "arena-dist", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "preview", "--port", "4173", "--strictPort"], "port": 4173 }
   ]
 }

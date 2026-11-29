@@ -453,6 +453,7 @@ export class Dungeon {
     this.modId = id;
     this.mod = M;
     this.via = via;
+    this.setRestLight(M);
     if (M.kind !== 'start' && M.kind !== 'stash' && !back) this.step++;
     if (!back) this.visited.push(id);
     if (M.rects) w.arena.bounds.rects = M.rects; // a fase de ONDAS (Tipora) não tem salas: vale o limite redondo da arena
@@ -2948,13 +2949,29 @@ export class Dungeon {
     if (['dead', 'exit', 'bossDown'].includes(this.phase)) level = 'quiet';
     else if (this.bossIntro || (E && E.boss)) level = 'boss';
     else if (E || this.bilu) level = 'fight';
+    else if (this.mod && this.mod.kind === 'stash') level = 'rest'; // o alívio: o almoxarifado não tem luta
     const duck = !!(this.bossIntro || (this.world && this.world.cameraRig.shots) || (this.hud && this.hud.subtitleState));
     if (!a.music.on) a.music.want(level);
     a.music.update(level, duck);
   }
 
+  // O ALÍVIO (TODO "Suspense e sensações por fase", item 7, PROPOSTA): no almoxarifado, a sala sem luta, a lamparina que
+  // anda com o jogador fica QUENTE e mais forte, para ele respirar entre as salas; volta ao normal ao trocar de sala.
+  // (Muda a lamparina que já existe: acender uma luz nova no meio do jogo recompilaria os materiais.)
+  setRestLight(M) {
+    const lamp = this.lamp;
+    if (!lamp) return;
+    const rest = !!(M && M.kind === 'stash');
+    if (rest === !!this.restLit) return;
+    this.restLit = rest;
+    lamp.color.set(rest ? 0xffa850 : 0xffd8a8);
+    lamp.intensity = rest ? LAMP.intensity * 2.2 : LAMP.intensity;
+    lamp.distance = rest ? LAMP.distance * 1.25 : LAMP.distance;
+  }
+
   dispose() {
     this.disposed = true;
+    this.setRestLight(null);
     this.audio && this.audio.music && this.audio.music.stop();
     this.input.teamMode = false;
     this.input.freeLook = false;

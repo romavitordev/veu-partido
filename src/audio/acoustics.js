@@ -23,6 +23,7 @@ export const ACOUSTICS = {
   orfanato_noite: { time: 0.9, wet: 0.09, damp: 0.5 },
   // ao ar livre
   santo_berco: OUTDOOR,
+  santo_berco_noite: { time: 0.8, wet: 0.08, damp: 0.55 }, // a névoa abafa e prolonga
   tipora: OUTDOOR,
   treb_ciach: OUTDOOR,
   treb_ciach_tempestade: OUTDOOR,
