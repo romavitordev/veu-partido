@@ -30,6 +30,9 @@ import maelHeroi from './mael_heroi.js';
 import gwayneMorto from './gwayne_morto.js';
 import zuriGuerreira from './zuri_guerreira.js';
 import eileenFantasia from './eileen_fantasia.js';
+import maedbAssombracao from './maedb_assombracao.js';
+import fergusAssombracao from './fergus_assombracao.js';
+import marbanTuatha from './marban_tuatha.js';
 
 export const FORMS = {};
 
@@ -42,4 +45,4 @@ export function getForm(id) {
   return FORMS[id];
 }
 
-[deusMorte, diabo, fantasma, labirintoElmo, aguiarMutilador, erinCaos, anfitriao, jaeX, colosso, guizoEt, kianCalamidade, juanOdio, guizoBombado, guizoVelho, cristinoDesertor, danteAberto, jouiShinokage, razielVerdadeiro, celestineMagistrada, amphitruo, carinaLeone, beatriceExistida, luciano, veritusKian, quibungoKerberos, branInquebravel, maelHeroi, gwayneMorto, zuriGuerreira, eileenFantasia].forEach(registerForm);
+[deusMorte, diabo, fantasma, labirintoElmo, aguiarMutilador, erinCaos, anfitriao, jaeX, colosso, guizoEt, kianCalamidade, juanOdio, guizoBombado, guizoVelho, cristinoDesertor, danteAberto, jouiShinokage, razielVerdadeiro, celestineMagistrada, amphitruo, carinaLeone, beatriceExistida, luciano, veritusKian, quibungoKerberos, branInquebravel, maelHeroi, gwayneMorto, zuriGuerreira, eileenFantasia, maedbAssombracao, fergusAssombracao, marbanTuatha].forEach(registerForm);

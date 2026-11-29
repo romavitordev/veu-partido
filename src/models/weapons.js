@@ -4234,3 +4234,74 @@ export function cajadoCruzSangue() {
   g.userData.tip = head;
   return g;
 }
+
+// MAEDB (A Vigília), a lenhadora de Treb Ciach — PROPOSTA de arma: o MACHADO DE LENHADORA de cabo longo (ela racha
+// lenha; a arte da wiki mostra só a machadinha do cinto). Cabo de freixo claro, a cabeça de ferro escuro com o gume
+// polido e a tira de couro na empunhadura. Empunhadura na origem, a cabeça para -Y, o FIO para a frente do golpe.
+export function woodAxe() {
+  const g = new THREE.Group();
+  const wood = toon(0x9a7448);
+  const iron = toon(0x3a3632);
+  const steel = toon(0xc8c4bc);
+  const leather = toon(0x3a2416);
+  const handle = part(new THREE.CylinderGeometry(0.02, 0.026, 0.86, 8), 0, { mat: wood });
+  handle.position.y = -0.3;
+  g.add(handle);
+  const grip = part(new THREE.CylinderGeometry(0.029, 0.029, 0.16, 8), 0, { mat: leather, outline: false });
+  grip.position.y = 0.04;
+  g.add(grip);
+  const knob = part(new THREE.SphereGeometry(0.03, 8, 6), 0, { mat: wood });
+  knob.position.y = 0.13;
+  g.add(knob);
+  const head = new THREE.Group();
+  head.rotation.y = Math.PI / 2;
+  head.position.y = -0.66;
+  g.add(head);
+  // a lâmina larga de lenhador: o fio curvo e comprido, a "barba" descendo pelo cabo
+  const shape = new THREE.Shape();
+  shape.moveTo(0.03, 0.05);
+  shape.lineTo(0.15, 0.1);
+  shape.quadraticCurveTo(0.21, 0.0, 0.17, -0.15);
+  shape.lineTo(0.03, -0.07);
+  shape.lineTo(0.03, 0.05);
+  head.add(part(extrude(shape, 0.018), 0, { mat: iron }));
+  const bit = new THREE.Shape();
+  bit.moveTo(0.15, 0.1);
+  bit.quadraticCurveTo(0.21, 0.0, 0.17, -0.15);
+  bit.lineTo(0.2, -0.165);
+  bit.quadraticCurveTo(0.245, 0.0, 0.18, 0.115);
+  bit.lineTo(0.15, 0.1);
+  head.add(part(extrude(bit, 0.012), 0, { mat: steel, outline: false }));
+  const eye = part(new THREE.BoxGeometry(0.075, 0.13, 0.06), 0, { mat: iron });
+  head.add(eye);
+  const poll = part(new THREE.BoxGeometry(0.055, 0.09, 0.055), 0, { mat: iron });
+  poll.position.x = -0.055;
+  head.add(poll);
+  return g;
+}
+
+// A MACHADINHA do cinto da Maedb (cânone: a arte da wiki, presa na frente do lado esquerdo): cabo curto e a cabeça
+// pequena de ferro. Também é o □ (arremessada girando).
+export function maedbHatchet() {
+  const g = new THREE.Group();
+  const handle = part(new THREE.CylinderGeometry(0.016, 0.02, 0.36, 8), 0, { mat: toon(0x7a5634) });
+  handle.position.y = -0.12;
+  g.add(handle);
+  const head = new THREE.Group();
+  head.rotation.y = Math.PI / 2;
+  head.position.y = -0.27;
+  g.add(head);
+  const shape = new THREE.Shape();
+  shape.moveTo(0.02, 0.03);
+  shape.lineTo(0.1, 0.06);
+  shape.quadraticCurveTo(0.13, 0, 0.1, -0.07);
+  shape.lineTo(0.02, -0.04);
+  shape.lineTo(0.02, 0.03);
+  head.add(part(extrude(shape, 0.012), 0, { mat: toon(0x4a4642) }));
+  const edge = part(new THREE.BoxGeometry(0.012, 0.12, 0.013), 0, { mat: toon(0xd0ccc4), outline: false });
+  edge.position.x = 0.115;
+  head.add(edge);
+  const eye = part(new THREE.BoxGeometry(0.05, 0.08, 0.045), 0, { mat: toon(0x3a3632) });
+  head.add(eye);
+  return g;
+}

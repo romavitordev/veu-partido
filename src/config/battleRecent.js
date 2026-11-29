@@ -51,6 +51,9 @@ export const BATTLE_RECENT = {
     gwayne: 'Ainda não... Gwyneth, segura a minha mão.',
     zuri: 'Respira. Eu já costurei coisa pior que isso.',
     eileen: 'Eu errei de novo... então agora eu acerto.',
+    maedb: 'Din... fica comigo. Ainda não acabou.',
+    fergus: 'Eu não vou correr. Eu não vou correr...',
+    marban: 'Hm. Ainda não. Eu decido quando.',
   },
   special: {
     veritus: 'A gente não tava nessa Ordem pra lutar uns contra os outros!',
@@ -95,6 +98,9 @@ export const BATTLE_RECENT = {
     gwayne: 'Esse lugar é minha única chance.', // (cânone)
     zuri: 'Fica parado. Deixa eu ver isso.',
     eileen: 'Elas não picam quem eu gosto.',
+    maedb: 'Din! Pega!',
+    fergus: 'CUIDADO, BRAN!', // (cânone)
+    marban: 'Você é um morto que caminha.', // (cânone)
   },
   transform: {
     veritus_rancor: 'O Estigma acordou. O Trono lembra de mim.',
@@ -113,6 +119,9 @@ export const BATTLE_RECENT = {
     gwayne_morto: '(o crânio de lobo desce sobre o rosto) Agora eu ando com os mortos.',
     zuri_guerreira: '(o crânio de cervo desce sobre o rosto) Hoje eu não curo. Hoje eu guardo.',
     eileen_fantasia: '(o saco costurado desce sobre o rosto) Que venham. Eu tenho escudo e abelha.',
+    maedb_assombracao: '(o corpo vira névoa azul, o cabelo arde frio) O Samhain me levou. Eu voltei.',
+    fergus_assombracao: '(o manto cai, o corpo vira névoa azul) Eu ainda te protejo, Bran.',
+    marban_tuatha: '(o velho se estica, a pele fica cinza, os dedos crescem) Marbán quer dizer cadáver.',
   },
 };
 
@@ -160,6 +169,9 @@ export const BATTLE_REPLIES_RECENT = {
     gwayne: 'Respira. Mira. De novo.',
     zuri: 'Já vi onde dói. Agora é só esperar.',
     eileen: 'Falhei? Ótimo. Agora eu tô brava.',
+    maedb: 'Já levei corte pior rachando lenha.',
+    fergus: 'Tô tremendo. Mas tô de pé.',
+    marban: 'Corte. Que coisa jovem.',
   },
   special: {
     veritus: 'A Ordo aguenta. Eu aguento.',
@@ -204,6 +216,9 @@ export const BATTLE_REPLIES_RECENT = {
     gwayne: '(puxa a corda até o rosto) Essa eu não erro.',
     zuri: '(fecha a bolsa de ervas) Pode vir. Eu remendo depois.',
     eileen: '(sacode o pote de abelhas) Elas estão acordadas.',
+    maedb: '(assobia, e o Din abaixa a cabeça) Pode vir.',
+    fergus: '(ergue o escudo pequeno) Vem! Eu seguro! Eu acho!',
+    marban: '(bate o cajado no chão) Anda logo. Eu não tenho paciência.',
   },
   transform: {
     carina: 'Mudou de forma. A minha mira continua a mesma.',
@@ -238,5 +253,8 @@ export const BATTLE_REPLIES_RECENT = {
     gwayne: 'Crânio de lobo. A Gwyneth ia rir de mim.',
     zuri: 'Galhada de cervo. Combina com a Eileen de saco na cabeça.',
     eileen: 'Saco costurado. A Zuri disse que eu fiquei linda.',
+    maedb: 'Fantasia bonita. Machado não liga pra fantasia.',
+    fergus: 'Ai. Isso é Assombração? Bran! Ah, não, é tu.',
+    marban: 'Fantasia. Eu também uso uma. Há muito tempo.',
   },
 };

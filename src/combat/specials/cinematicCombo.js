@@ -126,7 +126,8 @@ function flyBird(world, f, opp) {
 // tears (o Lodo escorrendo dos olhos do alvo até o fim da cena), rage (a aura vermelha do ódio em quem bate até o fim —
 // a Calabresa do Morato), burst { count, gap } (rajada: traçantes da boca da arma ao alvo), closeIn (quem bate vem
 // colado no alvo antes do golpe), smoke (granada de fumaça no alvo), mine (a mina de proximidade no pé do alvo) e boom
-// (a mina explode), props [[peça, visível], ...] (troca peças nesse passo; tudo volta no fim).
+// (a mina explode), props [[peça, visível], ...] (troca peças nesse passo; tudo volta no fim), companion (o aviso: o
+// companheiro que anda junto — o Din da Maedb — salta e morde nesse passo).
 
 // prep.kit: um cenário montado na frente de quem prepara o especial (a bateria do Eloy)
 const PREP_KITS = { drums: bateriaEloy };
@@ -427,6 +428,8 @@ export const cinematicCombo = {
       // o Voo do Orpheu já no ar: o pássaro é um só (não sai outro do ombro vazio)
       if (h.bird && !bird && !f.orpheuOut) { f.rig.showProp(h.bird.props, false); f.orpheuOut = true; bird = flyBird(world, f, opp); bird.props = h.bird.props; }
       if (h.ally && !ally) ally = summonAlly(world, f, h.ally);
+      // h.companion: o companheiro que anda junto (o Din da Maedb) salta e morde nesse passo; o dano é o do golpe
+      if (h.companion && f.def.companion && f.companion && f.companion.leap && opp.state !== 'ko') { f.companion.bite = null; f.companion.leap(opp, { damage: 0, label: h.companion, stun: 0 }); }
       if (h.vanish) {
         // some numa fumaça e volta depois de h.vanish s (Jae — Shhh...)
         world.fx.burst(f.chestPos(), { count: 22, color: 0x0a0608, kind: 'smoke', speed: 2, life: 0.5, size: 0.6, grow: 1 });

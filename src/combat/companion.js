@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildGamba } from '../models/gamba.js';
+import { buildDin } from '../models/din.js';
 import { applyHit } from './damage.js';
 
 // O COMPANHEIRO QUE LUTA JUNTO (pedido do dono, 2026-11-12: "o pet não atacará em todos os ataques, mas irá
@@ -15,7 +16,10 @@ import { applyHit } from './damage.js';
 //            lançada, e no fim do round
 // Entre um e outro troca sozinho a cada poucos segundos (só quando ela está parada ou andando, nunca no meio de um golpe).
 
-const KINDS = { gamba: buildGamba };
+// def.ground: um CÃO (o Din da Maedb) — fica sempre no chão ao lado dela (não sobe no ombro nem some no "bolso"); no
+// perigo ele só para e espera, e a mordida pode PASTOREAR (o.herd: puxa o alvo até a frente da dona, como o collie faz
+// com o rebanho)
+const KINDS = { gamba: buildGamba, din: buildDin };
 const FLOOR_SPOT = new THREE.Vector3(0.7, 0, 0.2);
 const DANGER = new Set(['ko', 'downed', 'grabbed', 'pulled', 'stun']);
 const _v = new THREE.Vector3();
@@ -30,11 +34,11 @@ export function updateCompanion(f, dt) {
     const m = build();
     f.rig.root.add(m.root);
     c = f.companion = {
-      def, m, mode: 'ombro', t: 0, next: 4 + Math.random() * 4, cd: 0,
+      def, m, mode: def.ground ? 'chão' : 'ombro', t: 0, next: 4 + Math.random() * 4, cd: 0,
       hop: null, bite: null, gait: 0, last: new THREE.Vector3(),
       leap: (victim, o) => startBite(f, c, victim, o),
     };
-    c.m.root.position.copy(shoulderLocal(f));
+    c.m.root.position.copy(def.ground ? FLOOR_SPOT : shoulderLocal(f));
   }
   tick(f, c, dt);
 }
@@ -54,7 +58,7 @@ function hopTo(c, to, time = 0.38, height = 0.45, then = null) {
 
 function startBite(f, c, victim, o = {}) {
   if (!victim || victim.state === 'ko' || c.bite || c.mode === 'bolso') return false;
-  c.bite = { victim, t: 0, from: c.m.root.position.clone(), damage: o.damage ?? c.def.damage ?? 14, bleed: o.bleed ?? c.def.bleed, stun: o.stun || 0, label: o.label };
+  c.bite = { victim, t: 0, from: c.m.root.position.clone(), damage: o.damage ?? c.def.damage ?? 14, bleed: o.bleed ?? c.def.bleed, stun: o.stun || 0, label: o.label, herd: o.herd || 0, element: o.element || c.def.element || 'sangue' };
   c.hop = null;
   c.mode = 'bote';
   f.world.audio.play('swing', { pitch: 2.2, volume: 0.45 });
@@ -68,7 +72,10 @@ function tick(f, c, dt) {
   c.cd = Math.max(0, c.cd - dt);
   // perigo: para o bolso (some num pulinho para dentro)
   const danger = DANGER.has(f.state);
-  if (danger && c.mode !== 'bolso') {
+  if (c.def.ground) {
+    // o cão não se esconde: no perigo, desiste do pulo e fica parado ao lado dela
+    if (danger && c.hop) c.hop = null;
+  } else if (danger && c.mode !== 'bolso') {
     c.mode = 'bolso';
     c.hop = null;
     c.bite = null;
@@ -107,11 +114,21 @@ function tick(f, c, dt) {
         b.t = 0;
         b.at = root.position.clone();
         if (v.state !== 'ko' && !v.isInvulnerable()) {
-          const res = applyHit(f.world, f, v, { damage: b.damage, kind: 'ability', element: 'sangue', knockback: 0.2, hitstun: 0.25 + b.stun, sound: 'bladeHit', color: 0xc01828, scale: 0.7, dir: _v.subVectors(v.pos, f.pos).setY(0).normalize().clone() });
+          // damage 0: só a mordida de cena (o especial já reparte o dano dele)
+          const res = b.damage <= 0 ? 1 : applyHit(f.world, f, v, { damage: b.damage, kind: 'ability', element: b.element, knockback: 0.2, hitstun: 0.25 + b.stun, sound: 'bladeHit', color: 0xc01828, scale: 0.7, dir: _v.subVectors(v.pos, f.pos).setY(0).normalize().clone() });
           if (typeof res === 'number' && res > 0) {
             if (b.bleed && v.state !== 'ko') v.applyBleed(b.bleed, f);
             if (b.stun && v.state !== 'ko') v.stun(b.stun, 'stagger');
             v.notify(b.label || 'MORDIDA DO GAMBÁ', true);
+            // PASTOREIO (o Din): arrasta o alvo até a frente da dona
+            if (b.herd && v.state !== 'ko' && v.pullTo) {
+              const dir = _v.subVectors(v.pos, f.pos).setY(0);
+              const d = dir.length();
+              if (d > b.herd + 0.4) {
+                dir.multiplyScalar(1 / d);
+                v.pullTo(new THREE.Vector3(f.pos.x + dir.x * b.herd, v.pos.y, f.pos.z + dir.z * b.herd), { time: 0.35, after: 0.45 });
+              }
+            }
             f.world.fx.burst(v.chestPos(), { count: 8, color: 0xc01828, speed: 1.8, life: 0.4, size: 0.08, gravity: 4 });
           }
         }
@@ -153,7 +170,7 @@ function tick(f, c, dt) {
   }
 
   // troca de lugar sozinho (ombro ↔ chão), só com ela calma
-  if (!c.bite && !c.hop && (c.mode === 'ombro' || c.mode === 'chão')) {
+  if (!c.def.ground && !c.bite && !c.hop && (c.mode === 'ombro' || c.mode === 'chão')) {
     c.next -= dt;
     const calm = f.state === 'idle';
     if (c.next <= 0 && calm && f.onGround) {
@@ -183,10 +200,11 @@ export function companionStrike(f, victim, passive) {
 export function resetCompanion(f) {
   const c = f.companion;
   if (!c) return;
-  c.mode = 'ombro';
+  c.mode = c.def.ground ? 'chão' : 'ombro';
   c.hop = null;
   c.bite = null;
   c.cd = 2;
+  if (c.def.ground) c.m.root.position.copy(FLOOR_SPOT);
   c.next = 4 + Math.random() * 4;
   c.m.root.visible = true;
 }

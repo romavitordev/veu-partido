@@ -3201,6 +3201,134 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true, repeat: [3, 1] }),
   // a CAPA ESFARRAPADA da fantasia: o mesmo pano oliva manchado e furado da capa do Herói (Mael)
   robe_zuri: () => MATERIAL_TEXTURES.cloak_mael(),
+  // ---------------- MAEDB (A Vigília; wiki "Maedb"): pele clara, olhos AZUIS, sobrancelhas loiras, a expressão firme
+  // e uma CICATRIZ de corte na bochecha (o corpo dela é marcado de cicatrizes — cânone)
+  face_maedb: face((g) => {
+    g.strokeStyle = 'rgba(170,90,80,0.55)'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(CX + 30, 120); g.lineTo(CX + 44, 146); g.stroke();
+    g.strokeStyle = 'rgba(230,180,160,0.6)'; g.lineWidth = 0.7;
+    g.beginPath(); g.moveTo(CX + 31, 121); g.lineTo(CX + 44, 145); g.stroke();
+  }, {
+    skin: '#ecc4a4',
+    eye: { iris: '#3a6aa8', irisLight: '#8ab8e8', w: 13, h: 6.5, tilt: 0.08, lid: 3.2, lashes: true },
+    brow: { angry: 0.18, thick: 3, color: '#a88848' },
+    mouth: { mouthW: 13, smile: 0.5, lip: 'rgba(170,90,80,0.5)' },
+  }),
+  // ---------------- MARBAN (A Vigília; wiki "Marban" e a arte de frente): o druida velho e sem paciência — as rugas fundas
+  // na testa e nos cantos dos olhos, os OLHOS AZUIS (cânone, ep. 2: "mesmo sabendo que ele tinha olhos azuis"), o
+  // ESQUERDO meio fechado, desconfiado (a arte), as VERRUGAS na testa e na bochecha, as sobrancelhas grossas grisalhas e a
+  // barba ruiva com mechas grisalhas descendo do rosto (a barba comprida é malha: prop_beard)
+  face_marban: face((g) => {
+    g.strokeStyle = 'rgba(120,70,50,0.45)'; g.lineWidth = 1.4;
+    for (const dy of [0, 9, 18]) { g.beginPath(); g.moveTo(CX - 46, EYE_Y - 52 + dy); g.quadraticCurveTo(CX, EYE_Y - 60 + dy, CX + 46, EYE_Y - 52 + dy); g.stroke(); }
+    for (const s of [-1, 1]) for (const k of [0, 1, 2]) { // os pés de galinha
+      g.beginPath(); g.moveTo(CX + s * 50, EYE_Y + 2); g.lineTo(CX + s * (62 + k * 2), EYE_Y - 6 + k * 7); g.stroke();
+    }
+    g.beginPath(); g.moveTo(CX - 6, EYE_Y - 30); g.lineTo(CX - 4, EYE_Y - 16); g.moveTo(CX + 6, EYE_Y - 30); g.lineTo(CX + 4, EYE_Y - 16); g.stroke();
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 20, EYE_Y + 34); g.quadraticCurveTo(CX + s * 30, EYE_Y + 52, CX + s * 26, EYE_Y + 66); g.stroke(); }
+    // o olho ESQUERDO (x > CX) meio fechado: a pálpebra de pele desce sobre a metade de cima e a ruga embaixo aperta
+    g.fillStyle = '#d8a888';
+    g.beginPath(); g.ellipse(CX + 32, EYE_Y - 4, 17, 7.5, -0.12, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(70,40,30,0.85)'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(CX + 16, EYE_Y + 1); g.quadraticCurveTo(CX + 32, EYE_Y + 5, CX + 48, EYE_Y - 1); g.stroke();
+    g.strokeStyle = 'rgba(120,70,50,0.5)'; g.lineWidth = 1.3;
+    g.beginPath(); g.moveTo(CX + 18, EYE_Y + 9); g.quadraticCurveTo(CX + 32, EYE_Y + 14, CX + 46, EYE_Y + 7); g.stroke();
+    // as verrugas (a arte: na testa, perto do olho direito e na bochecha esquerda)
+    for (const [x, y, r] of [[CX - 22, EYE_Y - 34, 3.4], [CX - 50, EYE_Y + 14, 2.6], [CX + 44, EYE_Y + 26, 3], [CX + 52, EYE_Y + 34, 2.2]]) {
+      g.fillStyle = 'rgba(150,96,70,0.9)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(230,180,150,0.5)'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.4, 0, Math.PI * 2); g.fill();
+    }
+    beardPaint(g, '#7a3a22', { mustache: '#8a5a40' });
+    const rnd = seeded(2301);
+    g.strokeStyle = 'rgba(210,205,195,0.6)'; g.lineWidth = 1.3; // as mechas grisalhas
+    for (let i = 0; i < 90; i++) { const x = CX - 66 + rnd() * 132, y = 158 + rnd() * 56; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 4, y + 7); g.stroke(); }
+  }, {
+    skin: '#e2b494',
+    eye: { iris: '#4a7ab0', irisLight: '#8ab4dc', w: 12, h: 5.6, tilt: -0.04, lid: 3.6 },
+    brow: { angry: 0.42, thick: 4.6, color: '#b8a898' },
+    mouth: { mouthW: 12, smile: -0.35, lip: 'rgba(150,80,70,0.45)' },
+  }),
+  // MARBAN — TUATHA DÉ DANANN (a forma real, o cadáver do ep. 2): a pele CINZA apodrecida, os olhos todos PRETOS e a
+  // "tatuagem" preta — o "V" curvo atravessando o olho esquerdo (x > CX) e a faixa do lábio ao queixo (wiki "Marban");
+  // a barba e o bigode BRANCOS
+  face_marban_tuatha: face((g) => {
+    g.fillStyle = '#121014';
+    g.beginPath(); // o V curvo, grosso no meio e afinando nas pontas
+    g.moveTo(CX + 18, EYE_Y - 44);
+    g.quadraticCurveTo(CX + 28, EYE_Y + 10, CX + 38, EYE_Y + 46);
+    g.quadraticCurveTo(CX + 50, EYE_Y + 8, CX + 66, EYE_Y - 42);
+    g.lineTo(CX + 58, EYE_Y - 44);
+    g.quadraticCurveTo(CX + 46, EYE_Y - 2, CX + 38, EYE_Y + 26);
+    g.quadraticCurveTo(CX + 32, EYE_Y - 4, CX + 27, EYE_Y - 46);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(40,36,44,0.4)'; g.lineWidth = 1.3; // a pele seca e repuxada, as rugas fundas do cadáver
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 34, EYE_Y + 22); g.quadraticCurveTo(CX + s * 48, EYE_Y + 44, CX + s * 40, EYE_Y + 70); g.stroke(); }
+    for (const dy of [0, 10]) { g.beginPath(); g.moveTo(CX - 44, EYE_Y - 50 + dy); g.quadraticCurveTo(CX, EYE_Y - 58 + dy, CX + 44, EYE_Y - 50 + dy); g.stroke(); }
+    beardPaint(g, '#d8d6d2', { mustache: '#e4e2de' });
+    g.fillStyle = '#121014'; // a faixa do lábio ao queixo, por cima da barba pintada
+    g.beginPath(); g.moveTo(CX - 6, MOUTH_Y + 2); g.lineTo(CX + 6, MOUTH_Y + 2); g.lineTo(CX + 4, 224); g.lineTo(CX - 4, 224); g.closePath(); g.fill();
+  }, {
+    skin: '#8a8690',
+    eye: { iris: '#050406', irisLight: '#141218', sclera: '#0c0a0e', w: 13, h: 6, tilt: 0.12, lid: 2.4 },
+    brow: { angry: 0.3, thick: 3.6, color: '#d8d6d2' },
+    mouth: { mouthW: 12, smile: -0.3, lip: 'rgba(40,36,44,0.6)' },
+  }),
+  // ---------------- FERGUS (A Vigília; wiki "Fergus"): o rosto jovem e sem barba, MUITAS SARDAS, olhos azul-acinzentados
+  // e a cara de preocupado (ansioso e inseguro — cânone), as sobrancelhas ruivas erguidas no meio
+  face_fergus: face((g) => {
+    const rnd = seeded(2201);
+    for (let i = 0; i < 170; i++) {
+      const sx = rnd() < 0.5 ? -1 : 1;
+      const x = CX + sx * (6 + rnd() * 66), y = EYE_Y + 12 + rnd() * 38;
+      g.fillStyle = `rgba(${160 + rnd() * 40 | 0},${76 + rnd() * 30 | 0},42,${0.3 + rnd() * 0.3})`;
+      g.beginPath(); g.arc(x, y, 0.8 + rnd() * 1.5, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = 'rgba(220,120,110,0.18)'; // as bochechas coradas
+    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(CX + sx * 44, EYE_Y + 30, 18, 10, 0, 0, Math.PI * 2); g.fill(); }
+  }, {
+    skin: '#f0c8aa',
+    eye: { iris: '#5a7a98', irisLight: '#9ab8d0', w: 13, h: 6.8, tilt: -0.06, lid: 2.8 },
+    brow: { angry: -0.35, thick: 3.4, color: '#b05024' },
+    mouth: { mouthW: 11, smile: 0.1, lip: 'rgba(170,90,80,0.5)' },
+  }),
+  // a TÚNICA escura (oliva-acinzentada) com as BARRAS AZUIS no decote e a barra bege na bainha (o topo do canvas é o
+  // decote; v desce até a bainha)
+  tunic_fergus: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#3e4034'; g.fillRect(0, 0, 256, 256);
+    const rnd = seeded(2202);
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(0,0,0,${rnd() * 0.08})`; g.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 6, 1 + rnd() * 3); }
+    g.fillStyle = '#4a7aa8'; g.fillRect(0, 0, 256, 10); // a barra azul do decote
+    g.fillStyle = '#c8b48a'; g.fillRect(0, 226, 256, 22); // a barra bege da bainha
+    g.fillStyle = '#4a7aa8'; g.fillRect(0, 222, 256, 4);
+    g.strokeStyle = 'rgba(220,200,150,0.35)'; g.lineWidth = 1; g.setLineDash([3, 3]);
+    g.beginPath(); g.moveTo(0, 14); g.lineTo(256, 14); g.stroke();
+    g.setLineDash([]);
+  }, { wrap: true }),
+  // as MANGAS e as faixas das canelas enroladas em BRANCO e AZUL (cânone)
+  wrap_fergus: () => canvasTex(128, 128, (g) => {
+    g.fillStyle = '#d8d4c8'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#5a8ab8';
+    for (let i = 0; i < 128; i += 24) { g.save(); g.translate(0, i); g.transform(1, 0.25, 0, 1, 0, 0); g.fillRect(0, 0, 128, 7); g.restore(); }
+    g.fillStyle = 'rgba(0,0,0,0.12)';
+    for (let i = 12; i < 128; i += 24) g.fillRect(0, i, 128, 1);
+  }, { wrap: true, repeat: [2, 3] }),
+  // a CAMISA SEM MANGA DE RETALHOS QUADRADOS (cânone): vinho, mostarda, azul, verde e cinza, costurados com a linha clara
+  patch_maedb: () => canvasTex(256, 256, (g) => {
+    const cols = ['#6a1e24', '#b08a2a', '#2a3a6a', '#4a5a3a', '#5a5450', '#8a2a2a', '#3a4a5a', '#7a6a2a'];
+    const rnd = seeded(890);
+    const n = 8, w = 256 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      g.fillStyle = cols[Math.floor(rnd() * cols.length)];
+      g.fillRect(i * w, j * w, w, w);
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(i * w, j * w + w * 0.6, w, w * 0.4); // o pano gasto, mais escuro embaixo
+    }
+    g.strokeStyle = 'rgba(210,190,150,0.55)'; g.lineWidth = 1.2; g.setLineDash([3, 3]);
+    for (let i = 0; i <= n; i++) {
+      g.beginPath(); g.moveTo(i * w, 0); g.lineTo(i * w, 256); g.stroke();
+      g.beginPath(); g.moveTo(0, i * w); g.lineTo(256, i * w); g.stroke();
+    }
+    g.setLineDash([]);
+  }, { wrap: true, repeat: [2, 2] }),
   // ---------------- EILEEN (A Vigília; wiki): pele clara com SARDAS pelo rosto todo, olhos VERDES com o centro
   // castanho (heterocromia central) e os dentes encavalados
   face_eileen: face((g) => {

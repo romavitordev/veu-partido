@@ -178,6 +178,112 @@ da Chama de Proteção (combat/teamSpecials.js → a_vigilia):
 - Bran corre de longe com a lança baixada e crava — "Eu preciso voltar, mais uma vez."
 - Os cinco fecham o círculo, a Chama de Proteção sobe do sigilo numa coluna e todos golpeiam juntos: "Até o amanhecer!"
 
+## Os quatro que fecham a grade (wiki, lida pelo navegador embutido em 2026-11-29)
+Dono, 2026-11-28: "fechar a grade da Vigília com 9" — Maeve, Aed/Cathal/Tadg como UM personagem só, Fergus e Marban.
+Na wiki a "Maeve" se escreve **MAEDB** (pronúncia "Mêiv"). Os quatro são personagens do mestre (Cellbit): não têm ficha
+de RPG, então quase todo kit é PROPOSTA.
+
+### Maedb — A Caçadora
+- Caçadora e LENHADORA de Treb Ciach. Primeira aparição no ep. 1 (perguntando pelos soldados reais). Matou a
+  Assombração do AED que tentou matá-la em casa; morreu no ep. 3, morta por outra Assombração diante da Árvore Anciã, e
+  virou ASSOMBRAÇÃO (a cinemática "O Ataque de Maedb": a Assombração dela fere o Bran gravemente).
+- Personalidade forte; faz tudo só com o seu fiel CÃO DE CAÇA, o **DIN**.
+- Visual (arte de frente e de costas): mulher jovem MUSCULOSA, olhos azuis, cabelo LOIRO LONGO ondulado repartido de
+  lado, CICATRIZES de corte pelo corpo (braços); CAMISA SEM MANGA de RETALHOS QUADRADOS coloridos (vinho, mostarda, azul,
+  verde, cinza) até o quadril; o cinto de couro com a argola e a tira caída; CALÇA vinho-escura LARGA presa por faixas
+  na canela; sapatos de couro baixos; LUVAS de couro até o antebraço; o CURATIVO no antebraço esquerdo; dois CORDÕES
+  dourados no pescoço; a MACHADINHA presa no cinto, na frente do lado esquerdo. Inspirada na cantora Fergie.
+- A ASSOMBRAÇÃO de Maedb (arte da wiki): a mesma silhueta em AZUL-CLARO translúcido, com os cabelos e as mãos se
+  desfazendo em chamas frias e os olhos brancos; a túnica de retalhos ainda aparece por dentro.
+- O DIN: border collie (no cânone, "Irish collie"), marrom bem escuro com as faixas brancas da raça, olhos castanhos;
+  cão de pastoreio e caça. Depois da morte dela foi adotado pela EILEEN e pela ZURI (as sobreviventes).
+- Aed, Cathal e Tadg disputavam o coração dela (o presente do Samhain).
+
+#### Kit no jogo (PROPOSTA, v5.58.0 — src/characters/maedb.js, forms/maedb_assombracao.js, models/din.js)
+- Sangue. Corpo a corpo com o MACHADO DE LENHADORA (pesado, empurra e atordoa mais: passiva Lenhadora); o tiro é a
+  MACHADINHA do cinto (some do cinto enquanto voa).
+- O **DIN** corre do lado dela pelo chão (companion de chão, sem ombro): às vezes dá o bote sozinho.
+  **Din, Pega!** (△+○): ele morde, faz sangrar e ARRASTA o adversário até ela (o pastoreio). **Rastro do Din** (R2+×):
+  o faro do cão mostra o adversário.
+- **Duas Machadinhas** (△+□), **Racha-Lenha** (△+esquiva, golpe pesado), **Cicatrizes** (R2+△: recebe menos dano e
+  quase não é empurrada).
+- Especial **A Caçada de Samhain**: "Din! Pega!" — o Din abre a caçada com a mordida e ela fecha com o "RACHA-TORA!".
+- Transformação **Assombração de Maedb** (+100 de vida; também skin na seleção): o Din não vai junto (ficou com os
+  vivos); no lugar dele o **Grito da Assombração** (medo e atordoamento na frente) e o **Passo da Assombração** (some na
+  névoa azul e surge do lado com o machado); as machadinhas viram de espírito (Morte).
+- Ainda não entra no vínculo "A Vigília" nem na Noite do Samhain (os cinco fantasiados).
+
+### Fergus — O Vigia Diurno
+- 22 anos, IRMÃO MAIS NOVO do Bran ("Corvinho", "Pequeno Corvo" para o Bran); pais Finn e Fiachra. Vigia diurno.
+  Salvou o Gwayne no ep. 1. Morreu no ep. 3 protegendo o Bran de uma Assombração. Sabia ler e escrever (raro em 890).
+- Fala (cânone): "CUIDADO, BRAN!". Ansioso e inseguro, mas sempre tentando tomar a frente.
+- Habilidade (cânone): GUARDIÃO — quando um inimigo ataca um aliado perto, gasta 2 PD e vira o alvo do ataque.
+- Arsenal (cânone): ESPADA pequena com bainha de couro e ESCUDO pequeno de metal com borda de madeira e umbo.
+- Visual: baixo, RUIVO, muitas SARDAS; manto preto de retalhos sobre a túnica preta com detalhes dourados; meias e
+  mangas brancas e azuis; sapatos de couro; cintos. Tem arte de Assombração.
+- Arte de frente (vista em 2026-11-29): cabelo ruivo CURTO e CACHEADO, sem barba; o MANTO PRETO com capuz caído, as
+  FRANJAS, o BROCHE de argola no ombro direito dele e o remendo XADREZ azul no esquerdo; a TÚNICA escura com as barras
+  AZUIS e a barra bege; os antebraços e as canelas ENROLADOS em branco e azul (os cordões azuis cruzados); a espada na
+  bainha marrom na frente do cinto, o escudo pequeno (metal, borda de madeira, umbo) pendurado do lado e as penas azuis.
+- A Assombração de Fergus (arte): o mesmo rapaz em azul translúcido SEM O MANTO, os olhos brancos, as mãos e os pés se
+  desfazendo em chamas frias, ainda com a espada e o escudo.
+
+#### Kit no jogo (PROPOSTA, v5.58.0 — src/characters/fergus.js, forms/fergus_assombracao.js)
+- Conhecimento (o único da vila que sabia ler e escrever). Corpo a corpo "Espada e Escudo": cortes curtos e rápidos, a
+  escudada e a estocada; o tiro é a PEDRADA (o vigia de dia não tem as azagaias do irmão).
+- **Guardião** (R2+×; cânone): ergue o escudo e se joga na frente — segura o golpe que chega e devolve com dois cortes
+  e a escudada. **Cuidado, Bran!** (△+○; a fala é cânone): grita e se joga atrás do escudo, quebrando a defesa.
+- **Anotação do Vigia** (△+□): anota o jeito do adversário, que fica exposto. **Escudo Erguido** (△+L2) e **Pequeno
+  Corvo** (R2+△, o apelido: corre e ataca mais rápido).
+- Especial **Cuidado, Bran!**: segura no escudo, corta, bate com o escudo e fecha com a estocada ("EU SEGURO, IRMÃO!").
+- Transformação **Assombração de Fergus** (+100 de vida; também skin): sem o manto; o Guardião continua, o Grito da
+  Assombração e o Passo da Assombração entram; o especial vira "O Último Escudo".
+- Ainda não entra no vínculo "A Vigília" nem na Noite do Samhain.
+
+### Marban — O Druida (mestre do Mael)
+- O druida de Treb Ciach, mestre do Mael; antigo guerreiro da Vigília. Achado morto na cabana no ep. 2, o cadáver na forma
+  real — ~2,30 m, cinza, apodrecido e carbonizado, o CABELO e a BARBA BRANCOS e longos, os dedos alongados, os olhos
+  completamente pretos (em vida eram AZUIS) e a "tatuagem" preta no rosto (um "V" curvo pelo olho esquerdo e uma faixa
+  do lábio ao queixo); as roupas, os cristais e as folhas viraram PRETO E CINZA. A carta na mão dele dizia que talvez
+  fosse dos **TUATHA DÉ DANANN** — "os povos dos montes", diz a Eileen; ele não sabia ler. É esse o nome usado na
+  Vigília (a wiki associa os Tuatha Dé Danann aos Luzidios, mas a série não usa "Luzidio").
+- Falas (cânone): "Sonhos são momentos fora da ordem natural..." e "Você é um morto que caminha. Você só não sabe disso
+  ainda." Velho experiente e sem paciência. "Marbán" = "cadáver" em gaélico antigo.
+- Visual (a arte de frente e de costas da wiki): velho de testa alta, cabelo e barba LONGOS ruivos com mechas
+  grisalhas, coque atrás; o olho esquerdo meio fechado e verrugas no rosto; manto VERDE longo com as mangas largas e
+  rasgadas (pontas ocre), remendo nas costas da manga; faixa VERDE com musgo no quadril e faixa LARANJA do ombro
+  esquerdo ao chão (vermelha embaixo); cinto de couro, bolsa e cristais pendurados; COROA de corda com chifres de osso
+  e um OLHO turquesa no centro; manta de folhas de sálvia; CAJADO de madeira torcida com pano branco e uma AMETISTA
+  pendurada na corda.
+
+#### Kit no jogo (PROPOSTA, v5.58.0 — src/characters/marban.js, forms/marban_tuatha.js)
+- Morte ("Marbán" é "cadáver" e o corpo era de um dos Tuatha Dé Danann). Corpo a corpo "Cajado do Druida": varridas longas, a batida
+  no chão e a ponta da ametista; o tiro é o RAIO DE AMETISTA.
+- **Fora da Ordem Natural** (△+□; a fala é cânone): o alvo entra num sonho acordado e anda para onde não quer.
+  **Toque do Cadáver** (△+○; "Você é um morto que caminha..."): um dedo no peito e o alvo definha, lento e fraco.
+- **Raízes do Druida** (R2+△), **Chama de Proteção** (R2+×; cânone: o ritual que ele ensinou ao Mael) e **Ervas do
+  Druida** (△+L2, cura e limpa).
+- Especial **O Círculo Fora da Ordem**: varre, bate e ergue com o cajado e crava a ametista no chão ("VOCÊ É UM MORTO
+  QUE CAMINHA.").
+- Transformação **Marban — Tuatha Dé Danann** (+100 de vida; também skin): a forma real do ep. 2 — mais alto
+  (~2,30 m), a pele cinza, os olhos pretos, as faixas pretas no rosto, o cabelo e a barba BRANCOS, os dedos compridos e
+  tudo o mais desbotado em preto e cinza (a ametista vira pedra morta). Entram **O Sonho dos Montes** (o alvo anda em
+  círculos até ele) e o **Passo Longo**; o especial vira "O Cadáver de Treb Ciach".
+- Modelo: tools/blender/char_marban.py (Blender MCP, pela arte de frente e de costas). O cajado é uma bengala de pé
+  (a mão no castão, a ponta no chão), como na arte.
+- Ainda não entra no vínculo "A Vigília" nem na Noite do Samhain.
+
+### Aed, Cathal e Tadg — os Soldados Reais (um personagem só, troca entre os três)
+- Os três soldados do Exército Real da Irlanda que protegiam Treb Ciach (nomes de reis antigos de Connacht); disputavam
+  a Maedb. Uniforme: manto AMARELO E AZUL por cima da COTA DE MALHA, gambesão branco, calça marrom, sapatos de couro,
+  ELMO de metal e cinto.
+- AED ("Ed"): jovem loiro de bigodinho fino, a ALJAVA nas costas (arqueiro); não sabia ler; inseguro. Morreu e virou
+  Assombração na casa da Maedb.
+- CATHAL: meia-idade, careca, corpulento, cavanhaque ruivo grisalho e bigode de pontas curvas, elmo prateado; simpático
+  e bom cozinheiro (a costeleta de porco); arrastado pelos Afogados para o pântano no ep. 2.
+- TADG ("Ted"): meia-idade, barba cheia, cara séria, a BAINHA com a espada; de poucas palavras, ar de superioridade;
+  morto por uma Assombração no Samhain.
+
 ## Próximos da Vigília (títulos do dono, TODO 2026-11-21)
 Zuri (A Curandeira / ?), Mael (O Druida / Herói da Vigília), Gwayne (O Forasteiro / O Morto que Caminha),
 Eileen (A Apicultora / ?). O "?" não deve ser inventado.

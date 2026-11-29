@@ -140,6 +140,12 @@ export function addVictoryClips(CLIPS, k) {
     // Zuri: a faca baixa na direita, a esquerda aberta para a frente (a curandeira que manda ficar parado) e o rosto erguido
     vic_zuri: pose({ sp: [0.02, 0, 0], hd: [-0.15, -0.2, 0], sR: [-0.3, 0.2, -0.25], eR: [-0.5, 0, 0], sL: [-1.3, -0.2, 0.25], eL: [-0.2, 0, 0], lL: [-0.05, 0, 0.12], lR: [0.08, 0, -0.12] }),
     // Eileen: a foice erguida no ombro e a esquerda na cintura, a cabeça inclinada num sorriso torto
+    // Maedb: o machado de lenhadora apoiado no ombro direito, a esquerda na cintura (o Din ao lado) e o queixo erguido
+    // Fergus: a espada pequena erguida para o alto, o escudo no peito e o sorriso de quem ganhou do irmão
+    // Marban: o cajado plantado no chão à frente, as duas mãos em cima, a cabeça erguida e o olhar de quem já sabia
+    vic_marban: pose({ sp: [0.04, 0, 0], hd: [-0.12, -0.15, 0], sR: [-0.9, -0.3, 0.1], eR: [-1.2, 0, 0], sL: [-0.9, 0.35, -0.1], eL: [-1.3, 0, 0], lL: [0, 0, 0.06], lR: [0, 0, -0.06] }),
+    vic_fergus: pose({ sp: [-0.06, 0, 0], hd: [-0.25, 0.1, 0], sR: [-2.9, 0, -0.25], eR: [-0.3, 0, 0], sL: [-0.9, 0.5, 0.3], eL: [-1.7, 0, 0], lL: [-0.1, 0, 0.12], lR: [0.06, 0, -0.12] }),
+    vic_maedb: pose({ sp: [-0.04, 0, 0], hd: [-0.15, -0.2, 0], sR: [-2.5, 0.2, -0.5], eR: [-2.0, 0, 0], sL: [-0.25, -0.3, 0.6], eL: [-1.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),
     vic_eileen: pose({ sp: [-0.03, 0, 0], hd: [0.05, 0.15, 0.25], sR: [-2.4, 0.3, -0.2], eR: [-1.6, 0, 0], sL: [-0.2, -0.4, 0.55], eL: [-1.6, 0, 0], lL: [-0.06, 0, 0.14], lR: [0.06, 0, -0.1] }),
     // Karise: agachada, as adagas abertas dos dois lados, a cabeça baixa no capuz
     vic_karise: pose({ h: -0.12, sp: [0.25, 0, 0], hd: [0.1, 0, 0], sR: [-0.6, 0.3, -0.55], eR: [-0.4, 0, 0], sL: [-0.6, -0.3, 0.55], eL: [-0.4, 0, 0], lL: [-0.35, 0, 0.2], kL: [0.55, 0, 0], lR: [0.25, 0, -0.2], kR: [0.4, 0, 0] }),

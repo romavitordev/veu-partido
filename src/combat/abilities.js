@@ -1268,6 +1268,7 @@ Object.assign(ABILITY_TYPES, {
       if (opp && distXZ(f.pos, opp.pos) < 6) f.yaw = yawTo(f.pos, opp.pos);
       f.anim.play(a.anim || 'point', { restart: true, duration: a.windup + a.recovery });
       world.audio.play('drain', { volume: 0.7 });
+      if (a.shout) f.notify(a.shout, true); // a fala antes do toque (ex.: "Você é um morto que caminha." do Marban)
       const hand = () => f.rig.sockets.handR.getWorldPosition(new THREE.Vector3());
       const aura = world.fx.emitter({ rate: 40, follow: hand, particle: { color: 0x2a2632, kind: 'smoke', speed: 0.4, spread: 0.2, life: 0.5, size: 0.25 } });
       tl.each((t) => {
@@ -2471,6 +2472,7 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
+      if (a.shout) f.notify(a.shout, true); // o grito antes de se jogar (ex.: "CUIDADO, BRAN!" do Fergus)
       const dashTime = a.distance / a.speed;
       // prelude: um gesto antes do avanço (ex.: a provocação teatral da Finta do Arnaldo)
       if (a.preludeAnim) {
@@ -5034,7 +5036,7 @@ Object.assign(ABILITY_TYPES, {
     start(f, a, world) {
       const opp = f.opponent;
       const c = f.companion;
-      if (!c || c.mode === 'bolso' || c.bite) { f.notify('O GAMBÁ ESTÁ ESCONDIDO'); return null; }
+      if (!c || c.mode === 'bolso' || c.bite) { f.notify(a.busy || 'O GAMBÁ ESTÁ ESCONDIDO'); return null; }
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
@@ -5042,7 +5044,8 @@ Object.assign(ABILITY_TYPES, {
       f.notify(a.shout || 'PEGA, GAMBÁ!', true);
       tl.add(0.15, () => {
         if (!opp || opp.state === 'ko' || distXZ(f.pos, opp.pos) > a.range) return;
-        c.leap(opp, { damage: a.damage, bleed: a.bleed, stun: a.stun, label: 'MORDIDA DO GAMBÁ' });
+        // a.herd (o Din da Maedb, PROPOSTA): a mordida PASTOREIA — puxa o alvo até a frente dela
+        c.leap(opp, { damage: a.damage, bleed: a.bleed, stun: a.stun, label: a.label || 'MORDIDA DO GAMBÁ', herd: a.herd, element: a.element });
         c.cd = Math.max(c.cd, 3);
       });
       tl.end(0.45);

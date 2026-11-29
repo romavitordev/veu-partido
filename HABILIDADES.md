@@ -2692,6 +2692,288 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## MAEDB
+
+*A Caçadora: a lenhadora de Treb Ciach, que caça sozinha com o fiel Din* · arma: O machado de lenhadora, as machadinhas do cinto e o Din, o cão de caça
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Machadada | 34 | 2.2 m |  |
+| ○ 2 | Volta do Machado | 34 | 2.2 m |  |
+| ○ 3 | Ombrada | 28 | 1.6 m |  |
+| ○ 4 | Racha-Tora | 44 | 2.2 m |  |
+| ○ 5 | Derrubada | 58 | 2.3 m | finalizador: lança |
+| Frente + ○ | Investida da Caçadora | 36 | 1.8 m |  |
+| Trás + ○ | Recua e Racha | 38 | 1.7 m | invulnerável no começo |
+| Lado + ○ | Machadada Larga | 30 | 2.3 m |  |
+| No ar + ○ | Machado do Alto | 38 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Machado para Cima | 38 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Machado no Toco | 46 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Machadinha
+
+- Dano 28 · alcance 18 m · cooldown 1.6 s · custo 0
+
+### Habilidades
+
+- **Din, Pega!** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 30 · alcance 9 m
+  O Din salta no adversário, morde (faz sangrar) e o arrasta até a frente dela, como um collie com o rebanho. Precisa do adversário a até 9 m.
+- **Duas Machadinhas** — △ + □ / Y + X · custo 20 · cooldown 9 s
+  Arremessa duas machadinhas girando, uma atrás da outra, em leque: pesam na defesa de quem segura.
+- **Racha-Lenha** — △ + L2 / Y + LT · custo 28 · cooldown 11 s · dano 86 · alcance 2.3 m
+  Ergue o machado de lenhadora com as duas mãos e desce por cima com tudo: quebra a defesa e derruba. Aguenta um golpe pequeno depois de firmar os pés; errar deixa ela aberta.
+- **Cicatrizes** — R2 + △ / RT + Y · custo 22 · cooldown 17 s
+  Firma o corpo marcado de cicatrizes: por 6 s leva 25% menos dano, quase não é empurrada e aguenta três golpes sem recuar.
+- **Rastro do Din** — R2 + × / RT + A · custo 18 · cooldown 18 s
+  O Din fareja o rastro do adversário: por 7 s ela corre mais e cada golpe nele sai mais forte.
+
+### Especial: A Caçada de Samhain
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Maedb
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## MAEDB — A ASSOMBRAÇÃO
+
+*Skin: A ASSOMBRAÇÃO (o kit é o do personagem; na Transformação, o da forma)* · arma: O machado de lenhadora, as machadinhas do cinto e o Din, o cão de caça
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Machadada | 34 | 2.2 m |  |
+| ○ 2 | Volta do Machado | 34 | 2.2 m |  |
+| ○ 3 | Ombrada | 28 | 1.6 m |  |
+| ○ 4 | Racha-Tora | 44 | 2.2 m |  |
+| ○ 5 | Derrubada | 58 | 2.3 m | finalizador: lança |
+| Frente + ○ | Investida da Caçadora | 36 | 1.8 m |  |
+| Trás + ○ | Recua e Racha | 38 | 1.7 m | invulnerável no começo |
+| Lado + ○ | Machadada Larga | 30 | 2.3 m |  |
+| No ar + ○ | Machado do Alto | 38 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Machado para Cima | 38 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Machado no Toco | 46 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Machadinha
+
+- Dano 28 · alcance 18 m · cooldown 1.6 s · custo 0
+
+### Habilidades
+
+- **Din, Pega!** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 30 · alcance 9 m
+  O Din salta no adversário, morde (faz sangrar) e o arrasta até a frente dela, como um collie com o rebanho. Precisa do adversário a até 9 m.
+- **Duas Machadinhas** — △ + □ / Y + X · custo 20 · cooldown 9 s
+  Arremessa duas machadinhas girando, uma atrás da outra, em leque: pesam na defesa de quem segura.
+- **Racha-Lenha** — △ + L2 / Y + LT · custo 28 · cooldown 11 s · dano 86 · alcance 2.3 m
+  Ergue o machado de lenhadora com as duas mãos e desce por cima com tudo: quebra a defesa e derruba. Aguenta um golpe pequeno depois de firmar os pés; errar deixa ela aberta.
+- **Cicatrizes** — R2 + △ / RT + Y · custo 22 · cooldown 17 s
+  Firma o corpo marcado de cicatrizes: por 6 s leva 25% menos dano, quase não é empurrada e aguenta três golpes sem recuar.
+- **Rastro do Din** — R2 + × / RT + A · custo 18 · cooldown 18 s
+  O Din fareja o rastro do adversário: por 7 s ela corre mais e cada golpe nele sai mais forte.
+
+### Especial: A Caçada de Samhain
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Maedb
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## FERGUS
+
+*O vigia diurno de Treb Ciach, o irmão mais novo do Bran* · arma: A espada pequena, o escudo pequeno de metal e as pedras do caminho
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Curto | 24 | 1.9 m |  |
+| ○ 2 | Escudada | 26 | 1.6 m |  |
+| ○ 3 | Corte de Volta | 26 | 1.9 m |  |
+| ○ 4 | Estocada | 30 | 2.1 m |  |
+| ○ 5 | Golpe do Vigia | 54 | 2.1 m | finalizador: lança |
+| Frente + ○ | Toma a Frente | 32 | 1.9 m |  |
+| Trás + ○ | Recua e Corta | 32 | 2 m | invulnerável no começo |
+| Lado + ○ | Corte de Passagem | 28 | 1.9 m |  |
+| No ar + ○ | Espada do Alto | 32 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Espada de Baixo | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espada no Chão | 38 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Pedrada
+
+- Dano 18 · alcance 18 m · cooldown 1 s · custo 0
+
+### Habilidades
+
+- **Guardião** — R2 + × / RT + A · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
+  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Cuidado, Bran!** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
+  Grita e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
+- **Anotação do Vigia** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
+  Anota no papel o jeito do adversário: por 7 s ele recebe 15% a mais de dano.
+- **Escudo Erguido** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
+  Ergue o escudo pequeno e segura: por 5 s recebe 35% menos dano e aguenta 2 golpes sem recuar, um pouco mais lento.
+- **Pequeno Corvo** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Respira fundo e vai: por 7 s corre mais e ataca mais rápido.
+
+### Especial: Cuidado, Bran!
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Fergus
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## FERGUS — A ASSOMBRAÇÃO
+
+*Skin: A ASSOMBRAÇÃO (o kit é o do personagem; na Transformação, o da forma)* · arma: A espada pequena, o escudo pequeno de metal e as pedras do caminho
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Curto | 24 | 1.9 m |  |
+| ○ 2 | Escudada | 26 | 1.6 m |  |
+| ○ 3 | Corte de Volta | 26 | 1.9 m |  |
+| ○ 4 | Estocada | 30 | 2.1 m |  |
+| ○ 5 | Golpe do Vigia | 54 | 2.1 m | finalizador: lança |
+| Frente + ○ | Toma a Frente | 32 | 1.9 m |  |
+| Trás + ○ | Recua e Corta | 32 | 2 m | invulnerável no começo |
+| Lado + ○ | Corte de Passagem | 28 | 1.9 m |  |
+| No ar + ○ | Espada do Alto | 32 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Espada de Baixo | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espada no Chão | 38 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Pedrada
+
+- Dano 18 · alcance 18 m · cooldown 1 s · custo 0
+
+### Habilidades
+
+- **Guardião** — R2 + × / RT + A · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
+  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Cuidado, Bran!** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
+  Grita e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
+- **Anotação do Vigia** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
+  Anota no papel o jeito do adversário: por 7 s ele recebe 15% a mais de dano.
+- **Escudo Erguido** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
+  Ergue o escudo pequeno e segura: por 5 s recebe 35% menos dano e aguenta 2 golpes sem recuar, um pouco mais lento.
+- **Pequeno Corvo** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Respira fundo e vai: por 7 s corre mais e ataca mais rápido.
+
+### Especial: Cuidado, Bran!
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Fergus
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## MARBAN
+
+*O druida de Treb Ciach, mestre do Mael* · arma: O cajado de madeira torcida com a ametista amarrada
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Varrida do Cajado | 27 | 2.8 m |  |
+| ○ 2 | Volta do Cajado | 29 | 2.8 m |  |
+| ○ 3 | Paciência Curta | 35 | 2.9 m |  |
+| ○ 4 | A Ponta da Ametista | 54 | 3 m | finalizador: lança |
+| Frente + ○ | Estocada do Velho | 31 | 3.1 m |  |
+| Trás + ○ | Sai da Minha Frente | 29 | 2.8 m |  |
+| Lado + ○ | Giro do Druida | 27 | 2.9 m |  |
+| No ar + ○ | O Cajado Desce | 33 | 2.7 m | desce com impacto |
+| ↑ + ○ (no combo) | O Cajado Ergue | 35 | 2.7 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Cajado na Terra | 39 | 2.7 m | finalizador: derruba |
+
+### Principal (□ / X): Raio de Ametista
+
+- Dano 20 · alcance 20 m · cooldown 1.05 s · custo 0
+
+### Habilidades
+
+- **Fora da Ordem Natural** — △ + □ / Y + X · custo 28 · cooldown 18 s · alcance 11 m
+  "Sonhos são momentos fora da ordem natural...": o alvo na frente entra num sonho acordado e, por alguns segundos, anda numa direção que muda sozinha.
+- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 24 s · dano 36 · alcance 1.7 m
+  "Você só não sabe disso ainda.": um dedo no peito e o alvo definha — dano contínuo, mais lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
+- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 13 s · dano 40 · alcance 15 m
+  Bate o cajado no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.
+- **Chama de Proteção** — R2 + × / RT + A · custo 22 · cooldown 20 s
+  O ritual que ele ensinou ao Mael: a chama amarela envolve o corpo e por 6 s recebe 35% menos dano e aguenta 2 golpes sem recuar.
+- **Ervas do Druida** — △ + L2 / Y + LT · custo 26 · cooldown 22 s
+  Mastiga as ervas da bolsa do druida: recupera vida por 2,5 s e limpa os efeitos.
+- **Passiva — Resistente:** −6% de dano de habilidades recebido
+
+### Especial: O Círculo Fora da Ordem
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: A Forma Real
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## MARBAN — TUATHA DÉ DANANN
+
+*Skin: TUATHA DÉ DANANN (o kit é o do personagem; na Transformação, o da forma)* · arma: O cajado de madeira torcida com a ametista amarrada
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Varrida do Cajado | 27 | 2.8 m |  |
+| ○ 2 | Volta do Cajado | 29 | 2.8 m |  |
+| ○ 3 | Paciência Curta | 35 | 2.9 m |  |
+| ○ 4 | A Ponta da Ametista | 54 | 3 m | finalizador: lança |
+| Frente + ○ | Estocada do Velho | 31 | 3.1 m |  |
+| Trás + ○ | Sai da Minha Frente | 29 | 2.8 m |  |
+| Lado + ○ | Giro do Druida | 27 | 2.9 m |  |
+| No ar + ○ | O Cajado Desce | 33 | 2.7 m | desce com impacto |
+| ↑ + ○ (no combo) | O Cajado Ergue | 35 | 2.7 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Cajado na Terra | 39 | 2.7 m | finalizador: derruba |
+
+### Principal (□ / X): Raio de Ametista
+
+- Dano 20 · alcance 20 m · cooldown 1.05 s · custo 0
+
+### Habilidades
+
+- **Fora da Ordem Natural** — △ + □ / Y + X · custo 28 · cooldown 18 s · alcance 11 m
+  "Sonhos são momentos fora da ordem natural...": o alvo na frente entra num sonho acordado e, por alguns segundos, anda numa direção que muda sozinha.
+- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 24 s · dano 36 · alcance 1.7 m
+  "Você só não sabe disso ainda.": um dedo no peito e o alvo definha — dano contínuo, mais lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
+- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 13 s · dano 40 · alcance 15 m
+  Bate o cajado no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.
+- **Chama de Proteção** — R2 + × / RT + A · custo 22 · cooldown 20 s
+  O ritual que ele ensinou ao Mael: a chama amarela envolve o corpo e por 6 s recebe 35% menos dano e aguenta 2 golpes sem recuar.
+- **Ervas do Druida** — △ + L2 / Y + LT · custo 26 · cooldown 22 s
+  Mastiga as ervas da bolsa do druida: recupera vida por 2,5 s e limpa os efeitos.
+- **Passiva — Resistente:** −6% de dano de habilidades recebido
+
+### Especial: O Círculo Fora da Ordem
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: A Forma Real
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
 ## CASCADIA
 
 *A guerreira mais antiga da Ordo Calamitas, mãe de Caesar — cansada de tudo, principalmente da Celestine* · arma: O khopesh curvo e a espada reta

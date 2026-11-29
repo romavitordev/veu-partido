@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
 import { SPEAR_REST } from '../anim/spearClips.js';
 import { spear } from './ordoWeapons.js';
+import { woodAxe, maedbHatchet } from './weapons.js';
+import { MATERIAL_TEXTURES } from './textures.js';
 
 // AS PEÇAS EM CÓDIGO DA VIGÍLIA (Treb Ciach, 890; lore/A-VIGILIA.md). O corpo, o manto, o cabelo e a fantasia vêm do
 // Blender (tools/blender/char_bran.py); aqui as armas: a lança "JUSTIÇA" (cabo de madeira, ponta de metal), o BROQUEL
@@ -482,4 +484,283 @@ export function addEileenFantasiaProps(rig) {
   rig.props.shield = sh;
   for (const p of ['sackMask', 'twigs', 'blackHood']) if (rig.props[p]) rig.showProp(p, true);
   for (const p of ['hood', 'crown']) if (rig.props[p]) rig.showProp(p, false);
+}
+
+// MAEDB (A Vigília, a lenhadora; lore/A-VIGILIA.md): o MACHADO DE LENHADORA na direita (PROPOSTA; mesma pegada do
+// machado do Aguiar) e a MACHADINHA presa no cinto, na frente do lado esquerdo (cânone: a arte da wiki). Quando ela
+// arremessa a machadinha (□), a do cinto some até voltar.
+export function addMaedbProps(rig) {
+  const axe = woodAxe();
+  inFist(axe, GRIP_HEAVY);
+  rig.sockets.handR.add(axe);
+  rig.props.axe = axe;
+  const h = maedbHatchet();
+  h.rotation.set(0.25, 0.4, 0.15);
+  h.position.set(0.09, 0.02, 0.1);
+  rig.sockets.hip.add(h);
+  rig.props.hatchetBelt = h;
+}
+
+// A ASSOMBRAÇÃO DE MAEDB (a Transformação; a arte da wiki "Assombração de Maedb"): a mesma Maedb, mas o corpo inteiro
+// vira o ESPÍRITO AZUL-CLARO translúcido das Assombrações do Samhain — a túnica de retalhos ainda aparece por baixo do
+// azul — e as mãos e o cabelo soltam chamas frias. As armas também viram espírito.
+const GHOST = new THREE.Color(0x9ad8ff);
+const ghostMats = new WeakMap();
+function ghostly(mat) {
+  if (ghostMats.has(mat)) return ghostMats.get(mat);
+  const m = mat.clone();
+  // a textura colorida (a camisa de retalhos) vira um fantasma liso; o rosto mantém os olhos
+  if (m.map && !/face/i.test(mat.name || '')) m.map = null;
+  if (m.color) m.color.lerp(GHOST, 0.8);
+  if ('emissive' in m) { m.emissive = new THREE.Color(0x1e5a8a); m.emissiveIntensity = 0.55; }
+  m.transparent = true;
+  m.opacity = 0.78;
+  ghostMats.set(mat, m);
+  return m;
+}
+// o corpo inteiro vira espírito (as malhas do .glb e as armas em código) e as chamas frias nas mãos e na cabeça
+function ghostify(rig) {
+  rig.root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.userData.isOutline) return;
+    o.material = Array.isArray(o.material) ? o.material.map(ghostly) : ghostly(o.material);
+  });
+  // as chamas frias das mãos e da cabeça (os cabelos se desfazendo), presas nos soquetes
+  for (const [sock, n, r] of [['handL', 4, 0.07], ['handR', 4, 0.07], ['head', 6, 0.13]]) {
+    if (!rig.sockets[sock]) continue;
+    const fl = new THREE.Group();
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const c = part(new THREE.ConeGeometry(0.03, sock === 'head' ? 0.2 : 0.14, 5), 0, { mat: glowMat(0xbfe8ff, 0.55), outline: false, castShadow: false });
+      c.position.set(Math.cos(a) * r, sock === 'head' ? 0.24 : 0.02, Math.sin(a) * r - (sock === 'head' ? 0.04 : 0));
+      c.rotation.z = Math.cos(a) * 0.3;
+      c.rotation.x = -Math.sin(a) * 0.3;
+      fl.add(c);
+    }
+    rig.sockets[sock].add(fl);
+  }
+}
+export function addMaedbAssombracaoProps(rig) {
+  addMaedbProps(rig);
+  ghostify(rig);
+}
+
+// a ESPADA PEQUENA do Fergus (cânone, arte "Espada e Bainha"): lâmina curta e larga de ferro, a guarda reta, o cabo de
+// couro e o pomo redondo. Mesma convenção da Lâmina da Vigília (o cabo na origem, a lâmina pelo −Y)
+export function fergusSword() {
+  const g = new THREE.Group();
+  const grip = part(new THREE.CylinderGeometry(0.016, 0.018, 0.13, 7), LEATHER);
+  grip.position.y = 0.01;
+  g.add(grip);
+  const pommel = part(new THREE.SphereGeometry(0.026, 8, 6), IRON);
+  pommel.position.y = 0.09;
+  g.add(pommel);
+  const guard = part(new THREE.BoxGeometry(0.026, 0.026, 0.15), IRON);
+  guard.position.y = -0.065;
+  g.add(guard);
+  const blade = part(new THREE.BoxGeometry(0.011, 0.44, 0.05), 0, { mat: toon(0xc8ccd0) });
+  blade.position.y = -0.3;
+  g.add(blade);
+  const fuller = part(new THREE.BoxGeometry(0.013, 0.32, 0.01), 0x8a9098);
+  fuller.position.y = -0.27;
+  g.add(fuller);
+  const tip = part(new THREE.ConeGeometry(0.036, 0.08, 4), 0, { mat: toon(0xc8ccd0) });
+  tip.rotation.x = Math.PI;
+  tip.scale.x = 0.3;
+  tip.position.y = -0.56;
+  g.add(tip);
+  return g;
+}
+
+// o ESCUDO PEQUENO do Fergus (cânone, arte "Escudo"): a face de METAL, a BORDA DE MADEIRA e o UMBO no meio. Mesma
+// convenção do broquel (o disco no plano YZ, a face em +X, a alça na origem)
+export function fergusShield() {
+  const g = new THREE.Group();
+  const face = part(new THREE.CylinderGeometry(0.2, 0.2, 0.025, 24), 0, { mat: toon(0x9aa0a6) });
+  face.rotation.z = Math.PI / 2;
+  g.add(face);
+  const rim = part(new THREE.TorusGeometry(0.2, 0.024, 6, 28), WOOD);
+  rim.rotation.y = Math.PI / 2;
+  g.add(rim);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const rivet = part(new THREE.SphereGeometry(0.01, 6, 4), IRON, { outline: false });
+    rivet.position.set(0.014, Math.cos(a) * 0.16, Math.sin(a) * 0.16);
+    g.add(rivet);
+  }
+  const boss = part(new THREE.SphereGeometry(0.06, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0, { mat: toon(0xc0c4c8) });
+  boss.rotation.z = -Math.PI / 2;
+  boss.position.x = 0.014;
+  g.add(boss);
+  g.position.set(0.05, 0.06, 0);
+  const out = new THREE.Group();
+  out.add(g);
+  return out;
+}
+
+// FERGUS (A Vigília; lore/A-VIGILIA.md): a espada pequena na direita (a pegada da Lâmina da Vigília) e o escudo pequeno
+// no braço esquerdo (a pegada do escudo do Mael Herói); a BAINHA de couro vazia fica pendurada na frente do cinto
+export function addFergusProps(rig) {
+  const sw = fergusSword();
+  sw.rotation.set(...SWORD_ROT);
+  sw.position.y = FIST;
+  rig.sockets.handR.add(sw);
+  rig.props.blade = sw;
+  const sh = fergusShield();
+  sh.rotation.set(0.311, -1.259, -2.378);
+  sh.position.set(0.03, -0.065, -0.013);
+  rig.sockets.handL.add(sh);
+  rig.props.shield = sh;
+  const sheath = new THREE.Group();
+  const body = part(new THREE.BoxGeometry(0.03, 0.46, 0.075), 0x5a3420);
+  body.position.y = -0.23;
+  sheath.add(body);
+  const chape = part(new THREE.ConeGeometry(0.045, 0.07, 4), IRON);
+  chape.rotation.x = Math.PI;
+  chape.scale.x = 0.5;
+  chape.position.y = -0.48;
+  sheath.add(chape);
+  for (const y of [-0.05, -0.3]) {
+    const band = part(new THREE.BoxGeometry(0.036, 0.025, 0.082), LEATHER);
+    band.position.y = y;
+    sheath.add(band);
+  }
+  sheath.rotation.set(0.12, 0, 0.12);
+  sheath.position.set(0.05, -0.02, 0.15);
+  rig.sockets.hip.add(sheath);
+  rig.props.sheath = sheath;
+}
+
+// A ASSOMBRAÇÃO DE FERGUS (a arte da wiki "Assombrado"): o mesmo Fergus SEM O MANTO, todo em azul translúcido, com a
+// espada e o escudo de espírito e as chamas frias
+export function addFergusAssombracaoProps(rig) {
+  addFergusProps(rig);
+  if (rig.props.cloak) rig.showProp('cloak', false);
+  ghostify(rig);
+}
+
+// o CAJADO DO MARBAN (cânone; a arte da wiki, de frente): um galho TORTO e nodoso da altura do peito, o CASTÃO de nó em
+// cima (a mão dele descansa por cima), o PANO BRANCO enrolado logo abaixo e a AMETISTA bruta PENDURADA num cordão.
+// Segurado como bengala (idle_nubi, como a do Damir): o castão na origem, o pé pelo −Y até o chão
+const STAFF_WOOD = 0x8a5a32;
+const STAFF_DARK = 0x5a3a20;
+export function marbanStaff({ dead = false } = {}) {
+  const g = new THREE.Group();
+  const wood = toon(dead ? 0x3a383c : STAFF_WOOD);
+  const dark = toon(dead ? 0x242228 : STAFF_DARK);
+  // a haste torcida: segmentos curtos que serpenteiam (o galho torto da arte) e afinam até o pé
+  const N = 18, y0 = 0.05, y1 = -0.92;
+  let prev = new THREE.Vector3(0, y0, 0);
+  const pts = [prev.clone()];
+  for (let i = 1; i <= N; i++) {
+    const t = i / N;
+    const p = new THREE.Vector3(Math.sin(t * 7.5 + 0.6) * 0.022 * (0.4 + t), y0 + (y1 - y0) * t, Math.cos(t * 5.3) * 0.016 * (0.4 + t));
+    const d = p.clone().sub(prev);
+    const r = 0.021 - t * 0.006 + Math.sin(t * 31) * 0.0018;
+    const seg = part(new THREE.CylinderGeometry(r, r * 1.05, d.length() + 0.012, 7), 0, { mat: i % 4 ? wood : dark });
+    seg.position.copy(prev).add(p).multiplyScalar(0.5);
+    seg.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize());
+    g.add(seg);
+    if (i === 6 || i === 11 || i === 15) { // os nós da madeira
+      const k = part(new THREE.SphereGeometry(r * 1.5, 7, 5), 0, { mat: dark });
+      k.position.copy(p);
+      k.scale.set(1.1, 0.65, 0.9);
+      g.add(k);
+    }
+    prev = p;
+    pts.push(p.clone());
+  }
+  // o CASTÃO: o nó grosso e torto do galho, por cima da mão
+  const knob = part(new THREE.SphereGeometry(0.036, 9, 7), 0, { mat: wood });
+  knob.position.set(0.006, 0.085, 0.004);
+  knob.scale.set(1, 1.25, 0.95);
+  g.add(knob);
+  const knob2 = part(new THREE.SphereGeometry(0.022, 7, 5), 0, { mat: dark });
+  knob2.position.set(-0.02, 0.11, 0.01);
+  g.add(knob2);
+  // o PANO BRANCO enrolado logo abaixo da mão, e o cordão com a AMETISTA bruta pendurada do lado
+  for (let k = 0; k < 4; k++) {
+    const wrap = part(new THREE.TorusGeometry(0.024, 0.006, 5, 12), dead ? 0x5a585e : 0xd8d0c0);
+    wrap.rotation.set(Math.PI / 2 + (k % 2 ? 0.25 : -0.25), 0, 0);
+    wrap.position.copy(pts[3]).add(new THREE.Vector3(0, -0.02 * k, 0));
+    g.add(wrap);
+  }
+  const knot = pts[3].clone().add(new THREE.Vector3(0.02, -0.03, -0.012));
+  const cord = part(new THREE.CylinderGeometry(0.0025, 0.0025, 0.08, 4), 0xc8b890);
+  cord.position.copy(knot).add(new THREE.Vector3(0.006, -0.04, 0));
+  g.add(cord);
+  const gem = new THREE.Group();
+  for (const [x, y, z, s] of [[0, 0, 0, 1], [0.012, 0.012, 0.006, 0.6], [-0.01, -0.01, 0.004, 0.55]]) {
+    const c = part(new THREE.OctahedronGeometry(0.022 * s, 0), 0, { mat: dead ? toon(0x3a3640) : glowMat(0x9a4ae0, 0.3) });
+    c.position.set(x, y, z);
+    c.scale.set(0.8, 1.3, 0.8);
+    c.rotation.set(x * 30, y * 40, 0.3);
+    gem.add(c);
+  }
+  gem.position.copy(knot).add(new THREE.Vector3(0.006, -0.1, 0));
+  g.add(gem);
+  g.userData.gem = gem;
+  return g;
+}
+
+export function addMarbanProps(rig, opts) {
+  const st = marbanStaff(opts);
+  inFist(st, 0); // como a bengala do Damir: o pé no chão na guarda
+  rig.sockets.handR.add(st);
+  rig.props.staff = st;
+}
+
+// MARBAN — TUATHA DÉ DANANN (a forma real; cânone, A Vigília ep. 2): o cadáver de ~2,30 m — tudo nele virou PRETO E
+// CINZA (as roupas, os cristais, as folhas), o CABELO e a BARBA ficaram BRANCOS, a pele cinza, os olhos todos pretos com
+// a "tatuagem" preta (face_marban_tuatha) e os DEDOS alongados. O mesmo modelo, com os materiais trocados em código
+const tuathaMats = new WeakMap();
+const ASHEN = new THREE.Color(0x3a383e);
+let tuathaFaceTex = null;
+function tuathaMat(mat) {
+  if (tuathaMats.has(mat)) return tuathaMats.get(mat);
+  const n = mat.name || '';
+  const m = mat.clone();
+  if (n.endsWith('face_marban')) {
+    if (!tuathaFaceTex) { tuathaFaceTex = MATERIAL_TEXTURES.face_marban_tuatha(); tuathaFaceTex.flipY = false; tuathaFaceTex.needsUpdate = true; }
+    m.map = tuathaFaceTex;
+    m.userData.sharedMap = true;
+  } else if (m.color) {
+    if (/hair_marban|beard/.test(n)) m.color.set(0xe4e2de); // o cabelo e a barba brancos
+    else if (/skin_marban/.test(n)) m.color.set(0x8a8690); // a pele cinza
+    else if (/crowneye_marban_iris/.test(n)) m.color.set(0x0a0a0c);
+    else {
+      // o resto (o manto, as faixas, as folhas, a coroa): desbota em preto e cinza, mantendo só o claro e o escuro
+      const l = m.color.r * 0.3 + m.color.g * 0.59 + m.color.b * 0.11;
+      m.color.setRGB(l, l, l * 1.06).lerp(ASHEN, 0.35);
+      if (m.map && !/face/.test(n)) m.map = null;
+    }
+  }
+  tuathaMats.set(mat, m);
+  return m;
+}
+export function addMarbanTuathaProps(rig) {
+  addMarbanProps(rig, { dead: true });
+  // ~2,30 m, esguio e alongado (cânone): mais alto do que largo; o stats.size da forma acompanha (hitbox e câmera)
+  rig.root.scale.set(1.1, 1.22, 1.1);
+  rig.root.traverse((o) => {
+    if (!o.isMesh || !o.material || o.userData.isOutline) return;
+    if (o.material.name && /marban/.test(o.material.name)) o.material = tuathaMat(o.material);
+  });
+  // os dedos com o dobro do tamanho, finos e meio dobrados, nas duas mãos (a direita por cima do castão)
+  for (const [sock, flip] of [['handL', 1], ['handR', -1]]) {
+    if (!rig.sockets[sock]) continue;
+    const fingers = new THREE.Group();
+    for (let i = 0; i < 4; i++) {
+      const f = part(new THREE.CylinderGeometry(0.007, 0.01, 0.17, 5), 0x8a8690);
+      f.position.set((-0.03 + i * 0.02) * flip, -0.12, 0.018);
+      f.rotation.x = 0.4 + i * 0.05;
+      f.rotation.z = (i - 1.5) * 0.06 * flip;
+      fingers.add(f);
+      const nail = part(new THREE.ConeGeometry(0.008, 0.03, 4), 0x1a181e);
+      nail.position.set(f.position.x, -0.2, 0.05 + i * 0.002);
+      nail.rotation.x = Math.PI + 0.4;
+      fingers.add(nail);
+    }
+    rig.sockets[sock].add(fingers);
+    rig.props['longFingers' + sock] = fingers;
+  }
 }

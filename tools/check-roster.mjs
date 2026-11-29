@@ -86,7 +86,7 @@ try {
 const PAIRS = ids.length * (ids.length - 1);
 ok(validIntroScenes && validIntroPairs === PAIRS && sampleIntro.length === 2 && randomSelectionValid, `introduções: ${PAIRS} confrontos, duas cenas alternadas e aleatórias, sem falas de resultado`);
 ok(validVictoryLines && validVictoryPairs === PAIRS && VICTORY_LINES.kaiser.erin.includes(sampleVictory) && randomSelectionValid, `vitórias: ${PAIRS} confrontos com duas falas selecionáveis aleatoriamente`);
-ok(SEL_FORMS.length === 8 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
+ok(SEL_FORMS.length === 11 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
   const intro = introLines(f.id, o);
   const back = introLines(o, f.id);
   return intro.length === 2 && back.length === 2 && typeof victoryLine(f.id, o) === 'string' && typeof victoryLine(o, f.id) === 'string';
@@ -96,7 +96,7 @@ ok(get('juan_odio')?.origin === 'Mascarados' && get('juan_odio').awakening.form 
   && get('arnaldo').origin === 'Ordo Realitas' && !(get('arnaldo').teams || []).length && get('celestine').origin === 'Ordo Calamitas' && !(get('celestine').teams || []).includes('Portadores'),
 'equipes (2026-11-20): HENRI nos Mascarados → JUAN (Portador) → Portador do Trono; PORTADORES (Juan, Arnaldo) ≠ RELÍQUIAS (Diabo, Deus da Morte, Magistrada, Anfitrião, Ferreiro); OUTRO LADO (Estrangeiro, Amigo, Carniçal); CELESTINE na Ordo Calamitas');
 ok(VICTORY_LINES.anfitriao.default.length >= 16 && new Set(VICTORY_LINES.anfitriao.default).size === VICTORY_LINES.anfitriao.default.length && hostRandomSelectionValid, 'Anfitrião: falas caóticas próprias, variadas e selecionadas aleatoriamente');
-ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
+ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,MAEDB,MAEDB — A ASSOMBRAÇÃO,FERGUS,FERGUS — A ASSOMBRAÇÃO,MARBAN,MARBAN — TUATHA DÉ DANANN,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
 const jae = get('jae');
 ok(jae && jae.origin === 'Mascarados' && jae.element === 'intencao' && jae.awakening.form === 'jae_x' && jae.awakening.scene === 'hood' && ['dashStrike', 'shadowVeil', 'teleportBehind', 'whisperZone'].every((t) => jae.abilities.some((a) => a.type === t)) && jae.abilities.find((a) => a.type === 'dashStrike').blind > 0 && jae.abilities.find((a) => a.type === 'teleportBehind').strike && jae.passives.some((p) => p.type === 'backstab' && p.surprised), 'Jae: Mascarada de Intenção (tocou a Coroa) — Punhal X (cega), Shhh... (some nas sombras), Assassinato Furtivo (apunhala as costas), Zona dos Sussurros, bônus em desprevenido e o Capuz de X');
 const dalmo = get('dalmo');
@@ -185,6 +185,42 @@ const maelFSkin = get('mael_heroi');
 const maelF = getForm('mael_heroi');
 ok(mael && mael.origin === 'A Vigília' && mael.model === 'mael' && ['machadada', 'chamado', 'raizes', 'chamaProtecao'].every((id) => mael.abilities.some((a) => a.id === id)) && mael.special.type === 'protectionCircle' && mael.awakening.form === 'mael_heroi' && mael.stats.maxEnergy === 120, 'Mael: machadinha, Chamado, Raízes, Chama de Proteção, o Círculo do Samhain e o Herói da Vigília');
 ok(maelFSkin && maelFSkin.skinOf === 'mael' && maelFSkin.baseId === 'mael' && maelFSkin.model === 'mael_heroi' && maelFSkin.abilities === get('mael').abilities && maelFSkin.special === get('mael').special && maelFSkin.awakening.form === 'mael_heroi' && maelF && maelF.form && maelF.baseId === 'mael' && maelF.abilities.some((a) => a.id === 'capaFolhas' && a.residue === 'leaves') && !maelF.awakening, 'Mael — Herói da Vigília: a máscara de casca, a capa de folhas e a skin na seleção (o kit do base)');
+// MAEDB (A Vigília, 2026-11-29): o machado de lenhadora, a machadinha do cinto e o DIN como companheiro de chão que
+// pastoreia; a Assombração de Maedb como Transformação e skin (sem o Din)
+const mae = get('maedb');
+const maeSkin = get('maedb_assombracao');
+const maeF = getForm('maedb_assombracao');
+ok(mae && mae.origin === 'A Vigília' && mae.model === 'maedb' && mae.companion && mae.companion.kind === 'din' && mae.companion.ground
+  && ['dinPega', 'duasMachadinhas', 'rachaLenha', 'cicatrizes', 'rastroDin'].every((id) => mae.abilities.some((a) => a.id === id))
+  && mae.abilities.find((a) => a.id === 'dinPega').herd > 0 && mae.ranged.visual === 'maedbHatchet' && mae.special.hits.some((h) => h.companion)
+  && mae.awakening.form === 'maedb_assombracao'
+  && maeSkin && maeSkin.skinOf === 'maedb' && maeSkin.abilities === mae.abilities && maeF && maeF.form && maeF.companion === null
+  && maeF.abilities.some((a) => a.id === 'passoAssombracao') && !maeF.awakening,
+'Maedb: o machado de lenhadora, a machadinha, o Din que pastoreia, A Caçada de Samhain e a Assombração de Maedb (forma e skin, sem o Din)');
+// FERGUS (A Vigília, 2026-11-29): a espada pequena e o escudo pequeno, o GUARDIÃO (cânone) como contra-ataque no
+// escudo, o "Cuidado, Bran!" e a Assombração de Fergus como Transformação e skin
+const fgs = get('fergus');
+const fgsSkin = get('fergus_assombracao');
+const fgsF = getForm('fergus_assombracao');
+ok(fgs && fgs.origin === 'A Vigília' && fgs.model === 'fergus'
+  && ['guardiao', 'cuidadoBran', 'anotacao', 'escudoErguido', 'pequenoCorvo'].every((id) => fgs.abilities.some((a) => a.id === id))
+  && fgs.abilities.find((a) => a.id === 'guardiao').type === 'arenaCounterStance' && fgs.abilities.find((a) => a.id === 'cuidadoBran').shout === 'CUIDADO, BRAN!'
+  && fgs.awakening.form === 'fergus_assombracao'
+  && fgsSkin && fgsSkin.skinOf === 'fergus' && fgsSkin.abilities === fgs.abilities && fgsF && fgsF.form
+  && fgsF.abilities.some((a) => a.id === 'passoAssombracao') && fgsF.abilities.some((a) => a.id === 'guardiao') && !fgsF.awakening,
+'Fergus: espada e escudo pequenos, o Guardião no escudo, o "Cuidado, Bran!" e a Assombração de Fergus (forma e skin)');
+// MARBAN (A Vigília, 2026-11-29): o cajado com a ametista, os sonhos "fora da ordem natural", o Toque do Cadáver, a
+// Chama de Proteção (o ritual que ele ensinou ao Mael) e a forma real (Tuatha Dé Danann) como Transformação e skin
+const mbn = get('marban');
+const mbnSkin = get('marban_tuatha');
+const mbnF = getForm('marban_tuatha');
+ok(mbn && mbn.origin === 'A Vigília' && mbn.model === 'marban'
+  && ['sonhos', 'toqueCadaver', 'raizesDruida', 'chamaProtecao', 'ervasDruida'].every((id) => mbn.abilities.some((a) => a.id === id))
+  && mbn.abilities.find((a) => a.id === 'sonhos').type === 'mentalMaze' && mbn.abilities.find((a) => a.id === 'toqueCadaver').type === 'deathTouch'
+  && mbn.awakening.form === 'marban_tuatha'
+  && mbnSkin && mbnSkin.skinOf === 'marban' && mbnSkin.abilities === mbn.abilities && mbnF && mbnF.form && mbnF.stats.size > 1.1
+  && mbnF.abilities.some((a) => a.id === 'espiralMontes' && a.type === 'hypnoSpiral') && mbnF.abilities.some((a) => a.id === 'passoLongo') && !mbnF.awakening,
+'Marban: o cajado com a ametista, os sonhos, o Toque do Cadáver e a forma real dos Tuatha Dé Danann (forma e skin)');
 const gwa = get('gwayne');
 const gwaFSkin = get('gwayne_morto');
 const gwaF = getForm('gwayne_morto');

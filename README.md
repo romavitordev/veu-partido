@@ -143,7 +143,14 @@ npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
 - **Transtornados (1):** Cristino.
 - **PSIKOLERA (5):** Eloy Furtado, Cindy Lopes, Caio Teles, Franco, Alê.
 - **Vampiros (5):** Raziel, Sabara, Alvira, Velisar, Zéfero.
-- **A Vigília (5):** Bran, Mael, Gwayne, Zuri, Eileen. Cada um tem a fantasia do Samhain como **skin** na seleção
+- **A Vigília (8):** Bran, Mael, Gwayne, Zuri, Eileen, Maedb, Fergus, Marban. O **Marban**, o druida mestre do Mael,
+  luta com o cajado torcido da ametista: "Fora da Ordem Natural" tira o adversário do rumo, o **Toque do Cadáver** o
+  faz definhar e a Chama de Proteção é o ritual que ele ensinou ao Mael; a transformação é a forma real, **Marban — Tuatha
+  Dé Danann**. O **Fergus**, irmão mais novo do Bran, luta
+  com a espada e o escudo pequenos: o **Guardião** segura o golpe no escudo e devolve, e o "Cuidado, Bran!" se joga
+  atrás do escudo; a transformação é a **Assombração de Fergus**. A **Maedb** luta com o machado de lenhadora e as
+  machadinhas, com o **Din** (o border collie) correndo do lado: "Din, pega!" morde e arrasta o adversário até ela; a
+  transformação é a **Assombração de Maedb** (também skin na seleção). Os cinco primeiros: cada um tem a fantasia do Samhain como **skin** na seleção
   (RB/LB): mesmo kit do personagem; ao se transformar na luta, ganha o kit da forma (O Inquebrável, Herói da Vigília,
   O Morto que Caminha, Guerreira da Vigília e Eileen — A Sobrevivente). Com 3 ou mais na Batalha em Equipe, o especial
   em equipe é **A Noite do Samhain**: os cinco fantasiados, cada um com o próprio golpe, e a Chama de Proteção no fim. Só Zuri + Eileen, o especial

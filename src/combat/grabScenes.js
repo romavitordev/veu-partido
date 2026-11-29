@@ -190,6 +190,12 @@ export const GRAB_SCENES = {
   gwayne: scene({ ...S('knee', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('thrust', 0.3), fx: { kind: 'stab' }, sound: 'bladeHit' }, { anim: 'knife_final', fx: 'throat', sound: 'slashFinal' }),
   // ZURI: o corte curto, a joelhada e a faca no ponto que ela leu; EILEEN: o talho, o chute baixo e a colheita da foice
   zuri: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('knee', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'knife_final', fx: 'throat', sound: 'slashFinal' }),
+  // MAEDB: a ombrada, o cabo do machado na cara e o Racha-Tora por cima
+  // FERGUS: o escudo na cara, o corte curto e a estocada
+  // MARBAN: o cajado na barriga, a varrida e a batida da ametista no chão
+  marban: scene({ ...S('hammer_h', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hammer_diag', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'slashFinal' }),
+  fergus: scene({ ...S('hook_l', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
+  maedb: scene({ ...S('shoulder_bash', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'slash_v', fx: 'slam', sound: 'slashFinal' }),
   eileen: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('kick_low', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'slash_finisher', fx: 'slam', sound: 'slashFinal' }),
   // RUBENS: duas marteladas curtas e a martelada no chão
   rubens: scene({ ...S('hammer_h', 0.3), fx: { kind: 'smash' }, sound: 'heavyPunch' }, { ...S('hammer_diag', 0.3), fx: { kind: 'smash' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'heavyPunch' }),
@@ -288,6 +294,9 @@ GRAB_SCENES.bran_inquebravel = GRAB_SCENES.bran; // O Inquebrável agarra como o
 GRAB_SCENES.mael_heroi = GRAB_SCENES.mael; // o Herói da Vigília agarra como o Mael
 GRAB_SCENES.gwayne_morto = GRAB_SCENES.gwayne; // O Morto que Caminha agarra como o Gwayne
 GRAB_SCENES.zuri_guerreira = GRAB_SCENES.zuri; // a Guerreira da Vigília agarra como a Zuri
+GRAB_SCENES.maedb_assombracao = GRAB_SCENES.maedb;
+GRAB_SCENES.fergus_assombracao = GRAB_SCENES.fergus; // a Assombração agarra como o Fergus
+GRAB_SCENES.marban_tuatha = GRAB_SCENES.marban; // a forma real agarra como o Marban
 GRAB_SCENES.eileen_fantasia = GRAB_SCENES.eileen; // a Eileen fantasiada agarra como a Eileen
 GRAB_SCENES.juan_odio = GRAB_SCENES.juan; // o Ódio do Diabo agarra como o Juan (as garras no lugar da faca)
 // CARNIÇAL: as duas garras e, com a vítima presa, encara de perto — a espiral da testa entra na mente — e rasga

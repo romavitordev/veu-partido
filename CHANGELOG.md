@@ -1,5 +1,13 @@
 # Changelog
 
+## v5.58.0 — Os Outros da Vigília
+
+- NOVA LUTADORA DA VIGÍLIA — MAEDB: a caçadora de machado de lenhadora e machadinhas, com o DIN, o border collie, correndo do lado — "Din, pega!" morde e arrasta o adversário até ela. Transformação (e skin): a ASSOMBRAÇÃO DE MAEDB.
+- NOVO LUTADOR DA VIGÍLIA — FERGUS: o irmão caçula do Bran, com a espada e o escudo pequenos — o GUARDIÃO segura o golpe no escudo e devolve, e o "Cuidado, Bran!" se joga atrás do escudo. Transformação (e skin): a ASSOMBRAÇÃO DE FERGUS.
+- NOVO LUTADOR DA VIGÍLIA — MARBAN: o druida velho e sem paciência, mestre do Mael, com o cajado torcido da ametista — "Fora da Ordem Natural" tira o adversário do rumo, o TOQUE DO CADÁVER ("Você é um morto que caminha.") o faz definhar, as Raízes do Druida prendem, a Chama de Proteção é o ritual que ele ensinou ao Mael e as Ervas do Druida curam. Especial: O CÍRCULO FORA DA ORDEM.
+- Transformação (e skin) do Marban — TUATHA DÉ DANANN: a forma real, um dos povos dos montes — mais alto, a pele cinza, os olhos pretos, as faixas pretas no rosto, o cabelo e a barba brancos e os dedos longos, tudo desbotado em preto e cinza. Entram O Sonho dos Montes (o alvo anda em círculos até ele) e o Passo Longo.
+- Falas de abertura e de vitória dos três novos com a Vigília e o resto do elenco; retratos na página Sobre.
+
 ## v5.57.0 — As Sobreviventes de Treb Ciach
 
 - ZURI + EILEEN — especial em dupla com cena própria, AS SOBREVIVENTES DE TREB CIACH: a Eileen cobre o alvo com a fumaça do apicultor e estoura o pote de abelhas no meio dela, a Zuri sai da fumaça, acende os três pontos fracos e corta um por um, e no fim as duas, costas com costas, acertam juntas — "Sobrou a gente." / "Então a gente basta."

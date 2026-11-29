@@ -477,6 +477,46 @@ export const VOICES = {
       any: [(o) => `Tu respira alto, ${o.name}. Já sei onde bater.`, (o) => `Depois eu te remendo, ${o.name}. Se der.`],
     },
   },
+  // MARBAN (A Vigília): o druida velho e sem paciência, mestre do Mael — e um dos Tuatha Dé Danann escondido (PROPOSTA; as duas
+  // frases entre aspas na abertura são do cânone)
+  marban: {
+    open: {
+      ally: (o) => `${o.name}. Fica perto e não atrapalha.`,
+      rival: (o) => `${o.name}. Você é um morto que caminha. Você só não sabe disso ainda.`,
+      any: [(o) => `Sonhos são momentos fora da ordem natural, ${o.name}...`, (o) => `Anda logo, ${o.name}. Eu sou velho e não tenho paciência.`],
+    },
+    reply: {
+      ally: (o) => `Hm. Pelo menos tu sabe segurar uma arma, ${o.name}.`,
+      rival: (o) => `Fala mais, ${o.name}. Eu já enterrei gente que falava mais.`,
+      any: [(o) => `Eu sou mais velho que o teu nome, ${o.name}.`, (o) => `Tu não sabe o que está vendo, ${o.name}. Ninguém sabe.`],
+    },
+  },
+  // FERGUS (A Vigília): o vigia diurno, irmão mais novo do Bran; ansioso, falante, sempre querendo tomar a frente (PROPOSTA)
+  fergus: {
+    open: {
+      ally: (o) => `${o.name}! Fica atrás de mim. Eu sei, eu sou baixo, mas fica.`,
+      rival: (o) => `${o.name}. Eu anotei tudo sobre ${o.group}. Tudo!`,
+      any: [(o) => `Eu sou o vigia de dia, ${o.name}. Eu vejo tudo.`, (o) => `Tá, ${o.name}. Respira, Fergus. Respira.`],
+    },
+    reply: {
+      ally: (o) => `Vai, ${o.name}! Eu cuido das tuas costas!`,
+      rival: (o) => `Fala o que quiser, ${o.name}. Meu irmão é o Bran.`,
+      any: [(o) => `Eu tô tremendo, ${o.name}, mas é de frio.`, (o) => `Cuidado, ${o.name}. O escudo é pequeno, mas é teimoso.`],
+    },
+  },
+  // MAEDB (A Vigília): a caçadora e lenhadora; personalidade forte, de poucas palavras, sempre com o Din (PROPOSTA)
+  maedb: {
+    open: {
+      ally: (o) => `${o.name}. Fica do meu lado. O Din já te farejou.`,
+      rival: (o) => `${o.name}. O Din não gosta de ${o.group}. Nem eu.`,
+      any: [(o) => `Já racho lenha desde cedo, ${o.name}. Tu não é mais duro que um carvalho.`, (o) => `Quieto, Din. Deixa ${o.name} vir.`],
+    },
+    reply: {
+      ally: (o) => `Vai na frente, ${o.name}. O Din fecha por trás.`,
+      rival: (o) => `Fala o que quiser, ${o.name}. O machado responde.`,
+      any: [(o) => `Tu fala muito, ${o.name}. Eu caço em silêncio.`, (o) => `O Din tá rosnando pra ti, ${o.name}. Ele nunca erra.`],
+    },
+  },
   // EILEEN (A Vigília): a apicultora teimosa e calorosa; fala das abelhas e de tentar de novo (PROPOSTA)
   eileen: {
     open: {

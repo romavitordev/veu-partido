@@ -8,7 +8,7 @@ import { addFireZone } from './cristinoAbilities.js';
 import { inBounds } from './positioning.js';
 import { distXZ } from '../core/util.js';
 import { glowMat } from '../models/rig.js';
-import { knife, leoneKnife, mutilatorAxe, baluAxe, demonMace, chaosSkate, chainHatchet, ironMace, flameArrow, vigiliaArrow, huntArrow, woodBarrel, barBottle } from '../models/weapons.js';
+import { knife, leoneKnife, mutilatorAxe, baluAxe, demonMace, chaosSkate, chainHatchet, maedbHatchet, ironMace, flameArrow, vigiliaArrow, huntArrow, woodBarrel, barBottle } from '../models/weapons.js';
 import { khopesh, spear, doubleDagger } from '../models/ordoWeapons.js';
 import { createMistZone } from './abilities.js';
 import { addBloodPool } from './bloodPools.js';
@@ -387,6 +387,18 @@ const VISUALS = {
     const mace = demonMace();
     mace.position.y = 0.33;
     spin.add(mace);
+    g.add(spin);
+    g.userData.tumble = spin;
+    return g;
+  },
+  // MAEDB: a machadinha do cinto arremessada, girando de ponta a ponta
+  maedbHatchet() {
+    const g = new THREE.Group();
+    const spin = new THREE.Group();
+    const h = maedbHatchet();
+    h.position.y = 0.14;
+    h.scale.setScalar(1.25);
+    spin.add(h);
     g.add(spin);
     g.userData.tumble = spin;
     return g;

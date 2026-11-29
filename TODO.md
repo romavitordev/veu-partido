@@ -915,6 +915,17 @@ baixado sem o OK do dono.
         **Maeve**; **Aed, Cathal e Tadg como UM personagem só** (dá para intercalar entre os três na luta, como a troca
         do Fernando/Luciano); **Fergus** (irmão do Bran); **Marban** (o druida mestre do Mael). Conferir cânone na wiki e
         nos episódios antes (o que não for cânone, PROPOSTA).
+        - [x] (v5.58.0) **Maedb** (a grafia da wiki) com o cão **Din** do lado (border collie, morde e arrasta o
+          adversário até ela) e a **Assombração de Maedb** como transformação e skin. Modelo feito e conferido no Blender MCP
+          (franja de lado com o rosto livre). Falta: entrar no vínculo "A Vigília" / na Noite do Samhain.
+        - [x] (v5.58.0) **Fergus** (irmão do Bran): espada pequena e escudo pequeno, o **Guardião** como contra-ataque
+          no escudo, o "Cuidado, Bran!" e a **Assombração de Fergus** (sem o manto) como transformação e skin. Modelo
+          feito no Blender MCP.
+        - [x] (v5.58.0) **Marban** (o druida mestre do Mael; em segredo um dos Tuatha Dé Danann): cajado torcido com a ametista,
+          "Fora da Ordem Natural" (os sonhos), o Toque do Cadáver, as raízes, a Chama de Proteção e **Marban — Tuatha Dé Danann**
+          (a forma real do ep. 2: tudo em preto e cinza, cabelo e barba brancos, faixas pretas, dedos longos, mais alto) como transformação e skin. Modelo feito no
+          Blender MCP e refeito pela arte de frente e de costas da wiki.
+        - [ ] **Aed / Cathal / Tadg** como um personagem só, com troca entre os três.
       - [x] (v5.53.0: cada equipe começa numa linha nova; as setas pulam os buracos) **Arrumar a grade da seleção** (dono, 2026-11-28): grupos de 5 lutadores deixam buraco na grade de 3 colunas;
         ver o que dá para ajustar (o dono acha que não tem muito o que fazer).
       - [x] (v5.53.0) **Curandeiros curam o parceiro** (dono, 2026-11-28): na assistência da Batalha em Equipe (Zuri,
