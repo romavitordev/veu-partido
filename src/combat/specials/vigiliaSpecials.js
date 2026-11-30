@@ -7,7 +7,9 @@ import { splitDamage, trySpecialBlock } from './common.js';
 import { sigilMap, emberBurst, rootSnap } from '../../fx/vigiliaFx.js';
 import { igniteFighter } from '../burn.js';
 import { stingSwarm } from '../bees.js';
-import { overShoulder, impactClose, faceClose, lowAngle, socketClose, orbit, pullBack } from '../../camera/shots.js';
+import { overShoulder, impactClose, faceClose, lowAngle, socketClose, orbit, pullBack, twoShot } from '../../camera/shots.js';
+import { buildModel } from '../../models/index.js';
+import { Animator } from '../../anim/Animator.js';
 
 // ESPECIAIS PRÓPRIOS DA VIGÍLIA (Treb Ciach, 890; lore/A-VIGILIA.md). As cenas são PROPOSTA.
 //   protectionCircle  MAEL — O Círculo do Samhain: o druida aprendiz do Marban risca no chão o SÍMBOLO DO RITUAL DA CHAMA

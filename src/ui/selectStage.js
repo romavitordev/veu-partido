@@ -92,6 +92,19 @@ export class SelectStage {
       const anim = new Animator(rig, def.anims);
       anim.play('idle', { blend: 0 });
       e = { def, rig, anim };
+      if (id === 'aed') {
+        const sign = side === 0 ? 1 : -1;
+        const rigC = buildModel('cathal');
+        const animC = new Animator(rigC, { idle: 'idle_aguiar', victory: 'vic_cathal', run: 'run' });
+        animC.play('idle', { blend: 0 });
+        const rigT = buildModel('tadg');
+        const animT = new Animator(rigT, { idle: 'idle_fist', victory: 'vic_tadg', run: 'run' });
+        animT.play('idle', { blend: 0 });
+        e.trio = [
+          { rig: rigC, anim: animC, ox: -0.58 * sign, oz: -0.28, rot: 0.35 * sign },
+          { rig: rigT, anim: animT, ox: 0.54 * sign, oz: -0.28, rot: 0.55 * sign },
+        ];
+      }
       this.cache[side].set(id, e);
     }
     return e;
@@ -102,12 +115,19 @@ export class SelectStage {
     const S = this.sides[side];
     if (S.cur && S.cur.id === id) {
       if (locked && !S.cur.locked) this.lock(side);
-      if (!locked && S.cur.locked) { S.cur.locked = false; S.cur.e.anim.play('idle', { blend: 0.2 }); }
+      if (!locked && S.cur.locked) {
+        S.cur.locked = false;
+        S.cur.e.anim.play('idle', { blend: 0.2 });
+        if (S.cur.e.trio) for (const m of S.cur.e.trio) m.anim.play('idle', { blend: 0.2 });
+      }
       return;
     }
     // o anterior sai deslizando para a lateral
     // trocas rápidas: só o último sai deslizando; os mais antigos somem na hora
-    for (const l of S.leaving) this.scene.remove(l.e.rig.root);
+    for (const l of S.leaving) {
+      this.scene.remove(l.e.rig.root);
+      if (l.e.trio) for (const m of l.e.trio) this.scene.remove(m.rig.root);
+    }
     S.leaving = [];
     if (S.cur) S.leaving.push({ ...S.cur, t: 0 });
     const e = this.rigFor(side, id);
@@ -119,6 +139,16 @@ export class SelectStage {
     e.rig.root.scale.setScalar(1);
     e.anim.play('run', { blend: 0 });
     this.scene.add(e.rig.root);
+    if (e.trio) {
+      for (const m of e.trio) {
+        m.rig.root.visible = true;
+        m.rig.root.position.set(ENTER_FROM[side] + m.ox, 0, 0.4 + m.oz);
+        m.rig.root.rotation.y = (side === 0 ? 0.45 : -0.45) + m.rot;
+        m.rig.root.scale.setScalar(1);
+        m.anim.play('run', { blend: 0 });
+        this.scene.add(m.rig.root);
+      }
+    }
     S.cur = { id, e, t: 0, locked: false };
     S.glow.material.color.set(e.def.energyColor ?? P_COLORS[side]);
     if (locked) this.lock(side);
@@ -129,6 +159,9 @@ export class SelectStage {
     if (!S.cur) return;
     S.cur.locked = true;
     S.cur.e.anim.play('victory', { restart: true, blend: 0.1 });
+    if (S.cur.e.trio) {
+      for (const m of S.cur.e.trio) m.anim.play('victory', { restart: true, blend: 0.1 });
+    }
     S.pulseT = 0;
     S.pulse.material.color.set(S.cur.e.def.energyColor ?? P_COLORS[side]);
   }
@@ -183,16 +216,34 @@ export class SelectStage {
         c.t += dt;
         const k = Math.min(1, c.t / 0.35);
         const ease = 1 - (1 - k) ** 3;
-        c.e.rig.root.position.x = ENTER_FROM[s] + (this.sideX(s) - ENTER_FROM[s]) * ease;
-        c.e.rig.root.position.z = 0.4 * (1 - ease);
+        const curX = ENTER_FROM[s] + (this.sideX(s) - ENTER_FROM[s]) * ease;
+        const curZ = 0.4 * (1 - ease);
+        c.e.rig.root.position.x = curX;
+        c.e.rig.root.position.z = curZ;
         if (k >= 1 && !c.locked && c.e.anim.currentName !== c.e.anim.resolve('idle')) c.e.anim.play('idle', { blend: 0.15 });
         c.e.anim.update(dt);
+        if (c.e.trio) {
+          for (const m of c.e.trio) {
+            m.rig.root.position.x = curX + m.ox;
+            m.rig.root.position.z = curZ + m.oz;
+            if (k >= 1 && !c.locked && m.anim.currentName !== m.anim.resolve('idle')) m.anim.play('idle', { blend: 0.15 });
+            m.anim.update(dt);
+          }
+        }
       }
       for (const l of S.leaving) {
         l.t += dt;
         const k = Math.min(1, l.t / 0.25);
-        l.e.rig.root.position.x = this.sideX(s) + (ENTER_FROM[s] - this.sideX(s)) * k * k;
+        const leaveX = this.sideX(s) + (ENTER_FROM[s] - this.sideX(s)) * k * k;
+        l.e.rig.root.position.x = leaveX;
         l.e.anim.update(dt);
+        if (l.e.trio) {
+          for (const m of l.e.trio) {
+            m.rig.root.position.x = leaveX + m.ox;
+            m.anim.update(dt);
+            if (k >= 1) this.scene.remove(m.rig.root);
+          }
+        }
         if (k >= 1) { this.scene.remove(l.e.rig.root); l.done = true; }
       }
       S.leaving = S.leaving.filter((l) => !l.done);
@@ -209,7 +260,16 @@ export class SelectStage {
   }
 
   dispose() {
-    for (const m of this.cache) for (const e of m.values()) { e.rig.root.traverse((o) => { if (o.geometry && !o.userData.sharedGeometry) o.geometry.dispose(); }); disposeSkeletons(e.rig.root); }
+    for (const m of this.cache) for (const e of m.values()) {
+      e.rig.root.traverse((o) => { if (o.geometry && !o.userData.sharedGeometry) o.geometry.dispose(); });
+      disposeSkeletons(e.rig.root);
+      if (e.trio) {
+        for (const tr of e.trio) {
+          tr.rig.root.traverse((o) => { if (o.geometry && !o.userData.sharedGeometry) o.geometry.dispose(); });
+          disposeSkeletons(tr.rig.root);
+        }
+      }
+    }
     for (const S of this.sides) for (const b of S.back) b.rig.root.traverse((o) => { if (o.geometry && !o.userData.sharedGeometry) o.geometry.dispose(); });
     this.cache = [new Map(), new Map()];
     if (this.bgTex) this.bgTex.dispose();
