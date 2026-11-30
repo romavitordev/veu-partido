@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.58.0';
+export const VERSION = '5.59.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '5.59.0',
+    date: '2026-11-29',
+    title: 'Os Soldados de Treb Ciach',
+    items: [
+      'AED, CATHAL E TADG — três soldados da Vigília em um só lutador: alterne entre eles durante a luta. Aed ataca com arco e flechas, Cathal parte para o corpo a corpo e Tadg luta com espada; cada troca traz um golpe de entrada. Aed também pode se transformar na Assombração de Aed.',
+      'SANTO BERÇO (A NOITE): uma nova versão do cenário, tomada pela névoa que vem do Labirinto Infinito, com céu escuro, cristais acesos e o Símbolo Espiral brilhando na praça.',
+      'Ajustes nos golpes do Guardião e no cartão dos três soldados na seleção.',
+    ],
+  },
   {
     v: '5.58.0',
     date: '2026-11-29',
