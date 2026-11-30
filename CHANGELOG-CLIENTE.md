@@ -2,6 +2,11 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v5.58.5 — Os Soldados de Treb Ciach
+- AED, CATHAL E TADG: três soldados da Vigília em um só lutador. Alterne entre eles durante a luta: Aed ataca com arco e flechas, Cathal parte para o corpo a corpo e Tadg luta com espada. Cada troca traz um golpe de entrada e a vida é compartilhada pelo trio. Aed também pode se transformar na Assombração de Aed.
+- SANTO BERÇO (A NOITE): nova versão do cenário, com a névoa do Labirinto Infinito cobrindo a praça, céu escuro, cristais acesos e o Símbolo Espiral brilhando.
+- Ajustes nos golpes do Guardião e no cartão dos três soldados na seleção.
+
 ## v5.38.0 — O Morro do Quibungo
 - MAPA NOVO — SERTÃO DO QUIBUNGO (Hexatombe): o alto do morro na caatinga onde Cristino, Jae e Labirinto armaram a emboscada para o Quibungo. À NOITE, a do episódio: lua cheia, névoa azul na mata seca, a placa com a lamparina vermelha, as lamparinas em fila, os barris e a trilha de fogo descendo o morro. De DIA: a caatinga clara de sol com mandacarus e xique-xiques.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## v5.59.0 — Os Soldados de Treb Ciach
+## v5.58.5 — Os Soldados de Treb Ciach
 
 - **Aed, Cathal e Tadg — um lutador, três soldados:** alterne entre os irmãos durante a luta. Aed ataca com arco e flechas, Cathal parte para o corpo a corpo e Tadg luta com espada. Cada troca traz um golpe de entrada; a vida é compartilhada pelo trio. Aed também pode se transformar na Assombração de Aed.
 - **Santo Berço (A Noite):** nova versão do cenário, com a névoa do Labirinto Infinito cobrindo a praça, céu escuro, cristais acesos e o Símbolo Espiral brilhando.

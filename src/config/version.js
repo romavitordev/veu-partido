@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.59.0';
+export const VERSION = '5.58.5';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -12,7 +12,7 @@ export function formatVersion(version) {
 
 export const CHANGELOG = [
   {
-    v: '5.59.0',
+    v: '5.58.5',
     date: '2026-11-29',
     title: 'Os Soldados de Treb Ciach',
     items: [
