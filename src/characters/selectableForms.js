@@ -17,6 +17,7 @@ import maedbAssombracao from './forms/maedb_assombracao.js';
 import fergusAssombracao from './forms/fergus_assombracao.js';
 import marbanTuatha from './forms/marban_tuatha.js';
 import aedAssombracao from './forms/aed_assombracao.js';
+import jaserDesassombrado from './forms/jaser_desassombrado.js';
 import bran from './bran.js';
 import mael from './mael.js';
 import gwayne from './gwayne.js';
@@ -38,6 +39,8 @@ const copyMelee = (m) => {
 const selectable = (form, extra) => ({ ...form, form: false, selectableForm: true, melee: copyMelee(form.melee), ...extra });
 
 export const juanPortador = selectable(juanOdio, { origin: 'Mascarados', teams: [] }); // (2026-11-20) a equipe Portadores saiu: o Juan é a versão do Henri
+// O DESASSOMBRADO (Enigma do Medo): dá para começar já livre, com o kit da forma (o Jaser chega nela na Transformação)
+export const jaserDesassombradoVersao = selectable(jaserDesassombrado, { origin: 'Culto do Medo', teams: [] });
 export const deusMorteReliquia = selectable(deusMorte, { origin: 'Relíquias', teams: [], relic: 'morte' });
 // o Anfitrião das Relíquias é o AMPHITRUO (o Gaius consumido; 2026-10-29) — mantém o id anfitriao (falas, Torre, Destronar)
 export const anfitriaoReliquia = selectable(amphitruo, { id: 'anfitriao', origin: 'Relíquias', teams: [], relic: 'energia' });

@@ -1,6 +1,8 @@
 import { addKaiserProps, addArthurProps, addJouiProps, addAghataProps, addGalSalProps, addKianProps, addErinProps, addAguiarProps, addLabirintoProps, addXandeProps, addLirioProps, addFerreiroProps, addJuanProps, addKemiProps, addFantasmaProps, addBaluProps, addErinCaosProps, addLabirintoElmoProps, addAguiarMutiladorProps, addArnaldoProps, addAnfitriaoProps, addVerissimoProps, addJaeProps, addJaeXProps, addDalmoProps, addColossoProps, addGuizoProps, addGuizoETProps, addKianCalamidadeProps, addJuanOdioProps, addMagistradaProps, addGuizoBombadoProps, addGuizoVelhoProps, addCristinoProps, addCristinoDesertorProps, addDanteProps, addDanteAbertoProps, addJouiShinokageProps, addRazielProps, addRazielVerdadeiroProps, addCelestineProps, addCelestineMagistradaProps, addSeitaProps, addGaiusProps, addAmphitruoProps, addDoppelProps, addAmaliaProps, addMoratoProps, addDaraProps, addChicoProps, addCarinaProps, addCarinaLeoneProps, addRubensProps, addBeatriceProps, addBeatriceExistidaProps, addEspreitadorProps, addDegolificadaProps, addFernandoProps, addLucianoProps, addTristanProps, addIveteProps, addBorisProps, addDamirProps, addArtemisProps, addEloyProps, addSabaraProps, addAlviraProps, addCindyProps, addCaioProps, addFrancoProps, addAleProps, addZeferoProps } from './props.js';
 import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps, addAedProps, addCathalProps, addTadgProps, addAedAssombracaoProps } from './vigiliaProps.js';
 import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroProps, addFaustusProps, addMariusProps, addRemusProps, addCascadiaProps, addCorneliusProps, addKariseProps, addMarcellusProps } from './ordoProps.js';
+import { addMiaProps } from './miaProps.js';
+import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
 import { preloadNpcModels } from './npcRig.js';
 
@@ -49,6 +51,8 @@ const BLENDER_MODELS = {
   tadg: { url: 'models/tadg.glb', props: addTadgProps }, // o soldado sério com a espada
   marban: { url: 'models/marban.glb', props: addMarbanProps }, // A Vigília: o cajado torcido com a ametista (vigiliaProps.js)
   fergus: { url: 'models/fergus.glb', props: addFergusProps }, // A Vigília: a espada pequena e o escudo pequeno (vigiliaProps.js)
+  mia: { url: 'models/mia.glb', props: addMiaProps }, // Enigma do Medo: a Espada Sombria, a Lanterna de Luz Paranormal e o Rádio do Déjà Vu (miaProps.js)
+  jaser: { url: 'models/jaser.glb', props: addJaserProps }, // Enigma do Medo: a Espada e as algemas (jaserProps.js)
   maedb: { url: 'models/maedb.glb', props: addMaedbProps }, // A Vigília: o machado de lenhadora e a machadinha do cinto (vigiliaProps.js)
   eileen: { url: 'models/eileen.glb', props: addEileenProps }, // A Vigília: a foice (vigiliaProps.js); a fantasia vem do Blender
   rubens: { url: 'models/rubens.glb', props: addRubensProps }, // Equipe Abutres: o paramédico (o Martelo nas duas mãos, Glock Silenciada no □)
@@ -123,6 +127,7 @@ const MODEL_VARIANTS = {
   eileen_fantasia: { base: 'eileen', props: addEileenFantasiaProps }, // a fantasia do Samhain: o saco costurado, os galhos, o capuz preto e o escudo
   gwayne_morto: { base: 'gwayne', props: addGwayneMortoProps }, // a fantasia do Samhain: o crânio de lobo, a pele cinza e o poncho
   dante_aberto: { base: 'dante', props: addDanteAbertoProps }, // Olhos Abertos: olhos pretos, as faixas, as tatuagens e as orelhas pontudas
+  jaser_desassombrado: { base: 'jaser', props: addDesassombradoProps }, // O Desassombrado: sem algemas, os elos quebrados e a chama verde
   cristino_desertor: { base: 'cristino', props: addCristinoDesertorProps }, // Tocado pela Coroa: rabiscos vermelhos e o rifle
   joui_shinokage: { base: 'joui', props: addJouiShinokageProps }, // sem a máscara, com a Shi no Kage (fase final)
   raziel_verdadeiro: { base: 'raziel', props: addRazielVerdadeiroProps }, // rasga as vestes: costelas, braços rasgados, a língua

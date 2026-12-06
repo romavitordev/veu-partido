@@ -23,7 +23,7 @@ from mathutils import Vector
 V = {
     'aed': dict(builder=(0.97, 0.95, 1.0), skin='#f0c8aa', TP=[(-0.11, 0.15), (0.0, 0.148), (0.17, 0.136), (0.36, 0.16), (0.47, 0.172), (0.57, 0.11), (0.63, 0.06)],
                 arm_r=(0.056, 0.048, 0.04), leg_r=(0.084, 0.066, 0.05), HR=(0.128, 0.138, 0.152), wraps='#5a3a24', fringe=True, fur=False, seed=2501),
-    'cathal': dict(builder=(1.1, 1.18, 0.98), skin='#ecb898', TP=[(-0.11, 0.19), (0.0, 0.198), (0.1, 0.215), (0.22, 0.212), (0.36, 0.2), (0.47, 0.198), (0.57, 0.124), (0.63, 0.068)],
+    'cathal': dict(builder=(1.1, 1.18, 0.98), skin='#ecb898', TP=[(-0.11, 0.19), (0.0, 0.205), (0.1, 0.235), (0.22, 0.232), (0.36, 0.205), (0.47, 0.198), (0.57, 0.124), (0.63, 0.068)],
                    arm_r=(0.07, 0.06, 0.05), leg_r=(0.1, 0.08, 0.06), HR=(0.138, 0.144, 0.154), wraps='#2e3a2a', fringe=True, fur=False, seed=2502),
     'tadg': dict(builder=(1.02, 1.04, 1.01), skin='#d8a888', TP=[(-0.11, 0.158), (0.0, 0.156), (0.17, 0.148), (0.36, 0.172), (0.47, 0.184), (0.57, 0.114), (0.63, 0.062)],
                  arm_r=(0.062, 0.052, 0.044), leg_r=(0.09, 0.07, 0.054), HR=(0.132, 0.142, 0.156), wraps='#2e3a2a', fringe=False, fur=True, seed=2503),
@@ -101,7 +101,8 @@ def build(v, OUT):
     for side in ('L', 'R'):
         s_ = sk['s' + side]
         lim = s_.z - 0.13 * H
-        sl = b.add('mailSleeve' + side, clothe(O.part('arm' + side), lambda p, lim=lim: p.z > lim, 0.018 * H, cuts=1), mail, region='body', weight_fn=W('arm' + side), subdiv=0)
+        sl = b.add('mailSleeve' + side, clothe(O.part('arm' + side), lambda p, lim=lim, top_=s_.z - 0.035 * H: lim < p.z < top_,  # a ponta do ombro fica sob a capeleta
+ 0.018 * H, cuts=1), mail, region='body', weight_fn=W('arm' + side), subdiv=0)
         relief(sl, rings)
 
     # ============================================================ o CINTO com a fivela e a CORREIA DIAGONAL (do ombro
@@ -144,13 +145,13 @@ def build(v, OUT):
     inner = fur if C['fur'] else blue
     O.cape(gold, inner, length=0.66 if v != 'cathal' else 0.6, gap=0.34, w0=0.25 if v != 'cathal' else 0.29, d0=0.16 if v != 'cathal' else 0.2, spread=0.1, name='mantle')
     relief(O.part('mantle'), lambda p: 0.006 * H * (ridge(math.atan2(p.x, p.y) * 7 + n3(p, 7) * 1.4, 2) - 0.35))
-    cw0, cd0 = (0.33, 0.2) if v != 'cathal' else (0.37, 0.25)
+    cw0, cd0 = (0.37, 0.21) if v != 'cathal' else (0.42, 0.27)  # larga o bastante para cobrir a ponta do ombro (a malha da manga)
 
     def capelet(u, w, out=1.0):
         a = (0.04 + u * 0.92) * TAU  # quase fechada na frente: a abertura do pescoço
         zt = top + 0.06 * H
         z = zt - w * 0.2 * H - 0.03 * H * math.sin(a / 2) ** 2 * w
-        r_w = cw0 * H * (0.55 + 0.45 * min(1.0, w * 2.5)) + 0.03 * H * w
+        r_w = cw0 * H * (0.66 + 0.34 * min(1.0, w * 2.2)) + 0.03 * H * w
         r_d = cd0 * H * (0.6 + 0.4 * min(1.0, w * 2.5)) + 0.02 * H * w
         fold = 1 + 0.05 * w * (ridge(a * 5 + n3(Vector((a, w, 0)), 3), 2) - 0.4)
         return Vector((math.sin(a) * r_w * fold * out, -math.cos(a) * r_d * fold * out + 0.01 * H, z))

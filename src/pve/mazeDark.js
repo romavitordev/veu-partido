@@ -28,7 +28,9 @@ export class MazeDark {
     return this.els[i];
   }
 
-  // views: [{ cam, p, x, w, h, threat }] — x/w/h a área da tela (px) de cada vista; threat 0..1 (bicho perto)
+  // views: [{ cam, p, x, w, h, threat, scale, eyes }] — x/w/h a área da tela (px) de cada vista; threat 0..1 (bicho perto);
+  // scale: o tamanho do círculo de luz (o quarto do Bilu é bem mais escuro: 0,55); eyes: { pos, k } os OLHOS VERDES do Bilu
+  // (posição da cabeça e 0..1 de brilho) — aparecem por cima do escuro
   update(dt, views) {
     this.t += dt;
     // a tremida: de tempos em tempos, a luz pisca por um instante
@@ -47,12 +49,22 @@ export class MazeDark {
       v.set(V.p.pos.x, (V.p.pos.y || 0) + 1, V.p.pos.z).project(V.cam);
       const cx = (v.x * 0.5 + 0.5) * V.w;
       const cy = (-v.y * 0.5 + 0.5) * V.h;
-      const r = V.h * 0.34 * breath * blink * (1 - 0.3 * this.near[i]);
+      const r = V.h * 0.34 * (V.scale ?? 1) * breath * blink * (1 - 0.3 * this.near[i]);
       d.style.left = `${V.x}px`;
       d.style.width = `${V.w}px`;
       d.style.setProperty('--x', `${cx.toFixed(1)}px`);
       d.style.setProperty('--y', `${cy.toFixed(1)}px`);
       d.style.setProperty('--r', `${Math.max(40, r).toFixed(1)}px`);
+      // os olhos verdes no escuro (o Bilu): dois pontos que brilham, mais forte quanto mais perto
+      let ey = d.firstChild;
+      if (V.eyes && V.eyes.k > 0.02) {
+        if (!ey) { ey = document.createElement('i'); ey.className = 'maze-eyes'; d.appendChild(ey); }
+        v.copy(V.eyes.pos).project(V.cam);
+        ey.hidden = v.z > 1;
+        ey.style.left = `${((v.x * 0.5 + 0.5) * V.w).toFixed(1)}px`;
+        ey.style.top = `${((-v.y * 0.5 + 0.5) * V.h).toFixed(1)}px`;
+        ey.style.opacity = Math.min(1, V.eyes.k).toFixed(2);
+      } else if (ey) ey.hidden = true;
     });
     for (let i = views.length; i < this.els.length; i++) this.els[i].hidden = true;
   }

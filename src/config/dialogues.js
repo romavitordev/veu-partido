@@ -1,4 +1,6 @@
 // Falas de introducao pre-luta; independentes do resultado.
+import { VICTORY_MIA } from './victoryMia.js';
+import { VICTORY_JASER } from './victoryJaser.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
 import { HOST_VICTORY, VICTORY_VS_HOST, BATTLE_EXTRA, BATTLE_REPLIES_EXTRA } from './hostLines.js';
 import { BATTLE_RECENT, BATTLE_REPLIES_RECENT } from './battleRecent.js';
@@ -76,6 +78,8 @@ export const CHARACTER_NAMES = {
   mael: 'Mael',
   gwayne: 'Gwayne',
   maedb: 'Maedb',
+  mia: 'Mia',
+  jaser: 'Jaser',
   fergus: 'Fergus',
   marban: 'Marban',
   aed: 'Aed',
@@ -83,7 +87,7 @@ export const CHARACTER_NAMES = {
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus' };
+export const BASE_CHARACTER = { jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -137,6 +141,21 @@ const INTRO_EXCHANGES = {
   // a Vigília (cânone, wiki): a Zuri e a Eileen são melhores amigas, as únicas sobreviventes do Samhain e, depois, um
   // casal; entre salvar a Eileen ou o Bran, a Zuri curou a Eileen na hora; o Gwayne morreu defendendo a Eileen; a Zuri
   // desconfia do Gwayne (o forasteiro); o Bran salvou as duas. As falas são PROPOSTA
+  // a MIA e o pai, o SENHOR VERÍSSIMO (cânone: ela é filha dele; o sumiço dele começa Enigma do Medo). PROPOSTA as falas
+  'mia+verissimo': [
+    { starter: 'mia', line: 'Pai. Da próxima vez que sumir, deixa um bilhete.', response: 'verissimo', responseLine: 'Deixei um enigma. Tu resolveu.' },
+    { starter: 'verissimo', line: 'O Lupi ainda tem medo de tudo?', response: 'mia', responseLine: 'De tudo. Menos de te proteger.' },
+  ],
+  // o JASER e o VERÍSSIMO (cânone: o pai adotivo que o tirou da Catedral; a luta que se repete) e o JASER e a MIA (ela é
+  // quem ele nunca viu em nenhuma repetição; o "Magrelo Estranho"; "agora nós temos os mesmos olhos"). PROPOSTA as falas
+  'jaser+verissimo': [
+    { starter: 'jaser', line: 'Você vai entrar na Catedral. Como em todas as vezes.', response: 'verissimo', responseLine: 'Então tu já sabe que eu não vou desistir, garoto.' },
+    { starter: 'verissimo', line: 'Jota. Ainda dá para escolher outro caminho.', response: 'jaser', responseLine: 'Não existe escolha quando se sabe.' },
+  ],
+  'jaser+mia': [
+    { starter: 'jaser', line: 'Você... Você não estava aqui. Em nenhuma das vezes.', response: 'mia', responseLine: 'Pois agora eu tô. Vem, Lupi.' },
+    { starter: 'mia', line: 'Magrelo estranho. Tu é o tal Desassombrado?', response: 'jaser', responseLine: 'Era. Até te ver.' },
+  ],
   'eileen+zuri': [
     { starter: 'eileen', line: 'Zuri! Se eu cair, tu me levanta?', response: 'zuri', responseLine: 'Tu não vai cair. E se cair, eu levanto. Sempre.' },
     { starter: 'zuri', line: 'Fica perto de mim, Eileen. Hoje a noite é longa.', response: 'eileen', responseLine: 'Eu fico. Até o amanhecer, e depois também.' },
@@ -4597,6 +4616,8 @@ const VICTORY_AED = {
   marban: { aed: ['Três soldados discutindo presente. E perdendo.', 'Anda, levantem. Os três. Devagar.'] },
 };
 for (const [w, m] of Object.entries(VICTORY_AED)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m };
+for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // a Mia e o Lupi (config/victoryMia.js)
+for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 
 
 

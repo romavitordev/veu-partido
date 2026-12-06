@@ -151,6 +151,11 @@ export function addVictoryClips(CLIPS, k) {
     vic_tadg: pose({ sp: [0.02, 0, 0], hd: [-0.18, 0, 0], sR: [-0.75, -0.3, 0.1], eR: [-1.0, 0, 0], sL: [-0.75, 0.3, -0.1], eL: [-1.0, 0, 0], lL: [0, 0, 0.1], lR: [0, 0, -0.1] }),
     vic_marban: pose({ sp: [0.04, 0, 0], hd: [-0.12, -0.15, 0], sR: [-0.9, -0.3, 0.1], eR: [-1.2, 0, 0], sL: [-0.9, 0.35, -0.1], eL: [-1.3, 0, 0], lL: [0, 0, 0.06], lR: [0, 0, -0.06] }),
     vic_fergus: pose({ sp: [-0.06, 0, 0], hd: [-0.25, 0.1, 0], sR: [-2.9, 0, -0.25], eR: [-0.3, 0, 0], sL: [-0.9, 0.5, 0.3], eL: [-1.7, 0, 0], lL: [-0.1, 0, 0.12], lR: [0.06, 0, -0.12] }),
+    // Mia: a Espada Sombria apontada para baixo ao lado, a mão esquerda no alto acenando para o Lupi (PROPOSTA)
+    vic_mia: pose({ sp: [-0.03, 0, 0.04], hd: [-0.1, 0.25, 0.05], sR: [-0.35, -0.2, 0.25], eR: [-0.4, 0, 0], sL: [-2.6, 0.2, -0.3], eL: [-0.6, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.1, 0, -0.16] }),
+    // Jaser: "esse final... mais uma vez" — de pé, a cabeça erguida para o alto, os braços abertos e largados, a espada
+    // pendurada (PROPOSTA)
+    vic_jaser: pose({ sp: [-0.06, 0, 0], hd: [-0.45, 0, 0.05], sR: [-0.15, 0, -0.55], eR: [-0.2, 0, 0], sL: [-0.15, 0, 0.55], eL: [-0.2, 0, 0], lL: [0, 0, 0.08], lR: [0, 0, -0.08] }),
     vic_maedb: pose({ sp: [-0.04, 0, 0], hd: [-0.15, -0.2, 0], sR: [-2.5, 0.2, -0.5], eR: [-2.0, 0, 0], sL: [-0.25, -0.3, 0.6], eL: [-1.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),
     vic_eileen: pose({ sp: [-0.03, 0, 0], hd: [0.05, 0.15, 0.25], sR: [-2.4, 0.3, -0.2], eR: [-1.6, 0, 0], sL: [-0.2, -0.4, 0.55], eL: [-1.6, 0, 0], lL: [-0.06, 0, 0.14], lR: [0.06, 0, -0.1] }),
     // Karise: agachada, as adagas abertas dos dois lados, a cabeça baixa no capuz

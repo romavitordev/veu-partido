@@ -82,6 +82,7 @@ import { addBloodPool, poolsOf, splatGeo } from './bloodPools.js';
 import { inscribe } from './kianPowers.js';
 import { teamScene } from './teamSpecials.js';
 import { AMIGO_TYPES } from './amigoPowers.js';
+import { MIA_TYPES } from './miaPowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
 import { transform, revertForm } from './forms.js';
@@ -3842,21 +3843,23 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
-      f.anim.play('point', { restart: true, duration: a.windup + 0.4 });
+      f.anim.play(a.anim || 'point', { restart: true, duration: a.windup + 0.4 });
+      // a.palette (as Correntes do Perímetro do Jaser): as mesmas correntes em outra cor, elemento e rótulos
+      const C = { el: 'sangue', hit: 0xc01828, burst: 0xb01020, chain: 0x8a0a14, glow: 0x4a0006, drip: 0xa01018, miss: 'VEIAS DE SANGUE (ERROU)', held: 'PRESO PELAS PRÓPRIAS VEIAS', ...(a.palette || {}) };
       world.audio.play('fearGaze', { volume: 0.6, pitch: 0.7 });
       tl.add(a.windup, () => {
         const ok = opp && opp.state !== 'ko' && !opp.isInvulnerable() && distXZ(f.pos, opp.pos) <= a.range
           && Math.abs(angleDiff(f.yaw, yawTo(f.pos, opp.pos))) <= (a.arc * DEG) / 2;
         if (!ok) {
-          f.notify('VEIAS DE SANGUE (ERROU)');
+          f.notify(C.miss);
           return;
         }
-        const res = applyHit(world, f, opp, { damage: a.damage, kind: 'ability', element: 'sangue', knockback: 0, hitstun: 0.3, reaction: false, sound: 'chainPull', color: 0xc01828, scale: 1 });
+        const res = applyHit(world, f, opp, { damage: a.damage, kind: 'ability', element: C.el, knockback: 0, hitstun: 0.3, reaction: false, sound: 'chainPull', color: C.hit, scale: 1 });
         if (typeof res !== 'number' || opp.state === 'ko') return;
         opp.stun(a.hold, 'stagger', { bind: true });
         opp.vel.set(0, 0, 0);
-        opp.notify('PRESO PELAS PRÓPRIAS VEIAS', true);
-        world.fx.burst(opp.chestPos(), { count: 40, color: 0xb01020, speed: 4, life: 0.6, size: 0.2, gravity: 8 });
+        opp.notify(C.held, true);
+        world.fx.burst(opp.chestPos(), { count: 40, color: C.burst, speed: 4, life: 0.6, size: 0.2, gravity: 8 });
         // correntes: do peito (acompanha o alvo) até âncoras fixas no chão em volta dele
         const base = opp.pos.clone();
         const chains = [];
@@ -3864,15 +3867,15 @@ Object.assign(ABILITY_TYPES, {
           const ang = opp.yaw + (i / (a.chains ?? 4)) * Math.PI * 2 + 0.4;
           const anchor = new THREE.Vector3(base.x + Math.sin(ang) * 1.4, 0.05, base.z + Math.cos(ang) * 1.4);
           const h = 0.7 + (i % 2) * 0.45;
-          chains.push(world.fx.chain(() => opp.pos.clone().setY(opp.pos.y + h), () => anchor, { links: 18, color: 0x8a0a14, glow: 0x4a0006, sag: 0.05 }));
-          world.fx.burst(anchor, { count: 8, color: 0x9a0010, speed: 2, up: 2, life: 0.4, size: 0.16, gravity: 8 });
+          chains.push(world.fx.chain(() => opp.pos.clone().setY(opp.pos.y + h), () => anchor, { links: 18, color: C.chain, glow: C.glow, sag: 0.05 }));
+          world.fx.burst(anchor, { count: 8, color: C.burst, speed: 2, up: 2, life: 0.4, size: 0.16, gravity: 8 });
         }
         // sangue escorrendo das veias enquanto está preso
         let t = 0;
         world.addTicker({
           update(dt) {
             t += dt;
-            if (opp.state !== 'ko' && Math.random() < 0.4) world.fx.burst(opp.pos.clone().setY(opp.pos.y + 0.6 + Math.random() * 0.9), { count: 1, color: 0xa01018, speed: 0.5, life: 0.4, size: 0.1, gravity: 9 });
+            if (opp.state !== 'ko' && Math.random() < 0.4) world.fx.burst(opp.pos.clone().setY(opp.pos.y + 0.6 + Math.random() * 0.9), { count: 1, color: C.drip, speed: 0.5, life: 0.4, size: 0.1, gravity: 9 });
             return t >= a.hold * 0.9 || opp.state === 'ko';
           },
           dispose() { chains.forEach((c) => c.alive && c.stop()); },
@@ -4332,22 +4335,26 @@ Object.assign(ABILITY_TYPES, {
         if (a.pairWith) f.cooldowns[a.pairWith] = f.cooldownMax[a.pairWith] ?? a.cooldown;
         // a.syncSwaps (Aed · Cathal · Tadg): TODAS as trocas da ficha nova entram em recarga juntas
         if (a.syncSwaps) for (const ab of f.def.abilities) if (ab.type === 'partnerSwap') f.cooldowns[ab.id] = f.cooldownMax[ab.id] ?? ab.cooldown;
-      });
-      // a.entry (Aed · Cathal · Tadg): quem entra já chega golpeando, se o adversário estiver perto
-      const en = a.entry;
-      if (en) {
-        tl.add(en.at ?? 0.3, () => {
-          const opp = f.opponent;
-          if (!opp || opp.state === 'ko' || distXZ(f.pos, opp.pos) - opp.radius > en.range) return;
+        // a.entry (Aed · Cathal · Tadg): quem entra já chega golpeando, se o adversário estiver perto. A troca passa pelo
+        // transform(), que descarta a sequência em curso — por isso o golpe de entrada é uma SEQUÊNCIA NOVA da ficha nova
+        const en = a.entry;
+        const opp = f.opponent;
+        if (!en || !opp || opp.state === 'ko' || distXZ(f.pos, opp.pos) - opp.radius > en.range) return;
+        const t2 = new Timeline();
+        const d0 = Math.max(0, (en.at ?? 0.3) - (a.swapAt ?? 0.22));
+        t2.add(d0, () => {
           f.yaw = yawTo(f.pos, opp.pos);
           f.anim.play(en.anim || 'slash_h', { restart: true, duration: en.dur || 0.34 });
-          tl.add((en.at ?? 0.3) + 0.12, () => {
-            if (opp.state === 'ko' || opp.isInvulnerable() || distXZ(f.pos, opp.pos) - opp.radius > en.range + 0.4) return;
-            applyHit(world, f, opp, { damage: en.damage, kind: 'ability', element: f.def.element, knockback: 1.6, hitstun: 0.45, sound: 'heavyPunch', color: a.color, scale: 1.1, dir: new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize() });
-          });
         });
-      }
-      tl.end(en ? (en.at ?? 0.3) + (en.dur || 0.34) : a.time ?? 0.4);
+        t2.add(d0 + 0.12, () => {
+          if (opp.state === 'ko' || opp.isInvulnerable() || distXZ(f.pos, opp.pos) - opp.radius > en.range + 0.4) return;
+          applyHit(world, f, opp, { damage: en.damage, kind: 'ability', element: f.def.element, knockback: 1.6, hitstun: 0.45, sound: 'heavyPunch', color: a.color, scale: 1.1, dir: new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize() });
+        });
+        t2.end(d0 + (en.dur || 0.34));
+        f.setState('ability');
+        f.seq = seqFrom(t2);
+      });
+      tl.end(a.time ?? 0.4);
       return seqFrom(tl);
     },
   },
@@ -5005,6 +5012,7 @@ export const DALMO_TYPES = {
 };
 Object.assign(ABILITY_TYPES, DALMO_TYPES);
 Object.assign(ABILITY_TYPES, AMIGO_TYPES);
+Object.assign(ABILITY_TYPES, MIA_TYPES); // a Mia: o Déjà Vu e o latido do Lupi (combat/miaPowers.js)
 
 // ------------------------------------------------------------------ OS LUKIC E A ARTEMIS (Escriptas, 2026-11-12)
 Object.assign(ABILITY_TYPES, {

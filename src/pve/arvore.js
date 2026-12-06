@@ -573,16 +573,29 @@ export class TreeDefense {
   }
 
   // A CENA FINAL: venceu a última onda, o alçapão FECHA com todos lá dentro (a laje desce, as travas batem, a runa acende)
-  closeDoor(dur = 2.6) {
+  // burn: A ÁRVORE EM CHAMAS (cânone, ep. 3, 4h03; TODO): fechado o alçapão, o fogo da barreira sobe pelo tronco
+  // retorcido e a câmera se afasta para mostrar a Árvore Anciã queimando por cima de quem se escondeu embaixo
+  closeDoor(dur = 2.6, burn = 0) {
     const d = this.d;
     this.closing = { t: 0, dur: 1.1, banged: false };
     const P = this.door.pos;
-    d.world.cameraRig && d.world.cameraRig.playShots([{
+    const T = TREE.trunk;
+    const shots = [{
       dur,
       fov: 50,
       pos: (k) => new THREE.Vector3(P.x + 3.2 - k * 1.2, 2.6 + k * 0.6, P.z + 5.5 - k * 1.2),
       look: () => new THREE.Vector3(P.x, 0.6, P.z - 1),
-    }]);
+    }];
+    if (burn > 0) {
+      shots.push({
+        dur: burn,
+        fov: 55,
+        pos: (k) => new THREE.Vector3(T.x + 10 - k * 3, 4 + k * 3, T.z + 20 + k * 4),
+        look: (k) => new THREE.Vector3(T.x, 5 + k * 3, T.z),
+      });
+      this.burnAt = dur * 0.55; // o fogo pega logo depois da batida do alçapão
+    }
+    d.world.cameraRig && d.world.cameraRig.playShots(shots);
     for (const q of d.players) { q.vel.set(0, 0, 0); q.setState('intro'); q.anim && q.anim.play('idle', { restart: true }); }
     d.hud.callout('O ALÇAPÃO SE FECHOU: TODOS A SALVO', '#ffd84a');
   }
@@ -597,8 +610,11 @@ export class TreeDefense {
       this.wardHit = false;
     }
     this.sky && this.sky.update(dt);
-    this.flame.intensity = 2.6 + Math.sin(this.t * 9) * 0.25 + Math.sin(this.t * 23) * 0.15;
+    const B = this.burning;
+    this.flame.intensity = (2.6 + Math.sin(this.t * 9) * 0.25 + Math.sin(this.t * 23) * 0.15) * (B ? 1 + Math.min(1.6, B.t * 0.8) : 1);
     const C = this.closing;
+    if (C && this.burnAt !== undefined && !B && C.t >= this.burnAt) this.burning = { t: 0, puff: 0 };
+    if (B) this.updateBurn(dt, B);
     if (C) {
       C.t += dt;
       const k = Math.min(1, C.t / C.dur);
@@ -618,9 +634,34 @@ export class TreeDefense {
     }
   }
 
+  // o fogo SOBE pelo tronco (as labaredas e a fumaça em volta, cada vez mais alto) e a casca escurece de queimada.
+  // Reaproveita a luz da lamparina (uma luz nova recompilaria os materiais no meio da cena)
+  updateBurn(dt, B) {
+    B.t += dt;
+    const T = TREE.trunk;
+    const top = Math.min(15, 1 + B.t * 6); // até onde o fogo já subiu
+    this.flame.position.set(T.x + 2, Math.min(9, 1.5 + B.t * 3), T.z + T.r + 1.5);
+    this.flame.distance = 22;
+    const bark = this.tree.material;
+    if (!B.c0) B.c0 = bark.color.clone();
+    bark.color.copy(B.c0).lerp(new THREE.Color(0x1a120e), Math.min(1, B.t / 2.5));
+    B.puff -= dt;
+    if (B.puff > 0) return;
+    B.puff = 0.05;
+    for (let i = 0; i < 3; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const y = Math.random() * top;
+      const r = (y < 9.5 ? T.r * (1 - y / 30) : T.r * 0.6 + (y - 9.5) * 0.9) * (0.85 + Math.random() * 0.3);
+      const at = new THREE.Vector3(T.x + Math.cos(a) * r, y, T.z + Math.sin(a) * r);
+      this.w.fx.burst(at, { count: 3, color: Math.random() < 0.5 ? 0xff7a2a : 0xffc040, speed: 1.4, up: 3, life: 0.55, size: 0.5 });
+      if (Math.random() < 0.35) this.w.fx.burst(at.setY(y + 1.5), { count: 2, color: 0x2a2420, kind: 'smoke', speed: 0.8, up: 2.5, life: 1.2, size: 1.2, grow: 1.5 });
+    }
+  }
+
   dispose() {
     const w = this.w;
     const a = w.arena;
+    if (this.burning && this.burning.c0 && this.tree) this.tree.material.color.copy(this.burning.c0);
     a.radius = this.saved.radius;
     a.colliders = this.saved.colliders;
     a.boxes = this.saved.boxes;

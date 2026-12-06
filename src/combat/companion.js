@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { buildGamba } from '../models/gamba.js';
 import { buildDin } from '../models/din.js';
+import { buildLupi } from '../models/lupi.js';
 import { applyHit } from './damage.js';
 
 // O COMPANHEIRO QUE LUTA JUNTO (pedido do dono, 2026-11-12: "o pet não atacará em todos os ataques, mas irá
@@ -16,10 +17,10 @@ import { applyHit } from './damage.js';
 //            lançada, e no fim do round
 // Entre um e outro troca sozinho a cada poucos segundos (só quando ela está parada ou andando, nunca no meio de um golpe).
 
-// def.ground: um CÃO (o Din da Maedb) — fica sempre no chão ao lado dela (não sobe no ombro nem some no "bolso"); no
+// def.ground: um CÃO (o Din da Maedb, o Lupi da Mia) — fica sempre no chão ao lado dela (não sobe no ombro nem some no "bolso"); no
 // perigo ele só para e espera, e a mordida pode PASTOREAR (o.herd: puxa o alvo até a frente da dona, como o collie faz
 // com o rebanho)
-const KINDS = { gamba: buildGamba, din: buildDin };
+const KINDS = { gamba: buildGamba, din: buildDin, lupi: buildLupi };
 const FLOOR_SPOT = new THREE.Vector3(0.7, 0, 0.2);
 const DANGER = new Set(['ko', 'downed', 'grabbed', 'pulled', 'stun']);
 const _v = new THREE.Vector3();
@@ -179,6 +180,15 @@ function tick(f, c, dt) {
       c.next = 6 + Math.random() * 7;
     }
   }
+  // o LATIDO (o Lupi, a habilidade "Lupi, Late!"): pula para a frente dela, de boca aberta e sem medo nenhum
+  if (c.barkT > 0) {
+    c.barkT -= dt;
+    open = 1;
+    crouch = 0;
+    root.position.lerp(_v.set(0.2, 0, 0.9), Math.min(1, dt * 10));
+  }
+  // def.scared (o Lupi, medroso com o paranormal): com a dona em perigo, ele se encolhe e deita as orelhas
+  if (c.def.scared && danger && !c.bite && !(c.barkT > 0)) crouch = 1;
   m.update(dt, { gait, crouch, open });
 }
 

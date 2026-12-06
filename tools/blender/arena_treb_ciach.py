@@ -82,6 +82,12 @@ M = {
     'glass_blue': material('lamp_glass_blue', '#9ad0ff', 0.3, emission='#5ab0ff', strength=1.4),
     'glass_amber': material('lamp_glass_amber', '#ffd890', 0.3, emission='#ffb040', strength=1.4),
     'glass_rose': material('lamp_glass_rose', '#ffc0d8', 0.3, emission='#ff7aa8', strength=1.2),
+    # as BANDEIROLAS de pano tingido (TODO; PROPOSTA as cores: tintas de planta da Irlanda antiga, ocre, garança,
+    # verde de urtiga e lã crua)
+    'flag_ochre': material('pennant_ochre', '#b0802a', 1),
+    'flag_red': material('pennant_madder', '#8a2a1e', 1),
+    'flag_green': material('pennant_nettle', '#4a6a3a', 1),
+    'flag_cream': material('pennant_wool', '#d8ccb0', 1),
     # o ANEL DA CHAMA DE PROTEÇÃO em volta do vilarejo inteiro (TODO; PROPOSTA a forma): apagado no dia do Samhain,
     # aceso na noite pós-tempestade (cfg.materials)
     'ring_flame': material('ring_flame', '#3a2e1c', 0.6, emission='#ffc840', strength=2.4),
@@ -450,6 +456,8 @@ for k, (a, r, w, d, big) in enumerate(HOUSES):
 # os CORDÕES de globos de vidro colorido entre as casas vizinhas, de beiral a beiral, em curva (AV ep. 3 0h58 e 2h48;
 # PROPOSTA a disposição)
 GLASS = (M['glass_blue'], M['glass_amber'], M['glass_rose'])
+FLAGS = (M['flag_ochre'], M['flag_red'], M['flag_green'], M['flag_cream'])
+FLAG_BM = [bmesh.new() for _ in FLAGS]  # todas as bandeirolas de uma cor numa malha só
 for k in range(len(HOUSES)):
     a0, r0 = HOUSES[k][0], HOUSES[k][1] - HOUSES[k][3] / 2 - 1.7
     a1, r1 = HOUSES[(k + 1) % len(HOUSES)][0], HOUSES[(k + 1) % len(HOUSES)][1] - HOUSES[(k + 1) % len(HOUSES)][3] / 2 - 1.7
@@ -466,6 +474,25 @@ for k in range(len(HOUSES)):
         if 0 < i:
             gx, gy, gz = pts[i]
             sphere(f'lampGlobe{k}_{i}', (gx, gy - 0.16, gz), (0.11, 0.14, 0.11), GLASS[(i + k) % 3], seg=8, rings=5)
+        # as BANDEIROLAS: um triângulo de pano entre um globo e outro, pendurado no mesmo cordão (prisma fino: se vê dos
+        # dois lados)
+        (ax, ay, az), (bx, by, bz) = pts[i], pts[i + 1]
+        mx, my, mz = (ax + bx) / 2, (ay + by) / 2, (az + bz) / 2
+        L = math.hypot(bx - ax, bz - az) or 1
+        ux, uz = (bx - ax) / L, (bz - az) / L
+        nx, nz = -uz * 0.008, ux * 0.008
+        hw = 0.17
+        tri = [(mx - ux * hw, my - 0.02, mz - uz * hw), (mx + ux * hw, my - 0.02, mz + uz * hw), (mx, my - 0.42, mz)]
+        bm = FLAG_BM[(i + 2 * k) % 4]
+        front = [bm.verts.new(B(x + nx, y, z + nz)) for x, y, z in tri]
+        back = [bm.verts.new(B(x - nx, y, z - nz)) for x, y, z in tri]
+        bm.faces.new(front)
+        bm.faces.new(back[::-1])
+        for j in range(3):
+            bm.faces.new((front[j], back[j], back[(j + 1) % 3], front[(j + 1) % 3]))
+for j, bm in enumerate(FLAG_BM):
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    _obj_from_bmesh(f'pennants{j}', bm, FLAGS[j])
 # as cercas de pau a pique entre as casas e a HORTA cercada atrás (o mapa)
 for k, (a0, a1) in enumerate(((0.78, 0.95), (2.3, 2.48), (4.65, 4.85), (5.2, 5.45), (3.45, 3.62))):
     wattle(f'wattle{k}', a0, a1, 24.0)

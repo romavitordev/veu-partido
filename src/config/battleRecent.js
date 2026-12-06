@@ -52,6 +52,8 @@ export const BATTLE_RECENT = {
     zuri: 'Respira. Eu já costurei coisa pior que isso.',
     eileen: 'Eu errei de novo... então agora eu acerto.',
     maedb: 'Din... fica comigo. Ainda não acabou.',
+    mia: 'Lupi... fica atrás de mim. Eu ainda tô de pé.',
+    jaser: 'Esse final... de novo. Eu já sabia.',
     fergus: 'Eu não vou correr. Eu não vou correr...',
     marban: 'Hm. Ainda não. Eu decido quando.',
     aed: 'Cathal! Tadg! Alguém me cobre!',
@@ -102,6 +104,8 @@ export const BATTLE_RECENT = {
     zuri: 'Fica parado. Deixa eu ver isso.',
     eileen: 'Elas não picam quem eu gosto.',
     maedb: 'Din! Pega!',
+    mia: '(a lanterna acende verde) Lupi, comigo!',
+    jaser: 'Eu me lembro de todas as vezes.',
     fergus: 'CUIDADO, BRAN!', // (cânone)
     marban: 'Você é um morto que caminha.', // (cânone)
     aed: 'Os três soldados de Treb Ciach!',
@@ -129,6 +133,7 @@ export const BATTLE_RECENT = {
     fergus_assombracao: '(o manto cai, o corpo vira névoa azul) Eu ainda te protejo, Bran.',
     marban_tuatha: '(o velho se estica, a pele fica cinza, os dedos crescem) Marbán quer dizer cadáver.',
     aed_assombracao: '(o rapaz se curva e flutua, azul e frio) Maedb... abre a porta...',
+    jaser_desassombrado: 'Isso... nunca acontece. ISSO NUNCA ACONTECE!', // (cânone)
   },
 };
 
@@ -177,6 +182,8 @@ export const BATTLE_REPLIES_RECENT = {
     zuri: 'Já vi onde dói. Agora é só esperar.',
     eileen: 'Falhei? Ótimo. Agora eu tô brava.',
     maedb: 'Já levei corte pior rachando lenha.',
+    mia: 'Eu já vi coisa pior no Perímetro.',
+    jaser: 'Isso também já aconteceu.',
     fergus: 'Tô tremendo. Mas tô de pé.',
     marban: 'Corte. Que coisa jovem.',
     aed: 'Ai! Tadg, tua vez! Tua vez!',
@@ -227,6 +234,8 @@ export const BATTLE_REPLIES_RECENT = {
     zuri: '(fecha a bolsa de ervas) Pode vir. Eu remendo depois.',
     eileen: '(sacode o pote de abelhas) Elas estão acordadas.',
     maedb: '(assobia, e o Din abaixa a cabeça) Pode vir.',
+    mia: '(o Lupi se esconde atrás da perna dela) Calma, Cabeção. Eu cuido.',
+    jaser: '(nem pisca) Não existe medo quando se sabe.',
     fergus: '(ergue o escudo pequeno) Vem! Eu seguro! Eu acho!',
     marban: '(bate o cajado no chão) Anda logo. Eu não tenho paciência.',
     aed: 'Formação! Quer dizer... um de cada vez!',
@@ -267,6 +276,8 @@ export const BATTLE_REPLIES_RECENT = {
     zuri: 'Galhada de cervo. Combina com a Eileen de saco na cabeça.',
     eileen: 'Saco costurado. A Zuri disse que eu fiquei linda.',
     maedb: 'Fantasia bonita. Machado não liga pra fantasia.',
+    mia: 'Muda o quanto quiser. A Realidade também mudou comigo.',
+    jaser: 'Mudou? Então agora eu também posso escolher.',
     fergus: 'Ai. Isso é Assombração? Bran! Ah, não, é tu.',
     marban: 'Fantasia. Eu também uso uma. Há muito tempo.',
     aed: 'Isso é uma Assombração? Cathal! CATHAL!',

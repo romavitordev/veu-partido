@@ -2591,6 +2591,50 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true }),
   // CARINA LEONE: os olhos VERDES (wiki), semblante sereno; na Transformação (a Marca) os olhos ficam DOURADOS e brilham;
   // abrindo o Grimório de Arnaldo ficam COMPLETAMENTE BRANCOS (wiki)
+  // MIA (Enigma do Medo): pele clara, olhos castanho-escuros (cânone); as SARDAS leves no nariz e nas bochechas são
+  // PROPOSTA (a ruiva das artes); o sorriso de canto, de quem não desiste
+  face_mia: face((g) => {
+    let sd = 4242;
+    const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    for (let i = 0; i < 46; i++) {
+      const s = rnd() < 0.5 ? -1 : 1;
+      const x = CX + s * (8 + rnd() * 46);
+      const y = EYE_Y + 16 + rnd() * 26 - Math.max(0, 30 - Math.abs(x - CX)) * 0.25;
+      g.fillStyle = `rgba(${150 + rnd() * 30},${80 + rnd() * 20},${50 + rnd() * 20},${0.35 + rnd() * 0.25})`;
+      g.beginPath(); g.arc(x, y, 1.1 + rnd() * 1.4, 0, Math.PI * 2); g.fill();
+    }
+  }, {
+    skin: '#f0cdb4',
+    eye: { iris: '#4a2a18', irisLight: '#8a5a38', w: 15, h: 8, tilt: 0.06, lid: 3, lashes: true },
+    brow: { thick: 3.6, color: '#9a3e1c' },
+    mouth: { mouthW: 12, smile: 4, lip: 'rgba(176,96,86,0.45)' },
+  }),
+  // JASER (Enigma do Medo; wiki "Jaser Strach"): os olhos COMPLETAMENTE VERDES, sem pupila (o brilho verde cobre a
+  // pupila), a cara parada de quem já sabe tudo, e a CICATRIZ no símbolo do MEDO do lado direito (x < CX): a haste que
+  // desce da testa pelo olho até a bochecha, o gancho em cima terminando num anel, o braço com o outro anel e a curva
+  // de baixo (o desenho de public/sobre/elementos/medo.webp, simplificado)
+  face_jaser: face((g) => {
+    const x0 = CX - 34;
+    const scar = (w, c) => {
+      g.strokeStyle = c; g.lineWidth = w; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0 + 2, EYE_Y - 40); g.quadraticCurveTo(x0 - 4, EYE_Y + 4, x0 + 4, EYE_Y + 46); g.stroke(); // a haste
+      g.beginPath(); g.moveTo(x0 + 2, EYE_Y - 40); g.bezierCurveTo(x0 + 26, EYE_Y - 52, x0 + 30, EYE_Y - 24, x0 + 12, EYE_Y - 18); g.stroke(); // o gancho
+      g.beginPath(); g.moveTo(x0 - 1, EYE_Y + 14); g.quadraticCurveTo(x0 + 16, EYE_Y + 16, x0 + 22, EYE_Y + 30); g.stroke(); // o braço
+      g.beginPath(); g.moveTo(x0 + 3, EYE_Y + 30); g.quadraticCurveTo(x0 - 18, EYE_Y + 34, x0 - 20, EYE_Y + 50); g.stroke(); // a curva de baixo
+      g.beginPath(); g.arc(x0 + 12, EYE_Y - 18, 3.4, 0, Math.PI * 2); g.stroke(); // os anéis
+      g.beginPath(); g.arc(x0 + 24, EYE_Y + 32, 3.2, 0, Math.PI * 2); g.stroke();
+    };
+    scar(4.2, 'rgba(150,62,56,0.55)');
+    scar(1.6, 'rgba(226,150,140,0.7)');
+    // as olheiras de quem não dorme
+    g.fillStyle = 'rgba(90,60,80,0.16)';
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 9, 15, 5, 0, 0, Math.PI * 2); g.fill(); }
+  }, {
+    skin: '#ecd0bc',
+    eye: { iris: '#1fae78', irisLight: '#9affd0', sclera: '#3ad8a0', glow: 'rgba(110,255,190,0.85)', w: 14, h: 7, tilt: -0.03, lid: 3.6 },
+    brow: { thick: 3, color: '#141016' },
+    mouth: { mouthW: 10, smile: -1, lip: 'rgba(160,96,96,0.4)' },
+  }),
   face_carina: carinaFace({ iris: '#3a7a48', irisLight: '#7ac088' }),
   face_carina_gold: carinaFace({ iris: '#e0a820', irisLight: '#fff0a0', glow: 'rgba(255,214,90,0.45)' }),
   face_carina_white: carinaFace({ iris: '#f4f4f0', irisLight: '#ffffff', sclera: '#ffffff', glow: 'rgba(255,255,255,0.8)' }),

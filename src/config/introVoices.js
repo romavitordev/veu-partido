@@ -518,6 +518,32 @@ export const VOICES = {
       any: [(o) => `Eu tô tremendo, ${o.name}, mas é de frio.`, (o) => `Cuidado, ${o.name}. O escudo é pequeno, mas é teimoso.`],
     },
   },
+  // MIA (Enigma do Medo): a filha do Veríssimo, perseverante e de bom humor, sempre com o Lupi medroso (PROPOSTA)
+  mia: {
+    open: {
+      ally: (o) => `${o.name}! Que bom que é tu. O Lupi já parou de tremer.`,
+      rival: (o) => `${o.name}. Meu pai me ensinou o que fazer com ${o.group}.`,
+      any: [(o) => `Fica calmo, Lupi. É só ${o.name}.`, (o) => `Eu atravessei o Perímetro, ${o.name}. Tu não me assusta.`],
+    },
+    reply: {
+      ally: (o) => `Vai, ${o.name}. Eu e o Lupi fechamos atrás.`,
+      rival: (o) => `Fala o que quiser, ${o.name}. A gente não desiste.`,
+      any: [(o) => `O Lupi tá latindo pra ti, ${o.name}. Isso é raro.`, (o) => `Já vivi isso antes, ${o.name}. Sei como termina.`],
+    },
+  },
+  // JASER (Enigma do Medo): a voz calma e fria de quem já viu tudo acontecer; não sente medo (PROPOSTA as falas)
+  jaser: {
+    open: {
+      ally: (o) => `${o.name}. Você fica. Eu já vi como termina.`,
+      rival: (o) => `${o.name}. Eu me lembro de todas as vezes.`,
+      any: [(o) => `${o.name}. Isso já aconteceu.`, (o) => `Não existe medo quando se sabe, ${o.name}.`],
+    },
+    reply: {
+      ally: (o) => `Vá na frente, ${o.name}. Eu sei onde vai estar.`,
+      rival: (o) => `Fale, ${o.name}. Eu já ouvi.`,
+      any: [(o) => `Qual o maior medo de todos, ${o.name}?`, (o) => `Esse final... mais uma vez, ${o.name}.`],
+    },
+  },
   // MAEDB (A Vigília): a caçadora e lenhadora; personalidade forte, de poucas palavras, sempre com o Din (PROPOSTA)
   maedb: {
     open: {

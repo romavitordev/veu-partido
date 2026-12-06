@@ -43,6 +43,9 @@ export function addIdleClips(CLIPS, k) {
   // LABIRINTO: a Antena de lado com as duas mãos, ponta para o rival, base de lanceiro
   const LAB = { h: -0.12, hip: [0, -0.7, 0], sp: [0.1, 0.6, 0], hd: [0, -0.6, 0], sR: [-0.4, 0.3, -0.2], eR: [-1.2, 0, 0], sL: [-1.3, -0.4, 0.1], eL: [-0.3, 0, 0], lL: [-0.4, 0, 0.18], kL: [0.5, 0, 0], lR: [0.4, 0, -0.12], kR: [0.35, 0, 0] };
   // VERÍSSIMO: o comandante — coluna reta, a espada baixa na diagonal e a mão esquerda nas costas
+  // JASER: "não existe medo quando se sabe" — reto e largado, os braços soltos, a espada pendurada apontando o chão e a
+  // cabeça um pouco baixa e de lado, sem expressão (quase não respira)
+  const JAS = { h: -0.01, hip: [0, -0.1, 0], sp: [0.04, 0.1, 0], hd: [0.18, -0.1, -0.12], sR: [-0.12, 0, -0.12], eR: [-0.25, 0, 0], sL: [0.04, 0, 0.1], eL: [-0.15, 0, 0], lL: [-0.04, 0, 0.08], kL: [0.06, 0, 0], lR: [0.04, 0, -0.08], kR: [0.06, 0, 0] };
   const VER = { h: -0.03, hip: [0, -0.25, 0], sp: [0, 0.25, 0], hd: [0, -0.25, 0], sR: [-0.55, 0, -0.15], eR: [-0.3, 0, 0], sL: [0.5, 0.2, 0.3], eL: [-1.6, 0, 0], ...EASY };
 
   // ---------------- PUNHOS / SEM ARMA ----------------
@@ -71,6 +74,7 @@ export function addIdleClips(CLIPS, k) {
     idle_ferreiro: idle(k, 2.6, FER, { h: -0.05, sp: [0.07, 0, 0] }),
     idle_joui: idle(k, 2.0, JOU, { h: -0.2, sp: [0.22, 0.55, 0] }),
     idle_labirinto: idle(k, 1.8, LAB, { h: -0.14, sp: [0.13, 0.62, 0], sL: [-1.34, -0.4, 0.1] }),
+    idle_jaser: idle(k, 3.2, JAS, { h: -0.02, hd: [0.2, -0.1, -0.15] }),
     idle_verissimo: idle(k, 2.4, VER, { h: -0.045, hd: [0, -0.2, 0] }),
     idle_cristopher: idle(k, 0.7, CRS, { h: -0.17, kL: [0.6, 0, 0], kR: [0.55, 0, 0] }, [[0.25, { h: -0.06 }], [0.75, { h: -0.06 }]]),
     idle_dalmo: idle(k, 2.0, DAL, { h: -0.18, sp: [0.3, 0.25, 0.05] }),

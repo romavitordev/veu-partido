@@ -184,8 +184,11 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
     - [x] Conferido com controle humano pelo dono (2026-11-21): brasas no corredor e o RESGATE na Árvore funcionam.
     - [x] (v5.45.1) Corredor no COOP (dono, 2026-11-21: "Fica um pouco ruim no coop, ainda da pra usar habilidades, da pra andar pra
       frente e trás, oque nao poderia"): no coop o corredor ainda deixa usar habilidades e andar para frente e para trás. O lado agora é perpendicular ao caminho e defesa, carga, dash, tiros, habilidades e especiais ficam travados no corredor (`Fighter.runSide` e as travas por `runDir`).
-    - [ ] A árvore em chamas no fim (cânone, 4h03); o Sino Amaldiçoado e o jarro de abelhas como itens.
-    - [ ] Gwayne e Eileen como modelos (hoje o mensageiro é um aldeão genérico de capuz).
+    - [x] (sem versão) A árvore em chamas no fim (cânone, 4h03): fechado o alçapão, o fogo sobe pelo tronco, a casca escurece e
+      a câmera abre por mais 2,6 s (`TreeDefense.closeDoor(dur, burn)`). **Não jogado ainda.**
+    - [ ] O Sino Amaldiçoado e o jarro de abelhas como itens.
+    - [x] (sem versão) Gwayne e Eileen como modelos: quem sobe do alçapão com os suprimentos são eles, revezando (jogando com um,
+      vem o outro; com os dois, volta o aldeão de capuz). PROPOSTA. Conferido no navegador (o ciclo e o modelo correndo).
   - [x] **Dificuldade** (v5.22.0: 6→10 ondas na vila, 35→70 s no corredor, 3→7 ondas na Árvore, mais fortes e mais dano): quanto mais alta, mais ondas na parte 1, mais tempo no corredor, mais ondas na árvore e bichos
     mais fortes.
 - [ ] **Treb Ciach AMPLIADO para o modo** (dono: "o mapa de treb ciach para esse modo seria ampliado para essa fase"):
@@ -340,20 +343,30 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
       Modelo: o escuro do labirinto dos Becos (`pve/mazeDark.js`).
       Regra para todos (2026-11-26, não lançado): nada pisca mais de 3 vezes por segundo, e cada efeito respeita
       "Efeitos de tela reduzidos" (`SETTINGS.reduceFx`). O pisca do labirinto já foi corrigido para uma queda suave.
-  - [ ] 1. Treb Ciach, Corredor das Lamparinas: o raio de luz do jogador depende do fogo (lamparina apagada fecha a luz,
-        brasa abre de novo).
-  - [ ] 2. Torre TV, sala do Bilu: escuro quase total, só os olhos verdes dele brilhando quando está perto.
-  - [ ] 3. Torre TV: estática de TV na tela (chiado, linhas de sinal) que cresce com A Presença ou o Rastropoda
-        invisível perto — serve de pista.
-  - [ ] 4. Mansão Endiabrada: batimento e borda da tela pulsando quando o Espreitador vai sair de um armário.
-  - [ ] 5. Sertão do Quibungo: antes da onda final a música corta; só vento e moitas balançando para onde ele vai sair.
-  - [ ] 6. Sanidade baixa (todas as fases): a visão afunila, as cores perdem saturação, sussurros.
+  - [x] 1. (sem versão) Treb Ciach, Corredor das Lamparinas: o raio de luz do jogador depende do fogo (lamparina apagada fecha a luz,
+        brasa abre de novo). `RUN.fire` em `pve/corredor.js`: a luz mingua devagar, cada lamparina que fica apagada para
+        trás fecha, acender/brasa/fagulha abre. **Não jogado ainda.**
+  - [x] (sem versão) **Corredor no coop: os DOIS acendem as lamparinas** (dono, 2026-12-06: "apenas um player esta acendendo, os
+        dois deviam poder acender"). A janela de 3 m das lamparinas era medida só no P1: o P2 um pouco atrás passava rente
+        e nada acendia. O mesmo valia para as pedras e para as brasas/fagulhas (sumiam quando o P1 passava). Agora cada
+        jogador confere as próprias, e a lamparina/brasa só fica "para trás" depois que os dois passaram.
+  - [x] 2. (sem versão) Torre TV, sala do Bilu: escuro quase total, só os olhos verdes dele brilhando quando está perto
+        (o escuro do labirinto com o círculo em 55% e os olhos por cima, até 8 m; `pve/mazeDark.js`). **Não jogado ainda.**
+  - [x] 3. (sem versão) Torre TV: estática de TV na tela (chiado, linhas de sinal) que cresce com A Presença ou o Rastropoda
+        invisível perto — serve de pista (`pve/tvStatic.js`; no máximo 18% de opacidade). **Não jogado ainda.**
+  - [x] 4. (sem versão) Mansão Endiabrada: batimento e borda da tela pulsando quando o Espreitador vai sair de um armário
+        (escondido: o coração baixo; olhos acesos na fresta: acelera até o bote; `pve/dread.js`). **Não jogado ainda.**
+  - [x] 5. (sem versão) Sertão do Quibungo: antes da onda final a música corta; só vento e moitas balançando para onde ele vai sair.
+        `pve/sertaoHush.js` + nível "hush" da música; o intervalo antes dele vai para 9 s. **Não jogado ainda** (o disco E: falhou no teste).
+  - [x] 6. (sem versão) Sanidade baixa (todas as fases): a visão afunila, as cores perdem saturação, sussurros (abaixo de 25%;
+        `pve/dread.js`). **Não jogado ainda.**
   - [x] 7. (v5.59.0) Alívio: no almoxarifado (a sala sem luta) a lamparina do jogador fica quente e mais forte e a
         música vira o nível "rest" (o zumbido baixo e o sino, sem pulso nem percussão). A "loja" da Aghata é um menu
         fora da fase, então ficou só o almoxarifado.
   - [x] 8. (v5.59.0) Adrenalina: o golpe que derruba um chefe ganha 0,55 s de câmera lenta (30% da velocidade,
         `World.slowMo`) e um clarão quente (some com "Efeitos de tela reduzidos").
-  - [ ] 9. Pressa nas ondas: borda vermelha e som acelerado quando o alçapão ou a lamparina estão para cair.
+  - [x] 9. (sem versão) Pressa nas ondas: borda vermelha e coração acelerando quando o alçapão ou a lamparina de uma casa
+        estão abaixo de 30% (`pve/dread.js`). **Não jogado ainda.**
   - [x] 10. (v5.46.4) **Proteja a Ilha de Tipora (dono):** gotas de tinta escorrendo na tela, mais a cada onda (a tinta do Amigo
         Imaginário tomando a vila).
   - [x] 11. (v5.46.4) **Chefe Amigo Imaginário (dono):** um fade leve de tinta nas bordas da tela durante a luta contra ele.
@@ -914,7 +927,7 @@ baixado sem o OK do dono.
         e o pote PEGANDO FOGO (deixa o chão em chamas).
       - [x] (v5.53.0) Vínculo de equipe "A Vigília" (3 ou mais dos cinco) e a dupla Zuri + Eileen ("As Sobreviventes de
         Treb Ciach").
-      - [ ] **Fechar a grade da Vigília com 9** (dono, 2026-11-28): Bran, Mael, Gwayne, Zuri, Eileen e mais quatro —
+      - [x] (v5.59.0 + o trio Aed · Cathal · Tadg) **Fechar a grade da Vigília com 9** (dono, 2026-11-28): Bran, Mael, Gwayne, Zuri, Eileen e mais quatro —
         **Maeve**; **Aed, Cathal e Tadg como UM personagem só** (dá para intercalar entre os três na luta, como a troca
         do Fernando/Luciano); **Fergus** (irmão do Bran); **Marban** (o druida mestre do Mael). Conferir cânone na wiki e
         nos episódios antes (o que não for cânone, PROPOSTA).
@@ -932,7 +945,11 @@ baixado sem o OK do dono.
           "Fora da Ordem Natural" (os sonhos), o Toque do Cadáver, as raízes, a Chama de Proteção e **Marban — Tuatha Dé Danann**
           (a forma real do ep. 2: tudo em preto e cinza, cabelo e barba brancos, faixas pretas, dedos longos, mais alto) como transformação e skin. Modelo feito no
           Blender MCP e refeito pela arte de frente e de costas da wiki.
-        - [ ] **Aed / Cathal / Tadg** como um personagem só, com troca entre os três.
+        - [x] **Aed · Cathal · Tadg** como um personagem só, com troca em roda entre os três: R2 + × chama o próximo
+          (Aed → Cathal → Tadg → Aed), △ + L2 o anterior; quem entra já chega batendo (golpe de entrada) e as duas trocas
+          recarregam juntas (6 s); a vida é uma só. Aed com o arco (a Salva Real, o Bilhete da Maedb), Cathal com o cutelo
+          (o Abraço do Cozinheiro, a Costeleta de Porco) e Tadg com a espada (a Guarda Real, o Olhar de Cima). Só o Aed se
+          transforma: a **Assombração de Aed** (também skin). Modelos em tools/blender/soldado_vigilia.py.
       - [x] (v5.53.0: cada equipe começa numa linha nova; as setas pulam os buracos) **Arrumar a grade da seleção** (dono, 2026-11-28): grupos de 5 lutadores deixam buraco na grade de 3 colunas;
         ver o que dá para ajustar (o dono acha que não tem muito o que fazer).
       - [x] (v5.53.0) **Curandeiros curam o parceiro** (dono, 2026-11-28): na assistência da Batalha em Equipe (Zuri,
@@ -995,11 +1012,14 @@ baixado sem o OK do dono.
     - [x] (v5.48.0) Lamparinas em volta do vilarejo todo (a Chama de Proteção cerca o vilarejo): anel de postes
           com lamparina de ferro (r = 35 m, entre as casas e a floresta; o riacho e o caminho da câmera livres).
           Apagadas no dia do Samhain, acesas (amarelas) na noite pós-tempestade. PROPOSTA a forma.
-    - [ ] Silhuetas fantasiadas (crânios, vime, mantos) e Assombrações azuladas vagando e girando em volta da
-          fogueira (cenário, sem colisão); o círculo ritual de espirais brilhando no chão da fogueira.
+    - [x] (sem versão) Silhuetas fantasiadas e Assombrações azuladas vagando em volta da fogueira (cenário, sem
+          colisão): 3 aldeões fantasiados (manto/palha; máscaras de bode, raízes, corvo) e 2 Assombrações flutuando
+          entre a beira da luta e as casas (r ≈ 21), só no Samhain (o Pós-Tempestade do Outro Lado fica sem). PROPOSTA a
+          disposição. O círculo ritual brilhando no chão da fogueira já existia.
     - [x] Cordões de lamparinas entre as casas e a galhada nas entradas (v5.18.0: pórtico com galhada e lamparina na
           frente de cada casa; cordões de globos azul, âmbar e rosa). [ ] As bandeirolas.
-    - [ ] Tempestade com trovões sobre o vilarejo (já há raios rápidos no motor, v4.48.1).
+    - [x] (sem versão) Tempestade com trovões sobre o vilarejo: cada raio do céu traz um TROVÃO 0,6–1,8 s depois
+          (som novo 'thunder': estalo + ribombo grave rolando). Vale também no Orfanato à noite.
     - [ ] A Árvore Anciã ao norte: campo florido (flores douradas), apiário e a porta de pedra com o símbolo da Vigília
           entre as raízes.
 - [ ] **Mapas novos de A Vigília** (ideias a partir do ep. 3 e das páginas da wiki; PROPOSTA de forma):
@@ -3564,9 +3584,16 @@ O projeto deve continuar evoluindo sem recriar sistemas já existentes.
       (`VERSION_GROUPS`). Antes de modelar: análise das habilidades ANTES e DEPOIS pela wiki (rituais, poderes,
       itens, armas, visual e personalidade de cada época) e o que muda entre elas no jogo (□, habilidades, especial,
       Transformação). Marcar como PROPOSTA o que não for do cânone.
-- [ ] **NOVOS PERSONAGENS — ENIGMA DO MEDO** (pedido de 2026-10-31): **MIA + LUPI** (a protagonista e o cachorro, como
+- [~] **NOVOS PERSONAGENS — ENIGMA DO MEDO** (pedido de 2026-10-31): **MIA + LUPI** (a protagonista e o cachorro, como
       dupla) e **JASER**, com a versão melhorada **O DESASSOMBRADO** (forma/transformação dele). Levantar na wiki o
       visual, os itens e os poderes de cada um antes de modelar.
+    - [x] (sem versão) **MIA + LUPI**: modelo no Blender (`tools/blender/char_mia.py`: moletom cinza de barra amarela,
+          regata branca, jeans, tênis amarelo, rabo de cavalo ruivo com as mechas brancas), o Lupi em código
+          (`src/models/lupi.js`, husky branco e marrom, orelhas deitam de medo) como companheiro que morde, a Espada
+          Sombria, a Lanterna de Luz Paranormal e o Rádio do Déjà Vu (`src/models/miaProps.js`). Poderes em
+          `src/combat/miaPowers.js`: Déjà Vu (volta 5 s; PROPOSTA recuperar metade da vida perdida) e Lupi, Late!
+          (atordoa de medo). Elemento Conhecimento, números e Transformação O Outro Final são PROPOSTA.
+    - [ ] **JASER** e **O DESASSOMBRADO**.
 - [~] **ATUALIZAÇÃO FUTURA — CENÁRIO "O PALCO DO ANFITRIÃO"** (pedido de 2026-10-31). **Feito em 2026-11-01 (v4.5.0):**
       o cenário (`tools/blender/arena_palco.py` → `public/arenas/palco.glb`: chão roxo com o Símbolo aceso, muro do
       pódio com friso dourado, arquibancada em anel, estandartes, 8 tochas de chama de Energia com luz roxa, dois

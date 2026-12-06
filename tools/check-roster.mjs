@@ -86,7 +86,7 @@ try {
 const PAIRS = ids.length * (ids.length - 1);
 ok(validIntroScenes && validIntroPairs === PAIRS && sampleIntro.length === 2 && randomSelectionValid, `introduções: ${PAIRS} confrontos, duas cenas alternadas e aleatórias, sem falas de resultado`);
 ok(validVictoryLines && validVictoryPairs === PAIRS && VICTORY_LINES.kaiser.erin.includes(sampleVictory) && randomSelectionValid, `vitórias: ${PAIRS} confrontos com duas falas selecionáveis aleatoriamente`);
-ok(SEL_FORMS.length === 12 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
+ok(SEL_FORMS.length === 13 && SEL_FORMS.every((f) => ['kaiser', 'raziel', 'o_diabo'].every((o) => {
   const intro = introLines(f.id, o);
   const back = introLines(o, f.id);
   return intro.length === 2 && back.length === 2 && typeof victoryLine(f.id, o) === 'string' && typeof victoryLine(o, f.id) === 'string';
@@ -96,7 +96,7 @@ ok(get('juan_odio')?.origin === 'Mascarados' && get('juan_odio').awakening.form 
   && get('arnaldo').origin === 'Ordo Realitas' && !(get('arnaldo').teams || []).length && get('celestine').origin === 'Ordo Calamitas' && !(get('celestine').teams || []).includes('Portadores'),
 'equipes (2026-11-20): HENRI nos Mascarados → JUAN (Portador) → Portador do Trono; PORTADORES (Juan, Arnaldo) ≠ RELÍQUIAS (Diabo, Deus da Morte, Magistrada, Anfitrião, Ferreiro); OUTRO LADO (Estrangeiro, Amigo, Carniçal); CELESTINE na Ordo Calamitas');
 ok(VICTORY_LINES.anfitriao.default.length >= 16 && new Set(VICTORY_LINES.anfitriao.default).size === VICTORY_LINES.anfitriao.default.length && hostRandomSelectionValid, 'Anfitrião: falas caóticas próprias, variadas e selecionadas aleatoriamente');
-ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,MAEDB,MAEDB — A ASSOMBRAÇÃO,FERGUS,FERGUS — A ASSOMBRAÇÃO,MARBAN,MARBAN — TUATHA DÉ DANANN,AED,AED — A ASSOMBRAÇÃO,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
+ok(ROSTER.map((c) => c.name).join() === 'ARTHUR CERVERO,JOUI JOUKI,KAISER,DANTE,ERIN PARKER,AGHATA,BALU,CARINA LEONE,RUBENS NALUTI,BEATRICE PORTINARI,FERNANDO CARVALHO,TRISTAN MONTEIRO,IVETE BEICUR,SENHOR VERÍSSIMO,MIA,CRISTOPHER,ARNALDO FRITZ,KIAN,GAL SAL,NUBI,DAMIR LUKIC,BORIS LUKIC,ARTEMIS,XANDE,GUIZO,LÍRIO,DARA,CHICO,MORATO,DALMO,AGUIAR,JAE,KEMI,LABIRINTO,HENRI,JUAN,CRISTINO,JASER,O DESASSOMBRADO,ELOY FURTADO,CINDY LOPES,CAIO TELES,FRANCO,ALÊ,RAZIEL,SABARA,ALVIRA,VELISAR,ZÉFERO,BRAN,BRAN — O INQUEBRÁVEL,MAEL,MAEL — O HERÓI DA VIGÍLIA,GWAYNE,GWAYNE — O MORTO QUE CAMINHA,ZURI,ZURI — GUERREIRA DA VIGÍLIA,EILEEN,EILEEN — A SOBREVIVENTE,MAEDB,MAEDB — A ASSOMBRAÇÃO,FERGUS,FERGUS — A ASSOMBRAÇÃO,MARBAN,MARBAN — TUATHA DÉ DANANN,AED,AED — A ASSOMBRAÇÃO,CASCADIA,CORNELIUS,KARISE,MARCELLUS,CELESTINE,AMALIA,FAUSTUS,MARIUS,REMUS,VERITUS,SACRIFÍCIO DO RANCOR,NERO,GAIUS,FERREIRO,O DIABO,O DEUS DA MORTE,A MAGISTRADA,AMPHITRUO,O ESTRANGEIRO,AMIGO IMAGINÁRIO,CARNIÇAL,A DEGOLIFICADA,O ESPREITADOR,QUIBUNGO', 'elenco agrupado por equipe: Ordo Realitas, Escriptas, Os Cinco, Mascarados, Transtornados, Culto do Medo, PSIKOLERA, Vampiros, A Vigília, Ordo Calamitas, Relíquias, Outro Lado');
 const jae = get('jae');
 ok(jae && jae.origin === 'Mascarados' && jae.element === 'intencao' && jae.awakening.form === 'jae_x' && jae.awakening.scene === 'hood' && ['dashStrike', 'shadowVeil', 'teleportBehind', 'whisperZone'].every((t) => jae.abilities.some((a) => a.type === t)) && jae.abilities.find((a) => a.type === 'dashStrike').blind > 0 && jae.abilities.find((a) => a.type === 'teleportBehind').strike && jae.passives.some((p) => p.type === 'backstab' && p.surprised), 'Jae: Mascarada de Intenção (tocou a Coroa) — Punhal X (cega), Shhh... (some nas sombras), Assassinato Furtivo (apunhala as costas), Zona dos Sussurros, bônus em desprevenido e o Capuz de X');
 const dalmo = get('dalmo');
@@ -197,6 +197,25 @@ ok(mae && mae.origin === 'A Vigília' && mae.model === 'maedb' && mae.companion 
   && maeSkin && maeSkin.skinOf === 'maedb' && maeSkin.abilities === mae.abilities && maeF && maeF.form && maeF.companion === null
   && maeF.abilities.some((a) => a.id === 'passoAssombracao') && !maeF.awakening,
 'Maedb: o machado de lenhadora, a machadinha, o Din que pastoreia, A Caçada de Samhain e a Assombração de Maedb (forma e skin, sem o Din)');
+// MIA (Enigma do Medo, 2026-12-06): a Espada Sombria, a Luz Paranormal, o LUPI medroso como companheiro de chão, o
+// Déjà Vu (volta 5 s no rastro) e o latido do Lupi
+const mia = get('mia');
+ok(mia && mia.origin === 'Ordo Realitas' && mia.model === 'mia' && mia.companion && mia.companion.kind === 'lupi' && mia.companion.ground && mia.companion.scared
+  && mia.trail === true && mia.ranged.visual === 'paranormalLight'
+  && ['lupiPega', 'lanternaParanormal', 'dejaVu', 'perito', 'lupiLate'].every((id) => mia.abilities.some((a) => a.id === id))
+  && mia.abilities.find((a) => a.id === 'dejaVu').back === 5 && mia.abilities.find((a) => a.id === 'lupiLate').type === 'lupiBark'
+  && mia.special.hits.some((h) => h.companion) && mia.awakening.type === 'awakenMode',
+'Mia: Espada Sombria, Luz Paranormal, o Lupi medroso, o Déjà Vu (5 s atrás), o latido, Enigma do Medo e O Outro Final');
+// JASER (Enigma do Medo, 2026-12-06): a Espada, a Corrente do Destino, as Correntes do Perímetro, A Visão e o Não Existe
+// Medo; a Transformação vira O DESASSOMBRADO (forma e versão selecionável, sem o Não Existe Medo)
+const jas = get('jaser');
+const jasF = getForm('jaser_desassombrado');
+ok(jas && jas.origin === 'Culto do Medo' && jas.model === 'jaser' && jas.ranged.onHit && jas.ranged.onHit.pull
+  && ['jaAconteceu', 'correntesPerimetro', 'todasAsVezes', 'maiorMedo'].every((id) => jas.abilities.some((a) => a.id === id))
+  && jas.passives.some((p) => p.type === 'chronoSense') && jas.passives.some((p) => p.type === 'fearless')
+  && jas.awakening.form === 'jaser_desassombrado' && jasF && jasF.model === 'jaser_desassombrado' && !jasF.awakening
+  && !jasF.passives.some((p) => p.type === 'fearless'),
+'Jaser: a Espada, as correntes, A Visão, Não Existe Medo e O Desassombrado (forma e versão, agora sente medo)');
 // FERGUS (A Vigília, 2026-11-29): a espada pequena e o escudo pequeno, o GUARDIÃO (cânone) como contra-ataque no
 // escudo, a Corrida do Vigia (o "Cuidado, Bran!" é só o especial) e a Assombração de Fergus como Transformação e skin
 const fgs = get('fergus');

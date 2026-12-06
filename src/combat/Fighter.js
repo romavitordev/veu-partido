@@ -1,6 +1,7 @@
 import { emberBurst, rootSnap } from '../fx/vigiliaFx.js';
 import * as THREE from 'three';
 import { updateCompanion, resetCompanion } from './companion.js';
+import { recordTrail } from './miaPowers.js';
 import { inkTentacle, inkSplash } from '../fx/inkFx.js';
 import { tAlert } from '../i18n/index.js';
 import { COMBAT } from '../config/combat.js';
@@ -132,6 +133,7 @@ export class Fighter {
     this.unbreakableUses = 0; // INQUEBRÁVEL (Bran): quantas vezes já levantou neste round
     this.marks = {}; // marcadores da Vigília: ANÁLISE (Zuri) e ÍMPETO (Eileen) — passives.js
     resetCompanion(this); // o Gambá da Artemis volta para o ombro
+    this.trail = null; // o rastro do Déjà Vu (Mia) recomeça a cada round
     this.extraTurnReady = 0; // Turno Extra (Raziel): recarga interna da janela
     this.surgeUsed = false; // Surto Temporal (Rubens) / Mercenária (Carina): uma vez por round
     this.watchUsed = false; // Relógio de Arnaldo (Rubens): uma vez por round
@@ -530,6 +532,12 @@ export class Fighter {
     // Mente Labiríntica (Labirinto): a mente se protege — atordoamentos duram menos
     const mm = (this.def.passives || []).find((p) => p.type === 'mentalMaze');
     if (mm) time *= mm.stunMult ?? 0.6;
+    // NÃO EXISTE MEDO (Jaser, cânone: o Desassombrado não sente medo): o susto não o segura
+    if (anim === 'fear' && hasPassive(this, 'fearless')) {
+      const fl = this.def.passives.find((p) => p.type === 'fearless');
+      time = Math.min(time, fl.max ?? 0.15);
+      this.notify(fl.label || 'NÃO EXISTE MEDO', true);
+    }
     // IMPERCEPTÍVEL (Karise, cânone: imune às habilidades de quem ela escolhe): o que o adversário prende com uma
     // habilidade quase não a segura
     if (this.opponent && this.opponent.state === 'ability' && hasPassive(this, 'imperceptible')) {
@@ -1001,6 +1009,7 @@ export class Fighter {
     this.updateGrip();
     this.updateBloodShell(dt);
     this.updateDrips(dt);
+    if (this.def.trail) recordTrail(this, dt); // o rastro dos últimos segundos (o Déjà Vu da Mia, combat/miaPowers.js)
     if (this.def.companion) updateCompanion(this, dt); // o Gambá da Artemis (combat/companion.js)
     // posiciona o modelo ANTES de animar: o ajuste de pés/chão do rig usa a posição deste quadro
     this.rig.root.position.copy(this.pos);

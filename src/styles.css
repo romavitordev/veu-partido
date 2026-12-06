@@ -1690,6 +1690,18 @@ body.touch-capable #options { padding-left: 64px; padding-right: 64px; }
 /* Ilha de Tipora: a tinta escorrendo na tela (canvas em meia resolução, esticado e um pouco borrado) */
 #hud .ink-drips { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; filter: blur(.6px); }
 #hud .ink-drips[hidden] { display: none; }
+/* o SUSPENSE (pve/dread.js): o túnel da sanidade baixa e a borda vermelha da pressa nas ondas */
+#hud .dread { position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse var(--r, 75%) var(--r, 75%) at 50% 50%, rgba(0,0,0,0) 55%, rgba(6,4,10,var(--dark, 0)) 100%);
+  box-shadow: inset 0 0 12vmin 2vmin rgba(200,16,16,var(--red, 0)); }
+#hud .dread[hidden] { display: none; }
+/* a estática da Torre (pve/tvStatic.js) e os olhos verdes do Bilu no escuro (pve/mazeDark.js) */
+#hud .tv-static { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; image-rendering: pixelated; mix-blend-mode: screen; }
+#hud .tv-static[hidden] { display: none; }
+#hud .maze-dark .maze-eyes { position: absolute; width: 34px; height: 10px; margin: -5px 0 0 -17px; z-index: 1;
+  background: radial-gradient(circle 5px at 7px 5px, #d8ff9a 0 2px, #7aff4a 3px, rgba(122,255,74,0) 5px), radial-gradient(circle 5px at 27px 5px, #d8ff9a 0 2px, #7aff4a 3px, rgba(122,255,74,0) 5px);
+  filter: drop-shadow(0 0 6px #7aff4a); }
+#hud .maze-dark .maze-eyes[hidden] { display: none; }
 /* trava de mira: selo fixo com o estado (ligada = dourado; livre = apagado) e a tecla; pisca ao trocar */
 #pvehud .pv-lock { position: absolute; right: 18px; top: 80px; display: flex; align-items: center; gap: 7px; padding: 4px 6px 4px 10px; border-radius: 999px; background: rgba(14,14,17,.62); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); font-size: 11px; font-weight: 600; letter-spacing: .1em; color: var(--pv-mute); text-shadow: 0 1px 4px rgba(0,0,0,.8); pointer-events: none; transition: color .2s, box-shadow .2s, background .2s; }
 #pvehud .pv-lock i { display: inline-block; font-style: normal; font-size: 14px; line-height: 1; }

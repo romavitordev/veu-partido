@@ -645,6 +645,20 @@ const VISUALS = {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.05, 5, 4), glowMat(color, 1));
     return m;
   },
+  // a LUZ PARANORMAL da Mia: o feixe verde do Cristal (o núcleo claro, o halo e o cone de luz para trás)
+  paranormalLight(color) {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), glowMat(0xe8ffe8, 0.95));
+    g.add(core);
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), glowMat(color, 0.4));
+    g.add(halo);
+    const beam = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.1, 12, 1, true), glowMat(color, 0.28));
+    beam.geometry.rotateX(-Math.PI / 2);
+    beam.position.z = -0.55;
+    g.add(beam);
+    g.userData.pulse = [halo];
+    return g;
+  },
   shockwave(color) {
     const g = new THREE.Group();
     const arc = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 6, 20, Math.PI), glowMat(color, 0.9));

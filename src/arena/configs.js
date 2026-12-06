@@ -824,6 +824,15 @@ export const TREB_CIACH = {
     ],
   },
   camera: { radius: 24, maxY: 18 },
+  // os ALDEÕES FANTASIADOS (mantos e palha, máscaras de bode, raízes e corvo) e duas ASSOMBRAÇÕES azuladas rodando o vilarejo entre a beira da luta
+  // (r 18,5) e a frente das casas (r ≈ 24); vagam, param e voltam. Só cenário, sem colisão. PROPOSTA a disposição
+  walkers: [
+    { kind: 'assombracao', outfit: 'Manto', mask: 'Bode', arc: [0.2, 1.3], radius: 21.3, wobble: 0.3, speed: 0.7 },
+    { kind: 'assombracao', outfit: 'Palha', mask: 'Raizes', arc: [1.7, 2.9], radius: 21.5, wobble: 0.3, speed: 0.6 },
+    { kind: 'assombracao', spirit: true, arc: [3.0, 4.4], radius: 21.0, wobble: 0.4, speed: 0.45 },
+    { kind: 'assombracao', outfit: 'Palha', mask: 'Corvo', arc: [4.5, 5.5], radius: 21.4, wobble: 0.3, speed: 0.75 },
+    { kind: 'assombracao', spirit: true, arc: [5.6, 6.9], radius: 21.2, wobble: 0.4, speed: 0.5 },
+  ],
 };
 
 // DEPOIS DA TEMPESTADE (AV ep. 2, "A Torre"; dono: "pode ser de noite, tudo fica com aquela aura azul fantasmagórica.
@@ -833,6 +842,7 @@ export const TREB_CIACH = {
 export const TREB_CIACH_TEMPESTADE = {
   ...TREB_CIACH,
   id: 'treb_ciach_tempestade',
+  walkers: null, // o Outro Lado usa este mapa: sem figuras vagando no meio das ondas
   name: 'Vilarejo de Treb Ciach (Pós-Tempestade)',
   materials: {
     // a fogueira continua ACESA à noite, amarela (dono: "devia estar acesa mesmo no mapa de noite com chamas amarelas e

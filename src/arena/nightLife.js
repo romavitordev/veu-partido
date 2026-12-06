@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { buildExistido } from '../models/beasts.js';
+import { buildAssombracao } from '../models/assombracao.js';
 
 // A VIDA DA NOITE nos cenários (pedido do dono, 2026-11-12: o Orfanato Santa Menefreda à noite). Três peças da config:
 //   windows   — vidros acesos atrás das janelas do .glb, alguns piscando: [{ pos, size, flicker, rotY }]
@@ -86,6 +87,9 @@ export function makeLightning(group, o = {}) {
         if (wait <= 0) {
           t = 0;
           newBolt();
+          // o TROVÃO (TODO "Tempestade com trovões"): quem tem o áudio (World) escuta o raio e ronca depois — o raio
+          // está a ~110 m, o som chega um pouco atrasado
+          if (group.userData.onThunder) group.userData.onThunder(0.6 + Math.random() * 1.2, 0.6 + Math.random() * 0.4);
           // dois ou três estalos: [início, duração, força]
           pattern = [[0, 0.09, 1], [0.16, 0.07, 0.6]];
           if (Math.random() < 0.5) pattern.push([0.32, 0.22, 0.85]);
@@ -138,7 +142,16 @@ export function makeWalkers(group, list) {
   const walkers = [];
   for (const w of list) {
     let model;
-    try { model = buildExistido(w.kind || 'existido'); } catch (e) { console.warn('Existido do cenário indisponível', e); continue; }
+    // kind 'assombracao' (Treb Ciach no Samhain, TODO): os ALDEÕES FANTASIADOS (a fantasia de crânio, vime ou manto) e,
+    // com `spirit`, as ASSOMBRAÇÕES azuladas — só o espírito de fumaça, sem a fantasia, flutuando. Vivos e mortos
+    // fantasiados ficam iguais (cânone do ep. 3)
+    try {
+      model = w.kind === 'assombracao' ? buildAssombracao({ outfit: w.outfit, mask: w.mask }) : buildExistido(w.kind || 'existido');
+    } catch (e) { console.warn('Figura do cenário indisponível', e); continue; }
+    if (w.kind === 'assombracao' && w.spirit) {
+      for (const o of model.costume || []) o.visible = false;
+      for (const o of model.spirit || []) o.visible = true;
+    }
     const glowMats = [];
     model.root.traverse((o) => {
       if (!o.isMesh || o.userData.isOutline || !o.material) return;
@@ -167,7 +180,7 @@ export function makeWalkers(group, list) {
       model, glowMats,
       a0: w.arc[0], a1: w.arc[1], r: w.radius, wobble: w.wobble ?? 0.6, speed: w.speed ?? 0.9,
       u: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, pause: 0,
-      gait: Math.random() * 10, seed: Math.random() * 10,
+      gait: Math.random() * 10, seed: Math.random() * 10, float: w.kind === 'assombracao' && w.spirit ? 0.25 : 0,
     });
   }
 
@@ -184,7 +197,7 @@ export function makeWalkers(group, list) {
         const a = W.a0 + (W.a1 - W.a0) * W.u;
         const r = W.r + Math.sin(time * 0.3 + W.seed) * W.wobble;
         const root = W.model.root;
-        root.position.set(Math.sin(a) * r, 0, Math.cos(a) * r);
+        root.position.set(Math.sin(a) * r, W.float ? W.float + Math.sin(time * 1.3 + W.seed) * 0.08 : 0, Math.cos(a) * r);
         // de frente para onde anda (tangente do arco); parado, vira a cabeça para o pátio
         const tang = a + (W.a1 > W.a0 ? 1 : -1) * W.dir * Math.PI / 2;
         const want = moving ? tang : Math.atan2(-root.position.x, -root.position.z);

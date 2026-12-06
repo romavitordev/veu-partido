@@ -38,7 +38,7 @@ import { Pickup, Chest } from './pickups.js';
 import { rollLoot } from './unlocks.js';
 import { Breakable } from './breakables.js';
 import { PveHud } from './pveHud.js';
-import { Closet, EspreitadorBrain, PeekingCrack } from './espreitador.js';
+import { Closet, EspreitadorBrain, PeekingCrack, ESPREITADOR_CFG } from './espreitador.js';
 import { EspreitadorIntro } from './espreitadorIntro.js';
 import { MansionAmbience } from './ambience.js';
 import { DegolificadaBrain, DegolificadaIntro } from './degolificada.js';
@@ -56,6 +56,9 @@ import { rollMiniboss, RastropodaRoom, BiluStalker } from './alheioMinis.js';
 import { MazeRoom } from './maze.js';
 import { MazeDark } from './mazeDark.js';
 import { InkScreen } from './inkScreen.js';
+import { DreadScreen, DREAD } from './dread.js';
+import { TvStatic } from './tvStatic.js';
+import { SertaoHush, HUSH } from './sertaoHush.js';
 import { actionLabel } from '../ui/labels.js';
 import { EstrangeiroIntro, RastropodaIntro, BiluIntro } from './torreIntros.js';
 import { AmigoInkIntro } from './amigoInkIntro.js';
@@ -1163,8 +1166,9 @@ export class Dungeon {
   finishTree(enc) {
     enc.done = true;
     // a cena de fechar o alçapão (pve/arvore.js closeDoor) e só então a vitória
-    if (this.tree) this.tree.closeDoor(2.6);
-    this.world.after(2.6, () => {
+    // e a ÁRVORE EM CHAMAS (cânone, ep. 3, 4h03): mais 2,6 s com a câmera aberta no fogo subindo pelo tronco
+    if (this.tree) this.tree.closeDoor(2.6, 2.6);
+    this.world.after(5.2, () => {
       if (this.disposed || this.phase === 'dead') return;
       this.finishStorm();
       this.hud.callout('A ÁRVORE ANCIÃ RESISTIU', '#ffd84a');
@@ -1220,6 +1224,7 @@ export class Dungeon {
     if (!S || S.n >= S.total || this.transit) return;
     if (this.encounter && !this.encounter.done) return;
     S.wait -= dt;
+    if (this.hush) this.hush.update(dt, S.wait);
     if (S.wait <= 0) this.startWave(S.n + 1);
   }
 
@@ -1250,6 +1255,7 @@ export class Dungeon {
       return;
     }
     this.encounter = { room: S.M, done: false, koAt: this.world.time, zombies: true, wave: n, miniboss: kind === 'giant', storm: kind === 'storm', beastBoss: kind === 'beastBoss' };
+    if (this.hush) { this.hush.burst(); this.hush = null; }
     if (kind === 'beastBoss') {
       // o chefe-BICHO (o Quibungo no Sertão): sobe pela trilha sozinho; caiu, a fase acaba como a tempestade
       const sp = S.M.spawn || { x: 0, z: -11 };
@@ -1394,6 +1400,12 @@ export class Dungeon {
       this.hud.callout(`ONDA ${enc.wave} VENCIDA · UM BAÚ`, '#7dffb0');
     }
     S.wait = this.D.waves.rest ?? 4;
+    // o SILÊNCIO antes do Quibungo (sertaoHush.js): a música corta e as moitas da trilha começam a balançar
+    if (this.waveKind(S.n + 1) === 'beastBoss') {
+      S.wait = Math.max(S.wait, HUSH.time);
+      if (this.hush) this.hush.dispose();
+      this.hush = new SertaoHush(this.world, this.audio, S.M.spawn || { x: 0, z: -11 });
+    }
     if (this.village) {
       const dim = this.village.targets().filter((h) => h.hp < h.maxHp * 0.98).length;
       if (dim > 0) { this.pveHud.hint(`${dim} ${dim > 1 ? 'lamparinas fracas' : 'lamparina fraca'}: fique parado perto da porta para reacender a chama`); this.hintT = S.wait; }
@@ -2581,6 +2593,7 @@ export class Dungeon {
     const p = this.player;
     if (this.waves) this.updateWaves(this.lastDt);
     this.updateInk();
+    this.updateDread();
     if (this.runner) this.runner.update(this.lastDt);
     const enc = this.encounter;
     if (enc && !enc.done && !enc.boss) {
@@ -2907,8 +2920,53 @@ export class Dungeon {
     this.inkScreen.update(this.lastDt || 1 / 60);
   }
 
+  // o SUSPENSE (pve/dread.js): a sanidade baixa afunila e desbota a visão; o alçapão do arsenal ou a lamparina de uma
+  // casa quase caindo deixa a borda vermelha, com o coração acelerando
+  updateDread() {
+    const off = ['dead', 'exit', 'over', 'bossDown'].includes(this.phase) || this.choosing;
+    if (off) { if (this.dread) this.dread.hide(); if (this.tvStatic) this.tvStatic.update(1, 0); return; }
+    if (!this.dread) this.dread = new DreadScreen(this.hud.root, this.world.renderer.domElement, this.audio);
+    const mine = this.net ? [this.local === 1 ? this.player2 : this.player] : [this.player, this.player2];
+    let sanity = null;
+    for (const p of mine) if (p && p.maxEnergy > 0 && p.state !== 'ko' && !p.coffin) sanity = Math.min(sanity ?? 1, p.energy / p.maxEnergy);
+    let danger = null;
+    if (this.tree && this.tree.door && this.tree.door.maxHp) danger = this.tree.door.hp / this.tree.door.maxHp;
+    else if (this.village && this.encounter && !this.encounter.done) {
+      for (const h of this.village.houses) if (h.alive && h.maxHp) danger = Math.min(danger ?? 1, h.hp / h.maxHp);
+    }
+    // MANSÃO (item 4): o Espreitador escondido no armário — o coração já bate baixo; com os olhos acesos na fresta por
+    // onde ele vai sair, acelera até o bote (lurk 0..1 vira a "pressa" da borda)
+    const B = this.brain;
+    if (B && B.state === 'hidden' && this.encounter && !this.encounter.done) {
+      const W = ESPREITADOR_CFG.fresta.warn * (this.diff?.warnMult ?? 1);
+      const lurk = B.warnTo ? 0.6 + 0.4 * (1 - Math.max(0, B.warnLeft) / W) : 0.3;
+      danger = Math.min(danger ?? 1, DREAD.rush.below * (1 - lurk));
+    }
+    this.dread.update(this.lastDt || 1 / 60, sanity, danger);
+    // TORRE TV (item 3): a ESTÁTICA cresce com A Presença chegando (o sino) e com o Rastropoda invisível perto — é pista
+    let stat = 0;
+    if (this.sino && this.encounter && !this.encounter.done) stat = this.sino.wave ? 0.9 : Math.max(0, (4 - this.sino.next) / 4) * 0.6;
+    const R = this.minis && this.minis.boss && this.minis.boss.isRastropoda ? this.minis.boss : null;
+    if (R && R.alive && R.reveal <= 0) {
+      let d = Infinity;
+      for (const p of mine) if (p && p.state !== 'ko') d = Math.min(d, distXZ(p.pos, R.pos));
+      if (d < 8) stat = Math.max(stat, (1 - d / 8) * 0.8);
+    }
+    if (stat > 0 && !this.tvStatic) this.tvStatic = new TvStatic(this.hud.root, this.audio);
+    if (this.tvStatic) this.tvStatic.update(this.lastDt || 1 / 60, stat);
+  }
+
   updateMazeDark(size, views, full) {
-    if (!this.maze || !this.pveHud || this.phase === 'exit' || !views || !views[0]) { if (this.mazeDark) this.mazeDark.hide(); return; }
+    // o QUARTO DO BILU (item 2 do suspense; PROPOSTA): escuro quase total, um círculo pequeno de luz e só os olhos
+    // verdes dele brilhando quando está perto
+    const bl = this.bilu && !this.bilu.done ? this.bilu : null;
+    if ((!this.maze && !bl) || !this.pveHud || this.phase === 'exit' || !views || !views[0]) { if (this.mazeDark) this.mazeDark.hide(); return; }
+    const b = bl && bl.bilu && bl.bilu.alive ? bl.bilu : null;
+    const eyesFor = (p) => {
+      if (!b) return null;
+      const dd = distXZ(b.pos, p.pos);
+      return dd < 8 ? { pos: new THREE.Vector3(b.pos.x, (b.pos.y || 0) + 2.45, b.pos.z), k: 1 - dd / 8 } : null;
+    };
     if (!this.mazeDark) this.mazeDark = new MazeDark(this.hud.root); // no começo do #hud: embaixo das barras e do HUD do modo
     const half = Math.floor(size.x / 2);
     const threatOf = (p) => {
@@ -2919,6 +2977,7 @@ export class Dungeon {
     this.mazeDark.update(this.lastDt || 1 / 60, views.map((V, i) => ({
       cam: full ? (views.length === 1 && V.i === 1 && !this.world.cinematic ? V.rig.camera : this.world.camera) : V.rig.camera,
       p: V.p, x: full ? 0 : i === 0 ? 0 : half, w: full ? size.x : i === 0 ? half : size.x - half, h: size.y, threat: threatOf(V.p),
+      scale: bl ? 0.55 : 1, eyes: eyesFor(V.p),
     })));
   }
 
@@ -2947,6 +3006,7 @@ export class Dungeon {
     const E = this.encounter && !this.encounter.done ? this.encounter : null;
     let level = 'explore';
     if (['dead', 'exit', 'bossDown'].includes(this.phase)) level = 'quiet';
+    else if (this.hush) level = 'hush'; // o silêncio antes do Quibungo
     else if (this.bossIntro || (E && E.boss)) level = 'boss';
     else if (E || this.bilu) level = 'fight';
     else if (this.mod && this.mod.kind === 'stash') level = 'rest'; // o alívio: o almoxarifado não tem luta
@@ -2984,6 +3044,9 @@ export class Dungeon {
     if (this.sigAmb) { this.sigAmb.remove(); this.sigAmb = null; }
     this.ambience && this.ambience.dispose();
     if (this.inferno) { this.inferno.dispose(); this.inferno = null; }
+    if (this.hush) { this.hush.dispose(); this.hush = null; }
+    if (this.dread) { this.dread.dispose(); this.dread = null; }
+    if (this.tvStatic) { this.tvStatic.dispose(); this.tvStatic = null; }
     this.brain && this.brain.dispose();
     this.pressure && this.pressure.dispose();
     this.sino && this.sino.disposeAll();

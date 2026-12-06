@@ -96,6 +96,8 @@ export const BALANCE = {
   gwayne: { dealt: 0.86, taken: 1.08 }, // 80% (sem ajuste) → ?
   eileen: { dealt: 1.06, taken: 0.96 }, // 32% (sem ajuste) → ?
   maedb: { dealt: 1.13, taken: 0.92 }, // 23% (sem ajuste) → ?
+  mia: { dealt: 1.1, taken: 0.95 }, // nova (2026-12-06): PROPOSTA até a bateria
+  jaser: { dealt: 1.0, taken: 1.0 }, // novo (2026-12-06): PROPOSTA até a bateria
   fergus: { dealt: 1.18, taken: 0.89 }, // 17% (sem ajuste) → ?
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
   marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → ?

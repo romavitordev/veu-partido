@@ -732,6 +732,53 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## MIA
+
+*A Filha do Veríssimo: a investigadora que entrou no Perímetro atrás do pai, com o cachorro mais medroso da Ordem* · arma: A Espada Sombria, a Lanterna de Luz Paranormal, o Rádio do Déjà Vu e o Lupi
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte de Sombra | 24 | 1.9 m |  |
+| ○ 2 | Volta da Lâmina | 25 | 1.9 m |  |
+| ○ 3 | Estocada | 28 | 2 m |  |
+| ○ 4 | Chute Perseverante | 28 | 1.7 m |  |
+| ○ 5 | A Sombra Fecha | 52 | 2.1 m | finalizador: lança |
+| Frente + ○ | Corrida pelo Perímetro | 32 | 2.1 m |  |
+| Trás + ○ | Recua e Corta | 34 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Giro de Sombra | 28 | 2.1 m |  |
+| No ar + ○ | Sombra do Alto | 32 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Sombra para Cima | 34 | 2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Lâmina no Chão | 40 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Luz Paranormal
+
+- Dano 22 · alcance 14 m · cooldown 1.2 s · custo 0
+
+### Habilidades
+
+- **Lupi, Pega!** — △ + ○ / Y + B · custo 16 · cooldown 9 s · dano 26 · alcance 8 m
+  O Lupi toma coragem, salta no adversário e morde (faz sangrar e para o adversário um instante). Precisa do adversário a até 8 m.
+- **Lanterna de Luz Paranormal** — △ + □ / Y + X · custo 18 · cooldown 12 s · alcance 8 m
+  Acende a Lanterna de Luz Paranormal na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,4 s e ATORDOADO por 0,8 s.
+- **Déjà Vu** — △ + L2 / Y + LT · custo 24 · cooldown 14 s
+  Liga o Rádio do Déjà Vu: some na estática e volta para onde estava 5 s atrás, intocável no salto, recuperando metade da vida que perdeu nesses 5 s.
+- **Perito** — R2 + △ / RT + Y · custo 20 · cooldown 16 s
+  Concentra no que treinou: por 6 s a Espada Sombria e a Luz Paranormal batem 18% mais forte e ela ataca 10% mais rápido.
+- **Lupi, Late!** — R2 + × / RT + A · custo 18 · cooldown 12 s · dano 10 · alcance 4.5 m
+  O Lupi pula na frente dela e late com tudo: quem estiver na frente (até 4,5 m) é empurrado e fica ATORDOADO de medo por 0,6 s. Quem estiver defendendo só é empurrado.
+
+### Especial: Enigma do Medo
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Outro Final
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −10% de dano recebido, +6% de velocidade, recargas 30% mais rápidas, regenera 3 de vida/s, cura 10% na hora.
+
+---
+
 ## CRISTOPHER
 
 *O dublê do Van Damme e o paizão da Equipe E — no fim, o Último Sacrifício* · arma: Os punhos e os chutes de dublê; o carro dele na Direção Avançada
@@ -1770,6 +1817,92 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Tocado pela Coroa
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## JASER
+
+*O Desassombrado: o Ídolo do Culto do Medo, que se lembra de todas as vezes* · arma: A Espada da Catedral e as correntes que só ele vê
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Previsto | 25 | 2.1 m |  |
+| ○ 2 | Volta Exata | 26 | 2.1 m |  |
+| ○ 3 | Estocada Fria | 30 | 2.3 m |  |
+| ○ 4 | Já Aconteceu | 54 | 2.2 m | finalizador: lança |
+| Frente + ○ | Passo Inevitável | 34 | 2.2 m |  |
+| Trás + ○ | Eu Já Sabia | 0 | 0 m | contra-ataque (revida 52) |
+| Lado + ○ | Corte de Lado | 28 | 2.1 m |  |
+| No ar + ○ | Queda Prevista | 34 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte para o Alto | 34 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Corte no Chão | 40 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Corrente do Destino
+
+- Dano 22 · alcance 12 m · cooldown 2.4 s · custo 0
+- Prende e puxa o inimigo para 1.7 m, abrindo 0.55 s para combar
+
+### Habilidades
+
+- **Já Aconteceu** — △ + ○ / Y + B · custo 20 · cooldown 7 s
+  Ele já sabe onde vai estar: some e aparece atrás do adversário, pronto para cortar. Não causa dano.
+- **Correntes do Perímetro** — △ + □ / Y + X · custo 24 · cooldown 13 s · dano 24 · alcance 7 m
+  As correntes que prendem todos no Perímetro aparecem em volta do adversário: dano e PRESO no lugar por 1,3 s. Precisa dele à frente, a até 7 m.
+- **Eu Me Lembro de Todas as Vezes** — △ + L2 / Y + LT · custo 15 · cooldown 11 s
+  Fica parado, olhando: o golpe ou tiro que chegar nessa janela ele já viu — desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
+- **Qual o Maior Medo de Todos?** — R2 + △ / RT + Y · custo 22 · cooldown 14 s · dano 24 · alcance 6 m
+  Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
+
+### Especial: Esse Final... Mais Uma Vez
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Isso Nunca Acontece!
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## O DESASSOMBRADO
+
+*O Desassombrado depois do Outro Final (até o fim do round)* · arma: A Espada da Catedral e as correntes quebradas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Previsto | 28 | 2.1 m |  |
+| ○ 2 | Volta Exata | 29 | 2.1 m |  |
+| ○ 3 | Estocada Fria | 34 | 2.3 m |  |
+| ○ 4 | Já Aconteceu | 60 | 2.2 m | finalizador: lança |
+| Frente + ○ | Passo Inevitável | 38 | 2.2 m |  |
+| Trás + ○ | Eu Já Sabia | 0 | 0 m | contra-ataque (revida 52) |
+| Lado + ○ | Corte de Lado | 31 | 2.1 m |  |
+| No ar + ○ | Queda Prevista | 38 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte para o Alto | 38 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Corte no Chão | 45 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Corrente do Destino
+
+- Dano 26 · alcance 12 m · cooldown 1.9 s · custo 0
+- Prende e puxa o inimigo para 1.7 m, abrindo 0.55 s para combar
+
+### Habilidades
+
+- **Já Aconteceu** — △ + ○ / Y + B · custo 20 · cooldown 5.3 s
+  Ele já sabe onde vai estar: some e aparece atrás do adversário, pronto para cortar. Não causa dano.
+- **Correntes do Perímetro** — △ + □ / Y + X · custo 24 · cooldown 9.8 s · dano 24 · alcance 7 m
+  As correntes que prendem todos no Perímetro aparecem em volta do adversário: dano e PRESO no lugar por 1,3 s. Precisa dele à frente, a até 7 m.
+- **Eu Me Lembro de Todas as Vezes** — △ + L2 / Y + LT · custo 15 · cooldown 8.3 s
+  Fica parado, olhando: o golpe ou tiro que chegar nessa janela ele já viu — desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
+- **Qual o Maior Medo de Todos?** — R2 + △ / RT + Y · custo 22 · cooldown 10.5 s · dano 24 · alcance 6 m
+  Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
+
+### Especial: A Escolha Impossível
+
+250 de dano · custo 50 · cooldown 14 s.
 
 ---
 
@@ -2813,9 +2946,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Habilidades
 
 - **Guardião** — R2 + × / RT + A · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
-  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
-- **Cuidado, Bran!** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
-  Grita e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
+  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e agarra e joga o adversário longe. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Corrida do Vigia** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
+  Desce do posto de vigia correndo e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
 - **Anotação do Vigia** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
   Anota no papel o jeito do adversário: por 7 s ele recebe 15% a mais de dano.
 - **Escudo Erguido** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
@@ -2860,9 +2993,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Habilidades
 
 - **Guardião** — R2 + × / RT + A · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
-  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
-- **Cuidado, Bran!** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
-  Grita e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
+  Ergue o escudo pequeno e se joga na frente: um golpe físico ou habilidade que chegar de frente é segurado no escudo e ele devolve com dois cortes e agarra e joga o adversário longe. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Corrida do Vigia** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 2 m
+  Desce do posto de vigia correndo e se joga em cima do adversário atrás do escudo: atravessa a distância, quebra a defesa e empurra longe.
 - **Anotação do Vigia** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
   Anota no papel o jeito do adversário: por 7 s ele recebe 15% a mais de dano.
 - **Escudo Erguido** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
@@ -2971,6 +3104,270 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: A Forma Real
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## AED
+
+*Os três soldados do Exército Real que guardam Treb Ciach — Aed, Cathal e Tadg* · arma: O arco curto e a aljava do Exército Real (e o Cathal e o Tadg na troca)
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Golpe do Arco | 24 | 2 m |  |
+| ○ 2 | Volta do Arco | 26 | 2.1 m |  |
+| ○ 3 | Chute de Recruta | 26 | 1.8 m |  |
+| ○ 4 | Flecha à Queima-Roupa | 50 | 3.2 m | finalizador: lança |
+| Frente + ○ | Corre e Chuta | 32 | 2.1 m |  |
+| Trás + ○ | Recua e Atira | 32 | 3 m | invulnerável no começo |
+| Lado + ○ | Giro do Arco | 28 | 2.2 m |  |
+| No ar + ○ | Arco do Alto | 30 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Arco para Cima | 34 | 2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 36 | 1.7 m | finalizador: derruba |
+
+### Principal (□ / X): Flecha do Exército
+
+- Dano 21 · alcance 28 m · cooldown 0 s · custo 0
+
+### Habilidades
+
+- **Salva do Exército** — △ + □ / Y + X · custo 20 · cooldown 9 s
+  Cinco flechas em leque, uma atrás da outra, como os arqueiros na muralha: fecha o caminho de quem vem.
+- **Flecha da Guarita** — △ + ○ / Y + B · custo 24 · cooldown 12 s
+  Mira da guarita e solta a flecha pesada: atravessa o campo e derruba. A mira deixa ele parado um instante.
+- **O Bilhete da Maedb** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Tira do cinto o bilhete que o Gwayne escreveu para ele dar à Maedb e cria coragem: por 8 s atira e ataca mais rápido, as esquivas voltam e o □ sai mais forte.
+- **Cathal** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Cathal entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Tadg** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Tadg entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+
+### Especial: Os Três Soldados
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Aed
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## CATHAL
+
+*Cathal, o soldado cozinheiro do Exército Real (ficha do trio)* · arma: O cutelo de açougueiro e as mãos grandes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Cutilada | 32 | 1.9 m |  |
+| ○ 2 | Volta do Cutelo | 32 | 1.9 m |  |
+| ○ 3 | Barrigada | 30 | 1.6 m |  |
+| ○ 4 | Carneia | 58 | 2 m | finalizador: lança |
+| Frente + ○ | Avalanche | 36 | 1.9 m |  |
+| Trás + ○ | Recua e Corta | 36 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Cutilada Larga | 30 | 2 m |  |
+| No ar + ○ | Cutelo do Alto | 36 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Cutelo para Cima | 38 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Na Tábua | 44 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Osso da Costeleta
+
+- Dano 22 · alcance 16 m · cooldown 1.1 s · custo 0
+
+### Habilidades
+
+- **Abraço do Cozinheiro** — △ + ○ / Y + B · custo 28 · cooldown 12 s · alcance 1.8 m
+  Avança e agarra o adversário num abraço de urso: duas cabeçadas apertando e o joga de costas no chão. Não dá para defender, só esquivar.
+- **A Costeleta de Porco** — R2 + △ / RT + Y · custo 24 · cooldown 20 s
+  O presente não foi escolhido, então ele mesmo come: tira a costeleta da bolsinha e recupera vida por 3 s.
+- **O Presente Recusado** — △ + □ / Y + X · custo 20 · cooldown 16 s
+  "O ritual não funcionou!" Fica irritado de verdade: por 7 s bate 20% mais forte e não é interrompido pelos golpes pequenos.
+- **Tadg** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Tadg entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Aed** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Aed entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+
+### Especial: A Costeleta do Samhain
+
+250 de dano · custo 50 · cooldown 14 s.
+
+---
+
+## TADG
+
+*Tadg, o soldado de poucas palavras do Exército Real (ficha do trio)* · arma: A espada do Exército Real
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Reto | 27 | 2.2 m |  |
+| ○ 2 | Corte de Volta | 27 | 2.2 m |  |
+| ○ 3 | Estocada | 30 | 2.5 m |  |
+| ○ 4 | Corte de Cima | 34 | 2.2 m |  |
+| ○ 5 | Golpe do Soldado Real | 54 | 2.3 m | finalizador: lança |
+| Frente + ○ | Avanço Reto | 34 | 2.5 m |  |
+| Trás + ○ | Recua e Corta | 32 | 2.2 m | invulnerável no começo |
+| Lado + ○ | Corte de Passagem | 28 | 2.2 m |  |
+| No ar + ○ | Espada do Alto | 32 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Espada de Baixo | 34 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espada no Chão | 38 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Faca do Cinto
+
+- Dano 19 · alcance 20 m · cooldown 0.9 s · custo 0
+
+### Habilidades
+
+- **Guarda do Exército** — R2 + △ / RT + Y · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
+  Ergue a espada na guarda do Exército Real: um golpe físico ou habilidade que chegar de frente é desviado e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Corte do Soldado Real** — △ + ○ / Y + B · custo 26 · cooldown 11 s · dano 80 · alcance 2.6 m
+  Recua a espada com as duas mãos e desce reto: alcance longo, quebra a defesa e derruba. Aguenta um golpe pequeno depois de firmar os pés; errar deixa ele aberto.
+- **Olhar de Cima** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
+  Olha o adversário de cima a baixo, sem dizer nada: por 7 s ele recebe 15% a mais de dano.
+- **Aed** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Aed entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Cathal** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Cathal entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Passiva — Resistente:** −7% de dano físico recebido
+
+### Especial: Poucas Palavras
+
+250 de dano · custo 50 · cooldown 14 s.
+
+---
+
+## AED — A ASSOMBRAÇÃO
+
+*Skin: A ASSOMBRAÇÃO (o kit é o do personagem; na Transformação, o da forma)* · arma: O arco curto e a aljava do Exército Real (e o Cathal e o Tadg na troca)
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Golpe do Arco | 24 | 2 m |  |
+| ○ 2 | Volta do Arco | 26 | 2.1 m |  |
+| ○ 3 | Chute de Recruta | 26 | 1.8 m |  |
+| ○ 4 | Flecha à Queima-Roupa | 50 | 3.2 m | finalizador: lança |
+| Frente + ○ | Corre e Chuta | 32 | 2.1 m |  |
+| Trás + ○ | Recua e Atira | 32 | 3 m | invulnerável no começo |
+| Lado + ○ | Giro do Arco | 28 | 2.2 m |  |
+| No ar + ○ | Arco do Alto | 30 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Arco para Cima | 34 | 2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 36 | 1.7 m | finalizador: derruba |
+
+### Principal (□ / X): Flecha do Exército
+
+- Dano 21 · alcance 28 m · cooldown 0 s · custo 0
+
+### Habilidades
+
+- **Salva do Exército** — △ + □ / Y + X · custo 20 · cooldown 9 s
+  Cinco flechas em leque, uma atrás da outra, como os arqueiros na muralha: fecha o caminho de quem vem.
+- **Flecha da Guarita** — △ + ○ / Y + B · custo 24 · cooldown 12 s
+  Mira da guarita e solta a flecha pesada: atravessa o campo e derruba. A mira deixa ele parado um instante.
+- **O Bilhete da Maedb** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Tira do cinto o bilhete que o Gwayne escreveu para ele dar à Maedb e cria coragem: por 8 s atira e ataca mais rápido, as esquivas voltam e o □ sai mais forte.
+- **Cathal** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Cathal entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Tadg** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Tadg entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+
+### Especial: Os Três Soldados
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Aed
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## CATHAL
+
+*Cathal, o soldado cozinheiro do Exército Real (ficha do trio)* · arma: O cutelo de açougueiro e as mãos grandes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Cutilada | 32 | 1.9 m |  |
+| ○ 2 | Volta do Cutelo | 32 | 1.9 m |  |
+| ○ 3 | Barrigada | 30 | 1.6 m |  |
+| ○ 4 | Carneia | 58 | 2 m | finalizador: lança |
+| Frente + ○ | Avalanche | 36 | 1.9 m |  |
+| Trás + ○ | Recua e Corta | 36 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Cutilada Larga | 30 | 2 m |  |
+| No ar + ○ | Cutelo do Alto | 36 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Cutelo para Cima | 38 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Na Tábua | 44 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Osso da Costeleta
+
+- Dano 22 · alcance 16 m · cooldown 1.1 s · custo 0
+
+### Habilidades
+
+- **Abraço do Cozinheiro** — △ + ○ / Y + B · custo 28 · cooldown 12 s · alcance 1.8 m
+  Avança e agarra o adversário num abraço de urso: duas cabeçadas apertando e o joga de costas no chão. Não dá para defender, só esquivar.
+- **A Costeleta de Porco** — R2 + △ / RT + Y · custo 24 · cooldown 20 s
+  O presente não foi escolhido, então ele mesmo come: tira a costeleta da bolsinha e recupera vida por 3 s.
+- **O Presente Recusado** — △ + □ / Y + X · custo 20 · cooldown 16 s
+  "O ritual não funcionou!" Fica irritado de verdade: por 7 s bate 20% mais forte e não é interrompido pelos golpes pequenos.
+- **Tadg** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Tadg entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Aed** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Aed entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+
+### Especial: A Costeleta do Samhain
+
+250 de dano · custo 50 · cooldown 14 s.
+
+---
+
+## TADG
+
+*Tadg, o soldado de poucas palavras do Exército Real (ficha do trio)* · arma: A espada do Exército Real
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte Reto | 27 | 2.2 m |  |
+| ○ 2 | Corte de Volta | 27 | 2.2 m |  |
+| ○ 3 | Estocada | 30 | 2.5 m |  |
+| ○ 4 | Corte de Cima | 34 | 2.2 m |  |
+| ○ 5 | Golpe do Soldado Real | 54 | 2.3 m | finalizador: lança |
+| Frente + ○ | Avanço Reto | 34 | 2.5 m |  |
+| Trás + ○ | Recua e Corta | 32 | 2.2 m | invulnerável no começo |
+| Lado + ○ | Corte de Passagem | 28 | 2.2 m |  |
+| No ar + ○ | Espada do Alto | 32 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Espada de Baixo | 34 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espada no Chão | 38 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Faca do Cinto
+
+- Dano 19 · alcance 20 m · cooldown 0.9 s · custo 0
+
+### Habilidades
+
+- **Guarda do Exército** — R2 + △ / RT + Y · custo 16 · cooldown 8 s · dano 46 · alcance 2.6 m
+  Ergue a espada na guarda do Exército Real: um golpe físico ou habilidade que chegar de frente é desviado e ele devolve com dois cortes e a estocada. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Corte do Soldado Real** — △ + ○ / Y + B · custo 26 · cooldown 11 s · dano 80 · alcance 2.6 m
+  Recua a espada com as duas mãos e desce reto: alcance longo, quebra a defesa e derruba. Aguenta um golpe pequeno depois de firmar os pés; errar deixa ele aberto.
+- **Olhar de Cima** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 14 m
+  Olha o adversário de cima a baixo, sem dizer nada: por 7 s ele recebe 15% a mais de dano.
+- **Aed** — R2 + × / RT + A · custo 0 · cooldown 6 s
+  Passa a vez: Aed entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Cathal** — △ + L2 / Y + LT · custo 0 · cooldown 6 s
+  Chama de volta: Cathal entra na frente e chega golpeando se o adversário estiver perto (a vida é a do trio).
+- **Passiva — Resistente:** −7% de dano físico recebido
+
+### Especial: Poucas Palavras
+
+250 de dano · custo 50 · cooldown 14 s.
 
 ---
 

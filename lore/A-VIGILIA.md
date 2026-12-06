@@ -286,6 +286,21 @@ de RPG, então quase todo kit é PROPOSTA.
 - TADG ("Ted"): meia-idade, barba cheia, cara séria, a BAINHA com a espada; de poucas palavras, ar de superioridade;
   morto por uma Assombração no Samhain.
 
+#### Kit no jogo (PROPOSTA — src/characters/aed.js, forms/cathal.js, forms/tadg.js, forms/aed_assombracao.js)
+- UM lutador, TRÊS fichas: o Aed é a base; o Cathal e o Tadg são formas. A **troca em roda**: R2 + × chama o PRÓXIMO
+  (Aed → Cathal → Tadg → Aed) e △ + L2 o ANTERIOR. Não custa energia; as duas trocas entram em recarga JUNTAS (6 s), então
+  não dá para girar a roda sem parar. Quem entra já chega batendo se o adversário estiver perto (o golpe de entrada:
+  Aed com o arco, Cathal com o ombro — "DEIXA COMIGO!", Tadg com a espada — "Saiam da frente."). A vida é UMA só.
+- **Aed** (rápido, à distância): o arco; a Salva Real (5 flechas), a Flecha da Guarita e **O Bilhete da Maedb** (o
+  bilhete que o Gwayne escreveu por ele: mais velocidade, esquivas de volta e flechas mais fortes).
+- **Cathal** (lento, pesado, agarra): o cutelo; o Abraço do Cozinheiro (agarra e dá cabeçadas), **A Costeleta de Porco**
+  (cura com o tempo) e O Presente Recusado (a raiva de não ter sido escolhido: mais dano e armadura).
+- **Tadg** (técnico): a espada da bainha; a Guarda Real (contra-ataque), o Corte Real e **O Olhar de Cima** (o ar de
+  superioridade: o alvo recebe mais dano).
+- Especiais: "Os Três Soldados" (Aed chama os três), "A Costeleta do Samhain" (Cathal) e "Poucas Palavras" (Tadg).
+- Transformação: só o AED (morreu e virou Assombração) — a **Assombração de Aed**, azul e flutuante, com as garras
+  (também skin). O Cathal e o Tadg não se transformam; na Assombração não há troca.
+
 ## Próximos da Vigília (títulos do dono, TODO 2026-11-21)
 Zuri (A Curandeira / ?), Mael (O Druida / Herói da Vigília), Gwayne (O Forasteiro / O Morto que Caminha),
 Eileen (A Apicultora / ?). O "?" não deve ser inventado.

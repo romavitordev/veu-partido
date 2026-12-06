@@ -50,6 +50,10 @@ export const RUN = {
   // verdade) vem atrás"): só cena, colada nas costas de quem foge
   horde: 14,
   hordeGap: 7.5,
+  // A LUZ DEPENDE DO FOGO (TODO "Suspense e sensações por fase", item 1; PROPOSTA): a luz quente que anda com quem corre
+  // vai minguando sozinha; cada lamparina que fica APAGADA para trás fecha a luz, e acender uma (ou pegar uma brasa ou
+  // fagulha) abre de novo. Só a luz: não muda o dano nem os botes (quem corre no escuro só vê pior o que vem)
+  fire: { start: 0.75, decay: 0.022, miss: 0.12, lit: 0.22, relic: 0.18, spark: 0.1, min: 0.12, dist: [6, 18], power: [0.8, 2.6] },
 };
 
 const RED = 0xff3a2a;
@@ -72,6 +76,8 @@ export class LanternRun {
     this.started = false;
     this.done = false;
     this.lit = 0;
+    this.fire = RUN.fire.start; // 0..1 (o fogo da luz que anda com quem corre)
+    this.fireShown = this.fire;
     this.next = 1.6;
     this.hazards = [];
     this.relics = [];
@@ -400,18 +406,32 @@ export class LanternRun {
       const lim = RUN.half - 0.45;
       if (Math.abs(Q.u) > lim) q.pos.addScaledVector(this.R, Math.sign(Q.u) * lim - Q.u);
     }
-    // as lamparinas: passar rente acende
+    // a LUZ DEPENDE DO FOGO: mingua devagar; a lamparina que passou APAGADA fecha a luz
+    const FI = RUN.fire;
+    this.fire = Math.max(FI.min, this.fire - FI.decay * dt);
+    // (coop) a lamparina só fica "para trás" depois que os DOIS passaram por ela
+    const rear = live.length ? Math.min(...live.map((q) => this.local(q.pos).v)) : P.v;
     for (const l of this.lamps) {
-      if (l.lit || Math.abs(l.v - P.v) > 3) continue;
-      for (const q of live) {
-        const Q = this.local(q.pos);
+      if (l.lit || l.missed || rear < l.v + 1.6) continue;
+      l.missed = true;
+      this.fire = Math.max(FI.min, this.fire - FI.miss);
+    }
+    this.fireShown += (this.fire - this.fireShown) * Math.min(1, dt * 2.5);
+    this.lamp.distance = FI.dist[0] + (FI.dist[1] - FI.dist[0]) * this.fireShown;
+    this.lamp.intensity = FI.power[0] + (FI.power[1] - FI.power[0]) * this.fireShown;
+    // as lamparinas: passar rente acende — QUALQUER jogador (dono, 2026-12-06: "os dois deviam poder acender"). Antes
+    // a janela de 3 m era medida só no P1: o P2 um pouco atrás (tropeçou, levou um bote) passava rente e nada acendia
+    const QS = live.map((q) => this.local(q.pos));
+    for (const l of this.lamps) {
+      if (l.lit) continue;
+      for (const Q of QS) {
         if (Math.abs(Q.v - l.v) < 1.1 && Math.abs(Q.u - l.u) < RUN.lampReach) { this.light(l); break; }
       }
     }
     for (const [i, o] of this.halos.entries()) o.scale.setScalar(0.85 + Math.sin(this.t * 11 + i) * 0.08);
     // as pedras: tropeçar
     for (const k of this.rocks) {
-      if (k.hit || Math.abs(k.v - P.v) > 2) continue;
+      if (k.hit || k.v < rear - 2) continue; // (coop) vale para os dois, não só para o P1
       for (const q of live) {
         const Q = this.local(q.pos);
         if (Math.abs(Q.v - k.v) < k.r + 0.15 && Math.abs(Q.u - k.u) < k.r + 0.3) {
@@ -436,7 +456,7 @@ export class LanternRun {
         const Q = this.local(q.pos);
         if (Math.abs(Q.v - r.v) < 1.0 && Math.abs(Q.u - r.u) < 0.85) { this.takeRelic(r); break; }
       }
-      if (!r.gone && P.v > r.v + 2.5) { r.gone = true; this.group.remove(r.g); }
+      if (!r.gone && rear > r.v + 2.5) { r.gone = true; this.group.remove(r.g); } // some só depois que os DOIS passaram
     }
     this.relics = this.relics.filter((r) => !r.gone);
     // os botes: o aviso no chão onde o jogador vai estar daqui a `warn` segundos
@@ -455,6 +475,7 @@ export class LanternRun {
   light(l) {
     l.lit = true;
     this.lit++;
+    this.fire = Math.min(1, this.fire + RUN.fire.lit); // a chama abre a luz de novo
     this.embers.setMatrixAt(l.i, new THREE.Matrix4().makeScale(0, 0, 0));
     this.embers.instanceMatrix.needsUpdate = true;
     const f = new THREE.Mesh(this.flameGeo, this.flameMat);
@@ -528,6 +549,7 @@ export class LanternRun {
     r.gone = true;
     this.group.remove(r.g);
     this.relicsTaken++;
+    this.fire = Math.min(1, this.fire + (r.xp === RUN.sparkXp ? RUN.fire.spark : RUN.fire.relic)); // brasa e fagulha alimentam o fogo
     const before = d.pendingUps || 0;
     d.giveXp(Math.round(xpForLevel(d.run.level) * (r.xp ?? RUN.relicXp)));
     const at = this.group.localToWorld(new THREE.Vector3(r.u, h(r.v) + 0.8, -r.v));

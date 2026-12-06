@@ -368,6 +368,9 @@ export const PASSIVES = {
   // O Anfitrião — Percepção Anacrônica: sabe o que ainda vai acontecer; de tempos em tempos desvia sozinho de um golpe
   // (cooldown em passive.cooldown; lido em damage.applyHit → Fighter.trySubstitution({ free }))
   chronoSense: {},
+  // Jaser — NÃO EXISTE MEDO QUANDO SE SABE (cânone: o Desassombrado é incapaz de sentir medo): os atordoamentos de MEDO
+  // quase não o seguram (lido em Fighter.stun)
+  fearless: {},
   // Senhor Veríssimo — Segredo de Veríssimo: sabe como vai morrer; uma vez por partida um golpe fatal o deixa com 1 de
   // vida (contra o Kian, uma vez por round; lido em Fighter.takeDamage)
   verissimoSecret: {},

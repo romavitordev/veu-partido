@@ -132,10 +132,10 @@ npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
 
 ## Elenco
 
-**75 lutadores em 11 equipes:**
+**76 lutadores em 11 equipes:**
 
-- **Ordo Realitas (16):** Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
-  Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Cristopher,
+- **Ordo Realitas (17):** Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+  Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz.
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.
 - **Os Cinco (6):** Xande, Guizo, Lírio, Dara, Chico, Morato.
@@ -143,7 +143,10 @@ npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
 - **Transtornados (1):** Cristino.
 - **PSIKOLERA (5):** Eloy Furtado, Cindy Lopes, Caio Teles, Franco, Alê.
 - **Vampiros (5):** Raziel, Sabara, Alvira, Velisar, Zéfero.
-- **A Vigília (8):** Bran, Mael, Gwayne, Zuri, Eileen, Maedb, Fergus, Marban. O **Marban**, o druida mestre do Mael,
+- **A Vigília (9):** Bran, Mael, Gwayne, Zuri, Eileen, Maedb, Fergus, Marban e o trio **Aed · Cathal · Tadg**. O trio
+  dos soldados reais é UM lutador com três fichas: R2 + × chama o próximo irmão de farda (Aed → Cathal → Tadg), △ + L2 o
+  anterior; quem entra chega batendo e a vida é uma só. Aed atira com o arco, Cathal agarra e cozinha, Tadg contra-ataca
+  com a espada; só o Aed vira a **Assombração de Aed**. O **Marban**, o druida mestre do Mael,
   luta com o cajado torcido da ametista: "Fora da Ordem Natural" tira o adversário do rumo, o **Toque do Cadáver** o
   faz definhar e a Chama de Proteção é o ritual que ele ensinou ao Mael; a transformação é a forma real, **Marban — Tuatha
   Dé Danann**. O **Fergus**, irmão mais novo do Bran, luta
@@ -186,6 +189,7 @@ A tabela abaixo detalha os primeiros lutadores; os golpes e números de **todos*
 | CRISTOPHER | Ordo Realitas | Sangue | Cena de Ação (mergulho de dublê que quebra a defesa) | ○ Suplex de Dublê · □ Direção Avançada (o carro atropela) · L2 Levanta, Grandão! (cura) · R2+△ A Muralha | Por Você, Filho! (a sequência de chutes de dublê) · **Transformação:** Último Sacrifício até o fim do round (quanto menos vida, mais força física — de +25% a +80% —, quase não recua, mas a vida escoa de 3 a 5 por segundo sem matar sozinha) | Couro de Dublê (segura empurrão e desgaste) · Mão Pesada |
 | ARNALDO FRITZ | Ordo Realitas | Energia | Emissor de Pulsos Paranormais (atrai e emenda a estocada; trás + □ afasta) | ○ Finta Teatral (quebra a defesa) · □ Pulso Paranormal (atrai longe / joga longe perto) · × Rodopio da Fita · L2 Aniquilador · △ Ensaio Geral | Ato Final (execução teatral: reverência, avanço esquivável, 4 golpes e o impacto chega depois) · **Transformação:** A Relíquia do Relógio → **O ANFITRIÃO** até o fim do round (Disparo do Caos de 8 cores, Regra do Caos, Multiplicação, Distorção, Tempo Distorcido, Jogo do Orfanato, Botão do Anfitrião, □ + direção: Chicotada do Caos / Tradição de Família / A Plateia; especial O Jogo do Anfitrião — a roleta; passiva Percepção Anacrônica) | — |
 | SENHOR VERÍSSIMO | Ordo Realitas | Medo | Escopeta de Varredura (leque forte de perto) | ○ Inteligência Estratégica (corte extra a cada golpe) · □ Brecha na Guarda · × Em Seu Caminho · L2 Jaqueta de Veríssimo | Oficial Comandante · trás + ○ Olhos Sempre Abertos! (bloqueia e contra-ataca) · Despertar: Líder da Ordo Realitas | Segredo de Veríssimo (o primeiro golpe fatal da partida o deixa com 1 de vida) · Bloqueio Perfeito maior |
+| MIA | Ordo Realitas | Conhecimento | Luz Paranormal (o facho verde da lanterna) | ○ Lupi, Pega! (mordida, sangra) · □ Lanterna de Luz Paranormal (cega quem olha) · L2 Déjà Vu (volta 5 s no tempo e recupera metade da vida perdida) · R2+△ Perito · R2+× Lupi, Late! (atordoa de medo) | Enigma do Medo (Espada Sombria com o Lupi) · **Transformação:** O Outro Final até o fim do round | O Lupi morde de vez em quando nos golpes dela |
 
 Todos os especiais ofensivos causam 250 de 1000 de vida (`COMBAT.specialDamage`), nenhum é hitkill.
 Números de tudo em [HABILIDADES.md](HABILIDADES.md). Banco de outros membros das origens (para novos lutadores):

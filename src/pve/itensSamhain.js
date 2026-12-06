@@ -15,6 +15,10 @@ import * as THREE from 'three';
 import { molotov } from '../models/weapons.js';
 import { glowMat } from '../models/rig.js';
 import { actionLabel } from '../ui/labels.js';
+import { buildModel, isModelLoaded } from '../models/index.js';
+import { disposeClonedRig } from '../models/glbRig.js';
+import { Animator } from '../anim/Animator.js';
+import { ROSTER } from '../characters/index.js';
 
 export const ITEMS = {
   courierFirst: 14, // s até o 1º aldeão sair do abrigo
@@ -151,6 +155,26 @@ function courierModel() {
   return g;
 }
 
+// QUEM TRAZ A CAIXA (TODO "Gwayne e Eileen como modelos"; PROPOSTA): no cânone a Vigília se tranca no arsenal sob a
+// Árvore — então quem sobe pelo alçapão com os suprimentos é o GWAYNE ou a EILEEN, revezando (quem está jogando com um
+// deles recebe o outro; jogando com os dois, volta o aldeão de capuz). O modelo do elenco correndo, a caixa na frente.
+const COURIERS = ['gwayne', 'eileen'];
+function heroCourier(id) {
+  const def = ROSTER.find((c) => c.id === id);
+  if (!def || !isModelLoaded(def.model)) return null;
+  const rig = buildModel(def.model);
+  const anim = new Animator(rig, def.anims);
+  anim.play('run', { blend: 0 });
+  const g = new THREE.Group();
+  g.add(rig.root);
+  const crate = supplyCrate();
+  crate.scale.setScalar(0.62);
+  crate.position.set(0, 1.0, 0.42);
+  g.add(crate);
+  g.userData = { legs: [], crate, anim, rig, name: def.name };
+  return g;
+}
+
 // halo dourado no chão + coluna de luz: dá para achar a caixa/o item no meio da luta
 function beacon(color = 0xffd84a) {
   const g = new THREE.Group();
@@ -196,14 +220,21 @@ export class SamhainItems {
     if (!list.length) return false;
     const s = list[Math.floor(Math.random() * list.length)];
     const to = this.dropAt(s);
-    const g = courierModel();
+    // a vez de quem traz: o Gwayne e a Eileen revezando, menos quem já está jogando
+    const playing = new Set(this.d.players.filter(Boolean).map((p) => (p.baseForm ? p.baseForm.def : p.def).baseId || (p.baseForm ? p.baseForm.def : p.def).skinOf || (p.baseForm ? p.baseForm.def : p.def).id));
+    const free = COURIERS.filter((id) => !playing.has(id));
+    this.who = (this.who ?? -1) + 1;
+    let g = null;
+    try { g = free.length ? heroCourier(free[this.who % free.length]) : null; } catch (e) { console.warn('mensageiro', e); g = null; }
+    g = g || courierModel();
     g.position.set(s.x, 0, s.z);
     this.w.scene.add(g);
     const kind = this.nextKind();
     this.step++;
     this.courier = { g, from: new THREE.Vector3(s.x, 0, s.z), to: new THREE.Vector3(to.x, 0, to.z), t: 0, leg: 'out', kind };
-    this.d.hud.callout('UM ALDEÃO TRAZ SUPRIMENTOS', '#ffd84a');
-    this.d.popup(0, `O ALDEÃO TRAZ: ${NAMES[kind]}`, COLORS[kind]);
+    const who = g.userData.name ? g.userData.name.toUpperCase() : 'UM ALDEÃO';
+    this.d.hud.callout(`${who} TRAZ SUPRIMENTOS`, '#ffd84a');
+    this.d.popup(0, `${g.userData.name ? who : 'O ALDEÃO'} TRAZ: ${NAMES[kind]}`, COLORS[kind]);
     this.d.audio.play('creak', { volume: 0.5, pitch: 1.1 });
     return true;
   }
@@ -220,7 +251,8 @@ export class SamhainItems {
     C.t += dt;
     g.rotation.y = Math.atan2(dx, dz);
     for (const [i, leg] of g.userData.legs.entries()) leg.rotation.x = Math.sin(C.t * 11 + i * Math.PI) * 0.6;
-    g.position.y = Math.abs(Math.sin(C.t * 11)) * 0.05;
+    if (g.userData.anim) g.userData.anim.update(dt);
+    else g.position.y = Math.abs(Math.sin(C.t * 11)) * 0.05;
     if (dist > 0.15) {
       const k = Math.min(1, (sp * dt) / dist);
       g.position.x += dx * k;
@@ -233,8 +265,13 @@ export class SamhainItems {
       this.dropCrate(C.to.x, C.to.z, C.kind);
       return;
     }
-    this.w.scene.remove(g);
+    this.dropCourier(g);
     this.courier = null;
+  }
+
+  dropCourier(g) {
+    this.w.scene.remove(g);
+    if (g.userData.rig) { try { disposeClonedRig(g.userData.rig.root); } catch { /* já liberado */ } }
   }
 
   // o aldeão LARGA O ITEM NO CHÃO e volta para dentro (dono, 2026-11-19: "melhor o aldeão vir e dropar o item no chão
@@ -517,7 +554,7 @@ export class SamhainItems {
 
   dispose() {
     const S = this.w.scene;
-    if (this.courier) S.remove(this.courier.g);
+    if (this.courier) this.dropCourier(this.courier.g);
     for (const it of this.items) { S.remove(it.g); if (it.beacon) S.remove(it.beacon); }
     for (const q of this.pools) S.remove(q.mesh);
     for (const f of this.fires) S.remove(f.mesh, f.light, f.tongues);

@@ -294,9 +294,38 @@ const SYNTHS = {
       a.noise(t + i * 0.32, 0.08, { vol: 0.3 * v, type: 'lowpass', freq: 900 * p });
     }
   },
+  // o TROVÃO (os raios das noites de tempestade, arena/nightLife.js): o estalo seco e o ronco grave que rola longe
+  thunder: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    a.noise(t, 0.35, { vol: 0.35 * v, type: 'lowpass', freq: 1600 * p, freqEnd: 300 * p, attack: 0.01 });
+    const f = [220, 160, 120, 90, 70];
+    for (let i = 0; i < f.length; i++) a.noise(t + 0.15 + i * 0.45, 1.0, { vol: (0.5 - i * 0.07) * v, type: 'lowpass', freq: f[i] * p, freqEnd: (f[i + 1] || 55) * p, q: 0.7, attack: 0.18 });
+  },
+  // o VENTO da caatinga (o silêncio antes do Quibungo, pve/sertaoHush.js): um sopro longo que sobe e desce
+  wind: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    // o ruído base dura ~1 s: o sopro é feito de lufadas encavaladas, a altura subindo e descendo
+    const f = [380, 620, 900, 700, 460];
+    for (let i = 0; i < f.length; i++) a.noise(t + i * 0.5, 1.0, { vol: (i === 0 || i === f.length - 1 ? 0.09 : 0.15) * v, type: 'bandpass', freq: f[i] * p, freqEnd: (f[i + 1] || 320) * p, q: 0.8, attack: 0.45 });
+  },
   whisper: (a, t, v, o = {}) => {
     const p = o.pitch ?? 1;
     for (let i = 0; i < 5; i++) a.noise(t + i * 0.22 + Math.random() * 0.08, 0.2 + Math.random() * 0.15, { vol: 0.07 * v, type: 'bandpass', freq: (2400 + Math.random() * 1800) * p, q: 3, attack: 0.05 });
+  },
+  // o LATIDO do Lupi (Mia): dois "au" curtos — o tom sobe e cai rápido, com o sopro rouco por cima
+  bark: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    for (const d of [0, 0.2]) {
+      a.tone(t + d, 0.13, { vol: 0.32 * v, freq: 420 * p, freqEnd: 260 * p, type: 'sawtooth', attack: 0.008 });
+      a.tone(t + d, 0.11, { vol: 0.2 * v, freq: 640 * p, freqEnd: 380 * p, type: 'square', attack: 0.006 });
+      a.noise(t + d, 0.12, { vol: 0.22 * v, type: 'bandpass', freq: 1300 * p, freqEnd: 800 * p, q: 1.4, attack: 0.005 });
+    }
+  },
+  // o RÁDIO DO DÉJÀ VU (Mia): a estática que puxa o tempo cinco segundos para trás — um chiado que DESCE de tom
+  radioRewind: (a, t, v) => {
+    a.noise(t, 0.55, { vol: 0.22 * v, type: 'bandpass', freq: 4200, freqEnd: 700, q: 2.5, attack: 0.02 });
+    a.tone(t, 0.5, { vol: 0.12 * v, freq: 1800, freqEnd: 220, type: 'sine', attack: 0.01 });
+    a.tone(t + 0.05, 0.45, { vol: 0.08 * v, freq: 1760, freqEnd: 200, type: 'sine', attack: 0.01 });
   },
   heartbeat: (a, t, v) => {
     a.tone(t, 0.14, { vol: 0.5 * v, freq: 62, freqEnd: 40, type: 'sine', attack: 0.01 });

@@ -199,6 +199,9 @@ export const GRAB_SCENES = {
   tadg: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('slash_h_back', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
   marban: scene({ ...S('hammer_h', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hammer_diag', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'slashFinal' }),
   fergus: scene({ ...S('hook_l', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
+  // JASER: segura pelo ombro sem expressão, dois cortes curtos e o corte de saque (o mesmo da Catedral)
+  jaser: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('thrust', 0.3), fx: { kind: 'stab' }, sound: 'bladeHit' }, { anim: 'iai_slash', fx: 'slam', sound: 'slashFinal' }),
+  mia: scene({ ...S('slash_h', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('side_kick', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'slash_finisher', fx: 'slam', sound: 'slashFinal' }),
   maedb: scene({ ...S('shoulder_bash', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'slash_v', fx: 'slam', sound: 'slashFinal' }),
   eileen: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('kick_low', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'slash_finisher', fx: 'slam', sound: 'slashFinal' }),
   // RUBENS: duas marteladas curtas e a martelada no chão
@@ -301,6 +304,7 @@ GRAB_SCENES.zuri_guerreira = GRAB_SCENES.zuri; // a Guerreira da Vigília agarra
 GRAB_SCENES.maedb_assombracao = GRAB_SCENES.maedb;
 GRAB_SCENES.fergus_assombracao = GRAB_SCENES.fergus; // a Assombração agarra como o Fergus
 GRAB_SCENES.marban_tuatha = GRAB_SCENES.marban; // a forma real agarra como o Marban
+GRAB_SCENES.jaser_desassombrado = GRAB_SCENES.jaser; // o Desassombrado agarra como o Jaser
 GRAB_SCENES.aed_assombracao = GRAB_SCENES.aed; // a Assombração agarra como o Aed
 GRAB_SCENES.eileen_fantasia = GRAB_SCENES.eileen; // a Eileen fantasiada agarra como a Eileen
 GRAB_SCENES.juan_odio = GRAB_SCENES.juan; // o Ódio do Diabo agarra como o Juan (as garras no lugar da faca)

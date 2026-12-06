@@ -71,10 +71,12 @@ import gwayne from './gwayne.js';
 import zuri from './zuri.js';
 import eileen from './eileen.js';
 import maedb from './maedb.js';
+import mia from './mia.js';
+import jaser from './jaser.js';
 import fergus from './fergus.js';
 import marban from './marban.js';
 import aed from './aed.js';
-import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao } from './selectableForms.js';
+import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
 
 // Elenco jogável, na ordem da tela de seleção — AGRUPADO POR EQUIPE/TEMPORADA (a grade tem 3 colunas × 5 linhas por
 // página, então cada grupo ocupa linhas inteiras):
@@ -87,11 +89,12 @@ import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVers
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, cristopher, arnaldo, // Ordo Realitas (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, arnaldo, // Ordo Realitas (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
   cristino, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo
+  jaser, jaserDesassombradoVersao, // Culto do Medo (Enigma do Medo) — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
   eloy, cindy, caio, franco, ale, // PSIKOLERA (Hexatombe) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
   raziel, sabara, alvira, velisar, zefero, // Vampiros (Hexatombe) — o líder, a batedora, a Primeira Vampira (2026-11-18), o Velisar e o Zéfero (2026-11-19)
   bran, branInquebravelVersao, mael, maelHeroiVersao, gwayne, gwayneMortoVersao, zuri, zuriGuerreiraVersao, eileen, eileenFantasiaVersao, maedb, maedbAssombracaoVersao, fergus, fergusAssombracaoVersao, marban, marbanTuathaVersao, aed, aedAssombracaoVersao, // A Vigília (a Maedb, o Fergus, o Marban e o trio Aed · Cathal · Tadg: 2026-11-29) (Treb Ciach, 890) — o Bran (2026-11-27), o Mael, o Gwayne, a Zuri e a Eileen (2026-11-28)
@@ -125,6 +128,7 @@ export const VERSION_GROUPS = [
   ['maedb', 'maedb_assombracao'], // Maedb → a Assombração de Maedb (o espírito azul do Samhain)
   ['fergus', 'fergus_assombracao'], // Fergus → a Assombração de Fergus (sem o manto, a espada e o escudo de espírito)
   ['aed', 'aed_assombracao'], // Aed · Cathal · Tadg → a Assombração de Aed (só o Aed se transforma)
+  ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
   ['marban', 'marban_tuatha'], // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
 ];
 

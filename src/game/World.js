@@ -82,6 +82,8 @@ export class World {
     this.arena = A.create();
     this.grade = gradeFor(arenaId); // a gradação de cor do mapa (render/grade.js)
     this.arena.build(this.scene);
+    // o TROVÃO depois de cada raio do céu (arena/nightLife.js makeLightning): atrasado como a luz chega antes do som
+    if (this.arena.group) this.arena.group.userData.onThunder = (delay, vol) => this.after(delay, () => this.audio && this.audio.play('thunder', { volume: vol, pitch: 0.8 + Math.random() * 0.4 }));
     accelerate(this.arena.group); // raios rápidos no cenário (render/bvh.js): câmera, paredes, linha de visão
     // os decalques no chão (sangue, rachaduras, óleo, folhas, poças): fora do grupo do cenário, sem entrar nos raios
     addGroundDecals(this.arena, arenaId, this.scene);
