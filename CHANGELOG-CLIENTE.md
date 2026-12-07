@@ -2,6 +2,9 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.3.1 — A Aghata no Balcão
+- OUTRO LADO: a Aghata da loja agora fica de trás do balcão, com as mãos em cima dele, olhando para você, iluminada pelas velas — e aparece também no celular.
+
 ## v6.3.0 — O Preço da Aghata
 - OUTRO LADO: a loja da Aghata ficou bem mais barata — a árvore inteira caiu de ~2600 para ~740 ingredientes; a Ressurreição continua sendo a compra mais cara.
 - OUTRO LADO: a Sorte agora aumenta a chance de achar ingredientes (+25% por grau); a Velocidade dá +4% por grau.

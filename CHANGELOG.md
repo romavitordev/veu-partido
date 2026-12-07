@@ -1,5 +1,9 @@
 # Changelog
 
+## v6.3.1 — A Aghata no Balcão
+
+- **Outro Lado — a Aghata na loja refeita:** o retrato era ela de pé, pequena, com as mãos no ar e a luz fria de estúdio, cortada pelo balcão na altura do quadril — parecia colada na loja. Agora é um render novo **de trás do balcão**: as mãos em cima do tampo, o corpo levemente inclinado, a cabeça virada para o painel (para você), com a **luz quente das velas** e uma **contraluz vermelha**. Ela ficou maior, o balcão passa NA FRENTE dela na altura das mãos, há um brilho de vela atrás e ela respira devagar (parado com "movimento reduzido" do sistema). No celular o painel desceu e ela aparece no alto (antes ficava escondida atrás dele).
+
 ## v6.3.0 — O Preço da Aghata
 
 - **Outro Lado — loja da Aghata repensada para os ingredientes:** os preços vinham da conversão direta das moedas (custo ÷ 25 × grau) e a árvore inteira somava **~2600 ⚗** — no Normal, perto de 550 fases. Agora cada melhoria tem preço próprio em ingredientes (primeiro grau de 2 a 5 ⚗, +1 ou +2 por grau seguinte; Iniciação 24, Mais Opções 36, Duplicação 60, Ressurreição 280) e a árvore inteira custa **~740 ⚗** (~160 fases no Normal, ~80 no Aniquilação). A Ressurreição segue valendo mais que 60% do resto da loja junto.

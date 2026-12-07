@@ -1,5 +1,13 @@
 # Registro administrativo de alterações
 
+## v6.3.1 — A Aghata no Balcão
+
+- Versão: `VERSION` 6.3.0 → **6.3.1**. Data: 2026-12-07. Origem: dono, "melhore a Aghata na loja, olhe como está atualmente".
+- **Diagnóstico (navegador, 800 × 782 e 1366 × 768):** o `aghata_loja.webp` era o retrato padrão (`renderPortraits`: idle, luz branca/roxa de estúdio) — de pé, braços em guarda no ar, pequena (`--clerk` até 27vw), com o balcão cortando no quadril e a máscara apagando as pernas; a luz fria não batia com a loja de velas. No celular (≤ 640 px) o painel ficava no meio da tela (`.screen` centraliza) e cobria a Aghata inteira.
+- **Render novo** (feito no jogo, mesmas peças do `renderPortraits`: `buildModel` + `Animator` idle 0,3 + giro de ossos como o `posePortrait`): `turn 0.35`; `sp side +0.12` (inclina), `sR/sL side −0.7`, `fwd ±0.25` (braços para a frente e para dentro), `eR/eL side +1.2` (antebraços na altura do tampo), `hd up +0.45`, `hd fwd −0.1` (a cabeça para o painel). Luz: hemisfério 0x8a6a90/0x1a0c08 0,9; chave 0xffc890 2,6 da esquerda; vela pontual 0xff9a40 6 embaixo à frente; contraluz 0xe0204a 3,2. Câmera 26° em (0,45; 1,48; 2,8) olhando y 1,22. 720 × 960 RGBA → webp q84 (41 KB). As mãos ficam a ~76% da altura.
+- **`styles.css` (`.pve-shop`):** `--clerk: clamp(200px, min(30vw, 44vh), 440px)` (o `vh` evita a fala cobrir a placa em telas largas); `.ps-clerk` com `bottom: calc(31% − clerk × 0,31)` (as mãos na borda do `.ps-desk`), `left` 10% mais para a esquerda e `z-index 0` (o balcão, z 1, passa na frente); `::before` com o brilho das velas (`psGlow`); a imagem sem máscara, com `psBreath` (`scale` 1 → 1,006 × 1,014 em 4,6 s, separado do `transform` do `--look`) e parada em `prefers-reduced-motion`. Celular: `.pve-shop` com `justify-content: flex-end` e o painel em `max-height: calc(100% − 158px)` — a borda do painel corta a Aghata nas mãos, como o balcão.
+- Verificação no navegador: 800 × 782, 1366 × 768 e 375 × 812; save do Outro Lado conferido igual.
+
 ## v6.3.0 — O Preço da Aghata
 
 - Versão: `VERSION` 6.2.0 → **6.3.0**. Data: 2026-12-07. Origem: pedido do dono "revisão das melhorias da Aghata" (TODO P1 "Revisão geral das melhorias", parte da `TREE`).

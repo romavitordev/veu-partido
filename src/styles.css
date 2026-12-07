@@ -1968,7 +1968,7 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 @media (max-width: 620px) { .pve-unlock .pu-banner { grid-template-columns: repeat(3, 1fr); } .pve-tree .pt-clerk img { width: 60px; height: 60px; } }
 
 /* a LOJA DA AGHATA: a tela de Melhorias inteira (2026-11-12) */
-.pve-shop { --clerk: clamp(170px, 27vw, 360px); --cx: clamp(8px, 5vw, 140px); position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 30% 35%, #3a1c16 0%, #1c0c0c 55%, #070304 100%); justify-content: flex-end; padding-right: max(16px, 4vw); }
+.pve-shop { --clerk: clamp(200px, min(30vw, 44vh), 440px); --cx: clamp(8px, 5vw, 140px); position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 30% 35%, #3a1c16 0%, #1c0c0c 55%, #070304 100%); justify-content: flex-end; padding-right: max(16px, 4vw); }
 .pve-shop .ps-room { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(90deg, #0000 0 118px, #00000040 118px 122px), linear-gradient(#24120e, #120707 62%); }
 .pve-shop .ps-shelf { position: absolute; left: 3%; width: 46%; height: 9%; display: flex; align-items: flex-end; justify-content: space-around; border-bottom: 10px solid #3e2414; box-shadow: 0 12px 18px #0008; }
 .pve-shop .ps-shelf.s1 { top: 10%; } .pve-shop .ps-shelf.s2 { top: 25%; } .pve-shop .ps-shelf.s3 { top: 40%; }
@@ -1982,19 +1982,26 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 .pve-shop .ps-candle.c1 { left: 3%; } .pve-shop .ps-candle.c2 { left: 5%; top: -24px; height: 24px; } .pve-shop .ps-candle.c3 { left: 44%; }
 @keyframes psFlame { from { transform: translateX(-50%) scale(1, 1); opacity: .9; } to { transform: translateX(-46%) scale(.9, 1.12); opacity: 1; } }
 .pve-shop .ps-desk { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 31%; background: linear-gradient(#5a3418, #3a200e 18%, #24130a); border-top: 6px solid #7a4a22; box-shadow: 0 -10px 30px #0009; }
-.pve-shop .ps-clerk { position: absolute; left: var(--cx); bottom: 19%; width: var(--clerk); display: flex; flex-direction: column; align-items: center; z-index: 1; }
-.pve-shop .ps-clerk img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; filter: drop-shadow(0 10px 20px #000c); transform: rotate(calc(var(--look, 0) * 3deg)) translateX(calc(var(--look, 0) * 6px)); transition: transform .3s ease-out; -webkit-mask-image: linear-gradient(#000 78%, #0000 96%); mask-image: linear-gradient(#000 78%, #0000 96%); }
+/* v6.3.0 (dono, 2026-12-07: "melhore a Aghata na loja"): o render novo é ela DE TRÁS DO BALCÃO — as mãos na altura do
+   tampo (76% da imagem), a cabeça virada para o painel, luz de vela e contraluz vermelha. O balcão (.ps-desk, z 1) fica NA
+   FRENTE dela e corta na altura das mãos; ela respira devagar e tem o brilho das velas atrás */
+.pve-shop .ps-clerk { position: absolute; left: calc(var(--cx) - var(--clerk) * 0.1); bottom: calc(31% - var(--clerk) * 0.31); width: var(--clerk); display: flex; flex-direction: column; align-items: center; z-index: 0; }
+.pve-shop .ps-clerk::before { content: ''; position: absolute; left: -20%; right: -20%; bottom: 18%; height: 70%; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 45% 60%, #ff9a4033, #ff6a2014 45%, #0000 70%); animation: psGlow 3.2s ease-in-out infinite alternate; }
+.pve-shop .ps-clerk img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; filter: drop-shadow(0 10px 20px #000c); transform: rotate(calc(var(--look, 0) * 2deg)) translateX(calc(var(--look, 0) * 6px)); transform-origin: 50% 80%; transition: transform .3s ease-out; animation: psBreath 4.6s ease-in-out infinite; }
+@keyframes psBreath { 0%, 100% { scale: 1 1; } 50% { scale: 1.006 1.014; } }
+@keyframes psGlow { from { opacity: .75; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pve-shop .ps-clerk img, .pve-shop .ps-clerk::before { animation: none; } }
 .pve-shop .ps-clerk > b { margin-bottom: 4px; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 18px; letter-spacing: .2em; color: #ff6a86; text-shadow: 0 2px 6px #000; }
 .pve-shop .ps-clerk .pt-say { position: relative; align-self: stretch; margin: 0 0 10px; padding: 10px 14px; border-radius: 10px; background: #f4ece0; color: #2a1416; font-size: 15px; font-style: italic; line-height: 1.4; box-shadow: 0 6px 18px #0008; }
 .pve-shop .ps-clerk .pt-say::before { content: ''; position: absolute; left: 50%; bottom: -9px; transform: translateX(-50%); border: 9px solid transparent; border-bottom: 0; border-top-color: #f4ece0; }
 .pve-shop .ps-panel { position: absolute; right: max(16px, 3vw); top: 50%; transform: translateY(-50%); z-index: 2; width: min(560px, calc(100vw - var(--clerk) - var(--cx) - 40px)); background: linear-gradient(#1d1934f2, #110e1ff2); }
 @media (max-width: 640px) {
   .pve-shop .ps-panel { position: relative; right: auto; top: auto; transform: none; width: calc(100% - 16px); }
-  .pve-shop { justify-content: center; padding: 0; align-items: flex-end; }
+  .pve-shop { justify-content: flex-end; padding: 0; align-items: center; } /* o painel embaixo: a borda de cima dele vira o balcão (antes ficava no meio e cobria a Aghata) */
   .pve-shop .ps-clerk { left: 8px; bottom: auto; top: 8px; width: 110px; }
   .pve-shop .ps-clerk .pt-say { position: fixed; left: 126px; right: 12px; top: 14px; font-size: 13px; }
   .pve-shop .ps-clerk .pt-say::before { left: -9px; top: 50%; bottom: auto; transform: translateY(-50%); border: 9px solid transparent; border-left: 0; border-right-color: #f4ece0; }
-  .pve-shop .ps-panel { max-height: calc(100% - 150px); margin-bottom: 8px; }
+  .pve-shop .ps-panel { max-height: calc(100% - 158px); margin-bottom: 8px; }
 }
 
 /* OUTRO LADO — o menu do modo (2026-11-12) */

@@ -79,6 +79,7 @@
       escolhida sala por sala (`Dungeon.route`), não mais a planta do cenário (v6.3.0).
 - [x] 🐞 **Aghata da loja com as faixas ligando as mãos à cintura**: retrato `aghata_loja.webp` re-renderizado com os pesos
       corrigidos da v6.0.0 (v6.3.0). O retrato pequeno do Sobre/VS (`aghata.webp`, de 2026-10-27) ainda é do modelo antigo.
+- [x] 🎨 **Aghata da loja refeita** (v6.3.1): render de trás do balcão (mãos no tampo, olhando o painel, luz de vela), maior, respirando; no celular deixou de ficar escondida atrás do painel.
 
 ### P2 — Outro Lado: variedade e progressão
 - [x] ✨ **Mais fusões, achados e habilidades nos baús que MUDAM o jeito de jogar** (não só números): aproveitar

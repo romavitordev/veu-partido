@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.3.0';
+export const VERSION = '6.3.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.3.1',
+    date: '2026-12-07',
+    title: 'A Aghata no Balcão',
+    items: [
+      'OUTRO LADO — A AGHATA NA LOJA: agora ela fica DE TRÁS DO BALCÃO, com as mãos em cima dele, o corpo inclinado e a cabeça virada para você; maior, iluminada pelas velas da loja com uma contraluz vermelha, e respirando devagar. No celular ela aparece no alto, sem ficar escondida atrás do painel.',
+    ],
+  },
   {
     v: '6.3.0',
     date: '2026-12-07',
