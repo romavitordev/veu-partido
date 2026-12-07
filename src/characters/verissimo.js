@@ -23,7 +23,7 @@ export default {
   energyColor: BLUE,
   info: {
     weapon: 'A espada do Arnaldo e uma escopeta curta',
-    style: 'Esgrima disciplinada, defesa sólida e contra-ataque; dá ordens que rendem um corte extra',
+    style: 'Esgrima disciplinada e posicionamento: dá ordens em ciclo, marca a brecha no flanco, contorna o adversário e intercepta quem avança',
     identity: 'Líder da Ordo Realitas: Inteligência Estratégica e o Segredo de Veríssimo',
     tagline: 'Olhos sempre abertos.',
   },
@@ -81,71 +81,73 @@ export default {
     hitSound: 'impact',
   },
 
+  // v6.5.0 — KIT REFORMULADO (docs/reanalise-kits-defasados.md §1): os quatro poderes saíram dos tipos genéricos
+  // (selfBuff/analyze/dashStrike/heavyProtection) para os dele (combat/verissimoPowers.js). A jaqueta virou passiva.
   abilities: [
     {
+      // cânone: analisa o inimigo e dá ordens — os aliados ganham um ataque extra. Cada uso dá a próxima ordem do ciclo
       id: 'inteligenciaEstrategica',
       name: 'Inteligência Estratégica',
       input: 'carga+physical', // △ + ○ / Y + B
-      type: 'selfBuff',
-      buffType: 'strategicOrder',
-      label: 'ORDEM!',
+      type: 'verOrders',
       anim: 'point',
-      description: '"Ordem!" — analisa o inimigo e dá o comando: por 7 s cada golpe físico que acerta ganha um corte extra (vale para quem entrar em campo). Na batalha em equipe, as assistências ficam PRONTAS na hora — os aliados ouvem a ordem e ganham o ataque extra.',
-      energyCost: 25,
-      cooldown: 18,
+      description: 'Dá a próxima ORDEM do ciclo (a HUD mostra qual): AVANÇAR (mais rápido e golpes mais ligeiros), SEGURAR (leva 25% menos e aguenta 1 golpe sem recuar) ou FLANQUEAR (o próximo golpe pelo lado ou pelas costas dobra). Toda ordem dura 7 s e rende um corte extra a cada golpe; na batalha em equipe as assistências ficam prontas na hora.',
+      energyCost: 20,
+      cooldown: 12,
       duration: 7,
-      extraHit: { damage: 12, delay: 0.1, color: BLUE },
+      extraHit: { damage: 9, delay: 0.1, color: BLUE },
       orderAllies: true,
       color: BLUE,
     },
     {
+      // trilha Comandante de Campo (RPG): Brecha na Guarda — ele lê a guarda e mostra por onde entrar
       id: 'analiseTatica',
       name: 'Brecha na Guarda',
       input: 'carga+ranged', // △ + □ / Y + X
-      type: 'analyze',
-      description: 'Poder do Comandante de Campo (RPG): acha a brecha na guarda do adversário — por alguns segundos ele recebe mais dano.',
+      type: 'guardBreach',
+      description: 'Lê a guarda do adversário e marca os FLANCOS dele por 6 s: golpe que entra pelo lado ou pelas costas quebra a defesa e causa 30% a mais. Combina com o Estrategista e com o Flanco da Ordem (← ○).',
       energyCost: 20,
-      cooldown: 16,
-      windup: 0.35,
+      cooldown: 15,
+      windup: 0.3,
       range: 14,
       duration: 6,
-      takenMult: 1.15,
+      flankTaken: 1.3,
+      minAngle: 50,
       color: BLUE,
     },
     {
+      // "…Porque nós estaremos em seu caminho": finca a espada e corta quem vier
       id: 'investida',
       name: 'Em Seu Caminho',
       input: 'block+jump', // R2 + × / RT + A
-      type: 'dashStrike',
-      description: '"Nós estaremos em seu caminho." Avança em linha reta com a espada na frente e atravessa a guarda com força.',
-      energyCost: 20,
-      cooldown: 10,
-      anim: 'dash_slash',
-      windup: 0.2,
-      distance: 6,
-      speed: 20,
-      recovery: 0.32,
-      range: 2.2,
-      damage: 50,
-      knockback: 3.5,
-      guardCrush: 30,
-      hitSound: 'bladeHit',
+      type: 'interceptStance',
+      description: '"Nós estaremos em seu caminho." Finca a espada e espera por até 1 s: quem avançar até ele (corrida, investida, dash ou teleporte para perto) leva o corte primeiro e cai. Não segura golpe parado nem tiro: é a aproximação que ele intercepta.',
+      energyCost: 15,
+      cooldown: 9,
+      window: [0.12, 1.1],
+      recovery: 0.35,
+      reach: 3.6,
+      minClosing: 5.5,
+      damage: 48,
+      taunt: 'EM SEU CAMINHO',
+      label: 'NÓS ESTAREMOS EM SEU CAMINHO',
       color: BLUE,
     },
     {
-      id: 'jaqueta',
-      name: 'Jaqueta de Veríssimo',
+      // trilha Comandante de Campo (RPG): Estrategista — ele se posiciona onde a brecha está
+      id: 'estrategista',
+      name: 'Estrategista',
       input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'heavyProtection',
-      label: 'JAQUETA DE VERÍSSIMO',
-      description: 'Veste a jaqueta de couro passada entre os agentes: por 6 s recebe 20% menos dano e aguenta 1 golpe sem recuar.',
-      prop: 'jacket', // a jaqueta de aviador marrom com a gola de pele branca (wiki "Itens Amaldiçoados") aparece no corpo
-      energyCost: 25,
-      cooldown: 22,
-      duration: 6,
-      takenMult: 0.8,
-      armor: 1,
-      speedMult: 1,
+      type: 'flankStep',
+      description: 'Contorna o adversário num passo rápido e para no FLANCO dele, já virado para atacar (intocável no começo do passo). Abre a Brecha na Guarda e a Ordem: Flanquear.',
+      energyCost: 10,
+      cooldown: 6,
+      range: 7,
+      distance: 1.9,
+      angle: 110,
+      time: 0.28,
+      recovery: 0.08,
+      color: BLUE,
     },
   ],
 
@@ -191,5 +193,8 @@ export default {
 
   passives: [
     { type: 'verissimoSecret' }, // Segredo de Veríssimo: uma vez por partida, o golpe fatal o deixa com 1 de vida
+    // JAQUETA DE VERÍSSIMO (a jaqueta de couro passada entre os agentes, item amaldiçoado da wiki): o primeiro golpe que o
+    // derrubaria em cada round não derruba — a jaqueta aparece no corpo e ele recua de pé (damage.js)
+    { type: 'verissimoJacket' },
   ],
 };

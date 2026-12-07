@@ -18,6 +18,11 @@ const SHAFT_UP = 46;
 const SHAFT_DOWN = -70;
 const WALL_TOP = 3.2; // a altura das paredes do .glb (tools/blender/arena_torre.py HH)
 const PIT_FLOOR = -14; // onde o .glb para (o fundo escuro, pil_pit)
+// v6.5.0 (dono, 2026-12-07: "o teto da parte do parkour na TV Varminho tem que ser mais alto, porque a câmera fica
+// batendo nele"): o poço não tem laje, mas as luminárias do .glb (FLICKER_pil_lamp*, e as luzes delas) ficavam a 2,9 m
+// bem em cima do caminho das pilastras — a câmera subia no pulo e atravessava os tubos. Nesta sala elas sobem
+// LAMP_RAISE e ficam penduradas por cabos que somem no escuro; voltam ao lugar na saída
+const LAMP_RAISE = 6;
 
 export class PillarRoom {
   constructor(dg, M) {
@@ -42,7 +47,60 @@ export class PillarRoom {
     this.layout();
     this.place();
     this.buildShaft();
+    this.raiseLamps();
     this.world.camCeiling = SHAFT_UP - 6;
+  }
+
+  raiseLamps() {
+    const wp = new THREE.Vector3();
+    this.raised = [];
+    this.world.scene.traverse((o) => { if (o.isMesh && /pil_lamp/.test(o.name)) this.raised.push({ o, y: o.position.y }); });
+    // as luminárias também vêm fundidas nas malhas estáticas da Torre (static_MAT_EFFECT_lamp_torre...): sobem só os
+    // vértices de teto DENTRO do poço (as paredes e os batentes ficam nas bordas e não entram)
+    this.lifted = [];
+    this.world.scene.traverse((o) => {
+      if (!o.isMesh || !/^static_/.test(o.name) || !o.geometry || !o.geometry.attributes.position) return;
+      if (o.geometry.userData.pilLifted) return; // (geometria do cache do .glb: nunca sobe duas vezes)
+      o.updateWorldMatrix(true, false);
+      const pos = o.geometry.attributes.position;
+      const inv = o.matrixWorld.clone().invert();
+      const v = new THREE.Vector3();
+      const idx = [];
+      const old = [];
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (v.x > 80.5 && v.x < 103.5 && v.z > 28.5 && v.z < 39.5 && v.y > 2.35 && v.y < 3.16) {
+          idx.push(i);
+          old.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+          v.y += LAMP_RAISE;
+          v.applyMatrix4(inv);
+          pos.setXYZ(i, v.x, v.y, v.z);
+        }
+      }
+      if (!idx.length) return;
+      o.geometry.userData.pilLifted = true;
+      pos.needsUpdate = true;
+      o.geometry.computeBoundingSphere();
+      this.lifted.push({ o, idx, old });
+    });
+    // as luzes de verdade vêm do pool do mapa (arena/glbArena.js): ele as posiciona com o deslocamento
+    const ar = this.world.arena;
+    if (ar) ar.lightLift = { minX: 79, maxX: 105, minZ: 27, maxZ: 41, dy: LAMP_RAISE };
+    const cableGeo = new THREE.CylinderGeometry(0.015, 0.015, 1, 5);
+    cableGeo.translate(0, 0.5, 0);
+    const cableMat = new THREE.MeshBasicMaterial({ color: 0x14130c });
+    this.cableGeo = cableGeo;
+    this.cableMat = cableMat;
+    for (const r of this.raised) {
+      r.o.position.y += LAMP_RAISE; // (o pai é a cena: o y local é o do mundo)
+      r.o.getWorldPosition(wp);
+      for (const dx of [-0.5, 0.5]) {
+        const c = new THREE.Mesh(cableGeo, cableMat);
+        c.position.set(wp.x + dx, wp.y, wp.z);
+        c.scale.y = SHAFT_UP - wp.y;
+        this.group.add(c);
+      }
+    }
   }
 
   // as quatro paredes continuando para cima (até sumir no escuro) e para baixo (o fundo some lá embaixo)
@@ -189,6 +247,16 @@ export class PillarRoom {
   dispose() {
     this.world.scene.remove(this.group);
     this.world.camCeiling = null;
+    for (const r of this.raised || []) r.o.position.y = r.y;
+    for (const L of this.lifted || []) {
+      const pos = L.o.geometry.attributes.position;
+      L.idx.forEach((i, k) => pos.setXYZ(i, L.old[k * 3], L.old[k * 3 + 1], L.old[k * 3 + 2]));
+      pos.needsUpdate = true;
+      L.o.geometry.computeBoundingSphere();
+      L.o.geometry.userData.pilLifted = false;
+    }
+    if (this.world.arena) this.world.arena.lightLift = null;
+    if (this.cableGeo) { this.cableGeo.dispose(); this.cableMat.dispose(); }
     if (this.pit) this.pit.position.y = this.pitY;
     for (const g of this.shaftGeos || []) g.dispose();
     if (this.shaftMat) this.shaftMat.dispose();

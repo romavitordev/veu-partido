@@ -1,4 +1,5 @@
 import { emberBurst, rootSnap } from '../fx/vigiliaFx.js';
+import { amuletCounter, tickBelt } from './erinPowers.js';
 import * as THREE from 'three';
 import { updateCompanion, resetCompanion } from './companion.js';
 import { recordTrail } from './miaPowers.js';
@@ -28,7 +29,8 @@ import { SPECIALS } from './specials/index.js';
 import './outroLadoAbilities.js'; // e as da Degolificada e do Espreitador (cabelos, frestas e os especiais)
 import { resolveTeamActionSlots } from './teamInput.js';
 import { telegraphFor, startTelegraph, updateTelegraph, stopTelegraph, telegraphMissed, TELEGRAPH } from './specials/telegraph.js';
-import { hasPassive, PASSIVES } from './passives.js';
+import { hasPassive, PASSIVES, openScene, tryEncore } from './passives.js';
+import { deathGuardSave } from './cincoPowers.js';
 import { ELEMENTS } from '../config/elements.js';
 import { updateForm, revertForm } from './forms.js';
 import { buildBloodArmor } from '../models/bloodArmor.js';
@@ -141,9 +143,16 @@ export class Fighter {
     this.dodgeLockout = 0;
     this.sacrificeWin = false;
     this.chronoCd = 0; // Percepção Anacrônica (Anfitrião): recarga da esquiva automática
+    this.deathGuardUsed = false; // Paramédico (Dara): a proteção vale uma vez por round
+    this.gritSaid = false; // Veterano (Gaius): o aviso uma vez por round
+    this.nullWindow = null; // Anular (Gaius): a janela aberta (gaiusPowers.js)
+    this.jacketUsed = false; // Jaqueta de Veríssimo: uma vez por round (damage.js)
     this.secretRound = false; // Segredo de Veríssimo contra o Kian: uma vez por round
     this.escapedDeath = false; // Escapar da Morte (Boris): uma vez por round
     this.unbreakableUses = 0; // INQUEBRÁVEL (Bran): quantas vezes já levantou neste round
+    this.sceneUntil = 0; // ATOR (Arnaldo): a cena aberta pela finta e o Ato Final (passives.js actorScene)
+    this.encoreUntil = 0;
+    this.sceneFullFx = false;
     this.marks = {}; // marcadores da Vigília: ANÁLISE (Zuri) e ÍMPETO (Eileen) — passives.js
     resetCompanion(this); // o Gambá da Artemis volta para o ombro
     this.trail = null; // o rastro do Déjà Vu (Mia) recomeça a cada round
@@ -350,6 +359,8 @@ export class Fighter {
       this.world.audio.play('perfectBlock', { volume: 0.9, pitch: 0.5 });
       return dealt;
     }
+    // PROTEGIDO pelo Paramédico (Dara): o golpe que mataria deixa com 1 de vida (cincoPowers.js)
+    if (this.health <= 0 && deathGuardSave(this)) return dealt;
     // ESCAPAR DA MORTE (Boris, cânone: uma vez por cena, o dano que o derrubaria não o deixa morrendo): uma vez por round,
     // o golpe que o mataria o deixa com 1 de vida, um instante intocável
     if (this.health <= 0 && !this.sacrificeWin && !this.escapedDeath && hasPassive(this, 'escapeDeath')) {
@@ -826,6 +837,7 @@ export class Fighter {
       let enMult = 1;
       for (const b of this.buffs) if (typeof b.energyRegenMult === 'number') enMult *= b.energyRegenMult; // 0 vale (a Larva do Incubar: a sanidade não volta)
       if (this.pveMods) enMult *= this.pveMods.regenMult; // OUTRO LADO: Lucidez
+      for (const p of this.def.passives || []) if (p.energyRegen) enMult *= p.energyRegen; // DEDICAÇÃO (Dara): +sanidade
       this.addEnergy(COMBAT.energyRegen * dt * this.world.energyRegenFactor(this) * enMult);
     }
     // resistência da defesa
@@ -1023,6 +1035,7 @@ export class Fighter {
     this.updateBloodShell(dt);
     this.updateDrips(dt);
     if (this.def.trail) recordTrail(this, dt); // o rastro dos últimos segundos (o Déjà Vu da Mia, combat/miaPowers.js)
+    if (this.belt || this.def.id === 'erin' || this.def.abilities?.some?.((x) => x.type === 'grenadeBelt')) tickBelt(this, dt); // o Cinto de Granadas da Erin recarrega
     if (this.def.companion || this.companion) updateCompanion(this, dt); // o Gambá da Artemis (combat/companion.js)
     // posiciona o modelo ANTES de animar: o ajuste de pés/chão do rig usa a posição deste quadro
     this.rig.root.position.copy(this.pos);
@@ -1448,6 +1461,15 @@ export class Fighter {
     const r = this.moveBasis().right;
     if (out.x * r.x + out.z * r.z < 0) out.negate();
     return out;
+  }
+
+  // os golpes físicos de agora: um estado pode trocar o jogo de golpes (b.meleeSet — o Elmo Sangrento do Boris vira
+  // cabeçadas e ombradas); o que ele não troca continua o da ficha
+  meleeSet() {
+    const b = this.buffs && this.buffs.find((x) => x.meleeSet);
+    if (!b) return this.def.melee;
+    if (!b._melee || b._meleeOf !== this.def.melee) { b._meleeOf = this.def.melee; b._melee = { ...this.def.melee, ...b.meleeSet }; }
+    return b._melee;
   }
 
   moveInputWorld(out) {
@@ -2039,19 +2061,19 @@ export class Fighter {
   }
 
   upStrike() {
-    const m = this.def.melee;
+    const m = this.meleeSet();
     return m.up || { name: 'Lançador', anim: (this.def.anims && this.def.anims.launcher) || 'uppercut', dur: 0.46, active: [0.16, 0.28], damage: 40, range: 1.9, arc: 120, lunge: 0.9, finisher: 'launchHigh', launcher: true, sound: 'swing', hitSound: 'heavyPunch', trail: { color: this.def.energyColor, tilt: -1.2 } };
   }
 
   downStrike() {
-    const m = this.def.melee;
+    const m = this.meleeSet();
     return m.down || { name: 'Golpe para baixo', anim: (this.def.anims && this.def.anims.smash) || 'heavy_punch', dur: 0.52, active: [0.2, 0.32], damage: 48, range: 1.9, arc: 120, lunge: 1.0, finisher: 'knockdown', sound: 'swing', hitSound: 'heavyPunch', impactScale: 1.4 };
   }
 
   // golpes do combo aéreo: leves (sobem o alvo) e o último crava no chão
   airStrike() {
     const A = COMBAT.airCombo;
-    const base = this.def.melee.air;
+    const base = this.meleeSet().air;
     const ac = this.airCombo;
     if (ac && ac.hits >= A.maxHits) {
       return { ...base, name: base.name + ' (finalizador)', damage: Math.round(base.damage * A.finalMult), finisher: 'spike', slam: base.slam || 14, airFinal: true };
@@ -2060,7 +2082,7 @@ export class Fighter {
   }
 
   startMelee() {
-    const m = this.def.melee;
+    const m = this.meleeSet();
     const opp0 = this.opponent;
     if (m.ground && this.onGround && opp0 && opp0.state === 'downed' && !opp0.otgTaken && distXZ(this.pos, opp0.pos) <= m.ground.range + 1.0) {
       this.startStrike(m.ground, { branch: true });
@@ -2091,6 +2113,7 @@ export class Fighter {
 
   startStrike(strike, { index = null, intent = null, branch = false, air = false } = {}) {
     if (!strike) return;
+    if (strike.opensScene) openScene(this, this.world); // Mesura e Estocada (Arnaldo): finta de esgrima abre a cena
     // golpes mais rápidos por um buff (ex.: Aniquilador do Arnaldo): escala os tempos do golpe
     const fast = this.buffs.find((b) => b.atkSpeed);
     if (fast) {
@@ -2252,7 +2275,7 @@ export class Fighter {
       return;
     }
     if (t >= s.dur + recoil) {
-      const m = this.def.melee;
+      const m = this.meleeSet();
       const maxSteps = m.strikes.length + 1;
       if (c.queued && !c.blocked && !c.air && c.hits.some(Boolean) && c.queued.vert && !s.finisher) {
         // ↑ / ↓ dentro do combo
@@ -2282,7 +2305,7 @@ export class Fighter {
 
   endCombo(grace) {
     const c = this.combo;
-    const m = this.def.melee;
+    const m = this.meleeSet();
     const finished = c.strike && (c.strike.finisher || c.strike.launch);
     if (finished || c.chain + 1 >= m.strikes.length) { c.chain = -1; c.steps = 0; }
     c.grace = grace;
@@ -3130,6 +3153,8 @@ export class Fighter {
             const ang = Math.abs(angleDiff(self.yaw, yawTo(self.pos, opp.pos)));
             // defesa não segura agarrão; só a esquiva (invulnerável) escapa
             if (d <= G.range && ang <= (G.arc * DEG) / 2 && Math.abs(opp.pos.y - self.pos.y) < 1.0 && !opp.isInvulnerable()) {
+              // AMULETO ELÉTRICO carregado (Erin, combat/erinPowers.js): o agarrão não pega — leva o choque
+              if (amuletCounter(w, self, opp, { grab: true })) return true;
               caught = opp;
               opp.cancelAction();
               opp.carga.stage = 0;
@@ -3209,6 +3234,9 @@ export class Fighter {
     // ANULADO (especial do Gaius): nenhuma habilidade sai enquanto durar
     const lock = this.buffs.find((b) => b.noAbilities);
     if (lock) { this.notify(lock.lockMsg || 'HABILIDADES ANULADAS'); return; }
+    // uma postura que tranca habilidades específicas (Aniquilador do Arnaldo: sem finta)
+    const idLock = this.buffs.find((b) => b.lockIds && b.lockIds.includes(a.id));
+    if (idLock) { this.notify(idLock.lockMsg || `${a.name.toUpperCase()}: TRAVADA`); return; }
     if (this.cooldowns[a.id] > 0) {
       // recast: a habilidade tem um segundo uso enquanto recarrega (Trinitá Aprimorado: trocar de lugar com uma cópia)
       const re = a.recast && ABILITY_TYPES[a.type] && ABILITY_TYPES[a.type].recast;
@@ -3247,6 +3275,9 @@ export class Fighter {
       this.world.fx.burst(this.chestPos(), { count: 10, color: a.color ?? 0xff3040, speed: 1.6, up: 1, life: 0.45, size: 0.13 });
     }
     (this.lastAbilityUse || (this.lastAbilityUse = {}))[a.id] = this.world.time;
+    // ATOR (Arnaldo): a finta abre a cena; a cena cheia transforma esta habilidade no Ato Final (passives.js)
+    if (a.opensScene) openScene(this, this.world);
+    tryEncore(this, a, this.world);
     this.lastAbilityId = a.id; // OUTRO LADO: o dano da habilidade conta para a carta do kit dela (damage.js)
     // TURNO EXTRA (Raziel): a habilidade usada dentro da janela é a ação extra — gasta a janela, não a recarga
     const xt = a.cooldown > 0 && this.findBuff('extraTurn');

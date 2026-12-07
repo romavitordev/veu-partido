@@ -17,8 +17,19 @@ export const isStandalone = () => window.matchMedia('(display-mode: standalone)'
 export function registerPWA() {
   if (IN_APP || !import.meta.env.PROD || !('serviceWorker' in navigator)) return;
   const base = import.meta.env.BASE_URL;
+  // v6.5.0: quando a versão nova assume (skipWaiting + clients.claim no sw.js), recarrega uma vez — antes a aba aberta
+  // seguia com os scripts e as imagens da versão anterior (o retrato velho da Mia voltava "às vezes")
+  // (só logo depois de abrir: no meio de uma luta não recarrega — a versão nova entra na próxima vez que abrir)
+  const hadController = !!navigator.serviceWorker.controller;
+  const openedAt = performance.now();
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded || performance.now() - openedAt > 45000) return;
+    reloaded = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => { /* sem app instalável: o jogo segue normal */ });
+    navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).then((r) => r.update()).catch(() => { /* sem app instalável: o jogo segue normal */ });
   });
 }
 

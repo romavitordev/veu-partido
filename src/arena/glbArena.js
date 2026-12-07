@@ -95,6 +95,12 @@ export function createGLBArena(cfg) {
     for (const pl of P.lights) {
       if (!pl.spot) continue;
       pl.fade = Math.min(1, (pl.fade ?? 1) + dt * 3);
+      // arena.lightLift (v6.5.0, o poço das pilastras da Torre): as lâmpadas da área sobem junto com as luminárias
+      const lift = arena.lightLift;
+      const L = pl.spot;
+      const up = lift && L.pos[0] > lift.minX && L.pos[0] < lift.maxX && L.pos[2] > lift.minZ && L.pos[2] < lift.maxZ ? lift.dy : 0;
+      pl.light.position.set(L.pos[0], L.pos[1] + up, L.pos[2]);
+      pl.light.distance = (L.distance ?? 15) + (up ? up + 2 : 0);
       const k = pl.spot.flicker ? (Math.sin(time * 23 + pl.seed) * Math.sin(time * 7.3 + pl.seed * 2) > 0.93 ? 0.15 : 0.85 + Math.sin(time * 9 + pl.seed) * 0.1) : 1;
       pl.light.intensity = pl.spot.intensity * pl.fade * k * (arena.dim ?? 1); // dim: o OUTRO LADO apaga as luzes nas cenas (a entrada do Espreitador)
     }

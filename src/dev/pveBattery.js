@@ -18,11 +18,14 @@ async function start(id, dungeon) {
   const g = game();
   g.pve.data.attempt = newAttempt({ charId: id, team: [], difficulty: 'normal', dungeon });
   g.pve.startDungeon();
-  for (let w = 0; w < 300; w++) {
+  for (let w = 0; w < 600; w++) {
     if (g.state === 'fight' && g.match && g.match.world && g.match.player) break;
+    // a tela de carregamento espera "Pressione A para começar" (Screens.js waitStart): a bateria aperta sozinha
+    if (g.state === 'loading' && g.screen && g.screen.ready && g.screen.go) g.screen.go();
     await pause(100);
   }
   const m = g.match;
+  if (!m) throw new Error(`a fase não abriu (estado: ${g.state})`);
   for (let i = 0; i < 30 && m.phase === 'intro'; i++) g.step(60);
   return m;
 }

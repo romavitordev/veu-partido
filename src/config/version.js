@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.4.1';
+export const VERSION = '6.5.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,19 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.5.0',
+    date: '2026-12-07',
+    title: 'Kits Refeitos',
+    items: [
+      'KITS REFEITOS: nove lutadores trocaram habilidades genéricas por mecânicas próprias — Senhor Veríssimo (ordens e punição pelos flancos), Boris (golpe segurado, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas que acaba e recarrega, Granada Cozida), Kaiser (Sentir Através: a flor de muitos olhos acima da cabeça do alvo mostra cada ataque antes), Arnaldo (passiva Ator, postura Ator/Aniquilador, queda ensaiada que reaparece nas costas), Gaius (Anular na hora certa, Formação que rebate tiros, passiva Veterano).',
+      'OS CINCO: Dara protege o paciente de um golpe fatal e a Dedicação virou passiva; Chico planta minas do scanner e o Scanner de Energia marca o ponto fraco; Morato segura a metralhadora até o cano superaquecer, e a Linha de Frente virou passiva.',
+      'BALANCEAMENTO: os nove refeitos passaram por baterias de lutas entre CPUs (todos entre 35% e 65% de vitórias) e pelo Outro Lado; a CPU aprendeu a usar as posturas de reação.',
+      'OUTRO LADO: Ingredientes Ritualísticos mais raros (drops, chefe e repetido do gacha pela metade) e a árvore da Aghata 25% mais cara — comprar tudo agora é uma meta longa.',
+      'HUD: cartões de habilidade maiores, com o nome inteiro; a recarga aparece na linha de cima sem cobrir o nome, e as setas do □ + direção são ↑ ↓ ↔.',
+      'CORREÇÕES: a câmera não bate mais no teto nem fica preta no parkour da TV Varminho; o retrato antigo da Mia não volta mais depois da atualização.',
+    ],
+  },
   {
     v: '6.4.1',
     date: '2026-12-07',

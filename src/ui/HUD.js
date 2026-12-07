@@ -18,6 +18,9 @@ const COMBO_STATES = new Set(['hitstun', 'stun', 'pulled', 'grabbed', 'downed'])
 const ORDO_BAR = { style: 'existencia', label: 'EXISTÊNCIA' };
 const VAMP_BAR = { style: 'vampRed' };
 const VAMP_BLOOD = { style: 'vampire' };
+// nome comprido ou com palavra comprida → fonte menor no cartão de habilidade (2 linhas no máximo)
+const isLongName = (s) => s.length > 16 || s.split(/\s+/).some((w) => w.length > 9);
+
 export function hpBarOf(f) {
   const d = f.def;
   if (d.hpBar) return d.hpBar;
@@ -126,7 +129,7 @@ export class HUD {
           <div class="state"></div>
         </div>
         <div class="abilities">${abil.map((a) => `
-          <div class="ab ${a.none ? 'none' : ''}" data-k="${a.key}" title="${a.name.replace(/"/g, '&quot;')}"><div class="cd"></div><div class="k"></div><div class="n${a.name.length > 18 || a.name.split(/\s+/).some((w) => w.length > 10) ? ' long' : ''}">${a.name}</div><div class="s"></div></div>`).join('')}
+          <div class="ab ${a.none ? 'none' : ''}" data-k="${a.key}" title="${a.name.replace(/"/g, '&quot;')}"><div class="cd"></div><div class="k"></div><div class="n${isLongName(a.name) ? ' long' : ''}">${a.name}</div><div class="s"></div></div>`).join('')}
         </div>
         ${f.assists ? `<div class="bar teamg" title="Barra de Equipe: enche usando as assistências e trocando de personagem"><div class="fill"></div><span>${t('hud.team_gauge')}</span></div>` : ''}
         ${f.assists ? `<div class="assists">${f.assists.map((a, k) => `<div class="as" data-k="${k}" style="--ac:${a.def.color}"><i class="ak"></i><b>${a.def.name}</b><span class="acd"></span><i class="sk" title="Trocar de personagem"></i></div>`).join('')}</div>` : ''}
@@ -159,7 +162,7 @@ export class HUD {
     if (action === 'carga+physical' || action === 'carga+ranged') return `${actionLabel(i, 'carga', source)}·${actionLabel(i, action.slice(6), source)}`;
     if (action.startsWith('carga+')) return `${actionLabel(i, 'carga', source)}+${actionLabel(i, action.slice(6), source)}`;
     if (action.startsWith('block+')) return `${actionLabel(i, 'block', source)}+${actionLabel(i, action.slice(6), source)}`;
-    if (action.startsWith('ranged+')) return `${{ forward: '→', back: '←', side: '↕' }[action.slice(7)] || ''}${actionLabel(i, 'ranged', source)}`; // □ + direção (Anfitrião)
+    if (action.startsWith('ranged+')) return `${{ forward: '↑', back: '↓', side: '↔' }[action.slice(7)] || ''}${actionLabel(i, 'ranged', source)}`; // □ + direção (Anfitrião)
     return actionLabel(i, action, source);
   }
 
@@ -282,12 +285,22 @@ export class HUD {
         if (a.key === 'special' && f.specialUsedUp()) {
           el.classList.add('none');
           el.querySelector('.s').textContent = t('hud.used');
+          el.classList.add('cool');
           return;
+        }
+        // nome que muda na luta (a próxima ORDEM do Veríssimo)
+        const dyn = f.abilityLabel && f.abilityLabel[a.key];
+        if (dyn && el._dyn !== dyn) {
+          el._dyn = dyn;
+          const n = el.querySelector('.n');
+          n.textContent = dyn;
+          n.classList.toggle('long', isLongName(dyn));
         }
         const cd = f.cooldowns[a.key] || 0;
         const max = f.cooldownMax[a.key] || 1;
         el.querySelector('.cd').style.setProperty('--p', `${(cd / max) * 100}%`);
         el.querySelector('.s').textContent = cd > 0 ? Math.ceil(cd) : '';
+        el.classList.toggle('cool', cd > 0); // a recarga troca de lugar com o comando (não cobre mais o nome)
         // quem paga com vida (Arthur, Erin sem sanidade) não fica "sem sanidade" na HUD
         const noCost = f.energy < a.cost && !hasPassive(f, 'bloodPrice');
         el.classList.toggle('nocost', noCost && cd <= 0);

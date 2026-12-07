@@ -117,6 +117,9 @@ details p { margin: 0 0 var(--s1); font-size: 15px; }
 .feature:first-of-type { margin-top: var(--s3); }
 .feature img { width: 100%; border-radius: 6px; border: 1px solid var(--line); }
 .feature p { margin: 0; max-width: 56ch; }
+/* bloco só de texto (sem tela): as novidades da versão, com a borda roxa do Outro Lado */
+.feature-text { margin-top: var(--s4); padding-left: var(--s2); border-left: 3px solid var(--line); }
+.feature-text p { margin: 0; max-width: 72ch; }
 @media (min-width: 900px) {
   .feature { grid-template-columns: 1.2fr 1fr; gap: var(--s4); }
   .feature.flip img { order: 2; }

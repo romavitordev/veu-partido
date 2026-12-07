@@ -62,10 +62,11 @@ export const CHEST_ODDS = { coins: 0.5, heal: 0.28, xp: 0.22 };
 // e mais vezes): a chance de cada coisa por fonte (o resto = nada). Os baús agora sobem as MELHORIAS (Dungeon.openChest).
 // ingr: o INGREDIENTE RITUALÍSTICO (a moeda das melhorias, save.js INGREDIENT) — RARO de propósito (dono, 2026-12-06:
 // "tem que ser possível achar esse novo dinheiro na partida, então ainda continuará sendo caras essas melhorias"). PROPOSTA.
+// v6.5.0 (dono, 2026-12-07: "tá muito fácil de comprar tudo"): as chances caíram pela METADE (antes 0.06/0.04/0.03).
 export const LOOT_ODDS = {
-  drawer: { ingr: 0.06, coins: 0.4, xp: 0.22, heal: 0.14 },
-  barrel: { ingr: 0.04, coins: 0.42, xp: 0.24, heal: 0.18 },
-  monster: { ingr: 0.03, coins: 0.32, xp: 0.18 }, // a cura dos monstros continua em dungeons.js (drops.heal)
+  drawer: { ingr: 0.03, coins: 0.4, xp: 0.22, heal: 0.14 },
+  barrel: { ingr: 0.02, coins: 0.42, xp: 0.24, heal: 0.18 },
+  monster: { ingr: 0.015, coins: 0.32, xp: 0.18 }, // a cura dos monstros continua em dungeons.js (drops.heal)
 };
 export function rollLoot(source, rng = Math.random, depth = 1, mult = 1) {
   const o = LOOT_ODDS[source];

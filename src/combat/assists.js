@@ -167,7 +167,7 @@ const ACTIONS = {
       c.as.play('throw_r', 0.6);
       c.world.audio.play('grenadePin', { volume: 0.7 });
       tl.add(0.3, () => {
-        const nova = c.def.abilities.find((a) => a.id === 'supernova');
+        const nova = c.def.abilities.find((a) => a.id === 'supernova') || c.def.abilities.find((a) => a.grenades)?.grenades[0]; // v6.5.0: a Supernova está no Cinto
         const from = c.as.chest();
         const dir = c.opp.chestPos().sub(from).normalize();
         const pr = nova.projectile;

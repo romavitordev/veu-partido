@@ -1028,14 +1028,21 @@ export const DUNGEON_ORDER = Object.values(DUNGEONS)
 // os que já passavam folgado (Celestine 68 s no chefe; Chico, Deus da Morte)
 export const PVE_CHAR_TUNE = {
   anfitriao: { dealt: 1.2 }, // sem ajuste: sala 63 s, chefe 136 s
-  morato: { dealt: 1.25, taken: 0.9 }, // sem ajuste: sala 77 s (a mais lenta), chefe 167 s
+  morato: { dealt: 1.4, taken: 0.85 }, // sem ajuste: sala 77 s (a mais lenta), chefe 167 s | v6.5.0 (Supressão): 1.25/0.9 não limpava a sala (0/2)
   amalia: { dealt: 1.2, taken: 0.85 }, // sem ajuste: sala 73 s com 72% da vida
-  kaiser: { dealt: 1.1 }, // sem ajuste: sala 62 s
+  kaiser: { dealt: 1.3 }, // sem ajuste: sala 62 s | v6.5.0: chefe 0/2 com 1.1 e com 1.2 (112% da vida perdida, 181 s)
   kemi: { dealt: 1.1, taken: 0.9 }, // sem ajuste: sala 55 s com 66% da vida | Escola (3 amostras): chefe caiu 1 de 3, 169 s
-  chico: { dealt: 1.1 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 171 s, perdeu 59% da vida
-  arnaldo: { dealt: 1.1 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 178 s, perdeu 58% da vida
+  chico: { dealt: 1.15 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 171 s, perdeu 59% da vida | v6.5.0: chefe 1/2
+  arnaldo: { dealt: 1.15 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 178 s, perdeu 58% da vida | v6.5.0: chefe 1/2
   magistrada: { dealt: 1.1, taken: 0.9 }, // sem ajuste: chefe 155 s
   rubens: { dealt: 1.1, taken: 0.85 }, // sem ajuste: chefe 173 s com 138% da vida (caiu 1 de 2)
+  // v6.5.0 — kits refeitos, Espreitador (2 amostras, CPU Difícil). Referência: Arthur e Kian derrubam o chefe 2/2 em
+  // 142–154 s, o Joui 0/2. Sem ajuste, estes não derrubavam (0/2) e perdiam 170–260% da vida no chefe
+  verissimo: { dealt: 1.2, taken: 0.85 }, // com o ajuste: chefe 2/2, 164 s
+  boris: { dealt: 1.25, taken: 0.9 }, // nem limpava a sala (0/2) | com o ajuste: sala 2/2, chefe 1/2
+  erin: { dealt: 1.1 }, // com o ajuste: chefe 1/2, 172 s
+  gaius: { dealt: 1.3, taken: 0.85 }, // 1.2/0.9: chefe 0/2 (181 s, 180% da vida)
+  dara: { dealt: 1.3, taken: 0.9 }, // 1.2: sala 1/2, chefe 0/2 (187% da vida)
 };
 
 export function charTune(id) {

@@ -151,8 +151,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Foto com Flash** — Trás + □ / Trás + X · custo 15 · cooldown 12 s · alcance 9 m
   Ergue a câmera fotográfica, recua um passo e dispara o flash: quem estiver à frente e olhando para ele fica CEGO por 2 s (a guarda cai) e ATORDOADO por 1,2 s, e todo inimigo menor no clarão fica parado. De costas ou esquivando na hora, escapa.
-- **Sentir Através "Dendrobium"** — R2 + △ / RT + Y · custo 25 · cooldown 14 s · dano 45 · alcance 16 m
-  Marca o alvo com o Símbolo da Emissão: raízes roxas e a flor de muitos olhos brotam sob ele — Kaiser o enxerga de perto e as raízes o prendem por um instante.
+- **Sentir Através "Dendrobium"** — R2 + △ / RT + Y · custo 22 · cooldown 16 s · alcance 18 m
+  O Símbolo da Absorção acende no olho dele e as raízes roxas sobem pelo alvo (dá para esquivar) até a flor de muitos olhos abrir acima da cabeça dele: por 8 s o Kaiser VÊ PELOS OLHOS DELE — cada ataque que o alvo começa acende o aviso no Kaiser, o Bloqueio Perfeito fica bem mais fácil (e deixa o alvo aberto por mais tempo) e os tiros da M4 procuram o alvo.
 - **Balas Amaldiçoadas** — R2 + × / RT + A · custo 25 · cooldown 11 s
   Saca a Desert Eagle e dispara três balas amaldiçoadas com Energia, que procuram o alvo.
 - **Granada "Nebulosa"** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
@@ -160,7 +160,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 - **Baforada Cinerária** — △ + □ / Y + X · custo 20 · cooldown 12 s
   Sopra uma nuvem de névoa à frente: engole projéteis inimigos, deixa o inimigo lento e sem regenerar energia dentro dela.
 - **Acácia** — △ + ○ / Y + B · custo 25 · cooldown 13 s · dano 70 · alcance 18 m
-  Dissipar Espíritos "Acácia": uma chuva de pequenas flores roxas cai sobre o alvo e machuca enquanto ele ficar na área — 40% mais forte contra quem é de Energia.
+  Dissipar Espíritos "Acácia": ergue a polaroide com o Símbolo de olhos fechados, abre os olhos roxos e sussurra "Acácia." — uma chuva de pequenas flores roxas envolve o alvo e machuca enquanto ele ficar na área. 40% mais forte contra quem é de Energia.
 - **Passiva — Resistente:** −10% de dano físico recebido
 - **Passiva — Afinidade Elemental:** rituais +15%
 
@@ -245,16 +245,16 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Granada "Supernova"** — △ + □ / Y + X · custo 25 · cooldown 7 s
-  A granada com o coração vermelho: arremessa em arco e explode em área, jogando o alvo para cima. Pega quem está defendendo de lado ou parado.
-- **Granada "Nebulosa"** — R2 + × / RT + A · custo 20 · cooldown 14 s
-  A granada do emoji (a que ela deu ao Kaiser): explode numa nuvem que deixa o inimigo lento, corta a recuperação dele e engole os tiros que entram nela.
+- **Cinto de Granadas** — △ + □ / Y + X · custo 12 · cooldown 1.6 s
+  Arremessa a granada escolhida do cinto (a HUD mostra o tipo e as cargas). Com o analógico PARA TRÁS troca o tipo. SUPERNOVA (2): explode e lança para cima. NEBULOSA (2): nuvem que deixa lento, corta a recuperação e engole tiros. LUZ (1): clarão que atordoa. Cada carga volta sozinha.
+- **Granada Cozida** — R2 + × / RT + A · custo 22 · cooldown 12 s
+  Puxa o pino e SEGURA o ×: quanto mais tempo cozinha, maior e mais forte a explosão (no ponto, lança para cima). Solte antes do fim do pavio — passou de 2,4 s, explode na mão (ela se machuca e quem estiver colado também leva).
 - **Bênção Maldita** — △ + ○ / Y + B · custo 30 · cooldown 22 s
   Ritual de Energia: a mão brilha em ciano e ela vê um pedaço do futuro — recupera todas as esquivas e bate mais forte por alguns segundos.
 - **Envelhecimento Localizado "Black Hole"** — R2 + △ / RT + Y · custo 30 · cooldown 26 s
   Segura cinzas, diz "Black Hole" e assopra: as cinzas ficam pretas e envelhecem as feridas até cicatrizarem em espiral — mais forte e mais rápido que o ritual do Dante.
-- **Granada de Luz** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
-  Uma granada de clarão: explode numa luz branca que deixa o inimigo atordoado por um instante.
+- **Amuleto Elétrico** — △ + L2 / Y + LT · custo 20 · cooldown 15 s · dano 24
+  Descarrega o amuleto: um choque em volta dela empurra e atordoa quem estiver perto (atravessa a defesa). Por 4 s ele fica CARREGADO — quem tentar agarrá-la ou bater de perto leva o choque inteiro, fica atordoado e o golpe não entra.
 
 ### Especial: Supernova
 
@@ -712,14 +712,14 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Inteligência Estratégica** — △ + ○ / Y + B · custo 25 · cooldown 18 s
-  "Ordem!" — analisa o inimigo e dá o comando: por 7 s cada golpe físico que acerta ganha um corte extra (vale para quem entrar em campo). Na batalha em equipe, as assistências ficam PRONTAS na hora — os aliados ouvem a ordem e ganham o ataque extra.
-- **Brecha na Guarda** — △ + □ / Y + X · custo 20 · cooldown 16 s · alcance 14 m
-  Poder do Comandante de Campo (RPG): acha a brecha na guarda do adversário — por alguns segundos ele recebe mais dano.
-- **Em Seu Caminho** — R2 + × / RT + A · custo 20 · cooldown 10 s · dano 50 · alcance 2.2 m
-  "Nós estaremos em seu caminho." Avança em linha reta com a espada na frente e atravessa a guarda com força.
-- **Jaqueta de Veríssimo** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
-  Veste a jaqueta de couro passada entre os agentes: por 6 s recebe 20% menos dano e aguenta 1 golpe sem recuar.
+- **Inteligência Estratégica** — △ + ○ / Y + B · custo 20 · cooldown 12 s
+  Dá a próxima ORDEM do ciclo (a HUD mostra qual): AVANÇAR (mais rápido e golpes mais ligeiros), SEGURAR (leva 25% menos e aguenta 1 golpe sem recuar) ou FLANQUEAR (o próximo golpe pelo lado ou pelas costas dobra). Toda ordem dura 7 s e rende um corte extra a cada golpe; na batalha em equipe as assistências ficam prontas na hora.
+- **Brecha na Guarda** — △ + □ / Y + X · custo 20 · cooldown 15 s · alcance 14 m
+  Lê a guarda do adversário e marca os FLANCOS dele por 6 s: golpe que entra pelo lado ou pelas costas quebra a defesa e causa 30% a mais. Combina com o Estrategista e com o Flanco da Ordem (← ○).
+- **Em Seu Caminho** — R2 + × / RT + A · custo 15 · cooldown 9 s · dano 48
+  "Nós estaremos em seu caminho." Finca a espada e espera por até 1 s: quem avançar até ele (corrida, investida, dash ou teleporte para perto) leva o corte primeiro e cai. Não segura golpe parado nem tiro: é a aproximação que ele intercepta.
+- **Estrategista** — △ + L2 / Y + LT · custo 10 · cooldown 6 s · alcance 7 m
+  Contorna o adversário num passo rápido e para no FLANCO dele, já virado para atacar (intocável no começo do passo). Abre a Brecha na Guarda e a Ordem: Flanquear.
 - **Bloqueio Perfeito** — defender no instante exato (0.16 s) anula o dano e atordoa o atacante por 0.6 s
 
 ### Especial: Oficial Comandante
@@ -853,15 +853,15 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Habilidades
 
 - **Finta Teatral** — △ + ○ / Y + B · custo 20 · cooldown 10 s · dano 55 · alcance 2.2 m
-  Provoca com a mão livre, avança e, quando o adversário reage, o corte de verdade entra pela guarda — quebra a defesa.
+  Provoca com a mão livre, avança e, quando o adversário reage, o corte de verdade entra pela guarda — quebra a defesa. A finta ABRE A CENA (passiva Ator). Não sai na postura de Aniquilador.
 - **Pulso Paranormal** — △ + □ / Y + X · custo 25 · cooldown 12 s · alcance 11 m
   O Emissor de Pulsos no máximo: o alvo LONGE é atraído e recebe a estocada assim que chega; o alvo PERTO é jogado longe e cai.
 - **Rodopio da Fita** — R2 + × / RT + A · custo 20 · cooldown 11 s · dano 60
   Gira com a espada aberta — a fita vermelha acompanha o giro: dois cortes em área, o último joga longe.
-- **Aniquilador** — △ + L2 / Y + LT · custo 25 · cooldown 20 s
-  O veterano dos Aniquiladores aparece: por 7 s a postura fica agressiva, os golpes físicos saem 15% mais rápidos e 15% mais fortes, e ele recupera uma esquiva.
-- **Ensaio Geral** — R2 + △ / RT + Y · custo 20 · cooldown 18 s
-  Já ensaiou essa cena: por 6 s recebe 20% menos dano, é empurrado bem menos e aguenta 2 golpes sem recuar.
+- **Aniquilador** — △ + L2 / Y + LT · custo 0 · cooldown 1.5 s
+  Troca de postura (um botão, sem recarga longa). ANIQUILADOR: golpes físicos 20% mais fortes e 12% mais rápidos, é empurrado bem menos — mas sem Finta Teatral e sem encher a Cena. ATOR (o normal): a finta e a cena de volta, e recupera uma esquiva na troca.
+- **Ensaio Geral** — R2 + △ / RT + Y · custo 20 · cooldown 14 s · dano 52
+  Já ensaiou essa cena: por 1 s, se um golpe físico ou habilidade o acertar, ele cai de mentira, rola e reaparece nas costas de quem bateu com um corte que não dá para defender — e a queda conta como finta (abre a Cena). Ninguém bateu: fica aberto na recuperação.
 
 ### Especial: Ato Final
 
@@ -1103,14 +1103,14 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Ataque Volátil** — △ + ○ / Y + B · custo 20 · cooldown 16 s
-  Firma a gadanha e põe o peso inteiro no braço: por 6 s os golpes da gadanha batem com o DOBRO da força (+35% de dano).
-- **Ataque Poderoso** — R2 + △ / RT + Y · custo 30 · cooldown 12 s · dano 92 · alcance 2.8 m
-  Ergue a gadanha bem alto, avança e desce com tudo: o golpe atravessa a defesa e derruba. Preparação longa (aguenta um golpe pequeno depois de concentrar); errar deixa ele aberto.
+- **Ataque Volátil** — △ + ○ / Y + B · custo 25 · cooldown 10 s · alcance 2.9 m
+  SEGURE o ○ para carregar e solte para descer a gadanha. Solto cedo sai rápido e fraco; carregado até o fim (o brilho estala) DOBRA a força: atravessa a defesa e derruba. Aguenta um golpe pequeno enquanto carrega.
+- **Puxada da Gadanha** — R2 + △ / RT + Y · custo 20 · cooldown 11 s · dano 32 · alcance 6 m
+  Estica a gadanha e engancha o adversário pela lâmina de até 6 m: puxa para a frente dele e, por 1,5 s, o alvo não consegue defender. Lenta para sair: dá para esquivar.
 - **Elmo Sangrento** — R2 + × / RT + A · custo 25 · cooldown 20 s
-  Veste o Elmo Sangrento: por 7 s recebe bem menos dano (quase nada de tiros e de Sangue) e aguenta golpes sem recuar.
-- **Investida do Trapezista** — △ + L2 / Y + LT · custo 22 · cooldown 10 s · dano 54 · alcance 2.4 m
-  Crava a gadanha, gira o corpo no cabo como no trapézio e cai em cima do alvo com a lâmina: derruba.
+  Veste o Elmo Sangrento por 8 s: os golpes físicos viram CABEÇADAS e OMBRADAS que empurram, aguenta 2 golpes sem recuar, recebe 20% menos dano (tiros quase não passam) e a Onda de Morte do □ sai 40% mais forte e mais larga.
+- **Salto do Trapezista** — △ + L2 / Y + LT · custo 15 · cooldown 7 s · dano 30
+  Crava a gadanha, gira no cabo como no trapézio e cai até 7 m para onde o analógico aponta (sem direção: em cima do adversário). Intocável no giro; a queda derruba quem estiver perto.
 - **Passiva — Afinidade com Morte:** rituais de Morte +10%
 - **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
 - **Passiva — Resistente:** −8% de dano físico recebido
@@ -1348,11 +1348,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 - **Lanterna UV** — △ + □ / Y + X · custo 10 · cooldown 7 s · alcance 8 m
   Acende a lanterna UV na cara do adversário: quem estiver à frente e olhando para ela fica CEGO por 1,4 s (a guarda cai) e ATORDOADO por 0,8 s, e todo inimigo menor no facho fica parado. De costas ou esquivando na hora, escapa.
 - **Paramédico** — △ + ○ / Y + B · custo 25 · cooldown 20 s
-  Abre a bolsa e se remenda no meio da luta: recupera vida por 2 s. Apanhar no meio não cancela.
+  Abre a bolsa e remenda o paciente (ela mesma; no coop, o amigo perto): recupera vida por 2 s e fica PROTEGIDO por 8 s — o golpe que o derrubaria o deixa com 1 de vida (uma vez por round). Apanhar no meio não cancela.
 - **Olho de Investigadora** — △ + L2 / Y + LT · custo 20 · cooldown 16 s · alcance 14 m
   Liga o radar, observa e acha onde dói: por 7 s o adversário recebe 30% a mais de dano dos golpes físicos e do especial.
-- **Dedicação** — R2 + △ / RT + Y · custo 15 · cooldown 18 s
-  Respira fundo e se concentra no paciente da vez: aguenta 2 golpes sem recuar e recupera as esquivas.
 - **Passiva — Resistente:** −14% de dano físico e de tiros e projéteis recebido
 
 ### Especial: Racha
@@ -1392,12 +1390,12 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Pulso do Scanner** — R2 + × / RT + A · custo 10 · cooldown 6 s
-  Aumenta o ganho do Scanner de Energia até a antena estourar: uma onda de Energia corre pelo chão e empurra quem pegar.
+- **Pulso do Scanner** — R2 + × / RT + A · custo 10 · cooldown 5 s · dano 46
+  Planta o scanner no chão com o ganho no máximo (até 2; a terceira desliga a mais velha): quando o adversário pisa perto, a antena estoura num pulso de Energia que empurra e faz cambalear. Dura 20 s.
 - **Farol da Van** — △ + ○ / Y + B · custo 18 · cooldown 12 s · alcance 10 m
   Liga o farol da van na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,8 s e ATORDOADO por 1 s, e todo inimigo menor no facho fica parado.
-- **Scanner de Energia** — △ + L2 / Y + LT · custo 20 · cooldown 16 s · alcance 14 m
-  Passa o scanner no adversário e acha o ponto fraco: por 7 s ele recebe 35% a mais de dano de tudo do Chico.
+- **Scanner de Energia** — △ + L2 / Y + LT · custo 18 · cooldown 14 s · alcance 14 m
+  Passa o scanner no adversário: mostra as habilidades que ele tem PRONTAS agora e marca o PONTO FRACO por 8 s — ele recebe 10% a mais de dano e o próximo golpe do Chico nele é crítico (+60%) e o faz cambalear.
 - **Remendão** — R2 + △ / RT + Y · custo 22 · cooldown 20 s
   Silver tape em tudo: remenda o que quebrou e recupera vida por 2 s.
 - **A Van dos Cinco** — △ + □ / Y + X · custo 30 · cooldown 18 s · dano 74
@@ -1445,8 +1443,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   "Tamo com ele!" — por 7 s anda 15% mais rápido, bate 15% mais forte e recupera as esquivas. Na batalha em equipe, as assistências ficam PRONTAS na hora.
 - **Larva da Fúria "Calabresa"** — △ + L2 / Y + LT · custo 25 · cooldown 20 s · dano 24 · alcance 9 m
   Estala as Magras (as Amarras de Sangue que depois deu ao Lírio) e prende o alvo; logo em seguida engole a Calabresa, a Larva de Sangue: por 6 s tomado pelo ódio — golpes físicos 35% mais fortes que sangram, mas recebe 10% a mais de dano.
-- **Linha de Frente** — R2 + △ / RT + Y · custo 22 · cooldown 20 s
-  Fica na frente dos Cinco: por 6 s recebe 25% menos dano e aguenta 2 golpes sem recuar.
+- **Supressão** — R2 + △ / RT + Y · custo 20 · cooldown 9 s · dano 6 · alcance 16 m
+  SEGURE: fogo de cobertura contínuo. Quem estiver na mira anda devagar e leva tiro atrás de tiro; uma rajada longa na mesma pessoa a prende no lugar. Até 2,2 s — chegou no fim, o cano SUPERAQUECE e trava por 12 s. Soltar antes recarrega na proporção do que atirou.
 - **Passiva — Resistente:** −10% de dano físico e de tiros e projéteis recebido
 
 ### Especial: Pelos Cinco
@@ -1536,8 +1534,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Concentra a força num golpe só: ergue o machado e crava por cima com tudo — gasta muito da defesa e derruba. Preparação longa (aguenta um golpe pequeno depois de firmar os pés); errar deixa ele aberto.
 - **Armadilha de Urso** — △ + L2 / Y + LT · custo 20 · cooldown 12 s · dano 40
   Arma uma armadilha de urso no chão à frente. Quem pisar fica preso, toma dano e sangra. Só uma por vez.
-- **Cães de Caça** — R2 + △ / RT + Y · custo 25 · cooldown 14 s · dano 30
-  Assobia e um dos Rottweilers do acampamento corre até a vítima, morde (prende por um instante e faz sangrar) e volta.
+- **Cães de Caça** — R2 + △ / RT + Y · custo 25 · cooldown 14 s · dano 24
+  Assobia e DOIS Rottweilers do acampamento correm até a vítima, um por cada lado: o primeiro morde e prende por um instante, o segundo morde pelo flanco e faz sangrar. Depois voltam.
 - **Predador de Sangue** — R2 + × / RT + A · custo 20 · cooldown 20 s
   Memoriza o cheiro da vítima: por alguns segundos rastreia o sangue dela, anda mais rápido e todo ataque contra ela fica mais forte.
 
@@ -3044,9 +3042,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Fora da Ordem Natural** — △ + □ / Y + X · custo 28 · cooldown 18 s · alcance 11 m
   "Sonhos são momentos fora da ordem natural...": o alvo na frente entra num sonho acordado e, por alguns segundos, anda numa direção que muda sozinha.
-- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 24 s · dano 36 · alcance 1.7 m
+- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 20 s · dano 36 · alcance 1.7 m
   "Você só não sabe disso ainda.": um dedo no peito e o alvo definha — dano contínuo, mais lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
-- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 13 s · dano 40 · alcance 15 m
+- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 11 s · dano 42 · alcance 15 m
   Bate o cajado no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.
 - **Chama de Proteção** — R2 + × / RT + A · custo 22 · cooldown 20 s
   O ritual que ele ensinou ao Mael: a chama amarela envolve o corpo e por 6 s recebe 35% menos dano e aguenta 2 golpes sem recuar.
@@ -3091,9 +3089,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Fora da Ordem Natural** — △ + □ / Y + X · custo 28 · cooldown 18 s · alcance 11 m
   "Sonhos são momentos fora da ordem natural...": o alvo na frente entra num sonho acordado e, por alguns segundos, anda numa direção que muda sozinha.
-- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 24 s · dano 36 · alcance 1.7 m
+- **Toque do Cadáver** — △ + ○ / Y + B · custo 32 · cooldown 20 s · dano 36 · alcance 1.7 m
   "Você só não sabe disso ainda.": um dedo no peito e o alvo definha — dano contínuo, mais lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
-- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 13 s · dano 40 · alcance 15 m
+- **Raízes do Druida** — R2 + △ / RT + Y · custo 24 · cooldown 11 s · dano 42 · alcance 15 m
   Bate o cajado no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.
 - **Chama de Proteção** — R2 + × / RT + A · custo 22 · cooldown 20 s
   O ritual que ele ensinou ao Mael: a chama amarela envolve o corpo e por 6 s recebe 35% menos dano e aguenta 2 golpes sem recuar.
@@ -3197,6 +3195,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 250 de dano · custo 50 · cooldown 14 s.
 
+### Transformação: Assombração de Cathal
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
 ---
 
 ## TADG
@@ -3240,6 +3242,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Especial: Poucas Palavras
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Tadg
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -3329,6 +3335,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 250 de dano · custo 50 · cooldown 14 s.
 
+### Transformação: Assombração de Cathal
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
 ---
 
 ## TADG
@@ -3372,6 +3382,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Especial: Poucas Palavras
 
 250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Assombração de Tadg
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -3948,12 +3962,12 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Golpe do Veterano** — △ + ○ / Y + B · custo 30 · cooldown 12 s · dano 88 · alcance 2.2 m
   Firma os pés, ergue a maça e desce com tudo — gasta muito da defesa e derruba. Preparação longa (aguenta um golpe pequeno depois de firmar); errar deixa ele aberto.
-- **Anular** — △ + L2 / Y + LT · custo 25 · cooldown 18 s
-  Já viu de tudo e sabe desmanchar um poder: por 3 s as HABILIDADES usadas contra ele não causam dano (golpes físicos, tiros e especiais ainda doem).
+- **Anular** — △ + L2 / Y + LT · custo 20 · cooldown 10 s
+  Já viu de tudo e sabe desmanchar um poder: abre uma janela de 0,8 s. A HABILIDADE que o acertar nela é desfeita — não causa nada, quem usou é interrompido e cambaleia, e a recarga dela dobra. Ele ainda recupera um pouco de sanidade. Golpes físicos, tiros e especiais não são anulados; errar o tempo o deixa aberto.
 - **Carga do Veterano** — R2 + × / RT + A · custo 20 · cooldown 10 s · dano 52 · alcance 2.2 m
   Abaixa o ombro e avança com a maça por baixo — quebra a defesa e empurra longe.
-- **Cansado, Mas Firme** — R2 + △ / RT + Y · custo 20 · cooldown 18 s
-  Respira fundo e se planta: por 6 s recebe 25% menos dano, é empurrado bem menos e aguenta 2 golpes sem recuar.
+- **Formação** — R2 + △ / RT + Y · custo 15 · cooldown 9 s
+  Planta os pés como na legião: por 1,6 s não sai do lugar, quase não é empurrado e todo tiro que vem DE FRENTE quica na maça e volta para quem atirou com o mesmo dano. Golpes de perto e por trás entram normalmente.
 
 ### Especial: Ciente da Própria Força
 

@@ -162,6 +162,24 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'blackout' && distance > (a.range || 7)) return 0;
   if (a.type === 'blackout' && opp.state === 'block') return 2.4;
   if (a.type === 'orpheuFlight' && f.orpheuOut) return 0; // o Orpheu ainda está voando
+  // KITS REFEITOS (v6.5.0): as posturas de reação só valem na hora certa
+  if (a.type === 'interceptStance' || a.type === 'rehearsedFall' || a.type === 'nullWindow' || a.type === 'formation') {
+    const dx = f.pos.x - opp.pos.x, dz = f.pos.z - opp.pos.z;
+    const closing = ((opp.vel?.x || 0) * dx + (opp.vel?.z || 0) * dz) / (Math.hypot(dx, dz) || 1);
+    // EM SEU CAMINHO (Veríssimo): o adversário vindo até ele
+    if (a.type === 'interceptStance') return distance > 2.2 && distance < 9 && (closing > 4 || opp.state === 'dashing') ? 2.2 : 0;
+    // ENSAIO GERAL (Arnaldo): como a Aliança Falsa — perto e prestes a bater
+    if (a.type === 'rehearsedFall') return distance < 3.5 && (threat || opp.state === 'attack') ? 2 : 0;
+    // ANULAR (Gaius): a habilidade do adversário já saiu
+    if (a.type === 'nullWindow') return opp.state === 'ability' && distance < 10 ? 2.4 : 0;
+    // FORMAÇÃO (Gaius): só contra quem está atirando de longe
+    return opp.state === 'ranged' && distance > 4 ? 2.2 : 0;
+  }
+  // ATOR ⇄ ANIQUILADOR (Arnaldo): de perto vira Aniquilador; de longe volta a Ator (para a finta)
+  if (a.type === 'arnStance') return f.findBuff('annihilator') ? (distance > 6 ? 0.5 : 0) : (distance < 3 ? 0.7 : 0);
+  if (a.type === 'flankStep' && distance > 5) return 0; // Estrategista: o passo até o flanco é curto
+  if (a.type === 'scannerMine' && distance > 6) return 0.2; // a mina vale onde o adversário vai pisar
+  if (a.type === 'suppressFire' && (distance < 3 || distance > 15)) return 0; // Supressão: meia distância
 
   let prior = a.id === lastAbility ? 0.3 : 0.65;
   if (opening && !selfTarget) prior *= 2.5;

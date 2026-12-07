@@ -91,16 +91,21 @@ export default {
       ai: { when: 'far', min: 2 },
     },
     {
-      // △ + ○ PARAMÉDICO (cânone: "cura 2d10 pontos de vida de um aliado") — na luta, nela mesma
+      // △ + ○ PARAMÉDICO (cânone: "cura 2d10 pontos de vida de um aliado") — na luta, nela mesma (no coop, no amigo perto).
+      // PROPOSTA (v6.5.0): além da cura, deixa o paciente PROTEGIDO — o golpe que o derrubaria o deixa com 1 de vida
       id: 'paramedico',
       name: 'Paramédico',
       input: 'carga+physical',
-      type: 'healOverTime',
-      description: 'Abre a bolsa e se remenda no meio da luta: recupera vida por 2 s. Apanhar no meio não cancela.',
+      type: 'paramedic',
+      description: 'Abre a bolsa e remenda o paciente (ela mesma; no coop, o amigo perto): recupera vida por 2 s e fica PROTEGIDO por 6 s — o golpe que o derrubaria o deixa com 1 de vida (uma vez por round). Apanhar no meio não cancela.',
       energyCost: 25,
       cooldown: 20,
       heal: 150,
       duration: 2.0,
+      guard: 6,
+      guardLabel: 'PROTEGIDA (PARAMÉDICO)',
+      saveLabel: 'NINGUÉM CAI HOJE!',
+      guardShout: 'TÔ AQUI!',
       style: 'mist',
       color: CYAN,
       ai: { when: 'hurt' },
@@ -121,23 +126,6 @@ export default {
       takenMult: 1.3,
       takenKinds: ['melee', 'special'],
       color: CYAN,
-    },
-    {
-      // R2 + △ DEDICAÇÃO (cânone: "+PE e o limite de PE por turno aumenta") — mais sanidade e mais firmeza
-      id: 'dedicacao',
-      name: 'Dedicação',
-      input: 'block+carga',
-      type: 'selfBuff',
-      buffType: 'dedicacao',
-      label: 'DEDICAÇÃO',
-      description: 'Respira fundo e se concentra no paciente da vez: aguenta 2 golpes sem recuar e recupera as esquivas.',
-      energyCost: 15,
-      cooldown: 18,
-      duration: 6,
-      armor: 2,
-      refillDodges: 3,
-      color: CYAN,
-      ai: { when: 'near' },
     },
   ],
 
@@ -170,5 +158,8 @@ export default {
   passives: [
     // PROPOSTA (balanço): Médica de Campo — sabe cair e se proteger; segura 14% do dano físico e de tiro
     { type: 'resistant', kinds: ['melee', 'ranged'], mult: 0.86 },
+    // DEDICAÇÃO (cânone do RPG: "+PE e o limite de PE por turno aumenta"; PROPOSTA v6.5.0: virou passiva — antes era
+    // um buff que repetia a Linha de Frente): a sanidade volta 30% mais rápido
+    { type: 'dedicacao', name: 'Dedicação', energyRegen: 1.3 },
   ],
 };

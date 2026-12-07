@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v6.5.0 — Kits Refeitos
+
+- Versão 6.4.1 → **6.5.0**. Origem: dono (TODO "kits defasados": Veríssimo, Erin, Kaiser, Arnaldo, Gaius, Os Cinco; "comece um balanceamento"; "tá muito fácil de comprar tudo"; print do HUD com nomes cortados e seta errada; teto da TV Varminho; retrato antigo da Mia).
+- Kits: novos módulos `combat/{verissimo,boris,erin,kaiser,arnaldo,gaius,cinco}Powers.js`, ligados em `abilities.js`; ganchos em `damage.js` (`allianceStance`, `nullifyCounter`, `formationDeflect`, `veteranHolds`, `weakPointMult`), `Fighter.js` (`lockIds`, `openScene`/`tryEncore`, `deathGuardSave`, `energyRegen` passivo) e `passives.js` (actorScene, veteranGrit, dedicacao, frontLine). Heurísticas da CPU em `CpuController.abilityUsePrior`. `tools/check-roster.mjs` cobre os novos kits. Detalhes em `docs/reanalise-kits-defasados.md`.
+- Balanceamento (luta, `config/balance.js`): 3 rodadas focadas (cada um × 20 adversários, dois lados). Final: Boris 1.18/0.89, Gaius 1.05/0.92, Veríssimo 1.28/0.95, Dara 0.86/1.06 — rodada 3: Veríssimo 43%, Boris 55%, Gaius 43%.
+- Balanceamento (Outro Lado, `PVE_CHAR_TUNE`): Veríssimo 1.2/0.85, Boris 1.25/0.9, Erin 1.1, Kaiser 1.3, Gaius 1.3/0.85, Dara 1.3/0.9. Kaiser/Gaius/Dara subiram depois da última medição (0/2 no chefe): falta medir de novo. `dev/pveBattery.js` aperta o "Pressione A".
+- Economia: `LOOT_ODDS` ingr 0.06/0.04/0.03 → 0.03/0.02/0.015, `CHEST_INGR_CHANCE` 0.12 → 0.06, `BOSS_INGREDIENTS` 3 → 2, `DUP_INGREDIENTS` 2/3/6/12 → 1/2/3/6, `TREE_PRICE_MULT` 1.25 (árvore 741 → 933 ⚗; Normal ~158 → ~329 fases). Teste da loja: teto 900 → 1000.
+- HUD: setas ↑/↓/↔ (`HUD.keyText`, `Screens.INPUT_KEYS`); `.ab` 78×50, `isLongName` também nos nomes dinâmicos, recarga (`.s`) na linha do comando com `.ab.cool`.
+- Correções: `CameraRig.camGround` (último chão pisado) e `pillars.raiseLamps` na TV Varminho; `mia.webp` regerado e recarga única no `installHint.js`.
+- Verificação: `npm run check`, `npm test` (151), HUD conferido no navegador (Kaiser × Veríssimo).
+
 ## v6.4.1 — O Pé de Cabra no Lugar
 
 - Versão 6.4.0 → **6.4.1**. Origem: dono (print do retrato da Mia: "ainda está com a linha"; "o pé de cabra dela está ao contrário").

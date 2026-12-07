@@ -26,7 +26,8 @@ const TIER_RARITY = { 60: 'comum', 110: 'comum', 170: 'raro', 250: 'raro', 350: 
 export const SPIN_PRICE = 200;
 // o REPETIDO (dono, 2026-12-06: "tem que vir bem pouco desse dinheiro diferente"): Ingredientes Ritualísticos pela
 // raridade do repetido, no lugar das 60 moedas de volta. PROPOSTA: os números
-export const DUP_INGREDIENTS = { comum: 2, raro: 3, epico: 6, lendario: 12 };
+// v6.5.0 (dono, 2026-12-07: "tá muito fácil de comprar tudo"): pela metade (antes 2/3/6/12)
+export const DUP_INGREDIENTS = { comum: 1, raro: 2, epico: 3, lendario: 6 };
 export const SHOP_WINDOW_MS = 3 * 60 * 60 * 1000; // 3 h (dono, 2026-11-20: "pode diminuir o cooldown de 4h pra 3h"; antes 4 h)
 // chances do giro (somam 1). Domingo: o lendário pega 0,4% a mais, tirado do comum
 export const SPIN_ODDS = { comum: 0.71, raro: 0.25, epico: 0.039, lendario: 0.001 };
@@ -124,7 +125,7 @@ export function bossBounty(depth = 1, coinMult = 1) {
 
 // INGREDIENTES do chefe (2026-12-06): poucos, mais nas dificuldades altas e mais fundo (coin da dificuldade em dungeons.js).
 // Sem eles as melhorias ficariam presas à sorte do gacha. PROPOSTA: os números
-export const BOSS_INGREDIENTS = 3;
+export const BOSS_INGREDIENTS = 2; // v6.5.0: era 3
 export function bossIngredients(depth = 1, coinMult = 1) {
   return Math.max(1, Math.round(BOSS_INGREDIENTS * (1 + 0.15 * Math.max(0, depth - 1)) * coinMult));
 }

@@ -32,7 +32,7 @@ export const BALANCE = {
   balu: { dealt: 1.24, taken: 0.86 }, // 24 → 37 → 26 → 46% | v4.13: 33% → 41% → 28% → 51%
   guizo: { dealt: 1.12, taken: 0.95 }, // 48 → 37 → 32 → 65% | v4.13: 39 → 29% → 38% → 37%
   magistrada: { dealt: 1.04 }, // 50 → 37 → 45 → 56%
-  verissimo: { dealt: 1.22, taken: 0.97 }, // 34 → 35 → 35 → 33% | v4.13: 45 → 32% → 32% → 36%
+  verissimo: { dealt: 1.28, taken: 0.95 }, // 34 → 35 → 35 → 33% | v4.13: 45 → 32% → 32% → 36% | v6.5.0 (kit refeito): 13% — a CPU não sabia usar o Em Seu Caminho (CpuController) → 33%
   dalmo: { dealt: 1.09, taken: 0.97 }, // 44 → 56 → 37 → 50% | v4.13: 33% → 39% → 36% → 38%
   aguiar: { dealt: 1.15, taken: 0.94 }, // 46 → 50 → 37 → 37% | v4.13: 28% → 37% → 34% → 51%
   lirio: { dealt: 1.22, taken: 0.88 }, // 30 → 35 → 44 → 28% | v4.13: 32% → 33% → 50% → 46%
@@ -58,9 +58,9 @@ export const BALANCE = {
   karise: { dealt: 1, taken: 1 }, // Ordo Calamitas (v5.32.0): neutro até a próxima telemetria
   marcellus: { dealt: 1, taken: 1 }, // Ordo Calamitas (v5.32.0): neutro até a próxima telemetria
   chico: { dealt: 0.9, taken: 1.05 }, // 70 → 62% → 67% → 57%
-  gaius: { dealt: 1.15, taken: 0.9 }, // 20 → 46% → 39% → 50%
+  gaius: { dealt: 1.05, taken: 0.92 }, // 20 → 46% → 39% → 50% | v6.5.0 (Anular/Formação, focada): 40% → 68% com a CPU usando as posturas
   xande: { dealt: 1.05, taken: 0.97 }, // 37 → 32% → 41% → 42%
-  dara: { dealt: 0.95 }, // 64 → 59 → 70% → 51%
+  dara: { dealt: 0.86, taken: 1.06 }, // 64 → 59 → 70% → 51% | v6.5.0 (kit refeito, focada 40 lutas): 83% → ajuste
   jae: { dealt: 1.04 }, // 43 → 37 → 34% → 45%
   // v4.32 — as criaturas do Outro Lado jogáveis (focadas): a Degolificada herda os golpes do Amigo sem os 1800 de vida
   // nem o roubo de vida dele
@@ -79,7 +79,7 @@ export const BALANCE = {
   zefero: { dealt: 1.06, taken: 0.96 }, // 34% (sem ajuste, 44 lutas focadas)
   quibungo: { dealt: 1.2, taken: 0.86 }, // 11% (sem ajuste e com size 1.15, 109 lutas focadas; o dano do Kerberos conta para ele) → 69% (1.3/0.8, size 1, 128) → 32% (1.12/0.9, 111) → 49% (1.2/0.86 com a língua nova: □ só chicote, △→□ puxa e morde; 74 lutas)
   artemis: { dealt: 1.12, taken: 0.93 }, // 24% (sem ajuste) → 37%
-  boris: { dealt: 1.25, taken: 0.86 }, // 10% (sem ajuste) → 32% (1.2/0.88) → 51%
+  boris: { dealt: 1.18, taken: 0.89 }, // 10% (sem ajuste) → 32% (1.2/0.88) → 51% | v6.5.0 (kit refeito, focada): 73% → 28% (1.12/0.92) → meio-termo
   damir: { dealt: 1.22, taken: 0.87 }, // 5% (sem ajuste; + Força Paranormal 1.08 no físico) → 40%
   eloy: { dealt: 1.28, taken: 0.85 }, // 3% (sem ajuste) → 42%
   // 2026-11-14 — Cindy focada (125 lutas, sem ajuste): 18%; dano feito/recebido 0,73. O kit sai inteiro (a rajada, o

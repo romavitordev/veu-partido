@@ -53,20 +53,22 @@ export default {
   ranged: { ...base.ranged, damage: 14, count: 7, cooldown: 1.5, knockback: 3 },
 
   abilities: [
-    {
-      ...ab('supernova'),
-      description: 'A Supernova do Caos: explosão maior e mais forte, joga o alvo para cima.',
-      cooldown: 6,
-      projectile: { ...ab('supernova').projectile, explode: { ...ab('supernova').projectile.explode, radius: 3.2, damage: 115 } },
-    },
-    {
-      ...ab('nebulosa'),
-      projectile: { ...ab('nebulosa').projectile, explode: { ...ab('nebulosa').projectile.explode, damage: 40 } },
-    },
-    {
-      ...ab('granadaLuz'),
-      projectile: { ...ab('granadaLuz').projectile, explode: { ...ab('granadaLuz').projectile.explode, damage: 45, stun: 1.3 } },
-    },
+    // v6.5.0: o Cinto do Caos — as mesmas três munições, mais fortes, com mais cargas e recarga rápida
+    (() => {
+      const B = ab('cintoGranadas');
+      const [nova, neb, luz] = B.grenades;
+      const boom = (G, ex, more) => ({ ...G, ...more, projectile: { ...G.projectile, explode: { ...G.projectile.explode, ...ex } } });
+      return {
+        ...B,
+        description: 'O Cinto do Caos: as mesmas granadas, mais fortes, com mais cargas e recarga rápida (analógico para trás troca o tipo).',
+        grenades: [
+          boom(nova, { radius: 3.2, damage: 105 }, { charges: 3, reload: 6 }),
+          boom(neb, { damage: 40 }, { charges: 2, reload: 8 }),
+          boom(luz, { damage: 45, stun: 1.3 }, { charges: 2, reload: 10 }),
+        ],
+      };
+    })(),
+    { ...ab('granadaCozida'), cook: { ...ab('granadaCozida').cook, radius: [2.2, 4], damage: [40, 120] } },
     {
       ...ab('bencaoMaldita'),
       input: 'carga+physical', // △ + ○ / Y + B

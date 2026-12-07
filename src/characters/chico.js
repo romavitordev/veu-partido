@@ -74,22 +74,28 @@ export default {
 
   abilities: [
     {
-      // R2 + × PULSO DO SCANNER (proposta): a antena da bolsa solta uma onda de Energia pelo chão
+      // R2 + × PULSO DO SCANNER (PROPOSTA, v6.5.0 — conversa com o especial "Mina de Proximidade"): o scanner vira uma
+      // MINA no chão; quem pisar perto leva o pulso de Energia
       id: 'pulsoScanner',
       name: 'Pulso do Scanner',
       input: 'block+jump',
-      type: 'throwProjectile',
-      anim: 'point',
-      description: 'Aumenta o ganho do Scanner de Energia até a antena estourar: uma onda de Energia corre pelo chão e empurra quem pegar.',
+      type: 'scannerMine',
+      anim: 'sniper_kneel',
+      description: 'Planta o scanner no chão com o ganho no máximo (até 2; a terceira desliga a mais velha): quando o adversário pisa perto, a antena estoura num pulso de Energia que empurra e faz cambalear. Dura 20 s.',
       energyCost: 10,
-      cooldown: 6,
-      windup: 0.26,
-      recovery: 0.32,
-      sound: 'carga',
+      cooldown: 5,
+      max: 2,
+      armTime: 0.6,
+      trigger: 1.2,
+      blast: 2.2,
+      life: 20,
+      damage: 46,
+      knockback: 2.2,
+      hitstun: 0.5,
+      stun: 0.4,
       element: 'energia',
       color: ENERGY,
-      projectile: { damage: 42, range: 16, speed: 22, radius: 0.55, knockback: 1.6, hitstun: 0.45, visual: 'shockwave', color: ENERGY },
-      ai: { when: 'far', min: 3 },
+      ai: { when: 'near', max: 4 },
     },
     {
       // △ + ○ FAROL DA VAN (cânone: acende o farol no Rastejador Sombrio para ele não fugir)
@@ -110,20 +116,20 @@ export default {
       ai: { when: 'far', min: 2 },
     },
     {
-      // △ + L2 SCANNER DE ENERGIA (cânone: identifica qualquer manifestação de Energia em volta) — acha a brecha
+      // △ + L2 SCANNER DE ENERGIA (cânone: identifica qualquer manifestação de Energia em volta). PROPOSTA (v6.5.0): lê o
+      // adversário — o mostrador diz o que ele tem pronto — e marca o PONTO FRACO
       id: 'scannerEnergia',
       name: 'Scanner de Energia',
       input: 'carga+dodge',
-      type: 'analyze',
-      buffType: 'escaneado',
-      label: 'ESCANEADO (CHICO)',
-      description: 'Passa o scanner no adversário e acha o ponto fraco: por 7 s ele recebe 35% a mais de dano de tudo do Chico.',
-      energyCost: 20,
-      cooldown: 16,
+      type: 'energyScan',
+      description: 'Passa o scanner no adversário: mostra as habilidades que ele tem PRONTAS agora e marca o PONTO FRACO por 8 s — ele recebe 10% a mais de dano e o próximo golpe do Chico nele é crítico (+60%) e o faz cambalear.',
+      energyCost: 18,
+      cooldown: 14,
       range: 14,
-      duration: 7,
-      takenMult: 1.35,
-      takenKinds: ['melee', 'ranged', 'special'],
+      duration: 8,
+      takenMult: 1.1,
+      critMult: 1.6,
+      critStun: 0.5,
       color: ENERGY,
     },
     {

@@ -7,6 +7,10 @@ import { weaknessMult } from './forms.js';
 import { balanceOf } from '../config/balance.js';
 import { rumble, rumbleHit } from '../input/rumble.js';
 import { igniteFighter } from './burn.js';
+import { attackAngle } from './verissimoPowers.js';
+import { amuletCounter } from './erinPowers.js';
+import { nullifyCounter, formationDeflect, veteranHolds } from './gaiusPowers.js';
+import { weakPointMult } from './cincoPowers.js';
 
 const woundDir = new THREE.Vector3();
 const woundAt = new THREE.Vector3();
@@ -140,6 +144,13 @@ export function applyHit(world, attacker, victim, o) {
     return 'countered';
   }
 
+  // ANULAR (Gaius): a habilidade que o acerta na janela é desfeita; FORMAÇÃO: o tiro de frente volta na maça
+  if (nullifyCounter(world, attacker, victim, o)) return 'countered';
+  if (formationDeflect(world, attacker, victim, o)) return 'countered';
+
+  // AMULETO ELÉTRICO carregado (Erin): quem bate de perto leva o choque inteiro e o golpe não entra
+  if (amuletCounter(world, attacker, victim, o)) return 'countered';
+
   // EMBARALHAR (Guizo): o golpe pode acertar uma das cópias ilusórias em vez dele
   if (shuffleDodge(world, attacker, victim, o)) return 'countered';
 
@@ -163,6 +174,7 @@ export function applyHit(world, attacker, victim, o) {
   }
 
   let mult = attacker.damageMultiplier(o.kind);
+  mult *= weakPointMult(world, attacker, victim, o); // PONTO FRACO (Scanner do Chico): o próximo golpe dele é crítico
   for (const p of attacker.def.passives || []) {
     const P = PASSIVES[p.type];
     if (P && P.damageMod) mult *= P.damageMod({ attacker, victim, kind: o.kind, passive: p, world, o });
@@ -183,6 +195,16 @@ export function applyHit(world, attacker, victim, o) {
     if (P && P.damageTakenMod) mult *= P.damageTakenMod({ attacker, victim, kind: o.kind, element, passive: p, world, o });
   }
   // (typeof: takenMult 0 também vale — o ANULAR do Gaius zera o dano das habilidades)
+  // VERÍSSIMO (combat/verissimoPowers.js): BRECHA NA GUARDA (o flanco marcado dói mais) e a ORDEM: FLANQUEAR (o próximo
+  // golpe físico pelo lado ou pelas costas dobra)
+  if (o.kind !== 'special' && o.kind !== 'status') {
+    const br = victim.findBuff && victim.findBuff('brecha');
+    const ang = (br || attacker.buffs) ? attackAngle(victim, attacker) : 0;
+    if (br && ang >= (br.minAngle ?? 50)) mult *= br.flankTaken ?? 1.25;
+    const fl = o.kind === 'melee' && attacker.findBuff && (attacker.buffs || []).find((b) => b.flankMult && !b.flankUsed);
+    if (fl && ang >= 60) { mult *= fl.flankMult; fl.flankUsed = true; fl.time = Math.min(fl.time, 0.01); attacker.notify('FLANQUEOU!', true); }
+  }
+  for (const b of victim.buffs || []) if (b.rangedTakenMult && o.kind === 'ranged') mult *= b.rangedTakenMult; // Elmo Sangrento: segura bala
   for (const b of victim.buffs || []) if (typeof b.takenMult === 'number' && (!b.takenKinds || b.takenKinds.includes(o.kind))) mult *= b.takenMult;
   // RESGATANDO no coop (pve/coopRescue.js RESCUE.taken): apanha, mas menos — dá para levantar o amigo no meio da luta
   if (victim.rescue && typeof victim.rescueTaken === 'number') mult *= victim.rescueTaken;
@@ -234,6 +256,12 @@ export function applyHit(world, attacker, victim, o) {
   else src.copy(attacker.pos);
   const facing = Math.abs(angleDiff(victim.yaw, yawTo(victim.pos, src))) <= (B.arc * DEG) / 2;
   if (victim.isGuarding() && facing && !o.unblockable && o.kind !== 'special') {
+    // BRECHA NA GUARDA (Veríssimo): golpe que entra pelo flanco marcado quebra a defesa
+    const brG = victim.findBuff && victim.findBuff('brecha');
+    if (brG && (o.kind === 'melee' || o.kind === 'ability') && attackAngle(victim, attacker) >= (brG.minAngle ?? 50) - 15 && !o.guardBreak) {
+      o = { ...o, guardBreak: true };
+      victim.notify('GUARDA ABERTA', true);
+    }
     if (o.guardCrush && !o.guardBreak) victim.guard -= o.guardCrush; // golpe forte: gasta muito da defesa
     if (o.guardBreak) {
       victim.guardBreak(); // golpe que quebra a defesa: dano cheio a seguir
@@ -249,7 +277,7 @@ export function applyHit(world, attacker, victim, o) {
         world.hitstop(0.12);
         victim.notify('BLOQUEIO PERFEITO!', true);
         // golpe físico: o atacante fica aberto; projétil: só é anulado
-        if (o.kind === 'melee') attacker.stun(pb.counterStun, 'stagger');
+        if (o.kind === 'melee') attacker.stun(Math.max(pb.counterStun, ...(victim.buffs || []).map((b) => b.perfectCounterStun || 0)), 'stagger'); // Sentir Através (Kaiser): fica aberto mais tempo
         if (o.kind === 'melee') cursedShieldBite(world, victim, attacker, 1.5);
         victim.setState('idle'); // livre para contra-atacar na hora
         world.onParry && world.onParry(victim, attacker);
@@ -307,6 +335,17 @@ export function applyHit(world, attacker, victim, o) {
     launch = false;
     knockback = Math.max(knockback, 6);
   }
+  // JAQUETA DE VERÍSSIMO (passiva): o primeiro golpe que o derrubaria em cada round não derruba — ele recua de pé
+  if (launch && o.kind !== 'special' && !o.grab && !victim.jacketUsed && hasPassive(victim, 'verissimoJacket') && victim.state !== 'ko') {
+    victim.jacketUsed = true;
+    launch = false;
+    knockback = Math.min(knockback, 2.5);
+    o = { ...o, hitstun: 0.3 };
+    world.fx.flash(victim.chestPos(), { color: 0xc89060, size: 2.4, life: 0.18 });
+    victim.notify('JAQUETA DE VERÍSSIMO', true);
+    const pr = victim.rig && victim.rig.props && victim.rig.props.jacket;
+    if (pr && !pr.visible) { victim.rig.showProp('jacket', true); world.after(2.5, () => { if (!victim.findBuff('awakened')) victim.rig.showProp('jacket', false); }); }
+  }
   // super armadura (Transcender): aguenta o golpe sem reagir
   let reaction = o.reaction !== false;
   if (reaction && victim.armorHits > 0 && o.kind !== 'special' && !o.grab && victim.state !== 'ko') {
@@ -318,6 +357,8 @@ export function applyHit(world, attacker, victim, o) {
 
   // victim.noFlinch: não reage a golpe nenhum (a Degolificada: a IA dela controla o corpo; ela se defende com o cabelo)
   if (reaction && victim.noFlinch) reaction = false;
+  // VETERANO (Gaius): com pouca vida, não recua (gaiusPowers.js)
+  if (reaction && veteranHolds(victim, o, launch)) reaction = false;
   // firmeza de chefe (def.poise): depois de N golpes seguidos no mesmo combo, para de reagir (não fica preso em combo)
   if (reaction && victim.def.poise && victim.comboHits > victim.def.poise.hits && !o.grab && o.kind !== 'special') {
     reaction = false;

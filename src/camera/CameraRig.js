@@ -177,6 +177,17 @@ export class CameraRig {
     return clamp(Math.max(fitW, fitH), CAMERA_CFG.minDistance, CAMERA_CFG.maxDistance);
   }
 
+  // o chão de referência da câmera (v6.5.0, dono: "a câmera bate no teto e fica tudo preto quando pula de uma plataforma
+  // pra outra"): no ar, o groundY é o que está EMBAIXO — sobre o precipício das pilastras da Torre ele vira o fundo do
+  // fosso (−40) e a câmera despencava junto, no meio do pulo. Agora vale o último chão pisado; só desce se o lutador
+  // cair de verdade abaixo dele
+  camGround(p) {
+    const gy = p.groundY || 0;
+    if (p.onGround || this._gp !== p) { this._gp = p; this._lastGround = gy; return gy; }
+    if (gy > this._lastGround) this._lastGround = gy; // pulou para um degrau mais alto
+    return Math.min(this._lastGround, Math.max(gy, p.pos.y));
+  }
+
   update(dt, fighters, snap = false) {
     // lutador escondido da tela (Jae da CPU no "Shhh..."): a câmera enquadra onde ele foi visto por último, senão o
     // enquadramento entregava a posição dele (Fighter.camPos)
@@ -318,7 +329,7 @@ export class CameraRig {
       const want = Math.round(this.yaw / (Math.PI / 2)) * (Math.PI / 2);
       this.yaw += snap ? angleDiff(this.yaw, want) : angleDiff(this.yaw, want) * Math.min(1, dt * T.yawRate);
       this.pitch = 0;
-      const gy = p.groundY || 0;
+      const gy = this.camGround(p);
       this.target.lerp(v1.set(p.pos.x, gy + 0.6, p.pos.z), snap ? 1 : Math.min(1, dt * T.follow));
       const sy = Math.sin(this.yaw);
       const cy = Math.cos(this.yaw);
@@ -367,7 +378,7 @@ export class CameraRig {
     const sy = Math.sin(this.yaw);
     const cy = Math.cos(this.yaw);
     // o alvo: o peito do jogador, puxado um pouco para o inimigo (ou para a frente, explorando)
-    const gy = p.groundY || 0; // em cima da escada a câmera sobe junto (o pulo continua amortecido)
+    const gy = this.camGround(p); // em cima da escada a câmera sobe junto (o pulo continua amortecido)
     const want3 = v1.set(p.pos.x, gy + (p.pos.y - gy) * 0.6 + K.lookHeight, p.pos.z);
     if (c.focus) want3.lerp(new THREE.Vector3(c.focus.x, (c.focus.y || 0) + K.lookHeight, c.focus.z), K.focusBias);
     else want3.addScaledVector(new THREE.Vector3(-sy, 0, -cy), K.ahead);
@@ -452,7 +463,7 @@ export class CameraRig {
     this.chaseFree = f;
     // perto da parede: desce um pouco para o ombro (de cima, perto, ela só via o chão e o topo da cabeça)
     if (f < 0.7) { const k = 1 - f / 0.7; this.pos.y += (p.pos.y + 1.75 - this.pos.y) * k; this.target.y += (p.pos.y + 1.35 - this.target.y) * k * 0.6; }
-    const gy2 = p.groundY || 0;
+    const gy2 = this.camGround(p);
     // world.camCeiling: a sala sem teto (o poço das pilastras da Torre) solta a câmera para cima
     this.pos.y = Math.min((this.world.camCeiling ?? K.ceiling) + gy2, Math.max(0.5 + gy2 * 0.8, this.pos.y));
     // bem perto: o personagem fica translúcido para não tampar a vista

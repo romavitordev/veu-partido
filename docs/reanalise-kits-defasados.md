@@ -29,7 +29,10 @@ Não rodei a bateria de balanço. Toda mecânica abaixo é **PROPOSTA** de jogo.
 
 ## Prioridade alta — o kit inteiro é genérico
 
-### 1. Senhor Veríssimo (out/06)
+### 1. Senhor Veríssimo (out/06) — FEITO (v6.5.0, combat/verissimoPowers.js)
+
+Implementado: Ordens em ciclo (Avançar/Segurar/Flanquear, a HUD mostra a próxima), Brecha na Guarda nos flancos (quebra a defesa, +30%), Em Seu Caminho (intercepta aproximação: corrida, investida, dash, teleporte) e **Estrategista** (passo para o flanco, no espaço que a jaqueta liberou). A Jaqueta virou passiva. Bateria de balanço ainda não rodada.
+
 **Hoje:**
 - Inteligência Estratégica `selfBuff`
 - Brecha na Guarda `analyze`
@@ -49,7 +52,10 @@ As 4 são genéricas e a passiva é uma só.
 - **Brecha na Guarda → marcar e revelar.** Marca um ponto (frente, costas ou lado) no adversário por 6 s. Golpe naquele lado quebra a defesa. Usa o visual do `weakPoint`.
 - **Jaqueta → passiva.** "Jaqueta de Veríssimo": o primeiro golpe pesado de cada round não o derruba. Libera um espaço de habilidade.
 
-### 2. Boris Lukic (nov/12 — recente, mas genérico)
+### 2. Boris Lukic (nov/12 — recente, mas genérico) — FEITO (v6.5.0, combat/borisPowers.js)
+
+Implementado: Ataque Volátil carregado (segura o ○; cheio atravessa a defesa), Puxada da Gadanha (engancha de 6 m), Salto do Trapezista (cai onde o analógico manda ou no alvo) e Elmo Sangrento como forma (cabeçadas/ombradas, □ +40%). Bateria de balanço ainda não rodada.
+
 **Hoje:**
 - Ataque Volátil `selfBuff`
 - Ataque Poderoso `heavyBlow`
@@ -62,7 +68,10 @@ As 4 são genéricas e a passiva é uma só.
 - **Elmo Sangrento como forma** (`maskForm`). Por 8 s o moveset vira golpes de cabeçada e ombro, e o □ vira "Onda de Morte" mais forte. Hoje é só uma redução de dano.
 - **Ataque Volátil + Ataque Poderoso viram um só,** com carga. Segurar aumenta o dano. Solto cedo, sai rápido e fraco; carregado, atravessa a defesa.
 
-### 3. Erin Parker (out/01)
+### 3. Erin Parker (out/01) — FEITO (v6.5.0, combat/erinPowers.js)
+
+Implementado: Cinto de Granadas (Supernova 2, Nebulosa 2, Luz 1; analógico para trás troca; cargas voltam sozinhas), Granada Cozida (segura o ×; passou do pavio explode na mão) e Amuleto Elétrico ativo (pulso + contra-agarrão por 4 s). A Nebulosa do Kaiser ficou (cânone: foi presente da Erin). A marca que segue o alvo virou um anel no chão na hora do arremesso. Bateria de balanço ainda não rodada.
+
 **Hoje:**
 - 3 granadas `throwProjectile`: Supernova, Nebulosa, Luz
 - Bênção Maldita `blessing`
@@ -90,6 +99,8 @@ As 4 são genéricas e a passiva é uma só.
 - **Ensaio Geral → contra-ataque teatral.** Ele "já ensaiou essa cena": se for atingido na janela, cai de mentira, rola e reaparece atrás do adversário com um corte. Parecido com a Aliança Falsa da Celestine, mas reage ao golpe e não à aproximação.
 - **Aniquilador → postura alternável.** Troca entre *Ator* (finta e esquiva) e *Aniquilador* (golpes mais fortes, sem finta). Um botão, sem recarga longa.
 
+Implementado (v6.5.0, `combat/arnaldoPowers.js` + `passives.js` actorScene): a Finta Teatral, a Mesura e Estocada e a queda do Ensaio abrem a cena por 3,5 s; 4 golpes com a cena aberta enchem a CENA e a próxima habilidade sai como Ato Final (dano ×2, medido: Rodopio 56 → 112). Ensaio Geral: janela de 1 s, a queda de mentira rola em arco até as costas e corta sem defesa (48 no Balu). Aniquilador: postura alternável (cd 1,5 s, sem custo) com +20% de dano físico, golpes 12% mais rápidos e menos empurrão, sem Finta e sem cena; voltar a Ator devolve uma esquiva. Bateria de balanço ainda não rodada.
+
 ### 5. Gaius (out/30)
 **Hoje:**
 - Golpe do Veterano `heavyBlow`
@@ -103,6 +114,8 @@ O elenco romano de novembro (Cascadia, Marcellus, Faustus, Nero…) ganhou mecâ
 - **Anular → janela de anulação.** Por 0,8 s, a habilidade que o acertar é desfeita: o efeito some e o adversário perde a recarga dela. É o `calmEvade` para habilidades.
 - **Cansado, Mas Firme → passiva de veterano.** Abaixo de 30% de vida, aguenta golpes sem recuar e bate mais forte. Combina com `sonOfPain`.
 - **Nova: "Formação"** (o veterano de legião). Planta o escudo e a maça; projéteis que vêm de frente quicam de volta. Postura parada, igual ao `ironWall`, mas devolve o tiro.
+
+Implementado (v6.5.0, `combat/gaiusPowers.js`): **Anular** é uma janela de 0,8 s — a habilidade que o acerta não causa nada, quem usou é interrompido (cambaleia 0,6 s), a recarga dela dobra e ele recupera 10 de sanidade (medido: Rodopio do Arnaldo 58 → 0, recarga 11 → 22). **Formação** substitui o Cansado, Mas Firme no R2 + △: 1,6 s plantado; o tiro de frente volta na maça com o mesmo dano (sem escudo — o cânone só dá a maça). **Veterano** (passiva com o nome "Cansado, Mas Firme"): abaixo de 30% de vida não recua e bate 20% mais forte (35 → 42); o Couro Velho (`sonOfPain`) ficou. Bateria de balanço ainda não rodada.
 
 ---
 
@@ -149,10 +162,10 @@ Dante, Guizo, Xande, Damir e Nubi dividem Cicatrização, Decadência, Embaralha
 
 ## Ordem sugerida
 
-1. **Veríssimo, Boris e Erin:** kit todo genérico. A Erin também libera o sistema de **munição/carga**, que a Kemi reaproveita.
-2. **Arnaldo e Gaius:** passiva que falta e postura de contra-ataque.
+1. **~~Veríssimo~~, ~~Boris~~ e ~~Erin~~ (feitos):** kit todo genérico. A Erin também libera o sistema de **munição/carga**, que a Kemi reaproveita.
+2. **~~Arnaldo~~ e ~~Gaius~~** (feitos na v6.5.0): passiva que falta e postura de contra-ataque.
 3. **Aguiar:** feito na v6.4.0 (2 cães por assobio).
-4. **Dara, Chico e Morato:** a Equipe dos Cinco junta, para manter coerência.
+4. **~~Dara, Chico e Morato~~** (feitos na v6.5.0, `combat/cincoPowers.js`): a Equipe dos Cinco junta, para manter coerência. Dara: Paramédico protege de um golpe fatal (1×/round), Dedicação passiva (+30% de sanidade), 3 habilidades. Chico: mina do scanner (até 2), Scanner de Energia revela o que está pronto e marca o ponto fraco (crítico +60% e cambaleio). Morato: Supressão segurada (lentidão, prende após 8 tiros, superaquece em 2,2 s → 12 s de recarga) e Linha de Frente passiva (−15% de frente).
 5. **Os de prioridade média e baixa,** um por versão.
 
 **Antes de cada um:**

@@ -10,7 +10,7 @@ import { bossIngredients } from '../src/pve/economy.js';
 import { treeCost } from '../src/pve/save.js';
 
 const RUNS = Number(process.argv[2] || 4000);
-const CHEST_INGR_CHANCE = 0.12; // = pve/Dungeon.js
+const CHEST_INGR_CHANCE = 0.06; // = pve/Dungeon.js
 const rnd = Math.random;
 const ingrOf = (r) => (r && r.kind === 'ingr' ? r.amount : 0);
 

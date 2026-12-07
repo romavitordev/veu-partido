@@ -383,7 +383,7 @@ function layout(hide = null) {
 const teamTags = (c) => defTeams(c).map((tm) => `<i style="--tc:${TEAM_COLORS[tm] || '#aaa'}">${TEAM_SHORT[tm] || tm}</i>`).join('');
 // o comando de cada habilidade na ficha, curto, com os símbolos do controle (os mesmos da lista de comandos e do HUD):
 // "△○" = △ e logo ○ (ou juntos), "R2△" = segurando R2, "→□" = direção + □
-const INPUT_KEYS = { '○': ['○'], '□': ['□'], '△△○': ['△', '△', '○'], 'carga+ranged': ['△', '□'], 'carga+physical': ['△', '○'], 'carga+jump': ['△', '×'], 'carga+dodge': ['△', 'L2'], 'block+carga': ['R2', '△'], 'block+jump': ['R2', '×'], 'ranged+forward': ['→', '□'], 'ranged+back': ['←', '□'], 'ranged+side': ['↕', '□'] };
+const INPUT_KEYS = { '○': ['○'], '□': ['□'], '△△○': ['△', '△', '○'], 'carga+ranged': ['△', '□'], 'carga+physical': ['△', '○'], 'carga+jump': ['△', '×'], 'carga+dodge': ['△', 'L2'], 'block+carga': ['R2', '△'], 'block+jump': ['R2', '×'], 'ranged+forward': ['↑', '□'], 'ranged+back': ['↓', '□'], 'ranged+side': ['↔', '□'] };
 const keyChip = (k) => `<kbd class="fk">${(INPUT_KEYS[k] || [k]).map((x) => `<i>${x}</i>`).join('')}</kbd>`;
 const escAttr = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

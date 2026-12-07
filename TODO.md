@@ -101,6 +101,54 @@
       duplicado): *2.5 Auditoria de Fidelidade ao Cânone* e *Polimento dos personagens recentes*.
   - [x] Lista priorizada entregue (v6.3.0): `docs/propostas-revisao-pos-lancamento.md` §2 (Veríssimo, Erin e Arnaldo no
         topo). **Falta o dono escolher por qual começar** e rodar a bateria antes e depois.
+  - [x] Reanálise detalhada (v6.4.0): `docs/reanalise-kits-defasados.md`; o dono escolheu começar pelo Veríssimo.
+  - [x] **Veríssimo** (v6.5.0): Ordens em ciclo, Brecha na Guarda nos flancos, Em Seu Caminho (intercepta quem avança),
+        Estrategista; a Jaqueta virou passiva (`combat/verissimoPowers.js`).
+  - [x] **Boris** (v6.5.0): Ataque Volátil carregado (os dois golpes viraram um), Puxada da Gadanha, Salto do Trapezista
+        para onde o analógico manda e o Elmo Sangrento como forma (`combat/borisPowers.js`).
+  - [x] **Erin** (v6.5.0): Cinto de Granadas (três munições com cargas próprias), Granada Cozida e Amuleto Elétrico
+        ativo com contra-agarrão (`combat/erinPowers.js`).
+  - [x] **Kaiser — Sentir Através "Dendrobium"** (v6.5.0, pedido do dono): deixou de ser armadilha de raízes; agora
+        compartilha a visão como no cânone (flor de muitos olhos no alvo, aviso de cada ataque, Bloqueio Perfeito mais
+        fácil, tiros da M4 procuram o alvo) (`combat/kaiserPowers.js`). Falta ver o bloqueio perfeito em partida real.
+  - [x] **Arnaldo** (v6.5.0): passiva ATOR (a finta abre a cena; 4 golpes com ela aberta = Ato Final, a próxima
+        habilidade com dano dobrado), Ensaio Geral como queda de mentira que rola até as costas e corta, e Aniquilador
+        como postura alternável Ator/Aniquilador (sem finta) (`combat/arnaldoPowers.js`, `passives.js` actorScene).
+  - [x] **Gaius** (v6.5.0): Anular virou janela de 0,8 s (a habilidade que o acerta é desfeita, quem usou cambaleia e
+        a recarga dobra), Formação nova no lugar de Cansado, Mas Firme (planta os pés e rebate na maça os tiros de frente)
+        e passiva Veterano (abaixo de 30% não recua e bate 20% mais forte) (`combat/gaiusPowers.js`).
+  - [x] **Os Cinco** (v6.5.0): Dara — Paramédico protege de um golpe fatal (1 vez por round) e Dedicação virou passiva
+        (+30% de sanidade); Chico — Pulso do Scanner virou mina (até 2) e Scanner de Energia mostra o que o adversário tem
+        pronto e marca o ponto fraco (próximo golpe crítico); Morato — Supressão segurada (prende na mira, superaquece) e
+        Linha de Frente passiva (−15% de frente) (`combat/cincoPowers.js`).
+  - [x] README, HABILIDADES.md e página Sobre com o bloco "Kits refeitos (v6.5.0)".
+  - [x] Bateria de balanço dos refeitos (2026-12-07; focada: cada um × 20 adversários, nos dois lados, CPU normal):
+        rodada 1 — Kaiser 60%, Arnaldo 43%, Chico 55%, Morato 60%, Erin 50%, Gaius 40% (na faixa); Veríssimo 13%,
+        Boris 73%, Dara 83% (fora). Correções: a CPU aprendeu a usar as posturas de reação (Em Seu Caminho, Ensaio Geral,
+        Anular, Formação, Ator/Aniquilador, mina, Supressão — `ai/CpuController.js`), Boris 1.25/0.86 → 1.12/0.92, Dara
+        0.95 → 0.86/1.06 e proteção do Paramédico 8 → 6 s. Rodada 2: Veríssimo 33%, Boris 28%, Gaius 68%, Arnaldo 57%,
+        Dara 60% → Boris 1.18/0.89, Gaius 1.05/0.92, Veríssimo 1.28/0.95. Rodada 3: Veríssimo 43%, Boris 55%, Gaius 43%
+        (todos na faixa 35–65%).
+        Outro Lado (`dev/pveBattery.js`, que agora aperta o "Pressione A" da tela de carregamento; Espreitador, 2 amostras):
+        sem ajuste 7 de 9 não derrubavam o chefe. Com `PVE_CHAR_TUNE`: Veríssimo 2/2, Morato 2/2, Boris/Erin/Arnaldo/Chico
+        1/2; Kaiser, Gaius e Dara 0/2 → subiram para 1.3 (Gaius 0.85 de dano tomado, Dara 0.9). Falta medir de novo
+        esses três.
+  - [x] **Ingredientes Ritualísticos mais raros e árvore mais cara** (dono, 2026-12-07: "tá muito fácil de comprar tudo"):
+        drops pela metade (gaveta 3%, barril 2%, monstro 1,5%, baú 6% por melhoria), chefe 3 → 2, repetido do gacha
+        2/3/6/12 → 1/2/3/6, e a árvore da Aghata ×1.25 (`save.js TREE_PRICE_MULT`; 741 → 933 ⚗). `node
+        tools/pve-ingredients.mjs`: a árvore inteira passou de ~158 para ~329 fases no Normal (Fácil ~502, Aniquilação
+        ~161). Quem já comprou graus recebe o preço novo se usar DEVOLVER TUDO.
+  - [x] **HUD das habilidades**: setas do □ + direção agora ↑ avanço / ↓ recuo / ↔ lado (antes ← no recuo); cartões
+        maiores (78×50), nome em até 2 linhas que cabe ("Sentir Através "Dendrobium"", "Balas Amaldiçoadas") e a recarga
+        no lugar do comando, na linha de cima, em vez do número grande no meio cobrindo o nome.
+  - [ ] Próximos da lista: Dalmo, Kemi, Balu/Lírio, Celestine, Carniçal.
+
+### Correções pedidas na v6.4.1 (dono, 2026-12-07)
+- [x] 🐞 **Câmera "batendo no teto" e tela preta no parkour da TV Varminho**: no ar sobre o precipício o chão de
+      referência virava o fundo do fosso (−40 m) e a câmera despencava no meio do pulo; agora vale o último chão pisado
+      (`CameraRig.camGround`). As luminárias da sala sobem 6 m (`pve/pillars.js` → `raiseLamps`) (v6.5.0).
+- [x] 🐞 **Retrato antigo da Mia "às vezes"**: o `sobre/elenco/mia.webp` (VS, Sobre, desbloqueio) foi regerado sem as
+      linhas; o app publicado recarrega uma vez quando a versão nova assume (`ui/installHint.js`) (v6.5.0).
 
 ### Controles
 - [x] 🐞 **Baú volta para o B/○** (dono: "a experiência ficou ruim" no RT/R2 da v6.0.0). Desfazer o que a v6.0.0

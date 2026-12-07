@@ -37,6 +37,27 @@ export function betray(f, n = 1) {
   f.notify(`NADA PESSOAL ×${b.stacks}`, true);
 }
 
+// ATOR (Arnaldo, v6.5.0 — PROPOSTA): a finta ABRE A CENA por alguns segundos (Finta Teatral, Mesura e Estocada, a queda
+// do Ensaio Geral). Com a postura de Aniquilador não tem finta nem cena
+const actorOf = (f) => f && f.def && (f.def.passives || []).find((p) => p.type === 'actorScene');
+export function openScene(f, world) {
+  const p = actorOf(f);
+  if (!p || f.findBuff('annihilator')) return;
+  f.sceneUntil = world.time + (p.window ?? 3.5);
+}
+// cena cheia: a habilidade que sai agora é o ATO FINAL (dano dobrado enquanto ela durar)
+export function tryEncore(f, a, world) {
+  const p = actorOf(f);
+  if (!p || a.noEncore || !f.marks || (f.marks.cena || 0) < (p.max ?? 4)) return;
+  f.marks.cena = 0;
+  f.sceneFullFx = false;
+  f.encoreUntil = world.time + (p.encoreTime ?? 3);
+  f.notify('ATO FINAL!', true);
+  world.audio.play('slashFinal', { volume: 0.55, pitch: 1.1 });
+  world.fx.burst(f.chestPos(), { count: 24, color: p.color ?? 0xc0141c, speed: 3, up: 1.2, life: 0.6, size: 0.16 });
+  world.fx.ring(f.pos.clone().setY(0.06), { color: p.color ?? 0xc0141c, radius: 1.8, life: 0.5 });
+}
+
 // MARCADORES (A Vigília): pontos que juntam na luta e gastam no golpe seguinte — ANÁLISE (Zuri) e ÍMPETO (Eileen)
 export function addMarks(f, key, n, max, label) {
   f.marks = f.marks || {};
@@ -57,6 +78,46 @@ const markRule = (key, per) => ({
 });
 
 export const PASSIVES = {
+  // DARA — DEDICAÇÃO (cânone: +PE): a sanidade volta mais rápido (Fighter lê `energyRegen` da passiva)
+  dedicacao: {},
+  // MORATO — LINHA DE FRENTE (PROPOSTA pelo cânone: avançou contra o Estrangeiro para proteger o grupo): o que vem de
+  // FRENTE dói menos — ele encara
+  frontLine: {
+    damageTakenMod({ attacker, victim, kind, passive }) {
+      if (!attacker || attacker === victim || kind === 'status' || kind === 'burn') return 1;
+      const toA = Math.atan2(attacker.pos.x - victim.pos.x, attacker.pos.z - victim.pos.z);
+      let d = toA - victim.yaw;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      return Math.abs(d) <= ((passive.arc ?? 70) * Math.PI) / 180 ? passive.mult ?? 0.85 : 1;
+    },
+  },
+  // GAIUS — VETERANO (PROPOSTA, v6.5.0): abaixo de 30% de vida bate mais forte; o "não recua" fica em damage.js
+  // (gaiusPowers.js veteranHolds)
+  veteranGrit: {
+    damageMod({ attacker, kind, passive }) {
+      if (kind !== 'melee' && kind !== 'ability') return 1;
+      return attacker.health <= attacker.maxHealth * (passive.below ?? 0.3) ? passive.mult ?? 1.2 : 1;
+    },
+  },
+  // ARNALDO — ATOR: cada golpe que entra com a cena aberta enche o medidor de CENA; o Ato Final dobra o dano da habilidade
+  actorScene: {
+    damageMod({ attacker, kind, world, passive }) {
+      return kind === 'ability' && attacker.encoreUntil > world.time ? passive.encoreMult ?? 2 : 1;
+    },
+    onHitDealt({ attacker, kind, world, passive }) {
+      if (!(attacker.sceneUntil > world.time) || attacker.encoreUntil > world.time || attacker.findBuff('annihilator')) return;
+      if (!['melee', 'ability', 'ranged'].includes(kind)) return;
+      const max = passive.max ?? 4;
+      addMarks(attacker, 'cena', 1, max, 'CENA');
+      if (attacker.marks.cena >= max && !attacker.sceneFullFx) {
+        attacker.sceneFullFx = true;
+        attacker.notify('CENA PRONTA — ATO FINAL NA PRÓXIMA HABILIDADE', true);
+        world.fx.burst(attacker.chestPos(), { count: 14, color: passive.color ?? 0xc0141c, speed: 1.6, up: 1.4, life: 0.5, size: 0.12 });
+      }
+      if (attacker.marks.cena < max) attacker.sceneFullFx = false;
+    },
+  },
   // ZURI — LEITURA DE COMBATE (cânone: "quando Zuri gasta uma ação para se defender de um ataque, ela recebe 1 marcador de
   // Análise"): cada golpe que ela DEFENDE dá um marcador (até 3); cada marcador deixa o próximo golpe dela 12% mais forte
   // e o golpe que acerta gasta todos. PROPOSTA: os números
@@ -374,6 +435,7 @@ export const PASSIVES = {
   // Senhor Veríssimo — Segredo de Veríssimo: sabe como vai morrer; uma vez por partida um golpe fatal o deixa com 1 de
   // vida (contra o Kian, uma vez por round; lido em Fighter.takeDamage)
   verissimoSecret: {},
+  verissimoJacket: {}, // damage.js: o primeiro golpe que o derrubaria em cada round não derruba
   escapeDeath: {}, // Boris (Fighter.takeDamage): uma vez por round fica com 1 de vida
   // Artemis — O GAMBÁ LUTA JUNTO (pedido do dono, 2026-11-12): nem todo golpe — uma chance por golpe físico que acerta,
   // com intervalo mínimo; ele salta do ombro ou do chão, morde e volta (combat/companion.js)

@@ -84,6 +84,13 @@ import { inscribe } from './kianPowers.js';
 import { teamScene } from './teamSpecials.js';
 import { AMIGO_TYPES } from './amigoPowers.js';
 import { MIA_TYPES } from './miaPowers.js';
+import { VERISSIMO_TYPES } from './verissimoPowers.js';
+import { BORIS_TYPES, linkBoris } from './borisPowers.js';
+import { ERIN_TYPES, linkErin } from './erinPowers.js';
+import { KAISER_TYPES } from './kaiserPowers.js';
+import { ARNALDO_TYPES } from './arnaldoPowers.js';
+import { GAIUS_TYPES } from './gaiusPowers.js';
+import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
 import { transform, revertForm } from './forms.js';
@@ -2700,7 +2707,7 @@ Object.assign(ABILITY_TYPES, {
           // a.stun (Pressão Atmosférica do Dalmo): o alvo fica ATORDOADO no lugar em vez de ser lançado
           const res = applyHit(world, f, opp, {
             damage: dmg, kind: 'ability', element: a.element, knockback: a.knockback, hitstun: 1.0,
-            launch: !a.stun, lowLaunch: !a.stun, stun: a.stun, guardCrush: a.guardCrush, sound: a.hitSound || 'heavyPunch', scale: 2.2, hitstop: 0.14,
+            launch: !a.stun, lowLaunch: !a.stun, stun: a.stun, guardCrush: a.guardCrush, guardBreak: !!a.guardBreak, sound: a.hitSound || 'heavyPunch', scale: 2.2, hitstop: 0.14,
             dir: F.clone(), strike: { impactFx: 'smash' },
           });
           if (a.stun && typeof res === 'number' && opp.state !== 'ko') opp.stun(a.stun);
@@ -4641,7 +4648,7 @@ export function applySelfBuff(f, a, world) {
 
 // REJEITAR NÉVOA (Kian): o que não é ritual não passa pela conjuração contínua — técnicas de arma, granadas, armadilhas
 // mecânicas, golpes de força e o Especial em Equipe. `a.ritual === false` numa habilidade também tira ela da regra.
-const NOT_RITUAL = new Set(['throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist']);
+const NOT_RITUAL = new Set(['throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire']);
 
 // os estados ruins que o Mateo (Joui com a Shi no Kage) fecha na hora
 const CLEANSE = new Set(['silenced', 'bleed', 'noHeal', 'dying', 'aging', 'burn', 'blind', 'deaf', 'ritualWeak', 'curseSlow', 'lodoWeak', 'withered', 'deathMark', 'impaled', 'grabSlow', 'chaosSlow']);
@@ -5140,7 +5147,17 @@ export const DALMO_TYPES = {
 };
 Object.assign(ABILITY_TYPES, DALMO_TYPES);
 Object.assign(ABILITY_TYPES, AMIGO_TYPES);
-Object.assign(ABILITY_TYPES, MIA_TYPES); // a Mia: o Déjà Vu e o latido do Lupi (combat/miaPowers.js)
+Object.assign(ABILITY_TYPES, MIA_TYPES);
+Object.assign(ABILITY_TYPES, VERISSIMO_TYPES);
+Object.assign(ABILITY_TYPES, BORIS_TYPES); // o Boris: Ataque Volátil carregado, Salto do Trapezista e o Elmo Sangrento (combat/borisPowers.js)
+linkBoris(ABILITY_TYPES);
+Object.assign(ABILITY_TYPES, ERIN_TYPES); // a Erin: Cinto de Granadas, Granada Cozida e o Amuleto Elétrico (combat/erinPowers.js)
+linkErin(ABILITY_TYPES);
+Object.assign(ABILITY_TYPES, CINCO_TYPES); // Os Cinco: Paramédico, mina e Scanner do Chico, Supressão (combat/cincoPowers.js)
+linkCinco(ABILITY_TYPES);
+Object.assign(ABILITY_TYPES, GAIUS_TYPES); // o Gaius: Anular (janela) e Formação (combat/gaiusPowers.js)
+Object.assign(ABILITY_TYPES, ARNALDO_TYPES); // o Arnaldo: a postura Ator/Aniquilador e o Ensaio Geral (combat/arnaldoPowers.js)
+Object.assign(ABILITY_TYPES, KAISER_TYPES); // o Kaiser: Sentir Através compartilha a visão (combat/kaiserPowers.js) // o Veríssimo: Ordens, Brecha na Guarda, Em Seu Caminho e Estrategista (combat/verissimoPowers.js) // a Mia: o Déjà Vu e o latido do Lupi (combat/miaPowers.js)
 
 // ------------------------------------------------------------------ OS LUKIC E A ARTEMIS (Escriptas, 2026-11-12)
 Object.assign(ABILITY_TYPES, {

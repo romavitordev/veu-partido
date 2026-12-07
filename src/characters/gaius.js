@@ -97,22 +97,24 @@ export default {
       ai: { when: 'opening', max: 2.5 },
     },
     {
-      // a habilidade dele no cânone (sem nome revelado): "permitia que ele anulasse uma habilidade usada contra ele"
+      // a habilidade dele no cânone (sem nome revelado): "permitia que ele anulasse uma habilidade usada contra ele".
+      // PROPOSTA (v6.5.0): uma janela curta de anulação — acerta o tempo e a habilidade do adversário se desfaz
       id: 'anular',
       name: 'Anular',
       input: 'carga+dodge', // △ + L2
-      type: 'selfBuff',
-      buffType: 'nullify',
+      type: 'nullWindow',
       label: 'ANULAR',
-      anim: 'concentrate',
-      animTime: 0.35,
-      description: 'Já viu de tudo e sabe desmanchar um poder: por 3 s as HABILIDADES usadas contra ele não causam dano (golpes físicos, tiros e especiais ainda doem).',
-      energyCost: 25,
-      cooldown: 18,
-      duration: 3,
-      takenMult: 0,
-      takenKinds: ['ability'],
+      anim: 'counter_stance',
+      description: 'Já viu de tudo e sabe desmanchar um poder: abre uma janela de 0,8 s. A HABILIDADE que o acertar nela é desfeita — não causa nada, quem usou é interrompido e cambaleia, e a recarga dela dobra. Ele ainda recupera um pouco de sanidade. Golpes físicos, tiros e especiais não são anulados; errar o tempo o deixa aberto.',
+      energyCost: 20,
+      cooldown: 10,
+      window: 0.8,
+      recovery: 0.4,
+      stun: 0.6,
+      cooldownMult: 2,
+      refund: 10,
       color: PURPLE,
+      ai: { when: 'near', max: 4 },
     },
     {
       id: 'cargaVeterano',
@@ -135,24 +137,21 @@ export default {
       color: PURPLE,
     },
     {
-      // cansado, reclama da idade — mas aguenta: a armadura e a teimosia de quem já apanhou de tudo
-      id: 'cansadoMasFirme',
-      name: 'Cansado, Mas Firme',
+      // PROPOSTA (v6.5.0): o veterano de legião planta os pés e rebate na maça o que vem de longe (sem escudo no cânone)
+      id: 'formacao',
+      name: 'Formação',
       input: 'block+carga', // R2 + △
-      type: 'selfBuff',
-      buffType: 'oldGuard',
-      label: 'CANSADO, MAS FIRME',
-      anim: 'concentrate',
-      animTime: 0.45,
-      sound: 'perfectBlock',
-      description: 'Respira fundo e se planta: por 6 s recebe 25% menos dano, é empurrado bem menos e aguenta 2 golpes sem recuar.',
-      energyCost: 20,
-      cooldown: 18,
-      duration: 6,
-      takenMult: 0.75,
-      knockbackTakenMult: 0.5,
-      armor: 2,
+      type: 'formation',
+      label: 'FORMAÇÃO',
+      anim: 'block_weapon',
+      description: 'Planta os pés como na legião: por 1,6 s não sai do lugar, quase não é empurrado e todo tiro que vem DE FRENTE quica na maça e volta para quem atirou com o mesmo dano. Golpes de perto e por trás entram normalmente.',
+      energyCost: 15,
+      cooldown: 9,
+      duration: 1.6,
+      reflectMult: 1,
+      arc: 80,
       color: PURPLE,
+      ai: { when: 'far', max: 14 },
     },
   ],
 
@@ -199,5 +198,8 @@ export default {
 
   passives: [
     { type: 'sonOfPain', after: 3, mult: 0.8 }, // Couro Velho: apanhando seguido, firma e resiste mais (já apanhou de tudo)
+    // VETERANO (PROPOSTA, v6.5.0 — o antigo "Cansado, Mas Firme"): abaixo de 30% de vida não recua dos golpes (lançamentos,
+    // agarrões e quebras de defesa ainda pegam) e bate 20% mais forte
+    { type: 'veteranGrit', name: 'Cansado, Mas Firme', below: 0.3, mult: 1.2 },
   ],
 };

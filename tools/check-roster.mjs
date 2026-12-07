@@ -460,7 +460,7 @@ ok(new Set(get('kian').abilities.map((a) => a.id)).size === get('kian').abilitie
 ok(pas('kaiser', 'resistant') && abil('kaiser', 'flowerRain') && get('kaiser').special.area === 5, 'Kaiser: Resistente, Acácia, Cinerária em 5 m');
 // RB + LT (mod+dodge): todo personagem tem um golpe nesse comando
 ok(BASE_ROSTER.every((c) => (c.abilities || []).some((a) => a.input === 'carga+dodge')), 'todos têm habilidade em △ + L2 (Y + LT)');
-ok(abil('kaiser', 'rootTrap') && abil('kaiser', 'cursedShots') && pas('kaiser', 'elementalAffinity') && get('kaiser').special.flowerStorm, 'Kaiser: Dendrobium, Balas Amaldiçoadas, Afinidade Elemental e Cinerária com tempestade de Acácia');
+ok(abil('kaiser', 'sharedSight') && abil('kaiser', 'cursedShots') && pas('kaiser', 'elementalAffinity') && get('kaiser').special.flowerStorm, 'Kaiser: Sentir Através (visão compartilhada), Balas Amaldiçoadas, Afinidade Elemental e Cinerária com tempestade de Acácia');
 ok(abil('arthur', 'hatredTemple') && abil('arthur', 'bloodParalysis'), 'Arthur: Templo do Ódio + Dystopia');
 ok(pas('joui', 'decepar') && get('joui').melee.strikes.slice(0, -1).every((s) => s.range <= 2.2), 'Joui: Decepar, sequência com alcance ≤ 2,2 m');
 ok(pas('aghata', 'bloodNecklace'), 'Agatha: Colar Banhado em Sangue');
@@ -478,6 +478,11 @@ ok(arn && arn.element === 'energia', 'Arnaldo Fritz: afinidade com Energia');
 const ver = get('verissimo');
 ok(arn && arn.awakening.type === 'maskTransform' && arn.awakening.scene === 'watch' && arn.awakening.form === 'anfitriao' && anf && anf.baseId === 'arnaldo', 'Arnaldo: Transformação pelo relógio de bolso (Relíquia) → O Anfitrião');
 ok(arn && arn.ranged.onHit.pull && arn.ranged.variants.back.launch && arn.abilities.some((a) => a.type === 'dashStrike' && a.guardBreak), 'Arnaldo: Emissor de Pulsos (atrai / ← afasta) e Finta Teatral que quebra a defesa');
+ok(arn && arn.passives.some((p) => p.type === 'actorScene') && arn.abilities.some((a) => a.type === 'arnStance' && a.lockIds.includes('fintaTeatral')) && arn.abilities.some((a) => a.type === 'rehearsedFall') && arn.abilities.find((a) => a.id === 'fintaTeatral').opensScene && arn.melee.back.opensScene, 'Arnaldo (v6.5.0): passiva Ator (Cena → Ato Final), postura Ator/Aniquilador e Ensaio Geral (queda de mentira)');
+{
+  const gai = get('gaius');
+  ok(gai && gai.abilities.some((a) => a.type === 'nullWindow' && a.window <= 1) && gai.abilities.some((a) => a.type === 'formation') && gai.passives.some((p) => p.type === 'veteranGrit') && gai.passives.some((p) => p.type === 'sonOfPain'), 'Gaius (v6.5.0): Anular como janela de anulação, Formação (rebate tiros de frente) e passiva Veterano');
+}
 ok(anf && anf.name === 'O ANFITRIÃO' && anf.special.type === 'hostGame' && anf.special.minDamage >= 150 && anf.special.maxDamage <= 320 && anf.abilities.some((a) => a.type === 'chaosRule') && anf.ranged.chaosShot && ['chaosWhip', 'familyTradition', 'hostAudience', 'hostButton', 'orphanGame', 'hostClones', 'hostDistortion', 'hostTime'].every((t) => anf.abilities.some((a) => a.type === t)) && anf.passives.some((p) => p.type === 'chronoSense'), 'Anfitrião: kit novo — Jogo do Anfitrião (200–300), Regra do Caos, Disparo do Caos (8 cores), Chicotada, Tradição, Plateia, Botão, Orfanato, Multiplicação, Distorção, Tempo e Percepção Anacrônica');
 ok(anf && !anf.abilities.some((a) => arn.abilities.some((b) => b.id === a.id)) && anf.melee.name !== arn.melee.name, 'Anfitrião: nada do kit da forma base continua');
 ok(ver && ver.passives.some((p) => p.type === 'verissimoSecret') && ver.abilities.some((a) => a.extraHit) && ver.melee.back.counter && ver.defense.perfectBlock.window > COMBAT.block.perfect.window, 'Veríssimo: Segredo de Veríssimo, Inteligência Estratégica (corte extra), Guarda do Comandante e Bloqueio Perfeito maior');
@@ -521,7 +526,9 @@ ok(dan && allStrikes(dan).every((s) => !s.weapon), 'Dante: sem armas');
 const eri = get('erin');
 const agu = get('aguiar');
 ok(eri && eri.origin === 'Ordo Realitas' && eri.ranged.name.startsWith('Escopeta') && eri.ranged.count > 1, 'Erin: Ordo Realitas, □ escopeta calibre 12 (leque de chumbo)');
-ok(eri && ['supernova', 'nebulosa'].every((id) => eri.abilities.some((a) => a.id === id && a.projectile && a.projectile.explode)), 'Erin: granadas Supernova e Nebulosa explodem em área');
+// v6.5.0: as granadas estão no Cinto de Granadas (uma habilidade, três munições)
+{ const belt = eri && eri.abilities.find((a) => a.type === 'grenadeBelt');
+  ok(belt && ['Supernova', 'Nebulosa', 'Luz'].every((n) => belt.grenades.some((g) => g.name === n && g.charges > 0 && g.projectile && g.projectile.explode)), 'Erin: Cinto com Supernova, Nebulosa e Luz (cargas próprias, explodem em área)'); }
 ok(eri && eri.abilities.some((a) => a.type === 'blessing') && eri.abilities.some((a) => a.id === 'blackHole'), 'Erin: rituais Bênção Maldita e Black Hole');
 ok(eri && pas('erin', 'electricAmulet') && eri.special.type === 'supernova', 'Erin: Amuleto Elétrico e especial Supernova (escopeta + granada)');
 ok(agu && agu.origin === 'Mascarados' && agu.element === 'intencao', 'Aguiar: Mascarados (Intenção: tocou a Coroa)');
@@ -576,7 +583,8 @@ ok(['dara', 'chico', 'lirio', 'guizo'].every((id) => get(id) && get(id).element 
   const chico = get('chico');
   const smg = (c) => c.ranged.type === 'projectile' && c.ranged.showProp === 'smg' && c.ranged.visual === 'bullet' && c.ranged.count * c.ranged.damage <= 45;
   ok(dara && smg(dara) && dara.abilities.some((a) => a.id === 'lanternaUV' && a.type === 'photoFlash' && a.input === 'carga+ranged'), 'Dara: □ Submetralhadora (rajada ≤ 45) e Lanterna UV no △ + □');
-  ok(chico && smg(chico) && chico.ranged.name === 'Mac-10' && chico.abilities.some((a) => a.id === 'pulsoScanner' && a.type === 'throwProjectile' && a.input === 'block+jump'), 'Chico: □ Mac-10 (rajada ≤ 45) e Pulso do Scanner no R2 + ×');
+  ok(chico && smg(chico) && chico.ranged.name === 'Mac-10' && chico.abilities.some((a) => a.id === 'pulsoScanner' && a.type === 'scannerMine' && a.input === 'block+jump'), 'Chico: □ Mac-10 (rajada ≤ 45) e Pulso do Scanner (mina) no R2 + ×');
+  ok(chico.abilities.some((a) => a.type === 'energyScan') && get('dara').abilities.some((a) => a.type === 'paramedic' && a.guard) && get('dara').passives.some((p) => p.type === 'dedicacao') && get('morato').abilities.some((a) => a.type === 'suppressFire' && a.overheatCooldown) && get('morato').passives.some((p) => p.type === 'frontLine'), 'Os Cinco (v6.5.0): Paramédico protege, Dedicação passiva, mina e Scanner do Chico, Supressão e Linha de Frente passiva do Morato');
   const inputs = (c) => c.abilities.map((a) => a.input);
   ok([dara, chico].every((c) => new Set(inputs(c)).size === inputs(c).length), 'Dara e Chico: sem dois comandos iguais');
 }

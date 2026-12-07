@@ -736,7 +736,8 @@ test('fusões e achados de mecânica: cada um liga o seu efeito', async () => {
 
 test('loja da Aghata (v6.3.0): preços em ingredientes cabem na renda e a Sorte dá ingredientes', () => {
   const total = TREE.reduce((s, n) => { let c = 0; for (let r = 0; r < n.ranks; r++) c += treeCost(n, r); return s + c; }, 0);
-  assert.ok(total < 900, `árvore inteira custa ${total} ⚗ (deve ficar abaixo de ~900)`);
+  // v6.5.0 (dono: "tá muito fácil de comprar tudo"): ×1.25 (TREE_PRICE_MULT) → ~933; teto subiu para 1000
+  assert.ok(total > 850 && total < 1000, `árvore inteira custa ${total} ⚗ (deve ficar entre ~850 e ~1000)`);
   for (const n of TREE) assert.ok(Array.isArray(n.ingr), `${n.id} sem preço em ingredientes`);
   assert.equal(computeMods([], { sorte: 2 }).ingrLuck, 0.5);
   assert.equal(computeMods([]).ingrLuck, 0);

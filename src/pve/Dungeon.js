@@ -70,7 +70,8 @@ import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
-const CHEST_INGR_CHANCE = 0.12; // a chance de um baú trazer +1 ingrediente ritualístico (por melhoria que ele sobe)
+const CHEST_INGR_CHANCE = 0.06; // v6.5.0: era 0.12 ("tá muito fácil de comprar tudo")
+// a chance de um baú trazer +1 ingrediente ritualístico (por melhoria que ele sobe)
 
 // a luz que anda com o jogador: atrás dele, na direção da câmera, a `back` m e `height` m de altura — ilumina o que a
 // câmera vê sem ficar colada na cabeça (testado no corredor da Escola com o Chris: em cima, a 2,4 m, estourava)

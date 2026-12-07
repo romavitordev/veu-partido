@@ -64,44 +64,66 @@ export default {
     hitSound: 'impact',
   },
 
+  // v6.5.0 — KIT REFORMULADO (docs/reanalise-kits-defasados.md §3; combat/erinPowers.js): as três granadas viraram o
+  // CINTO (uma habilidade, três munições); nos espaços livres, a Granada Cozida e o Amuleto Elétrico ativo
   abilities: [
     {
-      id: 'supernova',
-      name: 'Granada "Supernova"',
+      // △ + □ CINTO DE GRANADAS — as granadas feitas por ela (cânone: Supernova, Nebulosa; a de clarão é PROPOSTA)
+      id: 'cintoGranadas',
+      name: 'Cinto de Granadas',
       input: 'carga+ranged', // △ + □ / Y + X
-      type: 'throwProjectile',
-      description: 'A granada com o coração vermelho: arremessa em arco e explode em área, jogando o alvo para cima. Pega quem está defendendo de lado ou parado.',
-      energyCost: 25,
-      cooldown: 7,
+      type: 'grenadeBelt',
+      description: 'Arremessa a granada escolhida do cinto (a HUD mostra o tipo e as cargas). Com o analógico PARA TRÁS troca o tipo. SUPERNOVA (2): explode e lança para cima. NEBULOSA (2): nuvem que deixa lento, corta a recuperação e engole tiros. LUZ (1): clarão que atordoa. Cada carga volta sozinha.',
+      energyCost: 12,
+      cooldown: 1.6,
       anim: 'throw_r',
-      windup: 0.3,
-      recovery: 0.3,
+      windup: 0.28,
+      recovery: 0.28,
       showProp: 'grenade',
       hideProp: 'daggerR',
       startSound: 'grenadePin',
-      projectile: {
-        visual: 'grenade', color: 0xff3050, speed: 16, range: 16, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
-        explode: { radius: 2.6, damage: 70, knockback: 5, launch: true, color: 0xff5030 },
-      },
+      grenades: [
+        {
+          name: 'Supernova', short: 'SUPERNOVA', charges: 2, reload: 9,
+          projectile: {
+            visual: 'grenade', color: 0xff3050, speed: 16, range: 16, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
+            explode: { radius: 2.6, damage: 64, knockback: 5, launch: true, color: 0xff5030 },
+          },
+        },
+        {
+          name: 'Nebulosa', short: 'NEBULOSA', charges: 2, reload: 12,
+          projectile: {
+            visual: 'grenade', color: 0x7ad0ff, speed: 15, range: 15, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
+            explode: { radius: 2.2, damage: 22, knockback: 1, color: 0x9ac8ff, mist: { radius: 3.4, duration: 5, slow: 0.35, enemyRegen: 0.5, eatsProjectiles: true, color: 0x6a8aa8 } },
+          },
+        },
+        {
+          name: 'Luz', short: 'LUZ', charges: 1, reload: 14, showProp: null,
+          projectile: {
+            visual: 'grenade', color: 0xf4f0e0, speed: 16, range: 15, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0xfff6d0,
+            explode: { radius: 2.6, damage: 22, knockback: 0.5, color: 0xfff6d0, stun: 1.1 },
+          },
+        },
+      ],
+      ai: { when: 'mid', min: 4, max: 14 },
     },
     {
-      id: 'nebulosa',
-      name: 'Granada "Nebulosa"',
+      // R2 + × GRANADA COZIDA (PROPOSTA; a "estranha admiração por explosões") — segure o ×
+      id: 'granadaCozida',
+      name: 'Granada Cozida',
       input: 'block+jump', // R2 + × / RT + A
-      type: 'throwProjectile',
-      description: 'A granada do emoji (a que ela deu ao Kaiser): explode numa nuvem que deixa o inimigo lento, corta a recuperação dele e engole os tiros que entram nela.',
-      energyCost: 20,
-      cooldown: 14,
-      anim: 'throw_r',
-      windup: 0.3,
-      recovery: 0.3,
-      showProp: 'grenade',
+      type: 'cookedGrenade',
+      holdKey: 'jump',
+      description: 'Puxa o pino e SEGURA o ×: quanto mais tempo cozinha, maior e mais forte a explosão (no ponto, lança para cima). Solte antes do fim do pavio — passou de 2,4 s, explode na mão (ela se machuca e quem estiver colado também leva).',
+      energyCost: 22,
+      cooldown: 12,
       hideProp: 'daggerR',
-      startSound: 'grenadePin',
+      cook: { fuse: 2.4, radius: [1.8, 3.4], damage: [30, 88], selfDamage: 40, ai: 0.6 },
       projectile: {
-        visual: 'grenade', color: 0x7ad0ff, speed: 15, range: 15, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
-        explode: { radius: 2.2, damage: 25, knockback: 1, color: 0x9ac8ff, mist: { radius: 3.4, duration: 5, slow: 0.35, enemyRegen: 0.5, eatsProjectiles: true, color: 0x6a8aa8 } },
+        visual: 'grenade', color: 0xffa040, speed: 17, range: 16, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
+        explode: { radius: 2.4, damage: 50, knockback: 3, color: 0xff7a2a },
       },
+      ai: { when: 'mid', min: 4, max: 12 },
     },
     {
       id: 'bencaoMaldita',
@@ -130,21 +152,23 @@ export default {
       color: 0x141018,
     },
     {
-      id: 'granadaLuz',
-      name: 'Granada de Luz',
+      // △ + L2 AMULETO ELÉTRICO (cânone: o amuleto dá choque em quem a toca) — a descarga ativa é PROPOSTA
+      id: 'amuletoEletrico',
+      name: 'Amuleto Elétrico',
       input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'throwProjectile',
-      description: 'Uma granada de clarão: explode numa luz branca que deixa o inimigo atordoado por um instante.',
+      type: 'amuletDischarge',
+      description: 'Descarrega o amuleto: um choque em volta dela empurra e atordoa quem estiver perto (atravessa a defesa). Por 4 s ele fica CARREGADO — quem tentar agarrá-la ou bater de perto leva o choque inteiro, fica atordoado e o golpe não entra.',
       energyCost: 20,
-      cooldown: 16,
-      anim: 'throw_r',
-      windup: 0.3,
-      recovery: 0.3,
-      startSound: 'grenadePin',
-      projectile: {
-        visual: 'grenade', color: 0xf4f0e0, speed: 16, range: 15, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0xfff6d0,
-        explode: { radius: 2.6, damage: 25, knockback: 0.5, color: 0xfff6d0, stun: 1.1 },
-      },
+      cooldown: 15,
+      radius: 2.6,
+      damage: 24,
+      knockback: 4,
+      stun: 0.5,
+      charged: 4,
+      counterDamage: 30,
+      counterStun: 0.9,
+      color: 0x5ae8ff,
+      ai: { when: 'near' },
     },
   ],
 

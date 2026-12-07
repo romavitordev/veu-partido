@@ -43,7 +43,7 @@ export default {
     down: { name: 'Golpe de Cena', anim: 'slash_v', dur: 0.5, active: [0.19, 0.3], damage: 46, range: 2.2, arc: 110, lunge: 1, finisher: 'knockdown', sound: 'swing', hitSound: 'bladeHit', impactScale: 1.4, trail: { color: RED, roll: 1.5 } },
     forward: { name: 'Entrada Triunfal', anim: 'dash_slash', dur: 0.42, active: [0.12, 0.24], damage: 36, range: 2.2, arc: 130, knockback: 2.4, motion: [{ t: [0, 0.22], fwd: 4.8, stopClose: true }], sound: 'blade', hitSound: 'bladeHit', trail: { color: 0xd8dde4, tilt: 0.1, wide: true } },
     // esquiva elegante para trás (um passo de esgrima, não teletransporte) e volta na estocada
-    back: { name: 'Mesura e Estocada', anim: 'arn_lunge', dur: 0.55, active: [0.32, 0.42], damage: 40, range: 2.5, arc: 60, knockback: 2.4, iframes: [0, 0.24], motion: [{ t: [0, 0.18], back: 2.2 }, { t: [0.24, 0.38], fwd: 2.8, stopClose: true }], sound: 'blade', hitSound: 'bladeHit' },
+    back: { name: 'Mesura e Estocada', opensScene: true, anim: 'arn_lunge', dur: 0.55, active: [0.32, 0.42], damage: 40, range: 2.5, arc: 60, knockback: 2.4, iframes: [0, 0.24], motion: [{ t: [0, 0.18], back: 2.2 }, { t: [0.24, 0.38], fwd: 2.8, stopClose: true }], sound: 'blade', hitSound: 'bladeHit' },
     side: { name: 'Rodopio', anim: 'arn_spin', dur: 0.5, active: [0.12, 0.36], damage: 32, range: 2.3, arc: 360, knockback: 1.8, motion: [{ t: [0, 0.25], side: 2.4 }], sound: 'blade', hitSound: 'bladeHit', trail: { color: RED, wide: true } },
     air: { name: 'Corte Aéreo', anim: 'air_slash', dur: 0.42, active: [0.15, 0.32], damage: 36, range: 2.2, arc: 100, knockback: 3.2, slam: 16, vertical: 2.4, sound: 'blade', hitSound: 'bladeHit', trail: { color: RED, roll: 1.5 } },
   },
@@ -88,7 +88,8 @@ export default {
       name: 'Finta Teatral',
       input: 'carga+physical', // △ + ○ / Y + B
       type: 'dashStrike',
-      description: 'Provoca com a mão livre, avança e, quando o adversário reage, o corte de verdade entra pela guarda — quebra a defesa.',
+      description: 'Provoca com a mão livre, avança e, quando o adversário reage, o corte de verdade entra pela guarda — quebra a defesa. A finta ABRE A CENA (passiva Ator). Não sai na postura de Aniquilador.',
+      opensScene: true,
       energyCost: 20,
       cooldown: 10,
       preludeAnim: 'arn_taunt',
@@ -143,45 +144,48 @@ export default {
       color: RED,
     },
     {
-      // a postura muda: mais baixo, olhar fixo, golpes mais rápidos e fortes (o efeito vem da animação, não de aura)
+      // PROPOSTA (v6.5.0): uma postura que se alterna num botão — o ATOR (finta, esquiva, a cena) ou o veterano dos
+      // ANIQUILADORES (golpes mais fortes e rápidos, firme no chão — sem finta e sem cena). O HUD mostra a próxima
       id: 'aniquilador',
       name: 'Aniquilador',
       input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'selfBuff',
-      buffType: 'annihilator',
+      type: 'arnStance',
       label: 'ANIQUILADOR',
+      backLabel: 'ATOR',
       anim: 'arn_focus',
-      animTime: 0.7,
-      trail: false,
-      description: 'O veterano dos Aniquiladores aparece: por 7 s a postura fica agressiva, os golpes físicos saem 15% mais rápidos e 15% mais fortes, e ele recupera uma esquiva.',
-      energyCost: 25,
-      cooldown: 20,
-      duration: 7,
-      damageMult: 1.15,
-      affects: ['melee'],
-      atkSpeed: 1.15,
+      backAnim: 'arn_bow',
+      animTime: 0.55,
+      noEncore: true,
+      description: 'Troca de postura (um botão, sem recarga longa). ANIQUILADOR: golpes físicos 20% mais fortes e 12% mais rápidos, é empurrado bem menos — mas sem Finta Teatral e sem encher a Cena. ATOR (o normal): a finta e a cena de volta, e recupera uma esquiva na troca.',
+      energyCost: 0,
+      cooldown: 1.5,
+      damageMult: 1.2,
+      atkSpeed: 1.12,
+      knockbackTakenMult: 0.6,
       refillDodges: 1,
+      lockIds: ['fintaTeatral'],
+      lockMsg: 'ANIQUILADOR NÃO FINGE',
       color: GOLD,
+      backColor: RED,
     },
     {
-      // a experiência de quem já ensaiou a cena: postura controlada, estável, difícil de interromper
+      // PROPOSTA (v6.5.0): "já ensaiou essa cena" — se apanhar na janela, cai de mentira, rola e reaparece nas costas
       id: 'ensaio',
       name: 'Ensaio Geral',
       input: 'block+carga', // R2 + △ / RT + Y
-      type: 'selfBuff',
-      buffType: 'rehearsal',
-      label: 'ENSAIO GERAL',
+      type: 'rehearsedFall',
       anim: 'arn_guard',
-      animTime: 0.5,
       sound: 'perfectBlock',
-      description: 'Já ensaiou essa cena: por 6 s recebe 20% menos dano, é empurrado bem menos e aguenta 2 golpes sem recuar.',
+      description: 'Já ensaiou essa cena: por 1 s, se um golpe físico ou habilidade o acertar, ele cai de mentira, rola e reaparece nas costas de quem bateu com um corte que não dá para defender — e a queda conta como finta (abre a Cena). Ninguém bateu: fica aberto na recuperação.',
       energyCost: 20,
-      cooldown: 18,
-      duration: 6,
-      takenMult: 0.8,
-      knockbackTakenMult: 0.5,
-      armor: 2,
-      color: GOLD,
+      cooldown: 14,
+      window: [0.06, 1.0],
+      recovery: 0.4,
+      fallTime: 0.28,
+      rollTime: 0.3,
+      damage: 52,
+      knockback: 2.6,
+      color: RED,
     },
   ],
 
@@ -213,5 +217,7 @@ export default {
     bonusHealth: 300, // transformado, o Portador aguenta mais que o elenco
   },
 
-  passives: [],
+  // ATOR (PROPOSTA, v6.5.0): a finta abre a cena por 3,5 s; cada golpe que entra com ela aberta enche 1 de CENA (até 4).
+  // Cheia, a próxima habilidade sai como ATO FINAL — dano dobrado (passives.js actorScene)
+  passives: [{ type: 'actorScene', name: 'Ator', max: 4, window: 3.5, encoreMult: 2, encoreTime: 3, color: RED }],
 };

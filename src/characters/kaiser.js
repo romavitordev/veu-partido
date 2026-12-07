@@ -98,21 +98,24 @@ export default {
       ai: { when: 'far', min: 2.5 },
     },
     {
-      // PROPOSTA de jogo (auditoria 3.3): no cânone o Sentir Através compartilha a VISÃO (Absorção em si, Emissão no alvo —
-      // raízes roxas e uma flor de muitos olhos, invisível aos outros). Aqui a flor marca o alvo e as raízes o seguram.
+      // v6.5.0 (pedido do dono: reformular): no cânone o Sentir Através COMPARTILHA A VISÃO — Absorção em si, Emissão no
+      // alvo; raízes roxas e uma flor de muitos olhos brotam nele. Agora o Kaiser VÊ PELOS OLHOS do alvo (antes era uma
+      // armadilha de raízes). PROPOSTA os efeitos de jogo e os números (combat/kaiserPowers.js)
       id: 'dendrobium',
       name: 'Sentir Através "Dendrobium"',
       input: 'block+carga', // R2 + △ / RT + Y
-      type: 'rootTrap',
-      description: 'Marca o alvo com o Símbolo da Emissão: raízes roxas e a flor de muitos olhos brotam sob ele — Kaiser o enxerga de perto e as raízes o prendem por um instante.',
-      energyCost: 25,
-      cooldown: 14,
-      range: 16,
-      radius: 1.3,
-      delay: 0.5,
-      hold: 1.1,
-      damage: 45,
+      type: 'sharedSight',
+      description: 'O Símbolo da Absorção acende no olho dele e as raízes roxas sobem pelo alvo (dá para esquivar) até a flor de muitos olhos abrir acima da cabeça dele: por 8 s o Kaiser VÊ PELOS OLHOS DELE — cada ataque que o alvo começa acende o aviso no Kaiser, o Bloqueio Perfeito fica bem mais fácil (e deixa o alvo aberto por mais tempo) e os tiros da M4 procuram o alvo.',
+      energyCost: 22,
+      cooldown: 16,
+      range: 18,
+      windup: 0.55,
+      duration: 8,
+      perfectBlock: 0.3,
+      counterStun: 1.0,
+      homing: 1.2,
       color: 0xa46bff,
+      ai: { when: 'mid', min: 3, max: 16 },
     },
     {
       id: 'balasAmaldicoadas',

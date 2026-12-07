@@ -180,6 +180,8 @@ export function profileOf(data, charId) {
 // (economy.js bossIngredients). As moedas (●) ficam para os personagens e para o que se compra lá embaixo.
 export const INGREDIENT = { icon: 'ingr', // o desenho em ui/lootIcons.js (v6.3.0; antes o caractere ⚗)
   name: 'Ingrediente Ritualístico', plural: 'Ingredientes Ritualísticos', short: 'ingredientes' };
+// v6.5.0 (dono, 2026-12-07: "tá muito fácil de comprar tudo"): a árvore inteira 25% mais cara, junto com metade dos drops
+export const TREE_PRICE_MULT = 1.25;
 export const INGR_DIV = 25; // o custo antigo em moedas ÷ 25 (PROPOSTA: os números)
 
 // o preço de um grau em INGREDIENTES: cada melhoria tem o seu custo base (TREE[].cost ÷ INGR_DIV) e o grau seguinte custa
@@ -190,7 +192,7 @@ export const INGR_DIV = 25; // o custo antigo em moedas ÷ 25 (PROPOSTA: os núm
 // perto do resto junto, pedido do dono). Sem `ingr`, a conta antiga.
 export function treeCost(node, rank) {
   const n = typeof node === 'string' ? TREE.find((x) => x.id === node) : node;
-  if (n && n.ingr) return n.ingr[0] + n.ingr[1] * rank;
+  if (n && n.ingr) return Math.round((n.ingr[0] + n.ingr[1] * rank) * TREE_PRICE_MULT);
   return Math.max(1, Math.round((n?.cost || 150) / INGR_DIV)) * (rank + 1);
 }
 // o preço antigo em MOEDAS (os graus comprados antes dos ingredientes voltam em moedas no DEVOLVER TUDO)
