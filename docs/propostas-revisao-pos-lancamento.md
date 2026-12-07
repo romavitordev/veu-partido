@@ -33,6 +33,9 @@ Preços na escala da loja nova da v6.3.0:
 
 ## 2. Kits antigos que ficaram para trás (só os casos críticos)
 
+> **Atualizado:** a reanálise completa, kit a kit e com propostas de mecânica, está em
+> [`reanalise-kits-defasados.md`](reanalise-kits-defasados.md). A tabela abaixo é a primeira leitura, só por contagem.
+
 **Medição:**
 - Extraí das fichas os tipos de habilidade de cada um dos 91 lutadores.
 - Chamei de **genérico** o tipo de habilidade repetido em 8 ou mais personagens: `selfBuff` (50), `heavyBlow` (25), `heavyProtection` (19), `dashStrike` (19), `healOverTime` (14), `cursedShots` (14), `throwProjectile` (12), `analyze` (11), `deathShot` (10).

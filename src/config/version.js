@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.3.1';
+export const VERSION = '6.4.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,17 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.4.0',
+    date: '2026-12-07',
+    title: 'Cães, Flores e Passos',
+    items: [
+      'AGUIAR — CÃES DE CAÇA: o assobio agora chama DOIS Rottweilers, um de cada lado: o primeiro morde e prende, o segundo morde pelo flanco e faz sangrar.',
+      'PETS (Lupi, Gambá, Din): andam por conta própria — seguem a dona com atraso, fazem curva e freiam; com ela parada farejam em volta e encaram o inimigo. O Lupi, medroso, se esconde atrás da Mia.',
+      'KAISER — ACÁCIA refeita pelo cânone: ergue a polaroide com o Símbolo, os olhos acendem em roxo e ele sussurra "Acácia." — flores roxas de verdade caem rodopiando e envolvem o alvo num redemoinho (também no especial Cinerária).',
+      'COMBATE: andar tem arrancada e freada curtas; o jab dá o passo que falta quando o alvo está logo fora do alcance; o soco saindo da corrida leva o embalo; os avanços dos golpes arrancam forte e freiam no fim; o recuo da defesa ficou igual em qualquer FPS.',
+    ],
+  },
   {
     v: '6.3.1',
     date: '2026-12-07',

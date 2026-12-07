@@ -50,6 +50,19 @@ const BUFFER_ACTIONS = ['physical', 'ranged', 'carga', 'dodge'];
 // especiais que GRUDAM no alvo (prendem o adversário numa cena): erram contra quem está sem rastro (Fighter.untrackable)
 const STICKY_SPECIALS = new Set(['abyssMaze', 'ageGrab', 'cinematicCombo', 'devilDeal', 'erase', 'hostGame', 'inkRequiem', 'kamikaze', 'mindTorture', 'ritual', 'spiralSnipe', 'supernova', 'teleportStrike']);
 const STATIONARY_COMBO_STRIKES = 3;
+// movimentação: tempo (s) para chegar à velocidade máxima e para parar
+const MOVE = { accel: 0.08, decel: 0.08 };
+// leva a velocidade (x/z) até o alvo sem passar dele, na taxa dada (m/s²)
+function approachVel(vel, tx, tz, rate, dt) {
+  const dx = tx - vel.x, dz = tz - vel.z;
+  const d = Math.hypot(dx, dz);
+  const step = rate * dt;
+  if (d <= step || d < 1e-6) { vel.x = tx; vel.z = tz; return; }
+  vel.x += (dx / d) * step;
+  vel.z += (dz / d) * step;
+}
+// golpe que chega perto do alvo: dá o passo que falta (o jab não erra por meio passo)
+const CLOSE_STEP = { max: 0.9 };
 const v1 = new THREE.Vector3();
 const v2 = new THREE.Vector3();
 const v3 = new THREE.Vector3();
@@ -1010,7 +1023,7 @@ export class Fighter {
     this.updateBloodShell(dt);
     this.updateDrips(dt);
     if (this.def.trail) recordTrail(this, dt); // o rastro dos últimos segundos (o Déjà Vu da Mia, combat/miaPowers.js)
-    if (this.def.companion) updateCompanion(this, dt); // o Gambá da Artemis (combat/companion.js)
+    if (this.def.companion || this.companion) updateCompanion(this, dt); // o Gambá da Artemis (combat/companion.js)
     // posiciona o modelo ANTES de animar: o ajuste de pés/chão do rig usa a posição deste quadro
     this.rig.root.position.copy(this.pos);
     this.rig.root.rotation.y = this.yaw;
@@ -1508,6 +1521,9 @@ export class Fighter {
     this.updateMount(dt, mag);
     const ride = this.riding ? this.def.mount.speedMult : 1;
     const speed = this.moveSpeed * buffSpeed * ride * (this.onGround ? 1 : 0.85) * this.world.speedFactor(this);
+    // o que sobrou de um dash/esquiva/empurrão não vira deslize: a curva só vale até a velocidade de andar
+    const vh = Math.hypot(this.vel.x, this.vel.z);
+    if (vh > speed) { this.vel.x *= speed / vh; this.vel.z *= speed / vh; }
     if (this.runDir) {
       // CORRIDA AUTOMÁTICA: a frente sempre cheia e o desvio de lado RÁPIDO por cima (antes a soma era normalizada e o
       // lado saía a ~2/3 da velocidade; dono: "a movimentação lateral da parte 2 está muito lenta")
@@ -1520,12 +1536,14 @@ export class Fighter {
       this.vel.z = this.runDir.z * speed + R.z * side;
     } else if (mag > 0.05) {
       dir.normalize();
-      this.vel.x = dir.x * speed * mag;
-      this.vel.z = dir.z * speed * mag;
+      // ARRANCADA (pedido do dono, 2026-12-07: "movimentação precisa ser melhorada"): antes a velocidade ia de 0 a 100%
+      // num quadro e parecia robótica. Agora chega no máximo em ~0,08 s (continua responsivo) e a virada também passa
+      // por essa curva curta
+      approachVel(this.vel, dir.x * speed * mag, dir.z * speed * mag, speed / MOVE.accel, dt);
       this.applyOrbit(dir, speed * mag, dt);
     } else {
-      this.vel.x = 0;
-      this.vel.z = 0;
+      // FREADA: escorrega um palmo em ~0,1 s em vez de parar seco (a pose de freada já existia; agora o corpo acompanha)
+      approachVel(this.vel, 0, 0, Math.max(speed, 1) / MOVE.decel, dt);
     }
     const opp = this.opponent;
     if (this.surprised > 0) {
@@ -1846,8 +1864,10 @@ export class Fighter {
       this.anim.play('block', { blend: 0.06 });
     }
     this.anim.speed = 1;
-    this.vel.x *= 0.6;
-    this.vel.z *= 0.6;
+    // o recuo da defesa amortece igual em qualquer FPS (antes ×0,6 por QUADRO: a 144 Hz o empurrão sumia na metade)
+    const damp = Math.pow(0.6, dt * 60);
+    this.vel.x *= damp;
+    this.vel.z *= damp;
     if (this.surprised > 0) this.surprised -= dt;
     else if (opp && !this.lostTrack(opp)) this.yaw = turnTowards(this.yaw, yawTo(this.pos, opp.pos), dt * COMBAT.block.turnRate);
     if (this.blockRecoil > 0) {
@@ -2083,6 +2103,8 @@ export class Fighter {
         motion: strike.motion && strike.motion.map((m) => ({ ...m, t: m.t.map((t) => t / k) })),
       };
     }
+    // embalo da corrida: lido ANTES do setState (que apaga o locoWas)
+    const runSpeed = this.state === 'idle' && this.locoWas === 'run' ? Math.hypot(this.vel.x, this.vel.z) : 0;
     this.stopStrikeFx();
     this.setState('attack');
     const c = this.combo;
@@ -2121,6 +2143,8 @@ export class Fighter {
     }
     if (this.aimYaw != null) { aim = this.aimTarget(8); if (!aim) this.yaw = this.aimYaw; } // câmera livre: quem está na mira
     if (aim) this.yaw = yawTo(this.pos, aim.pos);
+    // EMBALO (2026-12-07): quem vem correndo não para seco no primeiro golpe — o corpo leva o embalo para dentro dele
+    const carried = this.onGround && !air && !branch && (index === 0 || index === null) ? runSpeed : 0;
     this.vel.x = 0;
     this.vel.z = 0;
     if (air) {
@@ -2133,6 +2157,15 @@ export class Fighter {
     const lastActive = c.windows[c.windows.length - 1][1];
     const motion = strike.motion || (strike.lunge ? [{ t: [0, lastActive], fwd: strike.lunge, stopClose: true }] : []);
     c.motion = motion.map((seg) => index !== null && index < STATIONARY_COMBO_STRIKES && seg.fwd != null ? { ...seg, fwd: 0 } : seg);
+    const firstActive = c.windows[0][0];
+    // um avanço só, o maior entre o EMBALO da corrida e o PASSO QUE FALTA até o alvo (os golpes parados do começo da
+    // sequência dão o meio passo quando o alvo está logo fora do alcance — antes o jab cortava o ar a 10 cm do rosto)
+    let step = carried > 1 ? Math.min(1.1, carried * 0.14) : 0;
+    if (aim && !air && strike.range && index !== null && index < STATIONARY_COMBO_STRIKES) {
+      const gap = distXZ(this.pos, aim.pos) - strike.range * 0.85;
+      if (gap > 0 && gap < CLOSE_STEP.max) step = Math.max(step, gap + strike.range * 0.1);
+    }
+    if (step > 0) c.motion.push({ t: [0, Math.max(0.12, firstActive + 0.04)], fwd: step, stopClose: true });
   }
 
   updateAttack(dt) {
@@ -2149,9 +2182,13 @@ export class Fighter {
       if (t < seg.t[0] || t > seg.t[1]) continue;
       const len = Math.max(0.01, seg.t[1] - seg.t[0]);
       const close = seg.stopClose && opp && distXZ(this.pos, opp.pos) < 1.05;
-      if (seg.fwd && !close) { vx += (F.x * seg.fwd) / len; vz += (F.z * seg.fwd) / len; }
-      if (seg.back) { vx -= (F.x * seg.back) / len; vz -= (F.z * seg.back) / len; }
-      if (seg.side && c.side) { vx += (c.side.x * seg.side) / len; vz += (c.side.z * seg.side) / len; }
+      // ARRANCADA (2026-12-07): o avanço sai forte e freia no fim (perfil 2·(1−u), a mesma distância de antes) — o
+      // golpe ganha peso em vez de deslizar em velocidade constante
+      const u = Math.min(1, Math.max(0, (t - seg.t[0]) / len));
+      const k = (seg.linear ? 1 : 2 * (1 - u)) / len;
+      if (seg.fwd && !close) { vx += F.x * seg.fwd * k; vz += F.z * seg.fwd * k; }
+      if (seg.back) { vx -= F.x * seg.back * k; vz -= F.z * seg.back * k; }
+      if (seg.side && c.side) { vx += c.side.x * seg.side * k; vz += c.side.z * seg.side * k; }
     }
     this.vel.x = vx;
     this.vel.z = vz;

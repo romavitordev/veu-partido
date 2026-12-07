@@ -166,13 +166,14 @@ export default {
       name: 'Acácia',
       input: 'carga+physical', // △ + ○ / Y + B
       type: 'flowerRain',
-      description: 'Dissipar Espíritos "Acácia": uma chuva de pequenas flores roxas cai sobre o alvo e machuca enquanto ele ficar na área — 40% mais forte contra quem é de Energia.',
+      description: 'Dissipar Espíritos "Acácia": ergue a polaroide com o Símbolo de olhos fechados, abre os olhos roxos e sussurra "Acácia." — uma chuva de pequenas flores roxas envolve o alvo e machuca enquanto ele ficar na área. 40% mais forte contra quem é de Energia.',
+      flowers: true, // fx/acacia.js: flores de verdade que envolvem o alvo
       vsElement: { energia: 1.4 }, // cânone: o ritual ofensivo é feito contra entidades de Energia (nos outros, menos eficaz)
       energyCost: 25,
       cooldown: 13,
       range: 18,
       radius: 2.4,
-      castTime: 0.45,
+      castTime: 0.6,
       hits: 5,
       interval: 0.22,
       damage: 70, // total, dividido entre os acertos

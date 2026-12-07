@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { acaciaStorm } from '../../fx/acacia.js';
 import { Timeline } from '../../core/util.js';
 import { faceClose, orbit } from '../../camera/shots.js';
 import { createMistZone } from '../abilities.js';
@@ -83,11 +84,8 @@ export const mistField = {
       });
       tl.add(t0, () => {
         const c = opp.pos.clone();
-        rain = world.fx.emitter({
-          rate: 220,
-          follow: () => { const a = Math.random() * Math.PI * 2; const r = Math.sqrt(Math.random()) * 2.2; return new THREE.Vector3(c.x + Math.sin(a) * r, 4.5 + Math.random() * 2, c.z + Math.cos(a) * r); },
-          particle: { color, speed: 0.4, up: -7, spread: 0.3, life: 0.9, size: 0.2, gravity: 3 },
-        });
+        // as flores de verdade da Acácia (fx/acacia.js), mais densas: a névoa amplifica o ritual
+        rain = acaciaStorm(world, { center: () => c, wrap: () => (opp.state !== 'ko' ? opp : null), radius: 2.2, duration: 0.2 + storm.shares.length * storm.interval, rate: 200, size: 0.085, color });
         opp.anim.play('hit', { restart: true });
       });
       storm.shares.forEach((_, i) => {

@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v6.4.0 — Cães, Flores e Passos
+
+- Versão: `VERSION` 6.3.1 → **6.4.0**. Data: 2026-12-07. Origem: dono (reanálise dos kits; Aguiar com 2 cães; pets presos ao dono; Acácia feia; combate geral).
+- **Reanálise dos kits:** `docs/reanalise-kits-defasados.md` (kit a kit, cruzado com a data de entrada). Decisões do dono: Dara sem envelhecer; Aguiar continua no assobio.
+- **`huntingDog`** (`abilities.js`): `a.count` cães (Aguiar: 2, `stagger` 0,18 s), saindo de lados opostos em curva; só o primeiro prende (`hold`); o segundo usa `damage2` e sangramento. Aguiar: damage 24 + 16.
+- **`companion.js` reescrito:** o bicho sai do `rig.root` e vai para um `Group` no mundo (`holder`, visível com a dona). Movimento próprio no chão: alvo ao lado (`SIDE_SPOT`), aceleração/frenagem com inércia, curva limitada (7,5 rad/s), passo pela velocidade dele, vagar/farejar com a dona parada, Lupi (`scared`) atrás da dona; reaparece ao lado se ficar a >14 m. Ombro/bolso/bote/latido mantidos. `removeCompanion` quando a forma não tem bicho (`Fighter.updateVisuals` chama também com `this.companion`).
+- **Acácia:** `src/fx/acacia.js` (`acaciaStorm`: InstancedMesh de flores de 5 pétalas, queda balançando → redemoinho no alvo → chão; `showPolaroid`: a polaroide com o Símbolo na mão direita). `flowerRain` com `a.flowers` (Kaiser, castTime 0,6, olhos roxos, aviso "Acácia."); `mistField` usa o mesmo efeito. Amalia sem mudança.
+- **Combate (`Fighter.js`):** `approachVel` com `MOVE = { accel 0,08 s, decel 0,08 s }` (velocidade herdada limitada à de andar); golpe: embalo da corrida lido antes do `setState` + passo até o alvo (`CLOSE_STEP.max` 0,9 m) nos 3 golpes parados, um segmento só; segmentos de movimento com perfil 2·(1−u) (`seg.linear` desliga); defesa com amortecimento `0,6^(dt·60)`. Medido: arrancada ~80 ms, jab acerta até 2,2 m (antes 1,7), da corrida a 3 m.
+- Verificação: `npm run check`, `npm test` (151), navegador (Mia × Maedb, Artemis × Mia, Aguiar × Kaiser, Kaiser × Dante). Bateria de balanço NÃO rodada.
+
 ## v6.3.1 — A Aghata no Balcão
 
 - Versão: `VERSION` 6.3.0 → **6.3.1**. Data: 2026-12-07. Origem: dono, "melhore a Aghata na loja, olhe como está atualmente".

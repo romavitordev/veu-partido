@@ -1,5 +1,6 @@
 import { CAST_FX, emberBurst } from '../fx/vigiliaFx.js';
 import * as THREE from 'three';
+import { acaciaStorm, showPolaroid } from '../fx/acacia.js';
 import { BEATS } from '../config/elements.js';
 import { Timeline, yawTo, distXZ, forwardFromYaw, angleDiff, turnTowards, DEG } from '../core/util.js';
 import { COMBAT } from '../config/combat.js';
@@ -1107,7 +1108,21 @@ Object.assign(ABILITY_TYPES, {
         });
       }
       let rain = null;
+      // a.flowers (Kaiser, cânone): a polaroide com o Símbolo na mão erguida; os olhos abrem ROXOS e ele sussurra
+      // "Acácia." — aí as flores de verdade envolvem o alvo (fx/acacia.js)
+      if (a.flowers) {
+        showPolaroid(world, f, a.castTime + 0.2, a.color);
+        const head = () => (f.rig.joints.hd ? f.rig.joints.hd.getWorldPosition(new THREE.Vector3()) : f.chestPos()).add(new THREE.Vector3(0, 0.1, 0));
+        tl.add(a.castTime * 0.6, () => {
+          const eyes = world.fx.emitter({ rate: 30, follow: head, particle: { color: a.color, speed: 0.3, spread: 0.15, life: 0.35, size: 0.1 } });
+          world.after(0.6, () => eyes.stop());
+        });
+      }
       tl.add(a.castTime, () => {
+        if (a.flowers) {
+          f.notify('"ACÁCIA."', true);
+          return;
+        }
         world.fx.flash(f.chestPos(), { color: a.color, size: 1.6, life: 0.15 });
         // a salva para o céu (as flechas sobem e somem lá em cima)
         if (warn) {
@@ -1117,7 +1132,11 @@ Object.assign(ABILITY_TYPES, {
       });
       // a queda é agendada no mundo: com o aviso, quem lançou já volta a agir enquanto as flechas sobem
       const fall = () => {
-        rain = world.fx.emitter({
+        rain = a.flowers ? acaciaStorm(world, {
+          center: () => center,
+          wrap: () => (opp.state !== 'ko' && distXZ(opp.pos, center) <= a.radius + opp.radius ? opp : null),
+          radius: a.radius, duration: 0.15 + a.hits * a.interval, rate: 120, color: a.color,
+        }) : world.fx.emitter({
           rate: 120,
           follow: () => {
             const ang = Math.random() * Math.PI * 2;
@@ -4113,7 +4132,9 @@ Object.assign(ABILITY_TYPES, {
     },
   },
 
-  // Aguiar — Cães de Caça: assobia e um Rottweiler corre até a vítima, morde (prende e faz sangrar) e volta.
+  // Aguiar — Cães de Caça (cânone: os Rottweilers do acampamento atendem ao ASSOBIO; pedido do dono: vêm DOIS por assobio).
+  // Saem um de cada lado do Aguiar e cercam a vítima por ângulos diferentes: o primeiro que chega morde e PRENDE; o
+  // segundo chega pelo flanco, morde e faz sangrar (sem prender de novo). Depois os dois voltam correndo e somem.
   huntingDog: {
     start(f, a, world) {
       const opp = f.opponent;
@@ -4123,44 +4144,52 @@ Object.assign(ABILITY_TYPES, {
       f.yaw = yawTo(f.pos, opp.pos);
       f.anim.play('point', { restart: true, duration: 0.45 });
       world.audio.play('fearGaze', { pitch: 2.2, volume: 0.5 }); // assobio
-      tl.add(0.2, () => {
+      const count = a.count || 1;
+      let held = false; // só um cão prende por assobio
+      const spawn = (side, delay) => tl.add(0.2 + delay, () => {
         const dog = buildHuntingDog();
         const R = new THREE.Vector3(Math.cos(f.yaw), 0, -Math.sin(f.yaw));
-        const pos = f.pos.clone().addScaledVector(R, 0.9);
+        const pos = f.pos.clone().addScaledVector(R, 0.9 * side);
         dog.root.position.copy(pos);
         world.scene.add(dog.root);
         world.fx.burst(pos.clone().setY(0.5), { count: 14, color: 0x2a2420, kind: 'smoke', speed: 1.5, life: 0.5, size: 0.5 });
         let t = 0;
         let phase = 'run';
         let biteT = 0;
+        let hold = 0;
         const away = new THREE.Vector3();
+        const flank = new THREE.Vector3();
         world.addTicker({
           update(dt) {
             t += dt;
             const target = f.opponent;
             if (phase === 'run') {
               if (!target || target.state === 'ko' || t > a.maxRun) { phase = 'leave'; away.copy(dog.root.position).sub(f.pos).setY(0).normalize(); t = 0; return false; }
+              // corre em curva: mira um ponto ao lado da vítima (o lado de onde saiu) e fecha nela no fim
               const to = new THREE.Vector3(target.pos.x - pos.x, 0, target.pos.z - pos.z);
               const d = to.length();
-              dog.root.rotation.y = Math.atan2(to.x, to.z);
+              flank.set(-to.z, 0, to.x).normalize().multiplyScalar(side * Math.min(1.6, d * 0.35));
+              const aim = to.clone().add(flank);
+              dog.root.rotation.y = Math.atan2(aim.x, aim.z);
               if (d <= 0.9) {
                 if (!target.isInvulnerable()) {
-                  const res = applyHit(world, f, target, { damage: a.damage, kind: 'ability', knockback: 0, hitstun: 0.4, reaction: false, sound: 'bladeHit', color: 0x9a0010, pos: target.chestPos() });
+                  const first = !held;
+                  const res = applyHit(world, f, target, { damage: first ? a.damage : (a.damage2 ?? a.damage), kind: 'ability', knockback: 0, hitstun: 0.4, reaction: false, sound: 'bladeHit', color: 0x9a0010, pos: target.chestPos() });
                   if (typeof res === 'number' && target.state !== 'ko') {
-                    target.stun(a.hold, 'stagger');
+                    if (first) { held = true; target.stun(a.hold, 'stagger'); target.notify('MORDIDO', true); }
                     if (a.bleed) target.applyBleed(a.bleed, f);
-                    target.notify('MORDIDO', true);
                   }
                   world.fx.burst(target.chestPos(), { count: 18, color: 0x9a0010, speed: 3, life: 0.5, size: 0.16, gravity: 7 });
+                  hold = first ? a.hold : 0.35;
                 }
                 phase = 'bite';
                 biteT = 0;
                 return false;
               }
-              pos.addScaledVector(to.normalize(), Math.min(d - 0.85, a.speed * dt));
+              pos.addScaledVector(aim.normalize(), Math.min(d - 0.85, a.speed * dt));
             } else if (phase === 'bite') {
               biteT += dt;
-              if (biteT > a.hold) { phase = 'leave'; away.set(-Math.sin(dog.root.rotation.y), 0, -Math.cos(dog.root.rotation.y)); t = 0; }
+              if (biteT > hold) { phase = 'leave'; away.set(-Math.sin(dog.root.rotation.y), 0, -Math.cos(dog.root.rotation.y)); t = 0; }
             } else {
               pos.addScaledVector(away, a.speed * dt);
               dog.root.rotation.y = Math.atan2(away.x, away.z);
@@ -4176,7 +4205,8 @@ Object.assign(ABILITY_TYPES, {
           dispose() { world.scene.remove(dog.root); dog.dispose(); },
         });
       });
-      tl.end(0.45);
+      for (let i = 0; i < count; i++) spawn(i % 2 ? -1 : 1, i * (a.stagger ?? 0.18));
+      tl.end(0.45 + (count - 1) * (a.stagger ?? 0.18));
       return seqFrom(tl);
     },
   },
