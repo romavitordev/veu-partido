@@ -1,5 +1,12 @@
 # Registro administrativo de alterações
 
+## v6.4.1 — O Pé de Cabra no Lugar
+
+- Versão 6.4.0 → **6.4.1**. Origem: dono (print do retrato da Mia: "ainda está com a linha"; "o pé de cabra dela está ao contrário").
+- Causa da linha: no `renderPortraits` os contornos (`userData.isOutline`) de acessórios escondidos (pé de cabra fora do golpe) ficavam acesos; na luta o `Fighter` já os esconde. `portraits.js` agora esconde o contorno cujo `source` está oculto.
+- `miaCrowbar` (miaProps.js): barra, gancho e ponta espelhados no eixo da pegada (gancho em +0,45).
+- Verificação: retrato renderizado no navegador sem as linhas.
+
 ## v6.4.0 — Cães, Flores e Passos
 
 - Versão: `VERSION` 6.3.1 → **6.4.0**. Data: 2026-12-07. Origem: dono (reanálise dos kits; Aguiar com 2 cães; pets presos ao dono; Acácia feia; combate geral).

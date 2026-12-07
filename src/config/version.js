@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.4.0';
+export const VERSION = '6.4.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.4.1',
+    date: '2026-12-07',
+    title: 'O Pé de Cabra no Lugar',
+    items: [
+      'MIA: o pé de cabra estava de ponta-cabeça (agora o gancho fica na ponta certa) e o retrato da seleção não mostra mais as linhas pretas saindo dos punhos.',
+    ],
+  },
   {
     v: '6.4.0',
     date: '2026-12-07',

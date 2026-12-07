@@ -2,6 +2,9 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.4.1 — O Pé de Cabra no Lugar
+- MIA: o pé de cabra estava de ponta-cabeça (agora o gancho fica na ponta certa) e o retrato da seleção não mostra mais as linhas pretas saindo dos punhos.
+
 ## v6.4.0 — Cães, Flores e Passos
 - AGUIAR — CÃES DE CAÇA: o assobio agora chama DOIS Rottweilers, um de cada lado: o primeiro morde e prende, o segundo morde pelo flanco e faz sangrar.
 - PETS (Lupi, Gambá, Din): andam por conta própria — seguem a dona com atraso, fazem curva e freiam; com ela parada farejam em volta e encaram o inimigo. O Lupi, medroso, se esconde atrás da Mia.
