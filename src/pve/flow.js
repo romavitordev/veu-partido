@@ -26,7 +26,7 @@ import { PveUnlockScreen } from './unlockScreen.js';
 import { PveChoiceScreen } from './choiceScreen.js';
 import { PveHubScreen } from './hubScreen.js';
 import { fmtTime } from './pveHud.js';
-import { spin } from './economy.js';
+import { spin, bossIngredients } from './economy.js';
 import { TREE, FUSIONS, RELICS } from './upgrades.js';
 import { AGHATA_LINES, pickLine, buyLine } from './aghataShop.js';
 import { emptyData, loadPve, savePve, clearPve, profileOf, buyRank, refundTree, newAttempt, rewardBoss, endAttemptByDeath, discover, exportPve, parseBackup, describePve } from './save.js';
@@ -59,7 +59,7 @@ export function createPveFlow(ctx) {
     } else lines.push('Nenhuma tentativa em andamento.');
     lines.push(`Fases vencidas: ${DUNGEON_ORDER.filter((id) => phaseCleared(c, id)).length}/${DUNGEON_ORDER.length} · chefes derrotados: ${c.bossKills} · mortes: ${c.deaths}`);
     const free = ROSTER.length - lockedMap(data, ROSTER).size;
-    lines.push(`Moedas: <b>● ${data.coins || 0}</b> · personagens liberados: <b>${free}/${ROSTER.length}</b> (as moedas saem dos baús do mapa)`);
+    lines.push(`Moedas: <b>● ${data.coins || 0}</b> · ingredientes: <b>⚗ ${data.ingredients || 0}</b> · personagens liberados: <b>${free}/${ROSTER.length}</b> (as moedas saem dos baús do mapa)`);
     if (data.loadedFrom === 'prev') lines.push('<b>⚠ O save do Outro Lado estava corrompido: o jogo voltou para a cópia automática (o save de antes da última gravação). O arquivo quebrado ficou guardado.</b>');
     else if (data.loadedFrom === 'broken') lines.push('<b>⚠ O save do Outro Lado estava corrompido (ou é de outra versão) e não havia cópia automática: o jogo começou do zero. O arquivo antigo ficou guardado à parte; se tiver um BACKUP, importe-o.</b>');
     return lines.join('<br>');
@@ -106,6 +106,7 @@ export function createPveFlow(ctx) {
     else if (data.migratedCoins && !data.migrateSeen) { warn = `As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram ● ${data.migratedCoins} moedas.`; data.migrateSeen = true; save(); }
     const info = {
       coins: data.coins || 0,
+      ingredients: data.ingredients || 0,
       campaign: data.campaign,
       owned: ROSTER.length - lockedMap(data, ROSTER).size,
       total: ROSTER.length,
@@ -427,17 +428,22 @@ export function createPveFlow(ctx) {
       return;
     }
     dungeon.onReward = () => {
+      // os INGREDIENTES RITUALÍSTICOS do chefe (economy.js bossIngredients), uma vez por dungeon (o token do rewardBoss)
+      const ingr = bossIngredients(a.depth, (PVE_DIFFICULTIES[a.difficulty] || PVE_DIFFICULTIES.normal).coin);
       // online: cada computador guarda a recompensa do PRÓPRIO personagem
-      if (net0) { const mine = game.net && game.net.slot === 1 ? coopDef : def; if (mine) rewardBoss(data, mine.id, `${a.startedAt}:${a.depth}`); }
+      if (net0) { const mine = game.net && game.net.slot === 1 ? coopDef : def; if (mine) rewardBoss(data, mine.id, `${a.startedAt}:${a.depth}`, 0, ingr); }
       else {
-        rewardBoss(data, def.id, `${a.startedAt}:${a.depth}`);
+        rewardBoss(data, def.id, `${a.startedAt}:${a.depth}`, 0, ingr);
         if (coopDef && coopDef.id !== def.id) rewardBoss(data, coopDef.id, `${a.startedAt}:${a.depth}`);
       }
+      dungeon.hud && dungeon.hud.callout(`+${ingr} ⚗ INGREDIENTES RITUALÍSTICOS`, '#7affc8');
       save();
     };
     // FUSÃO descoberta: fica no save na hora (a tela DESCOBERTAS); devolve true se é a 1ª vez
     dungeon.onDiscover = (id) => { const fresh = discover(data, id); if (fresh) { dungeon.profile.discovered = data.discovered; save(); } return fresh; };
     // moedas dos baús: entram no save na hora (a morte não leva)
+    // INGREDIENTES: cada computador guarda os que ELE pegou (no save dele)
+    dungeon.onIngredients = (n) => { data.ingredients = (data.ingredients || 0) + n; save(); };
     // moedas: online, as de cada um andam igual nos dois computadores (net.coins); o save local recebe só as dele
     if (net0) {
       const me = game.net.slot;
@@ -646,7 +652,7 @@ export function createPveFlow(ctx) {
         const back = refundTree(data);
         save();
         audio.play('confirm');
-        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', back));
+        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `⚗ ${back.ingredients}`) + (back.coins ? ` E ● ${back.coins} moedas das melhorias antigas.` : ''));
         game.screen.render();
       }
       else if (c.startsWith('buy:')) {

@@ -32,6 +32,7 @@ import { OptionsScreen } from './ui/OptionsScreen.js';
 import { TouchControls, isTouchDevice } from './ui/touchControls.js';
 import { createPveFlow } from './pve/flow.js';
 import { pveBanned } from './pve/unlocks.js';
+import { PveRunMenu } from './pve/runMenu.js';
 import { registerPWA, InstallHint } from './ui/installHint.js';
 import { pinPrograms } from './core/programPin.js';
 
@@ -129,6 +130,7 @@ const game = {
   lastSelect: null,
 };
 window.__game = game; // depuração / testes
+window.__startMatch = (...a) => startMatch(...a); // depuração / testes: começa a luta com game.pick e game.mode já montados
 game.input = input;
 game.isBooted = () => booted;
 game.arenaThumbs = arenaThumbs; // depuração
@@ -238,6 +240,7 @@ async function startMatch() {
   const arena = ARENAS[game.arenaId] || ARENAS[DEFAULT_ARENA];
   const loading = new LoadingScreen(screens, { p1, p2, arena, cpu: game.mode.cpu, mode: game.mode.kind, portraits, thumb: arenaThumbs[game.arenaId] });
   setScreen('loading', loading);
+  audio.play('versus', { volume: 1.1 });
   const t0 = performance.now();
   // quadro de tela (ou 50 ms, se a janela estiver em segundo plano: na LAN o outro jogador não fica esperando)
   const frame = () => new Promise((r) => { requestAnimationFrame(() => r()); setTimeout(r, 50); });
@@ -1262,6 +1265,18 @@ function tick(dt) {
       const pauser = input.players.findIndex((p) => (!p.cpu && p.pressed.start) || (p.humanPressed && p.humanPressed.start && (p.cpu || p._virtual)));
       // treino: Select reinicia a posição
       if (game.match.training && input.players[0].humanPressed && input.players[0].humanPressed.select) game.match.resetTraining();
+      // OUTRO LADO: Select/Back (Tab) abre o menu da tentativa — build, mapa e Diário de Deus (pve/runMenu.js); pausa
+      // como o Start. Online não pausa (o outro computador seguiria): lá fica sem o menu
+      const runMenuBy = game.match.isDungeon && !game.net && game.match.phase !== 'over' ? input.players.findIndex((p) => !p.cpu && p.pressed.select) : -1;
+      if (runMenuBy >= 0 && pauser < 0) {
+        game.pausedBy = runMenuBy;
+        suspendPauseController(runMenuBy);
+        audio.stopAllLoops();
+        audio.play('select');
+        if (document.pointerLockElement) document.exitPointerLock();
+        setOverlay('pause', new PveRunMenu(screens, { audio, dungeon: game.match, owner: runMenuBy }));
+        break;
+      }
       if (pauser >= 0 && game.match.phase !== 'over') {
         openPause(pauser);
         break;

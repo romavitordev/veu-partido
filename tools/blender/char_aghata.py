@@ -177,7 +177,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()  # o quadril do jeans, unindo as pernas
 Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.17 * H, 0.125 * H, 0.11 * H))
 Hp.ell(Vector((0, 0.035 * H, hz - 0.06 * H)), (0.155 * H, 0.11 * H, 0.09 * H))
-b.add('jeansHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('jeansHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 
 # ================================================================ COTURNOS vermelhos de cadarço, sola preta
 for side in ('L', 'R'):

@@ -197,7 +197,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()
 Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.162 * H, 0.12 * H, 0.1 * H))
 Hp.ell(Vector((0, 0.012 * H, hz - 0.055 * H)), (0.146 * H, 0.1 * H, 0.075 * H))
-b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 
 # ================================================================ CABELO castanho ondulado, repartido de lado, abaixo dos ombros
 HC = Vector((hc.x, hc.y, hc.z))

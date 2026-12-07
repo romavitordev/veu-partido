@@ -3,6 +3,7 @@
 // comentando sobre o que ele escolheu"). PROPOSTA: todas as falas (escritas no tom dela: sorri antes de cortar).
 export const AGHATA_LINES = {
   hello: [
+    'Moeda eu não aceito mais pra isso. Trouxe ingredientes ritualísticos?',
     'Bem-vindo de volta. O que vai querer hoje?',
     'Ah, você sobreviveu. Que bom, eu ia sentir falta das moedas. O que vai ser?',
     'Entra, fecha a porta. O Outro Lado escuta. O que você precisa?',
@@ -23,9 +24,9 @@ export const AGHATA_LINES = {
     ressurreicao: ['…Você juntou tudo isso? Leva. Mas a morte cobra os juros depois.', 'Ressurreição. Eu nunca vendi uma dessas. Não desperdice.'],
     _: ['Boa escolha. Volta inteiro.'],
   },
-  poor: ['Sem moedas, sem negócio. Desce mais um pouco e volta.', 'Isso custa mais do que você tem. Os baús lá embaixo não se abrem sozinhos.'],
-  refundAsk: ['Quer desfazer tudo? Eu devolvo cada moeda. Aperta de novo pra confirmar.', 'Trocar de estratégia? Tudo bem, confirma que eu devolvo.'],
-  refund: ['Pronto. ● {n} de volta. Monta algo melhor dessa vez.', 'Desfeito. ● {n} na sua mão. Eu gosto de quem muda de ideia.'],
+  poor: ['Sem ingredientes, sem ritual. Procura nas gavetas e nos baús lá embaixo, e vence mais um chefe.', 'Isso pede mais ingredientes do que você tem. Personagem repetido no gacha também rende alguns.'],
+  refundAsk: ['Quer desfazer tudo? Eu devolvo cada ingrediente. Aperta de novo pra confirmar.', 'Trocar de estratégia? Tudo bem, confirma que eu devolvo.'],
+  refund: ['Pronto. {n} de volta. Monta algo melhor dessa vez.', 'Desfeito. {n} na sua mão. Eu gosto de quem muda de ideia.'],
   max: ['Essa já está no máximo. Nem eu consigo melhorar mais.', 'Mais que isso, só transcendendo. E eu não recomendo.'],
 };
 

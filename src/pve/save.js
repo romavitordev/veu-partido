@@ -25,7 +25,7 @@ function store(s) {
 export function emptyData() {
   // coins/unlocked: as MOEDAS dos baús e os personagens comprados com elas (pve/unlocks.js)
   // tree: as MELHORIAS PERMANENTES, uma árvore só para TODOS os personagens (pedido do dono, 2026-11-12), compradas com moedas
-  return { version: SAVE_VERSION, profiles: {}, coins: 0, unlocked: [], tree: {}, treeGlobal: true, campaign: { bestDepth: 0, bossKills: 0, deaths: 0, runs: 0, lastDungeon: null, bestTimes: {} }, attempt: null };
+  return { version: SAVE_VERSION, profiles: {}, coins: 0, ingredients: 0, ingrEra: true, unlocked: [], tree: {}, treeGlobal: true, campaign: { bestDepth: 0, bossKills: 0, deaths: 0, runs: 0, lastDungeon: null, bestTimes: {} }, attempt: null };
 }
 
 export function emptyProfile() {
@@ -71,6 +71,8 @@ export function normalizePve(raw, { version = SAVE_VERSION, migrations = MIGRATI
   const out = {
     ...base, ...d,
     coins: Number.isFinite(d.coins) ? Math.max(0, Math.floor(d.coins)) : 0,
+    ingredients: Number.isFinite(d.ingredients) ? Math.max(0, Math.floor(d.ingredients)) : 0,
+    ingrEra: !!d.ingrEra, // o emptyData já nasce na era dos ingredientes; um save antigo passa pela migração
     tree: d.tree && typeof d.tree === 'object' && !Array.isArray(d.tree) ? d.tree : {},
     unlocked: Array.isArray(d.unlocked) ? d.unlocked.filter((x) => typeof x === 'string') : [],
     campaign: { ...base.campaign, ...(d.campaign && typeof d.campaign === 'object' ? d.campaign : {}) },
@@ -78,6 +80,7 @@ export function normalizePve(raw, { version = SAVE_VERSION, migrations = MIGRATI
     attempt,
   };
   migrateTree(out);
+  migrateIngredients(out);
   return out;
 }
 
@@ -161,7 +164,7 @@ export function parseBackup(text) {
 // resumo de um save para a tela (o que vai entrar ao importar)
 export function describePve(d) {
   const levels = Object.values(d.profiles || {}).reduce((a, p) => a + Math.max(0, (p.level || 1) - 1), 0);
-  return { coins: d.coins || 0, unlocked: (d.unlocked || []).length, bestDepth: d.campaign.bestDepth || 0, bossKills: d.campaign.bossKills || 0, levels, attempt: !!d.attempt };
+  return { coins: d.coins || 0, ingredients: d.ingredients || 0, unlocked: (d.unlocked || []).length, bestDepth: d.campaign.bestDepth || 0, bossKills: d.campaign.bossKills || 0, levels, attempt: !!d.attempt };
 }
 
 export function profileOf(data, charId) {
@@ -171,11 +174,33 @@ export function profileOf(data, charId) {
   return p;
 }
 
-// o preço em MOEDAS de um grau (pedido do dono, 2026-11-12: "fixa e vale pra todos, são um pouco caras"): cada melhoria
-// tem o seu custo base (TREE[].cost) e o grau seguinte custa mais (base × (grau + 1)). PROPOSTA: os números
+// INGREDIENTES RITUALÍSTICOS (pedido do dono, 2026-12-06: "melhorias usarem outro tipo de dinheiro... sempre que vir um
+// personagem repetido no gacha ele recebe um pouco desse dinheiro diferente, ao invés desses 60 de volta"): a moeda das
+// MELHORIAS PERMANENTES. Vem em pouca quantidade: o repetido do gacha (economy.js DUP_INGREDIENTS) e a recompensa do chefe
+// (economy.js bossIngredients). As moedas (●) ficam para os personagens e para o que se compra lá embaixo.
+export const INGREDIENT = { icon: '⚗', name: 'Ingrediente Ritualístico', plural: 'Ingredientes Ritualísticos', short: 'ingredientes' };
+export const INGR_DIV = 25; // o custo antigo em moedas ÷ 25 (PROPOSTA: os números)
+
+// o preço de um grau em INGREDIENTES: cada melhoria tem o seu custo base (TREE[].cost ÷ INGR_DIV) e o grau seguinte custa
+// mais (base × (grau + 1)). PROPOSTA: os números
+export function treeCost(node, rank) {
+  const n = typeof node === 'string' ? TREE.find((x) => x.id === node) : node;
+  return Math.max(1, Math.round((n?.cost || 150) / INGR_DIV)) * (rank + 1);
+}
+// o preço antigo em MOEDAS (os graus comprados antes dos ingredientes voltam em moedas no DEVOLVER TUDO)
 export function treeCoinCost(node, rank) {
   const n = typeof node === 'string' ? TREE.find((x) => x.id === node) : node;
   return Math.round((n?.cost || 150) * (rank + 1));
+}
+
+// save de antes dos ingredientes (2026-12-06): os graus já comprados com moedas FICAM (ninguém perde melhoria); ficam
+// marcados em `treeLegacy` para que o DEVOLVER TUDO devolva esses em MOEDAS, como foram pagos
+export function migrateIngredients(d) {
+  if (d.ingrEra) return;
+  d.ingrEra = true;
+  d.ingredients = d.ingredients || 0;
+  const t = d.tree || {};
+  if (Object.keys(t).length) d.treeLegacy = { ...t };
 }
 
 // as FUSÕES já descobertas (upgrades.js FUSIONS), para sempre no save: a tela DESCOBERTAS
@@ -186,33 +211,44 @@ export function discover(data, id) {
   return true;
 }
 
-// comprar um grau da árvore GLOBAL com moedas (false: sem moedas ou no máximo)
+// comprar um grau da árvore GLOBAL com INGREDIENTES (false: sem ingredientes ou no máximo)
 export function buyRank(data, nodeId) {
   const node = TREE.find((n) => n.id === nodeId);
   if (!node) return false;
   data.tree = data.tree || {};
   const r = data.tree[nodeId] || 0;
   if (r >= node.ranks) return false;
-  const cost = treeCoinCost(node, r);
-  if ((data.coins || 0) < cost) return false;
-  data.coins -= cost;
+  const cost = treeCost(node, r);
+  if ((data.ingredients || 0) < cost) return false;
+  data.ingredients -= cost;
   data.tree[nodeId] = r + 1;
   return true;
 }
 
-// DEVOLVER TUDO (pedido do dono, 2026-11-13, "como no Vampire Survivors"): zera a árvore e devolve cada moeda gasta,
-// para montar outra build. Devolve quantas moedas voltaram
+// DEVOLVER TUDO (pedido do dono, 2026-11-13, "como no Vampire Survivors"): zera a árvore e devolve o que foi gasto, para
+// montar outra build. Devolve { ingredients, coins }: os graus de antes dos ingredientes voltam em moedas
 export function refundTree(data) {
   const back = treeSpent(data);
+  const coins = treeLegacyCoins(data);
   data.tree = {};
-  data.coins = (data.coins || 0) + back;
-  return back;
+  data.treeLegacy = null;
+  data.ingredients = (data.ingredients || 0) + back;
+  data.coins = (data.coins || 0) + coins;
+  return { ingredients: back, coins };
 }
 
-// o que já foi gasto na árvore (para a tela)
+// os INGREDIENTES já gastos na árvore (para a tela; os graus antigos, pagos em moedas, não contam)
 export function treeSpent(data) {
   let sum = 0;
-  for (const n of TREE) for (let r = 0; r < (data.tree?.[n.id] || 0); r++) sum += treeCoinCost(n, r);
+  const old = data.treeLegacy || {};
+  for (const n of TREE) for (let r = old[n.id] || 0; r < (data.tree?.[n.id] || 0); r++) sum += treeCost(n, r);
+  return sum;
+}
+// as MOEDAS que os graus de antes dos ingredientes custaram
+export function treeLegacyCoins(data) {
+  let sum = 0;
+  const old = data.treeLegacy || {};
+  for (const n of TREE) for (let r = 0; r < Math.min(old[n.id] || 0, data.tree?.[n.id] || 0); r++) sum += treeCoinCost(n, r);
   return sum;
 }
 
@@ -224,7 +260,7 @@ export function newAttempt({ charId, team = [], difficulty = 'normal', dungeon, 
 // chefe derrotado: +1 nível do personagem (o "veterano" que aparece nas telas) e as MOEDAS da recompensa (economy.js
 // bossBounty; os pontos por personagem saíram com a árvore global); a recompensa é dada UMA vez por dungeon (o `token`
 // impede duplicar ao recarregar)
-export function rewardBoss(data, charId, token, coins = 0) {
+export function rewardBoss(data, charId, token, coins = 0, ingredients = 0) {
   const p = profileOf(data, charId);
   p.rewarded = p.rewarded || [];
   if (token && p.rewarded.includes(token)) return false;
@@ -232,6 +268,7 @@ export function rewardBoss(data, charId, token, coins = 0) {
   p.level += 1;
   p.bossKills += 1;
   data.coins = (data.coins || 0) + coins;
+  data.ingredients = (data.ingredients || 0) + ingredients;
   data.campaign.bossKills += 1;
   return true;
 }

@@ -219,7 +219,7 @@ Hp.ell(Vector((0, 0.0, hz + 0.01 * H)), (0.19 * H, 0.132 * H, 0.1 * H))  # sobe 
 Hp.ell(Vector((0, 0.012 * H, hz - 0.05 * H)), (0.17 * H, 0.118 * H, 0.08 * H))
 Hp.ell(Vector((0, 0.008 * H, hz - 0.11 * H)), (0.11 * H, 0.1 * H, 0.06 * H))  # o gancho da calça (o fundo do tronco não aparece entre as pernas)
 b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body',
-      weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+      weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 
 # ================================================================ a JAQUETA DE VERÍSSIMO apoiada nos ombros (couro marrom, gola de lã)
 sL = sk['sL']

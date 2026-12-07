@@ -4,7 +4,8 @@
 //  LOJA (comprar direto): qualquer bloqueado, pelo preço da raridade — o caminho certo, porém mais caro.
 //  GACHA: uma vitrine de 6 personagens (2 comuns, 2 raros, 1 épico, 1 lendário; antes 10 — o dono achou demais) que TROCA A CADA 3 HORAS (igual para
 //  todo mundo: o sorteio usa o número da janela de 3 h como semente). Um giro custa SPIN_PRICE e sorteia a raridade pelas
-//  chances; dentro da raridade, um dos personagens da vitrine. Personagem repetido devolve DUP_REFUND moedas.
+//  chances; dentro da raridade, um dos personagens da vitrine. Personagem repetido dá um POUCO de Ingredientes
+//  Ritualísticos (DUP_INGREDIENTS, pela raridade), a moeda das melhorias permanentes (antes devolvia 60 moedas).
 //  Aos DOMINGOS o lendário sobe de 0,1% para 0,5%.
 // Renda (para calibrar os preços, PROPOSTA — medir com a bateria): no Normal uma dungeon rende ~40 moedas dos drops +
 // a recompensa do chefe (BOSS_BOUNTY, cresce com a profundidade e a dificuldade): ~80–100 por dungeon, ~300 numa
@@ -23,7 +24,9 @@ const TIER_RARITY = { 60: 'comum', 110: 'comum', 170: 'raro', 250: 'raro', 350: 
 
 // giro mais caro e épico mais raro (pedido do dono, 2026-11-13: "muito fácil de pegar um épico"; antes 150 e 9,9%)
 export const SPIN_PRICE = 200;
-export const DUP_REFUND = 60;
+// o REPETIDO (dono, 2026-12-06: "tem que vir bem pouco desse dinheiro diferente"): Ingredientes Ritualísticos pela
+// raridade do repetido, no lugar das 60 moedas de volta. PROPOSTA: os números
+export const DUP_INGREDIENTS = { comum: 2, raro: 3, epico: 6, lendario: 12 };
 export const SHOP_WINDOW_MS = 3 * 60 * 60 * 1000; // 3 h (dono, 2026-11-20: "pode diminuir o cooldown de 4h pra 3h"; antes 4 h)
 // chances do giro (somam 1). Domingo: o lendário pega 0,4% a mais, tirado do comum
 export const SPIN_ODDS = { comum: 0.71, raro: 0.25, epico: 0.039, lendario: 0.001 };
@@ -97,18 +100,19 @@ export function rollSpin(banner, rng = Math.random, date = new Date(), { pity = 
   return { id: s.id, rarity: s.rarity };
 }
 
-// gira e aplica no save: false sem moedas; senão { id, rarity, dup, refund }
+// gira e aplica no save: false sem moedas; senão { id, rarity, dup, ingredients }
 export function spin(data, banner, rng = Math.random, date = new Date()) {
   if ((data.coins || 0) < SPIN_PRICE) return false;
   data.coins -= SPIN_PRICE;
   const got = rollSpin(banner, rng, date, { pity: data.pity || 0, owned: data.unlocked || [] });
   const dup = (data.unlocked || []).includes(got.id) || !rarityOf(got.id);
-  if (dup) data.coins += DUP_REFUND;
+  const ingr = dup ? DUP_INGREDIENTS[got.rarity] || DUP_INGREDIENTS.comum : 0;
+  if (dup) data.ingredients = (data.ingredients || 0) + ingr;
   else data.unlocked = [...(data.unlocked || []), got.id];
   data.spins = (data.spins || 0) + 1;
   // o contador da garantia: zera com um lendário novo; senão sobe (para no máximo e espera a vitrine certa)
   data.pity = got.rarity === 'lendario' && !dup ? 0 : Math.min(PITY_SPINS, (data.pity || 0) + 1);
-  return { ...got, pity: !!got.pity, dup, refund: dup ? DUP_REFUND : 0 };
+  return { ...got, pity: !!got.pity, dup, ingredients: ingr };
 }
 
 // RECOMPENSA DO CHEFE em moedas: cresce com a profundidade e a dificuldade (coin da dificuldade em dungeons.js)
@@ -116,4 +120,11 @@ export function spin(data, banner, rng = Math.random, date = new Date()) {
 export const BOSS_BOUNTY = 70;
 export function bossBounty(depth = 1, coinMult = 1) {
   return Math.round(BOSS_BOUNTY * (1 + 0.15 * Math.max(0, depth - 1)) * coinMult);
+}
+
+// INGREDIENTES do chefe (2026-12-06): poucos, mais nas dificuldades altas e mais fundo (coin da dificuldade em dungeons.js).
+// Sem eles as melhorias ficariam presas à sorte do gacha. PROPOSTA: os números
+export const BOSS_INGREDIENTS = 3;
+export function bossIngredients(depth = 1, coinMult = 1) {
+  return Math.max(1, Math.round(BOSS_INGREDIENTS * (1 + 0.15 * Math.max(0, depth - 1)) * coinMult));
 }

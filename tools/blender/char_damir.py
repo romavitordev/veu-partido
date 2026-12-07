@@ -102,7 +102,7 @@ for side in ('L', 'R'):
     b.add('shoeSole' + side, sole_part((f.x, f.y - 0.045 * H, f.z - 0.012 * H), (0.094 * H, 0.24 * H, 0.024 * H), bevel=0.005), sole, region='k' + side, subdiv=0)
 Hp = Sculpt()
 Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.16 * H, 0.12 * H, 0.1 * H))
-b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, target=700), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, target=700), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 belt_ring = [(math.sin(a) * 0.162 * H, -math.cos(a) * 0.126 * H, hz + 0.06 * H) for a in [i / 28 * TAU for i in range(29)]]
 b.add('belt', rod(belt_ring, 0.014 * H, 6, caps=False, flat=(outward((0, 0)), 0.3)), beltm, region='torso', subdiv=0)
 b.add('buckle', box((0, -0.13 * H, hz + 0.06 * H), (0.035 * H, 0.008 * H, 0.026 * H), bevel=0.002), silver, region='torso', subdiv=0)

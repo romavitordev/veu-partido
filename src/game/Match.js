@@ -10,6 +10,9 @@ import { yawTo } from '../core/util.js';
 
 const ENTRANCE_WALK_TIME = 1.7;
 const READY_TIME = 0.9;
+// contagem antes de cada luta: [segundos, texto, cor, som, número]; 'FIGHT' vira o "LUTE!" traduzido
+const COUNTDOWN = [[0, '3', '#ffffff', 'count', 3], [0.45, '2', '#ffffff', 'count', 2], [0.9, '1', '#ffd84a', 'count', 1], [1.35, 'FIGHT', '#ffd84a', 'fightGo']];
+const COUNTDOWN_END = 1.35 + READY_TIME * 0.6;
 const POST_DIALOGUE_PAUSE = 1.0;
 
 // Partida: rodadas, cronômetro, K.O. e vitória. Usa o World para a luta em si.
@@ -158,9 +161,20 @@ export class Match {
       if (this.phaseTime >= this.entranceReadyAt && !this.entranceReadyShown) {
         this.entranceReadyShown = true;
         this.entranceReadyAt = Math.max(this.entranceReadyAt, this.phaseTime);
-        this.hud.callout(t('combat.fight'), '#ffd84a');
-        this.audio.play('confirm', { volume: 1.2 });
-      } else if (this.phaseTime >= this.entranceReadyAt + READY_TIME) {
+        this.countStep = 0;
+      }
+      if (this.entranceReadyShown) { // 3 → 2 → 1 → LUTE! depois das falas
+        const since = this.phaseTime - this.entranceReadyAt;
+        for (let i = 0; i < COUNTDOWN.length; i++) {
+          const [at, text, color, snd, n] = COUNTDOWN[i];
+          if (since >= at && this.countStep <= i) {
+            this.countStep = i + 1;
+            this.hud.callout(text === 'FIGHT' ? t('combat.fight') : text, color);
+            this.audio.play(snd, { volume: 1.2, n });
+          }
+        }
+      }
+      if (this.entranceReadyShown && this.phaseTime >= this.entranceReadyAt + COUNTDOWN_END) {
         this.phase = 'fight';
         this.phaseTime = 0;
         this.koPending = false;
@@ -203,16 +217,17 @@ export class Match {
       case 'intro': {
         w.update(dt, { simulate: false });
         for (const f of this.fighters) f.anim.play('idle');
-        const steps = [[0.1, t('combat.round', { n: this.round }), '#ffffff'], [1.0, t('combat.fight'), '#ffd84a']];
+        // ROUND N → 3 → 2 → 1 → LUTE!
+        const steps = [[0.1, t('combat.round', { n: this.round }), '#ffffff', 'roundCall'], ...COUNTDOWN.map(([at, ...r]) => [0.85 + at, ...r])];
         for (let i = 0; i < steps.length; i++) {
-          const [at, text, color] = steps[i];
+          const [at, text, color, snd, n] = steps[i];
           if (this.phaseTime >= at && this.countStep <= i) {
             this.countStep = i + 1;
-            this.hud.callout(text, color);
-            this.audio.play(i === steps.length - 1 ? 'confirm' : 'banner', { volume: 1.2 });
+            this.hud.callout(text === 'FIGHT' ? t('combat.fight') : text, color);
+            this.audio.play(snd, { volume: 1.2, n });
           }
         }
-        if (this.phaseTime > 1.9) {
+        if (this.phaseTime > 0.85 + COUNTDOWN_END) {
           this.phase = 'fight';
           for (const f of this.fighters) f.setState('idle');
         }

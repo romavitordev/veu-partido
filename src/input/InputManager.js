@@ -259,7 +259,7 @@ export class InputManager {
     if (pad) {
       // gatilhos (LT/RT) são analógicos: considera apertado acima de 35%
       const btn = (ids) => ids.some((id) => pad.buttons[id] && (pad.buttons[id].pressed || pad.buttons[id].value > 0.35));
-      if ((i === 0 || (i === 1 && this.coopLook)) && this.freeLook && btn(PL.interact || [1])) held.interact = true; // B: interagir perto de porta/gaveta/baú (senão é o ○)
+      if ((i === 0 || (i === 1 && this.coopLook)) && this.freeLook && btn(PL.interact || [7])) held.interact = true; // RT/R2: interagir perto de porta/gaveta/baú (senão é a defesa)
       for (const a of ACTIONS) if (a !== 'interact' && PL[a] && btn(PL[a])) held[a] = true;
       // analógico direito ◀/▶: TROCA o personagem em campo pelo da assistência 1/2
       // (as assistências são chamadas por L1/LB e R1/RB)

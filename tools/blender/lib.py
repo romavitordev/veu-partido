@@ -474,6 +474,16 @@ def auto_weights(sk, p, region=None):
     return {'chest': w_sp * w_ch, 'sp': w_sp * (1 - w_ch), 'hips': 1 - w_sp}
 
 
+def body_weights(sk, p):
+    """Como auto_weights(sk, p, None), mas NUNCA nos braços: para roupa do quadril/coxa (cós do jeans, saia larga).
+    Com os braços caídos na pose de repouso, as mãos ficam encostadas no quadril; a decisão pela posição jogava o cós
+    no osso da mão e, quando o braço mexia, esticava uma faixa da calça até a mão (a "linha do braço ao tronco")."""
+    H = sk.h
+    if p[2] < sk['hips'].z - 0.06 * H:
+        return auto_weights(sk, p, 'legL' if p[0] > 0 else 'legR')
+    return auto_weights(sk, p, 'torso')
+
+
 def skin(obj, arm, sk, region=None, weight_fn=None):
     """Cria grupos de vértices e o modificador Armature."""
     groups = {b[0]: obj.vertex_groups.new(name=b[0]) for b in BONES}

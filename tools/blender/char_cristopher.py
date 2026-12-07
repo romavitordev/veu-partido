@@ -146,7 +146,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()  # o quadril da calça, unindo as duas pernas
 Hp.ell(Vector((0, 0.0, hz - 0.03 * H)), (0.19 * H, 0.135 * H, 0.12 * H))
 Hp.ell(Vector((0, 0.04 * H, hz - 0.06 * H)), (0.17 * H, 0.12 * H, 0.1 * H))
-b.add('pantsHip', Hp.mesh(res=0.012, smooth=3, disp=lambda p: 0.002 * H * n3(p, 14), target=900), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.012, smooth=3, disp=lambda p: 0.002 * H * n3(p, 14), target=900), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 b.add('belt', rod([(math.sin(a) * 0.182 * H, -math.cos(a) * 0.13 * H, hz + 0.07 * H) for a in [i / 26 * TAU for i in range(27)]], 0.022 * H, 6, caps=False, flat=(outward((0, 0)), 0.3)),
       belt, region='torso', subdiv=0)
 b.add('buckle', box((0, -0.138 * H, hz + 0.07 * H), (0.07 * H, 0.012 * H, 0.05 * H), bevel=0.006), buckle, region='torso', subdiv=0)

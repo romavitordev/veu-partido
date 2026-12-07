@@ -2826,12 +2826,19 @@ Object.assign(ABILITY_TYPES, {
       const near = hostileNpcs().sort((x, y) => distXZ(x.pos, f.pos) - distXZ(y.pos, f.pos))[0];
       f.yaw = f.aimYaw != null ? f.aimYaw : oppOk(opp0) ? yawTo(f.pos, opp0.pos) : yawTo(f.pos, near.pos);
       const cam = f.rig.props.photoCamera;
+      const lantern = !cam && f.rig.props.lanternHand;
+      const flashColor = a.color ?? 0xffffff;
       const swap = (on) => {
-        if (cam) cam.visible = on;
-        if (f.rig.props.karambit) f.rig.props.karambit.visible = !on;
+        if (cam) {
+          cam.visible = on;
+          if (f.rig.props.karambit) f.rig.props.karambit.visible = !on;
+        } else if (lantern) {
+          if (on && lantern.userData && lantern.userData.lens) lantern.userData.lens.material.color.setHex(flashColor);
+          f.rig.showProp('lanternHand', on);
+        }
       };
       swap(true);
-      f.anim.play('film_cam', { restart: true, duration: a.windup + 0.35 });
+      f.anim.play(cam ? 'film_cam' : 'point', { restart: true, duration: a.windup + 0.35 });
       world.audio.play('ready', { volume: 0.5, pitch: 1.6 });
       tl.each((t) => {
         // o passo para trás enquanto ergue a câmera
@@ -2842,23 +2849,35 @@ Object.assign(ABILITY_TYPES, {
         } else { f.vel.x = 0; f.vel.z = 0; }
       });
       tl.add(a.windup, () => {
-        const at = cam && cam.userData.flash ? cam.userData.flash.getWorldPosition(new THREE.Vector3()) : f.chestPos();
-        world.fx.flash(at, { color: 0xffffff, size: 5, life: 0.18 });
-        world.fx.burst(at, { count: 22, color: 0xfff8e0, speed: 6, life: 0.25, size: 0.1 });
+        const at = cam && cam.userData.flash
+          ? cam.userData.flash.getWorldPosition(new THREE.Vector3())
+          : lantern && lantern.userData && lantern.userData.lens
+            ? lantern.userData.lens.getWorldPosition(new THREE.Vector3())
+            : f.chestPos();
+        world.fx.flash(at, { color: flashColor, size: 5, life: 0.18 });
+        world.fx.burst(at, { count: 22, color: flashColor === 0xffffff ? 0xfff8e0 : flashColor, speed: 6, life: 0.25, size: 0.1 });
         world.audio.play('blink', { volume: 0.9, pitch: 1.8 });
-        if (world.screenFlash) world.screenFlash('#ffffff', 0.05);
+        if (world.screenFlash) world.screenFlash('#' + new THREE.Color(flashColor).getHexString(), 0.05);
         const inCone = (pos) => distXZ(f.pos, pos) <= a.range && Math.abs(angleDiff(f.yaw, yawTo(f.pos, pos))) <= (a.arc * DEG) / 2;
         const stunT = a.flashStun ?? Math.min(1.2, (a.blind || 1.2) * 0.6); // o atordoamento da luz
         let hits = 0;
         const opp = f.opponent;
         if (oppOk(opp) && inCone(opp.pos)) {
+          // a luz paranormal (Mia) revela quem estava escondido na furtividade (Jae)
+          const veil = opp.findBuff && opp.findBuff('veil');
+          if (veil && a.color) {
+            veil.time = 0;
+            opp.notify('REVELADO!', true);
+            world.fx.burst(opp.chestPos(), { count: 16, color: flashColor, speed: 3, life: 0.4, size: 0.18 });
+            hits++;
+          }
           const looking = Math.abs(angleDiff(opp.yaw, yawTo(opp.pos, f.pos))) <= ((a.lookArc ?? 110) * DEG) / 2;
           if (opp.isInvulnerable() || !looking) opp.notify(looking ? 'DESVIOU DO FLASH' : 'DE COSTAS PARA O FLASH', true);
           else {
             blindFighter(world, opp, a.blind);
             opp.stun(stunT, 'stagger');
             opp.notify('OFUSCADO!', true);
-            world.fx.flash(opp.headPos ? opp.headPos() : opp.chestPos(), { color: 0xffffff, size: 2.4, life: 0.25 });
+            world.fx.flash(opp.headPos ? opp.headPos() : opp.chestPos(), { color: flashColor, size: 2.4, life: 0.25 });
             hits++;
           }
         }
@@ -4819,6 +4838,17 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       f.anim.play('sniper_kneel', { restart: true, duration: 0.5 });
+      // a.blood (Jaser — a Marca do Medo, riscada com o PRÓPRIO SANGUE como na cena dele criança): gotas caindo da mão
+      // enquanto ajoelha e desenha
+      if (a.blood) {
+        for (const at of [0.08, 0.17, 0.26]) {
+          tl.add(at, () => {
+            const F0 = forwardFromYaw(f.yaw);
+            world.fx.burst(new THREE.Vector3(f.pos.x + F0.x * 0.9, 0.35, f.pos.z + F0.z * 0.9), { count: 8, color: 0x8a0c14, speed: 1.2, life: 0.5, size: 0.07, up: -0.6 });
+          });
+        }
+        if (a.selfCost) f.health = Math.max(1, f.health - a.selfCost);
+      }
       tl.add(0.3, () => {
         if (f.shadowTrap) f.shadowTrap.remove();
         const F = forwardFromYaw(f.yaw);

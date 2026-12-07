@@ -734,48 +734,48 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## MIA
 
-*A Filha do Veríssimo: a investigadora que entrou no Perímetro atrás do pai, com o cachorro mais medroso da Ordem* · arma: A Espada Sombria, a Lanterna de Luz Paranormal, o Rádio do Déjà Vu e o Lupi
+*A Filha do Veríssimo: a investigadora que entrou no Perímetro atrás do pai, com o cachorro mais medroso da Ordem* · arma: O Pé de Cabra, a Pistola, a Lanterna UV, a Lanterna de Luz Paranormal, o Rádio do Déjà Vu e o Lupi
 
 ### Físico (○ / B)
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Corte de Sombra | 24 | 1.9 m |  |
-| ○ 2 | Volta da Lâmina | 25 | 1.9 m |  |
-| ○ 3 | Estocada | 28 | 2 m |  |
+| ○ 1 | Pé de Cabra, Jogo Bom | 25 | 1.8 m |  |
+| ○ 2 | Volta da Barra | 26 | 1.8 m |  |
+| ○ 3 | Ponta na Costela | 27 | 1.9 m |  |
 | ○ 4 | Chute Perseverante | 28 | 1.7 m |  |
-| ○ 5 | A Sombra Fecha | 52 | 2.1 m | finalizador: lança |
-| Frente + ○ | Corrida pelo Perímetro | 32 | 2.1 m |  |
-| Trás + ○ | Recua e Corta | 34 | 1.9 m | invulnerável no começo |
-| Lado + ○ | Giro de Sombra | 28 | 2.1 m |  |
-| No ar + ○ | Sombra do Alto | 32 | 2 m | desce com impacto |
-| ↑ + ○ (no combo) | Sombra para Cima | 34 | 2 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Lâmina no Chão | 40 | 1.9 m | finalizador: derruba |
+| ○ 5 | Quebra a Tábua | 54 | 2 m | finalizador: lança |
+| Frente + ○ | Corrida pelo Perímetro | 32 | 2 m |  |
+| Trás + ○ | Recua e Bate | 34 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Giro da Barra | 28 | 2 m |  |
+| No ar + ○ | Pancada do Alto | 32 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Alavanca | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | As Tábuas da Mansão | 42 | 1.9 m | finalizador: derruba |
 
-### Principal (□ / X): Luz Paranormal
+### Principal (□ / X): Pistola
 
-- Dano 22 · alcance 14 m · cooldown 1.2 s · custo 0
+- Dano 14 × 2 · alcance 26 m · cooldown 1.6 s · custo 0
 
 ### Habilidades
 
-- **Lupi, Pega!** — △ + ○ / Y + B · custo 16 · cooldown 9 s · dano 26 · alcance 8 m
-  O Lupi toma coragem, salta no adversário e morde (faz sangrar e para o adversário um instante). Precisa do adversário a até 8 m.
-- **Lanterna de Luz Paranormal** — △ + □ / Y + X · custo 18 · cooldown 12 s · alcance 8 m
-  Acende a Lanterna de Luz Paranormal na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,4 s e ATORDOADO por 0,8 s.
+- **Nocaute Furtivo** — △ + ○ / Y + B · custo 20 · cooldown 11 s · dano 30 · alcance 9 m
+  Apaga a lanterna, some no escuro e sai pelas costas do adversário (até 9 m) descendo o pé de cabra: 30 de dano e NOCAUTE (atordoado 1,2 s). Se ele estiver defendendo, só bate na guarda.
+- **Lanterna UV** — △ + □ / Y + X · custo 16 · cooldown 12 s · dano 8 · alcance 8 m
+  Aponta a Lanterna UV: quem estiver no feixe (até 8 m) ENVELHECE por 5 s — anda 25% mais devagar e leva 20% a mais dos golpes de perto (o pé de cabra quebra o que a luz apodreceu).
 - **Déjà Vu** — △ + L2 / Y + LT · custo 24 · cooldown 14 s
   Liga o Rádio do Déjà Vu: some na estática e volta para onde estava 5 s atrás, intocável no salto, recuperando metade da vida que perdeu nesses 5 s.
-- **Perito** — R2 + △ / RT + Y · custo 20 · cooldown 16 s
-  Concentra no que treinou: por 6 s a Espada Sombria e a Luz Paranormal batem 18% mais forte e ela ataca 10% mais rápido.
+- **Lanterna de Luz Paranormal** — R2 + △ / RT + Y · custo 18 · cooldown 13 s · alcance 8 m
+  Acende a luz verde do Cristal Paranormal na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,4 s e ATORDOADO por 0,8 s.
 - **Lupi, Late!** — R2 + × / RT + A · custo 18 · cooldown 12 s · dano 10 · alcance 4.5 m
   O Lupi pula na frente dela e late com tudo: quem estiver na frente (até 4,5 m) é empurrado e fica ATORDOADO de medo por 0,6 s. Quem estiver defendendo só é empurrado.
 
-### Especial: Enigma do Medo
+### Especial: Ritual de Imersão
 
 250 de dano · custo 50 · cooldown 14 s.
 
 ### Transformação: O Outro Final
 
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −10% de dano recebido, +6% de velocidade, recargas 30% mais rápidas, regenera 3 de vida/s, cura 10% na hora.
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 
@@ -1854,6 +1854,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Fica parado, olhando: o golpe ou tiro que chegar nessa janela ele já viu — desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
 - **Qual o Maior Medo de Todos?** — R2 + △ / RT + Y · custo 22 · cooldown 14 s · dano 24 · alcance 6 m
   Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
+- **A Marca do Medo** — R2 + × / RT + A · custo 18 · cooldown 13 s · dano 28
+  Corta a própria mão e risca a Marca do Medo com sangue no chão à frente (custa um pouco de vida). Quem pisar nela toma dano de Medo e fica PARALISADO de pavor por 1 s. Uma Marca por vez.
 
 ### Especial: Esse Final... Mais Uma Vez
 
@@ -1899,6 +1901,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Fica parado, olhando: o golpe ou tiro que chegar nessa janela ele já viu — desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
 - **Qual o Maior Medo de Todos?** — R2 + △ / RT + Y · custo 22 · cooldown 10.5 s · dano 24 · alcance 6 m
   Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
+- **A Marca do Medo** — R2 + × / RT + A · custo 18 · cooldown 9.8 s · dano 28
+  Corta a própria mão e risca a Marca do Medo com sangue no chão à frente (custa um pouco de vida). Quem pisar nela toma dano de Medo e fica PARALISADO de pavor por 1 s. Uma Marca por vez.
 
 ### Especial: A Escolha Impossível
 

@@ -5,7 +5,10 @@ import { part, toon, glowMat } from './rig.js';
 // (tools/blender/char_mia.py); aqui os três itens do cânone:
 //  - a ESPADA SOMBRIA (a lâmina preta de uma mão "completamente feita de sombras", que foi do Calisto), na mão direita;
 //  - a LANTERNA DE LUZ PARANORMAL (o Cristal Paranormal dentro, a luz ESVERDEADA), no cinto à esquerda;
-//  - o RÁDIO DO DÉJÀ VU (o rádio rachado com o brilho AZULADO nas rachaduras), no cinto atrás.
+//  - o RÁDIO DO DÉJÀ VU (o rádio rachado com o brilho AZULADO nas rachaduras), no cinto atrás;
+//  - (v6.0.0, remodel pelo cânone) a PISTOLA (o □) e o PÉ DE CABRA VERMELHO (o golpe para baixo), do "Arsenal" da wiki,
+//    que só aparecem na mão enquanto são usados; e o INTERVENTUS (a espada) agora SE FORMA DAS SOMBRAS quando ela ataca e
+//    se desfaz quando ela para ("uma lâmina preta ... que aparece e desaparece em pleno ar").
 // Mesma empunhadura de models/ordoProps.js (o cabo atravessa o punho fechado; a lâmina vai para −Y).
 const GRIP = -1.35;
 const FIST = -0.06;
@@ -101,10 +104,119 @@ export function dejaVuRadio() {
   return g;
 }
 
-export function addMiaProps(rig) {
+// a PISTOLA (arsenal da Mia: "arma de fogo padrão"): o ferrolho, o cano e a coronha, pretos (eixo -Y = cano, +Z = cima)
+export function miaPistol() {
+  const g = new THREE.Group();
+  const grip = part(new THREE.BoxGeometry(0.03, 0.045, 0.1), 0x1a1a1e);
+  grip.position.set(0, 0.004, -0.02);
+  grip.rotation.x = -0.25;
+  g.add(grip);
+  const slide = part(new THREE.BoxGeometry(0.032, 0.17, 0.04), 0x24252a);
+  slide.position.set(0, -0.055, 0.06);
+  g.add(slide);
+  const barrel = part(new THREE.CylinderGeometry(0.008, 0.008, 0.02, 6), 0x0c0c0e);
+  barrel.position.set(0, -0.145, 0.062);
+  g.add(barrel);
+  const guard = part(new THREE.TorusGeometry(0.02, 0.004, 4, 8, Math.PI), 0x1a1a1e);
+  guard.rotation.set(Math.PI / 2, Math.PI / 2, 0);
+  guard.position.set(0, -0.03, 0.02);
+  g.add(guard);
+  const muzzle = new THREE.Object3D();
+  muzzle.position.set(0, -0.155, 0.062);
+  g.add(muzzle);
+  g.userData.muzzle = muzzle;
+  g.rotation.x = -0.1;
+  g.position.y = -0.03;
+  return g;
+}
+
+// o PÉ DE CABRA VERMELHO ("um pé de cabra, vermelho e simples"): a barra com o gancho e a ponta achatada
+export function miaCrowbar() {
+  const g = new THREE.Group();
+  const red = 0xb82a20;
+  const bar = part(new THREE.CylinderGeometry(0.011, 0.011, 0.62, 6), red);
+  bar.position.y = -0.2;
+  g.add(bar);
+  const hook = part(new THREE.TorusGeometry(0.04, 0.011, 5, 10, Math.PI * 0.9), red);
+  hook.position.set(0.04, -0.51, 0);
+  hook.rotation.z = Math.PI;
+  g.add(hook);
+  const tip = part(new THREE.BoxGeometry(0.03, 0.05, 0.008), 0x8a8c90);
+  tip.position.set(0.0, 0.13, 0);
+  tip.rotation.z = 0.35;
+  g.add(tip);
+  return g;
+}
+
+// o INTERVENTUS SE FORMA E SE DESFAZ: cresce das sombras (escala + fumaça roxa) quando ela entra num golpe e some
+// depois de ~1,4 s parada. O Pé de Cabra entra no lugar dele só no golpe que pede (strike.prop === 'crowbar').
+const ARMED = new Set(['attack', 'special', 'ability', 'block', 'charging', 'dashing']);
+const _hand = new THREE.Vector3();
+const handBusy = (rig) => !!(
+  (rig.props.pistol && rig.props.pistol.visible)
+  || (rig.props.lanternHand && rig.props.lanternHand.visible)
+);
+
+function swordTicker(rig) {
+  const sw = rig.props.shadowSword;
+  const bar = rig.props.crowbar;
+  let k = 0;
+  let idle = 9;
+  return (dt, f) => {
+    const busy = handBusy(rig) || f.state === 'ranged';
+    const strike = f.state === 'attack' && f.combo && f.combo.strike;
+    const crow = !busy && !!(strike && strike.prop === 'crowbar');
+    if (bar && bar.visible !== crow && f.state !== 'special') rig.showProp('crowbar', crow);
+    idle = ARMED.has(f.state) && !crow && !busy ? 0 : idle + dt;
+    const want = idle < 1.4 && !busy ? 1 : 0;
+    const was = k;
+    k += (want - k) * Math.min(1, dt * (want ? 14 : 3.5));
+    if (want && was < 0.08 && k >= 0.08 && f.world && f.world.fx) {
+      // o estalo de sombra quando a lâmina aparece na mão
+      sw.getWorldPosition(_hand);
+      f.world.fx.burst(_hand, { count: 10, color: 0x3a1a5a, speed: 1.6, life: 0.4, size: 0.12, up: 0.4 });
+    }
+    sw.scale.setScalar(Math.max(0.001, k));
+    if (!busy && !crow) sw.visible = k > 0.02;
+    else sw.visible = false;
+  };
+}
+
+// O PÉ DE CABRA (cânone, Enigma do Medo: "uma arma que ela sentia que usaria pela investigação inteira") é a arma da
+// Mia de sempre: fica na mão o tempo todo (some só enquanto a pistola ou a lanterna estão na mão). O Interventus só vem no Outro Final.
+function crowbarTicker(rig) {
+  return (dt, f) => {
+    const want = f.state !== 'ranged' && !handBusy(rig);
+    if (rig.props.crowbar.visible !== want) rig.showProp('crowbar', want);
+  };
+}
+
+// form: a Mia depois do OUTRO FINAL (forms/mia_outro_final.js) — o Interventus aparecendo e sumindo no ar e as duas
+// mechas brancas (cânone: aparecem depois do Outro Final). A Mia de sempre esconde as mechas.
+export function addMiaProps(rig, { outro = false } = {}) {
   const sword = inFist(shadowSword());
   rig.sockets.handR.add(sword);
   rig.props.shadowSword = sword;
+  const pistol = miaPistol();
+  pistol.visible = false;
+  rig.sockets.handR.add(pistol);
+  rig.props.pistol = pistol;
+  rig.muzzle = pistol.userData.muzzle;
+  const crowbar = inFist(miaCrowbar());
+  crowbar.visible = false;
+  rig.sockets.handR.add(crowbar);
+  rig.props.crowbar = crowbar;
+  const lanternHand = paranormalLantern();
+  lanternHand.position.set(0, -0.02, 0.02);
+  lanternHand.visible = false;
+  rig.sockets.handR.add(lanternHand);
+  rig.props.lanternHand = lanternHand;
+  if (outro) (rig.tickers || (rig.tickers = [])).push(swordTicker(rig));
+  else {
+    sword.visible = false;
+    (rig.tickers || (rig.tickers = [])).push(crowbarTicker(rig));
+  }
+  if (rig.props.streaks) rig.showProp('streaks', outro);
   const lantern = paranormalLantern();
   lantern.rotation.set(0.2, 0, 0.25);
   lantern.position.set(0.11, -0.02, -0.05);
@@ -116,3 +228,5 @@ export function addMiaProps(rig) {
   rig.sockets.hip.add(radio);
   rig.props.radio = radio;
 }
+
+export const addMiaOutroProps = (rig) => addMiaProps(rig, { outro: true });

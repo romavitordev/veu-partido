@@ -101,7 +101,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()
 Hp.ell(Vector((0, 0.0, hz - 0.03 * H)), (0.15 * H, 0.112 * H, 0.12 * H))  # o gancho fechado (antes aparecia pele)
 Hp.ell(Vector((0, 0.01 * H, hz + 0.08 * H)), (0.14 * H, 0.104 * H, 0.08 * H))
-b.add('overallHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0016 * H * n3(p, 14), target=900), overall, region='torso', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('overallHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0016 * H * n3(p, 14), target=900), overall, region='torso', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 # polimento 2026-11-13 (banner de Calamidade): o macacão VESTIDO, com o PEITILHO até o peito e as ALÇAS cáqui por cima
 # dos ombros, cruzando nas costas (antes estava dobrado na cintura)
 def bib_keep(p):

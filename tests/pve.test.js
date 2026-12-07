@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { computeMods, rollChoices, gainXp, xpForLevel, activeSynergies, UPGRADES, TREE, chestCount, chestUpgrades, MAX_KIT, MAX_PASSIVE, slotsOf, rewardChoices, kitUpgrades, kitId, KIT_STEP, FUSIONS, fusionProgress } from '../src/pve/upgrades.js';
 import cindy from '../src/characters/cindy.js';
-import { loadPve, savePve, clearPve, emptyData, profileOf, buyRank, refundTree, treeCoinCost, migrateTree, rewardBoss, endAttemptByDeath, newAttempt, PVE_KEY, PVE_PREV_KEY, PVE_BROKEN_KEY, exportPve, parseBackup, describePve } from '../src/pve/save.js';
+import { loadPve, savePve, clearPve, emptyData, profileOf, buyRank, refundTree, treeCost, treeCoinCost, migrateTree, normalizePve, rewardBoss, endAttemptByDeath, newAttempt, PVE_KEY, PVE_PREV_KEY, PVE_BROKEN_KEY, exportPve, parseBackup, describePve } from '../src/pve/save.js';
 import { DUNGEONS, DUNGEON_ORDER, rollRouteLength, rollExits, chestChance, pickNextDungeon, advanceAfterClear, validDungeons, isAllowed, rollHeal, depthScale, PVE_DIFFICULTIES } from '../src/pve/dungeons.js';
 import { CPU_LEVELS } from '../src/ai/CpuController.js';
 import { Closet, PeekingCrack, ESPREITADOR_CFG } from '../src/pve/espreitador.js';
@@ -55,11 +55,13 @@ test('salvamento: chave própria, árvore GLOBAL por moedas, a morte só apaga a
   assert.ok(!rewardBoss(d, 'kaiser', 'run1:1'), 'a mesma recompensa não vale duas vezes');
   assert.equal(profileOf(d, 'kaiser').level, 2);
   assert.equal(profileOf(d, 'arthur').level, 1, 'o nível é de cada personagem');
-  assert.ok(!buyRank(d, 'vida'), 'sem moedas');
-  d.coins = treeCoinCost('vida', 0) + treeCoinCost('vida', 1) - 1;
+  d.coins = 99999;
+  assert.ok(!buyRank(d, 'vida'), 'sem ingredientes (moeda não compra melhoria)');
+  d.ingredients = treeCost('vida', 0) + treeCost('vida', 1) - 1;
   assert.ok(buyRank(d, 'vida'));
   assert.ok(!buyRank(d, 'vida'), 'o 2º grau custa mais');
-  assert.equal(d.coins, treeCoinCost('vida', 1) - 1);
+  assert.equal(d.ingredients, treeCost('vida', 1) - 1);
+  assert.equal(d.coins, 99999);
   savePve(d, s);
   assert.deepEqual([...s.m.keys()], [PVE_KEY]);
   const back = loadPve(s);
@@ -384,20 +386,20 @@ test('gacha: a garantia (pity) traz o lendário da vitrine a cada PITY_SPINS gir
   assert.equal(d.pity, PITY_SPINS);
 });
 
-test('loja da Aghata: DEVOLVER TUDO devolve cada moeda; a Ressurreição é cara e liga o revive', () => {
+test('loja da Aghata: DEVOLVER TUDO devolve cada ingrediente; a Ressurreição é cara e liga o revive', () => {
   const d = emptyData();
-  d.coins = 5000;
+  d.ingredients = 500;
   assert.ok(buyRank(d, 'vida'));
   assert.ok(buyRank(d, 'vida'));
   assert.ok(buyRank(d, 'dano'));
-  const spent = 5000 - d.coins;
-  assert.equal(refundTree(d), spent);
-  assert.equal(d.coins, 5000);
+  const spent = 500 - d.ingredients;
+  assert.deepEqual(refundTree(d), { ingredients: spent, coins: 0 });
+  assert.equal(d.ingredients, 500);
   assert.deepEqual(d.tree, {});
   const res = TREE.find((n) => n.id === 'ressurreicao');
   assert.ok(res && res.ranks === 1);
-  const rest = TREE.filter((n) => n !== res).reduce((a, n) => a + Array.from({ length: n.ranks }, (_, r) => treeCoinCost(n, r)).reduce((x, y) => x + y, 0), 0);
-  assert.ok(treeCoinCost(res, 0) >= rest * 0.6, 'a Ressurreição custa perto de toda a loja junta');
+  const rest = TREE.filter((n) => n !== res).reduce((a, n) => a + Array.from({ length: n.ranks }, (_, r) => treeCost(n, r)).reduce((x, y) => x + y, 0), 0);
+  assert.ok(treeCost(res, 0) >= rest * 0.6, 'a Ressurreição custa perto de toda a loja junta');
   assert.ok(computeMods([], { ressurreicao: 1 }).revive);
   assert.ok(Math.abs(computeMods(['certeiro'], { precisao: 3 }).crit - 0.16) < 1e-9, 'o Golpe Certeiro do baú soma por cima da Precisão');
 });
@@ -682,4 +684,35 @@ test('fase velada: abre vencendo a anterior ou por um requisito secreto (campaig
   assert.equal(phaseUnlocked({ phases: [a] }, b), true);
   assert.equal(phaseUnlocked({ phases: [], revealed: [c] }, c), true, 'o segredo abre sem vencer a anterior');
   assert.equal(phaseUnlocked({ phases: [], revealed: [c] }, b), false);
+});
+
+test('ingredientes: save antigo guarda as melhorias compradas com moedas e devolve em moedas; repetido rende pouco', async () => {
+  const { spin, shopBanner, rarityOf, SPIN_PRICE, DUP_INGREDIENTS, bossIngredients } = await import('../src/pve/economy.js');
+  const { ROSTER } = await import('../src/characters/index.js');
+  const { pveBanned } = await import('../src/pve/unlocks.js');
+  const old = normalizePve({ version: 1, coins: 10, treeGlobal: true, tree: { vida: 2 }, profiles: {}, campaign: {} });
+  assert.ok(old.ingrEra);
+  assert.equal(old.tree.vida, 2, 'as melhorias antigas continuam');
+  assert.equal(old.ingredients, 0);
+  const back = refundTree(old);
+  assert.equal(back.coins, treeCoinCost('vida', 0) + treeCoinCost('vida', 1), 'o que foi pago em moedas volta em moedas');
+  assert.equal(old.coins, 10 + back.coins);
+  // repetido no gacha: poucos ingredientes, nenhuma moeda de volta
+  const ids = ROSTER.filter((c) => !pveBanned(c) && rarityOf(c.id)).map((c) => c.id);
+  const b = shopBanner(ids, 1e12);
+  const d = emptyData();
+  d.coins = SPIN_PRICE * 2;
+  const first = spin(d, b, () => 0);
+  d.unlocked = [...new Set([...d.unlocked, ...b.slots.map((x) => x.id)])];
+  const r = spin(d, b, () => 0);
+  assert.ok(r.dup && first);
+  assert.equal(d.coins, 0, 'repetido não devolve moeda');
+  assert.equal(d.ingredients, DUP_INGREDIENTS[r.rarity]);
+  assert.ok(DUP_INGREDIENTS.comum <= 3 && treeCost('vida', 0) > DUP_INGREDIENTS.comum, 'vem pouco: um grau pede mais de um repetido');
+  const { rollLoot, LOOT_ODDS } = await import('../src/pve/unlocks.js');
+  const o = LOOT_ODDS.drawer;
+  const at = o.coins + o.xp + o.heal + o.ingr / 2; // a fatia do ingrediente fica depois da cura
+  assert.deepEqual(rollLoot('drawer', () => at, 1), { kind: 'ingr', amount: 1 }, 'o ingrediente também cai na partida');
+  assert.ok(o.ingr < 0.1, 'raro');
+  assert.ok(bossIngredients(1, 1) >= 1 && bossIngredients(5, 2.6) > bossIngredients(1, 1));
 });

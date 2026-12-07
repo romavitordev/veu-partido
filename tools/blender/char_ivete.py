@@ -214,7 +214,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()
 Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.164 * H, 0.122 * H, 0.1 * H))
 Hp.ell(Vector((0, 0.012 * H, hz - 0.055 * H)), (0.148 * H, 0.102 * H, 0.075 * H))
-b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 belt_ring = [(math.sin(a) * 0.17 * H, -math.cos(a) * 0.128 * H, hz + 0.05 * H) for a in [i / 28 * TAU for i in range(29)]]
 b.add('belt', rod(belt_ring, 0.017 * H, 6, caps=False, flat=(outward((0, 0)), 0.3)), beltm, region='torso', subdiv=0)
 b.add('buckle', box((0, -0.133 * H, hz + 0.05 * H), (0.04, 0.01, 0.03), bevel=0.004), silver, region='torso', subdiv=0)

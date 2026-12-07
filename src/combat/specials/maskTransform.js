@@ -1,9 +1,11 @@
 import * as THREE from 'three';
-import { Timeline, forwardFromYaw } from '../../core/util.js';
+import { Timeline, forwardFromYaw, yawTo } from '../../core/util.js';
 import { faceClose, orbit, lowAngle, socketClose } from '../../camera/shots.js';
 import { transform } from '../forms.js';
 import { hostMask } from '../../models/weapons.js';
 import { MATERIAL_TEXTURES } from '../../models/textures.js';
+import { sigilMap } from '../../fx/vigiliaFx.js';
+import { buildLupi } from '../../models/lupi.js';
 
 // PÔR A MÁSCARA (transformação). Para os Mascarados a máscara é o momento em que a Intenção de Assassino desperta —
 // só acontece aqui, na Transformação (Barra cheia + vida baixa, segurando △), nunca como habilidade comum:
@@ -110,6 +112,31 @@ function beastTongue(len) {
     grow(k) { mesh.userData.k = k; geo.setDrawRange(0, Math.round(Math.max(0, Math.min(1, k)) * TS) * per); },
     dispose() { if (mesh.parent) mesh.parent.remove(mesh); geo.dispose(); mat.dispose(); },
   };
+}
+
+// AS DUAS MÃOS GIGANTES DO ENIGMA DO MEDO (cena 'outroFinal' — Mia): palma escura com cinco dedos compridos em garra
+// que se fecham dos dois lados para apagá-la da Realidade
+function enigmaHand(side = 1) {
+  const g = new THREE.Group();
+  const dark = new THREE.MeshStandardMaterial({ color: 0x090610, roughness: 0.7, metalness: 0.1, emissive: 0x1a0c2a, emissiveIntensity: 0.45, transparent: true, opacity: 0.94 });
+  const rim = new THREE.MeshBasicMaterial({ color: 0x8a6aff, transparent: true, opacity: 0.28, wireframe: true });
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 0.16), dark);
+  g.add(palm);
+  const palmRim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.73, 0.17), rim);
+  g.add(palmRim);
+  // 4 dedos + polegar curvados para dentro
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), dark);
+    f.position.set(side * -0.06, 0.56 - i * 0.01, (i - 1.5) * 0.12);
+    f.rotation.z = side * 0.38;
+    g.add(f);
+  }
+  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.3, 4, 8), dark);
+  thumb.position.set(side * -0.14, 0.12, 0.24);
+  thumb.rotation.set(0.4, 0, side * 0.55);
+  g.add(thumb);
+  g.userData.mats = [dark, rim];
+  return g;
 }
 
 export const maskTransform = {
@@ -769,6 +796,121 @@ export const maskTransform = {
       });
       lateCleanup = true; // a chuva, a gosma e o céu vermelho ficam até o fim do epílogo
       total = 5.0;
+    } else if (scene === 'outroFinal') {
+      // MIA — O OUTRO FINAL ("Profecia do Desassombrado"):
+      //  1) as duas mãos gigantes do Enigma do Medo surgem dos lados e se fecham em volta dela ·
+      //  2) ela é APAGADA da Realidade (fica invisível no clarão frio) ·
+      //  3) o LUPI — o único que lembra dela — entra latindo no centro enquanto o sigilo verde da Imersão acende ·
+      //  4) as mãos se desfazem, ela volta transformada com as duas mechas brancas e ergue o Interventus
+      const IM_GREEN = 0x6aff9a;
+      const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      const center = f.chestPos();
+      f.anim.play('concentrate', { restart: true, duration: 1.5 });
+      lightColor = new THREE.Color(0x8a6aff);
+      lightTo = 3;
+      world.audio.play('heartbeat', { volume: 0.7 });
+      world.cameraRig.playShots([
+        orbit(f, { dur: 1.4, radius: 3.8, height: 1.5, a0: -0.4, a1: 0.4, lookH: 1.2, fov: 44 }),
+        faceClose(f, { dur: 1.3, from: 2.8, to: 1.8, side: 0.45, height: 0.7, fov: 42 }),
+        lowAngle(f, { dur: 1.4, dist: 3.4, side: -0.5 }),
+      ]);
+      tl.add(0.25, () => world.specialBanner(f, sp, sp.name));
+      // 1: as duas mãos gigantes se materializam nos lados e vão fechando
+      const leftH = enigmaHand(1);
+      const rightH = enigmaHand(-1);
+      leftH.position.copy(center).addScaledVector(right, 2.1);
+      rightH.position.copy(center).addScaledVector(right, -2.1);
+      leftH.lookAt(center);
+      rightH.lookAt(center);
+      world.scene.add(leftH, rightH);
+      scrap.push(() => { world.scene.remove(leftH); world.scene.remove(rightH); });
+
+      // sigilo da Imersão no chão
+      const sGeo = new THREE.PlaneGeometry(3.8, 3.8);
+      const sMat = new THREE.MeshBasicMaterial({ map: sigilMap(), color: IM_GREEN, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+      const sigil = new THREE.Mesh(sGeo, sMat);
+      sigil.rotation.x = -Math.PI / 2;
+      sigil.position.set(f.pos.x, 0.06, f.pos.z);
+      sigil.scale.setScalar(0.1);
+      world.scene.add(sigil);
+      scrap.push(() => { world.scene.remove(sigil); sGeo.dispose(); sMat.dispose(); });
+
+      // Lupi temporário (ou separado do corpo dela que some na tela): fica no chão latindo pela dona
+      const lupi = buildLupi();
+      lupi.root.position.copy(f.pos).addScaledVector(right, 0.75).addScaledVector(fwd, 0.45);
+      lupi.root.rotation.y = yawTo(lupi.root.position, f.pos);
+      lupi.root.visible = false;
+      world.scene.add(lupi.root);
+      scrap.push(() => { world.scene.remove(lupi.root); lupi.dispose && lupi.dispose(); });
+
+      let erased = false;
+      let imPulse = 0;
+      tl.each((time, dt) => {
+        if (time < 1.35) {
+          const k = Math.min(1, time / 1.35);
+          const ease = k * k;
+          leftH.position.copy(center).addScaledVector(right, 2.1 - 1.55 * ease);
+          rightH.position.copy(center).addScaledVector(right, -2.1 + 1.55 * ease);
+        } else if (time < 2.95) {
+          const shake = Math.sin(time * 28) * 0.03;
+          leftH.position.y = center.y + shake;
+          rightH.position.y = center.y - shake;
+          if (imPulse > 0) {
+            imPulse += dt;
+            sMat.opacity = Math.min(0.95, imPulse * 1.4);
+            sigil.scale.setScalar(Math.min(1, 0.1 + imPulse * 1.1));
+            sigil.rotation.z += dt * 0.6;
+            lupi.update(dt, { gait: 0, crouch: 0, open: Math.abs(Math.sin(imPulse * 10)) });
+          }
+        }
+      });
+      // 2: as mãos fecham — a Mia é apagada da Realidade
+      tl.add(1.35, () => {
+        erased = true;
+        if (f.rig.body) f.rig.body.visible = false;
+        if (f.companion && f.companion.m) f.companion.m.root.visible = false;
+        lupi.root.visible = true;
+        world.fx.distort(center, { color: 0x8a6aff, radius: 3.0, life: 0.7 });
+        world.fx.flash(center, { color: 0xffffff, size: 3.5, life: 0.25 });
+        world.screenFlash && world.screenFlash('#0a0614', 0.22);
+        world.audio.play('fearGaze', { volume: 0.75, pitch: 0.55 });
+        lightTo = 1.5;
+      });
+      // 3: o Lupi late para trazer a dona de volta pela Imersão
+      tl.add(1.85, () => {
+        imPulse = 0.01;
+        lightColor = new THREE.Color(IM_GREEN);
+        lightTo = 8;
+        world.audio.play('bark', { volume: 1.0, pitch: 1.0 });
+        world.audio.play('ritual', { volume: 0.85, pitch: 1.25 });
+        for (let i = 0; i < 3; i++) {
+          world.fx.ring(lupi.root.position.clone().setY(0.45), { color: i === 1 ? IM_GREEN : 0xf4f2ee, radius: 0.8 + i * 0.7, life: 0.55 + i * 0.1 });
+        }
+      });
+      tl.add(2.45, () => {
+        world.audio.play('bark', { volume: 1.0, pitch: 1.1 });
+        world.fx.burst(center, { count: 40, color: IM_GREEN, speed: 4.5, up: 1.5, life: 0.7, size: 0.2 });
+      });
+      // 4: as mãos se desfazem e ela volta em O Outro Final
+      tl.add(2.95, () => {
+        if (erased && f.rig.body) f.rig.body.visible = true;
+        if (f.companion && f.companion.m) f.companion.m.root.visible = true;
+        world.fx.burst(center, { count: 55, color: 0xf4f2ee, speed: 6, life: 0.8, size: 0.24 });
+        world.fx.flash(center, { color: IM_GREEN, size: 4.2, life: 0.25 });
+        world.screenFlash && world.screenFlash('#e8fff2', 0.2);
+        world.audio.play('powerUp', { volume: 0.9 });
+      });
+      scrap.push(() => {
+        if (f.rig && f.rig.body) f.rig.body.visible = true;
+        if (f.companion && f.companion.m) f.companion.m.root.visible = true;
+      });
+      transformAt = 3.0;
+      epilogue = () => {
+        f.anim.play('victory', { restart: true, duration: 0.9 });
+        world.fx.burst(f.chestPos(), { count: 25, color: 0x3a1a5a, speed: 3, life: 0.6, size: 0.18 });
+        world.cameraRig.playShots([faceClose(f, { dur: 1.1, from: 2.1, to: 1.4, side: 0.3, height: hy, fov: 38 })]);
+      };
+      total = 4.15;
     } else {
       f.anim.play(sp.anim || 'concentrate', { restart: true, duration: 1.5 });
       world.cameraRig.playShots([

@@ -155,6 +155,28 @@ export default {
       color: GREEN,
       ai: { when: 'close' },
     },
+    {
+      // R2 + × A MARCA DO MEDO (cânone do Enigma do Medo: o Jaser criança desenha a Marca do Medo com o próprio sangue):
+      // ajoelha, corta a mão e risca a Marca no chão à frente; quem pisa toma dano de Medo e fica paralisado de pavor.
+      // PROPOSTA os números e o custo de vida (o sangue é dele)
+      id: 'marcaDoMedo',
+      name: 'A Marca do Medo',
+      input: 'block+jump',
+      type: 'shadowTrap',
+      blood: true,
+      selfCost: 30,
+      description: 'Corta a própria mão e risca a Marca do Medo com sangue no chão à frente (custa um pouco de vida). Quem pisar nela toma dano de Medo e fica PARALISADO de pavor por 1 s. Uma Marca por vez.',
+      energyCost: 18,
+      cooldown: 13,
+      radius: 1.5,
+      damage: 28,
+      stun: 1.0,
+      label: 'A MARCA DO MEDO',
+      life: 14,
+      element: 'medo',
+      color: 0x9a1020,
+      ai: { when: 'close' },
+    },
   ],
 
   // ESSE FINAL... MAIS UMA VEZ (PROPOSTA; cânone: a frase e a luta que se repete na Catedral): ele avança como em todas

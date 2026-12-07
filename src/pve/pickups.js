@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { feedback } from './feedback.js';
 
-const PICK_COLORS = { heal: 0x7dffb0, coins: 0xffc040, xp: 0x6ad1ff, proof: 0xc8d8f0, reward: 0xf2c230, ink: 0xd8702a };
-const small = (k) => k === 'heal' || k === 'coins' || k === 'xp';
+const PICK_COLORS = { ingr: 0x5affc0, heal: 0x7dffb0, coins: 0xffc040, xp: 0x6ad1ff, proof: 0xc8d8f0, reward: 0xf2c230, ink: 0xd8702a };
+const small = (k) => k === 'heal' || k === 'coins' || k === 'xp' || k === 'ingr';
 
 // pode tomar a poção: perdeu vida (um pouco que seja) e nada bloqueia a cura agora
 const canHeal = (p) => p.health < p.maxHealth - 0.5 && !(p.findBuff && p.findBuff('noHeal'));
@@ -29,6 +29,14 @@ export class Pickup {
       neck.position.y = 0.2;
       const halo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 8), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false }));
       g.add(glass, neck, halo);
+    } else if (kind === 'ingr') {
+      // o INGREDIENTE RITUALÍSTICO: um frasquinho verde-água com um cristal dentro (a moeda das melhorias)
+      const col = PICK_COLORS.ingr;
+      const flask = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, toneMapped: false }));
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
+      gem.position.y = -0.04;
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }));
+      g.add(flask, gem, halo);
     } else if (kind === 'coins' || kind === 'xp' || kind === 'proof' || kind === 'ink') {
       // MOEDAS (o disco dourado), EXPERIÊNCIA (o cristal azul) e a PROVA da Degolificada (o papel com o brilho do Medo)
       const col = PICK_COLORS[kind];
@@ -103,7 +111,7 @@ export class Pickup {
       w.ui && w.ui.popup(p.index, `+${got} VIDA`, '#7dffb0');
     } else if (small(this.kind)) {
       // as moedas tocam o som no giveCoins (antes tocava duas vezes: aqui e lá)
-      if (this.kind !== 'coins') feedback(w, this.kind === 'xp' ? 'xp' : 'coin');
+      if (this.kind !== 'coins' && this.kind !== 'ingr') feedback(w, this.kind === 'xp' ? 'xp' : 'coin');
     } else {
       feedback(w, 'bigPickup', { at: this.pos, color: PICK_COLORS[this.kind] ?? 0xf2c230 });
     }

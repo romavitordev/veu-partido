@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '5.58.5';
+export const VERSION = '6.0.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,22 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.0.0',
+    date: '2026-12-06',
+    title: 'Enigma do Medo',
+    items: [
+      'NOVA LUTADORA — MIA + LUPI (Enigma do Medo, Ordo Realitas): a filha do Senhor Veríssimo entra acompanhada do cão Lupi, que se encolhe quando ela apanha, morde de tempos em tempos e late para assustar monstros. Arsenal fiel ao jogo: Pé de Cabra vermelho, Pistola no □, Nocaute Furtivo (apaga a lanterna, some no escuro e acerta pelas costas atordoando sem defesa), Lanterna UV (envelhece quem toca: anda mais devagar e leva mais dano de perto), Lanterna de Luz Paranormal (ofusca quem olha e revela quem estava escondido no furtivo), Rádio do Déjà Vu (volta para onde estava 5 s antes recuperando metade da vida perdida) e o especial Ritual de Imersão.',
+      'TRANSFORMAÇÃO DA MIA — O OUTRO FINAL: as duas mãos gigantes do Enigma do Medo a apagam da Realidade e o Lupi — o único que lembra dela — a traz de volta pela Imersão. Ela retorna com as duas mechas brancas no cabelo e o Interventus, a lâmina de sombras que aparece em cada golpe e some em pleno ar.',
+      'NOVO LUTADOR — JASER STRACH (Enigma do Medo, Culto do Medo): o Desassombrado da Catedral, armado com a Espada e as correntes que só ele vê — A Visão, A Marca do Medo (risca o chão com o próprio sangue e paralisa quem pisa), Corrente do Destino, Correntes do Perímetro, Não Existe Medo e o especial Esse Final... Mais Uma Vez. Transformação (também selecionável à parte): O DESASSOMBRADO, livre das correntes e com o especial A Escolha Impossível.',
+      'Falas de abertura, de vitória e retratos novos da Mia, do Jaser, de O Desassombrado, do Aed e da Assombração de Aed na página Sobre.',
+      'OUTRO LADO — INGREDIENTES RITUALÍSTICOS (⚗): nova moeda rara para comprar as melhorias permanentes da loja da Aghata — aparece em gavetas, barris, monstros, baús (principalmente raros/cadeado), chefes derrotados e personagens repetidos no gacha. Saves antigos mantêm todas as melhorias já compradas (e Devolver Tudo devolve em moedas o que foi gasto antes).',
+      'OUTRO LADO — MENU DA TENTATIVA (Tab / Start): consulte durante a partida a sua build atual (fusões, melhorias, cartas e achados), o mapa das salas já visitadas e o Diário de Deus com o progresso das receitas de fusão.',
+      'OUTRO LADO — SUSPENSE E SENSAÇÕES POR FASE: visão afunilada, cores desbotadas e sussurros abaixo de 25% de Sanidade; coração acelerado e borda vermelha quando o alçapão ou uma lamparina estão quase caindo; estática de TV na Torre crescendo com A Presença e o Rastropoda invisível; silêncio antes da onda final no Sertão (música corta, vento e moitas tremendo); luz das lamparinas apagando no Corredor de Treb Ciach (com ambos os jogadores podendo acender no coop) e escudo final da Árvore em chamas.',
+      'OUTRO LADO — INTERAGIR EM RT/R2: no controle, abrir portas, gavetas e baús passou de B/○ para RT/R2 para não atrapalhar os golpes em combate.',
+      'Combate e visual: contagem regressiva 3 · 2 · 1 · LUTE! com efeitos sonoros próprios antes de cada round; som na tela de VS; trovões com atraso e silhuetas/Assombrações vagando em Treb Ciach; correção de pesos nos braços/tronco em diversos modelos 3D (incluindo remodels da Mia e do Jaser pelo cânone).',
+    ],
+  },
   {
     v: '5.58.5',
     date: '2026-11-29',

@@ -3587,13 +3587,17 @@ O projeto deve continuar evoluindo sem recriar sistemas já existentes.
 - [~] **NOVOS PERSONAGENS — ENIGMA DO MEDO** (pedido de 2026-10-31): **MIA + LUPI** (a protagonista e o cachorro, como
       dupla) e **JASER**, com a versão melhorada **O DESASSOMBRADO** (forma/transformação dele). Levantar na wiki o
       visual, os itens e os poderes de cada um antes de modelar.
-    - [x] (sem versão) **MIA + LUPI**: modelo no Blender (`tools/blender/char_mia.py`: moletom cinza de barra amarela,
-          regata branca, jeans, tênis amarelo, rabo de cavalo ruivo com as mechas brancas), o Lupi em código
-          (`src/models/lupi.js`, husky branco e marrom, orelhas deitam de medo) como companheiro que morde, a Espada
-          Sombria, a Lanterna de Luz Paranormal e o Rádio do Déjà Vu (`src/models/miaProps.js`). Poderes em
-          `src/combat/miaPowers.js`: Déjà Vu (volta 5 s; PROPOSTA recuperar metade da vida perdida) e Lupi, Late!
-          (atordoa de medo). Elemento Conhecimento, números e Transformação O Outro Final são PROPOSTA.
-    - [ ] **JASER** e **O DESASSOMBRADO**.
+    - [x] (v6.0.0) **MIA + LUPI**: remodel no Blender pela arte de *Enigma do Medo* (`tools/blender/char_mia.py`),
+          o Lupi em código (`src/models/lupi.js`), **Pé de Cabra** vermelho, **Pistola**, **Nocaute Furtivo**
+          (`stealthTakedown`), **Lanterna UV** (`uvLight`, envelhece o alvo), **Lanterna de Luz Paranormal** (revela
+          furtivos e ofusca), **Rádio do Déjà Vu** (volta 5 s recuperando metade da vida), **Lupi, Late!**, especial
+          **Ritual de Imersão** e Transformação **O Outro Final** (`mia_outro_final.js` + cena `'outroFinal'` em
+          `maskTransform.js`: mãos gigantes apagam da Realidade, Lupi a traz de volta pela Imersão; volta com as duas
+          mechas brancas e o **Interventus**).
+    - [x] (v6.0.0) **JASER** e **O DESASSOMBRADO** (`jaser.js`, `jaser_desassombrado.js`, `jaserProps.js`, `char_jaser.py`):
+          Espada da Catedral, **A Visão**, **A Marca do Medo** (risca com o próprio sangue), Corrente do Destino,
+          Correntes do Perímetro, **Não Existe Medo**, especial **Esse Final... Mais Uma Vez** e forma **O Desassombrado**
+          (também selecionável à parte, especial **A Escolha Impossível**).
 - [~] **ATUALIZAÇÃO FUTURA — CENÁRIO "O PALCO DO ANFITRIÃO"** (pedido de 2026-10-31). **Feito em 2026-11-01 (v4.5.0):**
       o cenário (`tools/blender/arena_palco.py` → `public/arenas/palco.glb`: chão roxo com o Símbolo aceso, muro do
       pódio com friso dourado, arquibancada em anel, estandartes, 8 tochas de chama de Energia com luz roxa, dois

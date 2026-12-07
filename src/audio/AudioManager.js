@@ -157,9 +157,10 @@ export class AudioManager {
     const list = this.buffers[name];
     if (list && list.length) {
       const src = this.ctx.createBufferSource();
-      src.buffer = list[Math.floor(Math.random() * list.length)];
-      // variação de tom (±5%) para golpes repetidos não soarem idênticos; opts.pitch continua valendo
-      src.playbackRate.value = (opts.pitch ?? 1) * (0.95 + Math.random() * 0.1);
+      // interface: sempre o mesmo clique, sem variar o tom (menu soa consistente); golpes variam (±5%)
+      const ui = UI_SOUNDS.has(name);
+      src.buffer = ui ? list[0] : list[Math.floor(Math.random() * list.length)];
+      src.playbackRate.value = (opts.pitch ?? 1) * (ui ? 1 : 0.95 + Math.random() * 0.1);
       const g = this.ctx.createGain();
       g.gain.value = vol;
       const ch = this.channelOf(name);
@@ -639,6 +640,39 @@ const SYNTHS = {
     a.tone(t, 0.08, { vol: 0.35 * v, freq: 180, freqEnd: 90, type: 'square' });
     a.noise(t, 0.06, { vol: 0.4 * v, type: 'lowpass', freq: 900 });
     a.tone(t + 0.1, 0.5, { vol: 0.2 * v, freq: 880, freqEnd: 1320, type: 'triangle' });
+  },
+  // COMEÇO DE LUTA — "ROUND N": vento subindo + gongo metálico (parciais inarmônicas)
+  roundCall: (a, t, v) => {
+    a.noise(t, 0.45, { vol: 0.28 * v, type: 'bandpass', freq: 400, freqEnd: 3200, q: 1.2, attack: 0.3 });
+    for (const [f, d, g] of [[98, 1.6, 0.3], [196, 1.2, 0.18], [271, 1.0, 0.12], [389, 0.8, 0.08], [553, 0.6, 0.05]])
+      a.tone(t + 0.3, d, { vol: g * v, freq: f, freqEnd: f * 0.985, type: 'sine', attack: 0.004 });
+    a.noise(t + 0.3, 0.12, { vol: 0.3 * v, type: 'lowpass', freq: 1800 });
+  },
+  // tela de VS (carregando a luta): dois riscos cruzando + batida grave + brilho subindo
+  versus: (a, t, v) => {
+    a.noise(t, 0.28, { vol: 0.3 * v, type: 'bandpass', freq: 600, freqEnd: 5000, q: 2, attack: 0.18 });
+    a.noise(t + 0.08, 0.28, { vol: 0.25 * v, type: 'bandpass', freq: 5000, freqEnd: 700, q: 2, attack: 0.15 });
+    a.tone(t + 0.3, 0.6, { vol: 0.6 * v, freq: 90, freqEnd: 38, type: 'sine', attack: 0.002 });
+    a.noise(t + 0.3, 0.22, { vol: 0.4 * v, type: 'lowpass', freq: 2400, freqEnd: 200 });
+    for (const f of [220, 330, 440]) a.tone(t + 0.3, 0.9, { vol: 0.06 * v, freq: f, freqEnd: f * 1.5, type: 'sawtooth', attack: 0.3 });
+  },
+  // contagem 3-2-1: bumbo + bipe que sobe a cada número (o.n = 3, 2, 1)
+  count: (a, t, v, o = {}) => {
+    const f = { 3: 523, 2: 622, 1: 784 }[o.n] || 523;
+    a.tone(t, 0.18, { vol: 0.55 * v, freq: 150, freqEnd: 45, type: 'sine', attack: 0.002 });
+    a.noise(t, 0.04, { vol: 0.25 * v, type: 'highpass', freq: 3000 });
+    a.tone(t, 0.22, { vol: 0.16 * v, freq: f, type: 'square', attack: 0.003 });
+    a.tone(t, 0.3, { vol: 0.2 * v, freq: f * 2, type: 'sine', attack: 0.003 });
+  },
+  // "LUTE!": impacto grave + estouro de ruído + acorde de metais com eco
+  fightGo: (a, t, v) => {
+    a.tone(t, 0.55, { vol: 0.75 * v, freq: 110, freqEnd: 32, type: 'sine', attack: 0.002 });
+    a.noise(t, 0.35, { vol: 0.5 * v, type: 'lowpass', freq: 5000, freqEnd: 300 });
+    a.noise(t, 0.05, { vol: 0.35 * v, type: 'highpass', freq: 2500 });
+    for (const [d, g] of [[0, 1], [0.16, 0.35], [0.32, 0.14]])
+      for (const f of [392, 523, 659, 784])
+        a.tone(t + 0.02 + d, 0.55 - d, { vol: 0.07 * g * v, freq: f, type: 'sawtooth', attack: 0.012 });
+    a.tone(t + 0.02, 0.7, { vol: 0.12 * v, freq: 1046, freqEnd: 1100, type: 'triangle', attack: 0.01 });
   },
   select: (a, t, v) => a.tone(t, 0.06, { vol: 0.15 * v, freq: 660, type: 'triangle' }),
   confirm: (a, t, v) => {

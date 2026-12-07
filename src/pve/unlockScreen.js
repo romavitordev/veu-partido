@@ -4,7 +4,7 @@
 //  COMPRAR: qualquer bloqueado direto, pelo preço da raridade — o caminho certo, porém mais caro que o giro.
 // Devolve para o flow.js: 'spin', 'buy:<id>' ou 'back'. O resultado do giro volta por showSpin().
 import { isUnlocked, pveBanned } from './unlocks.js';
-import { RARITY_INFO, RARITIES, SPIN_PRICE, DUP_REFUND, rarityOf, shopPrice, shopBanner, shopWindow, nextRefresh, spinOdds, PITY_SPINS, pityLeft } from './economy.js';
+import { RARITY_INFO, RARITIES, SPIN_PRICE, DUP_INGREDIENTS, rarityOf, shopPrice, shopBanner, shopWindow, nextRefresh, spinOdds, PITY_SPINS, pityLeft } from './economy.js';
 import { onHover } from '../ui/hover.js';
 
 const COLS = 6;
@@ -191,7 +191,7 @@ export class PveUnlockScreen {
       info.querySelector('small').textContent = own ? 'Já é seu: se sair no giro, devolve moedas.' : `Na vitrine agora · na loja direta custa ● ${shopPrice(c.id)}`;
       buy.disabled = coins < SPIN_PRICE;
       buy.textContent = `GIRAR ×1 · ● ${SPIN_PRICE}`;
-      tip.textContent = `Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido devolve ● ${DUP_REFUND}. ${missing ? `${missing} da vitrine ainda não são seus.` : 'Você já tem todos da vitrine: espere a próxima.'} Só moedas do jogo.`;
+      tip.textContent = `Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido rende ⚗ ${DUP_INGREDIENTS.comum}–${DUP_INGREDIENTS.lendario} Ingredientes Ritualísticos (para as melhorias). ${missing ? `${missing} da vitrine ainda não são seus.` : 'Você já tem todos da vitrine: espere a próxima.'} Só moedas do jogo.`;
     } else {
       const price = shopPrice(c.id);
       info.querySelector('small').textContent = own ? 'Liberado no Outro Lado' : `Custa ● ${price}${coins < price ? ` (faltam ${price - coins})` : ''} · no gacha sai mais barato, com sorte`;
@@ -266,7 +266,7 @@ export class PveUnlockScreen {
     box.hidden = false;
     box.style.setProperty('--c', info.color);
     box.className = `pu-result r-${res.rarity}`;
-    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? 'GARANTIA! ' : ''}${res.dup ? `Repetido: +● ${res.refund} de volta` : 'NOVO! Liberado no Outro Lado'}</small><em>clique ou aperte para continuar</em></div>`;
+    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? 'GARANTIA! ' : ''}${res.dup ? `Repetido: +⚗ ${res.ingredients} Ingredientes Ritualísticos` : 'NOVO! Liberado no Outro Lado'}</small><em>clique ou aperte para continuar</em></div>`;
     this.resultT = performance.now();
     this.render();
   }

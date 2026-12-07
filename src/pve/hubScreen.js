@@ -8,7 +8,7 @@ import { hoverIndex } from '../ui/hover.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export class PveHubScreen {
-  // info: { coins, attempt: { name, team, p2, depth, level, diff, portrait } | null, campaign, owned, total, warn, treeRanks, spinReady }
+  // info: { coins, ingredients, attempt: { name, team, p2, depth, level, diff, portrait } | null, campaign, owned, total, warn, treeRanks, spinReady }
   constructor(root, { audio, info }) {
     this.audio = audio;
     const a = info.attempt;
@@ -22,7 +22,7 @@ export class PveHubScreen {
       <div class="ph-wrap">
         <header class="ph-top">
           <div><small>MODO HISTÓRIA</small><h1>OUTRO LADO</h1></div>
-          <div class="ph-coins" title="Moedas do Outro Lado"><i>●</i><b>${info.coins}</b><small>moedas</small></div>
+          <div class="ph-purse"><div class="ph-coins" title="Moedas do Outro Lado: gacha e loja"><i>●</i><b>${info.coins}</b><small>moedas</small></div><div class="ph-coins ph-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata"><i>⚗</i><b>${info.ingredients || 0}</b><small>ingredientes</small></div></div>
         </header>
         ${info.warn ? `<p class="ph-warn">${info.warn}</p>` : ''}
         <section class="ph-card ${a ? '' : 'empty'}">

@@ -1,5 +1,26 @@
 # Registro administrativo de alterações
 
+## v6.0.0 — Enigma do Medo
+
+- Versão: `VERSION` 5.58.5 → **6.0.0**. Data: 2026-12-06.
+- **Mia + Lupi (Ordo Realitas — `characters/mia.js`, `characters/forms/mia_outro_final.js`, `combat/miaPowers.js`, `models/miaProps.js`, `models/lupi.js`):**
+  - Remodel pela arte oficial de *Enigma do Medo* (`tools/blender/char_mia.py`: jaqueta azul-marinho com vivo amarelo, blusa cinza, jeans azul-escuro, tênis cano alto e `prop_streaks` com as duas mechas brancas exibidas só na transformação).
+  - Kit refeito pelo cânone de *Enigma do Medo*: **Pé de Cabra** vermelho nos golpes base; **Pistola** orientada em `handR` com `rig.muzzle` no `□`; **Nocaute Furtivo** (`stealthTakedown`: apaga a lanterna do cinto, some no escuro e surge pelas costas com golpe de pé de cabra que atordoa, batendo na guarda se o alvo estiver defendendo); **Lanterna UV** (`uvLight`: feixe cônico roxo com `lanternHand` que aplica `aged`, -25% velocidade e +20% dano recebido de golpes corpo a corpo); **Lanterna de Luz Paranormal** (`photoFlash` adaptado para `lanternHand` verde, revelando o buff `veil` de furtividade e ofuscando); **Déjà Vu** (volta 5 s no rastro recuperando 50% da vida perdida); **Lupi, Late!** e especial **Ritual de Imersão**.
+  - Transformação **O Outro Final** (`maskTransform.js` cena `'outroFinal'`): mãos gigantes do Enigma do Medo apagam a Mia da Realidade; o Lupi late sobre o sigilo da Imersão para trazê-la de volta como `mia_outro_final` (mechas brancas + **Interventus** formado das sombras por `swordTicker`).
+- **Jaser Strach e O Desassombrado (`characters/jaser.js`, `characters/forms/jaser_desassombrado.js`, `models/jaserProps.js`, `tools/blender/char_jaser.py`):**
+  - Remodel da veste (decote branco, punhos, calça curta rasgada, pés descalços, `cloth_pass`) e adição da habilidade **A Marca do Medo** (`shadowTrap` com `blood: true` e `selfCost: 30` em `combat/abilities.js`).
+  - Forma e versão selecionável **O Desassombrado** (`A Escolha Impossível`), passiva **Não Existe Medo** e **A Visão**.
+  - Falas de abertura/vitória (`dialogues.js`, `introVoices.js`, `battleRecent.js`, `victoryMia.js`, `victoryJaser.js`) e retratos em `public/sobre/elenco/`.
+- **Outro Lado — Economia em Ingredientes Ritualísticos (`pve/economy.js`, `pve/save.js`, `pve/unlocks.js`, `pve/aghataShop.js`, `pve/treeScreen.js`, `pve/hubScreen.js`, `pve/unlockScreen.js`, `pve/Dungeon.js`):**
+  - Melhorias da loja da Aghata passam a usar **Ingredientes Ritualísticos (`⚗`)**, dropados raramente em gavetas (6%), barris (4%), monstros (3%), baús, chefes e personagens repetidos no gacha (`DUP_INGREDIENTS`). Migração preserva compras e reembolsos em moedas de saves antigos (`ingrEra`, `migrateIngredients`).
+- **Outro Lado — Menu da Tentativa (`pve/runMenu.js`, `main.js`, `styles.css`):**
+  - Abas **Build**, **Mapa** (salas visitadas do andar atual) e **Diário de Deus** (progresso das fusões descobertas/prontas), aberto por `Tab` ou `Start` na fase.
+- **Outro Lado — Suspense por fase & Controles:**
+  - `pve/dread.js` (Sanidade < 25% e Pressa < 30% nas ondas), `pve/tvStatic.js` (estática da Torre), `pve/sertaoHush.js` (silêncio de 9 s antes do Quibungo), luz/coop nas lamparinas do Corredor (`pve/corredor.js`), árvore em chamas ao fechar o alçapão (`pve/arvore.js`), ajuste na tinta de Tipora (`INK_FROM`).
+  - Botão de interação no controle alterado de `B`/`○` para **RT/R2** (`controls.js`, `InputManager.js`, `docs/outro-lado-playtest.md`).
+- **Combate, áudio e modelos:** contagem `3 · 2 · 1 · LUTE!` (`Match.js`) e sons `count`, `fightGo`, `roundCall`, `versus` (`AudioManager.js`); trovões e silhuetas em Treb Ciach; `body_weights` em `tools/blender/lib.py` corrigindo pesos de quadril/braços nos `.glb`.
+- Validação: `node tools/check-roster.mjs` ok, `npm test` (147/147) ok, `npm run moves` ok, `npm run build` ok.
+
 ## v5.38.0 — O Morro do Quibungo
 
 - Versão: `VERSION` 5.37.1 → **5.38.0**. Data: 2026-11-20.

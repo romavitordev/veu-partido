@@ -197,15 +197,21 @@ ok(mae && mae.origin === 'A Vigília' && mae.model === 'maedb' && mae.companion 
   && maeSkin && maeSkin.skinOf === 'maedb' && maeSkin.abilities === mae.abilities && maeF && maeF.form && maeF.companion === null
   && maeF.abilities.some((a) => a.id === 'passoAssombracao') && !maeF.awakening,
 'Maedb: o machado de lenhadora, a machadinha, o Din que pastoreia, A Caçada de Samhain e a Assombração de Maedb (forma e skin, sem o Din)');
-// MIA (Enigma do Medo, 2026-12-06): a Espada Sombria, a Luz Paranormal, o LUPI medroso como companheiro de chão, o
-// Déjà Vu (volta 5 s no rastro) e o latido do Lupi
+// MIA (Enigma do Medo, 2026-12-06; arsenal canônico na v6.0.0): o Pé de Cabra, a Pistola, o Nocaute Furtivo, a
+// Lanterna UV (envelhece), a Lanterna de Luz Paranormal (revela e ofusca), o LUPI medroso, o Déjà Vu (volta 5 s) e a
+// Transformação O Outro Final (com o Interventus e as mechas brancas)
 const mia = get('mia');
+const miaF = getForm('mia_outro_final');
 ok(mia && mia.origin === 'Ordo Realitas' && mia.model === 'mia' && mia.companion && mia.companion.kind === 'lupi' && mia.companion.ground && mia.companion.scared
-  && mia.trail === true && mia.ranged.visual === 'paranormalLight'
-  && ['lupiPega', 'lanternaParanormal', 'dejaVu', 'perito', 'lupiLate'].every((id) => mia.abilities.some((a) => a.id === id))
+  && mia.trail === true && mia.melee.name === 'Pé de Cabra' && mia.ranged.name === 'Pistola' && mia.ranged.showProp === 'pistol'
+  && mia.melee.strikes.every((s) => s.prop === 'crowbar')
+  && ['nocauteFurtivo', 'lanternaUV', 'dejaVu', 'lanternaParanormal', 'lupiLate'].every((id) => mia.abilities.some((a) => a.id === id))
+  && mia.abilities.find((a) => a.id === 'nocauteFurtivo').type === 'stealthTakedown'
+  && mia.abilities.find((a) => a.id === 'lanternaUV').type === 'uvLight'
   && mia.abilities.find((a) => a.id === 'dejaVu').back === 5 && mia.abilities.find((a) => a.id === 'lupiLate').type === 'lupiBark'
-  && mia.special.hits.some((h) => h.companion) && mia.awakening.type === 'awakenMode',
-'Mia: Espada Sombria, Luz Paranormal, o Lupi medroso, o Déjà Vu (5 s atrás), o latido, Enigma do Medo e O Outro Final');
+  && mia.special.hits.some((h) => h.companion) && mia.awakening.type === 'maskTransform' && mia.awakening.form === 'mia_outro_final'
+  && miaF && miaF.form && miaF.model === 'mia_outro_final' && miaF.melee.name === 'Interventus' && !miaF.awakening,
+'Mia: Pé de Cabra, Pistola, Nocaute Furtivo, Lanterna UV, o Lupi medroso, o Déjà Vu (5 s atrás), Ritual de Imersão e O Outro Final (Interventus)');
 // JASER (Enigma do Medo, 2026-12-06): a Espada, a Corrente do Destino, as Correntes do Perímetro, A Visão e o Não Existe
 // Medo; a Transformação vira O DESASSOMBRADO (forma e versão selecionável, sem o Não Existe Medo)
 const jas = get('jaser');

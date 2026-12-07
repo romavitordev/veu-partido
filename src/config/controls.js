@@ -94,7 +94,9 @@ export const GAMEPAD_LAYOUT = {
   down: [13],
   left: [14],
   right: [15],
-  interact: [1], // B / ○ no Outro Lado (perto de porta/gaveta/baú; senão é o ○)
+  // RT / R2 no Outro Lado (dono, 2026-12-06: "o B/○ para abrir baú atrapalha nas lutas, poderia ser o de defesa"): perto
+  // de porta/gaveta/baú SEGURAR abre (o baú tem a barrinha); longe, é a defesa de sempre
+  interact: [7],
 };
 
 export const GAMEPAD_DEADZONE = 0.25;
@@ -167,6 +169,7 @@ export function applyControlBindings(saved) {
     const pad = saved.pad && saved.pad[i];
     if (pad) for (const a of REMAP_ACTIONS.pad) {
       const ok = Array.isArray(pad[a]) ? pad[a].filter((b) => Number.isInteger(b) && !RESERVED_BUTTONS.includes(b)) : [];
+      if (a === 'interact' && ok.length === 1 && ok[0] === 1) continue; // o B/○ era o padrão antigo do interagir: vira o novo (RT/R2)
       if (ok.length) GAMEPAD_LAYOUTS[i][a] = ok;
     }
   });

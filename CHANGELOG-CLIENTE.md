@@ -2,6 +2,15 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.0.0 — Enigma do Medo
+- NOVA LUTADORA — MIA + LUPI (Enigma do Medo, Ordo Realitas): entra na arena com o cão Lupi, o Pé de Cabra vermelho, a Pistola, o Nocaute Furtivo (some no escuro e acerta pelas costas), a Lanterna UV (envelhece o alvo deixando-o lento e frágil), a Lanterna de Luz Paranormal (ofusca e revela quem está escondido), o Rádio do Déjà Vu (volta 5 segundos no tempo recuperando metade da vida perdida), o latido do Lupi e o especial Ritual de Imersão.
+- TRANSFORMAÇÃO DA MIA — O OUTRO FINAL: as mãos gigantes do Enigma do Medo a apagam da Realidade e o Lupi a traz de volta pela Imersão, voltando com as duas mechas brancas e o Interventus, a espada de sombras que aparece e some em pleno ar.
+- NOVO LUTADOR — JASER STRACH (Enigma do Medo, Culto do Medo): o Desassombrado da Catedral, com a Espada, A Visão, A Marca do Medo (risca com sangue no chão e paralisa quem pisa), Corrente do Destino, Correntes do Perímetro e o especial Esse Final... Mais Uma Vez. Transformação (e lutador selecionável à parte): O Desassombrado, com o especial A Escolha Impossível.
+- OUTRO LADO — INGREDIENTES RITUALÍSTICOS: nova moeda rara para as melhorias da loja da Aghata, encontrada em gavetas, barris, baús, monstros, chefes e personagens repetidos no gacha.
+- OUTRO LADO — MENU DA TENTATIVA (Tab / Start): veja a qualquer momento as suas melhorias, o mapa das salas já visitadas e o Diário de Deus com as receitas de fusão.
+- OUTRO LADO — SUSPENSE NAS FASES: efeitos de baixa Sanidade (visão afunilando e sussurros), pressa quando o alçapão ou lamparina estão quase caindo, estática de TV na Torre perto da Presença e do Rastropoda, silêncio e vento antes do Quibungo no Sertão e os dois jogadores acendendo lamparinas no Corredor de Treb Ciach.
+- Contagem regressiva 3 · 2 · 1 · LUTE! antes de cada round, novo botão de interagir no Outro Lado (RT / R2 no controle) e melhorias visuais em Treb Ciach e nos modelos 3D.
+
 ## v5.58.5 — Os Soldados de Treb Ciach
 - AED, CATHAL E TADG: três soldados da Vigília em um só lutador. Alterne entre eles durante a luta: Aed ataca com arco e flechas, Cathal parte para o corpo a corpo e Tadg luta com espada. Cada troca traz um golpe de entrada e a vida é compartilhada pelo trio. Aed também pode se transformar na Assombração de Aed.
 - SANTO BERÇO (A NOITE): nova versão do cenário, com a névoa do Labirinto Infinito cobrindo a praça, céu escuro, cristais acesos e o Símbolo Espiral brilhando.

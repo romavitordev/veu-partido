@@ -145,7 +145,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()
 Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.168 * H, 0.124 * H, 0.1 * H))
 Hp.ell(Vector((0, 0.012 * H, hz - 0.055 * H)), (0.152 * H, 0.104 * H, 0.075 * H))
-b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 
 # o COLDRE da Glock na coxa direita (x < 0) com as duas tiras
 lR, kR = sk['lR'], sk['kR']

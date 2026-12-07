@@ -1,5 +1,16 @@
 # Changelog
 
+## v6.0.0 — Enigma do Medo
+
+- **Nova lutadora — Mia + Lupi (Enigma do Medo):** entra na Ordo Realitas acompanhada do cão Lupi (que se encolhe quando ela apanha, morde de tempos em tempos e late para assustar). Kit fiel ao cânone: **Pé de Cabra** vermelho nos golpes de perto, **Pistola** no `□`, **Nocaute Furtivo** (apaga a lanterna, some no escuro e acerta pelas costas atordoando sem defesa), **Lanterna UV** (envelhece o alvo: anda mais devagar e leva mais dano de perto), **Lanterna de Luz Paranormal** (ofusca e revela quem estava escondido no furtivo), **Rádio do Déjà Vu** (volta 5 s no rastro recuperando metade da vida perdida) e o especial **Ritual de Imersão**.
+- **Transformação da Mia — O Outro Final:** cena própria em que as duas mãos gigantes do Enigma do Medo a apagam da Realidade e o Lupi a traz de volta pela Imersão; ela retorna com as duas **mechas brancas** no cabelo e o **Interventus** (a espada de sombras que aparece em cada golpe e some em pleno ar).
+- **Novo lutador — Jaser Strach (Enigma do Medo, Culto do Medo):** armado com a Espada da Catedral, **A Visão**, **A Marca do Medo** (risca o chão com o próprio sangue e paralisa quem pisa), **Corrente do Destino**, **Correntes do Perímetro**, passiva **Não Existe Medo** e o especial **Esse Final... Mais Uma Vez**. Transformação (também selecionável à parte): **O Desassombrado**, livre das correntes e com o especial **A Escolha Impossível**.
+- **Falas e retratos:** falas de abertura e vitória inéditas de Mia e Jaser contra todo o elenco, além de retratos novos na página Sobre (Mia, Jaser, O Desassombrado, Aed e Assombração de Aed).
+- **Outro Lado — Ingredientes Ritualísticos (`⚗`):** nova moeda rara para comprar melhorias permanentes na loja da Aghata (obtida em gavetas, barris, monstros, baús, chefes e personagens repetidos no gacha). Saves antigos mantêm suas melhorias e devoluções em moedas.
+- **Outro Lado — Menu da Tentativa (`Tab` / `Start`):** consulte durante a partida a build atual, o mapa das salas já visitadas e o Diário de Deus com o progresso das receitas de fusão.
+- **Outro Lado — Suspense e sensações por fase:** visão afunilada e sussurros abaixo de 25% de Sanidade; coração acelerado e borda vermelha quando o alçapão ou lamparina estão perto de cair; estática de TV na Torre crescendo com a Presença e o Rastropoda invisível; silêncio antes do Quibungo no Sertão; fogo das lamparinas e coop para os dois no Corredor de Treb Ciach; gotas de tinta depois da 1ª onda em Tipora e Árvore Anciã em chamas no fechamento do alçapão.
+- **Contagem regressiva e controles:** contagem `3 · 2 · 1 · LUTE!` com sons novos em cada round; som na tela de VS; botão de interagir no Outro Lado alterado de `B`/`○` para **RT / R2** no controle; trovões e silhuetas em Treb Ciach; remodels de Mia e Jaser e correções de pesos nos modelos 3D.
+
 ## v5.58.5 — Os Soldados de Treb Ciach
 
 - **Aed, Cathal e Tadg — um lutador, três soldados:** alterne entre os irmãos durante a luta. Aed ataca com arco e flechas, Cathal parte para o corpo a corpo e Tadg luta com espada. Cada troca traz um golpe de entrada; a vida é compartilhada pelo trio. Aed também pode se transformar na Assombração de Aed.

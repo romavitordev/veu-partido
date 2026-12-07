@@ -1,10 +1,10 @@
 // OUTRO LADO — a tela das MELHORIAS PERMANENTES no estilo da loja de "PowerUps" do Vampire Survivors (pedido do dono,
 // 2026-11-05): uma grade de quadrados com ícone, nome e os graus em pontinhos; em cima, os pontos livres; embaixo, o
 // painel da melhoria selecionada (descrição, grau, custo e o botão COMPRAR); e o botão VOLTAR.
-// 2026-11-12 (pedido do dono): a árvore é GLOBAL (vale para todos os personagens) e só se compra com MOEDAS — sem pontos
-// e sem devolver. Devolve para o flow.js: 'buy:<id>' e 'back'.
+// 2026-11-12 (pedido do dono): a árvore é GLOBAL (vale para todos os personagens). Desde 2026-12-06 se compra com
+// INGREDIENTES RITUALÍSTICOS (save.js INGREDIENT), não com moedas. Devolve para o flow.js: 'buy:<id>' e 'back'.
 import { TREE } from './upgrades.js';
-import { treeCoinCost, treeSpent } from './save.js';
+import { treeCost, treeSpent, treeLegacyCoins } from './save.js';
 import { AGHATA_LINES, pickLine } from './aghataShop.js';
 import { hoverIndex } from '../ui/hover.js';
 
@@ -43,7 +43,7 @@ export class PveTreeScreen {
         <div class="pt-grid">${TREE.map((n, i) => `<div class="pt-tile" data-i="${i}"><i>${n.icon}</i><b>${esc(n.name)}</b><s></s></div>`).join('')}</div>
         <div class="pt-info"><i></i><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="buy">COMPRAR</button></div>
         <div class="pt-btns"><button data-i="${TREE.length}" class="pt-refund">DEVOLVER TUDO</button><button data-i="${TREE.length + 1}">VOLTAR</button></div>
-        <p class="pt-tip">Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. As moedas vêm dos baús, dos inimigos e da recompensa de cada chefe (mais nas dificuldades altas).</p>
+        <p class="pt-tip">Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. Pagas com ⚗ INGREDIENTES RITUALÍSTICOS: raros nas fases (gavetas, barris, inimigos e baús), alguns na recompensa de cada chefe (mais nas dificuldades altas) e em cada personagem REPETIDO no gacha.</p>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -62,29 +62,29 @@ export class PveTreeScreen {
 
   render() {
     const tree = this.data.tree || {};
-    const coins = this.data.coins || 0;
-    this.el.querySelector('.pt-coins').textContent = `● ${coins} moedas`;
-    this.el.querySelector('.pt-who').innerHTML = `Vale para todos os personagens · já investido: <b>● ${treeSpent(this.data)}</b>`;
+    const coins = this.data.ingredients || 0; // a moeda das melhorias: os INGREDIENTES (o nome ficou por ser o mesmo cálculo)
+    this.el.querySelector('.pt-coins').textContent = `⚗ ${coins} ingredientes`;
+    this.el.querySelector('.pt-who').innerHTML = `Vale para todos os personagens · já investido: <b>⚗ ${treeSpent(this.data)}</b>`;
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => {
       const n = TREE[i];
       const r = tree[n.id] || 0;
       t.querySelector('s').innerHTML = pips(r, n.ranks);
       t.classList.toggle('on', i === this.index);
       t.classList.toggle('max', r >= n.ranks);
-      t.classList.toggle('cant', r < n.ranks && coins < treeCoinCost(n, r));
+      t.classList.toggle('cant', r < n.ranks && coins < treeCost(n, r));
     });
     const btns = this.el.querySelectorAll('.pt-btns button');
-    const spent = treeSpent(this.data);
+    const spent = treeSpent(this.data) + treeLegacyCoins(this.data);
     btns[0].classList.toggle('on', this.index === TREE.length);
     btns[0].classList.toggle('armed', !!this.armed);
     btns[0].disabled = !spent;
-    btns[0].textContent = this.armed ? `CONFIRMAR: ● ${spent} DE VOLTA` : 'DEVOLVER TUDO';
+    btns[0].textContent = this.armed ? `CONFIRMAR: ⚗ ${treeSpent(this.data)}${treeLegacyCoins(this.data) ? ` + ● ${treeLegacyCoins(this.data)}` : ''} DE VOLTA` : 'DEVOLVER TUDO';
     btns[1].classList.toggle('on', this.index === TREE.length + 1);
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => t.classList.toggle('relic', TREE[i].cost >= 5000));
     const info = this.el.querySelector('.pt-info');
     const n = TREE[Math.min(this.index, TREE.length - 1)];
     const r = tree[n.id] || 0;
-    const cc = treeCoinCost(n, r);
+    const cc = treeCost(n, r);
     info.classList.toggle('dim', this.index >= TREE.length);
     // ela "olha" você escolher: inclina para o lado do quadrado selecionado
     const col = this.index < TREE.length ? (this.index % COLS) / (COLS - 1) : 0.5;
@@ -92,10 +92,10 @@ export class PveTreeScreen {
     info.querySelector('i').textContent = n.icon;
     info.querySelector('b').textContent = n.name;
     info.querySelector('p').textContent = n.desc;
-    info.querySelector('small').textContent = r >= n.ranks ? `Grau ${r}/${n.ranks} · no máximo` : `Grau ${r}/${n.ranks} · próximo grau: ● ${cc} moedas${coins < cc ? ` (faltam ${cc - coins})` : ''}`;
+    info.querySelector('small').textContent = r >= n.ranks ? `Grau ${r}/${n.ranks} · no máximo` : `Grau ${r}/${n.ranks} · próximo grau: ⚗ ${cc} ingredientes${coins < cc ? ` (faltam ${cc - coins})` : ''}`;
     const buy = info.querySelector('.pt-buy');
     buy.disabled = r >= n.ranks || coins < cc;
-    buy.textContent = r >= n.ranks ? 'MÁXIMO' : `COMPRAR · ● ${cc}`;
+    buy.textContent = r >= n.ranks ? 'MÁXIMO' : `COMPRAR · ⚗ ${cc}`;
   }
 
   // a fala da Aghata no balcão (o flow.js chama depois de cada compra)
@@ -121,7 +121,7 @@ export class PveTreeScreen {
   idAt(i) {
     if (i < TREE.length) return `buy:${TREE[i].id}`;
     if (i === TREE.length) {
-      if (!treeSpent(this.data)) { this.audio?.play('denied'); return null; }
+      if (!treeSpent(this.data) && !treeLegacyCoins(this.data)) { this.audio?.play('denied'); return null; }
       if (!this.armed) { this.armed = true; this.audio?.play('select'); this.render(); return 'refundAsk'; }
       this.armed = false;
       return 'refund';

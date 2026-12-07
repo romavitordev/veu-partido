@@ -145,7 +145,7 @@ for side in ('L', 'R'):
 Hp = Sculpt()  # o quadril da calça
 Hp.ell(Vector((0, 0.0, hz - 0.03 * H)), (0.165 * H, 0.118 * H, 0.115 * H))
 Hp.ell(Vector((0, 0.03 * H, hz - 0.06 * H)), (0.15 * H, 0.108 * H, 0.095 * H))
-b.add('pantsHip', Hp.mesh(res=0.012, smooth=3, disp=lambda p: 0.002 * H * n3(p, 14), target=900), M['legs'], region='body', weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
+b.add('pantsHip', Hp.mesh(res=0.012, smooth=3, disp=lambda p: 0.002 * H * n3(p, 14), target=900), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
 
 # ================================================================ CINTOS: couro + a CORRENTE caída, a bolsinha e a faca
 belt_pts = [(math.sin(a) * 0.17 * H, -math.cos(a) * 0.125 * H, hz + 0.07 * H) for a in [i / 26 * TAU for i in range(27)]]

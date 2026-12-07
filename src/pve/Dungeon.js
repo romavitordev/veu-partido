@@ -68,6 +68,7 @@ import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
+const CHEST_INGR_CHANCE = 0.12; // a chance de um baú trazer +1 ingrediente ritualístico (por melhoria que ele sobe)
 
 // a luz que anda com o jogador: atrás dele, na direção da câmera, a `back` m e `height` m de altura — ilumina o que a
 // câmera vê sem ficar colada na cabeça (testado no corredor da Escola com o Chris: em cima, a 2,4 m, estourava)
@@ -614,7 +615,7 @@ export class Dungeon {
     const r = rollLoot(source, Math.random, this.run.depth, mult * (this.mods?.dropMult || 1));
     if (!r || (this.tree && r.kind === 'xp')) return null; // na Árvore Anciã não cai XP
     const at = { x: pos.x + (Math.random() - 0.5) * 0.6, z: pos.z + (Math.random() - 0.5) * 0.6 };
-    const k = new Pickup(this.world, { kind: r.kind, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
+    const k = new Pickup(this.world, { kind: r.kind, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
     this.pickups.push(k);
     return k;
   }
@@ -1733,6 +1734,12 @@ export class Dungeon {
         for (const r of rows) if (r.name === u.name) { r.tag = fresh ? 'descoberta!' : 'achado'; r.color = '#7effc8'; }
       } else if (u.chest && countOf(this.run.picks, id) === 1) this.hud.callout(u.name.toUpperCase(), '#7ec8ff');
     }
+    // às vezes o baú traz também um INGREDIENTE RITUALÍSTICO (mais no baú raro e no da sala do cadeado). PROPOSTA
+    if (Math.random() < CHEST_INGR_CHANCE * n * (1 + (c.luck || 0))) {
+      items.push({ icon: '⚗', colorCss: '#7affc8' });
+      rows.push({ icon: '⚗', name: 'Ingrediente Ritualístico', tag: '+1', desc: 'A moeda das melhorias da Aghata (fica guardado mesmo se você cair).', color: '#7affc8' });
+      this.giveIngredients(1);
+    }
     this.showChest(n >= 3 ? 'Baú raro' : 'Baú', rows, n);
     return this.feverChest(c, items);
   }
@@ -1774,6 +1781,15 @@ export class Dungeon {
   }
 
   // as moedas entram no save NA HORA (a morte não leva): o flow.js grava (onCoins)
+  // INGREDIENTES RITUALÍSTICOS (a moeda das melhorias da Aghata): raros nos drops e nos baús; vão direto para o save
+  giveIngredients(n = 1) {
+    if (!(n > 0)) return;
+    this.stats.ingredients = (this.stats.ingredients || 0) + n;
+    feedback(this.world, 'coin', { pitch: 1.5 });
+    this.popup(0, `+${n} ⚗ INGREDIENTE${n > 1 ? 'S' : ''}`, '#7affc8');
+    this.onIngredients && this.onIngredients(n);
+  }
+
   giveCoins(n, raw = false) {
     // a dificuldade (PVE_DIFFICULTIES[].coin) e a Ganância da árvore aumentam as moedas; raw = já calculado (a recompensa)
     if (!raw) n = Math.max(1, Math.round(n * (this.diff.coin ?? 1) * (this.mods?.coinMult ?? 1)));
@@ -2329,6 +2345,9 @@ export class Dungeon {
         if (this.twoLocks && this.doors.filter((d) => d.padlock).length > 1) { this.hint('UMA CHAVE, DUAS PORTAS COM CADEADO — escolha qual caminho abrir'); this.hintT = 5; }
         feedback(this.world, 'key');
         this.popup(V.i, '+1 CHAVE', '#e8c050');
+      } else if (c.kind === 'ingr') {
+        this.world.fx.burst(new THREE.Vector3(o.spot.x, (o.spot.y ?? 0.6) + 0.2, o.spot.z), { count: 16, color: 0x5affc0, speed: 2, life: 0.6, size: 0.1, up: 1.4 });
+        this.giveIngredients(c.amount);
       } else if (c.kind === 'coins') {
         this.world.fx.burst(new THREE.Vector3(o.spot.x, (o.spot.y ?? 0.6) + 0.2, o.spot.z), { count: 14, color: 0xffd84a, speed: 2, life: 0.5, size: 0.1, up: 1.4 });
         this.giveCoins(c.amount);
