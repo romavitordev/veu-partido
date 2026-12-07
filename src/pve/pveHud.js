@@ -6,6 +6,7 @@
 import { actionLabel } from '../ui/labels.js';
 import { SYNERGIES, activeSynergies, countOf, xpForLevel, MAX_KIT, MAX_PASSIVE, slotsOf, getUpgrade, fusionHint, fusionProgress, FUSIONS } from './upgrades.js';
 import { onHover } from '../ui/hover.js';
+import { ingrSvg, iconHtml, coinSvg } from '../ui/lootIcons.js';
 
 // A RECEITA À MOSTRA NA FASE (dono, 2026-11-21): cada ingrediente com o nível que tem / o que a fusão pede
 const partHtml = (p) => `<span class="${p.have >= p.need ? 'ok' : ''}">${p.u.icon} ${esc(p.u.name)} ${p.have}/${p.need}</span>`;
@@ -55,8 +56,8 @@ export class PveHud {
       <div class="pv-xp"><span class="pv-lv">NV 1</span><div class="pv-bar"><i></i></div><span class="pv-depth"></span></div>
       <div class="pv-ups"></div>
       <div class="pv-time" title="Cronômetro da dungeon (para speedrun)"><b>0:00</b><small>.00</small></div>
-      <div class="pv-coins" title="Moedas: compram os personagens bloqueados">● <b>0</b></div>
-      <div class="pv-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata no hub">⚗ <b>0</b></div>
+      <div class="pv-coins" title="Moedas: compram os personagens bloqueados">${coinSvg()} <b>0</b></div>
+      <div class="pv-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata no hub">${ingrSvg()} <b>0</b></div>
       <div class="pv-hint"></div>
       <div class="pv-choose" hidden><div class="pv-panel"><h3>SUBIU DE NÍVEL!</h3><p>Escolha uma melhoria para esta tentativa</p><div class="pv-cards"></div><div class="pv-build"></div><small class="pv-choose-hint">▲ ▼ escolhe · A/× ou Enter confirma · clique/toque também</small></div></div>
       <div class="pv-fade"></div>`;
@@ -179,7 +180,7 @@ export class PveHud {
     let el = this.q('.pv-loot');
     if (!el) { el = document.createElement('div'); el.className = 'pv-loot'; this.el.appendChild(el); }
     el.dataset.tier = String(Math.min(3, tier));
-    el.innerHTML = `<small>${esc(title)}</small>` + rows.map((r) => `<div><i>${esc(r.icon)}</i><b>${esc(r.name)}</b><em>${esc(r.tag)}</em></div>`).join('');
+    el.innerHTML = `<small>${esc(title)}</small>` + rows.map((r) => `<div><i>${iconHtml(r.icon, esc)}</i><b>${esc(r.name)}</b><em>${esc(r.tag)}</em></div>`).join('');
     el.classList.remove('on');
     void el.offsetWidth;
     el.classList.add('on');
@@ -296,7 +297,7 @@ export class PveHud {
     panel.querySelector('h3').textContent = title;
     panel.querySelector('h3 + p').textContent = sub;
     this.q('.pv-cards').innerHTML = choices.map((u, i) => {
-      if (u.reward) return `<div class="pv-card" data-i="${i}"><i>${u.icon}</i><div><b>${esc(u.name)}</b><p>${esc(u.desc)}</p></div></div>`;
+      if (u.reward) return `<div class="pv-card" data-i="${i}"><i>${iconHtml(u.icon, (s) => s)}</i><div><b>${esc(u.name)}</b><p>${esc(u.desc)}</p></div></div>`;
       const n = countOf(picks, u.id);
       const syn = SYNERGIES.filter((s) => s.needs.includes(u.id));
       const ready = syn.filter((s) => s.needs.every((x) => x === u.id || picks.includes(x)));
@@ -341,7 +342,7 @@ export class PveHud {
       const t = n === 1 ? 0.5 : i / (n - 1);
       const x = 50 + (t - 0.5) * Math.min(80, 22 * (n - 1));
       const y = 62 - Math.sin(t * Math.PI) * (n > 1 ? 44 : 30);
-      return `<span class="pv-cs-item" data-i="${i}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${r.color || '#ffd84a'};animation-delay:${(0.08 * i).toFixed(2)}s"><i>${esc(r.icon)}</i></span>`;
+      return `<span class="pv-cs-item" data-i="${i}" style="left:${x.toFixed(1)}%;top:${y.toFixed(1)}%;--c:${r.color || '#ffd84a'};animation-delay:${(0.08 * i).toFixed(2)}s"><i>${iconHtml(r.icon, esc)}</i></span>`;
     }).join('');
     this.choice = { chest: true, rows, index: 0, who, onPick: () => onDone && onDone(), choices: rows };
     box.hidden = false;
@@ -369,7 +370,7 @@ export class PveHud {
     box.querySelector('.pv-cs-name').textContent = r.name || '';
     box.querySelector('.pv-cs-n').textContent = `${c.index + 1}/${c.rows.length}`;
     const ic = box.querySelector('.pv-cs-icon');
-    ic.textContent = r.icon || '';
+    ic.innerHTML = iconHtml(r.icon || '', esc);
     ic.style.setProperty('--c', r.color || '#ffd84a');
     box.querySelector('.pv-cs-desc').innerHTML = esc(r.desc || '') + (r.tag && r.level ? ` <em>${esc(r.tag)}</em>` : '');
     box.querySelector('.pv-cs-pips').innerHTML = r.max ? pipsHtml(r.level, r.max, r.level - 1) : '';
@@ -473,13 +474,13 @@ export class PveHud {
       this.reviveKey = key;
       const a = actionLabel(0, 'jump');
       const b = actionLabel(0, 'physical');
-      const rows = o.who.map((w) => `<span class="${w.ok ? 'ok' : 'no'}">${esc(w.name)} <b>● ${w.coins}</b></span>`).join('');
+      const rows = o.who.map((w) => `<span class="${w.ok ? 'ok' : 'no'}">${esc(w.name)} <b>${coinSvg()} ${w.coins}</b></span>`).join('');
       el.innerHTML = `<div class="pv-panel">
         <small class="rv-k">VOCÊ CAIU</small>
         <h3>VOLTAR À VIDA?</h3>
         <div class="rv-time"><i></i></div>
         <div class="pv-cards rv-cards">
-          <div class="pv-card rv-yes ${o.sel === 0 ? 'on' : ''} ${ok ? '' : 'off'}" data-rv="0"><i>✚</i><div><b>VOLTAR <em class="new">● ${o.price}</em></b><p>${o.coop ? 'Os dois voltam' : 'Você volta'} de pé com metade da vida${o.coop ? ' (paga quem confirmar)' : ''}.</p></div><kbd>${esc(a)} / A</kbd></div>
+          <div class="pv-card rv-yes ${o.sel === 0 ? 'on' : ''} ${ok ? '' : 'off'}" data-rv="0"><i>✚</i><div><b>VOLTAR <em class="new">${coinSvg()} ${o.price}</em></b><p>${o.coop ? 'Os dois voltam' : 'Você volta'} de pé com metade da vida${o.coop ? ' (paga quem confirmar)' : ''}.</p></div><kbd>${esc(a)} / A</kbd></div>
           <div class="pv-card rv-no ${o.sel === 1 ? 'on' : ''}" data-rv="1"><i>✕</i><div><b>DESISTIR</b><p>A tentativa acaba aqui e você vê o resultado.</p></div><kbd>${esc(b)} / B</kbd></div>
         </div>
         <div class="rv-who">${rows}</div>

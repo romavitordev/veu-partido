@@ -30,6 +30,7 @@ import { spin, bossIngredients } from './economy.js';
 import { TREE, FUSIONS, RELICS } from './upgrades.js';
 import { AGHATA_LINES, pickLine, buyLine } from './aghataShop.js';
 import { emptyData, loadPve, savePve, clearPve, profileOf, buyRank, refundTree, newAttempt, rewardBoss, endAttemptByDeath, discover, exportPve, parseBackup, describePve } from './save.js';
+import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byId = (id) => ROSTER.find((c) => c.id === id);
@@ -59,7 +60,7 @@ export function createPveFlow(ctx) {
     } else lines.push('Nenhuma tentativa em andamento.');
     lines.push(`Fases vencidas: ${DUNGEON_ORDER.filter((id) => phaseCleared(c, id)).length}/${DUNGEON_ORDER.length} · chefes derrotados: ${c.bossKills} · mortes: ${c.deaths}`);
     const free = ROSTER.length - lockedMap(data, ROSTER).size;
-    lines.push(`Moedas: <b>● ${data.coins || 0}</b> · ingredientes: <b>⚗ ${data.ingredients || 0}</b> · personagens liberados: <b>${free}/${ROSTER.length}</b> (as moedas saem dos baús do mapa)`);
+    lines.push(`Moedas: <b>${coinSvg()} ${data.coins || 0}</b> · ingredientes: <b>${ingrSvg()} ${data.ingredients || 0}</b> · personagens liberados: <b>${free}/${ROSTER.length}</b> (as moedas saem dos baús do mapa)`);
     if (data.loadedFrom === 'prev') lines.push('<b>⚠ O save do Outro Lado estava corrompido: o jogo voltou para a cópia automática (o save de antes da última gravação). O arquivo quebrado ficou guardado.</b>');
     else if (data.loadedFrom === 'broken') lines.push('<b>⚠ O save do Outro Lado estava corrompido (ou é de outra versão) e não havia cópia automática: o jogo começou do zero. O arquivo antigo ficou guardado à parte; se tiver um BACKUP, importe-o.</b>');
     return lines.join('<br>');
@@ -103,7 +104,7 @@ export function createPveFlow(ctx) {
     let warn = '';
     if (data.loadedFrom === 'prev') warn = '⚠ O save estava corrompido: o jogo voltou para a cópia automática. O arquivo quebrado ficou guardado.';
     else if (data.loadedFrom === 'broken') warn = '⚠ O save estava corrompido e não havia cópia: o jogo começou do zero. Se tiver um BACKUP, importe em DADOS.';
-    else if (data.migratedCoins && !data.migrateSeen) { warn = `As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram ● ${data.migratedCoins} moedas.`; data.migrateSeen = true; save(); }
+    else if (data.migratedCoins && !data.migrateSeen) { warn = `As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram ${coinSvg()} ${data.migratedCoins} moedas.`; data.migrateSeen = true; save(); }
     // v6.1.0 (etiqueta NOVO): save antigo sem a lista de vistas — o que já foi descoberto conta como visto a partir daqui
     if (!Array.isArray(data.seenFound)) { data.seenFound = [...(data.discovered || [])]; save(); }
     const info = {
@@ -290,7 +291,8 @@ export function createPveFlow(ctx) {
         label: d.label.toUpperCase(),
         icon: !open ? '🔒' : rec ? '★' : '☠'.repeat(order.indexOf(id) + 1),
         desc: open ? `${rec ? `VENCIDA · recorde ${fmtTime(rec)} · ` : ''}${DIFF_DESC[id] || ''}` : `Vença esta fase no ${below ? below.label : 'anterior'} para abrir.`,
-        tag: open ? `${rec ? '★ ' : ''}● ×${fmt(d.coin)}` : 'TRANCADA',
+        tagHtml: open ? `${rec ? '★ ' : ''}${coinSvg()} ×${esc(fmt(d.coin))}` : '',
+        tag: open ? '' : 'TRANCADA',
         tone: !open ? '' : d.rage ? 'danger' : rec ? '' : id === 'normal' ? 'gold' : '',
         disabled: !open,
       };
@@ -440,7 +442,7 @@ export function createPveFlow(ctx) {
         rewardBoss(data, def.id, `${a.startedAt}:${a.depth}`, 0, ingr);
         if (coopDef && coopDef.id !== def.id) rewardBoss(data, coopDef.id, `${a.startedAt}:${a.depth}`);
       }
-      dungeon.hud && dungeon.hud.callout(`+${ingr} ⚗ INGREDIENTES RITUALÍSTICOS`, '#7affc8');
+      dungeon.hud && dungeon.hud.callout(`+${ingr} INGREDIENTES RITUALÍSTICOS`, '#7affc8');
       save();
     };
     // FUSÃO descoberta: fica no save na hora (a tela DESCOBERTAS); devolve true se é a 1ª vez
@@ -611,7 +613,7 @@ export function createPveFlow(ctx) {
     } else if (state === 'pvedata') {
       if (c === 'backup') toBackup();
       else if (c === 'restart') confirmBox('pverestart', 'REINICIAR CAMPANHA?', 'Zera a campanha (profundidade, chefes, mortes) e a tentativa atual. As moedas, os personagens comprados e as melhorias ficam.', 'SIM, REINICIAR');
-      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', `Apaga TODO o progresso do Outro Lado: ● ${data.coins || 0} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).`, 'SIM, APAGAR TUDO');
+      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', `Apaga TODO o progresso do Outro Lado: ${coinSvg()} ${data.coins || 0} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).`, 'SIM, APAGAR TUDO');
       else toHub();
     } else if (state === 'pveconfirm') {
       if (c === 'yes') toPlayers();
@@ -656,7 +658,7 @@ export function createPveFlow(ctx) {
         const back = refundTree(data);
         save();
         audio.play('confirm');
-        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `⚗ ${back.ingredients}`) + (back.coins ? ` E ● ${back.coins} moedas das melhorias antigas.` : ''));
+        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `${back.ingredients} ingredientes`) + (back.coins ? ` E ${back.coins} moedas das melhorias antigas.` : ''));
         game.screen.render();
       }
       else if (c.startsWith('buy:')) {
@@ -717,7 +719,7 @@ export function createPveFlow(ctx) {
       { id: 'back', label: 'VOLTAR' },
     ], {
       subtitle: 'Guarde o seu progresso do Outro Lado num arquivo (moedas, personagens comprados, níveis, árvore e a tentativa) e traga de volta neste ou em outro computador.',
-      extra: extraBox(`${msg ? `<b>${esc(msg)}</b><br>` : ''}Agora: ● ${d.coins} moedas · ${d.unlocked} personagens comprados · ${d.levels} nível(is) ganhos · maior profundidade ${d.bestDepth} · ${d.attempt ? 'com tentativa salva' : 'sem tentativa'}<br><label class="pve-file">Ou escolha o arquivo aqui: <input type="file" accept=".json,application/json"></label>`),
+      extra: extraBox(`${msg ? `<b>${esc(msg)}</b><br>` : ''}Agora: ${coinSvg()} ${d.coins} moedas · ${d.unlocked} personagens comprados · ${d.levels} nível(is) ganhos · maior profundidade ${d.bestDepth} · ${d.attempt ? 'com tentativa salva' : 'sem tentativa'}<br><label class="pve-file">Ou escolha o arquivo aqui: <input type="file" accept=".json,application/json"></label>`),
     });
     const inp = game.screen && game.screen.el && game.screen.el.querySelector('.pve-file input');
     if (inp) inp.addEventListener('change', () => readBackupFile(inp.files && inp.files[0]));
@@ -762,7 +764,7 @@ export function createPveFlow(ctx) {
     if (game.state !== 'pvebackup') { pendingImport = null; return; }
     const n = describePve(pendingImport.data);
     const when = pendingImport.exportedAt ? new Date(pendingImport.exportedAt).toLocaleString() : 'data desconhecida';
-    confirmBox('pveimport', 'IMPORTAR ESTE BACKUP?', `Backup de ${esc(when)}: ● ${n.coins} moedas · ${n.unlocked} personagens comprados · ${n.levels} nível(is) · maior profundidade ${n.bestDepth} · ${n.attempt ? 'com tentativa' : 'sem tentativa'}.<br>Ele SUBSTITUI todo o progresso do Outro Lado deste computador. O progresso atual fica como cópia automática.`, 'SIM, IMPORTAR');
+    confirmBox('pveimport', 'IMPORTAR ESTE BACKUP?', `Backup de ${esc(when)}: ${coinSvg()} ${n.coins} moedas · ${n.unlocked} personagens comprados · ${n.levels} nível(is) · maior profundidade ${n.bestDepth} · ${n.attempt ? 'com tentativa' : 'sem tentativa'}.<br>Ele SUBSTITUI todo o progresso do Outro Lado deste computador. O progresso atual fica como cópia automática.`, 'SIM, IMPORTAR');
   }
 
   // ------------------------------------------------ ONLINE: a sala de espera e a EXPEDIÇÃO ONLINE

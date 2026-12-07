@@ -2,6 +2,21 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.3.0 — O Preço da Aghata
+- OUTRO LADO: a loja da Aghata ficou bem mais barata — a árvore inteira caiu de ~2600 para ~740 ingredientes; a Ressurreição continua sendo a compra mais cara.
+- OUTRO LADO: a Sorte agora aumenta a chance de achar ingredientes (+25% por grau); a Velocidade dá +4% por grau.
+- OUTRO LADO: crítico, roubo de vida e espinhos agora funcionam também contra os monstros das salas (antes só contra chefes).
+- OUTRO LADO: ícones novos para ingrediente, moeda, experiência e cura; poção, moeda, cristais e a bolsinha de ingrediente com modelos novos; cada fase com o seu baú.
+- Barras de rolagem no estilo do jogo.
+- OUTRO LADO: Couraça, a carta do combo do kit, Carapaça de Espinhos e Mente Blindada ficaram mais fortes.
+- OUTRO LADO: o menu do Select foi refeito — painel com o agente e os atributos da build à esquerda, as vagas do kit e das passivas, o Diário de Deus com as receitas em "A + B = Fusão" e o mapa mostrando o caminho que você escolheu, sala por sala.
+- OUTRO LADO: a Aghata da loja não tem mais as faixas ligando as mãos à cintura.
+- OUTRO LADO: o quarto escuro do Bilu ficou visível (continua escuro, mas dá para ver você, o chão e o vulto dele).
+
+## v6.2.0 — O Que Muda o Jogo
+- OUTRO LADO: 6 fusões novas que mudam o jeito de jogar — Cadáver Explosivo, Ricochete, Contra-Golpe, Escudo de Sanidade, Eco do Ritual e Passo Fantasma.
+- OUTRO LADO: um terceiro achado em cada fase — Vela Apagada, Retalho Costurado, Concha do Mar, Sino de Ferro, Pena de Arara e Rádio Chiado.
+
 ## v6.1.0 — As Mãos no Céu
 - TRANSFORMAÇÃO DA MIA REFEITA: as mãos gigantes do Enigma do Medo descem do céu sobre ela e, depois que o Lupi a traz de volta, sobem e somem.
 - MIA: o Pé de Cabra ficou mais grosso e fácil de ver.
@@ -16,7 +31,7 @@ Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 - TRANSFORMAÇÃO DA MIA — O OUTRO FINAL: as mãos gigantes do Enigma do Medo a apagam da Realidade e o Lupi a traz de volta pela Imersão, voltando com as duas mechas brancas e o Interventus, a espada de sombras que aparece e some em pleno ar.
 - NOVO LUTADOR — JASER STRACH (Enigma do Medo, Culto do Medo): o Desassombrado da Catedral, com a Espada, A Visão, A Marca do Medo (risca com sangue no chão e paralisa quem pisa), Corrente do Destino, Correntes do Perímetro e o especial Esse Final... Mais Uma Vez. Transformação (e lutador selecionável à parte): O Desassombrado, com o especial A Escolha Impossível.
 - OUTRO LADO — INGREDIENTES RITUALÍSTICOS: nova moeda rara para as melhorias da loja da Aghata, encontrada em gavetas, barris, baús, monstros, chefes e personagens repetidos no gacha.
-- OUTRO LADO — MENU DA TENTATIVA (Tab / Start): veja a qualquer momento as suas melhorias, o mapa das salas já visitadas e o Diário de Deus com as receitas de fusão.
+- OUTRO LADO — MENU DA TENTATIVA (Tab / Select): veja a qualquer momento as suas melhorias, o mapa das salas já visitadas e o Diário de Deus com as receitas de fusão.
 - OUTRO LADO — SUSPENSE NAS FASES: efeitos de baixa Sanidade (visão afunilando e sussurros), pressa quando o alçapão ou lamparina estão quase caindo, estática de TV na Torre perto da Presença e do Rastropoda, silêncio e vento antes do Quibungo no Sertão e os dois jogadores acendendo lamparinas no Corredor de Treb Ciach.
 - Contagem regressiva 3 · 2 · 1 · LUTE! antes de cada round, novo botão de interagir no Outro Lado (RT / R2 no controle) e melhorias visuais em Treb Ciach e nos modelos 3D.
 

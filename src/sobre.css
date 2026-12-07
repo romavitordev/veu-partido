@@ -20,6 +20,15 @@
 @media (min-width: 1280px) { :root { --pad: 48px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
+/* barras de rolagem no tom da página (pedido do dono, 2026-12-07): trilho escuro, alça grafite que fica carmesim */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 10px; border: 2px solid var(--void); }
+::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { background: var(--crimson); }
+::-webkit-scrollbar-corner { background: var(--void); }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-width: thin; scrollbar-color: var(--line) var(--void); }
+}
 html { scroll-behavior: smooth; scroll-padding-top: 72px; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; } }
 body { margin: 0; background: var(--void); color: var(--ash); font: 400 16px/1.6 var(--body); overflow-x: hidden; }

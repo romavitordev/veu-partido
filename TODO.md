@@ -40,6 +40,7 @@
       (`src/pve/pveHud.js` → `.pv-coins`); os ingredientes só aparecem no hub (`hubScreen.js` → `.ph-ingr`). Fazer:
       ícone próprio (desenho, não emoji/caractere) usado em todo lugar; contador de ingredientes ao lado das moedas
       durante a partida, com identidade própria (o verde `#7affc8` já usado) para não confundir com o dourado.
+      *(v6.1.0 fez só o contador e a bolsinha no chão; o ícone desenhado em todo lugar entrou na v6.3.0: `ui/lootIcons.js`.)*
 - [x] 🐞 **Santo Berço (A Noite): o Símbolo Espiral brilha roxo, deveria ser PRETO.** Onde: `src/arena/configs.js`
       (`santo_berco_noite` → `spiral_symbol` emissivo `0x8a5aff`, a luz pontual `0x8a5aff` em cima dele e as
       faíscas `0x8a5aff`). Conferir também `crystal_black`/`lodo_black` (emissivos roxos). Preservar o resto do mapa.
@@ -69,9 +70,18 @@
 - [ ] ⚖ **Revisão geral das melhorias** (`UPGRADES` e `TREE` em `src/pve/upgrades.js`; 72 entradas: ~16 da partida,
       ~24 fusões, 12 achados, a árvore da Aghata): achar as fracas, redundantes, obrigatórias e as que nunca compensam;
       rever valores, escala por nível e sinergias. Medir com `tools/pve-economy.mjs` e partidas reais antes de mexer.
+  - [x] Árvore da Aghata (v6.3.0): preços próprios em ingredientes (~2600 → ~740 ⚗), Sorte refeita (ingredientes), Velocidade +4%.
+  - [x] Cartas da partida e fusões (v6.3.0): crítico, roubo de vida e espinhos passam a valer nos monstros das salas; Couraça −6%, combo do kit +10%, Carapaça e Mente Blindada reforçadas.
+  - [ ] Medir em partidas reais: Caçador (cura por abate) nas fases de ondas, Sabedoria/Ocultista Estudioso fracos; confirmar se habilidades de área passam pelo `npcDamage` (senão Foco e cartas do kit não valem nelas contra monstros).
+
+- [x] 🎨 **Menu do Select confuso e mapa errado** (dono, 2026-12-07): refeito no molde da pausa do Vampire Survivors
+      (agente + atributos à esquerda, vagas da build, receitas "A + B = Fusão", barra de botões) e o mapa desenha a rota
+      escolhida sala por sala (`Dungeon.route`), não mais a planta do cenário (v6.3.0).
+- [x] 🐞 **Aghata da loja com as faixas ligando as mãos à cintura**: retrato `aghata_loja.webp` re-renderizado com os pesos
+      corrigidos da v6.0.0 (v6.3.0). O retrato pequeno do Sobre/VS (`aghata.webp`, de 2026-10-27) ainda é do modelo antigo.
 
 ### P2 — Outro Lado: variedade e progressão
-- [ ] ✨ **Mais fusões, achados e habilidades nos baús que MUDAM o jeito de jogar** (não só números): aproveitar
+- [x] ✨ **Mais fusões, achados e habilidades nos baús que MUDAM o jeito de jogar** (não só números): aproveitar
       `FUSIONS`, os achados por fase (`phase:`) e `chestUpgrades`, sem refazer o sistema. Lista de propostas a montar e
       levar ao dono antes de implementar.
 - [x] ✨ **Selo NOVO nos achados nunca vistos.** Hoje o "descoberta!"/"NOVO ACHADO" só vale para fusões e achados da fase
@@ -80,6 +90,7 @@
       escolha de recompensas, sem apagar os rótulos de fusão/descoberta que já existem.
 - [ ] ✨ **Novas melhorias permanentes** (loja/árvore da Aghata, pagas em ingredientes): propor opções que abram
       estratégias novas sem virar obrigatórias; levar a lista ao dono.
+  - [x] Lista entregue (v6.3.0): `docs/propostas-revisao-pos-lancamento.md` §1 (7 propostas). **Falta o dono escolher.**
 
 ### P2 — Revisão seletiva dos personagens antigos
 - [ ] ⚖✨ **Kits antigos que ficaram para trás** (só os casos críticos): comparar os primeiros personagens com os
@@ -87,6 +98,8 @@
       listar as habilidades limitadas, repetidas ou visualmente inferiores que poderiam usar os sistemas novos; cruzar
       com a bateria de balanço do elenco atual. Entregar a lista priorizada ao dono antes de mexer. Relacionado (não
       duplicado): *2.5 Auditoria de Fidelidade ao Cânone* e *Polimento dos personagens recentes*.
+  - [x] Lista priorizada entregue (v6.3.0): `docs/propostas-revisao-pos-lancamento.md` §2 (Veríssimo, Erin e Arnaldo no
+        topo). **Falta o dono escolher por qual começar** e rodar a bateria antes e depois.
 
 ### Controles
 - [x] 🐞 **Baú volta para o B/○** (dono: "a experiência ficou ruim" no RT/R2 da v6.0.0). Desfazer o que a v6.0.0

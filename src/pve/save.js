@@ -178,13 +178,19 @@ export function profileOf(data, charId) {
 // personagem repetido no gacha ele recebe um pouco desse dinheiro diferente, ao invés desses 60 de volta"): a moeda das
 // MELHORIAS PERMANENTES. Vem em pouca quantidade: o repetido do gacha (economy.js DUP_INGREDIENTS) e a recompensa do chefe
 // (economy.js bossIngredients). As moedas (●) ficam para os personagens e para o que se compra lá embaixo.
-export const INGREDIENT = { icon: '⚗', name: 'Ingrediente Ritualístico', plural: 'Ingredientes Ritualísticos', short: 'ingredientes' };
+export const INGREDIENT = { icon: 'ingr', // o desenho em ui/lootIcons.js (v6.3.0; antes o caractere ⚗)
+  name: 'Ingrediente Ritualístico', plural: 'Ingredientes Ritualísticos', short: 'ingredientes' };
 export const INGR_DIV = 25; // o custo antigo em moedas ÷ 25 (PROPOSTA: os números)
 
 // o preço de um grau em INGREDIENTES: cada melhoria tem o seu custo base (TREE[].cost ÷ INGR_DIV) e o grau seguinte custa
 // mais (base × (grau + 1)). PROPOSTA: os números
+// v6.3.0 (revisão da loja da Aghata): o preço antigo (moedas ÷ 25 × grau) pedia ~550 fases vencidas no Normal para a
+// loja inteira (tools/pve-ingredients.mjs: uma fase rende ~4–6 ⚗). Agora cada melhoria tem o próprio preço em
+// ingredientes, `ingr: [base, passo]` — o grau r custa base + passo × r (a loja inteira ~740 ⚗; a Ressurreição continua
+// perto do resto junto, pedido do dono). Sem `ingr`, a conta antiga.
 export function treeCost(node, rank) {
   const n = typeof node === 'string' ? TREE.find((x) => x.id === node) : node;
+  if (n && n.ingr) return n.ingr[0] + n.ingr[1] * rank;
   return Math.max(1, Math.round((n?.cost || 150) / INGR_DIV)) * (rank + 1);
 }
 // o preço antigo em MOEDAS (os graus comprados antes dos ingredientes voltam em moedas no DEVOLVER TUDO)

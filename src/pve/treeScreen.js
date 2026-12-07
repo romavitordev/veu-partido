@@ -7,6 +7,7 @@ import { TREE } from './upgrades.js';
 import { treeCost, treeSpent, treeLegacyCoins } from './save.js';
 import { AGHATA_LINES, pickLine } from './aghataShop.js';
 import { hoverIndex } from '../ui/hover.js';
+import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 
 const COLS = 4;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -43,7 +44,7 @@ export class PveTreeScreen {
         <div class="pt-grid">${TREE.map((n, i) => `<div class="pt-tile" data-i="${i}"><i>${n.icon}</i><b>${esc(n.name)}</b><s></s></div>`).join('')}</div>
         <div class="pt-info"><i></i><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="buy">COMPRAR</button></div>
         <div class="pt-btns"><button data-i="${TREE.length}" class="pt-refund">DEVOLVER TUDO</button><button data-i="${TREE.length + 1}">VOLTAR</button></div>
-        <p class="pt-tip">Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. Pagas com ⚗ INGREDIENTES RITUALÍSTICOS: raros nas fases (gavetas, barris, inimigos e baús), alguns na recompensa de cada chefe (mais nas dificuldades altas) e em cada personagem REPETIDO no gacha.</p>
+        <p class="pt-tip">Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. Pagas com ${ingrSvg()} INGREDIENTES RITUALÍSTICOS: raros nas fases (gavetas, barris, inimigos e baús), alguns na recompensa de cada chefe (mais nas dificuldades altas) e em cada personagem REPETIDO no gacha.</p>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -63,8 +64,8 @@ export class PveTreeScreen {
   render() {
     const tree = this.data.tree || {};
     const coins = this.data.ingredients || 0; // a moeda das melhorias: os INGREDIENTES (o nome ficou por ser o mesmo cálculo)
-    this.el.querySelector('.pt-coins').textContent = `⚗ ${coins} ingredientes`;
-    this.el.querySelector('.pt-who').innerHTML = `Vale para todos os personagens · já investido: <b>⚗ ${treeSpent(this.data)}</b>`;
+    this.el.querySelector('.pt-coins').innerHTML = `${ingrSvg()} ${coins} ingredientes`;
+    this.el.querySelector('.pt-who').innerHTML = `Vale para todos os personagens · já investido: <b>${ingrSvg()} ${treeSpent(this.data)}</b>`;
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => {
       const n = TREE[i];
       const r = tree[n.id] || 0;
@@ -78,7 +79,7 @@ export class PveTreeScreen {
     btns[0].classList.toggle('on', this.index === TREE.length);
     btns[0].classList.toggle('armed', !!this.armed);
     btns[0].disabled = !spent;
-    btns[0].textContent = this.armed ? `CONFIRMAR: ⚗ ${treeSpent(this.data)}${treeLegacyCoins(this.data) ? ` + ● ${treeLegacyCoins(this.data)}` : ''} DE VOLTA` : 'DEVOLVER TUDO';
+    btns[0].innerHTML = this.armed ? `CONFIRMAR: ${ingrSvg()} ${treeSpent(this.data)}${treeLegacyCoins(this.data) ? ` + ${coinSvg()} ${treeLegacyCoins(this.data)}` : ''} DE VOLTA` : 'DEVOLVER TUDO';
     btns[1].classList.toggle('on', this.index === TREE.length + 1);
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => t.classList.toggle('relic', TREE[i].cost >= 5000));
     const info = this.el.querySelector('.pt-info');
@@ -92,10 +93,10 @@ export class PveTreeScreen {
     info.querySelector('i').textContent = n.icon;
     info.querySelector('b').textContent = n.name;
     info.querySelector('p').textContent = n.desc;
-    info.querySelector('small').textContent = r >= n.ranks ? `Grau ${r}/${n.ranks} · no máximo` : `Grau ${r}/${n.ranks} · próximo grau: ⚗ ${cc} ingredientes${coins < cc ? ` (faltam ${cc - coins})` : ''}`;
+    info.querySelector('small').innerHTML = r >= n.ranks ? `Grau ${r}/${n.ranks} · no máximo` : `Grau ${r}/${n.ranks} · próximo grau: ${ingrSvg()} ${cc} ingredientes${coins < cc ? ` (faltam ${cc - coins})` : ''}`;
     const buy = info.querySelector('.pt-buy');
     buy.disabled = r >= n.ranks || coins < cc;
-    buy.textContent = r >= n.ranks ? 'MÁXIMO' : `COMPRAR · ⚗ ${cc}`;
+    buy.innerHTML = r >= n.ranks ? 'MÁXIMO' : `COMPRAR · ${ingrSvg()} ${cc}`;
   }
 
   // a fala da Aghata no balcão (o flow.js chama depois de cada compra)

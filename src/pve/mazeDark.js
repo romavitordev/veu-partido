@@ -29,7 +29,7 @@ export class MazeDark {
   }
 
   // views: [{ cam, p, x, w, h, threat, scale, eyes }] — x/w/h a área da tela (px) de cada vista; threat 0..1 (bicho perto);
-  // scale: o tamanho do círculo de luz (o quarto do Bilu é bem mais escuro: 0,55); eyes: { pos, k } os OLHOS VERDES do Bilu
+  // scale: o tamanho do círculo de luz (o quarto do Bilu: 0,9); soft: a borda menos fechada; eyes: { pos, k } os OLHOS VERDES do Bilu
   // (posição da cabeça e 0..1 de brilho) — aparecem por cima do escuro
   update(dt, views) {
     this.t += dt;
@@ -45,6 +45,7 @@ export class MazeDark {
     views.forEach((V, i) => {
       const d = this.el(i);
       d.hidden = false;
+      d.classList.toggle('soft', !!V.soft); // o quarto do Bilu: a borda não fecha em preto total (vultos ao longe)
       this.near[i] = (this.near[i] || 0) + ((V.threat || 0) - (this.near[i] || 0)) * Math.min(1, dt * 3);
       v.set(V.p.pos.x, (V.p.pos.y || 0) + 1, V.p.pos.z).project(V.cam);
       const cx = (v.x * 0.5 + 0.5) * V.w;

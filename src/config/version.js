@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.1.0';
+export const VERSION = '6.3.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,36 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.3.0',
+    date: '2026-12-07',
+    title: 'O Preço da Aghata',
+    items: [
+      'OUTRO LADO — LOJA DA AGHATA MAIS BARATA: as melhorias permanentes custavam ~2600 ingredientes no total (centenas de fases); agora a árvore inteira sai por ~740. Os primeiros graus custam de 2 a 5 ingredientes e cada grau seguinte sobe 1 ou 2. A RESSURREIÇÃO continua sendo a compra mais cara (280).',
+      'OUTRO LADO — SORTE REFEITA: em vez de repetir a Ganância e o Baú Farto, agora dá +25% de chance de achar INGREDIENTES por grau (gavetas, barris, monstros e baús).',
+      'OUTRO LADO — VELOCIDADE: +3% → +4% por grau.',
+      'Quem já comprou melhorias continua com elas; o DEVOLVER TUDO passa a devolver pelos preços novos.',
+      'OUTRO LADO — CARTAS QUE NÃO FUNCIONAVAM NOS MONSTROS: o CRÍTICO (Golpe Certeiro, Olho Morto, Execução, Sangue Frio, Antena Torta), o ROUBO DE VIDA (Sanguessuga, Carnificina, Banquete de Sangue, Sede de Sangue) e os ESPINHOS (Pele de Espinhos, Carapaça, Espinho de Mandacaru) só valiam contra chefes e cópias; agora valem contra os monstros das salas também.',
+      'OUTRO LADO — ÍCONES NOVOS: o INGREDIENTE RITUALÍSTICO ganhou símbolo próprio (a bolsinha de couro com o cristal verde) no lugar do ⚗, e a MOEDA (com o olho do Outro Lado), a EXPERIÊNCIA e a CURA também viraram desenhos — no HUD, no hub, na loja da Aghata, no gacha e na tela do baú.',
+      'OUTRO LADO — ITENS E BAÚS REFEITOS: a poção virou um frasco de vidro com o líquido verde e rolha, a moeda é cunhada, a experiência são cristais e o ingrediente é uma bolsinha de couro; e cada fase tem o SEU baú — mogno da Mansão, baú escolar da Escola Nostradamus, baú de marinheiro manchado de tinta em Tipora, a caixa da Vigília no Samhain, o baú de couro cravejado no Sertão e o case de equipamento na Torre.',
+      'BARRAS DE ROLAGEM no estilo do jogo (finas e roxas, acendem em vermelho) em vez das padrão do navegador; na página Sobre, no tom carmesim. O selo MIRA LIVRE não cobre mais o contador de ingredientes.',
+      'OUTRO LADO — AJUSTES: Couraça −5% → −6% de dano recebido; a carta do COMBO do seu kit +8% → +10% de dano por nível; Carapaça de Espinhos ganha −5% de dano recebido; Mente Blindada também faz a Sanidade voltar 10% mais rápido.',
+      'OUTRO LADO — MENU DO SELECT REFEITO: um painel só, como a pausa do Vampire Survivors — à esquerda o agente (nível, sala, tempo) e os ATRIBUTOS que a build mudou, em blocos; no centro a BUILD (as vagas do kit e das passivas com o nível de cada uma, fusões e achados) e o DIÁRIO DE DEUS (as receitas em "A + B = Fusão": em uso, pronta, a caminho, descoberta ou secreta); embaixo, os botões e o VOLTAR À LUTA.',
+      'OUTRO LADO — O MAPA AGORA MOSTRA O CAMINHO: em vez de quadrados soltos, a rota que você escolheu, sala por sala, para o lado da porta que você abriu (esquerda, em frente, direita), com a escada, o almoxarifado como desvio e as portas que você não abriu como "?" — sem revelar o que havia atrás.',
+      'A AGHATA DA LOJA não tem mais as faixas da calça ligando as mãos à cintura.',
+      'OUTRO LADO — QUARTO DO BILU: a tela ficava preta; agora a luz em volta de você é mais forte e maior, e o quarto continua escuro só ao longe, com o vulto e os olhos verdes do Bilu.',
+    ],
+  },
+  {
+    v: '6.2.0',
+    date: '2026-12-07',
+    title: 'O Que Muda o Jogo',
+    items: [
+      'OUTRO LADO — 6 FUSÕES NOVAS QUE MUDAM O JEITO DE JOGAR: CADÁVER EXPLOSIVO (Caçador 3 + Foco: os monstros derrotados estouram e machucam quem está perto, em cadeia), RICOCHETE (Mira 3 + Agilidade: o tiro salta para o monstro mais perto), CONTRA-GOLPE (Reflexos 3 + Fúria: depois de esquivar, o próximo golpe causa +80%), ESCUDO DE SANIDADE (Calma 3 + Couraça: parte do dano sai da Sanidade em vez da vida), ECO DO RITUAL (Foco 3 + Lucidez: cada habilidade solta uma onda em volta) e PASSO FANTASMA (Agilidade 3 + Lucidez: a esquiva atravessa e machuca os monstros).',
+      'OUTRO LADO — UM TERCEIRO ACHADO EM CADA FASE, cada um com mecânica própria: VELA APAGADA no Espreitador (a cada 10 s, um crítico garantido), RETALHO COSTURADO na Degolificada (a cada 6 abates, o próximo golpe que você leva sai 90% mais fraco), CONCHA DO MAR em Tipora (com a vida baixa, levar um golpe solta uma onda que empurra), SINO DE FERRO no Samhain (a cada 5 abates, Sanidade e vida), PENA DE ARARA no Sertão (pegar uma cura deixa você mais rápido e intocável por um instante) e RÁDIO CHIADO na Torre (um pulso de estática nos 3 monstros mais perto a cada 8 s).',
+      'A tela DESCOBERTAS agora tem 23 fusões e 18 achados para encontrar.',
+    ],
+  },
   {
     v: '6.1.0',
     date: '2026-12-07',
@@ -38,7 +68,7 @@ export const CHANGELOG = [
       'NOVO LUTADOR — JASER STRACH (Enigma do Medo, Culto do Medo): o Desassombrado da Catedral, armado com a Espada e as correntes que só ele vê — A Visão, A Marca do Medo (risca o chão com o próprio sangue e paralisa quem pisa), Corrente do Destino, Correntes do Perímetro, Não Existe Medo e o especial Esse Final... Mais Uma Vez. Transformação (também selecionável à parte): O DESASSOMBRADO, livre das correntes e com o especial A Escolha Impossível.',
       'Falas de abertura, de vitória e retratos novos da Mia, do Jaser, de O Desassombrado, do Aed e da Assombração de Aed na página Sobre.',
       'OUTRO LADO — INGREDIENTES RITUALÍSTICOS (⚗): nova moeda rara para comprar as melhorias permanentes da loja da Aghata — aparece em gavetas, barris, monstros, baús (principalmente raros/cadeado), chefes derrotados e personagens repetidos no gacha. Saves antigos mantêm todas as melhorias já compradas (e Devolver Tudo devolve em moedas o que foi gasto antes).',
-      'OUTRO LADO — MENU DA TENTATIVA (Tab / Start): consulte durante a partida a sua build atual (fusões, melhorias, cartas e achados), o mapa das salas já visitadas e o Diário de Deus com o progresso das receitas de fusão.',
+      'OUTRO LADO — MENU DA TENTATIVA (Tab / Select): consulte durante a partida a sua build atual (fusões, melhorias, cartas e achados), o mapa das salas já visitadas e o Diário de Deus com o progresso das receitas de fusão.',
       'OUTRO LADO — SUSPENSE E SENSAÇÕES POR FASE: visão afunilada, cores desbotadas e sussurros abaixo de 25% de Sanidade; coração acelerado e borda vermelha quando o alçapão ou uma lamparina estão quase caindo; estática de TV na Torre crescendo com A Presença e o Rastropoda invisível; silêncio antes da onda final no Sertão (música corta, vento e moitas tremendo); luz das lamparinas apagando no Corredor de Treb Ciach (com ambos os jogadores podendo acender no coop) e escudo final da Árvore em chamas.',
       'OUTRO LADO — INTERAGIR EM RT/R2: no controle, abrir portas, gavetas e baús passou de B/○ para RT/R2 para não atrapalhar os golpes em combate.',
       'Combate e visual: contagem regressiva 3 · 2 · 1 · LUTE! com efeitos sonoros próprios antes de cada round; som na tela de VS; trovões com atraso e silhuetas/Assombrações vagando em Treb Ciach; correção de pesos nos braços/tronco em diversos modelos 3D (incluindo remodels da Mia e do Jaser pelo cânone).',

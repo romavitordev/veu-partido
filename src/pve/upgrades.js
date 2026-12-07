@@ -19,7 +19,7 @@ export const UPGRADES = [
   { id: 'furia', kind: 'passive', name: 'Fúria', icon: '✊', max: 5, desc: '+10% de dano dos golpes físicos.', apply: (m) => { m.dealt.melee += 0.1; } },
   { id: 'foco', kind: 'passive', name: 'Foco', icon: '✦', max: 5, desc: '+10% de dano das habilidades e do especial.', apply: (m) => { m.dealt.ability += 0.1; m.dealt.special += 0.1; } },
   { id: 'mira', kind: 'passive', name: 'Mira', icon: '◎', max: 5, desc: '+12% de dano dos tiros e arremessos.', apply: (m) => { m.dealt.ranged += 0.12; } },
-  { id: 'couraca', kind: 'passive', name: 'Couraça', icon: '⛨', max: 5, desc: '−5% de dano recebido.', apply: (m) => { m.taken *= 0.95; } },
+  { id: 'couraca', kind: 'passive', name: 'Couraça', icon: '⛨', max: 5, desc: '−6% de dano recebido.', apply: (m) => { m.taken *= 0.94; } }, // v6.3.0: −5% → −6% (rendia metade do Vigor)
   { id: 'calma', kind: 'passive', name: 'Calma', icon: '☾', max: 3, desc: 'Habilidades custam 10% menos Sanidade.', apply: (m) => { m.costMult *= 0.9; } },
   { id: 'lucidez', kind: 'passive', name: 'Lucidez', icon: '◐', max: 3, desc: 'A Sanidade volta 20% mais rápido.', apply: (m) => { m.regenMult += 0.2; } },
   { id: 'sanguessuga', kind: 'passive', name: 'Sanguessuga', icon: '⚕', max: 3, desc: 'Cura 3% do dano físico que causar.', apply: (m) => { m.lifesteal += 0.03; } },
@@ -42,7 +42,7 @@ export const UPGRADES = [
     { id: 'transe', name: 'Transe Ritual', icon: '✺', needs: [['foco', 3], ['calma', 1]], desc: 'Habilidades custam 15% menos Sanidade e causam +12% de dano (o especial também).', apply: (m) => { m.costMult *= 0.85; m.dealt.ability += 0.12; m.dealt.special += 0.12; } },
     { id: 'olhoMorto', name: 'Olho Morto', icon: '◉', needs: [['mira', 3], ['certeiro', 1]], desc: '+15% de dano dos tiros e arremessos e +8% de chance de crítico.', apply: (m) => { m.dealt.ranged += 0.15; m.crit += 0.08; } },
     { id: 'passoSombra', name: 'Passo de Sombra', icon: '☽', needs: [['agilidade', 3], ['reflexos', 1]], desc: '+8% de velocidade e a esquiva recarrega 15% mais rápido.', apply: (m) => { m.speedMult += 0.08; m.dodgeMult *= 0.85; } },
-    { id: 'carapaca', name: 'Carapaça de Espinhos', icon: '✹', needs: [['espinhos', 3], ['couraca', 1]], desc: 'Devolve mais 25% do dano corpo a corpo que você recebe.', apply: (m) => { m.thorns += 0.25; } },
+    { id: 'carapaca', name: 'Carapaça de Espinhos', icon: '✹', needs: [['espinhos', 3], ['couraca', 1]], desc: 'Devolve mais 25% do dano corpo a corpo que você recebe e −5% de dano recebido.', apply: (m) => { m.thorns += 0.25; m.taken *= 0.95; } },
     { id: 'predador', name: 'Predador', icon: '⚔', needs: [['cacador', 3], ['agilidade', 1]], desc: 'Derrotar um inimigo cura mais 4% da vida, e você anda 5% mais rápido.', apply: (m) => { m.killHeal += 0.04; m.speedMult += 0.05; } },
     // mais 5 (pedido do dono, 2026-11-18: "mais fusões de poderes"; PROPOSTA), uma por par de passivas que ainda não tinha
     { id: 'menteDesperta', name: 'Mente Desperta', icon: '◑', needs: [['lucidez', 3], ['frequencia', 1]], desc: 'A Sanidade volta 30% mais rápido, as recargas ficam 6% menores e o Drenar Energia tira 30% menos.', apply: (m) => { m.regenMult += 0.3; m.cdMult *= 0.94; m.drainTaken *= 0.7; } },
@@ -57,11 +57,19 @@ export const UPGRADES = [
     { id: 'vigilia', name: 'Vigília', icon: '☼', needs: [['lucidez', 3], ['vigor', 1]], desc: '+10% de vida máxima e regenera 0,3% da vida por segundo.', apply: (m) => { m.hpMult += 0.1; m.regenHp += 0.003; } },
     { id: 'fortuna', name: 'Fortuna Macabra', icon: '♠', needs: [['ima', 2], ['cacador', 1]], desc: '+30% de chance de cura dos inimigos, +25% de moedas e baús mais fartos.', apply: (m) => { m.dropMult += 0.3; m.coinMult += 0.25; m.chestLuck += 0.25; } },
     { id: 'sangueFrio', name: 'Sangue Frio', icon: '❄', needs: [['reflexos', 3], ['certeiro', 1]], desc: '+10% de chance de crítico e a esquiva recarrega 10% mais rápido.', apply: (m) => { m.crit += 0.1; m.dodgeMult *= 0.9; } },
+    // mais 6 que MUDAM O JEITO DE JOGAR (v6.2.0, revisão pós-lançamento do dono: "não só números"; PROPOSTA). Os efeitos
+    // na sala moram em pve/relicFx.js
+    { id: 'cadaverExplosivo', name: 'Cadáver Explosivo', icon: '✸', needs: [['cacador', 3], ['foco', 1]], desc: 'Monstros derrotados ESTOURAM: 45 de dano em quem estiver a 2,5 m (em cadeia).', apply: (m) => { m.corpseBlast += 45; } },
+    { id: 'ricochete', name: 'Ricochete', icon: '⤳', needs: [['mira', 3], ['agilidade', 1]], desc: 'Os tiros que acertam um monstro SALTAM para o mais perto (até 5 m) com 60% do dano.', apply: (m) => { m.ricochet = Math.max(m.ricochet, 0.6); } },
+    { id: 'contraGolpe', name: 'Contra-Golpe', icon: '⟲', needs: [['reflexos', 3], ['furia', 1]], desc: 'Depois de ESQUIVAR, o próximo golpe ou tiro em até 2 s causa +80% de dano.', apply: (m) => { m.dodgeEmpower = Math.max(m.dodgeEmpower, 0.8); } },
+    { id: 'escudoSanidade', name: 'Escudo de Sanidade', icon: '⛉', needs: [['calma', 3], ['couraca', 1]], desc: 'Com mais de 40% de Sanidade, 30% do dano que você leva sai da SANIDADE em vez da vida.', apply: (m) => { m.sanityShield = Math.max(m.sanityShield, 0.3); } },
+    { id: 'ecoRitual', name: 'Eco do Ritual', icon: '◎', needs: [['foco', 3], ['lucidez', 1]], desc: 'Cada habilidade que você usa solta uma ONDA em volta: 30 de dano a 3 m.', apply: (m) => { m.ritualEcho += 30; } },
+    { id: 'passoFantasma', name: 'Passo Fantasma', icon: '☁', needs: [['agilidade', 3], ['lucidez', 1]], desc: 'A ESQUIVA atravessa os monstros e deixa um rastro frio: 35 de dano em cada um que você cruzar.', apply: (m) => { m.ghostStep += 35; } },
   // A FUSÃO É GARANTIDA (2026-11-20): com a receita pronta, o PRÓXIMO baú traz (como a evolução do Vampire Survivors).
   // Antes: o 1º ingrediente no nível 5 e 30% por baú — numa fase só quase ninguém chegava (2–4% das tentativas simuladas)
   ].map((f) => ({ ...f, kind: 'fusion', chest: true, max: 1, evolve: { needs: f.needs, chance: 1 } })),
   // ---------------- ACHADOS DAS FASES (pedido do dono, 2026-11-20: "mais variedade de melhorias que posso descobrir nas
-  // fases"): dois por fase, só saem dos BAÚS daquela fase (RELIC_CHANCE por baú), cada um uma vez por tentativa, sem
+  // fases"): três por fase (o terceiro desde a v6.2.0), só saem dos BAÚS daquela fase (RELIC_CHANCE por baú), cada um uma vez por tentativa, sem
   // ocupar vaga; achado uma vez, fica na tela DESCOBERTAS. PROPOSTA: todos os nomes, efeitos e números.
   ...[
     { id: 'olhoFresta', phase: 'espreitador', name: 'Olho da Fresta', icon: '◔', desc: '+15% de dano nos chefes: você já sabe de onde ele olha.', apply: (m) => { m.bossDealt += 0.15; } },
@@ -76,6 +84,13 @@ export const UPGRADES = [
     { id: 'mandacaru', phase: 'sertao', name: 'Espinho de Mandacaru', icon: '✶', desc: 'Devolve 20% do dano corpo a corpo que você recebe e +6% de vida máxima.', apply: (m) => { m.thorns += 0.2; m.hpMult += 0.06; } },
     { id: 'fitaTransmissao', phase: 'estrangeiro', name: 'Fita da Transmissão', icon: '▣', desc: 'A Sanidade volta 25% mais rápido e as recargas ficam 8% menores.', apply: (m) => { m.regenMult += 0.25; m.cdMult *= 0.92; } },
     { id: 'antenaTorta', phase: 'estrangeiro', name: 'Antena Torta', icon: '⌁', desc: '+6% de chance de crítico e +10% de dano dos tiros.', apply: (m) => { m.crit += 0.06; m.dealt.ranged += 0.1; } },
+    // o TERCEIRO achado de cada fase (v6.2.0; PROPOSTA), cada um uma mecânica (pve/relicFx.js)
+    { id: 'velaApagada', phase: 'espreitador', name: 'Vela Apagada', icon: '♆', desc: 'A cada 10 s uma chama acende na sua mão: o próximo golpe é CRÍTICO garantido.', apply: (m) => { m.sureCrit = 10; } },
+    { id: 'retalho', phase: 'degolificada', name: 'Retalho Costurado', icon: '⌗', desc: 'A cada 6 monstros derrotados, o próximo golpe que você levar sai 90% mais fraco.', apply: (m) => { m.patchShield = 6; } },
+    { id: 'conchaMar', phase: 'tipora', name: 'Concha do Mar', icon: '◒', desc: 'Com menos de 30% de vida, levar um golpe solta uma ONDA que empurra e machuca quem está perto (a cada 20 s).', apply: (m) => { m.shellBurst = true; } },
+    { id: 'sinoFerro', phase: 'samhain', name: 'Sino de Ferro', icon: '⍾', desc: 'A cada 5 monstros derrotados o sino toca: +20% de Sanidade e +4% de vida.', apply: (m) => { m.ironBell = true; } },
+    { id: 'penaArara', phase: 'sertao', name: 'Pena de Arara', icon: '❧', desc: 'Pegar uma cura deixa você 25% mais rápido por 3 s e intocável por um instante.', apply: (m) => { m.macawFeather = true; } },
+    { id: 'radioChiado', phase: 'estrangeiro', name: 'Rádio Chiado', icon: '⌇', desc: 'A cada 8 s, um pulso de estática acerta os 3 monstros mais perto (até 6 m).', apply: (m) => { m.staticPulse = 8; } },
   ].map((r) => ({ ...r, kind: 'relic', chest: true, max: 1 })),
 ];
 
@@ -92,39 +107,40 @@ export const SYNERGIES = [
   { id: 'ritualFurioso', name: 'Ritual Furioso', needs: ['furia', 'foco'], desc: '+6% de dano das habilidades.', apply: (m) => { m.dealt.ability += 0.06; } },
   { id: 'carneDura', name: 'Carne Dura', needs: ['couraca', 'vigor'], desc: 'Regenera 0,3% da vida por segundo fora de combo.', apply: (m) => { m.regenHp += 0.003; } },
   { id: 'sedeDeSangue', name: 'Sede de Sangue', needs: ['sanguessuga', 'furia'], desc: 'O roubo de vida sobe 50%.', apply: (m) => { m.lifesteal *= 1.5; } },
-  { id: 'mente', name: 'Mente Blindada', needs: ['calma', 'lucidez'], desc: 'O Drenar Energia tira metade.', apply: (m) => { m.drainTaken *= 0.5; } },
+  { id: 'mente', name: 'Mente Blindada', needs: ['calma', 'lucidez'], desc: 'O Drenar Energia tira metade e a Sanidade volta 10% mais rápido.', apply: (m) => { m.drainTaken *= 0.5; m.regenMult += 0.1; } }, // v6.3.0: o Drenar só existe no Espreitador
   { id: 'esquivo', name: 'Esquivo', needs: ['reflexos', 'agilidade'], desc: '+5% de velocidade e a esquiva recarrega mais 10% rápido.', apply: (m) => { m.speedMult += 0.05; m.dodgeMult *= 0.9; } },
 ];
 
 // MELHORIAS PERMANENTES (pedido do dono, 2026-11-12): UMA árvore para TODOS os personagens, comprada só com moedas e
 // "um pouco cara" (save.js treeCoinCost: cost × (grau + 1)). PROPOSTA: os números.
 export const TREE = [
-  { id: 'vida', name: 'Vida', icon: '♥', ranks: 5, cost: 160, desc: '+4% de vida máxima por grau.', apply: (m, r) => { m.hpMult += 0.04 * r; } },
-  { id: 'dano', name: 'Dano', icon: '✊', ranks: 5, cost: 200, desc: '+3% de dano por grau.', apply: (m, r) => { for (const k in m.dealt) m.dealt[k] += 0.03 * r; } },
-  { id: 'defesa', name: 'Defesa', icon: '⛨', ranks: 5, cost: 200, desc: '−3% de dano recebido por grau.', apply: (m, r) => { m.taken *= 1 - 0.03 * r; } },
-  { id: 'sanidade', name: 'Sanidade', icon: '✦', ranks: 5, cost: 150, desc: 'Habilidades 4% mais baratas por grau.', apply: (m, r) => { m.costMult *= 1 - 0.04 * r; } },
-  { id: 'velocidade', name: 'Velocidade', icon: '➶', ranks: 3, cost: 180, desc: '+3% de velocidade de movimento por grau.', apply: (m, r) => { m.speedMult += 0.03 * r; } },
-  { id: 'recuperacao', name: 'Recuperação', icon: '✚', ranks: 3, cost: 220, desc: 'Regenera 0,1% da vida por segundo por grau.', apply: (m, r) => { m.regenHp += 0.001 * r; } },
-  { id: 'crescimento', name: 'Crescimento', icon: '▲', ranks: 5, cost: 120, desc: '+6% de experiência por grau.', apply: (m, r) => { m.xpMult += 0.06 * r; } },
-  // v6.1.0: a Sorte só aumentava o dropMult e enchia o chão de poções; agora rende DINHEIRO e baús melhores
-  { id: 'sorte', name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+8% de moedas e baús 10% mais fartos, por grau.', apply: (m, r) => { m.coinMult += 0.08 * r; m.chestLuck += 0.1 * r; } },
-  { id: 'ganancia', name: 'Ganância', icon: '●', ranks: 5, cost: 250, desc: '+6% de moedas por grau (drops e recompensa do chefe).', apply: (m, r) => { m.coinMult += 0.06 * r; } },
+  { id: 'vida', ingr: [3, 1], name: 'Vida', icon: '♥', ranks: 5, cost: 160, desc: '+4% de vida máxima por grau.', apply: (m, r) => { m.hpMult += 0.04 * r; } },
+  { id: 'dano', ingr: [4, 1], name: 'Dano', icon: '✊', ranks: 5, cost: 200, desc: '+3% de dano por grau.', apply: (m, r) => { for (const k in m.dealt) m.dealt[k] += 0.03 * r; } },
+  { id: 'defesa', ingr: [4, 1], name: 'Defesa', icon: '⛨', ranks: 5, cost: 200, desc: '−3% de dano recebido por grau.', apply: (m, r) => { m.taken *= 1 - 0.03 * r; } },
+  { id: 'sanidade', ingr: [3, 1], name: 'Sanidade', icon: '✦', ranks: 5, cost: 150, desc: 'Habilidades 4% mais baratas por grau.', apply: (m, r) => { m.costMult *= 1 - 0.04 * r; } },
+  { id: 'velocidade', ingr: [4, 2], name: 'Velocidade', icon: '➶', ranks: 3, cost: 180, desc: '+4% de velocidade de movimento por grau.', apply: (m, r) => { m.speedMult += 0.04 * r; } },
+  { id: 'recuperacao', ingr: [5, 2], name: 'Recuperação', icon: '✚', ranks: 3, cost: 220, desc: 'Regenera 0,1% da vida por segundo por grau.', apply: (m, r) => { m.regenHp += 0.001 * r; } },
+  { id: 'crescimento', ingr: [2, 1], name: 'Crescimento', icon: '▲', ranks: 5, cost: 120, desc: '+6% de experiência por grau.', apply: (m, r) => { m.xpMult += 0.06 * r; } },
+  // v6.3.0 (revisão da loja): a Sorte repetia a Ganância (moedas) e o Baú Farto (baús); agora é a ÚNICA que rende
+  // INGREDIENTES — o que a própria loja cobra (v6.1.0 ela dava moedas e baús; antes, poções)
+  { id: 'sorte', ingr: [4, 2], name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+25% de chance de achar Ingredientes Ritualísticos (gavetas, barris, monstros e baús), por grau.', apply: (m, r) => { m.ingrLuck += 0.25 * r; } },
+  { id: 'ganancia', ingr: [3, 1], name: 'Ganância', icon: '●', ranks: 5, cost: 250, desc: '+6% de moedas por grau (drops e recompensa do chefe).', apply: (m, r) => { m.coinMult += 0.06 * r; } },
   // 2026-11-13 (pedido do dono: "umas 3 melhorias novas, a mais cara uma ressurreição")
-  { id: 'precisao', name: 'Precisão', icon: '✧', ranks: 3, cost: 300, desc: '+2% de chance de golpe crítico (dano dobrado) por grau.', apply: (m, r) => { m.crit += 0.02 * r; } },
-  { id: 'farto', name: 'Baú Farto', icon: '▣', ranks: 3, cost: 280, desc: '+8% de chance de o baú trazer mais itens, por grau.', apply: (m, r) => { m.chestLuck += 0.08 * r; } },
+  { id: 'precisao', ingr: [5, 2], name: 'Precisão', icon: '✧', ranks: 3, cost: 300, desc: '+2% de chance de golpe crítico (dano dobrado) por grau.', apply: (m, r) => { m.crit += 0.02 * r; } },
+  { id: 'farto', ingr: [4, 2], name: 'Baú Farto', icon: '▣', ranks: 3, cost: 280, desc: '+8% de chance de o baú trazer mais itens, por grau.', apply: (m, r) => { m.chestLuck += 0.08 * r; } },
   // 2026-11-14 (pedido do dono: "o mesmo pras melhorias permanentes, deveriam ter mais"): as que mexem no KIT do
   // personagem e na escolha das cartas (os ids `area` e `duplicacao` ficaram de antes: quem já comprou não perde)
-  { id: 'pocoes', name: 'Poções', icon: '⚱', ranks: 3, cost: 180, desc: 'Os frascos de cura curam 10% a mais por grau.', apply: (m, r) => { m.healMult += 0.1 * r; } }, // a 20ª: fecha a grade 4 × 5 (dono, 2026-11-14)
-  { id: 'lucidezP', name: 'Mente Clara', icon: '◐', ranks: 3, cost: 170, desc: 'A Sanidade volta 6% mais rápido por grau.', apply: (m, r) => { m.regenMult += 0.06 * r; } },
-  { id: 'ima', name: 'Ímã', icon: '⊕', ranks: 3, cost: 150, desc: 'Moedas, experiência e cura voam até você de mais longe (+0,8 m por grau).', apply: (m, r) => { m.magnet += 0.2 * r; } },
-  { id: 'area', name: 'Reflexos', icon: '↯', ranks: 3, cost: 260, desc: 'A esquiva recarrega 5% mais rápido por grau.', apply: (m, r) => { m.dodgeMult *= 1 - 0.05 * r; } },
-  { id: 'ritmo', name: 'Ritmo', icon: '↻', ranks: 3, cost: 260, desc: 'Habilidades, tiro e especial recarregam 3% mais rápido por grau.', apply: (m, r) => { m.cdMult *= 1 - 0.03 * r; } },
-  { id: 'iniciacao', name: 'Iniciação', icon: '⚝', ranks: 1, cost: 1800, desc: 'Toda fase começa com um golpe do SEU KIT sorteado já no nível 1.', apply: (m) => { m.startKit = true; } },
-  { id: 'opcoes', name: 'Mais Opções', icon: '☰', ranks: 1, cost: 2600, desc: 'Ao subir de nível aparecem 4 cartas em vez de 3.', apply: (m) => { m.choices = 4; } },
-  { id: 'duplicacao', name: 'Especialista', icon: '⧉', ranks: 1, cost: 5200, desc: 'As cartas do SEU KIT valem 30% a mais.', apply: (m) => { m.kitPower += 0.3; } },
+  { id: 'pocoes', ingr: [4, 2], name: 'Poções', icon: '⚱', ranks: 3, cost: 180, desc: 'Os frascos de cura curam 10% a mais por grau.', apply: (m, r) => { m.healMult += 0.1 * r; } }, // a 20ª: fecha a grade 4 × 5 (dono, 2026-11-14)
+  { id: 'lucidezP', ingr: [4, 2], name: 'Mente Clara', icon: '◐', ranks: 3, cost: 170, desc: 'A Sanidade volta 6% mais rápido por grau.', apply: (m, r) => { m.regenMult += 0.06 * r; } },
+  { id: 'ima', ingr: [3, 2], name: 'Ímã', icon: '⊕', ranks: 3, cost: 150, desc: 'Moedas, experiência e cura voam até você de mais longe (+0,8 m por grau).', apply: (m, r) => { m.magnet += 0.2 * r; } },
+  { id: 'area', ingr: [4, 2], name: 'Reflexos', icon: '↯', ranks: 3, cost: 260, desc: 'A esquiva recarrega 5% mais rápido por grau.', apply: (m, r) => { m.dodgeMult *= 1 - 0.05 * r; } },
+  { id: 'ritmo', ingr: [5, 2], name: 'Ritmo', icon: '↻', ranks: 3, cost: 260, desc: 'Habilidades, tiro e especial recarregam 3% mais rápido por grau.', apply: (m, r) => { m.cdMult *= 1 - 0.03 * r; } },
+  { id: 'iniciacao', ingr: [24, 0], name: 'Iniciação', icon: '⚝', ranks: 1, cost: 1800, desc: 'Toda fase começa com um golpe do SEU KIT sorteado já no nível 1.', apply: (m) => { m.startKit = true; } },
+  { id: 'opcoes', ingr: [36, 0], name: 'Mais Opções', icon: '☰', ranks: 1, cost: 2600, desc: 'Ao subir de nível aparecem 4 cartas em vez de 3.', apply: (m) => { m.choices = 4; } },
+  { id: 'duplicacao', ingr: [60, 0], name: 'Especialista', icon: '⧉', ranks: 1, cost: 5200, desc: 'As cartas do SEU KIT valem 30% a mais.', apply: (m) => { m.kitPower += 0.3; } },
   // a ÚNICA segunda vida (dono, 2026-11-16: "segundo fôlego e ressurreição deveriam ser a mesma coisa"): o Segundo
   // Fôlego do baú saiu; ficou esta, comprada
-  { id: 'ressurreicao', name: 'Ressurreição', icon: '☥', ranks: 1, cost: 26000, desc: 'Uma vez por tentativa: ao cair, você VOLTA com metade da vida e uma onda afasta os inimigos.', apply: (m) => { m.revive = true; } },
+  { id: 'ressurreicao', ingr: [280, 0], name: 'Ressurreição', icon: '☥', ranks: 1, cost: 26000, desc: 'Uma vez por tentativa: ao cair, você VOLTA com metade da vida e uma onda afasta os inimigos.', apply: (m) => { m.revive = true; } },
 ];
 
 // o PISO da resistência (pedido do dono: "ao chegar no boss, ele ainda dá dano o suficiente pra deixar o player com medo de
@@ -156,6 +172,20 @@ export function baseMods() {
     bleedChance: 0,
     burnChance: 0,
     slowOnHit: false,
+    // v6.2.0: as fusões e achados de MECÂNICA (pve/relicFx.js)
+    corpseBlast: 0,
+    ricochet: 0,
+    dodgeEmpower: 0,
+    sanityShield: 0,
+    ritualEcho: 0,
+    ghostStep: 0,
+    sureCrit: 0,
+    patchShield: 0,
+    shellBurst: false,
+    ironBell: false,
+    macawFeather: false,
+    staticPulse: 0,
+    ingrLuck: 0, // a Sorte da loja (v6.3.0): mais ingredientes
     // o KIT: { slot: nível } (slot = id da habilidade, 'ranged', 'melee' ou 'special') e o que cada nível vira
     kit: {},
     kitPower: 1,
@@ -178,7 +208,7 @@ const byId = (list, id) => list.find((x) => x.id === id) || (list === UPGRADES ?
 export const KIT_STEP = {
   ability: { dmg: 0.1, cd: 0.07, cost: 0.05 },
   ranged: { dmg: 0.1, cd: 0.08, cost: 0 },
-  melee: { dmg: 0.08, cd: 0, cost: 0 },
+  melee: { dmg: 0.1, cd: 0, cost: 0 }, // v6.3.0: 0,08 → 0,1 (o combo só ganha dano; era a carta mais fraca do kit)
   special: { dmg: 0.1, cd: 0.06, cost: 0.05 },
 };
 const KIT_MAX = 5;
@@ -335,8 +365,8 @@ export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = []
 // as duas recompensas quando não há mais o que subir (o jogador escolhe uma)
 export function rewardChoices(coins, healFrac) {
   return [
-    { id: 'reward:coins', reward: true, name: 'Moedas', icon: '●', desc: `+${coins} moedas (compram personagens).`, amount: coins },
-    { id: 'reward:heal', reward: true, name: 'Vida', icon: '♥', desc: `Recupera ${Math.round(healFrac * 100)}% da vida.`, amount: healFrac },
+    { id: 'reward:coins', reward: true, name: 'Moedas', icon: 'coin', desc: `+${coins} moedas (compram personagens).`, amount: coins },
+    { id: 'reward:heal', reward: true, name: 'Vida', icon: 'heal', desc: `Recupera ${Math.round(healFrac * 100)}% da vida.`, amount: healFrac },
   ];
 }
 

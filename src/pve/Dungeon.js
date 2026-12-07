@@ -28,6 +28,7 @@ import { Assist } from '../combat/assists.js';
 import { resolveBody } from '../combat/positioning.js';
 import { distXZ } from '../core/util.js';
 import { applyHit } from '../combat/damage.js';
+import { RelicFx } from './relicFx.js';
 import { DUNGEONS, PVE_DIFFICULTIES, depthScale, heatScale, rollHeal, rollRouteLength, rollExits, rollLock, chestChance, charTune, wavePlan, treePlan, treeWeaken } from './dungeons.js';
 import { RoomDoor, Drawer, InteractPrompt, makeArrow, aimArrow } from './roomDoors.js';
 import { computeMods, gainXp, rollChoices, chestUpgrades, chestCount, countOf, getUpgrade, rewardChoices, kitUpgrades, slotsOf, FUSIONS, evolutionReady } from './upgrades.js';
@@ -35,7 +36,7 @@ import { igniteFighter } from '../combat/burn.js';
 import { torreRoomCables, pulseCables, disposeCables } from './cables.js';
 import { devoradoDef, restyleDevorado, copiaOpts } from './devorado.js';
 import { Pickup, Chest } from './pickups.js';
-import { rollLoot } from './unlocks.js';
+import { rollLoot, LOOT_ODDS } from './unlocks.js';
 import { Breakable } from './breakables.js';
 import { PveHud } from './pveHud.js';
 import { Closet, EspreitadorBrain, PeekingCrack, ESPREITADOR_CFG } from './espreitador.js';
@@ -66,6 +67,7 @@ import { GoldFever, rollFever } from './goldFever.js';
 import { CoopRescue, RESCUE } from './coopRescue.js';
 import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
+import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
 const CHEST_INGR_CHANCE = 0.12; // a chance de um baú trazer +1 ingrediente ritualístico (por melhoria que ele sobe)
@@ -232,6 +234,7 @@ export class Dungeon {
     this.focusPt = camPt();
     this.npcPt = camPt();
     this.pickups = [];
+    this.relicFx = new RelicFx(this); // as fusões e achados de mecânica (v6.2.0)
     this.gates = [];
     this.copias = [];
     this.standIn = new SpecialStandIn(this); // o dublê dos especiais nos bichos (pve/duble.js)
@@ -260,6 +263,9 @@ export class Dungeon {
     this.routeLen = rollRouteLength(this.D, run.depth);
     this.step = 0;
     this.visited = [];
+    // a ROTA para o mapa do menu do Select (pve/runMenu.js): cada sala na ordem, por qual porta se entrou e as portas que ela
+    // ofereceu (só o lado e se tinha cadeado: o que havia atrás das não abertas continua segredo)
+    this.route = [];
     this.scheduleMinis();
     this.lurk(null);
     this.ambience = this.D.arena === 'mansao' ? new MansionAmbience(this) : null; // as espiadas e a goteira são da Mansão
@@ -351,17 +357,43 @@ export class Dungeon {
       this.stats.damage += dealt;
       if (o && o.crit) this.world.fx.burst(victim.chestPos ? victim.chestPos(v1).clone() : p.chestPos(v1).clone(), { count: 10, color: 0xffe08a, speed: 3.2, life: 0.3, size: 0.12 });
     };
-    m.onNpcDealt = (d) => {
+    m.onNpcDealt = (d, kind) => {
       this.stats.damage += d;
+      // v6.3.0: a SANGUESSUGA (e Carnificina, Banquete, Sede de Sangue) cura também batendo nos monstros das salas
+      if (m.lifesteal > 0 && kind === 'melee') p.health = Math.min(p.maxHealth, p.health + d * m.lifesteal);
       if (m.lifestealAll > 0) p.health = Math.min(p.maxHealth, p.health + d * m.lifestealAll);
     };
     // os monstros das salas não têm estados: a Tesoura e a Chama viram um golpe 50% mais forte quando pegam (npcDamage)
     m.npcProc = (kind) => ((m.bleedChance > 0 && kind === 'melee' && Math.random() < m.bleedChance) || (m.burnChance > 0 && Math.random() < m.burnChance) ? 1.5 : 1);
     // PELE DE ESPINHOS (baú): devolve parte do dano corpo a corpo a quem bateu
-    m.onTaken = m.thorns > 0 ? (dealt, kind, attacker, o) => {
-      if (kind !== 'melee' || o.thorns || !attacker || attacker === p || !attacker.takeDamage || attacker.state === 'ko') return;
+    m.onTaken = (dealt, kind, attacker, o) => {
+      if (this.relicFx) this.relicFx.onTaken(p); // Concha do Mar (v6.2.0)
+      if (!(m.thorns > 0) || o.thorns || !attacker || attacker === p) return;
+      // v6.3.0: os MONSTROS das salas batem em nome do "dono" (this.enemy) e como 'ability' — antes os espinhos nunca
+      // voltavam neles. Agora voltam no monstro colado em você que está atacando (até 3 m)
+      if (attacker === this.enemy && this.relicFx && !(kind === 'melee' && attacker.visible !== false && attacker.state !== 'ko')) {
+        let best = null;
+        let bd = 3;
+        for (const f of this.relicFx.foes(p.pos, 3)) {
+          if (!['attack', 'charge', 'drag'].includes(f.state)) continue;
+          const dd = Math.hypot(f.pos.x - p.pos.x, f.pos.z - p.pos.z);
+          if (dd < bd) { bd = dd; best = f; }
+        }
+        if (best) {
+          best.hitBy(p, Math.max(1, Math.round(dealt * m.thorns)), { kind: 'ability', thorns: true });
+          this.world.fx.burst(new THREE.Vector3(best.pos.x, 1, best.pos.z), { count: 6, color: 0xc8a0ff, speed: 2, life: 0.25, size: 0.1 });
+        }
+        return;
+      }
+      if (kind !== 'melee' || !attacker.takeDamage || attacker.state === 'ko') return;
       applyHit(this.world, p, attacker, { damage: Math.max(1, Math.round(dealt * m.thorns)), kind: 'ability', thorns: true, unblockable: true, reaction: false, knockback: 0, hitstun: 0, sound: 'clawHit', color: 0xc8a0ff, scale: 0.6 });
-    } : null;
+    };
+    // v6.2.0 (pve/relicFx.js): o golpe extra (Contra-Golpe, Vela Apagada), o golpe amortecido (Retalho, Escudo de
+    // Sanidade), o acerto em monstro (Ricochete) e a coleta (Pena de Arara)
+    m.dealtHook = (o) => (this.relicFx ? this.relicFx.dealtMult(p, o.kind) : 1);
+    m.takenHook = (o, attacker, amount) => (this.relicFx ? this.relicFx.takenMult(p, o, amount) : 1);
+    m.onNpcHit = (n, dmg, kind) => this.relicFx && this.relicFx.onNpcHit(p, n, dmg, kind);
+    m.onPickup = (kind) => this.relicFx && this.relicFx.onPickup(p, kind);
     // RESSURREIÇÃO (loja da Aghata): a ÚNICA segunda vida — uma vez por tentativa, volta com 50% e afasta os inimigos
     // (o Segundo Fôlego do baú saiu: dono, 2026-11-16, "deveriam ser a mesma coisa")
     const slot = p === this.player ? 0 : 1;
@@ -543,6 +575,17 @@ export class Dungeon {
       padded = rollLock(this.D, id, this.exits);
       this.twoLocks = padded.length > 1;
     }
+    // o mapa do menu: a sala nova entra na rota; a volta do almoxarifado só marca o desvio como fechado
+    if (back) {
+      const st = this.route[this.route.length - 1];
+      if (st && st.kind === 'stash') st.returned = true;
+    } else {
+      // a sala de onde se saiu (o almoxarifado é um desvio: quem sai dele volta para a sala de antes)
+      let from = null;
+      for (let i = this.route.length - 1; i >= 0 && !from; i--) if (this.route[i].kind !== 'stash') from = this.route[i];
+      if (from && via) { if (M.kind === 'stash') from.side = via.slot; else from.taken = via.slot; }
+      this.route.push({ id, slot: via ? via.slot : null, kind: M.kind || 'fight', title: M.title || '', floor: M.floor || 0, stairs: !!(from && via && ((this.D.modules[from.id] || {}).exits || {})[via.slot]?.stairs), doors: this.exits.filter((e) => e.kind !== 'return').map((e) => ({ slot: e.slot, lock: padded.includes(e) })), taken: null });
+    }
     for (const slot of Object.keys(M.exits)) {
       const spot = M.exits[slot];
       const e = this.exits.find((x) => x.slot === slot);
@@ -612,7 +655,10 @@ export class Dungeon {
 
   // um drop no chão (moedas, experiência ou cura) — das gavetas, dos barris e dos monstros
   dropLoot(pos, source, mult = 1) {
-    const r = rollLoot(source, Math.random, this.run.depth, mult * (this.mods?.dropMult || 1));
+    // a SORTE da loja (v6.3.0): um sorteio extra de ingrediente ANTES do loot normal (chance da fonte × ingrLuck), para
+    // que +25% por grau seja +25% de ingrediente de verdade (sorteado só "quando nada caiu", rendia metade disso)
+    const lucky = this.mods?.ingrLuck && Math.random() < (LOOT_ODDS[source]?.ingr || 0) * this.mods.ingrLuck;
+    let r = lucky ? { kind: 'ingr', amount: 1 } : rollLoot(source, Math.random, this.run.depth, mult * (this.mods?.dropMult || 1));
     if (!r || (this.tree && r.kind === 'xp')) return null; // na Árvore Anciã não cai XP
     const at = { x: pos.x + (Math.random() - 0.5) * 0.6, z: pos.z + (Math.random() - 0.5) * 0.6 };
     const k = new Pickup(this.world, { kind: r.kind, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
@@ -1013,6 +1059,7 @@ export class Dungeon {
 
   onZombieSlain(z) {
     this.stats.kills++;
+    if (this.relicFx && z.pos) this.relicFx.onKill(z.pos);
     this.fever && this.fever.onKill(z.pos);
     const X = this.D.xp;
     // na ÁRVORE (a parte 3 do Samhain) abate não dá XP e a cura cai menos (dono, 2026-11-19: "você chegar na parte 3
@@ -1735,9 +1782,9 @@ export class Dungeon {
       } else if (u.chest && countOf(this.run.picks, id) === 1) this.hud.callout(u.name.toUpperCase(), '#7ec8ff');
     }
     // às vezes o baú traz também um INGREDIENTE RITUALÍSTICO (mais no baú raro e no da sala do cadeado). PROPOSTA
-    if (Math.random() < CHEST_INGR_CHANCE * n * (1 + (c.luck || 0))) {
-      items.push({ icon: '⚗', colorCss: '#7affc8' });
-      rows.push({ icon: '⚗', name: 'Ingrediente Ritualístico', tag: '+1', desc: 'A moeda das melhorias da Aghata (fica guardado mesmo se você cair).', color: '#7affc8' });
+    if (Math.random() < CHEST_INGR_CHANCE * n * (1 + (c.luck || 0)) * (1 + (this.mods?.ingrLuck || 0))) {
+      items.push({ icon: INGR_ICON, colorCss: '#7affc8' });
+      rows.push({ icon: INGR_ICON, name: 'Ingrediente Ritualístico', tag: '+1', desc: 'A moeda das melhorias da Aghata (fica guardado mesmo se você cair).', color: '#7affc8' });
       this.giveIngredients(1);
     }
     this.showChest(n >= 3 ? 'Baú raro' : 'Baú', rows, n);
@@ -1773,8 +1820,8 @@ export class Dungeon {
       if (Math.random() < 0.5) coins += Math.round((3 + Math.random() * 3) * scale);
       else xp += Math.round((18 + Math.random() * 12) * scale);
     }
-    if (coins) { items.push({ icon: '●', colorCss: '#ffc040' }); rows.push({ icon: '●', name: 'Moedas', tag: `+${coins}`, desc: `+${coins} moedas (compram personagens; ficam mesmo se você cair).`, color: '#ffc040' }); }
-    if (xp) { items.push({ icon: '✦', colorCss: '#7ec8ff' }); rows.push({ icon: '✦', name: 'Experiência', tag: `+${xp}`, desc: `+${xp} de experiência: as melhorias chegam ao subir de nível — e o baú só sobe as que você já escolheu.`, color: '#7ec8ff' }); }
+    if (coins) { items.push({ icon: COIN_ICON, colorCss: '#ffc040' }); rows.push({ icon: COIN_ICON, name: 'Moedas', tag: `+${coins}`, desc: `+${coins} moedas (compram personagens; ficam mesmo se você cair).`, color: '#ffc040' }); }
+    if (xp) { items.push({ icon: XP_ICON, colorCss: '#7ec8ff' }); rows.push({ icon: XP_ICON, name: 'Experiência', tag: `+${xp}`, desc: `+${xp} de experiência: as melhorias chegam ao subir de nível — e o baú só sobe as que você já escolheu.`, color: '#7ec8ff' }); }
     this.world.after(0.6, () => { if (coins) this.giveCoins(coins); if (xp) this.giveXp(xp); });
     this.showChest(n >= 3 ? 'Baú raro' : 'Baú', rows, n);
     return items;
@@ -1786,7 +1833,7 @@ export class Dungeon {
     if (!(n > 0)) return;
     this.stats.ingredients = (this.stats.ingredients || 0) + n;
     feedback(this.world, 'coin', { pitch: 1.5 });
-    this.popup(0, `+${n} ⚗ INGREDIENTE${n > 1 ? 'S' : ''}`, '#7affc8');
+    this.popup(0, `+${n} INGREDIENTE${n > 1 ? 'S' : ''}`, '#7affc8');
     this.pveHud && this.pveHud.setIngredients(this.stats.ingredients);
     this.onIngredients && this.onIngredients(n);
   }
@@ -1864,6 +1911,7 @@ export class Dungeon {
 
   onCopiaSlain(n) {
     this.stats.copias++;
+    if (this.relicFx && n.pos) this.relicFx.onKill(n.pos);
     this.fever && this.fever.onKill(n.pos);
     this.giveXp(this.D.xp.copia);
     this.tryHeal(n.pos, 0.6);
@@ -2613,6 +2661,7 @@ export class Dungeon {
 
   updateRooms() {
     const p = this.player;
+    if (this.relicFx) this.relicFx.update(this.lastDt || 1 / 60);
     if (this.waves) this.updateWaves(this.lastDt);
     this.updateInk();
     this.updateDread();
@@ -2982,6 +3031,15 @@ export class Dungeon {
     // o QUARTO DO BILU (item 2 do suspense; PROPOSTA): escuro quase total, um círculo pequeno de luz e só os olhos
     // verdes dele brilhando quando está perto
     const bl = this.bilu && !this.bilu.done ? this.bilu : null;
+    // (dono, 2026-12-07: "a iluminação da fase do Bilu precisa ser ajustada") o quarto ficava PRETO: o círculo de luz era
+    // 55% do normal e, dentro dele, a sala da Torre quase não tem luz — nem a Mia nem o chão apareciam. Agora a luz que
+    // acompanha o jogador acende mais forte aqui e o círculo é maior; o resto do quarto continua no escuro
+    const lit = !!bl;
+    if (this.lamp && lit !== !!this.biluLit) {
+      this.biluLit = lit;
+      this.lamp.intensity = LAMP.intensity * (lit ? 2.4 : 1);
+      this.lamp.distance = LAMP.distance * (lit ? 1.4 : 1);
+    }
     if ((!this.maze && !bl) || !this.pveHud || this.phase === 'exit' || !views || !views[0]) { if (this.mazeDark) this.mazeDark.hide(); return; }
     const b = bl && bl.bilu && bl.bilu.alive ? bl.bilu : null;
     const eyesFor = (p) => {
@@ -2999,7 +3057,7 @@ export class Dungeon {
     this.mazeDark.update(this.lastDt || 1 / 60, views.map((V, i) => ({
       cam: full ? (views.length === 1 && V.i === 1 && !this.world.cinematic ? V.rig.camera : this.world.camera) : V.rig.camera,
       p: V.p, x: full ? 0 : i === 0 ? 0 : half, w: full ? size.x : i === 0 ? half : size.x - half, h: size.y, threat: threatOf(V.p),
-      scale: bl ? 0.55 : 1, eyes: eyesFor(V.p),
+      scale: bl ? 0.9 : 1, soft: !!bl, eyes: eyesFor(V.p),
     })));
   }
 

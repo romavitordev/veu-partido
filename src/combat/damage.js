@@ -50,7 +50,11 @@ export function npcDamage(attacker, dmg, kind, abilityId = null) {
   let k = m.dealt[kind] ?? 1;
   if (m.kitDmg) k *= m.kitDmg[kind === 'ability' ? (abilityId || attacker.lastAbilityId) : kind] ?? 1;
   if (m.npcProc) k *= m.npcProc(kind); // Tesoura da Costureira / Chama da Vigília (achados das fases)
-  if (m.onNpcDealt) m.onNpcDealt(dmg * k); // o DANO da tela do fim conta os monstros também
+  if (m.dealtHook) k *= m.dealtHook({ kind }); // v6.2.0: Contra-Golpe e Vela Apagada também nos monstros
+  // v6.3.0 (revisão das melhorias): o CRÍTICO (Golpe Certeiro, Olho Morto, Execução...) também nos monstros das salas —
+  // antes só valia no applyHit (chefes e cópias), e a maior parte da tentativa é contra monstros
+  if (m.crit > 0 && kind !== 'status' && Math.random() < m.crit) k *= 2;
+  if (m.onNpcDealt) m.onNpcDealt(dmg * k, kind); // o DANO da tela do fim conta os monstros; o roubo de vida físico também
   return dmg * k;
 }
 
@@ -198,8 +202,12 @@ export function applyHit(world, attacker, victim, o) {
     if (kd) mult *= kd[o.kind === 'ability' ? (o.ability || attacker.lastAbilityId) : o.kind] ?? 1;
     // OUTRO LADO: Golpe Certeiro (habilidade do baú) — chance de dano dobrado (Math.random é a semente no online)
     if (attacker.pveMods.crit > 0 && o.kind !== 'status' && Math.random() < attacker.pveMods.crit) { mult *= 2; o.crit = true; }
+    // v6.2.0 (pve/relicFx.js): Contra-Golpe e Vela Apagada — só nos golpes do jogador, não nos efeitos dos achados
+    if (attacker.pveMods.dealtHook && !o.relicFx && !o.thorns && victim !== attacker) mult *= attacker.pveMods.dealtHook(o, victim);
   }
   if (victim.pveMods) mult *= victim.pveMods.taken;
+  // v6.2.0: Retalho Costurado e Escudo de Sanidade (o golpe amortecido)
+  if (victim.pveMods && victim.pveMods.takenHook && attacker !== victim) mult *= victim.pveMods.takenHook(o, attacker, o.damage * mult);
   // BALANCEAMENTO GERAL (config/balance.js): o ajuste fino de cada personagem
   const balA = balanceOf(attacker);
   const balV = balanceOf(victim);

@@ -69,7 +69,7 @@ export class PveFusionScreen {
         <header><small>OUTRO LADO</small><h2>DESCOBERTAS</h2><span>${nf}/${FUSIONS.length} fusões · ${nr}/${RELICS.length} achados</span></header>
         <div class="pf-list">${SECTIONS.map(grid).join('')}</div>
         <div class="pf-info"><i></i><div><b></b><p></p><small></small></div></div>
-        <p class="pf-tip">FUSÃO: certas melhorias juntas numa tentativa fazem um baú trazer uma fusão. Descubra cada uma e a receita passa a aparecer aqui e nas cartas de nível. ACHADO: cada fase esconde dois nos baús dela.</p>
+        <p class="pf-tip">FUSÃO: certas melhorias juntas numa tentativa fazem um baú trazer uma fusão. Descubra cada uma e a receita passa a aparecer aqui e nas cartas de nível. ACHADO: cada fase esconde três nos baús dela.</p>
         <div class="pf-btns"><button data-i="back">VOLTAR</button></div>
       </div>`;
     root.appendChild(el);

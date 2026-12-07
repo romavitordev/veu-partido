@@ -2293,7 +2293,9 @@ export class Fighter {
       if (Math.abs(angleDiff(this.yaw, yawTo(this.pos, n.pos))) > (s.arc * DEG) / 2) continue;
       if (Math.abs(n.pos.y - this.pos.y) > (s.vertical ?? 2.2)) continue;
       c.npcHits[key(n)] = true;
-      n.hitBy(this, npcDamage(this, s.damage / (s.actives ? s.actives.length : 1), 'melee'), { kind: 'melee' });
+      const nd = npcDamage(this, s.damage / (s.actives ? s.actives.length : 1), 'melee');
+      n.hitBy(this, nd, { kind: 'melee' });
+      if (this.pveMods && this.pveMods.onNpcHit) this.pveMods.onNpcHit(n, nd, 'melee'); // v6.2.0 (pve/relicFx.js)
       // passivas que contam ENTIDADES mortas na mão (Sanguinário do Marius, a Díade do Rancor)
       if (n.alive === false) for (const p of this.def.passives || []) PASSIVES[p.type]?.onNpcKill?.({ attacker: this, npc: n, passive: p, world: this.world });
       this.world.hitstop(0.035);

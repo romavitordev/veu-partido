@@ -6,6 +6,7 @@
 import { isUnlocked, pveBanned } from './unlocks.js';
 import { RARITY_INFO, RARITIES, SPIN_PRICE, DUP_INGREDIENTS, rarityOf, shopPrice, shopBanner, shopWindow, nextRefresh, spinOdds, PITY_SPINS, pityLeft } from './economy.js';
 import { onHover } from '../ui/hover.js';
+import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 
 const COLS = 6;
 const GCOLS = 3;
@@ -136,7 +137,7 @@ export class PveUnlockScreen {
   render() {
     const d = this.data;
     const coins = d.coins || 0;
-    this.el.querySelector('.pt-coins').textContent = `● ${coins} moedas`;
+    this.el.querySelector('.pt-coins').innerHTML = `${coinSvg()} ${coins} moedas`;
     this.el.querySelectorAll('[data-tab]').forEach((b) => {
       b.classList.toggle('sel', b.dataset.tab === this.tab);
       b.classList.toggle('on', this.focus === 'tabs' && b.dataset.tab === this.tab);
@@ -170,7 +171,7 @@ export class PveUnlockScreen {
       const own = isUnlocked(d, c.id);
       t.classList.toggle('locked', !own);
       t.classList.toggle('on', this.tab === 'shop' && this.focus === 'grid' && i === this.index);
-      t.querySelector('em').textContent = own ? '✓ seu' : `● ${shopPrice(c.id)}`;
+      t.querySelector('em').innerHTML = own ? '✓ seu' : `${coinSvg()} ${shopPrice(c.id)}`;
     });
     this.el.querySelector('.pu-back').classList.toggle('on', this.focus === 'back');
     const buy = this.el.querySelector('.pt-buy');
@@ -188,15 +189,15 @@ export class PveUnlockScreen {
     info.querySelector('p').textContent = c.info?.tagline || c.origin || '';
     if (this.tab === 'gacha') {
       const missing = this.banner.slots.filter((s) => !isUnlocked(d, s.id)).length;
-      info.querySelector('small').textContent = own ? 'Já é seu: se sair no giro, devolve moedas.' : `Na vitrine agora · na loja direta custa ● ${shopPrice(c.id)}`;
+      info.querySelector('small').innerHTML = own ? 'Já é seu: se sair no giro, devolve moedas.' : `Na vitrine agora · na loja direta custa ${coinSvg()} ${shopPrice(c.id)}`;
       buy.disabled = coins < SPIN_PRICE;
-      buy.textContent = `GIRAR ×1 · ● ${SPIN_PRICE}`;
-      tip.textContent = `Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido rende ⚗ ${DUP_INGREDIENTS.comum}–${DUP_INGREDIENTS.lendario} Ingredientes Ritualísticos (para as melhorias). ${missing ? `${missing} da vitrine ainda não são seus.` : 'Você já tem todos da vitrine: espere a próxima.'} Só moedas do jogo.`;
+      buy.innerHTML = `GIRAR ×1 · ${coinSvg()} ${SPIN_PRICE}`;
+      tip.innerHTML = `Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido rende ${ingrSvg()} ${DUP_INGREDIENTS.comum}–${DUP_INGREDIENTS.lendario} Ingredientes Ritualísticos (para as melhorias). ${missing ? `${missing} da vitrine ainda não são seus.` : 'Você já tem todos da vitrine: espere a próxima.'} Só moedas do jogo.`;
     } else {
       const price = shopPrice(c.id);
-      info.querySelector('small').textContent = own ? 'Liberado no Outro Lado' : `Custa ● ${price}${coins < price ? ` (faltam ${price - coins})` : ''} · no gacha sai mais barato, com sorte`;
+      info.querySelector('small').innerHTML = own ? 'Liberado no Outro Lado' : `Custa ${coinSvg()} ${price}${coins < price ? ` (faltam ${price - coins})` : ''} · no gacha sai mais barato, com sorte`;
       buy.disabled = own || coins < price;
-      buy.textContent = own ? 'LIBERADO' : `COMPRAR · ● ${price}`;
+      buy.innerHTML = own ? 'LIBERADO' : `COMPRAR · ${coinSvg()} ${price}`;
       tip.textContent = 'Comprar direto é garantido, mas custa mais que tentar no gacha. As moedas vêm dos baús, dos inimigos e dos chefes; a morte não leva as moedas.';
     }
     const t = tiles[i];
@@ -266,7 +267,7 @@ export class PveUnlockScreen {
     box.hidden = false;
     box.style.setProperty('--c', info.color);
     box.className = `pu-result r-${res.rarity}`;
-    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? 'GARANTIA! ' : ''}${res.dup ? `Repetido: +⚗ ${res.ingredients} Ingredientes Ritualísticos` : 'NOVO! Liberado no Outro Lado'}</small><em>clique ou aperte para continuar</em></div>`;
+    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? 'GARANTIA! ' : ''}${res.dup ? `Repetido: +${ingrSvg()} ${res.ingredients} Ingredientes Ritualísticos` : 'NOVO! Liberado no Outro Lado'}</small><em>clique ou aperte para continuar</em></div>`;
     this.resultT = performance.now();
     this.render();
   }

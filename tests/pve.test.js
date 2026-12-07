@@ -510,9 +510,9 @@ test('Escola: o almoxarifado sem saída e o pátio da cantina na rota', () => {
   assert.equal(rollExits(D, 'almoxarifado', { step: 1, total: 5, rng }).some((e) => e.kind === 'stash'), false);
 });
 
-test('Fusões: 12, cada receita com passivas que existem e nenhuma receita repetida', async () => {
+test('Fusões: 23, cada receita com passivas que existem e nenhuma receita repetida', async () => {
   const U = await import('../src/pve/upgrades.js');
-  assert.equal(U.FUSIONS.length, 17);
+  assert.equal(U.FUSIONS.length, 23); // v6.2.0: +6 de mecânica (pve/relicFx.js)
   const seen = new Set();
   for (const f of U.FUSIONS) {
     for (const [id, lv] of f.evolve.needs) {
@@ -529,13 +529,13 @@ test('Fusões: 12, cada receita com passivas que existem e nenhuma receita repet
 });
 
 // ACHADOS DAS FASES (dono, 2026-11-20: "mais variedade de melhorias que posso descobrir nas fases")
-test('Achados das fases: dois por fase, só do baú daquela fase, uma vez por tentativa; fusão pronta é garantida', async () => {
+test('Achados das fases: três por fase, só do baú daquela fase, uma vez por tentativa; fusão pronta é garantida', async () => {
   const U = await import('../src/pve/upgrades.js');
   const { DUNGEONS } = await import('../src/pve/dungeons.js');
-  assert.equal(U.RELICS.length, 12);
+  assert.equal(U.RELICS.length, 18); // v6.2.0: +1 de mecânica por fase
   for (const r of U.RELICS) {
     assert.ok(DUNGEONS[r.phase], `${r.id}: a fase ${r.phase} existe`);
-    assert.equal(U.RELICS.filter((x) => x.phase === r.phase).length, 2);
+    assert.equal(U.RELICS.filter((x) => x.phase === r.phase).length, 3);
     assert.ok(U.computeMods([r.id]), r.id);
   }
   for (let i = 0; i < 30; i++) assert.ok(!U.rollChoices([], Math.random, 4).some((u) => u.kind === 'relic'), 'nunca nas cartas');
@@ -543,7 +543,7 @@ test('Achados das fases: dois por fase, só do baú daquela fase, uma vez por te
   const got = U.chestUpgrades([], always, 1, { phase: 'sertao' });
   assert.ok(U.isRelic(got[0]) && U.getUpgrade(got[0]).phase === 'sertao');
   assert.ok(!U.chestUpgrades([], always, 3).some(U.isRelic), 'sem fase, nenhum achado');
-  assert.ok(!U.chestUpgrades(['denteQuibungo', 'mandacaru'], always, 2, { phase: 'sertao' }).some(U.isRelic), 'já tem os dois');
+  assert.ok(!U.chestUpgrades(['denteQuibungo', 'mandacaru', 'penaArara'], always, 2, { phase: 'sertao' }).some(U.isRelic), 'já tem os três');
   // a fusão com a receita pronta sai no próximo baú (chance 1) e a pista da carta avisa
   const pronta = ['furia', 'furia', 'furia', 'sanguessuga'];
   assert.ok(U.chestUpgrades(pronta, () => 0.99, 1).includes('carnificina'));
@@ -715,4 +715,66 @@ test('ingredientes: save antigo guarda as melhorias compradas com moedas e devol
   assert.deepEqual(rollLoot('drawer', () => at, 1), { kind: 'ingr', amount: 1 }, 'o ingrediente também cai na partida');
   assert.ok(o.ingr < 0.1, 'raro');
   assert.ok(bossIngredients(1, 1) >= 1 && bossIngredients(5, 2.6) > bossIngredients(1, 1));
+});
+
+// v6.2.0: as fusões e achados de MECÂNICA (pve/relicFx.js) ligam os campos certos em `mods`
+test('fusões e achados de mecânica: cada um liga o seu efeito', async () => {
+  const U = await import('../src/pve/upgrades.js');
+  const want = {
+    cadaverExplosivo: (m) => m.corpseBlast > 0, ricochete: (m) => m.ricochet > 0, contraGolpe: (m) => m.dodgeEmpower > 0,
+    escudoSanidade: (m) => m.sanityShield > 0, ecoRitual: (m) => m.ritualEcho > 0, passoFantasma: (m) => m.ghostStep > 0,
+    velaApagada: (m) => m.sureCrit > 0, retalho: (m) => m.patchShield > 0, conchaMar: (m) => m.shellBurst,
+    sinoFerro: (m) => m.ironBell, penaArara: (m) => m.macawFeather, radioChiado: (m) => m.staticPulse > 0,
+  };
+  const base = U.computeMods([]);
+  for (const [id, ok] of Object.entries(want)) {
+    assert.ok(U.getUpgrade(id), id);
+    assert.ok(!ok(base), `${id}: desligado sem a melhoria`);
+    assert.ok(ok(U.computeMods([id])), `${id}: ligado com a melhoria`);
+  }
+});
+
+test('loja da Aghata (v6.3.0): preços em ingredientes cabem na renda e a Sorte dá ingredientes', () => {
+  const total = TREE.reduce((s, n) => { let c = 0; for (let r = 0; r < n.ranks; r++) c += treeCost(n, r); return s + c; }, 0);
+  assert.ok(total < 900, `árvore inteira custa ${total} ⚗ (deve ficar abaixo de ~900)`);
+  for (const n of TREE) assert.ok(Array.isArray(n.ingr), `${n.id} sem preço em ingredientes`);
+  assert.equal(computeMods([], { sorte: 2 }).ingrLuck, 0.5);
+  assert.equal(computeMods([]).ingrLuck, 0);
+});
+
+test('revisão das melhorias (v6.3.0): crítico e roubo de vida também nos monstros das salas', async () => {
+  const { npcDamage } = await import('../src/combat/damage.js');
+  const m = computeMods(['certeiro']);
+  const seen = [];
+  m.onNpcDealt = (d, kind) => seen.push([d, kind]);
+  const rnd = Math.random;
+  try {
+    Math.random = () => 0.05; // abaixo dos 10% do Golpe Certeiro
+    assert.equal(npcDamage({ pveMods: m }, 10, 'melee'), 20);
+    Math.random = () => 0.5;
+    assert.equal(npcDamage({ pveMods: m }, 10, 'melee'), 10);
+  } finally { Math.random = rnd; }
+  assert.deepEqual(seen.map((s) => s[1]), ['melee', 'melee']);
+  assert.ok(computeMods(['couraca']).taken < 0.95);
+});
+
+test('o mapa do Select desenha a rota pelo lado das portas escolhidas e esconde o que há atrás das outras', async () => {
+  const { routeLayout, mapSvg, statBlocks } = await import('../src/pve/runMenu.js');
+  const route = [
+    { id: 'hall', slot: null, kind: 'start', title: 'Hall', floor: 0, doors: [{ slot: 'left', lock: false }, { slot: 'up', lock: false }], taken: 'up' },
+    { id: 'olhos', slot: 'up', kind: 'fight', title: 'Olhos', floor: 1, stairs: true, doors: [{ slot: 'left', lock: false }, { slot: 'front', lock: true }, { slot: 'right', lock: false }], taken: 'left', side: 'right' },
+    { id: 'alm', slot: 'right', kind: 'stash', title: 'Almoxarifado', floor: 1, doors: [], returned: true },
+    { id: 'bib', slot: 'left', kind: 'fight', title: 'Biblioteca', floor: 1, doors: [{ slot: 'front', lock: false }, { slot: 'right', lock: false }], taken: null },
+  ];
+  const { main, side } = routeLayout(route);
+  assert.deepEqual(main.map((n) => [n.r.id, n.x, n.row]), [['hall', 0, 0], ['olhos', 0, 1], ['bib', -1, 2]]);
+  assert.deepEqual(side.map((n) => [n.r.id, n.x, n.row]), [['alm', 1, 1]]);
+  const svg = mapSvg(route, 'bib');
+  assert.match(svg, /VOCÊ ▸/);
+  assert.match(svg, /ESCADA/);
+  assert.match(svg, /🔒/);
+  // nada do que as portas não abertas escondem: só os nomes das salas por onde passou
+  assert.doesNotMatch(svg, /Sala de estar|Corredor/);
+  const atk = statBlocks(computeMods(['furia'])).find((b) => b.title === 'ATAQUE');
+  assert.ok(atk.rows.find(([k]) => k === 'Golpes físicos')[1].n > 0);
 });

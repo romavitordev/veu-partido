@@ -12,6 +12,7 @@ export const DUNGEONS = {
     storyOrder: 2,
     name: 'Território do Espreitador',
     place: 'Mansão Endiabrada',
+    chestSkin: 'mansao', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     thumb: { from: 'mansao_luta' }, // a prévia na ESCOLHA A FASE
     color: '#f2c230',
     arena: 'mansao',
@@ -166,6 +167,7 @@ export const DUNGEONS = {
     storyOrder: 1,
     name: 'Território da Degolificada',
     place: 'Escola Nostradamus',
+    chestSkin: 'escola', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     thumb: { from: 'escola_luta' }, // a prévia na ESCOLHA A FASE (o bunker, já renderizado para a escolha de mapa)
     color: '#c8d0c0',
     arena: 'escola',
@@ -360,6 +362,7 @@ export const DUNGEONS = {
     storyOrder: 2.5,
     name: 'Proteja a Ilha de Tipora', // (dono, 2026-11-19: "Ao invés de Ondas de Tipora chame algo como 'Proteja a Ilha de Tipora'")
     place: 'Ilha de Tipora',
+    chestSkin: 'tipora', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     thumb: { from: 'tipora' }, // a prévia na ESCOLHA A FASE (a do mapa de luta, já renderizada na escolha de mapa)
     color: '#7ad0b8',
     arena: 'tipora',
@@ -500,6 +503,7 @@ export const DUNGEONS = {
     storyOrder: 3.5, // Hexatombe (2025): antes de A Vigília
     name: 'Sertão do Quibungo',
     place: 'Coroa de Espinhos',
+    chestSkin: 'sertao', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     cardName: 'Sertão do Quibungo', // o cartão da ESCOLHA A FASE (o lugar, Coroa de Espinhos, fica na HUD da luta)
     thumb: { from: 'sertao' },
     color: '#ff4a2a',
@@ -563,6 +567,7 @@ export const DUNGEONS = {
     storyOrder: 3, // Sinais do Outro Lado (2022): depois das outras duas
     name: 'Território do Estrangeiro',
     place: 'Torre da TV Varminho',
+    chestSkin: 'torre', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     thumb: { arena: 'torre', pos: [73, 3.2, 9], look: [88, 1.6, -3], focus: [82, 0] }, // a prévia na ESCOLHA A FASE
     color: '#8acf4a',
     arena: 'torre',

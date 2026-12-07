@@ -5,6 +5,7 @@
 // apagar ficam lá dentro, atrás de confirmação). Devolve: 'continue' | 'new' | 'unlock' | 'tree' | 'found' | 'data' | 'back'.
 import { SPIN_PRICE } from './economy.js';
 import { hoverIndex } from '../ui/hover.js';
+import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export class PveHubScreen {
@@ -22,7 +23,7 @@ export class PveHubScreen {
       <div class="ph-wrap">
         <header class="ph-top">
           <div><small>MODO HISTÓRIA</small><h1>OUTRO LADO</h1></div>
-          <div class="ph-purse"><div class="ph-coins" title="Moedas do Outro Lado: gacha e loja"><i>●</i><b>${info.coins}</b><small>moedas</small></div><div class="ph-coins ph-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata"><i>⚗</i><b>${info.ingredients || 0}</b><small>ingredientes</small></div></div>
+          <div class="ph-purse"><div class="ph-coins" title="Moedas do Outro Lado: gacha e loja"><i>${coinSvg()}</i><b>${info.coins}</b><small>moedas</small></div><div class="ph-coins ph-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata"><i>${ingrSvg()}</i><b>${info.ingredients || 0}</b><small>ingredientes</small></div></div>
         </header>
         ${info.warn ? `<p class="ph-warn">${info.warn}</p>` : ''}
         <section class="ph-card ${a ? '' : 'empty'}">
@@ -44,7 +45,7 @@ export class PveHubScreen {
         </section>
         <nav class="ph-grid">
           ${a ? '<button data-id="new"><b>NOVA TENTATIVA</b><small>abandona a atual</small></button>' : ''}
-          <button data-id="unlock"><b>LOJA · GACHA</b><small>${info.owned}/${info.total} personagens · giro ● ${SPIN_PRICE}</small></button>
+          <button data-id="unlock"><b>LOJA · GACHA</b><small>${info.owned}/${info.total} personagens · giro ${coinSvg()} ${SPIN_PRICE}</small></button>
           <button data-id="tree"><b>MELHORIAS</b><small>${info.treeRanks} grau(s) · balcão da Aghata</small></button>
           <button data-id="found"><b>DESCOBERTAS${info.foundNew ? ` <em class="ph-new">${info.foundNew} NOVO${info.foundNew > 1 ? 'S' : ''}</em>` : ''}</b><small>${info.found || 0}/${info.foundTotal || 0} fusões e achados</small></button>
         </nav>

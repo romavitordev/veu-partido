@@ -3,10 +3,11 @@
 // Substitui o MenuScreen genérico nas telas LOCAIS do modo (entrada, jogadores, formato, dificuldade, dados, confirmações,
 // backup, resultado). Cada opção vira um CARTÃO com ícone, título e uma linha explicando; VOLTAR/NÃO ficam pequenos no
 // rodapé. Mantém o contrato do MenuScreen: `options[{ id, label, disabled }]`, `index`, `render()`, `update()` → id.
-// Campos extras das opções: icon, desc, tag (selo no canto), tone ('danger' | 'gold'), wide (ocupa a linha toda),
+// Campos extras das opções: icon, desc, tag (selo no canto; tagHtml = o selo já em HTML, com o ícone da moeda), tone ('danger' | 'gold'), wide (ocupa a linha toda),
 // foot (vai para o rodapé pequeno, como VOLTAR), pic (a imagem em cima do cartão: { src, key } — key acha o cartão
 // para trocar a imagem quando ela fica pronta depois; setPic). `panel` = HTML livre entre o subtítulo e os cartões (tela do fim).
 import { hoverIndex } from '../ui/hover.js';
+import { coinSvg } from '../ui/lootIcons.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SECONDARY = new Set(['back', 'no']);
@@ -25,7 +26,7 @@ export class PveChoiceScreen {
       <div class="ph-wrap">
         <header class="ph-top">
           <div><small>${esc(kicker)}</small><h1>${esc(title)}</h1></div>
-          ${coins === null ? '' : `<div class="ph-coins" title="Moedas do Outro Lado"><i>●</i><b>${coins}</b><small>moedas</small></div>`}
+          ${coins === null ? '' : `<div class="ph-coins" title="Moedas do Outro Lado"><i>${coinSvg()}</i><b>${coins}</b><small>moedas</small></div>`}
         </header>
         ${subtitle ? `<p class="pc-sub">${subtitle}</p>` : ''}
         ${panel}
@@ -36,7 +37,7 @@ export class PveChoiceScreen {
               ${o.pic ? `<figure data-pic="${esc(o.pic.key)}">${o.pic.src ? `<img src="${o.pic.src}" alt="">` : ''}</figure>` : ''}
               ${o.icon ? `<i>${o.icon}</i>` : ''}
               <span><b>${esc(label(o))}</b>${o.desc ? `<small>${o.desc}</small>` : ''}</span>
-              ${o.tag ? `<em>${esc(o.tag)}</em>` : ''}
+              ${o.tagHtml ? `<em>${o.tagHtml}</em>` : o.tag ? `<em>${esc(o.tag)}</em>` : ''}
             </button>`).join('')}
         </nav>
         ${foot.length ? `<footer class="ph-foot"><span></span><span class="ph-sm">${foot.map(([o, i]) => `<button data-i="${i}">${esc(label(o))}</button>`).join('')}</span></footer>` : ''}

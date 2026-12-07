@@ -978,7 +978,9 @@ export class Projectiles {
         if (a.visual === 'shadow') p.pos.y = 0.12;
         const npc = w.npcs.find((n) => n.alive && n.owner !== p.owner && n.hitTest(p.pos, p.r ?? a.radius));
         if (npc) {
-          npc.hitBy(p.owner, npcDamage(p.owner, a.damage, a.kind || 'ranged'), { kind: 'ranged' });
+          const nd = npcDamage(p.owner, a.damage, a.kind || 'ranged');
+          npc.hitBy(p.owner, nd, { kind: 'ranged' });
+          if (p.owner && p.owner.pveMods && p.owner.pveMods.onNpcHit) p.owner.pveMods.onNpcHit(npc, nd, a.kind || 'ranged'); // Ricochete (v6.2.0)
           w.fx.impact(p.pos.clone(), a.color ?? 0xffffff, 0.8);
           this.applyOnHitNpc(p, npc);
           dead = true;

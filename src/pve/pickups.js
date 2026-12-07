@@ -4,6 +4,8 @@
 //  permanente só entram ao coletar).
 import * as THREE from 'three';
 import { feedback } from './feedback.js';
+import { isLootIcon, drawLoot } from '../ui/lootIcons.js';
+import { pickupModel, chestModel } from './lootModels.js';
 
 const PICK_COLORS = { ingr: 0x5affc0, heal: 0x7dffb0, coins: 0xffc040, xp: 0x6ad1ff, proof: 0xc8d8f0, reward: 0xf2c230, ink: 0xd8702a };
 const small = (k) => k === 'heal' || k === 'coins' || k === 'xp' || k === 'ingr';
@@ -22,33 +24,15 @@ export class Pickup {
     this.alive = true;
     this.pos = new THREE.Vector3(pos.x, 0, pos.z);
     const g = new THREE.Group();
-    if (kind === 'heal') {
-      // um frasco com o brilho verde da cura do jogo (0x7dffb0)
-      const glass = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 10), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.85, toneMapped: false }));
-      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 8), new THREE.MeshBasicMaterial({ color: 0xc8f8e0 }));
-      neck.position.y = 0.2;
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 8), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false }));
-      g.add(glass, neck, halo);
-    } else if (kind === 'ingr') {
-      // o INGREDIENTE RITUALÍSTICO (v6.1.0: era um frasco verde, parecido demais com a poção de cura): uma BOLSINHA DE
-      // COURO amarrada com um cristal verde-água saindo pela boca — o mesmo ⚗ verde-água do HUD e do hub
-      const col = PICK_COLORS.ingr;
-      const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 9), new THREE.MeshBasicMaterial({ color: 0x8a5a2a }));
-      pouch.scale.set(1, 0.85, 1);
-      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), new THREE.MeshBasicMaterial({ color: 0xd8b070 }));
-      tie.rotation.x = Math.PI / 2;
-      tie.position.y = 0.12;
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
-      gem.scale.y = 1.5;
-      gem.position.y = 0.24;
-      const halo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }));
-      g.add(pouch, tie, gem, halo);
-    } else if (kind === 'coins' || kind === 'xp' || kind === 'proof' || kind === 'ink') {
-      // MOEDAS (o disco dourado), EXPERIÊNCIA (o cristal azul) e a PROVA da Degolificada (o papel com o brilho do Medo)
+    if (kind === 'heal' || kind === 'ingr' || kind === 'coins' || kind === 'xp') {
+      // v6.3.0 (pedido do dono: "os modelos podem ser melhorados"): poção, bolsinha, moeda e cristais de verdade, com
+      // luz toon e as peças compartilhadas entre as cópias (pve/lootModels.js)
+      g.add(pickupModel(kind));
+    } else if (kind === 'proof' || kind === 'ink') {
+      // a PROVA da Degolificada (o papel com o brilho do Medo) e a tinta
       const col = PICK_COLORS[kind];
-      const geo = kind === 'coins' ? new THREE.CylinderGeometry(0.17, 0.17, 0.05, 16) : kind === 'xp' ? new THREE.OctahedronGeometry(0.17, 0) : new THREE.BoxGeometry(0.34, 0.44, 0.03);
+      const geo = new THREE.BoxGeometry(0.34, 0.44, 0.03);
       const core = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
-      if (kind === 'coins') core.rotation.x = Math.PI / 2;
       const halo = new THREE.Mesh(new THREE.SphereGeometry(kind === 'proof' ? 0.55 : 0.3, 12, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false }));
       g.add(core, halo);
       if (kind === 'proof') {
@@ -109,6 +93,7 @@ export class Pickup {
 
   take(p) {
     this.alive = false;
+    if (p.pveMods && p.pveMods.onPickup) p.pveMods.onPickup(this.kind); // Pena de Arara (v6.2.0, pve/relicFx.js)
     const w = this.world;
     const at = new THREE.Vector3(this.pos.x, 1, this.pos.z);
     if (this.kind === 'heal') {
@@ -133,7 +118,7 @@ export class Pickup {
     this.alive = false;
     if (!this.group) return;
     this.world.scene.remove(this.group);
-    this.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    this.group.traverse((o) => { if (o.userData.shared) return; if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     this.group = null;
   }
 }
@@ -160,7 +145,8 @@ function iconSprite(icon, color) {
   g.font = '600 38px Inter, "Segoe UI Symbol", system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(icon, 64, 67);
+  if (isLootIcon(icon)) drawLoot(g, icon, 64, 64, 50); // os ícones desenhados (ui/lootIcons.js)
+  else g.fillText(icon, 64, 67);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, fog: false }));
@@ -191,52 +177,9 @@ export class Chest {
     this.opened = false;
     this.anim = null;
     this.pos = new THREE.Vector3(pos.x, 0, pos.z);
-    const g = new THREE.Group();
-    // `skin` 'vigilia' (o Samhain; dono, 2026-11-19: "os baus de loot poderiam ser customizados dessa fase"; PROPOSTA de
-    // desenho): a CAIXA DE SUPRIMENTOS DA VIGÍLIA — tábuas claras, cintas de ferro, corda, palha e a Chama de Proteção
-    const vig = skin === 'vigilia';
-    const wood = new THREE.MeshToonMaterial({ color: vig ? 0x7a5c36 : 0x5a3a20 });
-    const gold = vig ? new THREE.MeshToonMaterial({ color: 0x2c2a28 }) : new THREE.MeshToonMaterial({ color: 0xc89a2a, emissive: 0x2a1a00 });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.5, 0.6), wood);
-    base.position.y = 0.25;
-    g.add(base);
-    for (const x of [-0.3, 0.3]) {
-      const band = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.52, 0.62), gold);
-      band.position.set(x, 0.25, 0);
-      g.add(band);
-    }
-    // a luz de dentro (aparece pela fresta e quando abre)
-    const inner = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.04, 0.5), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0, toneMapped: false }));
-    inner.position.y = 0.49;
-    g.add(inner);
-    // a tampa gira na dobradiça de trás
-    const lid = new THREE.Group();
-    lid.position.set(0, 0.5, -0.3);
-    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.9, 12, 1, false, 0, Math.PI).rotateZ(Math.PI / 2), wood);
-    top.position.z = 0.3;
-    top.scale.set(1, 0.6, 1);
-    const lock = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.05), gold);
-    lock.position.set(0, -0.02, 0.62);
-    lid.add(top, lock);
-    g.add(lid);
-    if (vig) {
-      const rope = new THREE.MeshToonMaterial({ color: 0xb89a62 });
-      for (const z of [-0.18, 0.18]) { const c = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.04, 0.04), rope); c.position.set(0, 0.36, z === 0.18 ? 0.31 : -0.31); g.add(c); }
-      for (const y of [0.12, 0.38]) { const plank = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.015, 0.012), new THREE.MeshBasicMaterial({ color: 0x3a2a18 })); plank.position.set(0, y, 0.306); g.add(plank); }
-      const straw = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.22, 6), new THREE.MeshToonMaterial({ color: 0xd8b860 }));
-      straw.position.set(0.32, 0.6, 0.12);
-      straw.rotation.z = -0.5;
-      g.add(straw);
-      const mark = new THREE.Mesh(new THREE.RingGeometry(0.08, 0.12, 16), new THREE.MeshBasicMaterial({ color: 0xffd84a, toneMapped: false }));
-      mark.position.set(0, 0.26, 0.307);
-      const flame = new THREE.Mesh(new THREE.CircleGeometry(0.05, 3), mark.material);
-      flame.position.set(0, 0.27, 0.308);
-      g.add(mark, flame);
-    }
-    // o brilho que chama de longe (no breu da mansão)
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.75, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffc040, transparent: true, opacity: 0.12, depthWrite: false, toneMapped: false }));
-    glow.position.y = 0.4;
-    g.add(glow);
+    // o MODELO (v6.3.0, pve/lootModels.js): um baú por fase — `skin` vem de DUNGEONS[...].chestSkin (a Mansão, a Escola,
+    // Tipora, a caixa da Vigília no Samhain, o baú de couro do Sertão e o case da Torre). PROPOSTA de desenho
+    const { group: g, lid, inner, glow } = chestModel(skin);
     g.position.copy(this.pos);
     g.rotation.y = yaw;
     world.scene.add(g);
