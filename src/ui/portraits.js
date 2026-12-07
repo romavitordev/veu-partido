@@ -74,6 +74,12 @@ export function renderPortraits(roster, renderer, { w = 300, h = 400, anim: anim
         rig.root.rotation.y = P && P.turn != null ? P.turn : turn;
         scene.add(rig.root);
         if (P && P.bones) posePortrait(rig, P.bones);
+        // o CONTORNO de um acessório escondido (o pé de cabra da Mia fora do golpe) ficava aceso no retrato e virava uma
+        // linha preta saindo do punho (dono, 2026-12-07); na luta o Fighter já esconde esses contornos
+        rig.root.traverse((o) => {
+          if (!o.userData || !o.userData.isOutline || !o.userData.source) return;
+          for (let q = o.userData.source; q && q !== rig.root; q = q.parent) if (!q.visible) { o.visible = false; break; }
+        });
         if (P && P.fit) {
           // enquadra o corpo inteiro pela caixa do modelo (a língua erguida, os braços compridos)
           rig.root.updateMatrixWorld(true);

@@ -136,16 +136,16 @@ export function miaCrowbar() {
   const red = 0xb82a20;
   // (v6.1.0) a barra era um cilindro de 2 cm: na câmera do jogo virava um FIO de 1 pixel ligando a mão ao tronco
   // (o "fio do cotovelo ao tronco" da revisão). Agora é grossa como um pé de cabra de verdade, com gancho e ponta legíveis.
+  // (v6.4.1, dono: "o pé de cabra dela está ao contrário") a barra virada: o gancho na outra ponta
   const bar = part(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 6), red);
-  bar.position.y = -0.17;
+  bar.position.y = 0.17;
   g.add(bar);
   const hook = part(new THREE.TorusGeometry(0.055, 0.02, 6, 12, Math.PI * 0.9), red);
-  hook.position.set(0.055, -0.45, 0);
-  hook.rotation.z = Math.PI;
+  hook.position.set(0.055, 0.45, 0);
   g.add(hook);
   const tip = part(new THREE.BoxGeometry(0.05, 0.07, 0.014), 0x8a8c90);
-  tip.position.set(0.0, 0.13, 0);
-  tip.rotation.z = 0.35;
+  tip.position.set(0.0, -0.13, 0);
+  tip.rotation.z = -0.35;
   g.add(tip);
   return g;
 }
