@@ -94,9 +94,9 @@ export const GAMEPAD_LAYOUT = {
   down: [13],
   left: [14],
   right: [15],
-  // RT / R2 no Outro Lado (dono, 2026-12-06: "o B/○ para abrir baú atrapalha nas lutas, poderia ser o de defesa"): perto
-  // de porta/gaveta/baú SEGURAR abre (o baú tem a barrinha); longe, é a defesa de sempre
-  interact: [7],
+  // B / ○ no Outro Lado: portas, gavetas e baús (na luta, só o baú e só SEGURANDO — o toque continua sendo o golpe físico).
+  // v6.0.0 tinha passado para RT/R2; o dono pediu de volta no B na revisão pós-lançamento (2026-12-07).
+  interact: [1],
 };
 
 export const GAMEPAD_DEADZONE = 0.25;
@@ -169,7 +169,7 @@ export function applyControlBindings(saved) {
     const pad = saved.pad && saved.pad[i];
     if (pad) for (const a of REMAP_ACTIONS.pad) {
       const ok = Array.isArray(pad[a]) ? pad[a].filter((b) => Number.isInteger(b) && !RESERVED_BUTTONS.includes(b)) : [];
-      if (a === 'interact' && ok.length === 1 && ok[0] === 1) continue; // o B/○ era o padrão antigo do interagir: vira o novo (RT/R2)
+      if (a === 'interact' && ok.length === 1 && ok[0] === 7) continue; // o RT/R2 foi o padrão da v6.0.0: volta para o B/○
       if (ok.length) GAMEPAD_LAYOUTS[i][a] = ok;
     }
   });

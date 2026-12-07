@@ -40,10 +40,16 @@ const ITEMS = [];
 }
 
 export class PveFusionScreen {
-  constructor(root, { audio, discovered = [], phaseOpen: open = null }) {
+  // seen: as descobertas que o jogador JÁ VIU nesta tela (v6.1.0, a etiqueta NOVO — pedido da revisão pós-lançamento).
+  // As que ainda não viu ganham NOVO; ao abrir, onSeen(lista) guarda todas como vistas (a etiqueta aparece só desta vez)
+  constructor(root, { audio, discovered = [], seen = null, onSeen = null, phaseOpen: open = null }) {
     phaseOpen = open || (() => true);
     this.audio = audio;
     this.found = new Set(discovered);
+    // save antigo (sem a lista de vistas): nada vira NOVO de uma vez — tudo o que já tinha conta como visto
+    const seenSet = new Set(seen || discovered);
+    this.fresh = new Set(discovered.filter((id) => !seenSet.has(id)));
+    if (onSeen) onSeen([...discovered]);
     this.index = 0;
     const el = document.createElement('div');
     el.className = 'screen pve-found';
@@ -55,7 +61,8 @@ export class PveFusionScreen {
         const ok = this.found.has(u.id);
         // a PISTA em cada quadrado: a receita da fusão JÁ DESCOBERTA (a nunca achada fica em segredo) ou a fase (achado)
         const clue = sec.id === 'fus' ? (ok ? u.needs.map(([id, lv]) => `${esc(getUpgrade(id).name)}${lv > 1 ? ` ${lv}` : ''}`).join(' + ') : 'receita secreta') : esc(phaseName(u));
-        return `<div class="pf-tile ${sec.id} ${ok ? 'ok' : ''}" data-i="${k++}"><i>${ok ? u.icon : '?'}</i><b>${ok ? esc(u.name) : '???'}</b><small>${clue}</small></div>`;
+        const nu = ok && this.fresh.has(u.id) ? '<em class="pf-new">NOVO</em>' : '';
+        return `<div class="pf-tile ${sec.id} ${ok ? 'ok' : ''}" data-i="${k++}">${nu}<i>${ok ? u.icon : '?'}</i><b>${ok ? esc(u.name) : '???'}</b><small>${clue}</small></div>`;
       }).join('')}</div>`;
     el.innerHTML = `
       <div class="pf-wrap">

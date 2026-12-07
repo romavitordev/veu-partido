@@ -155,7 +155,7 @@ export const SANTO_BERCO = {
 // ameaçada ela traz a "NOITE" — "uma onda imensa de névoa vinda do Labirinto Infinito cobre a região", seguida das
 // criaturas de Morte; a ilusão da tarde dourada some. PROPOSTA (forma): o céu violeta-escuro sem sol, a névoa grossa
 // rolando do labirinto (−z) por cima da praça, os cristais acesos no escuro, o Lodo Preto com o brilho hipnótico do
-// Parasita de Dimensões e o Símbolo Espiral aceso em violeta no chão (a Hipnose Espiral).
+// Parasita de Dimensões e o Símbolo Espiral PRETO no chão (a Hipnose Espiral; v6.1.0: era violeta, o dono pediu preto).
 export const SANTO_BERCO_NOITE = {
   ...SANTO_BERCO,
   id: 'santo_berco_noite',
@@ -169,7 +169,7 @@ export const SANTO_BERCO_NOITE = {
     crystal_blue: { emissive: 0x4aa8ff, emissiveIntensity: 1.6 },
     crystal_black: { emissive: 0x6a3aa8, emissiveIntensity: 0.9 },
     lodo_black: { emissive: 0x5a1a8a, emissiveIntensity: 0.7 }, // o Lodo hipnótico
-    spiral_symbol: { emissive: 0x8a5aff, emissiveIntensity: 0.8 }, // a Hipnose Espiral acesa no chão
+    spiral_symbol: { color: 0x060408, emissive: 0x000000, emissiveIntensity: 0 }, // a Hipnose Espiral: tinta preta no chão, sem brilho
     mist_spiral: { emissive: 0x4a3a7a, emissiveIntensity: 0.6 },
     forge_fire: { emissiveIntensity: 3 },
   },
@@ -179,13 +179,12 @@ export const SANTO_BERCO_NOITE = {
     { type: 'dir', color: 0x8a90c8, intensity: 0.75, pos: [-18, 30, 12], shadow: true, area: 30 }, // o luar atrás da névoa
     { type: 'point', color: 0xff7a2a, intensity: 30, distance: 11, pos: [-19.1, 1.6, -20.4], flicker: true }, // a forja, a única luz quente
     { type: 'point', color: 0x9a6aff, intensity: 40, distance: 34, pos: [0, 4, -36] }, // o labirinto aceso por dentro da névoa
-    { type: 'point', color: 0x8a5aff, intensity: 10, distance: 9, pos: [0, 0.6, 0] }, // o Símbolo Espiral
     { type: 'point', color: 0x3aff8a, intensity: 8, distance: 7, pos: [-8.5, 1.2, -9.5] }, // o cristal verde
   ],
   stars: { count: 220, radius: 170, size: 0.6 },
   particles: [
     { color: 0xb8a0e0, count: 140, area: 44, height: 6, rise: -0.05, drift: 0.9, size: 0.06, opacity: 0.5 }, // poeira fria no vento
-    { color: 0x8a5aff, count: 50, area: 10, height: 3, rise: 0.15, drift: 0.3, size: 0.05, opacity: 0.7, center: [0, 0.2, 0] }, // faíscas da espiral
+    { color: 0x0a080c, count: 50, area: 10, height: 3, rise: 0.15, drift: 0.3, size: 0.05, opacity: 0.75, center: [0, 0.2, 0] }, // cinza preta subindo da espiral
   ],
   // a ONDA DE NÉVOA vindo do labirinto: um banco alto no fundo, outro já entrando na praça e a névoa baixa por tudo
   // (o meio fica mais ralo: a luta precisa ser vista)

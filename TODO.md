@@ -4,6 +4,96 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## Revisão geral pós-lançamento da v6.0.0 (pedido do dono, 2026-12-07)
+> Só registrado: o dono pediu para NÃO executar ainda. Cada item foi conferido no código (o arquivo está anotado);
+> o que depende de decisão de design está como **A decidir** (PROPOSTA, sem decisão tomada). Regras do pedido: não
+> reconstruir o que funciona, não duplicar o TODO, bugs e visual antes de melhorias, nada de rebalancear o elenco inteiro.
+> Legenda: 🐞 bug confirmado · 🔍 a investigar (causa ainda não achada) · ⚖ balanço · ✨ melhoria/expansão.
+
+### P0 — Correções
+- [x] 🔍 **Controles travados enquanto a % de download aparece** (o menu abre antes dos downloads desde a v5.6.0, mas não
+      dá para fazer nada até 100%). Onde: `src/main.js` (`Promise.all([preloadModels(), preloadArenas()])` + `boot`),
+      `src/models/index.js` → `preloadModels` (todos os ~100 GLB ao mesmo tempo). Suspeitas a medir no Performance do
+      navegador: a decodificação meshopt/GLTF de muitos modelos em paralelo na thread principal (tarefas longas que
+      engolem os quadros e a leitura do controle no rAF) e o `renderPortraits` síncrono no fim. Caminhos possíveis, sem
+      decidir: limitar a fila de downloads/decodificação (2–3 por vez) e ceder um quadro entre modelos; decodificar em
+      worker. Manter o carregamento por trás. Relacionado (não duplicado): "Baixar só os lutadores escolhidos" na seção
+      *Tela de carregamento*.
+- [x] 🔍 **Mia — "fios" do cotovelo ao tronco ainda aparecem no jogo.** Na v6.0.0 já foi corrigida uma causa (o cós do
+      jeans pesado no osso da mão — `body_weights` em `tools/blender/lib.py`, também em Aghata, Beatrice, Ivete, Jaser
+      e Rubens); a medição no Blender do `mia.glb` atual (braço levantado, para a frente e de lado) não acha mais
+      triângulo esticado. Então a linha vem de outra coisa: reproduzir NO JOGO e conferir (1) o contorno (outline) da
+      malha com pele em `src/models/glbRig.js`; (2) os rastros dos golpes do pé de cabra (`trail`); (3) poses do jogo que
+      dobram o cotovelo além do testado; (4) a jaqueta (`hoodie_mia`) depois do `cloth_pass`. Varredura de todos os
+      GLB achou ainda esticamento em **Degolificada** (pele e faixas) e **Espreitador** (pele) — conferir se aparece.
+- [x] 🐞 **Transformação da Mia (O Outro Final) com as mãos do Enigma do Medo bugadas** — hoje as mãos são montadas
+      perto dela e se fecham dos lados (`src/combat/specials/maskTransform.js` → `enigmaHand` e a cena `outroFinal`),
+      ficando deformadas e fora de quadro. Pedido: as mãos **no céu**, a presença do Deus do Medo acima do cenário;
+      rever composição, câmera, efeitos e a integração com o mapa, para a cena ter a cara de Enigma do Medo. Cânone a
+      reler antes (wiki "Profecia do Desassombrado": o Enigma do Medo aparece "como duas gigantes mãos" num lugar vazio
+      com fragmentos do Perímetro; o Lupi a traz de volta pela Imersão; ela volta com as mechas brancas). A decidir: o
+      cenário vira o "vazio com fragmentos" durante a cena ou as mãos descem do céu do próprio mapa.
+
+### P1 — Visual e personagens
+- [x] 🐞 **Ingrediente Ritualístico — ícone melhor + segunda moeda na HUD do Outro Lado.** Hoje o ícone é o caractere
+      ⚗ (baú, hub, popups) e na partida só existe o contador de moedas no alto à direita
+      (`src/pve/pveHud.js` → `.pv-coins`); os ingredientes só aparecem no hub (`hubScreen.js` → `.ph-ingr`). Fazer:
+      ícone próprio (desenho, não emoji/caractere) usado em todo lugar; contador de ingredientes ao lado das moedas
+      durante a partida, com identidade própria (o verde `#7affc8` já usado) para não confundir com o dourado.
+- [x] 🐞 **Santo Berço (A Noite): o Símbolo Espiral brilha roxo, deveria ser PRETO.** Onde: `src/arena/configs.js`
+      (`santo_berco_noite` → `spiral_symbol` emissivo `0x8a5aff`, a luz pontual `0x8a5aff` em cima dele e as
+      faíscas `0x8a5aff`). Conferir também `crystal_black`/`lodo_black` (emissivos roxos). Preservar o resto do mapa.
+- [x] 🐞 **Espiral do ataque do Alê roxa** (o Transe, `hypnoSpiral`): a cor vem de `TRANCE = 0x9a7aff` em
+      `src/characters/ale.js`. A decidir com o dono a cor certa (a da Hipnose Espiral original?) — o tipo
+      `hypnoSpiral` (`src/combat/abilities.js`) é usado por outros personagens; mudar só a cor do Alê.
+- [x] ⚖✨ **Marban — fraco; rever kit e balanço.** As Raízes do Druida (`raizesDruida`, tipo `rootTrap`, em
+      `src/characters/marban.js`) ficam rígidas: refazer o efeito pelo comportamento dos tentáculos de lodo que já
+      existem (`lodoTentacles` em `src/combat/abilities.js`), como raízes verdes com algumas flores, mais orgânicas e
+      agarrando o alvo. Rever as outras habilidades pelo cânone (wiki "Marban"; Tuatha Dé Danann) antes de propor
+      troca; medir na bateria (`balance-telemetry`) antes e depois.
+- [x] 🐞 **Aed · Cathal · Tadg — a Assombração é só do Aed.** Hoje é escolha de projeto registrada ("Só o AED se
+      transforma", `src/characters/aed.js` e a seção da Vigília neste TODO). Pedido: os três com forma Assombração;
+      rever a troca em roda × a transformação (quem está em campo transforma; a troca continua na forma?), modelos
+      (`tools/blender/soldado_vigilia.py`), animações e habilidades das três formas. A decidir: se a Assombração vale
+      para o trio inteiro de uma vez ou para cada um ao entrar.
+
+### P1 — Outro Lado: as melhorias que não funcionam bem
+- [x] 🐞 **Ímã quase não se sente.** Em `src/pve/pickups.js` o puxão só existe com `magnet > 1` e o alcance é
+      `1,8 m × magnet` (Ímã da partida +0,6 → ~2,9 m; Ímã da loja +0,2 por grau → ~2,2 m), quase o raio de coleta.
+      Conferir no jogo com moedas, experiência, cura e ingrediente; rever alcance base, velocidade do puxão e se a cura
+      com vida cheia (que fica no chão de propósito) atrapalha a leitura.
+- [x] ⚖ **Sorte fraca e enchendo o mapa de poções.** Hoje a Sorte da loja (`src/pve/upgrades.js`, `sorte`) só soma
+      `dropMult` (+10% por grau), que multiplica todo drop e na prática vira mais cura no chão. A decidir: tirar a Sorte
+      da cura e ligar a outras coisas (baús mais fartos/raros, chance de Febre do Ouro, ingrediente, achado melhor) e
+      limitar quantas poções ficam no chão de uma vez.
+- [ ] ⚖ **Revisão geral das melhorias** (`UPGRADES` e `TREE` em `src/pve/upgrades.js`; 72 entradas: ~16 da partida,
+      ~24 fusões, 12 achados, a árvore da Aghata): achar as fracas, redundantes, obrigatórias e as que nunca compensam;
+      rever valores, escala por nível e sinergias. Medir com `tools/pve-economy.mjs` e partidas reais antes de mexer.
+
+### P2 — Outro Lado: variedade e progressão
+- [ ] ✨ **Mais fusões, achados e habilidades nos baús que MUDAM o jeito de jogar** (não só números): aproveitar
+      `FUSIONS`, os achados por fase (`phase:`) e `chestUpgrades`, sem refazer o sistema. Lista de propostas a montar e
+      levar ao dono antes de implementar.
+- [x] ✨ **Selo NOVO nos achados nunca vistos.** Hoje o "descoberta!"/"NOVO ACHADO" só vale para fusões e achados da fase
+      (`Dungeon.js` → `openChest`, via `onDiscover`/`profile.discovered`); as habilidades comuns do baú e da escolha de
+      nível não marcam se já foram vistas. Fazer: registrar no save o que já apareceu, selo NOVO na tela do baú e na
+      escolha de recompensas, sem apagar os rótulos de fusão/descoberta que já existem.
+- [ ] ✨ **Novas melhorias permanentes** (loja/árvore da Aghata, pagas em ingredientes): propor opções que abram
+      estratégias novas sem virar obrigatórias; levar a lista ao dono.
+
+### P2 — Revisão seletiva dos personagens antigos
+- [ ] ⚖✨ **Kits antigos que ficaram para trás** (só os casos críticos): comparar os primeiros personagens com os
+      recentes (mecânicas novas: mira em barra, companheiros, formas, cenas de transformação, efeitos de status) e
+      listar as habilidades limitadas, repetidas ou visualmente inferiores que poderiam usar os sistemas novos; cruzar
+      com a bateria de balanço do elenco atual. Entregar a lista priorizada ao dono antes de mexer. Relacionado (não
+      duplicado): *2.5 Auditoria de Fidelidade ao Cânone* e *Polimento dos personagens recentes*.
+
+### Controles
+- [x] 🐞 **Baú volta para o B/○** (dono: "a experiência ficou ruim" no RT/R2 da v6.0.0). Desfazer o que a v6.0.0
+      mudou: `src/config/controls.js` (`interact: [7]` → `[1]` e a migração que ignora o `[1]` salvo),
+      `src/input/InputManager.js` (`PL.interact || [7]`) e todos os textos que mostram o botão (dicas do baú, HUD,
+      `docs/outro-lado-playtest.md`). Conferir o conflito do B com o "voltar" nas telas e com a defesa no Outro Lado.
+
 ## A Vigília: a fantasia vira skin (pedido do dono, 2026-11-28)
 
 - [x] (v5.56.0) **Especial em equipe da Vigília com cena própria** ("agora melhore o especial da Vigília"; antes era a sequência

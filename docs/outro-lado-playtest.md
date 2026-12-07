@@ -206,7 +206,7 @@ Luz que atordoa:
 - Os inimigos menores no cone ficam parados por 1,4× esse tempo (`stunNpc`; o `World` pula o update deles).
 
 Botão de interagir, gavetas e cadeados:
-- **Interagir: E no teclado, RT/R2 no controle** (até a v5 era o B; mudou na v6.0.0 porque atrapalhava as lutas). Portas, baús e gavetas só abrem pelo botão; fora de luta o B/○ também abre. Um aviso flutua em cima ("E · Abrir", "Entrar", "Destrancar", "Trancada").
+- **Interagir: E no teclado, B/○ no controle** (na v6.0.0 passou para RT/R2 e voltou para o B na v6.1.0, a pedido do dono). Portas, baús e gavetas só abrem pelo botão; na luta, só o baú abre e só segurando. Um aviso flutua em cima ("E · Abrir", "Entrar", "Destrancar", "Trancada").
   - Só fora da luta. Na luta o E continua sendo a defesa e o B o golpe físico; perto de algo, o aperto é consumido e não vira defesa.
 - **Gavetas** nos móveis (console do hall, armário baixo da sala, mesinha do corredor, armário da biblioteca, aparador e cristaleira do jantar, baú de brinquedos e armário do infantil, cômoda dos Olhos, criados-mudos e cômoda do quarto). Têm a chave, moedas (35%) ou nada.
 - **Portas com cadeado** (40% das salas com 2+ saídas e com gaveta; nunca a única saída, a escada ou a do chefe). A chave está numa gaveta da mesma sala, sem aviso de qual. Uma chave por porta; a que sobra fica no bolso (HUD: 🗝 ao lado das moedas).

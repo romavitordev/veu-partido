@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v6.1.0 — As Mãos no Céu
+
+- Versão: `VERSION` 6.0.0 → **6.1.0**. Data: 2026-12-07. Origem: revisão geral pós-lançamento (TODO.md, P0 e P1).
+- **Boot sem travar (`ui/portraits.js` `renderPortraitsAsync`, `main.js`):** os 91 retratos (~6 s síncronos) são renderizados em fatias de 10 ms cedendo ao laço; as prévias dos cenários, uma por tick. Maior intervalo entre quadros medido: 288 ms.
+- **Mia (`models/miaProps.js`):** `miaCrowbar` com raio 0,011 → 0,02, gancho e ponta maiores. Skinning conferido em jogo (nenhuma aresta esticada nos golpes); a "linha" era a barra fina.
+- **O Outro Final (`combat/specials/maskTransform.js`):** `enigmaHand` refeita (palma, pulso, 4 dedos de 3 falanges e polegar; base montada com `makeBasis`), escala 3,4×, descendo de 10 m até 2,6 m acima dela; 14 fragmentos do Perímetro subindo; plano de câmera de baixo (`orbit` com `lookH` 3,6, fov 62); as mãos sobem a partir de 2,5 s e somem em 2,95 s.
+- **Assombrações do trio (`characters/forms/vigilia_ghosts.js`, `forms/cathal.js`, `forms/tadg.js`, `models/vigiliaProps.js`, `models/index.js`):** `cathal_assombracao` e `tadg_assombracao` (golpes em Morte, rastro azul-frio, 1600 de vida, sem `partnerSwap`, `resistant` 0,92). `awakening.chain` + `maskTransform.canStart` aceitando `sp.chain` (a ficha já é forma do Aed). `tools/check-roster.mjs` atualizado.
+- **Marban (`combat/abilities.js` `rootTrap` com `a.organic`, `characters/marban.js`, `forms/marban_tuatha.js`):** 7 `inkTentacle` que enrolam no alvo + 10 flores; `rootColors`/`petals` cinzas na Tuatha. Raízes: recarga 11, raio 1,7, dano 42; Toque do Cadáver: recarga 20 (PROPOSTA).
+- **Cores (`arena/configs.js`, `characters/ale.js`):** `spiral_symbol` preto sem emissivo, luz pontual do símbolo removida, faíscas viram cinza preta; `TRANCE` do Alê 0x9a7aff → 0xe8e2d4.
+- **Controles (`config/controls.js`, `input/InputManager.js`, `docs/outro-lado-playtest.md`):** `interact` volta para `[1]` (B/○); a migração descarta o `[7]` salvo na v6.0.0.
+- **Outro Lado (`pve/pickups.js`, `pve/upgrades.js`, `pve/Dungeon.js`, `pve/pveHud.js`, `pve/flow.js`, `pve/fusionScreen.js`, `pve/hubScreen.js`, `styles.css`):** ímã com alcance `1 + 4·(magnet−1)` e velocidade `7 + 6·(magnet−1)` m/s; Sorte → `coinMult` +0,08 e `chestLuck` +0,1 por grau; teto de 4 curas no chão em `tryHeal`; `.pv-ingr` + `setIngredients`; pickup `ingr` vira bolsinha; `seenFound` no save (inicializado com o já descoberto) e etiquetas `.pf-new` / `.ph-new`.
+- Validação: `npm run check` (Tudo certo), `npm test` (147/147), verificação no navegador (fps no boot, cena do Outro Final, Cathal → Assombração, Raízes do Marban, tela Descobertas).
+
 ## v6.0.0 — Enigma do Medo
 
 - Versão: `VERSION` 5.58.5 → **6.0.0**. Data: 2026-12-06.

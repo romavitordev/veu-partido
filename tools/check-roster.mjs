@@ -262,11 +262,12 @@ ok(aed && cth && tdg && aed.origin === 'A Vigília' && aed.cardName && aed.model
   && [aed, cth, tdg].every((d) => d.abilities.length === 5 && new Set(d.abilities.map((a) => a.input)).size === 5
     && (swapTo(d, 'block+jump').to || 'aed') === nextOf[d.id] && (swapTo(d, 'carga+dodge').to || 'aed') === prevOf[d.id]
     && d.abilities.filter((a) => a.type === 'partnerSwap').every((a) => a.syncSwaps && a.entry && a.entry.damage > 0 && !a.energyCost))
-  && aed.awakening.form === 'aed_assombracao' && !cth.awakening && !tdg.awakening
+  && aed.awakening.form === 'aed_assombracao' && cth.awakening?.form === 'cathal_assombracao' && cth.awakening.chain && tdg.awakening?.form === 'tadg_assombracao' && tdg.awakening.chain
+  && ['cathal_assombracao', 'tadg_assombracao'].every((id) => { const g = getForm(id); return g && g.form && !g.awakening && !g.abilities.some((a) => a.type === 'partnerSwap'); })
   && aedF && aedF.form && !aedF.awakening && !aedF.abilities.some((a) => a.type === 'partnerSwap')
   && aedSkin && aedSkin.skinOf === 'aed' && aedSkin.abilities === aed.abilities
   && aed.melee.name !== cth.melee.name && cth.melee.name !== tdg.melee.name && cth.special.name !== tdg.special.name,
-'Aed · Cathal · Tadg: um lutador, três fichas em roda (R2 + × o próximo, △ + L2 o anterior, golpe de entrada) e a Assombração de Aed (forma e skin)');
+'Aed · Cathal · Tadg: um lutador, três fichas em roda (R2 + × o próximo, △ + L2 o anterior, golpe de entrada) e a Assombração de cada um (a do Aed também skin)');
 const gwa = get('gwayne');
 const gwaFSkin = get('gwayne_morto');
 const gwaF = getForm('gwayne_morto');

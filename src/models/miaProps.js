@@ -134,14 +134,16 @@ export function miaPistol() {
 export function miaCrowbar() {
   const g = new THREE.Group();
   const red = 0xb82a20;
-  const bar = part(new THREE.CylinderGeometry(0.011, 0.011, 0.62, 6), red);
-  bar.position.y = -0.2;
+  // (v6.1.0) a barra era um cilindro de 2 cm: na câmera do jogo virava um FIO de 1 pixel ligando a mão ao tronco
+  // (o "fio do cotovelo ao tronco" da revisão). Agora é grossa como um pé de cabra de verdade, com gancho e ponta legíveis.
+  const bar = part(new THREE.CylinderGeometry(0.02, 0.02, 0.56, 6), red);
+  bar.position.y = -0.17;
   g.add(bar);
-  const hook = part(new THREE.TorusGeometry(0.04, 0.011, 5, 10, Math.PI * 0.9), red);
-  hook.position.set(0.04, -0.51, 0);
+  const hook = part(new THREE.TorusGeometry(0.055, 0.02, 6, 12, Math.PI * 0.9), red);
+  hook.position.set(0.055, -0.45, 0);
   hook.rotation.z = Math.PI;
   g.add(hook);
-  const tip = part(new THREE.BoxGeometry(0.03, 0.05, 0.008), 0x8a8c90);
+  const tip = part(new THREE.BoxGeometry(0.05, 0.07, 0.014), 0x8a8c90);
   tip.position.set(0.0, 0.13, 0);
   tip.rotation.z = 0.35;
   g.add(tip);

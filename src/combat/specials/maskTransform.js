@@ -114,33 +114,59 @@ function beastTongue(len) {
   };
 }
 
-// AS DUAS MÃOS GIGANTES DO ENIGMA DO MEDO (cena 'outroFinal' — Mia): palma escura com cinco dedos compridos em garra
-// que se fecham dos dois lados para apagá-la da Realidade
+// AS DUAS MÃOS GIGANTES DO ENIGMA DO MEDO (cena 'outroFinal' — Mia): descem DO CÉU (cânone: o Medo a tira da Realidade
+// "de cima"), palma escura voltada para ela e cinco dedos compridos em garra. Eixos locais: +Y = para onde os dedos
+// apontam, +Z = o lado da palma, X = a largura da mão (o polegar fica no lado −X·side). v6.1.0: refeita — a antiga
+// espalhava os dedos na ESPESSURA da palma, tinha o tamanho de uma mão humana e ficava na altura do peito.
 function enigmaHand(side = 1) {
   const g = new THREE.Group();
-  const dark = new THREE.MeshStandardMaterial({ color: 0x090610, roughness: 0.7, metalness: 0.1, emissive: 0x1a0c2a, emissiveIntensity: 0.45, transparent: true, opacity: 0.94 });
-  const rim = new THREE.MeshBasicMaterial({ color: 0x8a6aff, transparent: true, opacity: 0.28, wireframe: true });
-  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.72, 0.16), dark);
+  const dark = new THREE.MeshStandardMaterial({ color: 0x07050c, roughness: 0.75, metalness: 0.05, emissive: 0x2a1446, emissiveIntensity: 0.9, transparent: true, opacity: 0.96 });
+  const rim = new THREE.MeshBasicMaterial({ color: 0x9a7aff, transparent: true, opacity: 0.34, wireframe: true });
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.7, 0.18), dark);
   g.add(palm);
-  const palmRim = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.73, 0.17), rim);
+  const palmRim = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.72, 0.2), rim);
   g.add(palmRim);
-  // 4 dedos + polegar curvados para dentro
+  // o pulso que some no céu (afina e sobe)
+  const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 1.6, 10), dark);
+  wrist.position.y = -1.1;
+  g.add(wrist);
+  // 4 dedos de três falanges, curvando para o lado da palma (+Z)
+  const seg = (r, len) => new THREE.CapsuleGeometry(r, len, 3, 7);
   for (let i = 0; i < 4; i++) {
-    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.045, 0.42, 4, 8), dark);
-    f.position.set(side * -0.06, 0.56 - i * 0.01, (i - 1.5) * 0.12);
-    f.rotation.z = side * 0.38;
-    g.add(f);
+    const x = (i - 1.5) * 0.15;
+    const len = [0.3, 0.36, 0.34, 0.26][i];
+    let parent = g;
+    let y0 = 0.35;
+    for (let k = 0; k < 3; k++) {
+      const j = new THREE.Group();
+      j.position.set(k === 0 ? x : 0, y0, 0);
+      j.rotation.x = k === 0 ? 0.25 : 0.42; // a garra se fecha a cada falange
+      const ph = new THREE.Mesh(seg(0.05 - k * 0.008, len * (1 - k * 0.18)), dark);
+      ph.position.y = (len * (1 - k * 0.18)) / 2 + 0.04;
+      j.add(ph);
+      parent.add(j);
+      parent = j;
+      y0 = len * (1 - k * 0.18) + 0.06;
+    }
+    // a unha/ponta acesa em roxo frio
+    const nail = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.12, 6), new THREE.MeshBasicMaterial({ color: 0x8a6aff }));
+    nail.position.y = y0;
+    parent.add(nail);
   }
-  const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.3, 4, 8), dark);
-  thumb.position.set(side * -0.14, 0.12, 0.24);
-  thumb.rotation.set(0.4, 0, side * 0.55);
-  g.add(thumb);
+  const thumbJ = new THREE.Group();
+  thumbJ.position.set(side * -0.32, -0.05, 0.05);
+  thumbJ.rotation.set(0.5, 0, side * 0.7);
+  const thumb = new THREE.Mesh(seg(0.06, 0.34), dark);
+  thumb.position.y = 0.22;
+  thumbJ.add(thumb);
+  g.add(thumbJ);
   g.userData.mats = [dark, rim];
   return g;
 }
 
 export const maskTransform = {
-  canStart: (f) => !f.baseForm,
+  // chain: a ficha já é uma forma e transforma mesmo assim (o Cathal e o Tadg, fichas do trio do Aed, viram Assombração)
+  canStart: (f, sp) => !f.baseForm || !!(sp && sp.chain),
   blockMsg: 'JÁ TRANSFORMADO',
   start(f, sp, world) {
     // sp.randomForms: a transformação sorteia uma versão (Guizo — Distorcer Aparência: ET, bombado, velho...); cada uma
@@ -810,20 +836,53 @@ export const maskTransform = {
       lightTo = 3;
       world.audio.play('heartbeat', { volume: 0.7 });
       world.cameraRig.playShots([
-        orbit(f, { dur: 1.4, radius: 3.8, height: 1.5, a0: -0.4, a1: 0.4, lookH: 1.2, fov: 44 }),
-        faceClose(f, { dur: 1.3, from: 2.8, to: 1.8, side: 0.45, height: 0.7, fov: 42 }),
-        lowAngle(f, { dur: 1.4, dist: 3.4, side: -0.5 }),
+        // de baixo, olhando para o céu: as mãos descendo sobre ela
+        orbit(f, { dur: 1.45, radius: 5.2, height: 0.6, a0: -0.35, a1: 0.25, lookH: 3.6, fov: 62 }),
+        faceClose(f, { dur: 1.2, from: 2.8, to: 1.8, side: 0.45, height: 0.7, fov: 42 }),
+        lowAngle(f, { dur: 1.4, dist: 3.6, side: -0.5, fov: 60 }),
       ]);
       tl.add(0.25, () => world.specialBanner(f, sp, sp.name));
       // 1: as duas mãos gigantes se materializam nos lados e vão fechando
+      // 1: as duas mãos gigantes (3,4×) descem do céu, uma de cada lado, dedos para baixo e palmas para ela
+      const HAND_S = 3.4;
+      const _hx = new THREE.Vector3(), _hy = new THREE.Vector3(), _hz = new THREE.Vector3(), _hm = new THREE.Matrix4();
       const leftH = enigmaHand(1);
       const rightH = enigmaHand(-1);
-      leftH.position.copy(center).addScaledVector(right, 2.1);
-      rightH.position.copy(center).addScaledVector(right, -2.1);
-      leftH.lookAt(center);
-      rightH.lookAt(center);
+      const handAt = (h, sideK, k) => {
+        // k 0→1: do alto (10 m, bem abertas) até fechar em concha logo acima dela (2,6 m, quase juntas)
+        const e = 1 - (1 - k) * (1 - k);
+        h.position.copy(center).addScaledVector(right, sideK * (3.0 - 1.9 * e)).setY(center.y + 10 - 7.4 * e);
+        // base explícita: dedos (+Y) apontando para ela (de cima), palma (+Z) virada para o lado dela, pulso (−Y) subindo
+        const Y = _hy.set(center.x, center.y + 0.6, center.z).sub(h.position).normalize();
+        const Z = _hz.copy(right).multiplyScalar(-sideK);
+        Z.addScaledVector(Y, -Z.dot(Y)).normalize();
+        const X = _hx.crossVectors(Y, Z).normalize();
+        h.quaternion.setFromRotationMatrix(_hm.makeBasis(X, Y, Z));
+      };
+      leftH.scale.setScalar(HAND_S);
+      rightH.scale.setScalar(HAND_S);
+      handAt(leftH, 1, 0);
+      handAt(rightH, -1, 0);
       world.scene.add(leftH, rightH);
-      scrap.push(() => { world.scene.remove(leftH); world.scene.remove(rightH); });
+      // fragmentos do Perímetro soltos no vazio em volta (a Realidade se desfazendo)
+      const shardMat = new THREE.MeshStandardMaterial({ color: 0x14101c, roughness: 0.9, emissive: 0x2a1640, emissiveIntensity: 0.35 });
+      const shards = [];
+      for (let i = 0; i < 14; i++) {
+        const sh = new THREE.Mesh(new THREE.BoxGeometry(0.25 + Math.random() * 0.5, 0.04 + Math.random() * 0.08, 0.2 + Math.random() * 0.4), shardMat);
+        const a = (i / 14) * Math.PI * 2;
+        const r = 2.2 + Math.random() * 1.6;
+        sh.position.set(center.x + Math.cos(a) * r, 0.1, center.z + Math.sin(a) * r);
+        sh.userData.v = 0.6 + Math.random() * 1.2;
+        sh.userData.spin = (Math.random() - 0.5) * 3;
+        shards.push(sh);
+        world.scene.add(sh);
+      }
+      scrap.push(() => {
+        world.scene.remove(leftH); world.scene.remove(rightH);
+        leftH.userData.mats.concat(rightH.userData.mats).forEach((mm) => mm.dispose());
+        shards.forEach((sh) => { world.scene.remove(sh); sh.geometry.dispose(); });
+        shardMat.dispose();
+      });
 
       // sigilo da Imersão no chão
       const sGeo = new THREE.PlaneGeometry(3.8, 3.8);
@@ -846,15 +905,23 @@ export const maskTransform = {
       let erased = false;
       let imPulse = 0;
       tl.each((time, dt) => {
+        for (const sh of shards) { sh.position.y += sh.userData.v * dt; sh.rotation.x += sh.userData.spin * dt; sh.rotation.z += sh.userData.spin * 0.7 * dt; }
         if (time < 1.35) {
           const k = Math.min(1, time / 1.35);
-          const ease = k * k;
-          leftH.position.copy(center).addScaledVector(right, 2.1 - 1.55 * ease);
-          rightH.position.copy(center).addScaledVector(right, -2.1 + 1.55 * ease);
+          handAt(leftH, 1, k);
+          handAt(rightH, -1, k);
         } else if (time < 2.95) {
-          const shake = Math.sin(time * 28) * 0.03;
-          leftH.position.y = center.y + shake;
-          rightH.position.y = center.y - shake;
+          const shake = Math.sin(time * 28) * 0.05;
+          handAt(leftH, 1, 1);
+          handAt(rightH, -1, 1);
+          leftH.position.y += shake;
+          rightH.position.y -= shake;
+          // depois que ela volta (o Lupi trouxe a dona), as mãos sobem de volta para o céu
+          if (time > 2.5) {
+            const up = (time - 2.5) * 9;
+            leftH.position.y += up;
+            rightH.position.y += up;
+          }
           if (imPulse > 0) {
             imPulse += dt;
             sMat.opacity = Math.min(0.95, imPulse * 1.4);
@@ -893,6 +960,8 @@ export const maskTransform = {
       });
       // 4: as mãos se desfazem e ela volta em O Outro Final
       tl.add(2.95, () => {
+        leftH.visible = false;
+        rightH.visible = false;
         if (erased && f.rig.body) f.rig.body.visible = true;
         if (f.companion && f.companion.m) f.companion.m.root.visible = true;
         world.fx.burst(center, { count: 55, color: 0xf4f2ee, speed: 6, life: 0.8, size: 0.24 });

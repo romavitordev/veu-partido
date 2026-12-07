@@ -1787,6 +1787,7 @@ export class Dungeon {
     this.stats.ingredients = (this.stats.ingredients || 0) + n;
     feedback(this.world, 'coin', { pitch: 1.5 });
     this.popup(0, `+${n} ⚗ INGREDIENTE${n > 1 ? 'S' : ''}`, '#7affc8');
+    this.pveHud && this.pveHud.setIngredients(this.stats.ingredients);
     this.onIngredients && this.onIngredients(n);
   }
 
@@ -1871,7 +1872,9 @@ export class Dungeon {
 
   // o que cai de um monstro: a cura (chance da dungeon) e, à parte, moedas ou experiência (pve/unlocks.js LOOT_ODDS)
   tryHeal(pos, mult) {
-    const amount = rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1));
+    // no máximo 4 curas esperando no chão (v6.1.0: com a sorte alta o chão virava um tapete de poções)
+    const waiting = this.pickups.filter((k) => k.alive && k.kind === 'heal').length;
+    const amount = waiting < 4 ? rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1)) : 0;
     if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', pos: { x: pos.x, z: pos.z }, amount }));
     this.dropLoot({ x: pos.x + 0.7, z: pos.z }, 'monster', mult * this.diff.drop);
   }

@@ -2355,6 +2355,74 @@ Object.assign(ABILITY_TYPES, {
       world.audio.play('ritual', { volume: 0.5, pitch: 1.5 });
       const c = new THREE.Vector3(opp.pos.x, 0.05, opp.pos.z);
       world.fx.ring(c, { color: a.color, radius: a.radius, life: a.delay + 0.1 });
+      // a.organic (Marban, v6.1.0 — "raízes orgânicas como os tentáculos do Lodo, verdes e com flores"): as raízes são
+      // tentáculos vivos (inkTentacle) que brotam do chão, arqueiam e ENROLAM no alvo; flores abrem em volta da base
+      if (a.organic) {
+        tl.add(a.delay, () => {
+          const caught = opp.state !== 'ko' && !opp.isInvulnerable() && Math.hypot(opp.pos.x - c.x, opp.pos.z - c.z) <= a.radius + opp.radius;
+          const n = 7;
+          const greens = a.rootColors || [0x3f7a2a, 0x2f5f22, 0x4f8a34, 0x5a4a24];
+          for (let i = 0; i < n; i++) {
+            const ang = (i / n) * Math.PI * 2 + Math.random() * 0.4;
+            const r = a.radius * (0.6 + Math.random() * 0.4);
+            const from = new THREE.Vector3(c.x + Math.sin(ang) * r, 0.02, c.z + Math.cos(ang) * r);
+            const k = i % 3;
+            const end = caught
+              ? () => new THREE.Vector3(opp.pos.x, opp.pos.y + 0.35 + k * 0.42, opp.pos.z)
+              : new THREE.Vector3(c.x + Math.sin(ang) * r * 0.3, 1.1 + k * 0.4, c.z + Math.cos(ang) * r * 0.3);
+            inkTentacle(world, from, end, { grow: 0.2, hold: Math.max(0.2, a.hold - 0.1), retract: 0.35, coil: caught, radius: 0.085 + (i % 2) * 0.03, arc: 0.7, wiggle: 0.08, color: greens[i % greens.length], emissive: 0x0e2a08 });
+          }
+          // as FLORES do druida: abrem em volta da base e murcham quando as raízes descem
+          const flowers = new THREE.Group();
+          const petalCols = a.petals || [0xf4e0f0, 0xffd84a, 0xe86aa0, 0xffffff];
+          const mats = [];
+          for (let i = 0; i < 10; i++) {
+            const fl = new THREE.Group();
+            const pm = new THREE.MeshToonMaterial({ color: petalCols[i % petalCols.length], emissive: 0x201810, emissiveIntensity: 0.3 });
+            mats.push(pm);
+            for (let p = 0; p < 5; p++) {
+              const pet = new THREE.Mesh(new THREE.SphereGeometry(0.06, 6, 4), pm);
+              pet.scale.set(1, 0.35, 0.55);
+              const pa = (p / 5) * Math.PI * 2;
+              pet.position.set(Math.cos(pa) * 0.06, 0, Math.sin(pa) * 0.06);
+              pet.rotation.y = -pa;
+              fl.add(pet);
+            }
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffc840 }));
+            fl.add(core);
+            const ang = Math.random() * Math.PI * 2;
+            const r = a.radius * (0.4 + Math.random() * 0.75);
+            fl.position.set(c.x + Math.sin(ang) * r, 0.08 + Math.random() * 0.12, c.z + Math.cos(ang) * r);
+            fl.rotation.set((Math.random() - 0.5) * 0.5, Math.random() * 6, (Math.random() - 0.5) * 0.5);
+            fl.scale.setScalar(0.01);
+            fl.userData.d = Math.random() * 0.25;
+            flowers.add(fl);
+          }
+          world.scene.add(flowers);
+          let t = 0;
+          world.addTicker({
+            update(dt) {
+              t += dt;
+              for (const fl of flowers.children) {
+                const k = t < a.hold + 0.2 ? Math.min(1, Math.max(0, (t - fl.userData.d) * 5)) : Math.max(0, 1 - (t - a.hold - 0.2) * 3);
+                fl.scale.setScalar(Math.max(0.01, k * 1.6));
+              }
+              return t > a.hold + 0.6;
+            },
+            dispose() { world.scene.remove(flowers); flowers.traverse((o) => o.geometry && o.geometry.dispose()); mats.forEach((mm) => mm.dispose()); },
+          });
+          world.audio.play('chainPull', { pitch: 0.75 });
+          world.fx.burst(c.clone().setY(0.4), { count: 26, color: 0x6aa84a, speed: 3, up: 1.6, life: 0.6, size: 0.14 }); // folhas
+          world.fx.burst(c.clone().setY(0.5), { count: 12, color: 0xf4e0f0, speed: 2, up: 2, life: 0.8, size: 0.08 }); // pétalas
+          tl.add(a.delay + 0.15, () => {
+            if (!caught || opp.state === 'ko' || opp.isInvulnerable()) return;
+            const res = applyHit(world, f, opp, { damage: a.damage, kind: 'ability', knockback: 0, hitstun: 0.3, reaction: false, color: a.color, sound: 'clawHit', element: a.element });
+            if (typeof res === 'number' && opp.state !== 'ko') { opp.stun(a.hold, 'stagger', { bind: true }); opp.vel.set(0, 0, 0); opp.notify('PRESO PELAS RAÍZES', true); }
+          });
+        });
+        tl.end(a.delay + 0.2);
+        return seqFrom(tl);
+      }
       tl.add(a.delay, () => {
         // raízes subindo em volta (efeito) + flor no centro
         const roots = new THREE.Group();

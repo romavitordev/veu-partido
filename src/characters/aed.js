@@ -14,7 +14,7 @@
 // A TROCA (PROPOSTA): os três lutam juntos, um de cada vez na frente, e a barra de vida é a do trio. A ordem é uma roda
 // — AED → CATHAL → TADG → AED: R2 + × passa a vez para o PRÓXIMO e △ + L2 chama o ANTERIOR (o mesmo botão faz a mesma
 // coisa nos três). Não gasta a barra; os dois botões esperam 6 s depois de cada troca, e quem entra já chega golpeando
-// se o adversário estiver perto (o golpe de entrada de cada um). Só o AED se transforma (a Assombração é dele).
+// se o adversário estiver perto (o golpe de entrada de cada um). Cada um vira a SUA Assombração (v6.1.0; forms/vigilia_ghosts.js).
 const GOLD = 0xd8b03a; // o amarelo do manto do Exército Real
 const SKY = 0x3a8ab8; // o azul do manto
 const STEEL = 0xc8ccd0;

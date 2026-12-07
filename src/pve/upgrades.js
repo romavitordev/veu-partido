@@ -29,7 +29,7 @@ export const UPGRADES = [
   { id: 'certeiro', kind: 'passive', name: 'Golpe Certeiro', icon: '✧', max: 3, desc: '10% de chance de o golpe causar o dobro do dano (+6% por nível).', apply: (m) => { m.crit += m.critChest ? 0.06 : 0.1; m.critChest = true; } },
   { id: 'reflexos', kind: 'passive', name: 'Reflexos', icon: '↯', max: 3, desc: 'A esquiva recarrega 12% mais rápido.', apply: (m) => { m.dodgeMult *= 0.88; } },
   { id: 'frequencia', kind: 'passive', name: 'Ritmo', icon: '↻', max: 3, desc: 'Habilidades, tiro e especial recarregam 6% mais rápido.', apply: (m) => { m.cdMult *= 0.94; } },
-  { id: 'ima', kind: 'passive', name: 'Ímã', icon: '⊕', max: 2, desc: 'Puxa moedas, experiência e cura de 60% mais longe.', apply: (m) => { m.magnet += 0.6; } },
+  { id: 'ima', kind: 'passive', name: 'Ímã', icon: '⊕', max: 2, desc: 'Moedas, experiência e cura voam até você de bem mais longe (+2,4 m).', apply: (m) => { m.magnet += 0.6; } },
   { id: 'sabedoria', kind: 'passive', name: 'Sabedoria', icon: '✎', max: 3, desc: '+10% de experiência.', apply: (m) => { m.xpMult += 0.1; } },
   // ---------------- FUSÕES (pedido do dono, 2026-11-16: "poderes desbloqueáveis... essas fusões de poderes encontrados nas
   // partidas que deveria ter uma tela separada pra todos descobertos. Assim como no Vampire Survivors"). Como a evolução
@@ -106,7 +106,8 @@ export const TREE = [
   { id: 'velocidade', name: 'Velocidade', icon: '➶', ranks: 3, cost: 180, desc: '+3% de velocidade de movimento por grau.', apply: (m, r) => { m.speedMult += 0.03 * r; } },
   { id: 'recuperacao', name: 'Recuperação', icon: '✚', ranks: 3, cost: 220, desc: 'Regenera 0,1% da vida por segundo por grau.', apply: (m, r) => { m.regenHp += 0.001 * r; } },
   { id: 'crescimento', name: 'Crescimento', icon: '▲', ranks: 5, cost: 120, desc: '+6% de experiência por grau.', apply: (m, r) => { m.xpMult += 0.06 * r; } },
-  { id: 'sorte', name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+10% de chance de os inimigos deixarem cura, por grau.', apply: (m, r) => { m.dropMult += 0.1 * r; } },
+  // v6.1.0: a Sorte só aumentava o dropMult e enchia o chão de poções; agora rende DINHEIRO e baús melhores
+  { id: 'sorte', name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+8% de moedas e baús 10% mais fartos, por grau.', apply: (m, r) => { m.coinMult += 0.08 * r; m.chestLuck += 0.1 * r; } },
   { id: 'ganancia', name: 'Ganância', icon: '●', ranks: 5, cost: 250, desc: '+6% de moedas por grau (drops e recompensa do chefe).', apply: (m, r) => { m.coinMult += 0.06 * r; } },
   // 2026-11-13 (pedido do dono: "umas 3 melhorias novas, a mais cara uma ressurreição")
   { id: 'precisao', name: 'Precisão', icon: '✧', ranks: 3, cost: 300, desc: '+2% de chance de golpe crítico (dano dobrado) por grau.', apply: (m, r) => { m.crit += 0.02 * r; } },
@@ -115,7 +116,7 @@ export const TREE = [
   // personagem e na escolha das cartas (os ids `area` e `duplicacao` ficaram de antes: quem já comprou não perde)
   { id: 'pocoes', name: 'Poções', icon: '⚱', ranks: 3, cost: 180, desc: 'Os frascos de cura curam 10% a mais por grau.', apply: (m, r) => { m.healMult += 0.1 * r; } }, // a 20ª: fecha a grade 4 × 5 (dono, 2026-11-14)
   { id: 'lucidezP', name: 'Mente Clara', icon: '◐', ranks: 3, cost: 170, desc: 'A Sanidade volta 6% mais rápido por grau.', apply: (m, r) => { m.regenMult += 0.06 * r; } },
-  { id: 'ima', name: 'Ímã', icon: '⊕', ranks: 3, cost: 150, desc: 'Puxa moedas, experiência e cura de 20% mais longe por grau.', apply: (m, r) => { m.magnet += 0.2 * r; } },
+  { id: 'ima', name: 'Ímã', icon: '⊕', ranks: 3, cost: 150, desc: 'Moedas, experiência e cura voam até você de mais longe (+0,8 m por grau).', apply: (m, r) => { m.magnet += 0.2 * r; } },
   { id: 'area', name: 'Reflexos', icon: '↯', ranks: 3, cost: 260, desc: 'A esquiva recarrega 5% mais rápido por grau.', apply: (m, r) => { m.dodgeMult *= 1 - 0.05 * r; } },
   { id: 'ritmo', name: 'Ritmo', icon: '↻', ranks: 3, cost: 260, desc: 'Habilidades, tiro e especial recarregam 3% mais rápido por grau.', apply: (m, r) => { m.cdMult *= 1 - 0.03 * r; } },
   { id: 'iniciacao', name: 'Iniciação', icon: '⚝', ranks: 1, cost: 1800, desc: 'Toda fase começa com um golpe do SEU KIT sorteado já no nível 1.', apply: (m) => { m.startKit = true; } },

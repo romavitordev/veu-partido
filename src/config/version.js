@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.0.0';
+export const VERSION = '6.1.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,23 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.1.0',
+    date: '2026-12-07',
+    title: 'As Mãos no Céu',
+    items: [
+      'TRANSFORMAÇÃO DA MIA REFEITA — as duas mãos gigantes do Enigma do Medo agora DESCEM DO CÉU sobre ela, com dedos em garra de verdade e fragmentos do Perímetro flutuando, vistas de baixo pela câmera; depois que o Lupi a traz de volta, elas sobem e somem.',
+      'MIA: o Pé de Cabra ficou mais grosso e legível — de longe ele parecia um fio ligando o braço ao tronco.',
+      'AED, CATHAL E TADG — CADA UM COM A SUA ASSOMBRAÇÃO: com o Cathal ou o Tadg na frente, a transformação também sai — viram a Assombração de Cathal (com o cutelo) e a Assombração de Tadg (com a espada), translúcidas e com as chamas frias.',
+      'MARBAN: as Raízes do Druida viraram raízes VIVAS — sobem verdes do chão, arqueiam e se enrolam no adversário, com flores abrindo em volta (cinzas na forma Tuatha). Recarga menor, área maior e um pouco mais de dano; o Toque do Cadáver também recarrega mais rápido.',
+      'SANTO BERÇO (A NOITE): o Símbolo Espiral agora é preto, sem o brilho roxo. ALÊ: o transe e a espiral trocaram o roxo pelo branco-osso da pintura de corpse paint.',
+      'OUTRO LADO — O BAÚ VOLTOU PARA O B/○: portas, gavetas e baús abrem de novo no B/○ do controle (na luta, só o baú, segurando).',
+      'OUTRO LADO — ÍMÃ DE VERDADE: moedas, experiência, ingredientes e cura voam até você de longe (o Ímã da tentativa e o da loja aumentam bastante o alcance). SORTE agora rende moedas e baús mais fartos, em vez de encher o chão de poções; no máximo 4 curas ficam esperando no chão.',
+      'OUTRO LADO — INGREDIENTES À VISTA: contador ⚗ logo abaixo das moedas no HUD da fase, e o ingrediente no chão virou uma bolsinha de couro com um cristal (não se confunde mais com a poção de cura).',
+      'OUTRO LADO — ETIQUETA NOVO: fusões e achados descobertos que você ainda não viu ganham NOVO na tela DESCOBERTAS, e o botão do hub mostra quantos são.',
+      'O jogo não trava mais enquanto carrega: os retratos e as prévias dos cenários são preparados aos poucos, então os menus respondem desde o começo.',
+    ],
+  },
   {
     v: '6.0.0',
     date: '2026-12-06',

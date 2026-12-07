@@ -55,7 +55,7 @@ export default {
       color: ASH,
     },
     { ...byId.toqueCadaver, range: 2.3, damage: 44, dps: 9, color: VOID },
-    { ...byId.raizesDruida, color: ASH, rootColor: 0x3a3840 }, // as raízes também saem cinza (as folhas dele viraram cinza)
+    { ...byId.raizesDruida, color: ASH, rootColor: 0x3a3840, rootColors: [0x4a4850, 0x3a3840, 0x5a5860], petals: [0xd8d8e0, 0x8a8890, 0xf0f0f4] }, // as raízes também saem cinza (as folhas dele viraram cinza)
     byId.chamaProtecao,
     {
       // △ + L2 PASSO LONGO (PROPOSTA): as pernas compridas cobrem a arena num passo

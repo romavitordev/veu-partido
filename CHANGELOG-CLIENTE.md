@@ -2,6 +2,15 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.1.0 — As Mãos no Céu
+- TRANSFORMAÇÃO DA MIA REFEITA: as mãos gigantes do Enigma do Medo descem do céu sobre ela e, depois que o Lupi a traz de volta, sobem e somem.
+- MIA: o Pé de Cabra ficou mais grosso e fácil de ver.
+- AED, CATHAL E TADG: agora os três se transformam — Assombração de Cathal e Assombração de Tadg, cada uma com a sua arma.
+- MARBAN: as Raízes do Druida viraram raízes vivas e verdes que se enrolam no adversário, com flores em volta; a habilidade ficou mais forte.
+- Santo Berço à noite com o Símbolo Espiral preto; o transe do Alê agora é branco-osso.
+- OUTRO LADO: o baú voltou para o B/○ no controle; Ímã puxando de longe; Sorte rendendo moedas e baús melhores; contador de ingredientes no HUD; etiqueta NOVO nas descobertas ainda não vistas.
+- O jogo não trava mais enquanto carrega.
+
 ## v6.0.0 — Enigma do Medo
 - NOVA LUTADORA — MIA + LUPI (Enigma do Medo, Ordo Realitas): entra na arena com o cão Lupi, o Pé de Cabra vermelho, a Pistola, o Nocaute Furtivo (some no escuro e acerta pelas costas), a Lanterna UV (envelhece o alvo deixando-o lento e frágil), a Lanterna de Luz Paranormal (ofusca e revela quem está escondido), o Rádio do Déjà Vu (volta 5 segundos no tempo recuperando metade da vida perdida), o latido do Lupi e o especial Ritual de Imersão.
 - TRANSFORMAÇÃO DA MIA — O OUTRO FINAL: as mãos gigantes do Enigma do Medo a apagam da Realidade e o Lupi a traz de volta pela Imersão, voltando com as duas mechas brancas e o Interventus, a espada de sombras que aparece e some em pleno ar.

@@ -104,6 +104,8 @@ export function createPveFlow(ctx) {
     if (data.loadedFrom === 'prev') warn = '⚠ O save estava corrompido: o jogo voltou para a cópia automática. O arquivo quebrado ficou guardado.';
     else if (data.loadedFrom === 'broken') warn = '⚠ O save estava corrompido e não havia cópia: o jogo começou do zero. Se tiver um BACKUP, importe em DADOS.';
     else if (data.migratedCoins && !data.migrateSeen) { warn = `As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram ● ${data.migratedCoins} moedas.`; data.migrateSeen = true; save(); }
+    // v6.1.0 (etiqueta NOVO): save antigo sem a lista de vistas — o que já foi descoberto conta como visto a partir daqui
+    if (!Array.isArray(data.seenFound)) { data.seenFound = [...(data.discovered || [])]; save(); }
     const info = {
       coins: data.coins || 0,
       ingredients: data.ingredients || 0,
@@ -113,6 +115,8 @@ export function createPveFlow(ctx) {
       treeRanks: Object.values(data.tree || {}).reduce((x, y) => x + y, 0),
       found: [...FUSIONS, ...RELICS].filter((f) => (data.discovered || []).includes(f.id)).length, // fusões e achados das fases
       foundTotal: FUSIONS.length + RELICS.length,
+      // as descobertas ainda não vistas na tela DESCOBERTAS (a etiqueta NOVO no botão; save antigo sem a lista: nenhuma)
+      foundNew: data.seenFound ? (data.discovered || []).filter((id) => !data.seenFound.includes(id)).length : 0,
       warn,
       attempt: a ? {
         name: d ? d.name : a.charId,
@@ -333,7 +337,7 @@ export function createPveFlow(ctx) {
   function toFound() {
     endMatch();
     setOverlay(null, null);
-    setScreen('pvefound', new PveFusionScreen(screens, { audio, discovered: data.discovered || [], phaseOpen: (id) => online() || phaseUnlocked(data.campaign, id) }));
+    setScreen('pvefound', new PveFusionScreen(screens, { audio, discovered: data.discovered || [], seen: data.seenFound || null, onSeen: (ids) => { data.seenFound = ids; save(); }, phaseOpen: (id) => online() || phaseUnlocked(data.campaign, id) }));
   }
 
   // ------------------------------------------------ a loja de personagens (moedas dos baús)

@@ -539,6 +539,15 @@ function ghostify(rig) {
     rig.sockets[sock].add(fl);
   }
 }
+// v6.1.0: o Cathal e o Tadg também viram Assombração (forms/vigilia_ghosts.js) — a arma de cada um vira espírito junto
+export function addCathalAssombracaoProps(rig) {
+  addCathalProps(rig);
+  ghostify(rig);
+}
+export function addTadgAssombracaoProps(rig) {
+  addTadgProps(rig);
+  ghostify(rig);
+}
 export function addMaedbAssombracaoProps(rig) {
   addMaedbProps(rig);
   ghostify(rig);

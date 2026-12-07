@@ -1681,6 +1681,10 @@ body.touch-capable #options { padding-left: 64px; padding-right: 64px; }
 #pvehud .pv-time small { font-size: 12px; color: var(--pv-mute); }
 #pvehud .pv-coins { position: absolute; right: 18px; top: 56px; font-size: 12px; font-weight: 600; color: #ffc040; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
 #pvehud .pv-coins b { font-weight: 600; color: var(--pv-ink); }
+#pvehud .pv-ingr { position: absolute; right: 18px; top: 74px; font-size: 12px; font-weight: 600; color: #5affc0; text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+#pvehud .pv-ingr b { font-weight: 600; color: #c8ffe8; }
+#pvehud .pv-ingr.pop { animation: pvIngrPop .35s ease-out; }
+@keyframes pvIngrPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
 /* O ESCURO DO LABIRINTO (pve/mazeDark.js): só um círculo de luz em volta do jogador; o resto some no preto */
 #hud .maze-dark { position: absolute; top: 0; bottom: 0; left: 0; pointer-events: none; z-index: 0;
   background: radial-gradient(circle var(--r, 200px) at var(--x, 50%) var(--y, 50%), rgba(0,0,0,0) 0%, rgba(0,0,0,.08) 45%, rgba(3,2,6,.72) 78%, rgba(2,1,4,.97) 100%);
@@ -2289,6 +2293,11 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 .pve-found .pf-tile b { font-size: 12px; color: #7a7080; letter-spacing: .04em; }
 .pve-found .pf-tile.ok i { color: #d8a0ff; text-shadow: 0 0 12px #b060ff88; }
 .pve-found .pf-tile.rel.ok i { color: #7effc8; text-shadow: 0 0 12px #3ad8a088; }
+.pve-found .pf-tile { position: relative; }
+.pve-found .pf-new, .pve-hub .ph-new { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: #1a0e00; background: #ffd84a; border-radius: 6px; padding: 1px 6px; box-shadow: 0 0 10px #ffd84a88; }
+.pve-found .pf-new { position: absolute; top: 4px; right: 4px; animation: pfNewPulse 1.2s ease-in-out infinite; }
+.pve-hub .ph-new { margin-left: 6px; vertical-align: middle; }
+@keyframes pfNewPulse { 50% { transform: scale(1.12); } }
 .pve-found .pf-info.rel > i { color: #7effc8; }
 .pve-found .pf-tile.ok b { color: #f4ece0; }
 .pve-found .pf-tile small { font-size: 11px; color: #a090b0; letter-spacing: .02em; line-height: 1.2; }

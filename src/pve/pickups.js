@@ -30,13 +30,19 @@ export class Pickup {
       const halo = new THREE.Mesh(new THREE.SphereGeometry(0.34, 12, 8), new THREE.MeshBasicMaterial({ color: 0x7dffb0, transparent: true, opacity: 0.18, depthWrite: false, toneMapped: false }));
       g.add(glass, neck, halo);
     } else if (kind === 'ingr') {
-      // o INGREDIENTE RITUALÍSTICO: um frasquinho verde-água com um cristal dentro (a moeda das melhorias)
+      // o INGREDIENTE RITUALÍSTICO (v6.1.0: era um frasco verde, parecido demais com a poção de cura): uma BOLSINHA DE
+      // COURO amarrada com um cristal verde-água saindo pela boca — o mesmo ⚗ verde-água do HUD e do hub
       const col = PICK_COLORS.ingr;
-      const flask = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 6), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.75, toneMapped: false }));
-      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
-      gem.position.y = -0.04;
+      const pouch = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 9), new THREE.MeshBasicMaterial({ color: 0x8a5a2a }));
+      pouch.scale.set(1, 0.85, 1);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.022, 6, 12), new THREE.MeshBasicMaterial({ color: 0xd8b070 }));
+      tie.rotation.x = Math.PI / 2;
+      tie.position.y = 0.12;
+      const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.09, 0), new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+      gem.scale.y = 1.5;
+      gem.position.y = 0.24;
       const halo = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 8), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.2, depthWrite: false, toneMapped: false }));
-      g.add(flask, gem, halo);
+      g.add(pouch, tie, gem, halo);
     } else if (kind === 'coins' || kind === 'xp' || kind === 'proof' || kind === 'ink') {
       // MOEDAS (o disco dourado), EXPERIÊNCIA (o cristal azul) e a PROVA da Degolificada (o papel com o brilho do Medo)
       const col = PICK_COLORS[kind];
@@ -84,10 +90,13 @@ export class Pickup {
       // ÍMÃ (melhoria da tentativa e da loja): os itens pequenos voam até quem está perto
       const mag = small(this.kind) ? (p.pveMods && p.pveMods.magnet) || 1 : 1;
       const dd = Math.hypot(p.pos.x - this.pos.x, p.pos.z - this.pos.z);
-      if (mag > 1 && dd < 1.8 * mag && dd > 0.01) {
-        const k = Math.min(1, (9 * dt) / dd);
-        this.pos.x += (p.pos.x - this.pos.x) * k;
-        this.pos.z += (p.pos.z - this.pos.z) * k;
+      // v6.1.0 (revisão do dono: "o ímã quase não faz nada"): todo mundo puxa de 1 m; cada +0,1 de ímã soma 0,4 m de
+      // alcance (Ímã 1× = 3,4 m, 2× = 5,8 m) e o item VOA (7 m/s + 6 por ímã), em vez de escorregar devagar
+      const range = 1.0 + 4 * Math.max(0, mag - 1);
+      if (small(this.kind) && dd < range && dd > 0.01) {
+        const step = Math.min(dd, (7 + 6 * Math.max(0, mag - 1)) * dt);
+        this.pos.x += ((p.pos.x - this.pos.x) / dd) * step;
+        this.pos.z += ((p.pos.z - this.pos.z) / dd) * step;
         this.group.position.x = this.pos.x;
         this.group.position.z = this.pos.z;
       }

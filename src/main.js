@@ -11,7 +11,7 @@ import { TowerStage } from './ui/towerStage.js';
 import { getForm } from './characters/forms/index.js';
 import { NetSession, Lobby, packInput, unpackInput, seededRandom } from './net/NetSession.js';
 import { setLabelNetplay } from './ui/labels.js';
-import { renderPortraits } from './ui/portraits.js';
+import { renderPortraits, renderPortraitsAsync } from './ui/portraits.js';
 import { renderArenaThumbs } from './ui/arenaThumbs.js';
 import { victoryLine } from './config/dialogues.js';
 import { preloadModels } from './models/index.js';
@@ -106,12 +106,18 @@ Promise.all([preloadModels(), preloadArenas()])
     await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
     // + os vilões das TORRES — ANTES do elenco: o Anfitrião e o Deus da Morte são vilão (forma, sem equipe) e também
     // lutadores da seleção (Relíquias) com o mesmo id; o retrato do elenco (com a cor da equipe) tem que ficar por último
-    Object.assign(portraits, renderPortraits([...VILLAINS.map(getForm), ...ROSTER], renderer));
+    Object.assign(portraits, await renderPortraitsAsync([...VILLAINS.map(getForm), ...ROSTER], renderer, {}, { onProgress: (k) => boot.setStage('boot.portraits', k) }));
     booted = true;
     document.body.classList.remove('booting'); // o "pressione start" volta no lugar do aviso de carregamento
     boot.done();
     // não trava a tela inicial: gera os previews no quadro seguinte
-    setTimeout(() => { try { Object.assign(arenaThumbs, renderArenaThumbs(renderer)); } catch (e) { console.error('Previews dos cenários:', e); } }, 50);
+    // as prévias também saem uma por vez (juntas eram ~3 s de tela parada logo depois do carregamento)
+    (async () => {
+      for (const id of ARENA_ORDER) {
+        await new Promise((r) => setTimeout(r, 0));
+        try { Object.assign(arenaThumbs, renderArenaThumbs(renderer, { only: [id] })); } catch (e) { console.error('Previews dos cenários:', id, e); }
+      }
+    })();
   })
   .catch((e) => boot.fail(e));
 

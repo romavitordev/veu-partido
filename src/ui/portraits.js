@@ -4,6 +4,24 @@ import { disposeRigResources } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 import { buildNpcModel, ensureNpcModels } from '../models/npcRig.js';
 
+// RETRATOS SEM CONGELAR A PÁGINA (dono, 2026-12-07: "enquanto a porcentagem de download está sendo exibida, os controles
+// ficam bloqueados"): medido no navegador, os ~90 retratos levavam ~6 s SEGUIDOS na thread principal (bem mais em PC
+// fraco) — nem o menu nem o controle respondiam. Agora sai um retrato por vez, devolvendo a vez ao navegador entre
+// eles (o menu continua andando); onProgress(0..1) alimenta a tela de carregamento.
+export async function renderPortraitsAsync(roster, renderer, opts = {}, { budget = 10, onProgress = null } = {}) {
+  const out = {};
+  let t0 = performance.now();
+  for (let i = 0; i < roster.length; i++) {
+    Object.assign(out, renderPortraits([roster[i]], renderer, opts));
+    if (onProgress) onProgress((i + 1) / roster.length);
+    if (performance.now() - t0 > budget) {
+      await new Promise((r) => setTimeout(r, 0));
+      t0 = performance.now();
+    }
+  }
+  return out;
+}
+
 // Gera retratos dos personagens renderizando o modelo 3D uma vez (dataURL).
 // Quando houver artes oficiais, basta trocar por <img> das artes.
 export function renderPortraits(roster, renderer, { w = 300, h = 400, anim: animName = 'idle', animTime = 0.3, full = false, background = true, turn = 0.35 } = {}) {

@@ -109,7 +109,7 @@ export default {
       shout: 'Você é um morto que caminha.',
       description: '"Você só não sabe disso ainda.": um dedo no peito e o alvo definha — dano contínuo, mais lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.',
       energyCost: 32,
-      cooldown: 24,
+      cooldown: 20, // v6.1.0 (PROPOSTA): 24 → 20 — o Toque do Cadáver quase não aparecia na luta
       windup: 0.42,
       recovery: 0.35,
       range: 1.7,
@@ -129,15 +129,16 @@ export default {
       type: 'rootTrap',
       description: 'Bate o cajado no chão: as raízes da floresta de Treb Ciach sobem sob o adversário e o prendem por um instante.',
       energyCost: 24,
-      cooldown: 13,
+      cooldown: 11, // v6.1.0 (revisão do kit, PROPOSTA): 13 → 11, raio 1,4 → 1,7, dano 40 → 42
       range: 15,
-      radius: 1.4,
+      radius: 1.7,
       delay: 0.5,
       hold: 1.2,
-      damage: 40,
+      damage: 42,
       color: MOSS,
       rootColor: 0x4a3420,
       flower: false,
+      organic: true, // v6.1.0: as raízes vivas (tentáculos verdes que enrolam no alvo) e as flores do druida
       ai: { when: 'far', min: 2.5 },
     },
     {

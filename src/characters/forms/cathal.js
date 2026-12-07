@@ -164,7 +164,8 @@ export default {
     length: 2.6,
   },
 
-  awakening: null, // só o Aed se transforma (a Assombração é dele)
+  // v6.1.0: cada um do trio vira a SUA Assombração (forms/vigilia_ghosts.js)
+  awakening: { name: 'Assombração de Cathal', banner: 'Ninguém escolheu a minha costeleta...', type: 'maskTransform', form: 'cathal_assombracao', formBanner: 'A ASSOMBRAÇÃO DE CATHAL', sound: 'fearGaze', tint: 0x9ad8ff, duration: 0, bonusHealth: 100, color: 0x9ad8ff, chain: true },
   passives: [
     { type: 'thickSkin', knockback: 0.75, chip: 0.7, guard: 0.8 }, // CORPULENTO: empurra menos e a defesa gasta menos (PROPOSTA)
   ],

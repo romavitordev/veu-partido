@@ -173,7 +173,8 @@ export default {
     length: 2.5,
   },
 
-  awakening: null, // só o Aed se transforma (a Assombração é dele)
+  // v6.1.0: cada um do trio vira a SUA Assombração (forms/vigilia_ghosts.js)
+  awakening: { name: 'Assombração de Tadg', banner: 'O pântano não me segurou.', type: 'maskTransform', form: 'tadg_assombracao', formBanner: 'A ASSOMBRAÇÃO DE TADG', sound: 'fearGaze', tint: 0x9ad8ff, duration: 0, bonusHealth: 100, color: 0x9ad8ff, chain: true },
   passives: [
     { type: 'resistant', mult: 0.93, kinds: ['melee'] }, // A COTA DE MALHA bem cuidada: um pouco menos de dano físico (PROPOSTA)
   ],

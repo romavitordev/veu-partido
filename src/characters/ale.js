@@ -9,7 +9,7 @@
 // Hipnose Espiral), a Leitura de Mão como golpe que atordoa, o Corte de Teclado, o Prever Resultados como estado
 // (esquivas de volta e menos dano), o especial ACORDE FINAL e o despertar com a máscara de corpse paint.
 const STONE = 0xc8102a; // a pedra vermelha do colar
-const TRANCE = 0x9a7aff; // o transe
+const TRANCE = 0xe8e2d4; // o transe: o BRANCO-OSSO do corpse paint (v6.1.0 — era violeta; o dono pediu outra cor, Morte não é roxa)
 
 export default {
   id: 'ale',

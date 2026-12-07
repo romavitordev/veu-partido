@@ -56,6 +56,7 @@ export class PveHud {
       <div class="pv-ups"></div>
       <div class="pv-time" title="Cronômetro da dungeon (para speedrun)"><b>0:00</b><small>.00</small></div>
       <div class="pv-coins" title="Moedas: compram os personagens bloqueados">● <b>0</b></div>
+      <div class="pv-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata no hub">⚗ <b>0</b></div>
       <div class="pv-hint"></div>
       <div class="pv-choose" hidden><div class="pv-panel"><h3>SUBIU DE NÍVEL!</h3><p>Escolha uma melhoria para esta tentativa</p><div class="pv-cards"></div><div class="pv-build"></div><small class="pv-choose-hint">▲ ▼ escolhe · A/× ou Enter confirma · clique/toque também</small></div></div>
       <div class="pv-fade"></div>`;
@@ -95,6 +96,17 @@ export class PveHud {
 
   setCoins(n) {
     this.q('.pv-coins b').textContent = String(n);
+  }
+
+  // a SEGUNDA MOEDA (v6.1.0): os ingredientes da tentativa, logo abaixo das moedas
+  setIngredients(n) {
+    const el = this.q('.pv-ingr b');
+    if (!el) return;
+    el.textContent = String(n);
+    const box = el.parentNode;
+    box.classList.remove('pop');
+    void box.offsetWidth;
+    box.classList.add('pop');
   }
 
   // as chaves guardadas (portas com cadeado): só aparece com pelo menos uma

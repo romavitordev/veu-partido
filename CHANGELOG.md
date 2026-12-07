@@ -1,5 +1,18 @@
 # Changelog
 
+## v6.1.0 — As Mãos no Céu
+
+- **Transformação da Mia refeita:** as duas mãos gigantes do Enigma do Medo agora **descem do céu** sobre ela (dedos em garra, fragmentos do Perímetro flutuando, câmera de baixo); depois que o Lupi a traz de volta, sobem e somem.
+- **Mia:** o **Pé de Cabra** ficou mais grosso e legível — na câmera do jogo ele parecia um fio ligando o braço ao tronco.
+- **Aed, Cathal e Tadg — cada um com a sua Assombração:** com o Cathal ou o Tadg na frente, a transformação também sai — **Assombração de Cathal** (com o cutelo) e **Assombração de Tadg** (com a espada), translúcidas e com as chamas frias. *(PROPOSTA: o cânone não mostra os dois como Assombração.)*
+- **Marban:** as **Raízes do Druida** viraram raízes vivas — sobem verdes, arqueiam e se enrolam no adversário, com flores abrindo em volta (cinzas na forma Tuatha). Recarga 13 → 11 s, raio 1,4 → 1,7 m, dano 40 → 42; **Toque do Cadáver** 24 → 20 s.
+- **Santo Berço (A Noite):** o Símbolo Espiral agora é **preto**, sem brilho nem faíscas roxas. **Alê:** o transe e a espiral trocaram o roxo pelo **branco-osso** do corpse paint.
+- **Outro Lado — baú de volta no `B`/`○`:** portas, gavetas e baús abrem de novo no `B`/`○` do controle (na luta, só o baú, segurando); quem tinha o RT/R2 salvo volta para o B.
+- **Outro Lado — Ímã e Sorte:** todo mundo puxa itens de 1 m; o Ímã soma 0,4 m por 0,1 (Ímã da tentativa: 3,4 m / 5,8 m) e os itens **voam** até você. **Sorte** (loja) agora dá +8% de moedas e baús 10% mais fartos por grau; no máximo 4 curas esperando no chão.
+- **Outro Lado — ingredientes à vista:** contador `⚗` abaixo das moedas no HUD da fase; o ingrediente no chão virou uma bolsinha de couro com um cristal (não parece mais a poção).
+- **Outro Lado — etiqueta NOVO:** fusões e achados descobertos e ainda não vistos ganham **NOVO** na tela Descobertas; o botão do hub mostra quantos.
+- **Carregamento sem travar:** retratos e prévias dos cenários são gerados aos poucos (antes ~6 s de tela congelada).
+
 ## v6.0.0 — Enigma do Medo
 
 - **Nova lutadora — Mia + Lupi (Enigma do Medo):** entra na Ordo Realitas acompanhada do cão Lupi (que se encolhe quando ela apanha, morde de tempos em tempos e late para assustar). Kit fiel ao cânone: **Pé de Cabra** vermelho nos golpes de perto, **Pistola** no `□`, **Nocaute Furtivo** (apaga a lanterna, some no escuro e acerta pelas costas atordoando sem defesa), **Lanterna UV** (envelhece o alvo: anda mais devagar e leva mais dano de perto), **Lanterna de Luz Paranormal** (ofusca e revela quem estava escondido no furtivo), **Rádio do Déjà Vu** (volta 5 s no rastro recuperando metade da vida perdida) e o especial **Ritual de Imersão**.
