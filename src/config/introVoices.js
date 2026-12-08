@@ -881,6 +881,32 @@ export const VOICES = {
       any: [(o) => `Obediência, ${o.name}. Ou a espada.`, (o) => `Eu protejo o imperador. E você está no caminho, ${o.name}.`],
     },
   },
+  // CALISTO BESATT (SDOL): calmo, viciado em café, criptólogo e filólogo, anota tudo no papel (PROPOSTA as falas)
+  calisto: {
+    open: {
+      ally: (o) => `${o.name}. Treino? Deixa eu só terminar esse café.`,
+      rival: (o) => `${o.group}... anotado. Já tenho três páginas sobre você, ${o.name}.`,
+      any: [(o) => `Eu realmente não devia ter tomado tanto café.`, (o) => `Todo golpe é um sinal, ${o.name}. E eu traduzo sinais.`],
+    },
+    reply: {
+      ally: (o) => `Calma, ${o.name}. Eu anoto, você bate.`,
+      rival: (o) => `${o.group}? Interessante. Me empresta uma caneta, ${o.name}?`,
+      any: [(o) => `Essa frase tem dois sentidos, ${o.name}. Eu entendi os dois.`, (o) => `Já decifrei piores, ${o.name}.`],
+    },
+  },
+  // CALISTO, O OBCECADO (Enigma do Medo): cansado, frio, convencido da profecia do Jaser (PROPOSTA as falas)
+  calisto_enigma: {
+    open: {
+      ally: (o) => `${o.name}. Fica do meu lado. O final já está escrito.`,
+      rival: (o) => `${o.group}. ${o.one}. Qual é o seu maior medo, ${o.name}?`,
+      any: [(o) => `Eu vi como isso termina, ${o.name}. Eu só vim mudar uma linha.`, (o) => `O Medo está vindo, ${o.name}. Eu vou abrir a porta.`],
+    },
+    reply: {
+      ally: (o) => `Sem perguntas, ${o.name}. Ainda não.`,
+      rival: (o) => `${o.group}... vocês nunca entendem a tempo, ${o.name}.`,
+      any: [(o) => `Eu vou te esperar no Outro Final, ${o.name}.`, (o) => `Esconde os olhos, ${o.name}. Ou vê tudo, como eu.`],
+    },
+  },
   veritus_rancor: {
     open: {
       ally: (o) => `${o.name}... eu sobrevivi ao ritual. Fica atrás de mim.`,

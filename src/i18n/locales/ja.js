@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "チャージ",
   "remap.ol.lock": "ロックオン",
   "menu.foot_keys_custom": "キーボード：P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "次へ",
+  "dialogue.skip": "スキップ",
+  "scene.espreitador_copias.1": "あれは複製だった。本物はまだこの先で待っている。",
+  "scene.espreitador_copias.2": "なら、誰も一人で扉を開けるな。一緒に行こう。",
+  "scene.espreitador_copias.3": "一人か。どの扉も賭けだ。",
+  "scene.espreitador_copias.4": "次の扉へ。闇から目を離すな。",
 };

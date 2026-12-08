@@ -68,6 +68,9 @@ import { CoopRescue, RESCUE } from './coopRescue.js';
 import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
+import { pickScene } from './scenes.js';
+import { DialogueBox } from '../ui/DialogueBox.js';
+import { t } from '../i18n/index.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
 const CHEST_INGR_CHANCE = 0.06; // v6.5.0: era 0.12 ("tá muito fácil de comprar tudo")
@@ -152,8 +155,9 @@ const onLayer = (o, layer) => { if (layer) o.traverse((c) => c.layers.set(layer)
 // COOP: quem cai volta sozinho em `time` s; com o amigo a até `radius` m, o tempo corre `near` vezes mais rápido
 
 export class Dungeon {
-  constructor({ renderer, audio, input, hud, playerDef, teamDefs = [], run, profile, dungeonId = 'espreitador', onEnd, coopDef = null, coopTeam = [], coopProfile = null, net = null }) {
+  constructor({ renderer, audio, input, hud, playerDef, teamDefs = [], run, profile, dungeonId = 'espreitador', onEnd, coopDef = null, coopTeam = [], coopProfile = null, net = null, portraits = {} }) {
     this.isDungeon = true;
+    this.portraits = portraits; // os retratos (dataURL por id) da caixa de fala das cenas
     this.training = false;
     this.timer = 0;
     this.wins = [0, 0];
@@ -927,6 +931,39 @@ export class Dungeon {
         this.hintT = 7;
       }
     }
+  }
+
+  // uma sala do tipo `kind` ficou limpa: conta e, se o arquivo de cenas tiver uma para este momento, ela entra logo
+  // depois do "SALA LIMPA" (nenhum código de fase aqui: quem decide é pve/scenes.js). Online não tem cena (os dois
+  // computadores teriam de avançar juntos).
+  afterRoom(kind) {
+    this.roomsCleared = this.roomsCleared || {};
+    const count = (this.roomsCleared[kind] = (this.roomsCleared[kind] || 0) + 1);
+    if (this.net || this.dialogue || this.sceneQ) return;
+    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), seen: (this.run && this.run.scenes) || [] });
+    if (scene) this.sceneQ = { scene, t: 1.2 };
+  }
+
+  speakerOf(who) {
+    // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
+    const def = who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
+    return def ? { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' } : { name: who, color: '#fff', portrait: '' };
+  }
+
+  startScene(scene) {
+    if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
+    const lines = scene.lines.map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
+    for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
+    this.scene = scene.id;
+    this.dialogue = new DialogueBox(this.hud.root, lines, {
+      source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
+      onLine: () => this.audio.play('select', { volume: 0.5 }),
+    });
+  }
+
+  endScene() {
+    this.dialogue = null;
+    this.scene = null;
   }
 
   unlockExits(hint) {
@@ -2521,6 +2558,19 @@ export class Dungeon {
       this.hud.update(this);
       return;
     }
+    // CENA CURTA (pve/scenes.js): o mundo para enquanto a caixa de fala está aberta
+    if (this.dialogue) {
+      if (this.dialogue.update(dt, this.views.map((V) => V.inp))) this.endScene();
+      this.hud.update(this);
+      return;
+    }
+    if (this.sceneQ && !this.transit && this.phase !== 'dead' && this.phase !== 'exit' && !this.world.cinematic && (this.sceneQ.t -= dt) <= 0) {
+      const S = this.sceneQ.scene;
+      this.sceneQ = null;
+      this.startScene(S);
+      this.hud.update(this);
+      return;
+    }
     const cs = this.chestShows && this.chestShows[0];
     if (!this.choosing && cs && this.stats.time >= cs.at && this.phase !== 'dead' && this.phase !== 'exit' && !this.world.cinematic) {
       this.chestShows.shift();
@@ -2690,6 +2740,7 @@ export class Dungeon {
           this.world.fx.burst(new THREE.Vector3(c.pos.x, 0.6, c.pos.z), { count: 24, color: 0x6c6a66, kind: 'smoke', speed: 1.6, life: 0.7, size: 0.5, grow: 1 });
         }
         this.unlockExits();
+        this.afterRoom('fight');
       }
     }
     if (this.brain && enc && enc.boss && !enc.done) this.brain.update(this.lastDt);
@@ -3115,6 +3166,7 @@ export class Dungeon {
   }
 
   dispose() {
+    if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }
     this.disposed = true;
     this.setRestLight(null);
     this.audio && this.audio.music && this.audio.music.stop();

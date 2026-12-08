@@ -82,7 +82,10 @@ export class Assombracao extends BloodZombie {
 
   attackSound(name) { return name === 'claw' ? 'swing' : 'fearGaze'; }
 
-  stepSpeed(d) { return this.cfg.speed * (this.bare ? ASSOMBRACAO.bare.speedMul : 1) * (d > 6 ? 1.2 : 1); }
+  // beesT: dentro do enxame do jarro de abelhas (pve/itensSamhain.js) ela anda pela metade
+  stepSpeed(d) {
+    return this.cfg.speed * (this.bare ? ASSOMBRACAO.bare.speedMul : 1) * (d > 6 ? 1.2 : 1) * (this.beesT > 0 ? 0.5 : 1);
+  }
 
   swingFx(a) {
     this.world.fx.slash(new THREE.Vector3(this.pos.x, this.pos.y + this.height * 0.55, this.pos.z), this.yaw, { color: this.bare ? BLUE : 0x9aa4b0, radius: a.range, arc: 2.2, life: 0.22, width: 0.3, roll: -0.3 });
@@ -90,6 +93,8 @@ export class Assombracao extends BloodZombie {
 
   // o TOQUE FRIO: em quem joga, dano e CONGELANDO (mais lento); a forma azul solta um raio. Numa casa: apaga a lamparina
   strike(a, tg, d) {
+    // o SINO AMALDIÇOADO (pve/itensSamhain.js): arranha o bronze, sem dano em ninguém
+    if (tg.isLure) return d <= a.range + 0.6;
     if (tg.isHouse) {
       if (d - tg.radius > a.range + 0.4) return false;
       tg.hurt(a.damage * (this.bare ? ASSOMBRACAO.bare.dealtMul : 1), this);
@@ -123,6 +128,7 @@ export class Assombracao extends BloodZombie {
   }
 
   update(dt) {
+    if (this.beesT > 0) this.beesT -= dt;
     if (this.state === 'blind' && this.alive) {
       this.blindT -= dt;
       const dx = this.pos.x - this.blindFrom.x;

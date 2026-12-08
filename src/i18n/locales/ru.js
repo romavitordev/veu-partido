@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Заряд",
   "remap.ol.lock": "захват цели",
   "menu.foot_keys_custom": "Клавиатура: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "ДАЛЕЕ",
+  "dialogue.skip": "ПРОПУСТИТЬ",
+  "scene.espreitador_copias.1": "Это были копии. Настоящее всё ещё ждёт впереди.",
+  "scene.espreitador_copias.2": "Тогда никто не открывает дверь в одиночку. Идём вместе.",
+  "scene.espreitador_copias.3": "Значит, один. Каждая дверь — это риск.",
+  "scene.espreitador_copias.4": "Следующая дверь. Не своди глаз с темноты.",
 };

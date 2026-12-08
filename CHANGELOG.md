@@ -1,5 +1,18 @@
 # Changelog
 
+## v6.7.0 — Calisto em Duas Versões
+
+- NOVO LUTADOR — CALISTO, EM DUAS VERSÕES: ao lado do Arnaldo na seleção (RB/LB troca a versão). CALISTO BESATT (Sangue de Outro Lado, 22 anos) luta nos punhos e tenta entender o Outro Lado: Tradução dos Sinais, Café Forte, Passagem Secreta, Bíper Falso, o especial Sinais Decifrados e a Transformação Café Demais.
+- CALISTO, O OBCECADO (Enigma do Medo, 47 anos): a lâmina Interventus e a pistola, Esconder dos Olhos, Embaralhar, a EXPLOSÃO ritual, o especial Até o Outro Final e a Transformação Imersão ("Qual é o seu maior medo?"). Cabelo curto, olheiras fundas e folhas queimadas no bolso, como nas artes oficiais.
+- FALAS NOVAS: apresentação, combate e vitórias do Calisto contra todo o elenco, e cenas com Arnaldo, Morato, Mia, Veríssimo, Jaser — e com ele mesmo, 25 anos depois.
+- SELEÇÃO: Os Cinco agora aparecem acima das Escriptas.
+- CARNIÇAL REFEITO: a Pancada Poderosa ganhou o salto (um golpe só) e O BOTE gruda na vítima e morde a cada meio segundo até ela se soltar apertando os botões.
+- OUTRO LADO — RITMO DAS FASES: a rota nunca põe três salas pesadas seguidas e sempre deixa um respiro antes do chefe.
+- OUTRO LADO — CENAS: depois de algumas salas os personagens conversam numa caixa de diálogo (PULO avança, FÍSICO pula a cena); a primeira está no Espreitador.
+- VIGÍLIA DE SAMHAIN: dois itens novos na caixa — o SINO AMALDIÇOADO puxa as Assombrações por 8 s (dá para levá-las ao fogo) e o JARRO DE ABELHAS solta um enxame que pica, causa dano e deixa lento.
+- OUTRO LADO: o fogo e a explosão do Cristino, a fumaça do Dante e o lança-chamas do Tristan agora recebem as melhorias da partida contra os monstros.
+- BALANCEAMENTO: Eileen fortalecida (de 30% para 53% de vitórias entre CPUs) e Gwayne conferido (59%).
+
 ## v6.6.0 — Plateia, Tambor e Iai
 
 - KITS REFEITOS: Dalmo luta para a PLATEIA — agarrões e quedas enchem o medidor, e A Glória Era Viciante gasta a plateia para deixá-lo imparável de 4 a 8 s; a Kemi conta as 6 balas do tambor do .38 e a Perita marca o ponto fraco para o próximo tiro da sniper.

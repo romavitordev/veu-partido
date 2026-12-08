@@ -62,6 +62,10 @@ export function addVictoryClips(CLIPS, k) {
     vic_estrangeiro: pose({ sp: [-0.08, 0, 0], hd: [0.25, 0, -0.2], sR: [-0.25, 0, -0.55], eR: [-0.25, 0, 0], sL: [-0.25, 0, 0.55], eL: [-0.25, 0, 0] }),
     vic_magistrada: pose({ sp: [-0.05, 0, 0], hd: [0.18, 0.1, 0.18], sR: [-0.42, 0, -0.18], eR: [-0.5, 0, 0], sL: [-0.12, 0, 0.42], eL: [-0.35, 0, 0], lR: [0.04, 0, -0.05], lL: [-0.04, 0, 0.05] }),
     vic_arnaldo: pose({ sp: [0.5, 0, 0], hd: [-0.25, 0, 0], sR: [-0.4, 0, -1.2], eR: [-0.15, 0, 0], sL: [-1.0, 0.8, 0.1], eL: [-2.1, 0, 0], lR: [0.35, 0, -0.08], kR: [0.3, 0, 0], lL: [-0.12, 0, 0.1] }),
+    // Calisto (SDOL): a xícara de café na boca (a direita dobrada até o rosto) e a esquerda segurando as anotações
+    vic_calisto: pose({ sp: [0.04, 0, 0], hd: [0.22, 0.12, 0], sR: [-1.25, -0.45, -0.1], eR: [-2.25, 0, 0], sL: [-0.85, 0.35, 0.25], eL: [-1.45, 0, 0], lL: [-0.04, 0, 0.06], lR: [0.04, 0, -0.06] }),
+    // Calisto, o Obcecado: curvado e cansado, a Interventus apontada para o chão e o olhar amarelo por baixo da franja
+    vic_calisto_enigma: pose({ sp: [0.22, -0.12, 0], hd: [0.34, 0.1, 0.12], sR: [-0.55, 0, -0.32], eR: [-0.4, 0, 0], sL: [0.05, 0, 0.12], eL: [-0.2, 0, 0], lR: [0.1, 0, -0.1], kR: [0.12, 0, 0], lL: [-0.06, 0, 0.08] }),
     // Cristino: a mão esquerda na aba do chapéu de cangaceiro, cabeça baixa (os óculos vermelhos por baixo da meia-lua),
     // a peixeira solta na direita — indiferente ("não é pessoal")
     // Nubi: parada, a bengala fincada à frente nas duas mãos e a cabeça inclinada de leve — olhando sem pressa

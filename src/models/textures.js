@@ -1782,6 +1782,39 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 3, thick: 7, color: '#b8b4ae' },
     mouth: { mouthW: 18, lipLine: true },
   }),
+  // ---------------- CALISTO BESATT (Sinais do Outro Lado, ~22 anos): olhos AZUIS, sobrancelhas ruivas, sardas leves e a
+  // cara de quem tomou café demais (o cavanhaque é malha)
+  face_calisto: face((g) => {
+    const rnd = seeded(1997);
+    g.fillStyle = 'rgba(170,96,60,0.32)';
+    for (let i = 0; i < 46; i++) { g.beginPath(); g.arc(CX + (rnd() - 0.5) * 96, EYE_Y + 22 + rnd() * 24, 1 + rnd() * 1.2, 0, Math.PI * 2); g.fill(); } // sardas
+    stubble(g, 'rgba(170,80,44,0.35)', 500, { y0: 165, y1: 225, w: 50 });
+  }, {
+    skin: '#eac4a8',
+    eye: { iris: '#3a78b8', irisLight: '#7ab0e0', tilt: 0.02, h: 7, lid: 3 },
+    brow: { angry: 0.5, thick: 5, color: '#b4482a' },
+    mouth: { mouthW: 14, smile: 0.3 },
+  }),
+  // CALISTO, O OBCECADO (Enigma do Medo, 47 anos): os olhos AMARELOS, olheiras fundas, rugas de cansaço e a barba por fazer
+  face_calisto_enigma: face((g) => {
+    stubble(g, 'rgba(150,70,36,0.45)', 1200, { y0: 150, y1: 232, w: 90 }); // a barba curta embaixo da malha
+    g.strokeStyle = 'rgba(110,70,56,0.38)'; g.lineWidth = 1.5;
+    for (let k = 0; k < 2; k++) { g.beginPath(); g.moveTo(CX - 28, EYE_Y - 32 - k * 7); g.quadraticCurveTo(CX, EYE_Y - 35 - k * 7, CX + 28, EYE_Y - 32 - k * 7); g.stroke(); } // testa
+    g.beginPath(); g.moveTo(CX - 6, EYE_Y - 19); g.lineTo(CX - 4, EYE_Y - 8); g.moveTo(CX + 6, EYE_Y - 19); g.lineTo(CX + 4, EYE_Y - 8); g.stroke();
+    for (const s of [-1, 1]) {
+      // as OLHEIRAS fundas e pretas dos retratos de Enigma do Medo: o anel escuro em volta do olho, mais forte embaixo
+      const ring = g.createRadialGradient(CX + s * 32, EYE_Y + 12, 4, CX + s * 32, EYE_Y + 12, 22);
+      ring.addColorStop(0, 'rgba(50,28,34,0.6)'); ring.addColorStop(0.6, 'rgba(70,40,48,0.32)'); ring.addColorStop(1, 'rgba(70,40,48,0)');
+      g.fillStyle = ring; g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 12, 22, 11, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(70,40,40,0.5)'; g.beginPath(); g.moveTo(CX + s * 18, EYE_Y + 20); g.quadraticCurveTo(CX + s * 32, EYE_Y + 27, CX + s * 46, EYE_Y + 18); g.stroke(); // o vinco da olheira
+      g.beginPath(); g.moveTo(CX + s * 24, 150); g.quadraticCurveTo(CX + s * 35, 168, CX + s * 31, 188); g.stroke();
+    }
+  }, {
+    skin: '#dcb398',
+    eye: { iris: '#d8a810', irisLight: '#f4d460', tilt: -0.05, h: 6, lid: 4.2, bags: true },
+    brow: { angry: 3.5, thick: 6, color: '#8c3a24' },
+    mouth: { mouthW: 15, lipLine: true },
+  }),
   // MANANCIAL (invocação do Ferreiro; miniaturas e a HQ de O Segredo na Floresta): pálido cinza-esverdeado, os olhos
   // FUNDOS e PRETOS (covas escuras, sem íris), olheiras, o rosto chupado e os lábios rachados de quem enlouqueceu na cela
   face_manancial: () => canvasTex(W, HT, (g) => {

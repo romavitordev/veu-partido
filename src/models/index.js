@@ -1,7 +1,7 @@
 import { addKaiserProps, addArthurProps, addJouiProps, addAghataProps, addGalSalProps, addKianProps, addErinProps, addAguiarProps, addLabirintoProps, addXandeProps, addLirioProps, addFerreiroProps, addJuanProps, addKemiProps, addFantasmaProps, addBaluProps, addErinCaosProps, addLabirintoElmoProps, addAguiarMutiladorProps, addArnaldoProps, addAnfitriaoProps, addVerissimoProps, addJaeProps, addJaeXProps, addDalmoProps, addColossoProps, addGuizoProps, addGuizoETProps, addKianCalamidadeProps, addJuanOdioProps, addMagistradaProps, addGuizoBombadoProps, addGuizoVelhoProps, addCristinoProps, addCristinoDesertorProps, addDanteProps, addDanteAbertoProps, addJouiShinokageProps, addRazielProps, addRazielVerdadeiroProps, addCelestineProps, addCelestineMagistradaProps, addSeitaProps, addGaiusProps, addAmphitruoProps, addDoppelProps, addAmaliaProps, addMoratoProps, addDaraProps, addChicoProps, addCarinaProps, addCarinaLeoneProps, addRubensProps, addBeatriceProps, addBeatriceExistidaProps, addEspreitadorProps, addDegolificadaProps, addFernandoProps, addLucianoProps, addTristanProps, addIveteProps, addBorisProps, addDamirProps, addArtemisProps, addEloyProps, addSabaraProps, addAlviraProps, addCindyProps, addCaioProps, addFrancoProps, addAleProps, addZeferoProps } from './props.js';
 import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps, addAedProps, addCathalProps, addTadgProps, addAedAssombracaoProps, addCathalAssombracaoProps, addTadgAssombracaoProps } from './vigiliaProps.js';
 import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroProps, addFaustusProps, addMariusProps, addRemusProps, addCascadiaProps, addCorneliusProps, addKariseProps, addMarcellusProps } from './ordoProps.js';
-import { addMiaProps, addMiaOutroProps } from './miaProps.js';
+import { addMiaProps, addMiaOutroProps, addCalistoEnigmaProps } from './miaProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
 import { preloadNpcModels } from './npcRig.js';
@@ -78,6 +78,8 @@ const BLENDER_MODELS = {
   fantasma: { url: 'models/fantasma.glb', props: addFantasmaProps }, // forma das Faixas
   balu: { url: 'models/balu.glb', props: addBaluProps }, // Antônio "Balu" Pontevedra (Machado Lancinante)
   arnaldo: { url: 'models/arnaldo.glb', props: addArnaldoProps }, // Arnaldo Fritz (Desconjuração/Calamidade)
+  calisto: { url: 'models/calisto.glb' }, // Calisto Besatt (Sinais do Outro Lado): o casaco marrom, os papéis e a trança
+  calisto_enigma: { url: 'models/calisto_enigma.glb', props: addCalistoEnigmaProps }, // Calisto (Enigma do Medo): a Interventus e a pistola (miaProps.js)
   anfitriao: { url: 'models/anfitriao.glb', props: addAnfitriaoProps }, // O Anfitrião (máscara fundida, cabos)
   verissimo: { url: 'models/verissimo.glb', props: addVerissimoProps }, // Senhor Veríssimo (Calamidade)
   jae: { url: 'models/jae.glb', props: addJaeProps }, // Park Jae-Yoon (Hexatombe)

@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Yükleme",
   "remap.ol.lock": "hedef kilidi",
   "menu.foot_keys_custom": "Klavye: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "İLERİ",
+  "dialogue.skip": "ATLA",
+  "scene.espreitador_copias.1": "Onlar kopyaydı. Gerçeği hâlâ ileride bekliyor.",
+  "scene.espreitador_copias.2": "O zaman kimse kapıyı tek başına açmıyor. Birlikte gidiyoruz.",
+  "scene.espreitador_copias.3": "Yalnız, o zaman. Her kapı bir kumar.",
+  "scene.espreitador_copias.4": "Sıradaki kapı. Gözünü karanlıktan ayırma.",
 };

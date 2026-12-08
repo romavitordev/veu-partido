@@ -1,6 +1,7 @@
 // Falas de introducao pre-luta; independentes do resultado.
 import { VICTORY_MIA } from './victoryMia.js';
 import { VICTORY_JASER } from './victoryJaser.js';
+import { VICTORY_CALISTO } from './victoryCalisto.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
 import { HOST_VICTORY, VICTORY_VS_HOST, BATTLE_EXTRA, BATTLE_REPLIES_EXTRA } from './hostLines.js';
 import { BATTLE_RECENT, BATTLE_REPLIES_RECENT } from './battleRecent.js';
@@ -41,6 +42,8 @@ export const CHARACTER_NAMES = {
   amalia: 'Amalia',
   veritus: 'Veritus',
   veritus_rancor: 'Veritus',
+  calisto: 'Calisto',
+  calisto_enigma: 'Calisto',
   nero: 'Nero',
   faustus: 'Faustus',
   marius: 'Marius',
@@ -87,7 +90,7 @@ export const CHARACTER_NAMES = {
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus' };
+export const BASE_CHARACTER = { mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -148,6 +151,37 @@ const INTRO_EXCHANGES = {
   ],
   // o JASER e o VERÍSSIMO (cânone: o pai adotivo que o tirou da Catedral; a luta que se repete) e o JASER e a MIA (ela é
   // quem ele nunca viu em nenhuma repetição; o "Magrelo Estranho"; "agora nós temos os mesmos olhos"). PROPOSTA as falas
+  // o CALISTO (cânone, wiki): aprendiz e amigo do ARNALDO (que o leva para a Ordem), amigo do MORATO (o biper que se
+  // passou por ele em SDOL), TIO da MIA, cunhado e pupilo do VERÍSSIMO (que ele duela no fim de Enigma do Medo), e o
+  // líder do Culto do Medo que acredita na profecia do JASER. PROPOSTA as falas
+  'arnaldo+calisto': [
+    { starter: 'arnaldo', line: 'Calisto, meu aprendiz! Já decifrou o roteiro de hoje?', response: 'calisto', responseLine: 'Decifrei, Arnaldo. Você improvisou de novo.' },
+    { starter: 'calisto', line: 'Professor, eu traduzi os Sinais. Tem coisa errada neles.', response: 'arnaldo', responseLine: 'Sempre tem, meu rapaz! É isso que faz o espetáculo.' },
+  ],
+  'calisto+morato': [
+    { starter: 'calisto', line: 'Morato. Alguém mandou mensagem pelo seu biper.', response: 'morato', responseLine: 'Calisto... que biper? Eu nem tenho biper.' },
+    { starter: 'morato', line: 'Calisto, tem café na sua sala secreta?', response: 'calisto', responseLine: 'Atrás do forno. Mas não conta pra ninguém.' },
+  ],
+  'calisto+verissimo': [
+    { starter: 'verissimo', line: 'Calisto. Olhos abertos. Livro fechado.', response: 'calisto', responseLine: 'Os dois ao mesmo tempo, mestre? Vou tentar.' },
+    { starter: 'calisto', line: 'Senhor Veríssimo, eu traduzi a parte que faltava.', response: 'verissimo', responseLine: 'Então lute como quem leu tudo, rapaz.' },
+  ],
+  'calisto+calisto_enigma': [
+    { starter: 'calisto', line: 'Você... sou eu? O que aconteceu com a gente?', response: 'calisto_enigma', responseLine: 'Você vai ver. E não vai conseguir esquecer.' },
+    { starter: 'calisto_enigma', line: 'Larga o café, garoto. Você vai precisar dormir.', response: 'calisto', responseLine: 'Eu nunca vou ficar assim.' },
+  ],
+  'calisto_enigma+mia': [
+    { starter: 'calisto_enigma', line: 'Mia. Você cresceu. E tem os olhos do seu pai.', response: 'mia', responseLine: 'E tu tem os olhos de quem não dorme há anos, tio.' },
+    { starter: 'mia', line: 'Tio Calisto. Me diz que tu não tá no meio disso.', response: 'calisto_enigma', responseLine: 'Eu sou o meio disso, Mia. Sai da frente.' },
+  ],
+  'calisto_enigma+verissimo': [
+    { starter: 'verissimo', line: 'Calisto. Eu te ensinei a ler os Sinais, não a se afogar neles.', response: 'calisto_enigma', responseLine: 'Eu vi a sua espada me matar, Veríssimo. Eu só quero mudar o final.' },
+    { starter: 'calisto_enigma', line: 'Mestre. Dessa vez eu sei onde a lâmina vai entrar.', response: 'verissimo', responseLine: 'Saber não é o mesmo que escapar, rapaz.' },
+  ],
+  'calisto_enigma+jaser': [
+    { starter: 'calisto_enigma', line: 'Desassombrado. Diz que a profecia ainda vale.', response: 'jaser', responseLine: 'Vale. Ela sempre termina do mesmo jeito.' },
+    { starter: 'jaser', line: 'Você vai até o Outro Final, Calisto. Como sempre vai.', response: 'calisto_enigma', responseLine: 'Então eu vou te esperar lá.' },
+  ],
   'jaser+verissimo': [
     { starter: 'jaser', line: 'Você vai entrar na Catedral. Como em todas as vezes.', response: 'verissimo', responseLine: 'Então tu já sabe que eu não vou desistir, garoto.' },
     { starter: 'verissimo', line: 'Jota. Ainda dá para escolher outro caminho.', response: 'jaser', responseLine: 'Não existe escolha quando se sabe.' },
@@ -4618,6 +4652,7 @@ const VICTORY_AED = {
 for (const [w, m] of Object.entries(VICTORY_AED)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m };
 for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // a Mia e o Lupi (config/victoryMia.js)
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
+for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 
 
 

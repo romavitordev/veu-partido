@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Carga",
   "remap.ol.lock": "fijar el objetivo",
   "menu.foot_keys_custom": "Teclado: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "SIGUIENTE",
+  "dialogue.skip": "SALTAR",
+  "scene.espreitador_copias.1": "Eran copias. La cosa de verdad sigue más adelante, esperando.",
+  "scene.espreitador_copias.2": "Entonces nadie abre una puerta solo. Vamos juntos.",
+  "scene.espreitador_copias.3": "Solo, entonces. Cada puerta es una apuesta.",
+  "scene.espreitador_copias.4": "Siguiente puerta. Sin quitarle el ojo a la oscuridad.",
 };

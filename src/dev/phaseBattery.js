@@ -51,7 +51,10 @@ function tick(m, S) {
     m.pendingBoss = null;
     m.startBoss(M);
   }
-  if (p.health < S.last) S.taken += S.last - p.health;
+  if (p.health < S.last) { S.taken += S.last - p.health; S.roomTaken += S.last - p.health; }
+  // a camada da música em cada sala (TODO: "a troca para luta/chefe testada andando até a sala")
+  const mus = m.audio && m.audio.music && m.audio.music.on ? m.audio.music.level : null;
+  if (mus) S.mus.add(mus);
   if (p.health < p.maxHealth * 0.25) { p.health = p.maxHealth; S.saves++; }
   S.last = p.health;
   for (const k of m.pickups) {
@@ -67,7 +70,11 @@ export async function runOne(id, dungeon) {
   drive(m);
   const p = m.player;
   p.health = p.maxHealth;
-  const S = { taken: 0, saves: 0, last: p.health };
+  const S = { taken: 0, saves: 0, last: p.health, roomTaken: 0, mus: new Set(), adrenaline: 0 };
+  // o PESO GRANDE na queda do chefe (pve/feedback.js ADRENALINE): conta a câmera lenta que ele pede
+  const W = m.world;
+  if (W.slowMo) { const sm = W.slowMo.bind(W); W.slowMo = (...a) => { S.adrenaline++; return sm(...a); }; }
+  let count = 0;
   const rec = { rooms: [], routeLen: m.routeLen };
   const t0 = m.stats.time;
   for (let r = 0; r < 30; r++) {
@@ -79,20 +86,23 @@ export async function runOne(id, dungeon) {
       if (boss ? ended(m) : open(m) && !m.transit) break;
       if (t % 300 === 0) await pause(0);
     }
-    rec.rooms.push({ id: m.modId, kind: m.mod.kind, s: Math.round(m.stats.time - rt), lvl: m.run.level, mini: Object.keys(m.met || {}).filter((k) => m.met[k]).join(',') });
+    rec.rooms.push({ id: m.modId, kind: m.mod.kind, n: count, s: Math.round(m.stats.time - rt), tk: Math.round((S.roomTaken / p.maxHealth) * 100), mus: [...S.mus].join('+'), lvl: m.run.level, mini: Object.keys(m.met || {}).filter((k) => m.met[k]).join(',') });
+    S.roomTaken = 0;
+    S.mus = new Set();
     if (boss) { rec.bossDown = ended(m); break; }
     if (!open(m)) { rec.stuck = m.modId; break; }
     // a porta: a de luta com menos monstros se a vida está baixa; senão a 1ª com luta; o cadeado não
     const ex = m.exits.filter((e) => !e.padlock);
     const pick = ex.find((e) => e.kind === 'boss') || ex.find((e) => e.kind === 'fight') || ex[0];
     if (!pick) { rec.stuck = m.modId; break; }
+    count = pick.kind === 'fight' ? pick.count || 0 : 0;
     m.startTransit(pick);
     for (let i = 0; i < 200 && m.transit; i++) g.step(5);
     drive(m);
   }
   Object.assign(rec, {
     s: Math.round(m.stats.time - t0), lvl: m.run.level, coins: m.stats.coins, chests: m.stats.chests, kills: m.stats.kills,
-    taken: Math.round((S.taken / p.maxHealth) * 100), saves: S.saves, met: Object.keys(m.met || {}).filter((k) => m.met[k]),
+    taken: Math.round((S.taken / p.maxHealth) * 100), saves: S.saves, adrenaline: S.adrenaline, met: Object.keys(m.met || {}).filter((k) => m.met[k]),
   });
   const gm = game().match;
   if (gm && gm.input) gm.input.players[0].cpu = null;

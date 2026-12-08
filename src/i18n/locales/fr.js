@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Charge",
   "remap.ol.lock": "verrouillage",
   "menu.foot_keys_custom": "Clavier : J1 {m1} + {b1} · J2 {m2} + {b2}",
+  "dialogue.next": "SUIVANT",
+  "dialogue.skip": "PASSER",
+  "scene.espreitador_copias.1": "C'étaient des copies. La vraie chose attend encore plus loin.",
+  "scene.espreitador_copias.2": "Alors personne n'ouvre une porte seul. On y va ensemble.",
+  "scene.espreitador_copias.3": "Seul, alors. Chaque porte est un pari.",
+  "scene.espreitador_copias.4": "Porte suivante. Ne quitte pas l'obscurité des yeux.",
 };

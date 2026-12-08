@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Charge",
   "remap.ol.lock": "lock-on",
   "menu.foot_keys_custom": "Keyboard: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "NEXT",
+  "dialogue.skip": "SKIP",
+  "scene.espreitador_copias.1": "Those were copies. The real thing is still up ahead, waiting.",
+  "scene.espreitador_copias.2": "Then nobody opens a door alone. We go together.",
+  "scene.espreitador_copias.3": "Alone, then. Every door is a gamble.",
+  "scene.espreitador_copias.4": "Next door. Keep your eyes on the dark.",
 };

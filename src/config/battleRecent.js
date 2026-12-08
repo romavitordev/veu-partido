@@ -9,6 +9,8 @@
 
 export const BATTLE_RECENT = {
   critical: {
+    calisto: 'Tá. Respira. Café depois. Pensa agora.',
+    calisto_enigma: 'Isso não estava na visão... ainda não acabou.',
     veritus: 'A Ordo não cai enquanto eu estiver de pé.',
     veritus_rancor: 'Eu sobrevivi ao Hexatombe. Isso aqui não é nada.',
     nero: 'Isso... isso não aconteceu. Eu sou o imperador. (as mãos tremem)',
@@ -61,6 +63,8 @@ export const BATTLE_RECENT = {
     tadg: 'Hm. De pé.',
   },
   special: {
+    calisto: 'Os Sinais estão todos aqui. Decifrados.',
+    calisto_enigma: 'Eu vou te esperar no Outro Final.', // (cânone)
     veritus: 'A gente não tava nessa Ordem pra lutar uns contra os outros!',
     veritus_rancor: 'Rancor. Frustração. Ansiedade. Ira!',
     nero: 'Eu sou o imperador de Roma!',
@@ -139,6 +143,8 @@ export const BATTLE_RECENT = {
 
 export const BATTLE_REPLIES_RECENT = {
   critical: {
+    calisto: 'Sangue no papel? Isso borra a anotação.',
+    calisto_enigma: 'Eu já vi a minha morte. A sua não me assusta.',
     veritus: 'Levanta. Ninguém fica pra trás na Ordo.',
     veritus_rancor: 'Sangrando? Eu sangrei por dias.',
     nero: 'De joelhos fica melhor.',
@@ -191,6 +197,8 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: 'Arranhão.',
   },
   special: {
+    calisto: 'Anotado. Página nova.',
+    calisto_enigma: 'Isso também estava na profecia.',
     veritus: 'A Ordo aguenta. Eu aguento.',
     veritus_rancor: 'Já vi um ritual inteiro. Isso não é nada.',
     nero: 'Insolente! Eu mando te executar!',

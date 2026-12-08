@@ -232,3 +232,18 @@ export function addMiaProps(rig, { outro = false } = {}) {
 }
 
 export const addMiaOutroProps = (rig) => addMiaProps(rig, { outro: true });
+
+// CALISTO DE ENIGMA DO MEDO (characters/calisto_enigma.js): o INTERVENTUS era dele (wiki: "uma espada formada de
+// sombras, que aparece e desaparece em pleno ar") — a mesma lâmina que se forma e se desfaz, e a pistola (arma de fogo
+// padrão, cânone) que só aparece no □. O Calisto de SDOL não tem arma (characters/calisto.js).
+export function addCalistoEnigmaProps(rig) {
+  const sword = inFist(shadowSword());
+  rig.sockets.handR.add(sword);
+  rig.props.shadowSword = sword;
+  const pistol = miaPistol();
+  pistol.visible = false;
+  rig.sockets.handR.add(pistol);
+  rig.props.pistol = pistol;
+  rig.muzzle = pistol.userData.muzzle;
+  (rig.tickers || (rig.tickers = [])).push(swordTicker(rig));
+}

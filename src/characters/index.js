@@ -19,6 +19,8 @@ import juan from './juan.js';
 import kemi from './kemi.js';
 import balu from './balu.js';
 import arnaldo from './arnaldo.js';
+import calisto from './calisto.js';
+import calistoEnigma from './calisto_enigma.js';
 import verissimo from './verissimo.js';
 import jae from './jae.js';
 import dalmo from './dalmo.js';
@@ -89,9 +91,9 @@ import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVers
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, arnaldo, // Ordo Realitas (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
-  xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
   cristino, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo
   jaser, jaserDesassombradoVersao, // Culto do Medo (Enigma do Medo) — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
@@ -129,7 +131,8 @@ export const VERSION_GROUPS = [
   ['fergus', 'fergus_assombracao'], // Fergus → a Assombração de Fergus (sem o manto, a espada e o escudo de espírito)
   ['aed', 'aed_assombracao'], // Aed · Cathal · Tadg → a Assombração de Aed (só o Aed se transforma)
   ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
-  ['marban', 'marban_tuatha'], // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
+  ['marban', 'marban_tuatha'],
+  ['calisto', 'calisto_enigma'], // Calisto (SDOL, 22 anos) → Calisto, o Obcecado (Enigma do Medo, 47 anos) // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
 ];
 
 // índices no ROSTER das versões do lutador do índice i (ele mesmo incluído; só ele quando não tem outras)

@@ -1,6 +1,6 @@
 # TODO — VÉU PARTIDO (antes Arena Paranormal)
 
-**Versão de referência atual:** v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
+**Versão de referência atual:** v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
@@ -141,7 +141,7 @@
         sem bug e o REPELIR quase não aparece (0–1 por luta). O Espreitador é tímido (recua, some nas frestas ~15% da
         luta, a CPU não fecha os armários), então kit só de perto rende menos: Gaius tira ~90% do dano no corpo a corpo,
         o Arthur ~90% no tiro. Gaius ficou em 1.45/0.8 (3/8, nível do Arnaldo/Chico) e a Dara subiu para 1.5/0.8.
-  - [ ] (opcional) CPU da bateria fechando os armários do Espreitador, para medir os kits de perto como um jogador.
+  - [x] ~~(opcional) CPU da bateria fechando os armários do Espreitador~~ — dispensado pelo dono (2026-12-08: "não é necessário").
   - [x] **Ingredientes Ritualísticos mais raros e árvore mais cara** (dono, 2026-12-07: "tá muito fácil de comprar tudo"):
         drops pela metade (gaveta 3%, barril 2%, monstro 1,5%, baú 6% por melhoria), chefe 3 → 2, repetido do gacha
         2/3/6/12 → 1/2/3/6, e a árvore da Aghata ×1.25 (`save.js TREE_PRICE_MULT`; 741 → 933 ⚗). `node
@@ -416,7 +416,13 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
       frente e trás, oque nao poderia"): no coop o corredor ainda deixa usar habilidades e andar para frente e para trás. O lado agora é perpendicular ao caminho e defesa, carga, dash, tiros, habilidades e especiais ficam travados no corredor (`Fighter.runSide` e as travas por `runDir`).
     - [x] (sem versão) A árvore em chamas no fim (cânone, 4h03): fechado o alçapão, o fogo sobe pelo tronco, a casca escurece e
       a câmera abre por mais 2,6 s (`TreeDefense.closeDoor(dur, burn)`). **Não jogado ainda.**
-    - [ ] O Sino Amaldiçoado e o jarro de abelhas como itens.
+    - [x] (v6.7.0) O Sino Amaldiçoado e o jarro de abelhas como itens (`pve/itensSamhain.js`; cânone do ep. 3, PROPOSTA:
+      alcance, tempos e dano). Entram no rodízio da caixa da Vigília depois da lanterna (combustível → tocha → lanterna →
+      sino → abelhas). **Sino:** □ crava a 4 m; por 8 s toca e as Assombrações num raio de 14 m largam casa, aldeão ou
+      jogador e vão arranhar o bronze (dá para puxá-las para dentro do fogo). **Jarro de abelhas:** □ arremessa (mira nas
+      Assombrações); o enxame fica 6 s num raio de 3,2 m e quem passa sai PICADO por 4 s: metade da velocidade e 26 de
+      dano por segundo. Conferido no jogo forçando a Árvore: o sino puxou as 7 da onda (até a que atacava uma casa a 17 m);
+      as picadas seguiram depois de sair da nuvem (−65 de vida em 2,5 s, velocidade × 0,5). Sem print: painel oculto.
     - [x] (sem versão) Gwayne e Eileen como modelos: quem sobe do alçapão com os suprimentos são eles, revezando (jogando com um,
       vem o outro; com os dois, volta o aldeão de capuz). PROPOSTA. Conferido no navegador (o ciclo e o modelo correndo).
   - [x] **Dificuldade** (v5.22.0: 6→10 ondas na vila, 35→70 s no corredor, 3→7 ondas na Árvore, mais fortes e mais dano): quanto mais alta, mais ondas na parte 1, mais tempo no corredor, mais ondas na árvore e bichos
@@ -763,14 +769,20 @@ baixado sem o OK do dono.
       níveis, as camadas trocam (RMS explorar 0,081 · luta 0,084 · chefe 0,117 · chefe abaixado 0,030 · quieto 0,041)
       e para ao sair da fase.
       - [ ] Só no Outro Lado; música nas lutas da arena e nos menus fica para depois.
-      - [ ] A troca para "luta"/"chefe" foi testada forçando o nível, não andando até uma sala de luta.
+      - [x] A troca para "luta"/"chefe" conferida andando pela fase (bateria acima): hall e corredores em "explorar", as
+        salas de luta passam para "luta" durante o encontro, o chefe em "chefe" e depois da queda "quieto".
 - [x] **4. Curva de ritmo de cada fase** (level-design) (v6.7.0). Cada fase de salas (Espreitador, Degolificada,
       Torre) tem `pacing` em `dungeons.js`: a `curve` esperada sala a sala (0–1, dente de serra, respiro antes do chefe) e
       `heavy` (a partir de quantos monstros a sala é pesada). `rollExits` recebe o histórico da rota (`Dungeon.recent`):
       depois de duas salas pesadas seguidas todas as portas vêm leves, e a última sala antes do chefe sempre tem uma porta
       de respiro. Teste em `tests/pve.test.js` (300 rotas por fase, o jogador sempre na porta mais pesada); sem a regra,
       o Espreitador fazia 3 pesadas seguidas. PROPOSTA: os números da curva. Tipora, Samhain e Sertão são de ondas.
-      - [ ] Conferir na bateria da fase inteira se o tempo e o dano por sala seguem a curva.
+      - [x] Conferido na bateria da fase inteira (2026-12-08, `dev/phaseBattery.js`, que agora grava por sala os
+        monstros, o tempo, o dano e a camada da música; Espreitador, CPU Difícil): Arthur 2·63 s, 2·59 s, 2·68 s, chefe
+        121 s (317 s); Kian 2·39 s, 3·72 s, 2·58 s, 3·45 s, chefe 261 s (481 s); Joui 3·76 s, 3·51 s, 2·84 s, 2·76 s,
+        2·61 s, chefe 215 s (569 s). Nenhuma rota teve 3 salas pesadas seguidas e os três derrubaram o chefe. A sala de
+        3 não demora sempre mais que a de 2 (39–84 s, depende do lutador). A bateria sempre escolhe a porta com luta, então
+        pula os respiros de propósito (o Joui fez 5 lutas seguidas): o respiro existe na rota, mas é escolha do jogador.
       - Pedido: para cada fase do Outro Lado, uma tabela simples sala por
       sala com a intensidade esperada (0 a 1): deve subir com quedas para descanso, e ter um respiro (baú, cura, sala
       calma) antes do chefe. Conferir com a bateria se o tempo e o dano por sala seguem a curva. **Pronto quando:**
@@ -780,20 +792,40 @@ baixado sem o OK do dono.
       (pequeno); baú, nível, recompensa, achado, fusão já vista, voltar à vida, item grande (médio); chefe derrubado e
       descoberta nova (grande, com tremor e pausa de impacto). A moeda do chão tocava o som duas vezes (a coleta e o
       giveCoins) e mais alto que o baú; agora toca uma, baixa. Testes em `tests/feedback-tiers.test.js`.
-      - [ ] Conferido por teste e chamando no jogo; a queda de um chefe de verdade com o peso grande não foi jogada.
-- [ ] **6. Sistema de diálogo em dados** (dialogue-systems), para os diálogos pós-batalha de Santo Berço e outras
+      - [x] A queda de um chefe de verdade com o peso grande: na bateria da fase inteira a câmera lenta da ADRENALINA
+        disparou uma vez em cada queda do Espreitador (3 de 3). Medido pela CPU; um jogador ainda não viu ao vivo.
+- [x] **6. Sistema de diálogo em dados** (dialogue-systems), para os diálogos pós-batalha de Santo Berço e outras
       fases: as falas num arquivo de dados (quem fala, retrato, texto, condição), um leitor que mostra a caixa de fala,
       avança e pula, e as falas passam pela tradução (`i18n`) como o resto. **Pronto quando:** uma cena curta roda
       depois de uma sala, sem código da fase, e dá para pular com um botão.
+      **Feito (v6.7.0):** `src/pve/scenes.js` (as cenas em dados: fase, depois de qual sala, quem fala, chave do texto,
+      condição time/sozinho; `pickScene` escolhe, uma vez por tentativa em `run.scenes`), `src/ui/DialogueBox.js` (retrato,
+      nome, texto letra a letra; PULO avança, FÍSICO pula a cena, clique avança; sem ninguém apertar a frase passa
+      sozinha em 4,5 s, então as baterias de CPU não travam), `Dungeon.afterRoom(kind)` depois do SALA LIMPA (o mundo para
+      durante a cena; online não tem cena). Textos nas chaves `scene.*`/`dialogue.*` dos 13 idiomas. Cena de exemplo
+      (PROPOSTA, falas sobre a sala, não do cânone): Espreitador, depois da 1ª sala de luta. Conferido no jogo (Arthur +
+      Kian): abre 1,2 s depois do SALA LIMPA, avança, pula, o cronômetro para; teste em tests/scenes.test.js.
+      **Falta:** as cenas de Santo Berço quando a fase existir; a captura de tela da caixa não saiu (janela fora de vista).
 - [x] **7. Migração do save do Outro Lado** (save-systems) (v5.47.0). `src/pve/save.js`: MIGRATIONS (um degrau
       por versão) e `migratePve`, que sobe o save degrau por degrau; `normalizePve` e o backup passam por ela. Save de
       versão mais nova que o jogo continua guardado à parte, sem ser apagado, e o backup diz para atualizar o jogo.
       `tests/save-migration.test.js`: um save v1 abre numa versão 2 (e 3) de teste com moedas, personagens e árvore
       iguais; degrau faltando ou quebrado recusa. Ainda não há degrau real (SAVE_VERSION continua 1).
-- [ ] **8. Teste de fumaça no navegador** (playwright, threejs-testing). Um roteiro que abre o jogo, entra em cada
+- [x] **8. Teste de fumaça no navegador** (playwright, threejs-testing). Um roteiro que abre o jogo, entra em cada
       fase do Outro Lado e numa luta, joga 10 segundos e falha se aparecer erro no console. Pegaria antes do lançamento
       erros como o id errado da tinta de Tipora (`'amigo'` em vez de `'tipora'`, 2026-11-21). **Precisa do dono:** OK
       para instalar o Playwright.
+      - [x] (v6.7.0) O roteiro, sem instalar nada: `src/dev/smoke.js` (`const S = await import('/src/dev/smoke.js');
+        await S.run(); S.summary()`). Abre as 6 fases com o Arthur (a CPU joga 10 s de jogo e atravessa uma porta até
+        uma sala de verdade) e uma luta Arthur × Joui; junta console.error, erro solto e promessa recusada de cada caso,
+        e confere que abriu a fase pedida (um id errado caía no Espreitador sem erro nenhum). Devolve o save do Outro
+        Lado como estava. Rodado: os 7 casos OK em ~13 s; conferido que acusa id errado, console.error e erro solto.
+      - [x] (v6.7.0, OK do dono) `npm run smoke` (`tools/smoke.mjs`): sobe o Vite na porta 3099, abre o jogo no Chromium
+        do Playwright sem janela, espera carregar, chama `S.run()` mostrando caso a caso e sai com código 1 se houver erro
+        (no carregamento ou em algum caso). Usa a placa de vídeo (d3d11 no Windows): carregou em 43 s e os 7 casos
+        passaram. Pelo WebGL por software (`--soft`) o carregamento leva ~170 s. `-- --headed` mostra a janela.
+        Antes da 1ª vez: `npx playwright install chromium`. (O cache do npm desta máquina aponta para um D: que não
+        existe; a instalação usou um cache temporário.)
 - [ ] **9. Orçamento de desempenho por fase** (threejs-performance). Medir no celular, na qualidade baixa, o tempo de
       quadro e as chamadas de desenho de cada fase, e anotar o pior caso. A tinta de Tipora redesenha o canvas todo quadro
       mesmo parada: passar a redesenhar só quando algo muda. **Pronto quando:** cada fase tem o número medido e nenhuma passa
@@ -3820,7 +3852,17 @@ O projeto deve continuar evoluindo sem recriar sistemas já existentes.
       - [~] Modelos refeitos pelas artes da wiki (2026-11-01, Blender em modo background + prévias): Dara (bracelete dourado, gola branca, bolsas nas coxas; cores pelo texto da wiki: blusa esverdeada, calça marrom, sobretudo preto),
         Chico (macacão bege da wiki, visor colorido na testa, scanner aceso, walkie de luz azul), Morato (dreads em coque, faixa de pontas longas, camuflado,
         mochila). Polir mais pelo Blender MCP com o dono (o MCP caiu depois de um `read_homefile` — não usar isso).
-- [ ] **FUTURO PERSONAGEM — CALISTO, EM DUAS VERSÕES** (pedido do dono, 2026-11-01; só no TODO por enquanto): a versão de
+- [~] **FUTURO PERSONAGEM — CALISTO, EM DUAS VERSÕES** (pedido do dono, 2026-11-01; feito em 2026-12-08, ao lado do
+      Arnaldo na seleção, ⇄ RB/LB): `calisto` (SDOL, 22 anos: punhos, Tradução dos Sinais, Café Forte, Passagem Secreta,
+      Bíper Falso, especial Sinais Decifrados, Transformação Café Demais — PROPOSTA) e `calisto_enigma` (Enigma do Medo,
+      47 anos, Ordo Realitas + Culto do Medo: a Interventus e a pistola, Esconder dos Olhos, Embaralhar, EXPLOSÃO
+      (`ritualBlast`, calistoPowers.js), Interventus, especial Até o Outro Final, Transformação Imersão). Modelos
+      `char_calisto.py` / `char_calisto_enigma.py` com o cabelo em `calisto_hair.py` (refeitos pelas artes: SDOL laranja
+      desgrenhado até a mandíbula com a trancinha de contas azuis; Enigma CURTO e espetado, barba na mandíbula,
+      olheiras fundas, olhos amarelos, folhas queimadas no bolso). Falas: intro, combate, vitórias
+      (`config/victoryCalisto.js`), cenas com Arnaldo, Morato, Mia, Veríssimo e Jaser; agarrão, retratos webp, loja.
+      `npm run check` e `npm test` verdes; luta CPU × CPU sem erros. **Falta:** bateria de balanço (35–65%).
+      Pedido original: a versão de
       **Sinais do Outro Lado** e a versão do FUTURO, de **Enigma do Medo**, como versões do mesmo personagem
       (`VERSION_GROUPS`). Antes de modelar: análise das habilidades ANTES e DEPOIS pela wiki (rituais, poderes,
       itens, armas, visual e personalidade de cada época) e o que muda entre elas no jogo (□, habilidades, especial,

@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v6.7.0 — Calisto em Duas Versões
+
+- Versão 6.6.0 → **6.7.0**. Origem: dono ("Calisto em duas versões", pedido de 2026-11-01; "o Enigma tem cabelo curto, olheiras profundas… compare e refaça"; "coloque os personagens de SDOL acima das Escriptas"; TODO "curva de ritmo", "diálogo em dados", "sino e abelhas", "teste de fumaça").
+- Calisto: `characters/calisto.js` e `characters/calisto_enigma.js` (grupo de versões `['calisto', 'calisto_enigma']`, ROSTER logo depois do `arnaldo`); `combat/calistoPowers.js` (`ritualBlast`, prior em `CpuController` só dentro do raio − 0,3); despertares Café Demais e Imersão; agarrões em `grabScenes.js`; falas em `dialogues.js`, `introVoices.js`, `battleRecent.js` e `config/victoryCalisto.js` (todas as duplas de base); `victoryClips.js`; loja (`unlocks.js` 110/250). Números do kit: PROPOSTA.
+- Modelos: `tools/blender/char_calisto.py`, `char_calisto_enigma.py` e o cabelo comum `calisto_hair.py` (`shaggy` com raycast em BVH na cabeça, calota de elipsoides, versão longa/curta; `braid_beads`); rostos `face_calisto`/`face_calisto_enigma` em `models/textures.js`; props do Enigma em `miaProps.js`; retratos `public/sobre/elenco/calisto*.webp`. Feitos a partir de 3–4 artes oficiais por versão (comparação em `docs/calisto_comparacao.png`).
+- Seleção: a linha d'Os Cinco subiu acima das Escriptas no ROSTER; `tools/check-roster.mjs` atualizado (ordem dos nomes e mensagem).
+- Carniçal (commit 0f1ac00): Salto + Pancada num golpe só; `combat/carnicalPowers.js` `latchBite` (mordida a cada 0,5 s, solta no mash, 50%).
+- Outro Lado: `D.pacing` nas fases de salas e `rollExits` com o histórico da rota (nunca 3 pesadas seguidas, respiro antes do chefe; teste em `pve.test.js`). `npcDamage` nas áreas contínuas do Cristino, Dante e Tristan. Diálogo em dados: `pve/scenes.js` + `ui/DialogueBox.js` + `Dungeon.afterRoom` (chaves `scene.*`/`dialogue.*` nos 13 idiomas; teste em `scenes.test.js`).
+- Samhain: `pve/itensSamhain.js` com o Sino Amaldiçoado (raio 14 m, 8 s) e o Jarro de Abelhas (raio 3,2 m, 6 s, 26 dps, lentidão 50% por 4 s) depois da lanterna no rodízio da caixa; `combat/assombracao.js` obedece ao sino. Números: PROPOSTA.
+- Ferramentas: `dev/smoke.js` + `npm run smoke` (`tools/smoke.mjs`, Playwright como devDependency: 6 fases + 1 luta); `dev/phaseBattery.js` grava por sala monstros, tempo, dano e camada da música.
+- Balanceamento: `BALANCE.eileen` 1.15/0.90 (30% → 53%); Gwayne 59% sem ajuste. **Pendente:** bateria do Calisto (as duas versões).
+- Verificação: `npm run check`, `npm test`, `npm run build`; lutas CPU × CPU com as duas versões sem erros no console; página 2 da seleção conferida no navegador.
+
 ## v6.6.0 — Plateia, Tambor e Iai
 
 - Versão 6.5.0 → **6.6.0**. Origem: dono (reanálise dos kits defasados, prioridades média e baixa: Dalmo, Kemi, Balu/Lírio, Celestine; Kaiser, Joui, Amalia, Aghata, Cristopher; "medir o Dalmo no Outro Lado"; fila de balanço em ordem alfabética).

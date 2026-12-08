@@ -11,6 +11,11 @@
 // O ciclo: COMBUSTÍVEL (□ derrama o jarro: uma poça no chão) → TOCHA (encostar a tocha na poça ATEIA FOGO: a barreira
 // que as Assombrações não atravessam e que queima quem fica nela) → LANTERNA DO CRÂNIO DE PORCO (levar ao fogo para
 // acender; □ arremessa: o clarão OFUSCA as Assombrações em volta). Uma coisa nas mãos por vez; pega encostando.
+// Depois da lanterna (v6.7.0, TODO "O Sino Amaldiçoado e o jarro de abelhas como itens"; cânone do ep. 3: na defesa
+// da Árvore o Sino Amaldiçoado ATRAI as Assombrações e o grupo usa o jarro de abelhas da Eileen, a apicultora):
+//   SINO AMALDIÇOADO — □ crava o sino no chão à frente: enquanto toca, as Assombrações em volta largam o alvo e vão
+//   até ele (dá para puxá-las para dentro da barreira de fogo); JARRO DE ABELHAS — □ arremessa: o enxame fica no lugar,
+//   fere e deixa LENTAS as Assombrações dentro dele. PROPOSTA: alcance, tempos e dano.
 import * as THREE from 'three';
 import { molotov } from '../models/weapons.js';
 import { glowMat } from '../models/rig.js';
@@ -29,10 +34,12 @@ export const ITEMS = {
   // dano nas assombrações")
   fire: { radius: 4.2, after: 12, dps: 60, band: 0.9 },
   flash: { radius: 7.5, blind: 4.2, damage: 70 }, // o clarão da lanterna
-  order: ['oil', 'torch', 'lantern'],
+  bell: { lure: 14, life: 8, toss: 4 }, // o Sino Amaldiçoado: até onde chama e quanto tempo toca
+  bees: { radius: 3.2, life: 6, dps: 26, sting: 4 }, // o enxame do jarro de abelhas: quem passa nele sai PICADO (sting s)
+  order: ['oil', 'torch', 'lantern', 'bell', 'bees'],
 };
-const NAMES = { oil: 'COMBUSTÍVEL', torch: 'TOCHA', lantern: 'LANTERNA DO CRÂNIO DE PORCO' };
-const COLORS = { oil: '#c8a040', torch: '#ff9a3a', lantern: '#ffe7a8' };
+const NAMES = { oil: 'COMBUSTÍVEL', torch: 'TOCHA', lantern: 'LANTERNA DO CRÂNIO DE PORCO', bell: 'SINO AMALDIÇOADO', bees: 'JARRO DE ABELHAS' };
+const COLORS = { oil: '#c8a040', torch: '#ff9a3a', lantern: '#ffe7a8', bell: '#9ad8ff', bees: '#ffc83a' };
 const FIRE = 0xff6a1a;
 
 const toon = (c) => new THREE.MeshToonMaterial({ color: c });
@@ -106,6 +113,57 @@ function pigLantern() {
   g.userData.glow = glow;
   g.userData.dark = dark;
   g.scale.setScalar(1.7);
+  return g;
+}
+
+// o SINO AMALDIÇOADO: bronze escurecido com a boca para baixo, o badalo e a argola; símbolos riscados em azul frio
+function cursedBell() {
+  const g = new THREE.Group();
+  const bronze = toon(0x6a5430);
+  const body = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.26, 0.42, 14, 1, true), bronze);
+  body.material.side = THREE.DoubleSide;
+  body.position.y = 0.3;
+  const top = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), bronze);
+  top.position.y = 0.51;
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.025, 6, 18), toon(0x4a3a20));
+  lip.rotation.x = Math.PI / 2;
+  lip.position.y = 0.09;
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.018, 6, 12), toon(0x2e2a26));
+  ring.position.y = 0.66;
+  const clapper = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 6), toon(0x2e2a26));
+  clapper.position.y = 0.14;
+  const rune = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.008, 4, 18), glowMat(0x9ad8ff, 0.75));
+  rune.rotation.x = Math.PI / 2;
+  rune.position.y = 0.26;
+  g.add(body, top, lip, ring, clapper, rune);
+  g.userData.clapper = clapper;
+  g.userData.rune = rune;
+  g.scale.setScalar(1.5);
+  return g;
+}
+
+// o JARRO DE ABELHAS: vidro com favo e mel, tampa de pano amarrada; as abelhas zunindo dentro
+function beeJar() {
+  const g = new THREE.Group();
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.36, 12), new THREE.MeshToonMaterial({ color: 0xd8c890, transparent: true, opacity: 0.45 }));
+  glass.position.y = 0.2;
+  const honey = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.14, 12), glowMat(0xffa818, 0.7));
+  honey.position.y = 0.09;
+  const cloth = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.06, 12), toon(0xd8ccb0));
+  cloth.position.y = 0.4;
+  const string = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 4, 14), toon(0x6a4a2c));
+  string.rotation.x = Math.PI / 2;
+  string.position.y = 0.37;
+  g.add(glass, honey, cloth, string);
+  const bees = [];
+  for (let i = 0; i < 5; i++) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 4), toon(i % 2 ? 0x1a1408 : 0xffc020));
+    b.userData.ph = i * 1.3;
+    g.add(b);
+    bees.push(b);
+  }
+  g.userData.bees = bees;
+  g.scale.setScalar(1.6);
   return g;
 }
 
@@ -205,6 +263,8 @@ export class SamhainItems {
     this.flying = [];
     this.courier = null;
     this.firstFire = false;
+    this.bells = []; // sinos tocando no chão
+    this.swarms = []; // enxames das abelhas
   }
 
   // a vez de qual item. A lanterna só vem depois do 1º fogo (dono: "depois ele tem que achar a lanterna de porco"):
@@ -277,7 +337,8 @@ export class SamhainItems {
   // o aldeão LARGA O ITEM NO CHÃO e volta para dentro (dono, 2026-11-19: "melhor o aldeão vir e dropar o item no chão
   // e voltar pra dentro e nao ter que clicar nele pra pegar o item"): passar por cima pega; a coluna de luz mostra onde
   dropCrate(x, z, kind) {
-    const it = { kind, g: kind === 'oil' ? fuelJar() : kind === 'torch' ? torch() : pigLantern(), holder: null, lit: false, lightT: 0, beacon: beacon() };
+    const model = { oil: fuelJar, torch, lantern: pigLantern, bell: cursedBell, bees: beeJar }[kind] || pigLantern;
+    const it = { kind, g: model(), holder: null, lit: false, lightT: 0, beacon: beacon() };
     it.g.position.set(x, 0, z);
     it.beacon.position.set(x, 0, z);
     this.w.scene.add(it.g, it.beacon);
@@ -295,7 +356,7 @@ export class SamhainItems {
     const held = this.items.find((it) => it.holder === p);
     const btn = actionLabel(V.i, 'ranged', V.inp.source);
     if (held) {
-      const what = held.kind === 'oil' ? 'Derramar o combustível' : held.kind === 'torch' ? (this.pools.length ? 'Leve a tocha até a poça' : 'Arremessar a tocha') : held.lit ? 'Arremessar a lanterna' : 'Acenda no fogo';
+      const what = held.kind === 'oil' ? 'Derramar o combustível' : held.kind === 'torch' ? (this.pools.length ? 'Leve a tocha até a poça' : 'Arremessar a tocha') : held.kind === 'bell' ? 'Cravar o sino' : held.kind === 'bees' ? 'Arremessar o jarro' : held.lit ? 'Arremessar a lanterna' : 'Acenda no fogo';
       const canThrow = held.kind !== 'lantern' || held.lit;
       V.prompt && V.prompt.show(p.pos, 2.5, canThrow ? `${btn}|${what}` : `🔥|${what}`);
       if (canThrow && pr.ranged && !busy) {
@@ -318,15 +379,15 @@ export class SamhainItems {
     if (it.beacon) { this.w.scene.remove(it.beacon); it.beacon = null; }
     if (it.fresh !== false) { it.fresh = false; this.next = Math.max(this.next, ITEMS.courierEvery); }
     this.d.audio.play('pickup', { volume: 0.7, pitch: 0.9 });
-    const tip = it.kind === 'oil' ? 'DERRAME PERTO DE UMA PORTA' : it.kind === 'torch' ? 'ENCOSTE A TOCHA NA POÇA DE COMBUSTÍVEL' : it.lit ? 'ARREMESSE NAS ASSOMBRAÇÕES' : 'LEVE AO FOGO PARA ACENDER';
+    const tip = it.kind === 'oil' ? 'DERRAME PERTO DE UMA PORTA' : it.kind === 'torch' ? 'ENCOSTE A TOCHA NA POÇA DE COMBUSTÍVEL' : it.kind === 'bell' ? 'CRAVE PERTO DO FOGO: O SINO ATRAI AS ASSOMBRAÇÕES' : it.kind === 'bees' || it.lit ? 'ARREMESSE NAS ASSOMBRAÇÕES' : 'LEVE AO FOGO PARA ACENDER';
     this.d.popup(i, `${NAMES[it.kind]}: ${tip}`, COLORS[it.kind]);
   }
 
   // o arremesso (a mira ajuda: a Assombração mais perto num cone de 70° à frente, até 12 m)
   throwItem(it, p) {
     let yaw = p.aimYaw ?? p.yaw;
-    let dist = it.kind === 'oil' ? 2.2 : 6;
-    if (it.kind !== 'oil') {
+    let dist = it.kind === 'oil' ? 2.2 : it.kind === 'bell' ? ITEMS.bell.toss : 6;
+    if (it.kind !== 'oil' && it.kind !== 'bell') {
       let best = null;
       let bd = 12;
       for (const z of this.d.copias || []) {
@@ -361,7 +422,106 @@ export class SamhainItems {
       else this.w.fx.burst(new THREE.Vector3(at.x, 0.3, at.z), { count: 12, color: FIRE, speed: 1.5, up: 2, life: 0.5, size: 0.2 });
       return;
     }
+    if (it.kind === 'bell') { this.plantBell(at, it.g); return; }
+    if (it.kind === 'bees') { this.releaseBees(at); return; }
     this.flash(at);
+  }
+
+  // ------------------------------------------------ o sino e as abelhas
+  // o alvo falso que o sino oferece às Assombrações (Assombracao.strike reconhece `isLure`: arranham o bronze)
+  plantBell(at, g) {
+    g.position.set(at.x, 0, at.z);
+    g.rotation.set(0, 0, 0);
+    this.w.scene.add(g);
+    const lure = { isLure: true, pos: new THREE.Vector3(at.x, 0, at.z), radius: 0.4, state: 'idle', isInvulnerable: () => true, chestPos: (v = new THREE.Vector3()) => v.set(at.x, 0.6, at.z) };
+    const light = new THREE.PointLight(0x9ad8ff, 3, 9, 1.6);
+    light.position.set(at.x, 1.1, at.z);
+    this.w.scene.add(light);
+    this.bells.push({ g, lure, light, t: 0, ring: 0 });
+    this.d.audio.play('bellToll', { volume: 0.9, pitch: 0.7 });
+    this.d.hud.callout('O SINO AMALDIÇOADO TOCA', '#9ad8ff');
+    this.w.fx.ring(new THREE.Vector3(at.x, 0.1, at.z), { color: 0x9ad8ff, radius: ITEMS.bell.lure, life: 0.8, inner: 0.95 });
+  }
+
+  releaseBees(at) {
+    const B = ITEMS.bees;
+    this.w.fx.burst(new THREE.Vector3(at.x, 0.3, at.z), { count: 20, color: 0xd8c890, speed: 3, up: 1.5, life: 0.5, size: 0.1, gravity: 9 }); // o vidro
+    this.w.fx.burst(new THREE.Vector3(at.x, 0.2, at.z), { count: 12, color: 0xffa818, speed: 1.5, up: 0.5, life: 0.8, size: 0.16, gravity: 6 }); // o mel
+    const ring = new THREE.Mesh(new THREE.RingGeometry(B.radius - 0.15, B.radius, 32), new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.35, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(at.x, 0.05, at.z);
+    this.w.scene.add(ring);
+    this.swarms.push({ x: at.x, z: at.z, t: 0, ring });
+    this.d.audio.play('impact', { volume: 0.6, pitch: 1.7 });
+    this.d.hud.callout('O ENXAME SE SOLTOU', '#ffc83a');
+  }
+
+  updateBells(dt, t) {
+    const L = ITEMS.bell;
+    for (let i = this.bells.length - 1; i >= 0; i--) {
+      const b = this.bells[i];
+      b.t += dt;
+      b.g.rotation.z = Math.sin(t * 9) * 0.18 * (1 - b.t / L.life);
+      b.g.userData.rune.material.opacity = 0.5 + 0.4 * Math.sin(t * 6);
+      b.ring -= dt;
+      if (b.ring <= 0) {
+        b.ring = 1.6;
+        this.d.audio.play('bellToll', { volume: 0.55, pitch: 0.7 });
+        this.w.fx.ring(new THREE.Vector3(b.lure.pos.x, 0.1, b.lure.pos.z), { color: 0x9ad8ff, radius: 2.5, life: 0.6, inner: 0.85 });
+      }
+      // o chamado: a Assombração em volta larga o alvo (casa, aldeão, quem joga) e vai até o sino
+      for (const z of this.d.copias || []) {
+        if (!z.alive || ['die', 'leave', 'rise', 'blind'].includes(z.state) || z.state === 'drag' || z.held) continue;
+        if (Math.hypot(z.pos.x - b.lure.pos.x, z.pos.z - b.lure.pos.z) > L.lure) continue;
+        if (z.state === 'chase' || z.target === b.lure) { z.target = b.lure; z.retarget = 0.5; }
+      }
+      if (b.t >= L.life) {
+        for (const z of this.d.copias || []) if (z.target === b.lure) { z.target = null; z.retarget = 0; }
+        this.w.scene.remove(b.g, b.light);
+        this.w.fx.burst(new THREE.Vector3(b.lure.pos.x, 0.5, b.lure.pos.z), { count: 14, color: 0x6a5430, speed: 2, up: 1.5, life: 0.5, size: 0.12, gravity: 9 });
+        this.bells.splice(i, 1);
+      }
+    }
+  }
+
+  // as picadas: dano a cada 0,5 s e as abelhas em volta de quem foi picado
+  updateStings(dt) {
+    const B = ITEMS.bees;
+    this.stingTick = (this.stingTick || 0) + dt;
+    const tick = this.stingTick >= 0.5;
+    if (tick) this.stingTick = 0;
+    for (const z of this.d.copias || []) {
+      if (!(z.beesT > 0) || !z.alive || ['die', 'leave'].includes(z.state)) continue;
+      if (Math.random() < dt * 14) this.w.fx.burst(new THREE.Vector3(z.pos.x + (Math.random() - 0.5) * 0.9, 1 + Math.random() * 1.1, z.pos.z + (Math.random() - 0.5) * 0.9), { count: 1, color: Math.random() < 0.6 ? 0xffc020 : 0x1a1408, speed: 2, life: 0.3, size: 0.06 });
+      if (tick) z.hitBy(this.d.player, Math.round(B.dps * 0.5), { kind: 'ability' });
+    }
+  }
+
+  updateSwarms(dt) {
+    const B = ITEMS.bees;
+    for (let i = this.swarms.length - 1; i >= 0; i--) {
+      const s = this.swarms[i];
+      s.t += dt;
+      if (Math.random() < dt * 40) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.sqrt(Math.random()) * B.radius;
+        this.w.fx.burst(new THREE.Vector3(s.x + Math.cos(a) * r, 0.6 + Math.random() * 1.4, s.z + Math.sin(a) * r), { count: 1, color: Math.random() < 0.6 ? 0xffc020 : 0x1a1408, speed: 2.2, life: 0.35, size: 0.07 });
+      }
+      // as abelhas GRUDAM em quem passa: a Assombração sai picada, LENTA (Assombracao.stepSpeed) e ferida por B.sting s,
+      // mesmo depois de sair da nuvem (atravessar o enxame em meio segundo não a livrava)
+      for (const z of this.d.copias || []) {
+        if (!z.alive || ['die', 'leave'].includes(z.state)) continue;
+        if (Math.hypot(z.pos.x - s.x, z.pos.z - s.z) > B.radius + (z.radius || 0.45)) continue;
+        z.beesT = Math.max(z.beesT || 0, B.sting);
+      }
+      s.ring.material.opacity = 0.35 * Math.max(0, 1 - s.t / B.life);
+      if (s.t >= B.life) {
+        this.w.scene.remove(s.ring);
+        s.ring.geometry.dispose();
+        s.ring.material.dispose();
+        this.swarms.splice(i, 1);
+      }
+    }
   }
 
   // ------------------------------------------------ poça, fogo e clarão
@@ -481,6 +641,7 @@ export class SamhainItems {
         }
       }
       if (it.lit) it.g.userData.glow.scale.setScalar(0.9 + Math.sin(t * 13) * 0.1);
+      if (it.kind === 'bees') for (const b of it.g.userData.bees) b.position.set(Math.sin(t * 9 + b.userData.ph) * 0.09, 0.22 + Math.sin(t * 13 + b.userData.ph * 2) * 0.08, Math.cos(t * 11 + b.userData.ph) * 0.09);
     }
     for (let i = this.flying.length - 1; i >= 0; i--) {
       const F = this.flying[i];
@@ -498,6 +659,9 @@ export class SamhainItems {
       if (q.t > ITEMS.oil.life) { this.w.scene.remove(q.mesh); q.mesh.geometry.dispose(); q.mesh.material.dispose(); this.pools.splice(i, 1); }
     }
     this.updateFires(dt, t);
+    this.updateBells(dt, t);
+    this.updateSwarms(dt);
+    this.updateStings(dt);
   }
 
   updateFires(dt, t) {
@@ -558,6 +722,10 @@ export class SamhainItems {
     for (const it of this.items) { S.remove(it.g); if (it.beacon) S.remove(it.beacon); }
     for (const q of this.pools) S.remove(q.mesh);
     for (const f of this.fires) S.remove(f.mesh, f.light, f.tongues);
+    for (const b of this.bells) { S.remove(b.g, b.light); for (const z of this.d.copias || []) if (z.target === b.lure) z.target = null; }
+    for (const s of this.swarms) S.remove(s.ring);
+    this.bells = [];
+    this.swarms = [];
     this.courier = null;
     this.items = [];
     this.pools = [];

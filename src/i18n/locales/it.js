@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Carica",
   "remap.ol.lock": "aggancio mira",
   "menu.foot_keys_custom": "Tastiera: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "AVANTI",
+  "dialogue.skip": "SALTA",
+  "scene.espreitador_copias.1": "Erano copie. La cosa vera è ancora più avanti, che aspetta.",
+  "scene.espreitador_copias.2": "Allora nessuno apre una porta da solo. Andiamo insieme.",
+  "scene.espreitador_copias.3": "Da solo, allora. Ogni porta è una scommessa.",
+  "scene.espreitador_copias.4": "Prossima porta. Senza staccare gli occhi dal buio.",
 };

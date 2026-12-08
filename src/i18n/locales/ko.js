@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "차지",
   "remap.ol.lock": "조준 고정",
   "menu.foot_keys_custom": "키보드: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "다음",
+  "dialogue.skip": "건너뛰기",
+  "scene.espreitador_copias.1": "저건 복제였어. 진짜는 아직 앞에서 기다리고 있어.",
+  "scene.espreitador_copias.2": "그럼 아무도 혼자 문을 열지 마. 같이 가자.",
+  "scene.espreitador_copias.3": "혼자라는 거지. 모든 문이 도박이야.",
+  "scene.espreitador_copias.4": "다음 문. 어둠에서 눈을 떼지 마.",
 };

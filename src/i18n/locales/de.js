@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Aufladen",
   "remap.ol.lock": "Zielerfassung",
   "menu.foot_keys_custom": "Tastatur: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "WEITER",
+  "dialogue.skip": "ÜBERSPRINGEN",
+  "scene.espreitador_copias.1": "Das waren Kopien. Das echte Ding wartet noch weiter vorn.",
+  "scene.espreitador_copias.2": "Dann öffnet niemand allein eine Tür. Wir gehen zusammen.",
+  "scene.espreitador_copias.3": "Allein also. Jede Tür ist ein Glücksspiel.",
+  "scene.espreitador_copias.4": "Nächste Tür. Lass die Dunkelheit nicht aus den Augen.",
 };

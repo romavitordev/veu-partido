@@ -867,6 +867,96 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## CALISTO BESATT
+
+*Criptologista da Ordo Realitas, aprendiz do Arnaldo: quem traduziu os Sinais do Outro Lado para Os Cinco* · arma: As folhas com os Sinais traduzidos, os punhos e muito café
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Soco Sonolento | 20 | 1.7 m |  |
+| ○ 2 | Direto | 23 | 1.8 m |  |
+| ○ 3 | Gancho Desajeitado | 27 | 1.8 m |  |
+| ○ 4 | Cafeína | 52 | 2 m | finalizador: lança |
+| Frente + ○ | Empurrão | 32 | 2 m |  |
+| Trás + ○ | Recuo e Cruzado | 30 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Gancho Largo | 30 | 2 m |  |
+| No ar + ○ | Queda | 34 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Uppercut | 34 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 40 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Sinais Traduzidos
+
+- Dano 15 × 2 · alcance 18 m · cooldown 2 s · custo 0
+
+### Habilidades
+
+- **Tradução dos Sinais** — △ + L2 / Y + LT · custo 20 · cooldown 15 s · alcance 16 m
+  Lê o adversário como os Sinais que traduziu: por 7 s ele recebe 25% a mais de dano dos golpes físicos e dos Sinais (□).
+- **Café Forte** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Vira mais uma xícara: por 8 s ataca mais rápido, os Sinais (□) saem mais fortes e as esquivas voltam.
+- **Passagem Secreta** — Energia + Pulo (△+× / Y+A) · custo 18 · cooldown 8 s
+  Some por uma passagem secreta e reaparece: na direção do analógico ou, sem direção, ao lado do adversário já socando. Deixa papéis no ar onde estava.
+- **Biper Falso** — R2 + × / RT + A · custo 18 · cooldown 12 s · dano 56
+  Ergue o Biper com um recado "do Morato". Se o adversário atacar nesse instante, ele escapa e aparece nas costas com um soco que não dá para defender. Se ninguém morder a isca, fica aberto.
+- **Passiva — Afinidade com Conhecimento:** rituais de Conhecimento +10%
+
+### Especial: Sinais Decifrados
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Café Demais
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +10% de dano (físico, distância, habilidades), −8% de dano recebido, +12% de velocidade, recargas 35% mais rápidas, cura 10% na hora.
+
+---
+
+## CALISTO, O OBCECADO
+
+*Líder do Culto do Medo: vinte anos no Perímetro, obcecado pelo Enigma do Medo e pelo Outro Final* · arma: O Interventus, a pistola e os rituais de Conhecimento sem ingredientes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Lâmina que Aparece | 25 | 2.4 m |  |
+| ○ 2 | Corte de Sombra | 27 | 2.1 m |  |
+| ○ 3 | Revés | 27 | 2.1 m |  |
+| ○ 4 | Vinte Anos | 56 | 2.3 m | finalizador: lança |
+| Frente + ○ | Avanço do Obcecado | 36 | 2.2 m |  |
+| Trás + ○ | Recuo e Estocada | 38 | 2.5 m | invulnerável no começo |
+| Lado + ○ | Corte de Flanco | 30 | 2.1 m |  |
+| No ar + ○ | Queda de Sombra | 36 | 2.2 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte Ascendente | 38 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Lâmina Caindo | 46 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola
+
+- Dano 14 × 2 · alcance 26 m · cooldown 1.6 s · custo 0
+
+### Habilidades
+
+- **Esconder dos Olhos** — △ + L2 / Y + LT · custo 22 · cooldown 15 s
+  Some dos olhos do adversário (até 5 s): quase invisível e um pouco mais rápido. Desvia dos 2 próximos ataques — ou de um especial, que gasta o ritual inteiro. O primeiro golpe pega o alvo desprevenido.
+- **Embaralhar** — R2 + △ / RT + Y · custo 26 · cooldown 20 s
+  Some num clarão dourado, troca de lugar e deixa 3 cópias ilusórias que imitam cada movimento. Por 7 s, um golpe (não especial) pode acertar uma cópia no lugar dele.
+- **Explosão** — R2 + × / RT + A · custo 22 · cooldown 12 s · dano 48
+  Concentra e explode: quem estiver perto é jogado longe e cai, mesmo defendendo — e o próprio Calisto é arremessado para trás. Bom para fugir de um canto.
+- **Interventus** — △ + ○ / Y + B · custo 20 · cooldown 10 s · dano 52 · alcance 2.3 m
+  Avança de mãos vazias e o Interventus se forma no ar já no corte: entra pela guarda (quebra a defesa).
+- **Passiva — Afinidade com Conhecimento:** rituais de Conhecimento +12%
+
+### Especial: Até o Outro Final
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Imersão
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +15% de dano (físico, habilidades, especial), −12% de dano recebido, recargas 30% mais rápidas, cura 10% na hora.
+
+---
+
 ## KIAN
 
 *Força física absurda + paranormal + mobilidade + ataques devastadores* · arma: Punhos (sem armas)

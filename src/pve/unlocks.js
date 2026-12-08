@@ -6,9 +6,9 @@
 export const UNLOCK_TIERS = [
   { price: 0, ids: ['chico', 'dara', 'guizo', 'lirio'] },
   { price: 60, ids: ['morato', 'xande', 'cristopher', 'balu'] },
-  { price: 110, ids: ['verissimo', 'beatrice', 'carina', 'arthur', 'artemis'] }, // Artemis: comum (pedido do dono, 2026-11-12)
+  { price: 110, ids: ['verissimo', 'beatrice', 'carina', 'arthur', 'artemis', 'calisto'] }, // Artemis: comum (pedido do dono, 2026-11-12)
   { price: 170, ids: ['erin', 'aghata', 'rubens', 'mia', 'dante', 'nubi', 'fernando', 'tristan', 'ivete', 'eloy', 'cindy', 'caio', 'franco', 'ale', 'alvira', 'velisar', 'zefero', 'bran', 'mael', 'gwayne', 'zuri', 'eileen', 'maedb', 'fergus', 'marban', 'aed'] }, // Eloy e Cindy (PSIKOLERA, 2026-11-14)
-  { price: 250, ids: ['joui', 'kaiser', 'kian', 'gal_sal', 'dalmo', 'aguiar', 'cristino', 'damir', 'boris', 'sabara', 'jaser'] }, // Sabara (Vampiros, 2026-11-14)
+  { price: 250, ids: ['joui', 'kaiser', 'kian', 'gal_sal', 'dalmo', 'aguiar', 'cristino', 'damir', 'boris', 'sabara', 'jaser', 'calisto_enigma'] }, // Sabara (Vampiros, 2026-11-14)
   { price: 350, ids: ['jae', 'kemi', 'labirinto', 'juan', 'raziel', 'arnaldo', 'ferreiro', 'celestine'] },
   { price: 350, ids: ['bran_inquebravel', 'mael_heroi', 'gwayne_morto', 'zuri_guerreira', 'eileen_fantasia', 'maedb_assombracao', 'fergus_assombracao', 'marban_tuatha', 'aed_assombracao', 'jaser_desassombrado'] }, // a versão O Inquebrável (A Vigília, v5.49.0)
   { price: 350, ids: ['cascadia', 'cornelius', 'karise', 'marcellus', 'marius', 'remus'] }, // Ordo Calamitas (v5.32.0)

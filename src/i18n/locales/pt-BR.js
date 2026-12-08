@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Carga",
   "remap.ol.lock": "travar a mira",
   "menu.foot_keys_custom": "Teclado: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "AVANÇAR",
+  "dialogue.skip": "PULAR",
+  "scene.espreitador_copias.1": "Eram cópias. A coisa de verdade ainda está lá na frente, esperando.",
+  "scene.espreitador_copias.2": "Então ninguém abre porta sozinho. A gente vai junto.",
+  "scene.espreitador_copias.3": "Sozinho, então. Cada porta é uma aposta.",
+  "scene.espreitador_copias.4": "Próxima porta. Sem tirar o olho do escuro.",
 };

@@ -250,6 +250,10 @@ export const GRAB_SCENES = {
   // Cristopher: soco no estômago, cabeçada e o suplex de dublê no chão
   cristopher: scene({ ...S('body_blow', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('headbutt', 0.34), fx: { kind: 'smash' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'heavyPunch' }),
   jae: scene({ ...S('knife_1'), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('knife_2'), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'dual_cross', fx: 'throat', sound: 'slashFinal', bleed: { dps: 4, duration: 2 } }),
+  // Calisto (SDOL): dois socos de quem não luta direito e o uppercut cafeinado
+  calisto: scene({ ...S('jab'), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('body_blow'), fx: { kind: 'punch' }, sound: 'punch' }, { anim: 'uppercut', fx: 'slam', sound: 'heavyPunch' }),
+  // Calisto, o Obcecado: a Interventus duas vezes e a pistola colada no peito
+  calisto_enigma: scene({ ...S('slash_h', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('thrust', 0.3), fx: { kind: 'stab' }, sound: 'bladeHit' }, { anim: 'point', fx: 'pointBlank', sound: 'rifleShot' }),
   verissimo: scene({ ...S('thrust'), fx: { kind: 'stab' }, sound: 'bladeHit' }, { ...S('slash_h_back'), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'slash_v', fx: 'pointBlank', sound: 'shotgun' }),
   // Visão Traumática: chicotada de cabo, puxa o rosto do alvo para perto da máscara (a câmera fecha na máscara, que
   // enche a tela) e a Energia empurra a mente para longe

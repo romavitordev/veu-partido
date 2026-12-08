@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "Ładowanie",
   "remap.ol.lock": "namierzanie",
   "menu.foot_keys_custom": "Klawiatura: P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "DALEJ",
+  "dialogue.skip": "POMIŃ",
+  "scene.espreitador_copias.1": "To były kopie. Prawdziwe coś wciąż czeka dalej.",
+  "scene.espreitador_copias.2": "To nikt nie otwiera drzwi sam. Idziemy razem.",
+  "scene.espreitador_copias.3": "Więc sam. Każde drzwi to hazard.",
+  "scene.espreitador_copias.4": "Następne drzwi. Nie spuszczaj oka z ciemności.",
 };

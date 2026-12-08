@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v6.6.0**.
+Versão atual do jogo: **v6.7.0**.
 
 > **Kits refeitos (v6.5.0):** nove personagens com kits que eram só buffs genéricos ganharam mecânicas próprias —
 > Veríssimo (ordens e flancos), Boris (carga segurada, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas
@@ -36,6 +36,13 @@ Versão atual do jogo: **v6.6.0**.
 > iai: corta primeiro quem atacar), **Amalia** (tiro perfeito ao soltar o arco na hora em que a barra enche), **Aghata**
 > (Leitura de Rituais copia o último ritual do adversário), **Cristopher** (Levanta, Grandão! vira queda ensaiada
 > passiva) e **Kaiser** (sem a Nebulosa, 5 habilidades). Todos entre 35% e 65% na bateria CPU × CPU.
+>
+> **Calisto em duas versões (v6.7.0):** **Calisto Besatt** (SDOL: punhos, Tradução dos Sinais, Café Forte, Passagem
+> Secreta, Bíper Falso; Transformação Café Demais) e **Calisto, o Obcecado** (Enigma do Medo: Interventus e pistola,
+> Esconder dos Olhos, Embaralhar, Explosão ritual; Transformação Imersão), ao lado do Arnaldo (RB/LB troca a versão).
+> Os Cinco subiram acima das Escriptas na seleção. **Carniçal** refeito (Pancada Poderosa com salto, O Bote). No Outro
+> Lado, a rota nunca tem 3 salas pesadas seguidas e sempre dá um respiro antes do chefe; cenas de diálogo entre salas;
+> Sino Amaldiçoado e Jarro de Abelhas na Vigília de Samhain. `npm run smoke` roda o teste de fumaça no navegador.
 
 > Jogo **fan made**: projeto de fã sem fins lucrativos, baseado em *Ordem Paranormal* (Cellbit). Não é um jogo oficial.
 
@@ -46,7 +53,13 @@ npm install
 npm run dev      # abre em http://localhost:5173 (ou a porta indicada)
 npm run check    # verifica as regras do elenco (dano, X/Y da Injustiça, Kian sem armas…)
 npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
+npm test         # testes automáticos (Node)
+npm run smoke    # teste de fumaça: abre o jogo num navegador do Playwright, joga cada fase do Outro Lado e uma luta
+                 # e falha se aparecer erro no console (rodar antes de lançar; `-- --headed` mostra a janela)
 ```
+
+O teste de fumaça usa o Chromium do Playwright: depois do `npm install`, rode uma vez `npx playwright install chromium`.
+Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mais lento: o carregamento leva minutos).
 
 - **[HABILIDADES.md](HABILIDADES.md)** — todos os golpes e habilidades com números (gerado dos dados).
 - `gallery.html` — mostra todos os modelos e animações (ferramenta de desenvolvimento).
@@ -154,11 +167,11 @@ npm run moves    # regenera HABILIDADES.md a partir dos dados dos personagens
 
 ## Elenco
 
-**76 lutadores em 11 equipes:**
+**78 lutadores em 11 equipes:**
 
-- **Ordo Realitas (17):** Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (19):** Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
-  Arnaldo Fritz.
+  Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.
 - **Os Cinco (6):** Xande, Guizo, Lírio, Dara, Chico, Morato.
 - **Mascarados (7):** Dalmo, Aguiar, Jae, Kemi, Labirinto, Henri, Juan.
@@ -210,6 +223,8 @@ A tabela abaixo detalha os primeiros lutadores; os golpes e números de **todos*
 | CRISTINO | Transtornados | Sangue | Espingarda Socadeira (chumbo grosso, recarga longa; o tiro detona os lampiões em cadeia) | ○ Lampião Explosivo (fogo no chão) · □ Trilha de Lampiões (até 3) · L2 Corda do Telhado · R2+△ Decepar (sangra) | Odeio Gente Barulhenta (lampiões em cerco, a contagem até três e o tiro) · **Transformação:** Tocado pela Coroa → **CRISTINO DESERTOR** até o fim do round (rifle sem recarga, lampiões maiores, sente a intenção do adversário) | Couro Curtido (segura empurrão e desgaste na defesa) |
 | CRISTOPHER | Ordo Realitas | Sangue | Cena de Ação (mergulho de dublê que quebra a defesa) | ○ Suplex de Dublê · □ Direção Avançada (o carro atropela) · L2 Levanta, Grandão! (cura) · R2+△ A Muralha | Por Você, Filho! (a sequência de chutes de dublê) · **Transformação:** Último Sacrifício até o fim do round (quanto menos vida, mais força física — de +25% a +80% —, quase não recua, mas a vida escoa de 3 a 5 por segundo sem matar sozinha) | Couro de Dublê (segura empurrão e desgaste) · Mão Pesada |
 | ARNALDO FRITZ | Ordo Realitas | Energia | Emissor de Pulsos Paranormais (atrai e emenda a estocada; trás + □ afasta) | ○ Finta Teatral (quebra a defesa; abre a cena) · □ Pulso Paranormal (atrai longe / joga longe perto) · × Rodopio da Fita · L2 Ator ⇄ Aniquilador (postura: golpes +20% e mais rápidos, sem finta) · △ Ensaio Geral (apanhou na janela: cai de mentira, rola até as costas e corta) | Ato Final (execução teatral: reverência, avanço esquivável, 4 golpes e o impacto chega depois) · **Transformação:** A Relíquia do Relógio → **O ANFITRIÃO** até o fim do round (Disparo do Caos de 8 cores, Regra do Caos, Multiplicação, Distorção, Tempo Distorcido, Jogo do Orfanato, Botão do Anfitrião, □ + direção: Chicotada do Caos / Tradição de Família / A Plateia; especial O Jogo do Anfitrião — a roleta; passiva Percepção Anacrônica) | Ator (a finta abre a cena; 4 golpes = Ato Final, a próxima habilidade com dano dobrado) |
+| CALISTO BESATT | Ordo Realitas | Conhecimento | Sinais Traduzidos (2 sigilos) | △+L2 Tradução dos Sinais (marca o ponto fraco) · R2+△ Café Forte · △+× Passagem Secreta (some e reaparece com um soco) · R2+× Bíper Falso ("mensagem do Morato") | Sinais Decifrados · **Transformação:** Café Demais (PROPOSTA) | Afinidade com Conhecimento · Leitura de Combate (cada golpe defendido marca) |
+| CALISTO, O OBCECADO | Ordo Realitas · Culto do Medo | Conhecimento | Pistola (a Interventus no corpo a corpo) | △+L2 Esconder dos Olhos · R2+△ Embaralhar · R2+× Explosão (o círculo em volta dele: lança, quebra a defesa e o empurra para trás) · △+○ Interventus (avanço que quebra a defesa) | Até o Outro Final (cortes, tiros e "Qual é o seu maior medo?") · **Transformação:** Imersão | Afinidade com Conhecimento · Conjuração Verdadeira (rituais mais baratos) |
 | SENHOR VERÍSSIMO | Ordo Realitas | Medo | Escopeta de Varredura (leque forte de perto) | ○ Inteligência Estratégica (ordens: Avançar / Segurar / Flanquear) · □ Brecha na Guarda (flancos que quebram a defesa) · × Em Seu Caminho (intercepta quem avança) · L2 Estrategista (passo até o flanco) | Oficial Comandante · trás + ○ Olhos Sempre Abertos! (bloqueia e contra-ataca) · Despertar: Líder da Ordo Realitas | Segredo de Veríssimo (o primeiro golpe fatal da partida o deixa com 1 de vida) · Jaqueta de Veríssimo (anula o primeiro lançamento do round) · Bloqueio Perfeito maior |
 | MIA | Ordo Realitas | Conhecimento | Luz Paranormal (o facho verde da lanterna) | ○ Lupi, Pega! (mordida, sangra) · □ Lanterna de Luz Paranormal (cega quem olha) · L2 Déjà Vu (volta 5 s no tempo e recupera metade da vida perdida) · R2+△ Perito · R2+× Lupi, Late! (atordoa de medo) | Enigma do Medo (Espada Sombria com o Lupi) · **Transformação:** O Outro Final até o fim do round | O Lupi morde de vez em quando nos golpes dela |
 

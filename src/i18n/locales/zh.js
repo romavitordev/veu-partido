@@ -519,4 +519,10 @@ export default {
   "remap.ol.carga": "充能",
   "remap.ol.lock": "锁定目标",
   "menu.foot_keys_custom": "键盘：P1 {m1} + {b1} · P2 {m2} + {b2}",
+  "dialogue.next": "继续",
+  "dialogue.skip": "跳过",
+  "scene.espreitador_copias.1": "那些只是复制品。真正的东西还在前面等着。",
+  "scene.espreitador_copias.2": "那就谁也别单独开门。我们一起走。",
+  "scene.espreitador_copias.3": "那就一个人吧。每扇门都是一场赌博。",
+  "scene.espreitador_copias.4": "下一扇门。别让黑暗离开你的视线。",
 };

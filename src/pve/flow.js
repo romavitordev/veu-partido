@@ -420,6 +420,7 @@ export function createPveFlow(ctx) {
         renderer, audio, input, hud, playerDef: def, teamDefs, run: a, profile: { tree: d1.tree || {}, discovered: data.discovered || [] }, dungeonId: D.id,
         coopDef, coopTeam: coopDef ? (a.coop.team || []).map(byId).filter(Boolean) : [], coopProfile: coopDef ? { tree: d2.tree || {} } : null,
         net: net0 ? { slot: game.net.slot } : null,
+        portraits,
         onEnd: (r) => onDungeonEnd(dungeon, r),
       });
     } catch (e) { failed = e; } finally { Math.random = nativeRandom; }
