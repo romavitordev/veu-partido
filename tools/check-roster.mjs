@@ -393,7 +393,7 @@ ok(mas.abilities.some((a) => a.id === 'pavorAnormal' && a.stun > 0) && ['oneByOn
   ok(dec && dec.type === 'heavyBlow' && dec.bleed && dec.noHeal && dec.lowBonus, 'Joui (Shi no Kage): Decepar (sangra, ferida aberta, decapita na vida baixa)');
   ok(sk.special.name === 'Shi no Kage' && sk.passives.some((p) => p.type === 'disarmStrike'), 'Joui (Shi no Kage): especial Shi no Kage e Técnica Secreta (Desarmar) passiva');
   const mi = mas.abilities.find((a) => a.id === 'tomadoPeloOdio');
-  ok(mi && mi.type === 'selfBuff' && mi.meleeBleed && mi.redAura && !sk.abilities.some((a) => a.id === 'tomadoPeloOdio'), 'Joui mascarado: Tomado pelo Ódio (poderes da máscara, sangramento leve); não existe na forma sem máscara');
+  ok(mi && mi.type === 'arenaCounterStance' && mi.iai && mi.rage && mi.rage.meleeBleed && !sk.abilities.some((a) => a.id === 'tomadoPeloOdio'), 'Joui mascarado: Tomado pelo Ódio é o iai (postura de saque que corta primeiro e acende o ódio); não existe na forma sem máscara');
   const kc = getForm('kian_calamidade');
   ok(kc.abilities.some((a) => a.type === 'abductBeam') && kc.abilities.find((a) => a.id === 'laminaMedo').dying && kc.abilities.find((a) => a.id === 'teletransporte').cooldown < get('kian').abilities.find((a) => a.id === 'teletransporte').cooldown, 'Kian de Calamidade: kit próprio (Suspender, Lâmina que deixa MORRENDO, Teletransporte sem esforço)');
   const rn = get('kian').abilities.find((a) => a.id === 'rejeitarNevoa');
@@ -662,8 +662,8 @@ ok(!COMBAT.powered && ROSTER.every((c) => !(c.abilities || []).some((a) => a.inp
   const ab = (t) => cr.abilities.find((a) => a.type === t);
   ok(cr && cr.origin === 'Ordo Realitas' && cr.element === 'sangue' && cr.melee.strikes.at(-1).anim === 'spin_kick' && cr.ranged.type === 'dashStrike' && cr.ranged.guardCrush,
     'Cristopher: Ordo Realitas (Sangue), de punhos, fecha com o chute giratório e o □ Cena de Ação (mergulho que quebra a defesa)');
-  ok(ab('arenaGrab') && ab('stuntCar') && ab('stuntCar').damage > 0 && ab('healOverTime') && ab('heavyProtection') && cr.passives.some((p) => p.type === 'thickSkin'),
-    'Cristopher: Suplex de Dublê, Direção Avançada (o carro), Levanta Grandão!, A Muralha e o Couro de Dublê');
+  ok(ab('arenaGrab') && ab('stuntCar') && ab('stuntCar').damage > 0 && !ab('healOverTime') && cr.passives.some((p) => p.type === 'stuntFall') && ab('heavyProtection') && cr.passives.some((p) => p.type === 'thickSkin'),
+    'Cristopher: Suplex de Dublê, Direção Avançada (o carro), Levanta Grandão! (passiva de queda ensaiada), A Muralha e o Couro de Dublê');
   ok(cr.special.name === 'Por Você, Filho!' && cr.awakening.type === 'awakenMode' && cr.awakening.name === 'Último Sacrifício' && cr.awakening.drain > 0 && cr.awakening.drainFloor >= 1 && cr.awakening.lowHealth && cr.awakening.lowHealth.max > cr.awakening.lowHealth.min,
     'Cristopher: especial Por Você, Filho! e a Transformação Último Sacrifício (quanto menos vida, mais força física; a vida escoa sem matar sozinha)');
 }

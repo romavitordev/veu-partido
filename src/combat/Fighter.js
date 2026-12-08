@@ -146,6 +146,9 @@ export class Fighter {
     this.crowd = 0; // PLATEIA (Dalmo)
     this.crowdAt = 0;
     this.painAcc = 0; // Endorfina (Celestine)
+    this.copiedRitual = null; // Leitura de Rituais (Aghata): a cópia some no fim do round (e o cartão volta ao nome)
+    if (this.abilityLabel && this.abilityLabel.leituraRituais) this.abilityLabel = { ...this.abilityLabel, leituraRituais: null };
+    this.stuntFallCd = 0; // Levanta, Grandão! (Cristopher)
     if (this.input) this.input.swapButtons = false; // o Código (Celestine) não passa de um round para o outro
     this.deathGuardUsed = false; // Paramédico (Dara): a proteção vale uma vez por round
     this.gritSaid = false; // Veterano (Gaius): o aviso uma vez por round
@@ -2583,6 +2586,8 @@ export class Fighter {
     this.world.fx.flash(this.chestPos(), { color: r.color ?? 0xffffff, size: 3, life: 0.18 });
     this.notify(r.label || 'PODE VIR!', true);
     this.setState('ability');
+    // IAI (Joui, Tomado pelo Ódio): em vez de agarrar, ele saca primeiro (combat/jouiPowers.js)
+    if (r.iai) { this.seq = ABILITY_TYPES.iaiRiposte.start(this, r, this.world, attacker); return; }
     this.seq = ABILITY_TYPES.arenaGrab.start(this, r.riposte, this.world);
   }
 
@@ -2732,6 +2737,10 @@ export class Fighter {
     // H.mustFill (os ARCOS — dono, 2026-11-28: "sem cooldown, o cooldown será essa barra tendo que ser segurada até o
     // final pra flecha sair"): a flecha só sai com a barra CHEIA; soltar antes desarma o arco e nada sai
     const cpuWant = this.input && this.input.cpu ? (H.mustFill ? 1 : 0.35 + Math.random() * 0.65) : null;
+    // H.sweet (MIRA EM BARRA, Amalia — v6.5.x, PROPOSTA): soltar logo que a barra enche (dentro de sweet.window s) é o
+    // TIRO PERFEITO (dano × sweet.damage); segurou demais, sai o tiro cheio comum. A CPU acerta o ponto às vezes.
+    const S = H.sweet;
+    const cpuSweet = cpuWant != null && S ? (Math.random() < (S.cpuChance ?? 0.5) ? 0 : S.window + 0.05) : 0;
     this.holdChannel = true;
     let t = 0;
     let fullT = 0;
@@ -2746,13 +2755,14 @@ export class Fighter {
         self.vel.z = 0;
         const k = Math.min(1, t / H.max);
         bar.set(k);
+        bar.perfect = !!(S && k >= 1 && fullT <= S.window); // a janela do TIRO PERFEITO: a barra fica dourada e cresce
         bar.update(dt);
         if (k >= 1) {
           fullT += dt;
           if (!wasFull) { wasFull = true; self.world.audio.play('ready', { volume: 0.7 }); self.world.fx.flash(self.chestPos(), { color: H.color ?? 0xffc840, size: 1.6, life: 0.15 }); }
         }
         const held = self.input && self.input.held.ranged;
-        const release = (cpuWant != null ? k >= cpuWant : !held && t >= (H.min ?? 0.12)) || fullT >= (H.auto ?? 1.2);
+        const release = (cpuWant != null ? k >= cpuWant && fullT >= cpuSweet : !held && t >= (H.min ?? 0.12)) || fullT >= (H.auto ?? 1.2);
         if (!release) return false;
         finish();
         if (H.mustFill && k < 1) {
@@ -2765,13 +2775,14 @@ export class Fighter {
         // k = 0 (toque rápido) → o arremesso normal; k = 1 → o carregado inteiro
         const q = Math.max(0, (k - 0.15) / 0.85);
         const full = k >= 1;
+        const perfect = !!(S && full && fullT <= S.window && fullT < (H.auto ?? 1.2));
         const rr = {
           ...r,
           hold: null,
           // toque rápido: o arremesso normal inteiro; segurou o bastante, a lança já está armada e só sai
           anim: k >= 0.3 ? H.release || r.anim : r.anim,
           windup: k >= 0.3 ? H.releaseWindup ?? r.windup : r.windup,
-          damage: Math.round(r.damage * (1 + ((H.damage ?? 1.8) - 1) * q)),
+          damage: Math.round(r.damage * (1 + ((H.damage ?? 1.8) - 1) * q) * (perfect ? S.damage ?? 1.4 : 1)),
           speed: r.speed * (1 + ((H.speed ?? 1.4) - 1) * q),
           knockback: (r.knockback || 0) * (1 + ((H.knockback ?? 1.6) - 1) * q),
           radius: r.radius * (full ? (H.radius ?? 1.3) : 1),
@@ -2780,7 +2791,8 @@ export class Fighter {
           hitstun: (r.hitstun || 0.4) * (full ? H.fullHitstun ?? 1.4 : 1),
           charged: q,
         };
-        if (full && H.label !== false) self.notify(H.label || 'ARREMESSO CARREGADO!', true);
+        if (perfect) { self.notify(S.label || 'TIRO PERFEITO!', true); self.world.fx.flash(self.chestPos(), { color: S.color ?? 0xffffff, size: 2.2, life: 0.18 }); self.world.audio.play('perfectBlock', { volume: 0.6, pitch: 1.4 }); }
+        else if (full && H.label !== false) self.notify(H.label || 'ARREMESSO CARREGADO!', true);
         self.seq = null;
         self.launchRanged(rr, intent, variant);
         return false; // a sequência nova (launchRanged) assume
@@ -3519,6 +3531,23 @@ export class Fighter {
       d.tech = { dir, t0: this.stateTime };
       this.anim.play('tech_roll', { restart: true, duration: D.techTime });
       this.world.audio.play('jump', { volume: 0.5 });
+      return;
+    }
+    // LEVANTA, GRANDÃO! (Cristopher, passiva — Experiência de Dublê; v6.5.x PROPOSTA): queda ensaiada — ele mesmo rola
+    // para longe na hora do levantar rápido, sem apertar nada, e sacode um pouco de vida; recarrega em `cooldown` s
+    const sf = (this.def.passives || []).find((p) => p.type === 'stuntFall');
+    if (sf && this.stateTime >= D.techFrom && !(this.stuntFallCd > 0)) {
+      const opp = this.opponent;
+      const dir = opp ? new THREE.Vector3().subVectors(this.pos, opp.pos).setY(0) : forwardFromYaw(this.yaw).negate();
+      if (dir.lengthSq() < 1e-6) dir.copy(forwardFromYaw(this.yaw).negate());
+      dir.setY(0).normalize();
+      d.tech = { dir, t0: this.stateTime };
+      this.stuntFallCd = sf.cooldown ?? 6;
+      if (sf.heal) this.health = Math.min(this.maxHealth, this.health + sf.heal);
+      this.anim.play('tech_roll', { restart: true, duration: D.techTime });
+      this.world.audio.play('jump', { volume: 0.5 });
+      this.notify(sf.label || 'LEVANTA, GRANDÃO!', true);
+      this.world.fx.burst(new THREE.Vector3(this.pos.x, 0.2, this.pos.z), { count: 10, color: sf.color ?? 0xb8a890, kind: 'smoke', speed: 1.6, life: 0.45, size: 0.4 });
       return;
     }
     // TREINADA EM ATLETISMO (Carina, cânone: levantar é ação livre): fica menos tempo no chão e levanta mais rápido

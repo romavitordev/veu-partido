@@ -100,8 +100,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Encara o adversário e libera uma manifestação de medo: quem estiver à frente fica paralisado por um instante, vulnerável a combo.
 - **Portal das Sombras** — △ + L2 / Y + LT · custo 22 · cooldown 11 s · dano 72 · alcance 14 m
   Crava a katana na própria sombra: um portal de sombra abre debaixo do adversário e a lâmina sobe dele cortando e lançando para o alto (não dá para defender — saia de cima do portal). A katana volta para a mão por outro portal.
-- **Tomado pelo Ódio** — R2 + × / RT + A · custo 25 · cooldown 18 s
-  Tomado pelo ódio, ativa os poderes da máscara: entra na postura de saque, a aura vermelha acende e por 6 s ele bate 20% mais forte, ataca e anda mais rápido, e cada corte faz o alvo sangrar de leve.
+- **Tomado pelo Ódio** — R2 + × / RT + A · custo 20 · cooldown 12 s
+  Postura de saque: parado, a katana na bainha. Se um golpe físico ou habilidade vier de frente, ele saca primeiro — corte que não dá para defender (75, faz sangrar) — e o ódio acende: 4 s 20% mais forte e mais rápido, cada corte sangrando. Não segura projéteis nem especiais; no vazio, fica aberto.
 - **Pavor Anormal** — △ + □ / Y + X · custo 20 · cooldown 14 s · dano 25
   Risca no chão o Símbolo de Conhecimento e Medo: quem pisar nele toma dano de Conhecimento e fica paralisado de pavor.
 - **Passiva — Decepar:** finalizador +30% em quem está com menos de 20% de vida
@@ -153,10 +153,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Ergue a câmera fotográfica, recua um passo e dispara o flash: quem estiver à frente e olhando para ele fica CEGO por 2 s (a guarda cai) e ATORDOADO por 1,2 s, e todo inimigo menor no clarão fica parado. De costas ou esquivando na hora, escapa.
 - **Sentir Através "Dendrobium"** — R2 + △ / RT + Y · custo 22 · cooldown 16 s · alcance 18 m
   O Símbolo da Absorção acende no olho dele e as raízes roxas sobem pelo alvo (dá para esquivar) até a flor de muitos olhos abrir acima da cabeça dele: por 8 s o Kaiser VÊ PELOS OLHOS DELE — cada ataque que o alvo começa acende o aviso no Kaiser, o Bloqueio Perfeito fica bem mais fácil (e deixa o alvo aberto por mais tempo) e os tiros da M4 procuram o alvo.
-- **Balas Amaldiçoadas** — R2 + × / RT + A · custo 25 · cooldown 11 s
+- **Balas Amaldiçoadas** — △ + L2 / Y + LT · custo 25 · cooldown 11 s
   Saca a Desert Eagle e dispara três balas amaldiçoadas com Energia, que procuram o alvo.
-- **Granada "Nebulosa"** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
-  A granada que a Erin fez para ele: explode numa nuvem que deixa o inimigo lento e engole os tiros.
 - **Baforada Cinerária** — △ + □ / Y + X · custo 20 · cooldown 12 s
   Sopra uma nuvem de névoa à frente: engole projéteis inimigos, deixa o inimigo lento e sem regenerar energia dentro dela.
 - **Acácia** — △ + ○ / Y + B · custo 25 · cooldown 13 s · dano 70 · alcance 18 m
@@ -302,8 +300,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Arremessa três facas banhadas em sangue, em leque, que se curvam atrás do alvo e VOLTAM para a mão — a que errou na ida ainda pode acertar na volta.
 - **Passagem de Conhecimento** — R2 + × / RT + A · custo 25 · cooldown 14 s · alcance 14 m
   Troca de mente com o adversário por um instante: os dois trocam de lugar e ele volta desorientado, de costas e atordoado.
-- **Leitura de Rituais** — R2 + △ / RT + Y · custo 20 · cooldown 16 s
-  Abre o grimório e lê os rituais do adversário antes de eles chegarem: por 7 s recebe 40% menos dano de rituais e especiais.
+- **Leitura de Rituais** — R2 + △ / RT + Y · custo 0 · cooldown 1 s
+  Abre o grimório no último ritual que o adversário usou e o copia (15 de sanidade; enquanto lê, 4 s com 40% menos dano de rituais e especiais). Apertar de novo conjura a cópia uma vez, pagando o custo do ritual original. Só rituais; a cópia some no fim do round.
 - **Passiva — Colar Banhado em Sangue:** −20% de dano de Sangue; rituais de Sangue +10%; sangramento 15% mais forte
 - **Passiva — Identificação Macabra:** não perde o rastro de quem fica furtivo e vê o sigilo de Sangue debaixo do verdadeiro no meio de clones e ilusões
 
@@ -807,9 +805,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Avança, agarra o adversário pela cintura, dá duas joelhadas e o arremessa por cima da cabeça contra o chão — a queda ensaiada que dói de verdade. Não dá para defender, só esquivar.
 - **Direção Avançada** — △ + □ / Y + X · custo 30 · cooldown 16 s · dano 78
   Assobia, e o carro dele vem derrapando por trás numa cena de dublê; ele se joga para o lado no último instante e o carro atropela quem estiver na frente. Quebra a defesa e joga longe.
-- **Levanta, Grandão!** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
-  A Experiência de Dublê: sacode a poeira, estala o pescoço e recupera vida rápido — quem caiu de prédio em filme não fica no chão.
-- **A Muralha** — R2 + △ / RT + Y · custo 25 · cooldown 20 s
+- **A Muralha** — △ + L2 / Y + LT · custo 25 · cooldown 20 s
   Se planta na frente de tudo como fazia pela equipe: por 7 s recebe 30% menos dano e aguenta 3 golpes sem recuar, mas anda um pouco mais devagar.
 
 ### Especial: Por Você, Filho!

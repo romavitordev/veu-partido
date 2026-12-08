@@ -120,7 +120,7 @@ export default {
     {
       id: 'balasAmaldicoadas',
       name: 'Balas Amaldiçoadas',
-      input: 'block+jump', // R2 + × / RT + A
+      input: 'carga+dodge', // △ + L2 / Y + LT (era R2 + ×; a Nebulosa saiu do kit)
       type: 'cursedShots',
       description: 'Saca a Desert Eagle e dispara três balas amaldiçoadas com Energia, que procuram o alvo.',
       energyCost: 25,
@@ -129,23 +129,6 @@ export default {
       interval: 0.16,
       count: 3,
       projectile: { visual: 'cursedSniper', color: 0xa46bff, speed: 60, range: 30, radius: 0.35, damage: 30, knockback: 1.5, hitstun: 0.3, homing: 1.4, cursed: true, kind: 'ability', element: 'energia', hitSound: 'impact' },
-    },
-    {
-      id: 'nebulosa',
-      name: 'Granada "Nebulosa"',
-      input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'throwProjectile',
-      description: 'A granada que a Erin fez para ele: explode numa nuvem que deixa o inimigo lento e engole os tiros.',
-      energyCost: 20,
-      cooldown: 16,
-      anim: 'throw_r',
-      windup: 0.3,
-      recovery: 0.3,
-      startSound: 'grenadePin',
-      projectile: {
-        visual: 'grenade', color: 0x7ad0ff, speed: 15, range: 15, radius: 0.4, gravity: 18, damage: 0, lobTo: 'feet', trail: 0x6a6460,
-        explode: { radius: 2.2, damage: 30, knockback: 1, color: 0x9ac8ff, mist: { radius: 3.4, duration: 5, slow: 0.35, enemyRegen: 0.5, eatsProjectiles: true, color: 0x8a6ab0 } },
-      },
     },
     {
       id: 'baforada',

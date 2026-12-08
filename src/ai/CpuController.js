@@ -180,6 +180,10 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'flankStep' && distance > 5) return 0; // Estrategista: o passo até o flanco é curto
   if (a.type === 'scannerMine' && distance > 6) return 0.2; // a mina vale onde o adversário vai pisar
   if (a.type === 'suppressFire' && (distance < 3 || distance > 15)) return 0; // Supressão: meia distância
+  // POSTURA DE CONTRA como habilidade (Bran, Fergus, o iai do Joui): só com o golpe vindo e o adversário perto
+  if (a.type === 'arenaCounterStance') return distance < (a.reach ?? 3) + 0.5 && (threat || opp.state === 'attack') ? 2 : distance < 3 ? 0.2 : 0;
+  // LEITURA DE RITUAIS (Aghata): com cópia guardada, conjura; sem cópia, só lê depois que o adversário usou um ritual
+  if (a.type === 'ritualCopy') return f.copiedRitual ? (distance < 9 ? 1.2 : 0.3) : opp.lastAbilityId && !(f.cooldowns[a.id] > 0) ? 0.5 : 0;
   // CÓDIGO (Celestine): troca os botões do adversário — de meia distância, para emendar a traição logo depois
   if (a.type === 'codeWhisper') return opp.findBuff?.('codigo') || distance > (a.range || 10) - 1 ? 0 : distance < 5 ? 1.4 : 0.6;
   // FALA IMPONENTE (Balu): a zona nasce em volta dele — só com o adversário perto (dentro do círculo)

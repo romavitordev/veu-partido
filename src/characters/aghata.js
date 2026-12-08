@@ -110,22 +110,21 @@ export default {
       color: 0xe8c070,
     },
     {
-      // cânone: ela aprendeu a "ler" rituais, entendendo como funcionam sem transcender
+      // cânone: ela aprendeu a "ler" rituais, entendendo como funcionam sem transcender. v6.5.x (PROPOSTA): a leitura
+      // COPIA o último ritual do adversário para ela usar uma vez (combat/aghataPowers.js)
       id: 'leituraRituais',
       name: 'Leitura de Rituais',
       input: 'block+carga', // R2 + △ / RT + Y
-      type: 'selfBuff',
-      buffType: 'ritualReading',
-      label: 'LEITURA DE RITUAIS',
+      type: 'ritualCopy',
       anim: 'concentrate',
-      animTime: 0.8,
       showProp: 'grimoire', // abre o grimório
-      description: 'Abre o grimório e lê os rituais do adversário antes de eles chegarem: por 7 s recebe 40% menos dano de rituais e especiais.',
-      energyCost: 20,
-      cooldown: 16,
-      duration: 7,
+      description: 'Abre o grimório no último ritual que o adversário usou e o copia (15 de sanidade; enquanto lê, 4 s com 40% menos dano de rituais e especiais). Apertar de novo conjura a cópia uma vez, pagando o custo do ritual original. Só rituais; a cópia some no fim do round.',
+      energyCost: 0,
+      readCost: 15,
+      cooldown: 1,
+      castCooldown: 14,
+      duration: 4,
       takenMult: 0.6,
-      takenKinds: ['ability', 'special'],
       color: 0xe8c070,
     },
   ],

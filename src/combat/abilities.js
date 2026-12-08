@@ -94,6 +94,8 @@ import { DALMO_GLORY_TYPES } from './dalmoPowers.js';
 import { KEMI_TYPES, linkKemi } from './kemiPowers.js';
 import { BALU_TYPES } from './baluPowers.js';
 import { CELESTINE_TYPES } from './celestinePowers.js';
+import { JOUI_TYPES } from './jouiPowers.js';
+import { AGHATA_TYPES, linkAghata } from './aghataPowers.js';
 import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
@@ -4652,7 +4654,7 @@ export function applySelfBuff(f, a, world) {
 
 // REJEITAR NÉVOA (Kian): o que não é ritual não passa pela conjuração contínua — técnicas de arma, granadas, armadilhas
 // mecânicas, golpes de força e o Especial em Equipe. `a.ritual === false` numa habilidade também tira ela da regra.
-const NOT_RITUAL = new Set(['throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper']);
+const NOT_RITUAL = new Set(['throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper', 'ritualCopy']);
 
 // os estados ruins que o Mateo (Joui com a Shi no Kage) fecha na hora
 const CLEANSE = new Set(['silenced', 'bleed', 'noHeal', 'dying', 'aging', 'burn', 'blind', 'deaf', 'ritualWeak', 'curseSlow', 'lodoWeak', 'withered', 'deathMark', 'impaled', 'grabSlow', 'chaosSlow']);
@@ -5128,7 +5130,7 @@ export const DALMO_TYPES = {
       const st = (f.counterStance = { active: false, reach: a.reach, def: a });
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
-      f.anim.play('arena_wall', { restart: true, duration: w1 + a.recovery });
+      f.anim.play(a.stanceAnim || 'arena_wall', { restart: true, duration: w1 + a.recovery });
       world.audio.play('carga', { volume: 0.5, pitch: 0.55 });
       tl.each((t) => {
         f.vel.x = 0;
@@ -5161,8 +5163,11 @@ Object.assign(ABILITY_TYPES, CINCO_TYPES); // Os Cinco: Paramédico, mina e Scan
 linkCinco(ABILITY_TYPES);
 Object.assign(ABILITY_TYPES, KEMI_TYPES); // a Kemi: tambor do .38 e o ponto fraco da Perita (combat/kemiPowers.js)
 linkKemi(ABILITY_TYPES);
-Object.assign(ABILITY_TYPES, BALU_TYPES);
-Object.assign(ABILITY_TYPES, CELESTINE_TYPES); // a Celestine: o Código troca os botões (combat/celestinePowers.js) // o Balu: a Fala Imponente vira zona (combat/baluPowers.js)
+Object.assign(ABILITY_TYPES, BALU_TYPES); // o Balu: a Fala Imponente vira zona (combat/baluPowers.js)
+Object.assign(ABILITY_TYPES, CELESTINE_TYPES); // a Celestine: o Código troca os botões (combat/celestinePowers.js)
+Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio (combat/jouiPowers.js)
+Object.assign(ABILITY_TYPES, AGHATA_TYPES); // a Aghata: a Leitura de Rituais copia o ritual do adversário (combat/aghataPowers.js)
+linkAghata(ABILITY_TYPES, (a) => !!a && a.ritual !== false && !NOT_RITUAL.has(a.type) && a.type !== 'ritualCopy');
 Object.assign(ABILITY_TYPES, DALMO_GLORY_TYPES); // o Dalmo: A Glória Era Viciante gasta a PLATEIA (combat/dalmoPowers.js)
 Object.assign(ABILITY_TYPES, GAIUS_TYPES); // o Gaius: Anular (janela) e Formação (combat/gaiusPowers.js)
 Object.assign(ABILITY_TYPES, ARNALDO_TYPES); // o Arnaldo: a postura Ator/Aniquilador e o Ensaio Geral (combat/arnaldoPowers.js)

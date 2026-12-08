@@ -191,9 +191,25 @@
     - [x] A fila da bateria (`dev/balance.js`) agora roda em ORDEM ALFABÉTICA do nome (pedido do dono, 2026-12-08).
   - [ ] Próximos da lista (prioridade média): **Carniçal** (juntar os dois golpes pesados e criar o bote que
         gruda e morde).
-  - [ ] Prioridade baixa: Kaiser (tirar a Nebulosa, ficar com 5), Joui (iai real no Tomado pelo Ódio), Amalia (mira em
-        barra no arco), Aghata (copiar ritual), Cristopher (Levanta, Grandão! passiva).
-  - [ ] Dalmo no Outro Lado (`dev/pveBattery.js`) e o bloco do README/Sobre na próxima release.
+  - [x] **Prioridade baixa feita** (pedido do dono, 2026-12-08; números PROPOSTA; bateria de 80 lutas, dois lados):
+    - [x] **Kaiser:** sem a Nebulosa (o arremesso é da Erin), 5 habilidades; as Balas Amaldiçoadas foram para o △ + L2.
+          Bateria **56%**.
+    - [x] **Joui:** Tomado pelo Ódio virou IAI (`arenaCounterStance` com `iai`, `combat/jouiPowers.js`): postura de saque;
+          o golpe físico/habilidade que vier de frente não entra, ele corta primeiro (75, sem defesa, sangra) e o ódio
+          acende por 4 s (+20%, mais rápido, cortes sangrando). Bateria **40%**.
+    - [x] **Amalia:** mira em barra no arco (`hold.sweet`): soltar nos 0,18 s em que a barra acabou de encher é o TIRO
+          PERFEITO (+40%); a barra fica dourada nessa janela. A CPU acerta metade. Bateria **64%**.
+    - [x] **Aghata:** Leitura de Rituais copia o último RITUAL do adversário (`ritualCopy`, `combat/aghataPowers.js`):
+          1º toque lê (15 de sanidade + 4 s com 40% menos dano de rituais), 2º toque conjura a cópia pagando o custo do
+          original (recarga 14 s); a cópia some no round novo. Bateria **41%**.
+    - [x] **Cristopher:** Levanta, Grandão! virou passiva de queda ensaiada (`stuntFall`): derrubado, rola e levanta
+          sozinho na hora do levantar rápido e recupera 25 de vida (a cada 6 s). A Muralha foi para o △ + L2. Bateria **65%**.
+    - [x] Conferido no jogo: iai segurou o golpe e acendeu o ódio; a Aghata leu e conjurou a Baforada do Kaiser; o
+          Cristopher levantou rolando com +25 de vida. CPU e `check-roster` atualizados.
+  - [x] **Dalmo no Outro Lado:** sem ajuste limpava a sala (3/3, 56 s) mas perdia 198% da vida no chefe (caiu 2/3) →
+        `PVE_CHAR_TUNE` dalmo 1.15/0.85 → sala 3/3 em 55 s, chefe chega aos 180 s com 16% sobrando, 145% de vida perdida e nenhuma queda (como Joui/Gaius).
+  - [x] README e Sobre com os kits refeitos depois da v6.5.0 (bloco "Mais kits refeitos"; trocar para o número da
+        versão na release).
 
 ### Correções pedidas na v6.4.1 (dono, 2026-12-07)
 - [x] 🐞 **Câmera "batendo no teto" e tela preta no parkour da TV Varminho**: no ar sobre o precipício o chão de

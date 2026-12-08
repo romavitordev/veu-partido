@@ -70,7 +70,7 @@ Implementado: Ataque Volátil carregado (segura o ○; cheio atravessa a defesa)
 
 ### 3. Erin Parker (out/01) — FEITO (v6.5.0, combat/erinPowers.js)
 
-Implementado: Cinto de Granadas (Supernova 2, Nebulosa 2, Luz 1; analógico para trás troca; cargas voltam sozinhas), Granada Cozida (segura o ×; passou do pavio explode na mão) e Amuleto Elétrico ativo (pulso + contra-agarrão por 4 s). A Nebulosa do Kaiser ficou (cânone: foi presente da Erin). A marca que segue o alvo virou um anel no chão na hora do arremesso. Bateria de balanço ainda não rodada.
+Implementado: Cinto de Granadas (Supernova 2, Nebulosa 2, Luz 1; analógico para trás troca; cargas voltam sozinhas), Granada Cozida (segura o ×; passou do pavio explode na mão) e Amuleto Elétrico ativo (pulso + contra-agarrão por 4 s). A Nebulosa do Kaiser ficou (cânone: foi presente da Erin) — depois saiu, a pedido do dono (2026-12-08). A marca que segue o alvo virou um anel no chão na hora do arremesso. Bateria de balanço ainda não rodada.
 
 **Hoje:**
 - 3 granadas `throwProjectile`: Supernova, Nebulosa, Luz
@@ -137,11 +137,11 @@ Implementado (v6.5.0, `combat/gaiusPowers.js`): **Anular** é uma janela de 0,8 
 
 ## Prioridade baixa — identidade boa, um enchimento só
 
-- **Kaiser:** 6 habilidades. A Nebulosa repete o efeito da Baforada Cinerária e o arremesso da Erin; tirar e ficar com 5.
-- **Joui:** **Tomado pelo Ódio** já fala em "postura de saque". Pode virar um **iai real**: postura parada que, se atacada, corta primeiro (`arenaCounterStance`).
-- **Amalia:** o arco é o melhor encaixe para a **mira em barra** no ranged. Arqueiras recentes ainda não têm.
-- **Aghata:** **Leitura de Rituais** (`selfBuff` de redução) pode virar **"copiar ritual"**: lê o último ritual do adversário e o guarda para usar uma vez. Encaixa no grimório e no `existenceTheft`.
-- **Cristopher:** **Levanta, Grandão!** vira passiva de **queda ensaiada**: ao ser derrubado, levanta rolando sem ficar no chão. Libera um espaço.
+- **Kaiser:** 6 habilidades. A Nebulosa repete o efeito da Baforada Cinerária e o arremesso da Erin; tirar e ficar com 5. **Feito (v6.5.x):** sem a Nebulosa; Balas Amaldiçoadas no △ + L2. Bateria 56%.
+- **Joui:** **Tomado pelo Ódio** já fala em "postura de saque". Pode virar um **iai real**: postura parada que, se atacada, corta primeiro (`arenaCounterStance`). **Feito (v6.5.x, `combat/jouiPowers.js`):** corte de 75 sem defesa e 4 s de ódio. Bateria 40%.
+- **Amalia:** o arco é o melhor encaixe para a **mira em barra** no ranged. Arqueiras recentes ainda não têm. **Feito (v6.5.x):** o arco já tinha a barra que precisa encher (dono, 2026-11-28); soltar nos 0,18 s depois de encher é o tiro perfeito (+40%). Bateria 64%.
+- **Aghata:** **Leitura de Rituais** (`selfBuff` de redução) pode virar **"copiar ritual"**: lê o último ritual do adversário e o guarda para usar uma vez. Encaixa no grimório e no `existenceTheft`. **Feito (v6.5.x, `combat/aghataPowers.js`):** lê e guarda, conjura uma vez pagando o custo original. Bateria 41%.
+- **Cristopher:** **Levanta, Grandão!** vira passiva de **queda ensaiada**: ao ser derrubado, levanta rolando sem ficar no chão. Libera um espaço. **Feito (v6.5.x):** passiva `stuntFall` (rola sozinho, +25 de vida, a cada 6 s); A Muralha no △ + L2. Bateria 65%.
 - **Rubens, Fernando, Tristan, Ivete, Carina, Beatrice** (início de novembro): cada um já tem uma marca forte (`blink`, `partnerSwap`, `flameStream`, `pointBlank`, `orpheuFlight`). O resto é `selfBuff` / `healOverTime`. Não é urgente.
 
 ## Mesmo recentes, já repetem enchimento

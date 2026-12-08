@@ -28,6 +28,14 @@ Versão atual do jogo: **v6.5.0**.
 > mais raros (drops, chefe e repetido do gacha pela metade) e a árvore da Aghata 25% mais cara: comprar tudo pede ~330
 > fases no Normal, antes ~160. No HUD, os cartões de habilidade ficaram maiores, o nome cabe inteiro, a recarga não cobre
 > mais o nome e as setas do □ + direção são ↑ ↓ ↔.
+>
+> **Mais kits refeitos (próxima versão):** **Dalmo** (passiva Plateia: agarrões e quedas enchem; A Glória Era Viciante
+> gasta a plateia e dura 4–8 s), **Kemi** (Revólver .38 com tambor de 6 balas; Perita marca o ponto fraco da sniper),
+> **Balu e Lírio** separados (Puxão das Magras; Fala Imponente em zona, Derrubar e Atacar e 110% passivo),
+> **Celestine** (o Código troca os botões do adversário por 1,5 s; Endorfina passiva), **Joui** (Tomado pelo Ódio vira
+> iai: corta primeiro quem atacar), **Amalia** (tiro perfeito ao soltar o arco na hora em que a barra enche), **Aghata**
+> (Leitura de Rituais copia o último ritual do adversário), **Cristopher** (Levanta, Grandão! vira queda ensaiada
+> passiva) e **Kaiser** (sem a Nebulosa, 5 habilidades). Todos entre 35% e 65% na bateria CPU × CPU.
 
 > Jogo **fan made**: projeto de fã sem fins lucrativos, baseado em *Ordem Paranormal* (Cellbit). Não é um jogo oficial.
 

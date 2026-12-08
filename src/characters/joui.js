@@ -132,31 +132,26 @@ export default {
       color: 0xd01830,
     },
     {
-      // R2 + × TOMADO PELO ÓDIO (pedido de 2026-10-26; o nome é do dono — o Joui tomado pelo ódio, como na Mansão): ele já usa a máscara da Seita, mas ATIVA os poderes dela como
-      // os outros Mascarados fazem — sem a cena de pôr a máscara: entra na postura de saque, a aura vermelha dos
-      // Mascarados acende e por alguns segundos ele fica mais forte e mais rápido, e cada corte faz sangrar um pouco.
+      // R2 + × TOMADO PELO ÓDIO (o nome é do dono, 2026-10-26 — o Joui tomado pelo ódio, como na Mansão). v6.5.x: virou um
+      // IAI de verdade (PROPOSTA a partir da "postura de saque" do cânone): parado, a katana na bainha; o golpe físico ou
+      // habilidade que chegar de frente não entra — ele saca primeiro, corta sem defesa e o ódio acende (combat/jouiPowers.js).
       // Só no Joui mascarado (na forma Shi no Kage ele entregou a máscara).
       id: 'tomadoPeloOdio',
       name: 'Tomado pelo Ódio',
       input: 'block+jump', // R2 + × / RT + A
-      type: 'selfBuff',
-      buffType: 'maskIntent',
-      label: 'TOMADO PELO ÓDIO',
-      description: 'Tomado pelo ódio, ativa os poderes da máscara: entra na postura de saque, a aura vermelha acende e por 6 s ele bate 20% mais forte, ataca e anda mais rápido, e cada corte faz o alvo sangrar de leve.',
-      energyCost: 25,
-      cooldown: 18,
-      duration: 6,
-      anim: 'counter_stance',
-      animTime: 0.6,
-      damageMult: 1.2,
-      affects: ['melee', 'ability'],
-      speedMult: 1.1,
-      atkSpeed: 1.1,
-      meleeBleed: { dps: 3, duration: 2.5 },
-      redAura: 0xff1a1a,
-      trail: false,
-      sound: 'carga',
+      type: 'arenaCounterStance',
+      stanceAnim: 'counter_stance',
+      description: 'Postura de saque: parado, a katana na bainha. Se um golpe físico ou habilidade vier de frente, ele saca primeiro — corte que não dá para defender (75, faz sangrar) — e o ódio acende: 4 s 20% mais forte e mais rápido, cada corte sangrando. Não segura projéteis nem especiais; no vazio, fica aberto.',
+      energyCost: 20,
+      cooldown: 12,
+      window: [0.08, 1.1],
+      recovery: 0.45,
+      reach: 3.2,
+      label: 'IAI!',
+      taunt: 'VEM.',
       color: 0xd01830,
+      iai: { damage: 75, knockback: 3.2, hitstun: 0.7, step: 0.8, bleed: { dps: 4, duration: 3 } },
+      rage: { duration: 4, damageMult: 1.2, speedMult: 1.1, atkSpeed: 1.1, meleeBleed: { dps: 3, duration: 2.5 } },
     },
     {
       // cânone (Desconjuração, achado sob o corpo do Espreitador): o Símbolo de Conhecimento e Medo é desenhado no chão

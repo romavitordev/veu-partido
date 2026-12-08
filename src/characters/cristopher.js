@@ -3,8 +3,8 @@
 // Fritz e pai do Cesar (o Kaiser). ~2 m, "um armário"; escandaloso, protetor, o "paizão" da equipe. Morreu na primeira
 // missão, pulando nas costas da Aracnasita para salvar o Thiago — "Filho! Eu te amo!".
 // Habilidades da wiki → golpes:
-//   FÍSICO ("muralha" que toma a linha de frente e absorve o dano)    → A Muralha (R2 + △) e a passiva Couro de Dublê;
-//   EXPERIÊNCIA DE DUBLÊ (se recupera de machucados muito rápido)      → Levanta, Grandão! (△ + L2) e o □ Cena de Ação;
+//   FÍSICO ("muralha" que toma a linha de frente e absorve o dano)    → A Muralha (△ + L2) e a passiva Couro de Dublê;
+//   EXPERIÊNCIA DE DUBLÊ (se recupera de machucados muito rápido)      → a passiva Levanta, Grandão! e o □ Cena de Ação;
 //   DIREÇÃO AVANÇADA (manobras radicais com o carro)                   → Direção Avançada (△ → □);
 //   a carreira de dublê do Van Damme                                   → os chutes e o Suplex de Dublê;
 //   "Filho! Eu te amo!" (as últimas palavras)                          → o especial Por Você, Filho!;
@@ -99,23 +99,9 @@ export const CRISTOPHER_KIT = {
       color: RED,
     },
     {
-      id: 'levantaGrandao',
-      name: 'Levanta, Grandão!',
-      input: 'carga+dodge', // △ + L2
-      type: 'healOverTime',
-      description: 'A Experiência de Dublê: sacode a poeira, estala o pescoço e recupera vida rápido — quem caiu de prédio em filme não fica no chão.',
-      energyCost: 25,
-      cooldown: 22,
-      heal: 80,
-      duration: 2.0,
-      style: 'mist',
-      color: DUST,
-      ai: { when: 'hurt' },
-    },
-    {
       id: 'muralha',
       name: 'A Muralha',
-      input: 'block+carga', // R2 + △
+      input: 'carga+dodge', // △ + L2 (era R2 + △; o Levanta, Grandão! virou passiva)
       type: 'heavyProtection',
       description: 'Se planta na frente de tudo como fazia pela equipe: por 7 s recebe 30% menos dano e aguenta 3 golpes sem recuar, mas anda um pouco mais devagar.',
       energyCost: 25,
@@ -161,6 +147,9 @@ export const CRISTOPHER_KIT = {
   passives: [
     { type: 'thickSkin', knockback: 0.65, chip: 0.65 }, // Couro de Dublê: segura empurrão e o desgaste na defesa (a "muralha")
     { type: 'heavyHand', knockback: 1.2, hitstun: 0.04 }, // a mão pesada do armário
+    // LEVANTA, GRANDÃO! (Experiência de Dublê) virou passiva — queda ensaiada: derrubado, ele mesmo rola e levanta na hora
+    // do levantar rápido, sem apertar nada, e recupera 25 de vida; uma vez a cada 6 s (Fighter.updateDowned)
+    { type: 'stuntFall', cooldown: 6, heal: 25, color: DUST },
   ],
 };
 

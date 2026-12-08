@@ -34,7 +34,11 @@ export function chargeBar(world, fighter, { color = 0xffc840, maxColor = 0xfffff
       const w = Math.max(0.001, width * k);
       fill.scale.set(w, height, 1);
       fill.position.x = -width / 2 + w / 2;
-      if (bar.full) {
+      if (bar.perfect) {
+        // H.sweet (mira em barra do arco): a janela do tiro perfeito — dourada e maior
+        fillMat.color.setHex(0xffe040);
+        g.scale.setScalar(1.3);
+      } else if (bar.full) {
         // no máximo: branco piscando e um pouco maior (dá para ver sem olhar para ela)
         const p = 0.5 + 0.5 * Math.sin(t * 22);
         fillMat.color.copy(base).lerp(top, 0.55 + 0.45 * p);
