@@ -132,7 +132,7 @@ export default {
       color: 0xd01830,
     },
     {
-      // R2 + × TOMADO PELO ÓDIO (o nome é do dono, 2026-10-26 — o Joui tomado pelo ódio, como na Mansão). v6.5.x: virou um
+      // R2 + × TOMADO PELO ÓDIO (o nome é do dono, 2026-10-26 — o Joui tomado pelo ódio, como na Mansão). v6.6.0: virou um
       // IAI de verdade (PROPOSTA a partir da "postura de saque" do cânone): parado, a katana na bainha; o golpe físico ou
       // habilidade que chegar de frente não entra — ele saca primeiro, corta sem defesa e o ódio acende (combat/jouiPowers.js).
       // Só no Joui mascarado (na forma Shi no Kage ele entregou a máscara).

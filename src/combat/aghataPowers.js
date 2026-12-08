@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Timeline } from '../core/util.js';
 
-// A LEITURA DE RITUAIS DA AGHATA (v6.5.x; characters/aghata.js; docs/reanalise-kits-defasados.md).
+// A LEITURA DE RITUAIS DA AGHATA (v6.6.0; characters/aghata.js; docs/reanalise-kits-defasados.md).
 // Cânone: ela aprendeu a "ler" rituais, entendendo como funcionam sem transcender. Mecânica de jogo: PROPOSTA.
 //  1º toque — LÊ: abre o grimório no último ritual que o adversário usou e guarda a cópia (e, enquanto lê, os rituais
 //  e especiais doem menos por alguns segundos). 2º toque — CONJURA a cópia uma vez, pagando o custo do ritual original.

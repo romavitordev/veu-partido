@@ -1038,7 +1038,7 @@ export const PVE_CHAR_TUNE = {
   rubens: { dealt: 1.1, taken: 0.85 }, // sem ajuste: chefe 173 s com 138% da vida (caiu 1 de 2)
   // v6.5.0 — kits refeitos, Espreitador (2 amostras, CPU Difícil). Referência: Arthur e Kian derrubam o chefe 2/2 em
   // 142–154 s, o Joui 0/2. Sem ajuste, estes não derrubavam (0/2) e perdiam 170–260% da vida no chefe
-  dalmo: { dealt: 1.15, taken: 0.85 }, // sem ajuste (v6.5.x, Plateia): sala 56 s limpa 3/3, chefe 173 s com 198% da vida perdida, caiu 2/3; com o ajuste: sala 55 s limpa 3/3, chefe chega ao tempo (180 s) com 16% de vida sobrando e 145% perdidos, nenhuma queda — igual ao Joui/Gaius
+  dalmo: { dealt: 1.15, taken: 0.85 }, // sem ajuste (v6.6.0, Plateia): sala 56 s limpa 3/3, chefe 173 s com 198% da vida perdida, caiu 2/3; com o ajuste: sala 55 s limpa 3/3, chefe chega ao tempo (180 s) com 16% de vida sobrando e 145% perdidos, nenhuma queda — igual ao Joui/Gaius
   verissimo: { dealt: 1.2, taken: 0.85 }, // com o ajuste: chefe 2/2, 164 s
   boris: { dealt: 1.25, taken: 0.9 }, // nem limpava a sala (0/2) | com o ajuste: sala 2/2, chefe 1/2
   erin: { dealt: 1.1 }, // com o ajuste: chefe 1/2, 172 s

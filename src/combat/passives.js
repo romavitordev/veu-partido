@@ -104,7 +104,7 @@ export const PASSIVES = {
     },
   },
   // ARNALDO — ATOR: cada golpe que entra com a cena aberta enche o medidor de CENA; o Ato Final dobra o dano da habilidade
-  // PLATEIA (Dalmo, v6.5.x): agarrões, quedas e golpes que entram enchem o medidor; A Glória Era Viciante gasta
+  // PLATEIA (Dalmo, v6.6.0): agarrões, quedas e golpes que entram enchem o medidor; A Glória Era Viciante gasta
   stuntFall: { tick(f, passive, dt) { if (f.stuntFallCd > 0) f.stuntFallCd -= dt; } }, // Cristopher: Levanta, Grandão! (queda ensaiada, Fighter.updateDowned)
   endorphinRush: { onHitTaken({ victim, dealt, passive, world }) { endorphinOnHit(victim, dealt, passive, world); } }, // Celestine: a dor vira endorfina
   revolverDrum: { tick(f, passive, dt) { drumTick(f, passive, dt); } }, // Kemi: o tambor do .38 recarrega

@@ -67,7 +67,7 @@ export default {
     knockback: 0.8,
     // (dono, 2026-11-28) o ARCO: segure □ e a barra enche enquanto a corda estica; a flecha só sai com a barra cheia —
     // a barra é a recarga (cooldown 0). Com a barra cheia e o botão segurado, sai sozinha depois de um instante
-    // MIRA EM BARRA (v6.5.x, PROPOSTA): soltar logo que a barra enche (0,18 s) é o TIRO PERFEITO (+40% de dano)
+    // MIRA EM BARRA (v6.6.0, PROPOSTA): soltar logo que a barra enche (0,18 s) é o TIRO PERFEITO (+40% de dano)
     hold: { max: 0.55, mustFill: true, anim: 'bow_aim', release: 'bow_shot', releaseWindup: 0.06, damage: 1, speed: 1, knockback: 1, radius: 1, fullHitstun: 1, auto: 0.8, color: CYAN, label: false, sweet: { window: 0.18, damage: 1.4, cpuChance: 0.5, label: 'TIRO PERFEITO!' } },
     hitstun: 0.4,
     cooldown: 0,

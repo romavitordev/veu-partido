@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Timeline, yawTo, distXZ } from '../core/util.js';
 
-// OS PODERES DA CELESTINE (v6.5.x — reformulação; characters/celestine.js; docs/reanalise-kits-defasados.md).
+// OS PODERES DA CELESTINE (v6.6.0 — reformulação; characters/celestine.js; docs/reanalise-kits-defasados.md).
 // Cânone (ficha de Calamidade): CÓDIGO — "sussurra mensagens secretas que só a pessoa ouve"; viciada em endorfina.
 // Números e mecânicas de jogo: PROPOSTA.
 //  - CÓDIGO: o adversário ouve a mensagem e se confunde — por `swap` s os BOTÕES dele ficam trocados (golpe ↔ tiro,

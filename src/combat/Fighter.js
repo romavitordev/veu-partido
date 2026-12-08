@@ -2737,7 +2737,7 @@ export class Fighter {
     // H.mustFill (os ARCOS — dono, 2026-11-28: "sem cooldown, o cooldown será essa barra tendo que ser segurada até o
     // final pra flecha sair"): a flecha só sai com a barra CHEIA; soltar antes desarma o arco e nada sai
     const cpuWant = this.input && this.input.cpu ? (H.mustFill ? 1 : 0.35 + Math.random() * 0.65) : null;
-    // H.sweet (MIRA EM BARRA, Amalia — v6.5.x, PROPOSTA): soltar logo que a barra enche (dentro de sweet.window s) é o
+    // H.sweet (MIRA EM BARRA, Amalia — v6.6.0, PROPOSTA): soltar logo que a barra enche (dentro de sweet.window s) é o
     // TIRO PERFEITO (dano × sweet.damage); segurou demais, sai o tiro cheio comum. A CPU acerta o ponto às vezes.
     const S = H.sweet;
     const cpuSweet = cpuWant != null && S ? (Math.random() < (S.cpuChance ?? 0.5) ? 0 : S.window + 0.05) : 0;
@@ -3533,7 +3533,7 @@ export class Fighter {
       this.world.audio.play('jump', { volume: 0.5 });
       return;
     }
-    // LEVANTA, GRANDÃO! (Cristopher, passiva — Experiência de Dublê; v6.5.x PROPOSTA): queda ensaiada — ele mesmo rola
+    // LEVANTA, GRANDÃO! (Cristopher, passiva — Experiência de Dublê; v6.6.0 PROPOSTA): queda ensaiada — ele mesmo rola
     // para longe na hora do levantar rápido, sem apertar nada, e sacode um pouco de vida; recarrega em `cooldown` s
     const sf = (this.def.passives || []).find((p) => p.type === 'stuntFall');
     if (sf && this.stateTime >= D.techFrom && !(this.stuntFallCd > 0)) {

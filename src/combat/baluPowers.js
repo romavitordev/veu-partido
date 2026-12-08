@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Timeline, yawTo, distXZ } from '../core/util.js';
 import { applyHit } from './damage.js';
 
-// OS PODERES DO BALU (v6.5.x — separar o kit do Lírio; characters/balu.js; docs/reanalise-kits-defasados.md).
+// OS PODERES DO BALU (v6.6.0 — separar o kit do Lírio; characters/balu.js; docs/reanalise-kits-defasados.md).
 // Cânone: Fala Imponente (o ex-vendedor que sabe fazer um discurso firme). Números e mecânica de jogo: PROPOSTA.
 //  - FALA IMPONENTE vira ZONA: o Balu planta os pés e começa o discurso; um círculo marca o chão em volta dele. Lá
 //    dentro ele recebe menos dano; quem estiver fora do círculo (fugindo do discurso) leva dano a cada meio segundo.

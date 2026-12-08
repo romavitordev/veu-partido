@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Timeline, yawTo, forwardFromYaw } from '../core/util.js';
 import { applyHit } from './damage.js';
 
-// O IAI DO JOUI (v6.5.x — Tomado pelo Ódio; characters/joui.js; docs/reanalise-kits-defasados.md).
+// O IAI DO JOUI (v6.6.0 — Tomado pelo Ódio; characters/joui.js; docs/reanalise-kits-defasados.md).
 // Cânone: a postura de saque do espadachim mascarado. Números e mecânica de jogo: PROPOSTA.
 // A postura é a `arenaCounterStance` (abilities.js) com `iai`: parado, katana na bainha; o golpe físico ou habilidade
 // que chegar de frente não entra — ele saca primeiro (Fighter.arenaRiposte chama este corte). O ódio acende depois do

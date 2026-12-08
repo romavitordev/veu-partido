@@ -188,7 +188,7 @@ export default {
 
   passives: [
     // NADA PESSOAL (ficha): cada traição — acertar pelas costas ou no meio do ataque do adversário — soma um dado:
-    // +5% de dano físico por dado, até 3 (12 s, renova a cada traição) — era +7% até 4 (balanço v6.5.x: ela estava em 74%)
+    // +5% de dano físico por dado, até 3 (12 s, renova a cada traição) — era +7% até 4 (balanço v6.6.0: ela estava em 74%)
     { type: 'nothingPersonal', mult: 0.05, max: 3, time: 12 },
     // ENDORFINA (viciada em endorfina) virou passiva: a cada 260 de dano recebido, 3 s de golpes físicos 15% mais rápidos
     // e mais fortes (combat/celestinePowers.js)

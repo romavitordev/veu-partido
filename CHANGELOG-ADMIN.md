@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v6.6.0 — Plateia, Tambor e Iai
+
+- Versão 6.5.0 → **6.6.0**. Origem: dono (reanálise dos kits defasados, prioridades média e baixa: Dalmo, Kemi, Balu/Lírio, Celestine; Kaiser, Joui, Amalia, Aghata, Cristopher; "medir o Dalmo no Outro Lado"; fila de balanço em ordem alfabética).
+- Kits: novos módulos `combat/{dalmo,kemi,balu,celestine,joui,aghata}Powers.js` ligados em `abilities.js` (`ritualCopy` no `NOT_RITUAL`, `linkAghata` com o filtro de rituais). Passivas novas em `passives.js`: `arenaCrowd` (Plateia), `revolverDrum`, `endorphinRush`, `stuntFall`. `Fighter.js`: `arenaRiposte` com `iai`, `hold.sweet` (mira em barra, `bar.perfect` dourado em `fx/chargeBar.js`), queda ensaiada em `updateDowned`; `reset` limpa `copiedRitual`, `stuntFallCd`, `painAcc` e `swapButtons`. `InputManager.applyHeld` troca os botões com `swapButtons` (Código). `cincoPowers.weakPointMult` aceita `sniperOnly`.
+- Números (PROPOSTA): Kemi .38 10 de dano/3 de sanidade, recarga cheia 5 s; Pistola Transtornada sangra 2/s, recarga 13 s; sniper 60–135. Celestine: Nada Pessoal +5% até 3, Talhos 27. Joui iai 75 + sangramento 4/s, ódio 4 s (+20%). Amalia janela 0,18 s, +40%, CPU 50%. Aghata leitura 15, recarga de conjurar 14 s. Cristopher +25 de vida a cada 6 s.
+- Botões: Kaiser sem a Nebulosa (Balas Amaldiçoadas no △ + L2); Cristopher com A Muralha no △ + L2.
+- Balanceamento (luta, 80 lutas dois lados): Dalmo 50%, Kemi 66 → 61%, Balu 57%, Lírio 43%, Celestine 74 → 61%, Kaiser 56%, Joui 40%, Amalia 64%, Aghata 41%, Cristopher 65%. CPU: priors de `arenaCounterStance` e `ritualCopy` em `CpuController`.
+- Outro Lado: `PVE_CHAR_TUNE` dalmo 1.15/0.85 (sem ajuste caía 2/3 no chefe; com ele, 0 quedas, chefe com 16% no tempo).
+- Ferramentas: `dev/balance.js` ordena a fila pelo nome; `tools/check-roster.mjs` cobre os kits novos.
+- Verificação: `npm run check`, `npm test` (151), `npm run build`; iai, cópia de ritual e queda ensaiada conferidos no navegador.
+
 ## v6.5.0 — Kits Refeitos
 
 - Versão 6.4.1 → **6.5.0**. Origem: dono (TODO "kits defasados": Veríssimo, Erin, Kaiser, Arnaldo, Gaius, Os Cinco; "comece um balanceamento"; "tá muito fácil de comprar tudo"; print do HUD com nomes cortados e seta errada; teto da TV Varminho; retrato antigo da Mia).

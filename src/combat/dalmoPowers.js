@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Timeline } from '../core/util.js';
 
-// DALMO MAGNO — reformulação da Glória (v6.5.x, docs/reanalise-kits-defasados.md, prioridade média). Cânone: o
+// DALMO MAGNO — reformulação da Glória (v6.6.0, docs/reanalise-kits-defasados.md, prioridade média). Cânone: o
 // gladiador das arenas clandestinas, "o sangue podia até pagar bem, mas para Dalmo... a glória era viciante".
 // PROPOSTA de jogo (o cânone dá a arena e o vício da glória — não números):
 //  - passiva PLATEIA (passives.js arenaCrowd): o que a plateia quer ver enche o medidor — agarrão, golpe segurado,

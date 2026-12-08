@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.5.0';
+export const VERSION = '6.6.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,22 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.6.0',
+    date: '2026-12-08',
+    title: 'Plateia, Tambor e Iai',
+    items: [
+      'KITS REFEITOS: Dalmo luta para a PLATEIA — agarrões e quedas enchem o medidor, e A Glória Era Viciante gasta a plateia para deixá-lo imparável de 4 a 8 s; a Kemi conta as 6 balas do tambor do .38 e a Perita marca o ponto fraco para o próximo tiro da sniper.',
+      'BALU E LÍRIO SEPARADOS: o Lírio puxa com as Magras; o Balu prende o adversário no círculo da Fala Imponente (quem sai apanha), derruba com o Derrubar e Atacar e tem o 110% como passiva.',
+      'CELESTINE: o Código troca os botões de quem ouve por 1,5 s (golpe ↔ tiro, defesa ↔ esquiva), e a Endorfina virou passiva.',
+      'JOUI: Tomado pelo Ódio virou um iai de verdade — parado na postura de saque, ele corta primeiro quem atacar (sem defesa, com sangramento) e fica tomado pelo ódio por 4 s.',
+      'AMALIA: TIRO PERFEITO — soltar o arco logo que a barra enche (ela fica dourada) dá 40% a mais de dano.',
+      'AGHATA: a Leitura de Rituais copia o último ritual do adversário; no segundo toque ela o conjura contra ele.',
+      'CRISTOPHER: Levanta, Grandão! virou passiva de dublê — derrubado, ele levanta rolando sozinho e recupera vida.',
+      'KAISER: sem a Nebulosa (o arremesso é da Erin), fica com cinco habilidades.',
+      'BALANCEAMENTO: todos os refeitos passaram pela bateria de lutas entre CPUs (entre 35% e 65% de vitórias); o Dalmo também foi ajustado no Outro Lado.',
+    ],
+  },
   {
     v: '6.5.0',
     date: '2026-12-07',

@@ -110,7 +110,7 @@ export default {
       color: 0xe8c070,
     },
     {
-      // cânone: ela aprendeu a "ler" rituais, entendendo como funcionam sem transcender. v6.5.x (PROPOSTA): a leitura
+      // cânone: ela aprendeu a "ler" rituais, entendendo como funcionam sem transcender. v6.6.0 (PROPOSTA): a leitura
       // COPIA o último ritual do adversário para ela usar uma vez (combat/aghataPowers.js)
       id: 'leituraRituais',
       name: 'Leitura de Rituais',

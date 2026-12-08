@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v6.5.0**.
+Versão atual do jogo: **v6.6.0**.
 
 > **Kits refeitos (v6.5.0):** nove personagens com kits que eram só buffs genéricos ganharam mecânicas próprias —
 > Veríssimo (ordens e flancos), Boris (carga segurada, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas
@@ -29,7 +29,7 @@ Versão atual do jogo: **v6.5.0**.
 > fases no Normal, antes ~160. No HUD, os cartões de habilidade ficaram maiores, o nome cabe inteiro, a recarga não cobre
 > mais o nome e as setas do □ + direção são ↑ ↓ ↔.
 >
-> **Mais kits refeitos (próxima versão):** **Dalmo** (passiva Plateia: agarrões e quedas enchem; A Glória Era Viciante
+> **Mais kits refeitos (v6.6.0):** **Dalmo** (passiva Plateia: agarrões e quedas enchem; A Glória Era Viciante
 > gasta a plateia e dura 4–8 s), **Kemi** (Revólver .38 com tambor de 6 balas; Perita marca o ponto fraco da sniper),
 > **Balu e Lírio** separados (Puxão das Magras; Fala Imponente em zona, Derrubar e Atacar e 110% passivo),
 > **Celestine** (o Código troca os botões do adversário por 1,5 s; Endorfina passiva), **Joui** (Tomado pelo Ódio vira
