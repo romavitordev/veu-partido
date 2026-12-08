@@ -182,6 +182,8 @@ export class InputManager {
 
   // aplica o estado de um quadro num jogador: movimento, botões e as bordas (apertou agora / menu)
   applyHeld(p, mx, my, held) {
+    // CÓDIGO da Celestine (combat/celestinePowers.js): os botões ficam trocados — golpe ↔ tiro, defesa ↔ esquiva
+    if (p.swapButtons) held = { ...held, physical: held.ranged, ranged: held.physical, block: held.dodge, dodge: held.block };
     const mag = Math.hypot(mx, my);
     if (mag > 1) { mx /= mag; my /= mag; }
     p.moveX = mx;

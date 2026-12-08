@@ -346,12 +346,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   O sangue sobe em espiral até o machado: por 8 s fica coberta de Sangue e todo golpe físico abre um sangramento.
 - **Machado Demônio** — △ + ○ / Y + B · custo 0 · cooldown 22 s
   Crava o pomo de pantera no próprio peito (custa 60 de VIDA, não sanidade): o sangue vira uma maça-estrela no lugar da lâmina por 10 s — golpes físicos 25% mais fortes, mais alcance, sangramento e aguenta 2 golpes sem recuar.
-- **Fala Imponente** — R2 + △ / RT + Y · custo 20 · cooldown 14 s · alcance 9 m
-  O ex-vendedor sabe fazer um discurso firme: grita com o adversário, que fica PROVOCADO (só ataca no corpo a corpo por 4 s), e o Balu recebe 15% menos dano.
-- **110%** — △ + L2 / Y + LT · custo 20 · cooldown 16 s
-  Dá 110% de si: por 6 s os golpes físicos ficam 20% mais fortes e ele anda 10% mais rápido.
-- **Colete Físico-Balístico** — R2 + × / RT + A · custo 25 · cooldown 22 s
-  Fecha o colete e aguenta firme (Resistência à Dor): por 7 s recebe 25% menos dano e aguenta 2 golpes sem recuar, um pouco mais lento.
+- **Fala Imponente** — R2 + △ / RT + Y · custo 20 · cooldown 16 s · alcance 7 m
+  O ex-vendedor planta os pés e começa o discurso: um círculo marca o chão em volta dele por 5 s. Lá dentro o Balu recebe 15% menos dano; quem ficar fora do círculo, fugindo do discurso, leva dano a cada meio segundo.
+- **Derrubar e Atacar** — △ + L2 / Y + LT · custo 20 · cooldown 10 s · dano 40 · alcance 2.2 m
+  Corre de ombro baixo e atropela: quem leva a ombrada vai ao chão.
 
 ### Especial: Pancada do Urso
 
@@ -1299,8 +1297,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Golpe Pesado** — R2 + △ / RT + Y · custo 30 · cooldown 12 s · dano 95 · alcance 2.3 m
   Ergue a Leonora, finca os pés, avança o corpo e crava a marreta: derruba e gasta muito da defesa. Preparação longa (aguenta um golpe pequeno depois de concentrar); errar deixa ele aberto.
-- **Cai Dentro** — △ + ○ / Y + B · custo 20 · cooldown 14 s · alcance 11 m
-  Chama a atenção do inimigo e assume o confronto: longe, corre e dá uma ombrada; perto, grita. O inimigo fica PROVOCADO (só ataca no corpo a corpo por 4 s) e o Lírio recebe 20% menos dano.
+- **Puxão das Magras** — △ + ○ / Y + B · custo 20 · cooldown 10 s
+  Estala a ponta das Magras no alvo e puxa: as tripas trançadas laçam e trazem ele até a frente do Lírio, meio tonto — na medida da Leonora.
 - **Amarras de Sangue "Magras"** — △ + □ / Y + X · custo 25 · cooldown 15 s · dano 30 · alcance 9 m
   Estala as Magras — corda de tripas carnudas trançadas — no alvo, e as voltas se enrolam no corpo dele e o prendem. Feitas para prender criaturas de Conhecimento: seguram 60% mais tempo quem é de Conhecimento.
 - **Leonora Amaldiçoada (Sangue)** — R2 + × / RT + A · custo 20 · cooldown 18 s
@@ -1348,7 +1346,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 - **Lanterna UV** — △ + □ / Y + X · custo 10 · cooldown 7 s · alcance 8 m
   Acende a lanterna UV na cara do adversário: quem estiver à frente e olhando para ela fica CEGO por 1,4 s (a guarda cai) e ATORDOADO por 0,8 s, e todo inimigo menor no facho fica parado. De costas ou esquivando na hora, escapa.
 - **Paramédico** — △ + ○ / Y + B · custo 25 · cooldown 20 s
-  Abre a bolsa e remenda o paciente (ela mesma; no coop, o amigo perto): recupera vida por 2 s e fica PROTEGIDO por 8 s — o golpe que o derrubaria o deixa com 1 de vida (uma vez por round). Apanhar no meio não cancela.
+  Abre a bolsa e remenda o paciente (ela mesma; no coop, o amigo perto): recupera vida por 2 s e fica PROTEGIDO por 6 s — o golpe que o derrubaria o deixa com 1 de vida (uma vez por round). Apanhar no meio não cancela.
 - **Olho de Investigadora** — △ + L2 / Y + LT · custo 20 · cooldown 16 s · alcance 14 m
   Liga o radar, observa e acha onde dói: por 7 s o adversário recebe 30% a mais de dano dos golpes físicos e do especial.
 - **Passiva — Resistente:** −14% de dano físico e de tiros e projéteis recebido
@@ -1490,8 +1488,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Avança e agarra o adversário pela cabeça: duas cabeçadas segurando e bate o corpo dele no chão. Não dá para defender — só esquivar.
 - **Atropelar** — △ + L2 / Y + LT · custo 20 · cooldown 9 s · dano 44 · alcance 2 m
   Abaixa o ombro e atropela tudo pela frente como um ônibus desgovernado: quebra a guarda e derruba.
-- **A Glória Era Viciante** — R2 + △ / RT + Y · custo 30 · cooldown 20 s
-  O grito da plateia na cabeça: por 8 s aguenta 3 golpes sem recuar, bate 15% mais forte e recebe 15% menos dano.
+- **A Glória Era Viciante** — R2 + △ / RT + Y · custo 10 · cooldown 3 s
+  Gasta a PLATEIA (precisa de 50%): agarrões, quedas e golpes que entram enchem o medidor. Em GLÓRIA, de 4 s (50%) a 8 s (100%), não recua, bate 20% mais forte e recebe 10% menos dano.
 
 ### Especial: Finalização de Arena
 
@@ -1623,12 +1621,12 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Disparo da Morte** — R2 + △ / RT + Y · custo 30 · cooldown 16 s
   Ajoelha e o tempo desacelera em volta do alvo (fica bem lento) — ela mira com calma e dispara um tiro certeiro de Morte.
-- **Pistola Transtornada** — △ + ○ / Y + B · custo 20 · cooldown 11 s
+- **Pistola Transtornada** — △ + ○ / Y + B · custo 20 · cooldown 13 s
   Três tiros com balas enroladas em arame farpado: cada uma faz sangrar e deixa o alvo mais lento.
-- **Perita** — △ + □ / Y + X · custo 20 · cooldown 18 s · alcance 30 m
-  Estuda o alvo com olho de assassina: por 8 s ele recebe 12% a mais de dano de tudo.
-- **Revólver .38** — △ + L2 / Y + LT · custo 20 · cooldown 10 s
-  Saque rápido do revólver: seis tiros em leque, rápidos, para quem chega perto demais.
+- **Perita** — △ + □ / Y + X · custo 15 · cooldown 12 s · alcance 30 m
+  Estuda o alvo com olho de assassina e acha o ponto fraco: por 8 s, o próximo tiro da sniper que acertar é crítico (+50%) e atordoa.
+- **Revólver .38** — △ + L2 / Y + LT · custo 3 · cooldown 0.4 s
+  Tambor de 6 balas: cada aperto é um tiro rápido. Parada sem atirar, volta uma bala por vez; esvaziou, recarrega o tambor inteiro (5 s).
 
 ### Especial: Contrato de Morte
 
@@ -3578,8 +3576,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 | Comando | Golpe | Dano | Alcance | Observações |
 |---|---|---|---|---|
-| ○ 1 | Talho Direito | 30 | 2 m |  |
-| ○ 2 | Talho Esquerdo | 30 | 2 m |  |
+| ○ 1 | Talho Direito | 27 | 2 m |  |
+| ○ 2 | Talho Esquerdo | 27 | 2 m |  |
 | ○ 3 | Cruz das Machadinhas | 42 | 2.1 m |  |
 | ○ 4 | Giro Debochado | 46 (2 acertos) | 2.2 m |  |
 | ○ 5 | Corrente Aberta | 58 | 3.6 m | finalizador: lança, usa corrente |
@@ -3599,12 +3597,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Aliança Falsa** — △ + ○ / Y + B · custo 20 · cooldown 12 s · dano 70
   Baixa as machadinhas e estende a mão. Se o adversário atacar nesse instante, ela escapa, aparece nas costas dele e crava as duas machadinhas (não dá para defender) — a traição vale DOIS dados do Nada Pessoal. Se ninguém cair, ela debocha e fica aberta.
-- **Código** — △ + L2 / Y + LT · custo 25 · cooldown 18 s · alcance 14 m
-  Sussurra o Código no ouvido do adversário — a mensagem que só ele escuta. Distraído por 7 s: recebe 20% a mais de dano dos golpes físicos e TODO golpe dela conta como traição (Nada Pessoal).
+- **Código** — △ + L2 / Y + LT · custo 25 · cooldown 20 s · alcance 10 m
+  Sussurra o Código no ouvido do adversário — a mensagem que só ele escuta. Por 1,5 s os botões dele ficam TROCADOS (golpe ↔ tiro, defesa ↔ esquiva) e por 5 s ele segue distraído: todo golpe dela conta como traição (Nada Pessoal).
 - **Sala da Morte** — R2 + × / RT + A · custo 30 · cooldown 16 s
   Chama a CAVEIRA da Sala da Morte: ela flutua devagar atrás do adversário por 5 s, batendo os dentes. Quem for alcançado leva um golpe pesado e cai — dá para fugir, esquivar ou se esconder atrás de algo.
-- **Endorfina** — R2 + △ / RT + Y · custo 25 · cooldown 20 s
-  A endorfina sobe: por 7 s os golpes físicos saem 15% mais rápidos e 15% mais fortes, e ela recupera uma esquiva.
 
 ### Especial: Duelo Final
 

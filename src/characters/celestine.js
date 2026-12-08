@@ -31,8 +31,8 @@ export default {
   melee: {
     name: 'Machadinhas na Corrente',
     strikes: [
-      { name: 'Talho Direito', anim: 'dual_r', dur: 0.28, active: [0.08, 0.16], damage: 30, range: 2.0, arc: 120, knockback: 1.0, lunge: 1.2, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, tilt: 0.1 } },
-      { name: 'Talho Esquerdo', anim: 'dual_l', dur: 0.28, active: [0.08, 0.16], damage: 30, range: 2.0, arc: 120, knockback: 1.0, lunge: 1.2, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, tilt: -0.1, flip: true } },
+      { name: 'Talho Direito', anim: 'dual_r', dur: 0.28, active: [0.08, 0.16], damage: 27, range: 2.0, arc: 120, knockback: 1.0, lunge: 1.2, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, tilt: 0.1 } },
+      { name: 'Talho Esquerdo', anim: 'dual_l', dur: 0.28, active: [0.08, 0.16], damage: 27, range: 2.0, arc: 120, knockback: 1.0, lunge: 1.2, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, tilt: -0.1, flip: true } },
       { name: 'Cruz das Machadinhas', anim: 'dual_cross', dur: 0.4, active: [0.13, 0.23], damage: 42, range: 2.1, arc: 100, knockback: 1.8, lunge: 1.3, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, cross: true } },
       { name: 'Giro Debochado', anim: 'dual_spin', dur: 0.55, actives: [[0.12, 0.24], [0.3, 0.44]], damage: 46, range: 2.2, arc: 360, knockback: 1.6, lunge: 0.8, sound: 'blade', hitSound: 'axeHit', trail: { color: TEAL, spin: true } },
       // as duas machadinhas voam na corrente e varrem a frente
@@ -100,20 +100,17 @@ export default {
       color: BLUE,
     },
     {
-      // CÓDIGO (ficha): "sussurra mensagens secretas que só a pessoa ouve" — o alvo fica distraído com o que ouviu
+      // CÓDIGO (ficha): "sussurra mensagens secretas que só a pessoa ouve" — o alvo ouve e se confunde
       id: 'codigo',
       name: 'Código',
       input: 'carga+dodge', // △ + L2
-      type: 'analyze',
-      buffType: 'codigo',
-      label: 'CÓDIGO (CELESTINE)',
-      description: 'Sussurra o Código no ouvido do adversário — a mensagem que só ele escuta. Distraído por 7 s: recebe 20% a mais de dano dos golpes físicos e TODO golpe dela conta como traição (Nada Pessoal).',
+      type: 'codeWhisper',
+      description: 'Sussurra o Código no ouvido do adversário — a mensagem que só ele escuta. Por 1,5 s os botões dele ficam TROCADOS (golpe ↔ tiro, defesa ↔ esquiva) e por 5 s ele segue distraído: todo golpe dela conta como traição (Nada Pessoal).',
       energyCost: 25,
-      cooldown: 18,
-      range: 14,
-      duration: 7,
-      takenMult: 1.2,
-      takenKinds: ['melee'],
+      cooldown: 20,
+      range: 10,
+      swap: 1.5,
+      duration: 5,
       color: BLUE,
     },
     {
@@ -145,26 +142,6 @@ export default {
         color: 0xd8d0bc,
         hitSound: 'heavyPunch',
       },
-      color: BLUE,
-    },
-    {
-      // viciada em endorfina: a dor e a pressa viram combustível
-      id: 'endorfina',
-      name: 'Endorfina',
-      input: 'block+carga', // R2 + △
-      type: 'selfBuff',
-      buffType: 'endorphin',
-      label: 'ENDORFINA',
-      anim: 'concentrate',
-      animTime: 0.5,
-      description: 'A endorfina sobe: por 7 s os golpes físicos saem 15% mais rápidos e 15% mais fortes, e ela recupera uma esquiva.',
-      energyCost: 25,
-      cooldown: 20,
-      duration: 7,
-      damageMult: 1.15,
-      affects: ['melee'],
-      atkSpeed: 1.15,
-      refillDodges: 1,
       color: BLUE,
     },
   ],
@@ -211,7 +188,10 @@ export default {
 
   passives: [
     // NADA PESSOAL (ficha): cada traição — acertar pelas costas ou no meio do ataque do adversário — soma um dado:
-    // +7% de dano físico por dado, até 4 (12 s, renova a cada traição)
-    { type: 'nothingPersonal', mult: 0.07, max: 4, time: 12 },
+    // +5% de dano físico por dado, até 3 (12 s, renova a cada traição) — era +7% até 4 (balanço v6.5.x: ela estava em 74%)
+    { type: 'nothingPersonal', mult: 0.05, max: 3, time: 12 },
+    // ENDORFINA (viciada em endorfina) virou passiva: a cada 260 de dano recebido, 3 s de golpes físicos 15% mais rápidos
+    // e mais fortes (combat/celestinePowers.js)
+    { type: 'endorphinRush', every: 260, duration: 3, refillDodge: false, damageMult: 1.15, atkSpeed: 1.15, color: BLUE },
   ],
 };

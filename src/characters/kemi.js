@@ -66,7 +66,7 @@ export default {
     sound: 'sniper',
     hitSound: 'heavyPunch',
     impactScale: 1.6,
-    chargeShot: { draw: 0.3, maxAim: 1.2, minDamage: 65, maxDamage: 150, recovery: 0.42 },
+    chargeShot: { draw: 0.3, maxAim: 1.2, minDamage: 60, maxDamage: 135, recovery: 0.42 },
   },
 
   abilities: [
@@ -94,7 +94,7 @@ export default {
       type: 'cursedShots',
       description: 'Três tiros com balas enroladas em arame farpado: cada uma faz sangrar e deixa o alvo mais lento.',
       energyCost: 20,
-      cooldown: 11,
+      cooldown: 13,
       windup: 0.2,
       count: 3,
       interval: 0.16,
@@ -102,38 +102,40 @@ export default {
       anim: 'shoot_rifle',
       showProp: 'pistol',
       hideProp: 'knife',
-      projectile: { visual: 'barbed', color: 0xb8b8c0, damage: 18, range: 26, speed: 48, radius: 0.3, knockback: 0.6, hitstun: 0.25, hitSound: 'bladeHit', onHit: { bleed: { dps: 3, duration: 3 }, slow: { type: 'barbedWire', name: 'ARAME FARPADO', mult: 0.75, time: 2 } } },
+      projectile: { visual: 'barbed', color: 0xb8b8c0, damage: 18, range: 26, speed: 48, radius: 0.3, knockback: 0.6, hitstun: 0.25, hitSound: 'bladeHit', onHit: { bleed: { dps: 2, duration: 3 }, slow: { type: 'barbedWire', name: 'ARAME FARPADO', mult: 0.75, time: 2 } } },
     },
     {
       id: 'perita',
       name: 'Perita',
       input: 'carga+ranged', // △ + □ / Y + X
-      type: 'analyze',
-      label: 'ANALISADO (PERITA)',
-      description: 'Estuda o alvo com olho de assassina: por 8 s ele recebe 12% a mais de dano de tudo.',
-      energyCost: 20,
-      cooldown: 18,
+      type: 'peritaMark',
+      description: 'Estuda o alvo com olho de assassina e acha o ponto fraco: por 8 s, o próximo tiro da sniper que acertar é crítico (+50%) e atordoa.',
+      energyCost: 15,
+      cooldown: 12,
       range: 30,
       duration: 8,
-      takenMult: 1.12,
+      critMult: 1.5,
+      critStun: 0.5,
       color: 0xe8c070,
     },
     {
       id: 'revolver38',
       name: 'Revólver .38',
       input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'cursedShots',
-      description: 'Saque rápido do revólver: seis tiros em leque, rápidos, para quem chega perto demais.',
-      energyCost: 20,
-      cooldown: 10,
-      windup: 0.12,
-      count: 6,
-      interval: 0.08,
-      spread: 14,
+      type: 'revolverDrum',
+      description: 'Tambor de 6 balas: cada aperto é um tiro rápido. Parada sem atirar, volta uma bala por vez; esvaziou, recarrega o tambor inteiro (5 s).',
+      energyCost: 3,
+      cooldown: 0.4,
+      rounds: 6,
+      reload: 5,
+      idleRefill: 2,
+      refillEach: 1.6,
+      windup: 0.08,
+      interval: 0,
       anim: 'shoot_rifle',
       showProp: 'pistol',
       hideProp: 'knife',
-      projectile: { visual: 'bullet', color: 0xffe0a0, damage: 12, range: 20, speed: 60, radius: 0.28, knockback: 0.5, hitstun: 0.2, hitSound: 'bladeHit' },
+      projectile: { visual: 'bullet', color: 0xffe0a0, damage: 10, range: 22, speed: 70, radius: 0.28, knockback: 0.5, hitstun: 0.22, hitSound: 'bladeHit' },
     },
   ],
 
@@ -170,5 +172,6 @@ export default {
 
   passives: [
     { type: 'revenge', below: 0.3, duration: 8, mult: 1.2, speedMult: 1.1, energy: 35 }, // Sede de Vingança
+    { type: 'revolverDrum' }, // o tambor do .38 recarrega (combat/kemiPowers.js)
   ],
 };

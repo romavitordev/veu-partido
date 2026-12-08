@@ -114,6 +114,7 @@ function placeMine(world, f, pos, a) {
 export function weakPointMult(world, attacker, victim, o) {
   const wp = victim.findBuff && victim.findBuff('weakPoint');
   if (!wp || wp.by !== attacker || wp.used || o.kind === 'status' || o.kind === 'burn') return 1;
+  if (wp.sniperOnly && !o.sniper) return 1; // Perita (Kemi): só o tiro da sniper gasta a marca
   wp.used = true;
   wp.done = true;
   attacker.notify('PONTO FRACO!', true);

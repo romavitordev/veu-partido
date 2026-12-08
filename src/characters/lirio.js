@@ -6,7 +6,7 @@
 // Lugar no elenco: o único PESADO de verdade (a vida é a mesma do elenco). É empurrado menos (Casca Grossa), golpes
 // físicos com muito impacto (Mão Pesada) e golpes pesados que aguentam um golpe pequeno. Em troca: o mais lento do
 // elenco, combo mais curto e golpes com preparação visível, esquiva mais curta e ataque à distância fraco
-// (canivete). Para alcançar quem foge: golpe de aproximação, Amarras de Sangue e o Cai Dentro (corrida + provocação).
+// (canivete). Para alcançar quem foge: golpe de aproximação, Amarras de Sangue e o Puxão das Magras (laça e traz).
 export default {
   id: 'lirio',
   name: 'LÍRIO',
@@ -105,23 +105,19 @@ export default {
       ai: { when: 'opening', max: 2.6 },
     },
     {
-      id: 'caiDentro',
-      name: 'Cai Dentro',
+      id: 'puxaoMagras',
+      name: 'Puxão das Magras',
       input: 'carga+physical', // △ + ○ / Y + B
-      type: 'caiDentro',
-      description: 'Chama a atenção do inimigo e assume o confronto: longe, corre e dá uma ombrada; perto, grita. O inimigo fica PROVOCADO (só ataca no corpo a corpo por 4 s) e o Lírio recebe 20% menos dano.',
+      type: 'throwProjectile',
+      description: 'Estala a ponta das Magras no alvo e puxa: as tripas trançadas laçam e trazem ele até a frente do Lírio, meio tonto — na medida da Leonora.',
       energyCost: 20,
-      cooldown: 14,
-      duration: 4,
-      near: 3.2,
-      runSpeed: 13,
-      runTime: 0.75,
-      provokeRange: 8,
-      bashDamage: 30,
-      takenMult: 0.8,
-      roarTime: 0.75,
-      range: 11,
-      ai: { when: 'far', min: 4.5 },
+      cooldown: 10,
+      windup: 0.28,
+      recovery: 0.4,
+      anim: 'throw_r',
+      sound: 'chainPull',
+      ai: { when: 'far', min: 4 },
+      projectile: { visual: 'pellet', color: 0x9a3a32, damage: 20, range: 12, speed: 30, radius: 0.45, knockback: 0, hitstun: 0.5, chain: true, rope: true, ropeColor: 0x9a3a32, ropeThick: 0.05, hitSound: 'bladeHit', onHit: { pull: { distance: 1.7, time: 0.3, after: 0.7 } } },
     },
     {
       id: 'amarrasSangue',

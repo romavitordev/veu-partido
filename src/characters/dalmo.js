@@ -144,17 +144,18 @@ export const DALMO_KIT = {
       id: 'gloria',
       name: 'A Glória Era Viciante',
       input: 'block+carga', // R2 + △
-      type: 'selfBuff',
-      buffType: 'gloria',
+      // v6.5.x (reanálise dos kits): virou o gasto da PLATEIA (passiva arenaCrowd, combat/dalmoPowers.js). PROPOSTA
+      type: 'arenaGlory',
       label: 'A GLÓRIA ERA VICIANTE',
-      description: 'O grito da plateia na cabeça: por 8 s aguenta 3 golpes sem recuar, bate 15% mais forte e recebe 15% menos dano.',
-      energyCost: 30,
-      cooldown: 20,
-      duration: 8,
-      armor: 3,
-      damageMult: 1.15,
+      description: 'Gasta a PLATEIA (precisa de 50%): agarrões, quedas e golpes que entram enchem o medidor. Em GLÓRIA, de 4 s (50%) a 8 s (100%), não recua, bate 20% mais forte e recebe 10% menos dano.',
+      energyCost: 10,
+      cooldown: 3,
+      minCrowd: 50,
+      minTime: 4,
+      maxTime: 8,
+      damageMult: 1.2,
       affects: ['melee', 'ability'],
-      takenMult: 0.85,
+      takenMult: 0.9,
       anim: 'taunt_roar',
       animTime: 0.6,
       sound: 'powerUp',
@@ -194,6 +195,8 @@ export const DALMO_KIT = {
   passives: [
     { type: 'arenaBlows', damage: 14, delay: 0.16 }, // Golpes de Arena: o finalizador emenda uma cabeçada
     { type: 'heavyHand', knockback: 1.25, hitstun: 0.05 }, // socos de quem é enorme: empurram e seguram mais
+    // PLATEIA (v6.5.x, cânone: "a glória era viciante"): o que a arena quer ver enche o medidor da Glória. PROPOSTA: números
+    { type: 'arenaCrowd', name: 'Plateia', big: 16, hit: 4, ability: 6, cool: 6, coolAfter: 4, color: RED },
   ],
 };
 

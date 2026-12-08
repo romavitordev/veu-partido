@@ -4,6 +4,9 @@
 import { startSelfHarmTrance } from './selfHarm.js';
 import { transform } from './forms.js';
 import { companionStrike } from './companion.js';
+import { crowdOnHit, crowdTick } from './dalmoPowers.js';
+import { drumTick } from './kemiPowers.js';
+import { endorphinOnHit } from './celestinePowers.js';
 
 /**
  * Regra do Injustiça (determinística, sem aleatoriedade):
@@ -101,6 +104,13 @@ export const PASSIVES = {
     },
   },
   // ARNALDO — ATOR: cada golpe que entra com a cena aberta enche o medidor de CENA; o Ato Final dobra o dano da habilidade
+  // PLATEIA (Dalmo, v6.5.x): agarrões, quedas e golpes que entram enchem o medidor; A Glória Era Viciante gasta
+  endorphinRush: { onHitTaken({ victim, dealt, passive, world }) { endorphinOnHit(victim, dealt, passive, world); } }, // Celestine: a dor vira endorfina
+  revolverDrum: { tick(f, passive, dt) { drumTick(f, passive, dt); } }, // Kemi: o tambor do .38 recarrega
+  arenaCrowd: {
+    onHitDealt({ attacker, kind, world, passive, o }) { crowdOnHit(attacker, kind, o, world, passive); },
+    tick(f, passive, dt) { crowdTick(f, passive, dt); },
+  },
   actorScene: {
     damageMod({ attacker, kind, world, passive }) {
       return kind === 'ability' && attacker.encoreUntil > world.time ? passive.encoreMult ?? 2 : 1;

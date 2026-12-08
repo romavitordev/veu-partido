@@ -180,6 +180,16 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'flankStep' && distance > 5) return 0; // Estrategista: o passo até o flanco é curto
   if (a.type === 'scannerMine' && distance > 6) return 0.2; // a mina vale onde o adversário vai pisar
   if (a.type === 'suppressFire' && (distance < 3 || distance > 15)) return 0; // Supressão: meia distância
+  // CÓDIGO (Celestine): troca os botões do adversário — de meia distância, para emendar a traição logo depois
+  if (a.type === 'codeWhisper') return opp.findBuff?.('codigo') || distance > (a.range || 10) - 1 ? 0 : distance < 5 ? 1.4 : 0.6;
+  // FALA IMPONENTE (Balu): a zona nasce em volta dele — só com o adversário perto (dentro do círculo)
+  if (a.type === 'imposingSpeech') return f.findBuff('falaImponente') ? 0 : distance < (a.radius ?? 4.5) - 1 ? 1.5 : 0;
+  // REVÓLVER .38 (Kemi): tiro a tiro, de perto/meia distância e só com bala no tambor
+  if (a.type === 'revolverDrum') return f.drum && (f.drum.reload > 0 || f.drum.ammo <= 0) ? 0 : distance < 3 ? 1.4 : distance < 12 ? 0.7 : 0;
+  // PERITA (Kemi): marca de longe, quando a sniper vai sair logo
+  if (a.type === 'peritaMark') return opp.findBuff?.('weakPoint') ? 0 : distance > 5 ? 1.3 : 0.15;
+  // A GLÓRIA ERA VICIANTE (Dalmo): gasta a PLATEIA — espera encher bem e o adversário perto
+  if (a.type === 'arenaGlory') return f.findBuff('gloria') || (f.crowd || 0) < 50 ? 0 : distance < 4 ? ((f.crowd || 0) >= 90 ? 2.4 : 0.8) : 0.15;
 
   let prior = a.id === lastAbility ? 0.3 : 0.65;
   if (opening && !selfTarget) prior *= 2.5;

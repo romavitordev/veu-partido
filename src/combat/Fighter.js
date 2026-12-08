@@ -143,6 +143,10 @@ export class Fighter {
     this.dodgeLockout = 0;
     this.sacrificeWin = false;
     this.chronoCd = 0; // Percepção Anacrônica (Anfitrião): recarga da esquiva automática
+    this.crowd = 0; // PLATEIA (Dalmo)
+    this.crowdAt = 0;
+    this.painAcc = 0; // Endorfina (Celestine)
+    if (this.input) this.input.swapButtons = false; // o Código (Celestine) não passa de um round para o outro
     this.deathGuardUsed = false; // Paramédico (Dara): a proteção vale uma vez por round
     this.gritSaid = false; // Veterano (Gaius): o aviso uma vez por round
     this.nullWindow = null; // Anular (Gaius): a janela aberta (gaiusPowers.js)
@@ -840,6 +844,8 @@ export class Fighter {
       for (const p of this.def.passives || []) if (p.energyRegen) enMult *= p.energyRegen; // DEDICAÇÃO (Dara): +sanidade
       this.addEnergy(COMBAT.energyRegen * dt * this.world.energyRegenFactor(this) * enMult);
     }
+    // passivas com relógio próprio (a PLATEIA do Dalmo esfria)
+    for (const p of this.def.passives || []) PASSIVES[p.type]?.tick?.(this, p, dt);
     // resistência da defesa
     if (this.state !== 'block') {
       this.guardIdle += dt;

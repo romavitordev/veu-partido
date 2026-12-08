@@ -131,8 +131,13 @@
         (todos na faixa 35–65%).
         Outro Lado (`dev/pveBattery.js`, que agora aperta o "Pressione A" da tela de carregamento; Espreitador, 2 amostras):
         sem ajuste 7 de 9 não derrubavam o chefe. Com `PVE_CHAR_TUNE`: Veríssimo 2/2, Morato 2/2, Boris/Erin/Arnaldo/Chico
-        1/2; Kaiser, Gaius e Dara 0/2 → subiram para 1.3 (Gaius 0.85 de dano tomado, Dara 0.9). Falta medir de novo
-        esses três.
+        1/2; Kaiser, Gaius e Dara 0/2 → subiram para 1.3 (Gaius 0.85 de dano tomado, Dara 0.9). Medição pós-v6.5.0:
+        Kaiser 1.3 → 3/3 (159 s); Gaius 1.45/0.8 → 3/8 (100–174 s); Dara 1.5/0.8 → 4/4 (124–142 s; Arthur 4/4, 109–174 s).
+  - [x] Gaius e Dara no Outro Lado — investigado (bateria instrumentada: estado, distância, REPELIDO, dano por fonte):
+        sem bug e o REPELIR quase não aparece (0–1 por luta). O Espreitador é tímido (recua, some nas frestas ~15% da
+        luta, a CPU não fecha os armários), então kit só de perto rende menos: Gaius tira ~90% do dano no corpo a corpo,
+        o Arthur ~90% no tiro. Gaius ficou em 1.45/0.8 (3/8, nível do Arnaldo/Chico) e a Dara subiu para 1.5/0.8.
+  - [ ] (opcional) CPU da bateria fechando os armários do Espreitador, para medir os kits de perto como um jogador.
   - [x] **Ingredientes Ritualísticos mais raros e árvore mais cara** (dono, 2026-12-07: "tá muito fácil de comprar tudo"):
         drops pela metade (gaveta 3%, barril 2%, monstro 1,5%, baú 6% por melhoria), chefe 3 → 2, repetido do gacha
         2/3/6/12 → 1/2/3/6, e a árvore da Aghata ×1.25 (`save.js TREE_PRICE_MULT`; 741 → 933 ⚗). `node
@@ -141,7 +146,54 @@
   - [x] **HUD das habilidades**: setas do □ + direção agora ↑ avanço / ↓ recuo / ↔ lado (antes ← no recuo); cartões
         maiores (78×50), nome em até 2 linhas que cabe ("Sentir Através "Dendrobium"", "Balas Amaldiçoadas") e a recarga
         no lugar do comando, na linha de cima, em vez do número grande no meio cobrindo o nome.
-  - [ ] Próximos da lista: Dalmo, Kemi, Balu/Lírio, Celestine, Carniçal.
+  - [x] **Dalmo — A Glória Era Viciante vira PLATEIA** (v6.5.x, 2026-12-07; `combat/dalmoPowers.js`):
+    - [x] Passiva **Plateia** (`arenaCrowd`): agarrão, golpe segurado, derrubar/tirar do chão +16; soco que entra +4;
+          habilidade que entra +6; parado sem acertar, esfria 6 %/s depois de 4 s. Avisa em 50% e em 100%.
+    - [x] **A Glória Era Viciante** (`arenaGlory`, R2 + △): precisa de 50% de plateia e gasta tudo; GLÓRIA de 4 s (50%)
+          a 8 s (100%): não recua, +20% de dano físico/habilidade, −10% de dano recebido. Abaixo de 50% não gasta nada.
+    - [x] HUD: o cartão mostra "GLÓRIA · PLATEIA x%" / "EM GLÓRIA"; o relógio por quadro das passivas
+          (`PASSIVES[..].tick`, Fighter.js) e o zerar por round.
+    - [x] CPU: usa a Glória com a plateia em 50%+ e o adversário perto (forte com 90%+). `check-roster` atualizado.
+    - [x] Conferido no jogo: abaixo de 50% recusa sem gastar e o cartão mostra a plateia.
+    - [x] Conferido em 10 lutas CPU × CPU: a plateia encheu 19 vezes e a Glória saiu 29 vezes (~3 por luta).
+    - [x] Bateria de balanço (cada um × 20 adversários, dois lados, CPU normal): **50%** — sem ajuste em `balance.js`.
+    - [x] HABILIDADES.md regerado; `docs/reanalise-kits-defasados.md` com o "Implementado".
+  - [x] **Kemi refeita** (`combat/kemiPowers.js`; cânone: o revólver .38 e a Perita; números PROPOSTA):
+    - [x] **Revólver .38 = tambor de 6 balas** (`revolverDrum`): cada aperto é um tiro (10 de dano, 3 de sanidade);
+          parada 2 s sem atirar volta uma bala a cada 1,6 s; esvaziou, recarrega o tambor inteiro em 5 s. A HUD mostra
+          ".38 ●●●○○○" / "RECARREGANDO". Primeira munição de arma de fogo do jogo (o Cinto da Erin é de granadas).
+    - [x] **Perita = ponto fraco** (`peritaMark`): marca o alvo por 8 s; o próximo tiro da SNIPER que acertar é crítico
+          (+50%) e atordoa 0,5 s (`weakPoint` com `sniperOnly`; os projéteis de sniper levam `sniper: true`). Sai o +12% genérico.
+    - [x] CPU: o .38 tiro a tiro de perto/meia distância e só com bala; a Perita de longe e sem marca ativa.
+    - [x] Balanço: a Kemi antiga já estava em 66% (80 lutas, dois lados); a nova saiu em 71% e foi ajustada — Pistola
+          Transtornada sangra 2/s (era 3) com recarga 13 s (era 11), sniper carregada 60–135 (era 65–150) → **61%**.
+    - [x] HABILIDADES.md regerado; `docs/reanalise-kits-defasados.md` com o "Implementado".
+  - [x] **Balu e Lírio separados** (tinham Cai Dentro + Amaldiçoar Arma + Proteção + Casca Grossa + Mão Pesada iguais; PROPOSTA):
+    - [x] **Lírio:** sai o Cai Dentro; entra o **Puxão das Magras** (△ + ○): a ponta das Magras laça e traz o alvo até a
+          frente dele, meio tonto (20 de dano, 12 m, recarga 10 s) — na medida da Leonora / Golpe Pesado.
+    - [x] **Balu:** sai o Colete; a **Fala Imponente** vira ZONA (`imposingSpeech`, `combat/baluPowers.js`): círculo de
+          4,5 m em volta dele por 5 s, lá dentro ele recebe 15% menos e quem fica fora leva dano a cada 0,5 s.
+          O **110%** virou passiva (uma vez por round, abaixo de 40% de vida: 8 s com +20% de dano e +10% de velocidade).
+          Entrou o **Derrubar e Atacar** (△ + L2, cânone da ficha): corrida de ombro que derruba.
+    - [x] CPU: a Fala só com o adversário dentro do círculo; o Puxão e a ombrada de longe. `check-roster` atualizado.
+    - [x] Conferido no jogo: zona liga e machuca só quem está fora; o Puxão traz de 8 m para 1,7 m; a ombrada derruba.
+    - [x] Bateria de balanço (80 lutas cada, dois lados): **Balu 57%**, **Lírio 43%** — sem ajuste. HABILIDADES.md regerado.
+  - [x] **Celestine refeita** (`combat/celestinePowers.js`; cânone: Código e "viciada em endorfina"; números PROPOSTA):
+    - [x] **Código** (`codeWhisper`, △ + L2, recarga 20 s): o adversário ouve a mensagem e por 1,5 s fica com os BOTÕES TROCADOS (golpe ↔
+          tiro, defesa ↔ esquiva — vale para teclado, controle e CPU, `InputManager.applyHeld` lê `swapButtons`); por 5 s
+          segue distraído e todo golpe dela é traição (Nada Pessoal). Sai o +20% genérico do `analyze`.
+    - [x] **Endorfina** virou passiva (`endorphinRush`): a cada 260 de dano recebido, 3 s de golpes físicos 15% mais
+          rápidos e mais fortes. O R2 + △ ficou livre.
+    - [x] CPU: o Código de meia distância e sem marca ativa. `check-roster` com a Celestine. O round novo zera a troca.
+    - [x] Conferido no jogo: ○ apertado sai como □ durante a troca; a troca acaba no tempo; a Endorfina sobe depois do dano somado.
+    - [x] Balanço (80 lutas, dois lados): a Celestine antiga já estava em **74%**; a nova saiu em 91% → Código e Endorfina
+          mais curtos (acima), **Nada Pessoal** +5% por dado até 3 (era +7% até 4) e os Talhos 27 (eram 30) → **61%**.
+    - [x] A fila da bateria (`dev/balance.js`) agora roda em ORDEM ALFABÉTICA do nome (pedido do dono, 2026-12-08).
+  - [ ] Próximos da lista (prioridade média): **Carniçal** (juntar os dois golpes pesados e criar o bote que
+        gruda e morde).
+  - [ ] Prioridade baixa: Kaiser (tirar a Nebulosa, ficar com 5), Joui (iai real no Tomado pelo Ódio), Amalia (mira em
+        barra no arco), Aghata (copiar ritual), Cristopher (Levanta, Grandão! passiva).
+  - [ ] Dalmo no Outro Lado (`dev/pveBattery.js`) e o bloco do README/Sobre na próxima release.
 
 ### Correções pedidas na v6.4.1 (dono, 2026-12-07)
 - [x] 🐞 **Câmera "batendo no teto" e tela preta no parkour da TV Varminho**: no ar sobre o precipício o chão de

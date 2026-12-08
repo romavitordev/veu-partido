@@ -1030,7 +1030,7 @@ export const PVE_CHAR_TUNE = {
   anfitriao: { dealt: 1.2 }, // sem ajuste: sala 63 s, chefe 136 s
   morato: { dealt: 1.4, taken: 0.85 }, // sem ajuste: sala 77 s (a mais lenta), chefe 167 s | v6.5.0 (Supressão): 1.25/0.9 não limpava a sala (0/2)
   amalia: { dealt: 1.2, taken: 0.85 }, // sem ajuste: sala 73 s com 72% da vida
-  kaiser: { dealt: 1.3 }, // sem ajuste: sala 62 s | v6.5.0: chefe 0/2 com 1.1 e com 1.2 (112% da vida perdida, 181 s)
+  kaiser: { dealt: 1.3 }, // sem ajuste: sala 62 s | v6.5.0: chefe 0/2 com 1.1 e com 1.2 (112% da vida perdida, 181 s) | 1.3: 3/3, 159 s
   kemi: { dealt: 1.1, taken: 0.9 }, // sem ajuste: sala 55 s com 66% da vida | Escola (3 amostras): chefe caiu 1 de 3, 169 s
   chico: { dealt: 1.15 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 171 s, perdeu 59% da vida | v6.5.0: chefe 1/2
   arnaldo: { dealt: 1.15 }, // Escola, 3 amostras (2026-11-08): chefe caiu 1 de 3, 178 s, perdeu 58% da vida | v6.5.0: chefe 1/2
@@ -1041,8 +1041,12 @@ export const PVE_CHAR_TUNE = {
   verissimo: { dealt: 1.2, taken: 0.85 }, // com o ajuste: chefe 2/2, 164 s
   boris: { dealt: 1.25, taken: 0.9 }, // nem limpava a sala (0/2) | com o ajuste: sala 2/2, chefe 1/2
   erin: { dealt: 1.1 }, // com o ajuste: chefe 1/2, 172 s
-  gaius: { dealt: 1.3, taken: 0.85 }, // 1.2/0.9: chefe 0/2 (181 s, 180% da vida)
-  dara: { dealt: 1.3, taken: 0.9 }, // 1.2: sala 1/2, chefe 0/2 (187% da vida)
+  gaius: { dealt: 1.45, taken: 0.8 }, // 1.2/0.9: chefe 0/2 (181 s, 180% da vida) | 1.3/0.85: 0/3 (181 s, 148%) | 1.45/0.8: 3/8 (100–174 s;
+  // nas derrotas o chefe sobra com 2–47%). Investigado (2026-12-07): sem bug — o Espreitador é TÍMIDO (recua, some nas
+  // frestas, ~15% da luta escondido) e a CPU não fecha os armários; quem luta só de perto (Gaius, Joui) sofre mais. Gaius
+  // ganha 90% do dano no corpo a corpo, o Arthur 90% no tiro. 3/8 fica no nível do Arnaldo/Chico (1/2)
+  dara: { dealt: 1.5, taken: 0.8 }, // 1.2: sala 1/2, chefe 0/2 (187% da vida) | 1.3/0.9: 1/3 (178 s, 232%) | 1.35/0.8: 0/4 (sobrava 3–22%)
+  // 1.5/0.8: 4/4, 124–142 s (o Arthur: 4/4, 109–174 s)
 };
 
 export function charTune(id) {

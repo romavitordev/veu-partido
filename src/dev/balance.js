@@ -8,6 +8,9 @@ import { CpuController } from '../ai/CpuController.js';
 // focus: só os pares de um lutador (ex.: personagem novo contra todo o elenco). O resultado também fica em window.__balance.
 // attackers: só as lutas em que estes são o P1 (divide a rodada entre várias abas; some os resultados depois)
 export async function runBalance({ fights = 4, maxTime = 150, ids = ROSTER.map((c) => c.id), arena, level = 'normal', focus = null, attackers = null } = {}) {
+  // a fila sai em ORDEM ALFABÉTICA (pedido do dono, 2026-12-08): olhando o progresso dá para saber em que ponto está
+  const nameOf = (id) => (ROSTER.find((c) => c.id === id)?.name || id);
+  ids = [...ids].sort((x, y) => nameOf(x).localeCompare(nameOf(y), 'pt', { sensitivity: 'base' }));
   const g = window.__game;
   const inp = g.input;
   const stats = Object.fromEntries(ids.map((id) => [id, { wins: 0, fights: 0, dealt: 0, taken: 0, rounds: 0, moves: {} }]));

@@ -999,6 +999,7 @@ export class Projectiles {
             dir: p.dir, color: a.color, sound: a.hitSound, scale: a.impactScale || 1, pos: p.pos.clone(),
             reaction: !(a.onHit && a.onHit.pull),
             ballistic: a.visual === 'bullet' || a.visual === 'sniper' || a.visual === 'pellet', // bala comum (o Corpo Fechado do Carniçal lê)
+            sniper: a.visual === 'sniper', // tiro de sniper (o PONTO FRACO da Perita só é gasto por ele)
           });
           if (far && typeof res === 'number') p.owner.notify && p.owner.notify('LONGA-DISTÂNCIA', true);
           if (typeof res === 'number' && res >= 0) {
