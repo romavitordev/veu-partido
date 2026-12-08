@@ -72,7 +72,11 @@
       rever valores, escala por nível e sinergias. Medir com `tools/pve-economy.mjs` e partidas reais antes de mexer.
   - [x] Árvore da Aghata (v6.3.0): preços próprios em ingredientes (~2600 → ~740 ⚗), Sorte refeita (ingredientes), Velocidade +4%.
   - [x] Cartas da partida e fusões (v6.3.0): crítico, roubo de vida e espinhos passam a valer nos monstros das salas; Couraça −6%, combo do kit +10%, Carapaça e Mente Blindada reforçadas.
-  - [ ] Medir em partidas reais: Caçador (cura por abate) nas fases de ondas, Sabedoria/Ocultista Estudioso fracos; confirmar se habilidades de área passam pelo `npcDamage` (senão Foco e cartas do kit não valem nelas contra monstros).
+  - [ ] Medir em partidas reais: Caçador (cura por abate) nas fases de ondas, Sabedoria/Ocultista Estudioso fracos.
+  - [x] Habilidades de área contra monstros (v6.7.0, conferido no código): o golpe da habilidade cai no DUBLÊ
+        (`pve/duble.js`) e passa pelo `applyHit`, que já aplica Foco, cartas do kit e crítico; o dano é repartido pela
+        área sem aplicar de novo. Quatro áreas contínuas batiam DIRETO nos monstros, sem as melhorias: o fogo no chão e a
+        explosão do Cristino, a fumaça do Dante e o lança-chamas do Tristan — agora passam pelo `npcDamage`.
 
 - [x] 🎨 **Menu do Select confuso e mapa errado** (dono, 2026-12-07): refeito no molde da pausa do Vampire Survivors
       (agente + atributos à esquerda, vagas da build, receitas "A + B = Fusão", barra de botões) e o mapa desenha a rota
@@ -189,8 +193,14 @@
     - [x] Balanço (80 lutas, dois lados): a Celestine antiga já estava em **74%**; a nova saiu em 91% → Código e Endorfina
           mais curtos (acima), **Nada Pessoal** +5% por dado até 3 (era +7% até 4) e os Talhos 27 (eram 30) → **61%**.
     - [x] A fila da bateria (`dev/balance.js`) agora roda em ORDEM ALFABÉTICA do nome (pedido do dono, 2026-12-08).
-  - [ ] Próximos da lista (prioridade média): **Carniçal** (juntar os dois golpes pesados e criar o bote que
-        gruda e morde).
+  - [x] **Carniçal** (prioridade média, 2026-12-08; números PROPOSTA; `combat/carnicalPowers.js`):
+    - [x] O Salto e a Pancada viraram um golpe só: a **Pancada Poderosa** (△ + L2) agora salta bons metros sobre a
+          vítima (o bote do Raziel) e desce com os dois braços, arremessando (76, quem esquiva toma metade).
+    - [x] **O Bote** (△ + ×, tipo `latchBite`): bote curto; se alcança, GRUDA na vítima e morde a cada 0,5 s (16 na
+          primeira, 11 nas outras, até 6 mordidas em 3 s). Cada botão que a vítima aperta tira 0,15 s do agarrão; a CPU
+          vítima se debate ~4 vezes por segundo. Errar deixa ele exposto 0,5 s.
+    - [x] CPU usa o Bote de perto; `check-roster` atualizado. Conferido no jogo: gruda, morde 6 vezes sem reação (68 de dano).
+    - [x] Bateria (80 lutas, dois lados): **50%** (53% atacando, 48% defendendo), sem ajuste.
   - [x] **Prioridade baixa feita** (pedido do dono, 2026-12-08; números PROPOSTA; bateria de 80 lutas, dois lados):
     - [x] **Kaiser:** sem a Nebulosa (o arremesso é da Erin), 5 habilidades; as Balas Amaldiçoadas foram para o △ + L2.
           Bateria **56%**.
@@ -257,7 +267,8 @@
 - [x] (v5.54.0) **Especial do Gwayne sem teleporte**: pega uma flecha, acende, diz "Esse lugar é minha única chance." e acerta a
       cabeça; o alvo fica QUEIMANDO.
 - [x] (v5.54.0) **PICADAS**: o enxame que persegue agora aparece como o efeito "PICADAS" na HUD.
-- [ ] A conferir na bateria: se o arco sem recarga e a Fumaça em cone mudaram o balanço do Gwayne, da Amalia e da Eileen.
+- [x] Conferido na bateria (2026-12-08, 80 lutas cada, dois lados): **Gwayne 59%** (sem mudar); **Amalia 64%** (com a
+      mira em barra); **Eileen 30%** → `BALANCE` 1.06/0.96 → **1.15/0.90** → **53%** (63% atacando, 43% defendendo).
 
 ## Outro Lado — o baú mostra o que cada habilidade faz (pedido do dono, 2026-11-27)
 > Só anotado; o dono pediu para não fazer ainda. Referência: o print que o dono mandou, em `docs/referencias/bau-descricao-habilidade.png`.
@@ -515,8 +526,10 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
   brecha encolhe (×0,7). Sem texto: o jogador aprende pelo corpo dela.
 - [x] v4.54.0: barra de Transformação cheia com a vida alta: o HUD diz "TRANSFORMAR: VIDA ≤ 35%" (13 idiomas). No
   Outro Lado a cura sobe a vida e a barra continua cheia — parecia bug.
-- [ ] Rodar a bateria da Degolificada × Espreitador depois das brechas e comparar o tempo e as mortes (ela é a 1ª fase
-  e estava bem mais difícil).
+- [x] Bateria da Degolificada × Espreitador depois das brechas (2026-12-08, `dev/pveBattery.js`, CPU Difícil, Normal,
+  2 amostras): Degolificada — Arthur derruba 1/2 (172 s, 222% da vida perdida), Kian 2/2 (129 s, 116%), Joui 2/2
+  (166 s, 192%). Espreitador (medição anterior) — Arthur 4/4 (147 s, 150%), Kian 2/2 (154 s, 213%), Joui 0/2. Ela não
+  está mais "bem mais difícil": 5 de 6 derrubadas contra 6 de 8 no Espreitador.
 - [x] v4.55.0: As BRECHAS nos outros chefes. Espreitador: o APAVORADO (todas as frestas trancadas) e agora o BOTE QUE
   ERRA (tropeça 1 s). Estrangeiro: já tinha — O SINO RESPONDE quando alguém se protege na cápsula (atordoado e exposto,
   `sino.js EXPOSED`). Rastropoda: o PULO que erra (tonto 1,7 s, visível, leva ×1,5). Bilu: a CORRIDA que erra (tonto
@@ -525,7 +538,9 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
   a cada 3–5 s (antes 4,5–7,5), escondido 1,1–1,9 s, frestas reabrem em 14 s (antes 20), APAVORADO 5,5 s ×1,7 (antes
   7 s ×2), Cópias 140 de vida (antes 110), olhar drena 20/s, recua menos e briga mais cedo; abaixo de 50% o bote
   ACERTADO pode emendar outro (60%, até 2). Conferido no jogo (3 cadeias em 6 botes).
-- [ ] Bateria Degolificada × Espreitador × Estrangeiro depois das brechas e do Espreitador novo (tempo e mortes).
+- [x] Bateria Degolificada × Espreitador × Estrangeiro (2026-12-08, mesmos números acima): Estrangeiro — Arthur 0/2
+  (181 s, 238%), Kian 2/2 (118 s, 162%), Joui 2/2 (100 s, 99%). A Torre só pesa para o Arthur (que derruba o
+  Espreitador 4/4); a causa não foi investigada. Amostra pequena; sem ajuste.
 - [x] Mais fusões (uma por par de passivas que combina): v5.17.0, 5 novas (12 no total).
 - [x] Fusões que dá para alcançar: v5.41.0, receita no nível 3, baú garantido com a receita pronta, pistas nas cartas e 5 fusões novas (17 no total).
 - [x] Achados das fases: v5.41.0, 12 melhorias únicas (duas por fase) só dos baús da fase, na tela DESCOBERTAS.
@@ -749,7 +764,14 @@ baixado sem o OK do dono.
       e para ao sair da fase.
       - [ ] Só no Outro Lado; música nas lutas da arena e nos menus fica para depois.
       - [ ] A troca para "luta"/"chefe" foi testada forçando o nível, não andando até uma sala de luta.
-- [ ] **4. Curva de ritmo de cada fase** (level-design). Para cada fase do Outro Lado, uma tabela simples sala por
+- [x] **4. Curva de ritmo de cada fase** (level-design) (v6.7.0). Cada fase de salas (Espreitador, Degolificada,
+      Torre) tem `pacing` em `dungeons.js`: a `curve` esperada sala a sala (0–1, dente de serra, respiro antes do chefe) e
+      `heavy` (a partir de quantos monstros a sala é pesada). `rollExits` recebe o histórico da rota (`Dungeon.recent`):
+      depois de duas salas pesadas seguidas todas as portas vêm leves, e a última sala antes do chefe sempre tem uma porta
+      de respiro. Teste em `tests/pve.test.js` (300 rotas por fase, o jogador sempre na porta mais pesada); sem a regra,
+      o Espreitador fazia 3 pesadas seguidas. PROPOSTA: os números da curva. Tipora, Samhain e Sertão são de ondas.
+      - [ ] Conferir na bateria da fase inteira se o tempo e o dano por sala seguem a curva.
+      - Pedido: para cada fase do Outro Lado, uma tabela simples sala por
       sala com a intensidade esperada (0 a 1): deve subir com quedas para descanso, e ter um respiro (baú, cura, sala
       calma) antes do chefe. Conferir com a bateria se o tempo e o dano por sala seguem a curva. **Pronto quando:**
       as tabelas estão em `dungeons.js` e nenhuma fase tem três salas de luta pesada seguidas sem descanso.

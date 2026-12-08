@@ -34,6 +34,10 @@ export const DUNGEONS = {
     // fase levava ~590 s (Escola ~300 s, Torre ~320 s) e a vida da CPU voltou 7× em média (dano 775%): cada cópia do
     // Devorado é um lutador inteiro, 72 s por sala de luta contra 16–32 s nas outras fases
     route: { rooms: [5, 6], monsters: [2, 3], stalkWeight: 0.35 }, // FASES SEPARADAS (2026-11-14): mais salas (PROPOSTA)
+    // RITMO (TODO das skills, item 4 — level-design; PROPOSTA): `curve` é a intensidade esperada sala a sala (0 = calma,
+    // 1 = chefe), em dente de serra; `heavy` = a partir de quantos monstros a sala de luta é PESADA. A rota (`rollExits`)
+    // garante: nunca 3 pesadas seguidas (depois de 2, todas as portas vêm leves) e um RESPIRO antes do chefe.
+    pacing: { heavy: 3, restBeforeBoss: true, curve: [0.3, 0.5, 0.7, 0.4, 0.7, 0.3, 1] },
     start: 'hall',
     bossModule: 'quarto',
     modules: {
@@ -192,6 +196,10 @@ export const DUNGEONS = {
     bossDownText: 'A DEGOLIFICADA SE DISSIPOU',
     bossCenter: 81,
     route: { rooms: [5, 6], monsters: [2, 4], stalkWeight: 0.35 }, // FASES SEPARADAS (2026-11-14): mais salas (PROPOSTA)
+    // RITMO (TODO das skills, item 4 — level-design; PROPOSTA): `curve` é a intensidade esperada sala a sala (0 = calma,
+    // 1 = chefe), em dente de serra; `heavy` = a partir de quantos monstros a sala de luta é PESADA. A rota (`rollExits`)
+    // garante: nunca 3 pesadas seguidas (depois de 2, todas as portas vêm leves) e um RESPIRO antes do chefe.
+    pacing: { heavy: 4, restBeforeBoss: true, curve: [0.3, 0.5, 0.8, 0.4, 0.8, 0.3, 1] },
     start: 'corredor',
     bossModule: 'biblioteca',
     modules: {
@@ -588,6 +596,10 @@ export const DUNGEONS = {
     bossDownText: 'O ESTRANGEIRO SUMIU NA INTERFERÊNCIA',
     bossCenter: 82,
     route: { rooms: [7, 9], monsters: [2, 4], stalkWeight: 0.35 }, // FASES SEPARADAS (2026-11-14): mais salas (PROPOSTA)
+    // RITMO (TODO das skills, item 4 — level-design; PROPOSTA): `curve` é a intensidade esperada sala a sala (0 = calma,
+    // 1 = chefe), em dente de serra; `heavy` = a partir de quantos monstros a sala de luta é PESADA. A rota (`rollExits`)
+    // garante: nunca 3 pesadas seguidas (depois de 2, todas as portas vêm leves) e um RESPIRO antes do chefe.
+    pacing: { heavy: 4, restBeforeBoss: true, curve: [0.3, 0.5, 0.7, 0.3, 0.6, 0.8, 0.4, 0.8, 0.3, 1] },
     // os MINIBOSSES sorteados (pedido do dono, 2026-11-13: "aparecem em salas diferentes e têm chance de aparecer, não é
     // sempre"; pve/alheioMinis.js): a chance de cada sala, no máximo uma vez por tentativa. PROPOSTA: os números.
     // SEMPRE (dono, 2026-11-14: "sempre acontecer 1x cada mini boss na fase do Estrangeiro e no final o Boss, mas ser
@@ -766,7 +778,7 @@ export function rollRouteLength(D, depth = 1, rng = Math.random) {
 
 // as portas da sala `curId`, que é a `step`-ésima de `total`: cada saída sorteia a sala e quantos monstros ela tem.
 // Depois da última sala, uma porta só (a da frente, se houver): o chefe.
-export function rollExits(D, curId, { step = 0, total = 3, visited = [], prevCount = 0, rng = Math.random } = {}) {
+export function rollExits(D, curId, { step = 0, total = 3, visited = [], prevCount = 0, recent = [], rng = Math.random } = {}) {
   const cur = D.modules[curId];
   const slots = Object.keys(cur.exits);
   if (!slots.length) return [];
@@ -817,6 +829,19 @@ export function rollExits(D, curId, { step = 0, total = 3, visited = [], prevCou
   if (prevCount >= D.route.monsters[1] && out.length && !out.some((e) => e.kind === 'stalk' || (e.kind === 'fight' && e.count <= D.route.monsters[0]))) {
     const f = out.find((e) => e.kind === 'fight');
     if (f) f.count = D.route.monsters[0];
+  }
+  // D.pacing: depois de DUAS salas pesadas seguidas, todas as portas vêm leves; na última sala antes do chefe, pelo menos
+  // uma porta é um respiro (sala calma ou luta pequena) — `recent` = os monstros das salas por onde a rota passou
+  const P = D.pacing;
+  if (P && out.length) {
+    const last2 = recent.slice(-2);
+    if (last2.length === 2 && last2.every((c) => c >= P.heavy)) {
+      for (const e of out) if (e.kind === 'fight') e.count = Math.min(e.count, P.heavy - 1);
+    }
+    if (P.restBeforeBoss && step === total - 1 && !out.some((e) => e.kind !== 'fight' || e.count < P.heavy)) {
+      const f = out.find((e) => e.kind === 'fight');
+      if (f) f.count = D.route.monsters[0];
+    }
   }
   return out;
 }

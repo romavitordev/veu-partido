@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Timeline, yawTo, distXZ, forwardFromYaw } from '../core/util.js';
 import { ABILITY_TYPES } from './abilities.js';
-import { applyHit } from './damage.js';
+import { applyHit, npcDamage } from './damage.js';
 import { HoloCopy } from './holo.js';
 
 // ------------------------------------------------------------------ DANTE — OLHOS ABERTOS (Calamidade)
@@ -101,7 +101,7 @@ export function addParadoxZone(world, owner, x, z, a) {
         const c = new THREE.Vector3(x, 0.5, z);
         for (const n of world.npcs || []) {
           if (!n.alive || n.owner === owner || n.illusion || !n.hitTest || !n.hitTest(c, radius)) continue;
-          n.hitBy(owner, Math.round((a.npcDps ?? 60) * 0.25), { kind: 'ability' });
+          n.hitBy(owner, npcDamage(owner, Math.round((a.npcDps ?? 60) * 0.25), 'ability', a.id), { kind: 'ability' });
           world.fx.burst(new THREE.Vector3(n.pos.x, n.pos.y + 1, n.pos.z), { count: 4, color: SMOKE, kind: 'smoke', speed: 0.8, up: 1, life: 0.5, size: 0.5 });
         }
       }

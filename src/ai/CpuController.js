@@ -184,6 +184,7 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'arenaCounterStance') return distance < (a.reach ?? 3) + 0.5 && (threat || opp.state === 'attack') ? 2 : distance < 3 ? 0.2 : 0;
   // LEITURA DE RITUAIS (Aghata): com cópia guardada, conjura; sem cópia, só lê depois que o adversário usou um ritual
   if (a.type === 'ritualCopy') return f.copiedRitual ? (distance < 9 ? 1.2 : 0.3) : opp.lastAbilityId && !(f.cooldowns[a.id] > 0) ? 0.5 : 0;
+  if (a.type === 'latchBite') return distance < (a.range ?? 1.9) + 3 && opp.state !== 'stun' && opp.onGround ? 1.3 : 0; // o bote do Carniçal: de perto
   // CÓDIGO (Celestine): troca os botões do adversário — de meia distância, para emendar a traição logo depois
   if (a.type === 'codeWhisper') return opp.findBuff?.('codigo') || distance > (a.range || 10) - 1 ? 0 : distance < 5 ? 1.4 : 0.6;
   // FALA IMPONENTE (Balu): a zona nasce em volta dele — só com o adversário perto (dentro do círculo)

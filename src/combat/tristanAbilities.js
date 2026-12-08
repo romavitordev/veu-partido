@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { yawTo, distXZ, forwardFromYaw, angleDiff, turnTowards, DEG } from '../core/util.js';
 import { ABILITY_TYPES } from './abilities.js';
-import { applyHit } from './damage.js';
+import { applyHit, npcDamage } from './damage.js';
 import { FIRE } from './cristinoAbilities.js';
 import { igniteFighter } from './burn.js';
 
@@ -87,7 +87,7 @@ Object.assign(ABILITY_TYPES, {
                 });
                 if (dealt > 0 && a.burn) igniteFighter(world, f, opp, a.burn);
               }
-              for (const n of world.npcs || []) if (n.alive && n.owner !== f && n.pos && inCone(n.pos)) n.hitBy(f, a.damage, { kind: 'ability' });
+              for (const n of world.npcs || []) if (n.alive && n.owner !== f && n.pos && inCone(n.pos)) n.hitBy(f, npcDamage(f, a.damage, 'ability', a.id), { kind: 'ability' });
             }
           }
           if (t >= total) { end(); return true; }

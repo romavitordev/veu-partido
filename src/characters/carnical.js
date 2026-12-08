@@ -4,12 +4,13 @@
 // tomada pelo Lodo, o cérebro vermelho à mostra e o SÍMBOLO ESPIRAL brilhando na testa.
 // Kit (Habilidades da wiki, todas confirmadas):
 //   Garra da Morte ......... as garras do combo e o especial ("poucos e velozes movimentos")
-//   Físico Paranormal ...... o salto (△ + ×)
+//   Físico Paranormal ...... o salto da Pancada Poderosa e o Bote
 // KIT FRIO (pedido do dono, 2026-11-01; wiki: "calmo e preciso, até mesmo quando prepara um ataque", "assim que é
 // atacado, olha para seu agressor e usa sua Hipnose para o controlar"): ele não ataca por impulso — controla. O □ são as
 // LÁGRIMAS DE LODO (PROPOSTA a partir do cânone: os controlados choram Lodo Preto) que deixam LENTO, e a Hipnose Espiral
 // faz a vítima SE GOLPEAR (a morte de Brúlio). Só no Instinto Mortal ele vira o bicho das garras.
-//   Pancada Poderosa ....... △ + L2 (empurra a vítima para longe)
+//   Pancada Poderosa ....... △ + L2 (salta e empurra a vítima para longe; o Salto e a Pancada viraram um só)
+//   O Bote ................. △ + × (gruda e morde até a vítima se soltar apertando os botões)
 //   Hipnose Espiral ........ △ + ○ (o contato visual: a vítima só vê o Símbolo Espiral)
 //   Comando ................ R2 + △ (uma ordem simples à criatura próxima)
 //   Corpo Fechado .......... passiva: os tiros quase não entram; a fraqueza é o crânio (no jogo: só tiro reduzido)
@@ -111,38 +112,44 @@ export default {
       ai: { when: 'far', min: 2 },
     },
     {
-      // △ + × SALTO (Físico Paranormal: "pode usar suas musculosas pernas para saltar bons metros") — o bote do Raziel
-      ...abil(raziel, 'boteRetalhador'),
-      id: 'saltoCarnical',
-      name: 'Salto do Carniçal',
+      // △ + × O BOTE (v6.7.0, reanálise dos kits — PROPOSTA a partir do cânone: o Físico Paranormal e as garras/presas
+      // da criatura). Bote curto: se alcança, GRUDA na vítima e morde de tempos em tempos; ela se solta apertando os
+      // botões (combat/carnicalPowers.js). Antes eram dois golpes pesados (o Salto e a Pancada): o salto foi para a Pancada.
+      id: 'boteCarnical',
+      name: 'O Bote',
       input: 'carga+jump',
-      description: 'Agacha e salta bons metros sobre a vítima, descendo com as duas garras. Quem esquiva ainda toma metade. Aguenta um golpe na preparação.',
+      type: 'latchBite',
+      description: 'Bote curto: se alcança, gruda na vítima e morde de tempos em tempos (até 6 mordidas). Ela só se solta apertando os botões; cada botão encurta o agarrão. Se errar, fica exposto.',
+      energyCost: 28,
+      cooldown: 13,
+      lunge: 0.28,
+      step: 11,
+      range: 1.9,
+      hold: 3,
+      biteEvery: 0.5,
+      firstBite: 16,
+      biteDamage: 11,
+      struggle: 0.15,
+      cpuMash: 4,
+      whiffRecovery: 0.5,
       element: 'morte',
-      bleed: undefined,
       color: RED,
     },
     {
-      // △ + L2 PANCADA PODEROSA (wiki: "golpes tão intensos que chegam a empurrar suas vítimas para longe")
+      // △ + L2 PANCADA PODEROSA (wiki: "golpes tão intensos que chegam a empurrar suas vítimas para longe") com o SALTO
+      // do Físico Paranormal ("pode usar suas musculosas pernas para saltar bons metros"): os dois golpes pesados viraram
+      // um só (v6.7.0) — salta sobre a vítima e desce com os dois braços, arremessando-a para longe
+      ...abil(raziel, 'boteRetalhador'),
       id: 'pancadaPoderosa',
       name: 'Pancada Poderosa',
       input: 'carga+dodge',
-      type: 'heavyBlow',
-      description: 'Ergue os dois braços e desce com tudo: a vítima é arremessada para longe. Aguenta um golpe na preparação.',
-      energyCost: 25,
-      cooldown: 11,
-      anim: 'db_rend',
-      duration: 0.8,
-      armorFrom: 0.06,
-      impact: 0.36,
-      step: 4,
-      stepTime: 0.22,
-      track: true,
-      range: 2.6,
-      arc: 140,
-      damage: 70,
+      description: 'Agacha, salta bons metros sobre a vítima e desce com os dois braços: ela é arremessada para longe. Quem esquiva ainda toma metade. Aguenta um golpe na preparação.',
+      energyCost: 28,
+      cooldown: 12,
+      damage: 76,
       knockback: 9,
-      whiffRecovery: 0.35,
       element: 'morte',
+      bleed: undefined,
       hitSound: 'heavyPunch',
       color: RED,
     },

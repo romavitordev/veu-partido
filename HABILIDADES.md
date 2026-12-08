@@ -4338,10 +4338,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Hipnose Espiral** — △ + ○ / Y + B · custo 30 · cooldown 13 s · dano 32 · alcance 11 m
   O Símbolo Espiral da testa acende: quem estiver OLHANDO para ele entra em transe, chora Lodo e se golpeia duas vezes. Ao acordar, fica LENTO por 3 s.
-- **Salto do Carniçal** — Energia + Pulo (△+× / Y+A) · custo 30 · cooldown 12 s · dano 84 · alcance 2.8 m
-  Agacha e salta bons metros sobre a vítima, descendo com as duas garras. Quem esquiva ainda toma metade. Aguenta um golpe na preparação.
-- **Pancada Poderosa** — △ + L2 / Y + LT · custo 25 · cooldown 11 s · dano 70 · alcance 2.6 m
-  Ergue os dois braços e desce com tudo: a vítima é arremessada para longe. Aguenta um golpe na preparação.
+- **O Bote** — Energia + Pulo (△+× / Y+A) · custo 28 · cooldown 13 s · alcance 1.9 m
+  Bote curto: se alcança, gruda na vítima e morde de tempos em tempos (até 6 mordidas). Ela só se solta apertando os botões; cada botão encurta o agarrão. Se errar, fica exposto.
+- **Pancada Poderosa** — △ + L2 / Y + LT · custo 28 · cooldown 12 s · dano 76 · alcance 2.8 m
+  Agacha, salta bons metros sobre a vítima e desce com os dois braços: ela é arremessada para longe. Quem esquiva ainda toma metade. Aguenta um golpe na preparação.
 - **Comando** — R2 + △ / RT + Y · custo 20 · cooldown 12 s · dano 30 · alcance 5 m
   Uma ordem que entra na cabeça de quem está perto: "PARE!" (paralisa), "VENHA!" (puxa) ou "AJOELHE!" (derruba).
 - **Passiva — Olhar ao Agressor:** ao sofrer dano corpo a corpo, 25% de chance de colocar o agressor em transe por 0.8 s para se golpear uma vez (20 de dano; recarga 12 s; parâmetros PROPOSTA de jogo).

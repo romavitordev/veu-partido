@@ -779,3 +779,33 @@ test('o mapa do Select desenha a rota pelo lado das portas escolhidas e esconde 
   const atk = statBlocks(computeMods(['furia'])).find((b) => b.title === 'ATAQUE');
   assert.ok(atk.rows.find(([k]) => k === 'Golpes físicos')[1].n > 0);
 });
+
+test('ritmo das fases (level-design): nunca 3 salas pesadas seguidas e sempre um respiro antes do chefe', () => {
+  let s = 7;
+  const rng = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  for (const id of ['espreitador', 'degolificada', 'estrangeiro']) {
+    const D = DUNGEONS[id];
+    const P = D.pacing;
+    assert.ok(P && P.curve && P.curve.length >= 4, `${id}: tabela de ritmo`);
+    assert.ok(P.curve.every((v) => v >= 0 && v <= 1) && P.curve[P.curve.length - 1] === 1, `${id}: curva 0–1 e termina no chefe`);
+    for (let run = 0; run < 300; run++) {
+      const total = rollRouteLength(D, 1 + (run % 3), rng);
+      let cur = D.start;
+      const visited = [cur];
+      const recent = [];
+      for (let step = 0; step <= total; step++) {
+        const exits = rollExits(D, cur, { step, total, visited, prevCount: recent[recent.length - 1] || 0, recent, rng });
+        if (step === total) break;
+        const light = (e) => e.kind !== 'fight' || e.count < P.heavy;
+        if (step === total - 1) assert.ok(exits.some(light), `${id}: respiro antes do chefe`);
+        // o pior caso: o jogador sempre escolhe a porta mais pesada
+        const pick = exits.reduce((a, e) => ((e.kind === 'fight' ? e.count : 0) > (a.kind === 'fight' ? a.count : 0) ? e : a), exits[0]);
+        recent.push(pick.kind === 'fight' ? pick.count : 0);
+        const last3 = recent.slice(-3);
+        assert.ok(!(last3.length === 3 && last3.every((c) => c >= P.heavy)), `${id}: 3 pesadas seguidas (${recent})`);
+        cur = pick.to;
+        visited.push(cur);
+      }
+    }
+  }
+});

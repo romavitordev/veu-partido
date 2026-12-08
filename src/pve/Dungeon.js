@@ -264,6 +264,7 @@ export class Dungeon {
     this.routeLen = rollRouteLength(this.D, run.depth);
     this.step = 0;
     this.visited = [];
+    this.recent = []; // os monstros de cada sala da rota (o ritmo: D.pacing em rollExits)
     // a ROTA para o mapa do menu do Select (pve/runMenu.js): cada sala na ordem, por qual porta se entrou e as portas que ela
     // ofereceu (só o lado e se tinha cadeado: o que havia atrás das não abertas continua segredo)
     this.route = [];
@@ -491,7 +492,10 @@ export class Dungeon {
     this.mod = M;
     this.via = via;
     this.setRestLight(M);
-    if (M.kind !== 'start' && M.kind !== 'stash' && !back) this.step++;
+    if (M.kind !== 'start' && M.kind !== 'stash' && !back) {
+      this.step++;
+      if (this.recent) this.recent.push(via && via.kind === 'fight' ? via.count || 0 : 0);
+    }
     if (!back) this.visited.push(id);
     if (M.rects) w.arena.bounds.rects = M.rects; // a fase de ONDAS (Tipora) não tem salas: vale o limite redondo da arena
     this.cullRooms(M.rects);
@@ -571,7 +575,7 @@ export class Dungeon {
     } else {
       const owed = this.minisOwed();
       if (owed.length && M.kind !== 'boss' && this.step >= this.routeLen) this.routeLen = this.step + 1;
-      this.exits = rollExits(this.D, id, { step: this.step, total: this.routeLen, visited: this.visited, prevCount: via ? via.count : 0 });
+      this.exits = rollExits(this.D, id, { step: this.step, total: this.routeLen, visited: this.visited, prevCount: via ? via.count : 0, recent: this.recent || [] });
       this.forceMiniRooms(this.exits, M);
       padded = rollLock(this.D, id, this.exits);
       this.twoLocks = padded.length > 1;

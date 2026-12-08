@@ -93,8 +93,8 @@ export const BALANCE = {
   // personagens"): Gwayne 80%, Eileen 32%, Maedb 23%, Fergus 17%, Zuri 12%, Marban 12%. As skins (fantasias e
   // Assombrações) e as Transformações herdam a linha do personagem. A Zuri apanha muito (≈4250 por luta contra ≈3400
   // dos outros): a Pomada e o Elixir não seguram; o Marban e o Fergus batem pouco (≈2500–2700)
-  gwayne: { dealt: 0.86, taken: 1.08 }, // 80% (sem ajuste) → ?
-  eileen: { dealt: 1.06, taken: 0.96 }, // 32% (sem ajuste) → ?
+  gwayne: { dealt: 0.86, taken: 1.08 }, // 80% (sem ajuste) → ? | v6.7.0 (focada, 80 lutas): 59%
+  eileen: { dealt: 1.15, taken: 0.9 }, // 32% (sem ajuste) → ? | v6.7.0 (focada, 80 lutas, com 1.06/0.96): 30% → 1.15/0.9
   maedb: { dealt: 1.13, taken: 0.92 }, // 23% (sem ajuste) → ?
   mia: { dealt: 1.1, taken: 0.95 }, // nova (2026-12-06): PROPOSTA até a bateria
   jaser: { dealt: 1.0, taken: 1.0 }, // novo (2026-12-06): PROPOSTA até a bateria
