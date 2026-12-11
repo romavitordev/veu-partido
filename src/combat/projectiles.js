@@ -355,6 +355,15 @@ const VISUALS = {
     g.userData.tumble = spin;
     return g;
   },
+  // um objeto do mapa arremessado (arena/fieldProps.js: caixote, pedra): o mesmo modelo que estava no chão, girando
+  mapProp(color, ability) {
+    const g = new THREE.Group();
+    const spin = new THREE.Group();
+    spin.add(ability.model());
+    g.add(spin);
+    g.userData.tumble = spin;
+    return g;
+  },
   // a garrafa do Suvaco Seco (Ivete): a long neck girando de ponta a ponta
   bottle() {
     const g = new THREE.Group();
@@ -714,7 +723,7 @@ export class Projectiles {
       let dy = 0;
       if (opp) {
         dist = Math.min(ability.range, Math.hypot(opp.pos.x - origin.x, opp.pos.z - origin.z));
-        dy = (ability.lobTo === 'feet' ? 0.15 : opp.chestPos().y) - origin.y;
+        dy = (ability.lobTo === 'feet' ? opp.pos.y + 0.15 : opp.chestPos().y) - origin.y; // (campo com morros: os pés de verdade)
       }
       const t = Math.max(0.25, dist / ability.speed);
       p.vel = flat.multiplyScalar(dist / t);
@@ -950,8 +959,8 @@ export class Projectiles {
             if (typeof res === 'number' && res >= 0) this.applyOnHit(p, target);
           }
           dead = true;
-        } else if (p.pos.y <= 0.12 || this.wall(p.pos, a.radius * 0.5) || p.age > 4) {
-          p.pos.copy(prev).setY(Math.max(0.12, prev.y));
+        } else if (p.pos.y <= this.floorAt(p.pos) + 0.12 || this.wall(p.pos, a.radius * 0.5) || p.age > 4) {
+          p.pos.copy(prev).setY(Math.max(this.floorAt(prev) + 0.12, prev.y));
           if (a.explode) this.explode(p);
           else w.fx.burst(p.pos, { count: 8, color: a.color, speed: 2, life: 0.3, size: 0.25 });
           dead = true;
@@ -1154,6 +1163,12 @@ export class Projectiles {
       }
     }
     for (const n of w.npcs) if (n.alive && n.owner !== p.owner && n.hitTest(c, E.radius)) n.hitBy(p.owner, npcDamage(p.owner, E.damage || 0, a.kind || 'ranged'), { kind: 'ranged' });
+  }
+
+  // o chão embaixo do projétil em arco: 0 nas arenas planas; no Campo, o terreno e o que for pisável (telhados)
+  floorAt(p) {
+    const T = this.world.arena && this.world.arena.terrain;
+    return T ? T.groundAt(p.x, p.z, p.y) : 0;
   }
 
   // parede para o TIRO: os obstáculos do cenário e, nos cenários de retângulos andáveis, tudo fora deles SEM a folga de

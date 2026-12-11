@@ -1,3 +1,4 @@
+import { THROWABLE, liftPose } from '../arena/fieldProps.js';
 import { emberBurst, rootSnap } from '../fx/vigiliaFx.js';
 import { amuletCounter, tickBelt } from './erinPowers.js';
 import * as THREE from 'three';
@@ -13,6 +14,7 @@ import { styleFor } from '../anim/animStyles.js';
 import { clamp, yawTo, turnTowards, forwardFromYaw, distXZ, angleDiff, DEG } from '../core/util.js';
 import { applyHit, npcDamage } from './damage.js';
 import { findSubstitutionSpot, resolveBody } from './positioning.js';
+import { TERRAIN } from '../arena/terrain.js';
 import { startChargeFx } from './chargeFx.js';
 import { ABILITY_TYPES, rejectMistFor, conjureSeq } from './abilities.js';
 import './hostAbilities.js'; // registra as habilidades do Anfitrião em ABILITY_TYPES
@@ -770,6 +772,8 @@ export class Fighter {
     this.buffTint = null;
     this.armorHits = 0;
     this.dash = null;
+    this.mantle = null;
+    this.airJumped = false;
     this.setVisible(true);
     this.setOpacity(1);
     this.hideRangedProps();
@@ -1375,6 +1379,8 @@ export class Fighter {
       if (this.wantsDodge()) { this.tryDodge(); return true; }
       return false;
     }
+    // OBJETOS DO MAPA (arena/fieldProps.js): pegar com DEFESA + ○ perto de um, arremessar com ○/□ carregando
+    if (this.world.fieldProps && this.world.fieldProps.command(this)) return true;
     if (this.tryQuick()) return true;
     if (this.tryChord()) return true;
     if (this.tryComboAbility()) return true;
@@ -1543,12 +1549,14 @@ export class Fighter {
   updateIdle(dt) {
     // OUTRO LADO: o DUBLÊ do bicho num especial (pve/duble.js) fica parado — só leva o especial
     if (this.standIn) { this.vel.x = 0; this.vel.z = 0; return; }
+    if (this.mantle) { this.updateMantle(dt); return; } // escalando uma beirada (campo de batalha)
     if (this.handleCommands()) return;
     const inp = this.input;
     const dir = this.moveInputWorld(v1);
     const mag = Math.min(1, dir.length());
     let buffSpeed = 1;
     for (const b of this.buffs) if (b.speedMult) buffSpeed *= b.speedMult;
+    if (this.carryingProp) buffSpeed *= THROWABLE.carrySpeed; // carregando um barril/caixote/pedra
     this.updateMount(dt, mag);
     const ride = this.riding ? this.def.mount.speedMult : 1;
     const speed = this.moveSpeed * buffSpeed * ride * (this.onGround ? 1 : 0.85) * this.world.speedFactor(this);
@@ -1603,7 +1611,11 @@ export class Fighter {
       this.onGround = false;
       this.anim.play('jump', { restart: true });
       this.world.audio.play('jump');
+    } else if (inp.pressed.jump && this.tryAirJump()) {
+      return;
     }
+    // ESCALADA (campo de batalha): no ar, indo contra uma beirada alcançável, agarra e sobe
+    if (!this.onGround && mag > 0.3 && this.tryMantle(dir)) return;
 
     if (!this.onGround) {
       this.locoWas = 'air';
@@ -1651,6 +1663,9 @@ export class Fighter {
   // Pegada da arma (def.grip): Xande guarda o skate nas costas ao bater e segura o taco com as duas mãos;
   // na defesa ergue o skate como escudo; parado/andando leva o skate na mão esquerda.
   updateGrip() {
+    // carregando um objeto do mapa: os dois braços erguidos (arena/fieldProps.js); arremessou, a pegada volta
+    if (this.carryingProp) { this.anim.poseFilter = liftPose; return; }
+    if (this.anim.poseFilter === liftPose) this.anim.poseFilter = null;
     const G = this.def.grip;
     if (!G || this.riding) { if (this.anim.poseFilter && !G) this.anim.poseFilter = null; return; }
     if (G.twoHand) {
@@ -1752,6 +1767,61 @@ export class Fighter {
     }
     this.mountT = 0;
     this.mountStill = 0;
+  }
+
+  // ---------------------------------------------------------------- campo de batalha (arena.movement)
+  // MOVIMENTAÇÃO DO CAMPO ABERTO (Santo Berço — Campo de Batalha; dono, 2026-12-11). Só nos mapas que pedem
+  // (arena.movement); nos outros, nada muda.
+  //  - PULO DUPLO: um segundo × no ar. O ×× rápido (dentro de COMBAT.dash.doubleTapWindow) continua sendo o dash
+  //    curto, como sempre; o pulo duplo é o × que vem depois dessa janela (perto do alto do pulo).
+  //  - ESCALADA: no ar, indo contra uma beirada pisável até ~2,3 m acima dos pés, agarra e sobe em ~0,3 s.
+  moveRules() {
+    return (this.world.arena && this.world.arena.movement) || null;
+  }
+
+  tryAirJump() {
+    const M = this.moveRules();
+    if (!M || !M.doubleJump || this.onGround || this.airJumped || this.riding || this.runDir) return false;
+    this.airJumped = true;
+    this.jumps = (this.jumps || 0) + 1;
+    this.vel.y = COMBAT.doubleJumpVelocity;
+    this.anim.play('jump_air', { restart: true, blend: 0.05 });
+    this.world.audio.play('jump', { volume: 0.8, pitch: 1.15 });
+    if (this.world.fx && this.world.fx.burst) this.world.fx.burst(v2.set(this.pos.x, this.pos.y + 0.1, this.pos.z), { count: 8, color: 0xd8d0c0, kind: 'smoke', speed: 1.6, life: 0.35, size: 0.35 });
+    return true;
+  }
+
+  tryMantle(dir) {
+    const M = this.moveRules();
+    const T = this.world.arena && this.world.arena.terrain;
+    if (!M || !M.mantle || !T || this.vel.y > 4 || this.riding) return false;
+    const L = T.ledge(this.pos, dir.x, dir.z, { reach: 0.9, minUp: 0.5, maxUp: M.mantleReach ?? 1.3 });
+    if (!L) return false;
+    this.mantle = { from: this.pos.clone(), to: new THREE.Vector3(L.x, L.y, L.z), t: 0, dur: M.mantleTime ?? 0.3 };
+    this.vel.set(0, 0, 0);
+    this.yaw = Math.atan2(dir.x, dir.z);
+    this.anim.play('mantle', { restart: true, duration: this.mantle.dur, blend: 0.04 });
+    this.world.audio.play('land', { volume: 0.35, pitch: 1.3 });
+    return true;
+  }
+
+  // sobe a beirada: primeiro o corpo sobe (as mãos puxam), depois avança por cima
+  updateMantle(dt) {
+    const m = this.mantle;
+    m.t += dt;
+    const k = Math.min(1, m.t / m.dur);
+    const up = Math.min(1, k / 0.6);
+    const fwd = k < 0.45 ? 0 : (k - 0.45) / 0.55;
+    this.pos.x = m.from.x + (m.to.x - m.from.x) * fwd;
+    this.pos.z = m.from.z + (m.to.z - m.from.z) * fwd;
+    this.pos.y = m.from.y + (m.to.y + 0.02 - m.from.y) * (1 - (1 - up) * (1 - up));
+    this.vel.set(0, 0, 0);
+    if (k >= 1) {
+      this.mantle = null;
+      this.onGround = true;
+      this.airJumped = false;
+      this.anim.play('idle', { blend: 0.12 });
+    }
   }
 
   // Lock-on: a parte lateral do movimento vira órbita (corrige o raio que abriria a cada quadro)
@@ -3690,6 +3760,11 @@ export class Fighter {
   // ------------------------------------------------ física
   integrate(dt) {
     if (this.state === 'grabbed') return;
+    // a escalada move o corpo sozinha; qualquer outro estado (apanhou, especial) solta a beirada
+    if (this.mantle) {
+      if (this.state === 'idle') return;
+      this.mantle = null;
+    }
     if (this.state === 'pulled') {
       resolveBody(this.world.arena, this.pos, this.radius);
       return;
@@ -3708,6 +3783,9 @@ export class Fighter {
     // o chão pode ter altura (a ESCADA do hall no Outro Lado: World.groundAt); no resto é o piso, y = 0
     const gy = this.world.groundAt ? this.world.groundAt(this) : 0;
     this.groundY = gy;
+    // CAMPO COM ALTURA: descendo rampa ou morro andando, o pé acompanha o chão (sem virar "queda" a cada passo)
+    const T = this.world.arena && this.world.arena.terrain;
+    if (T && this.onGround && this.vel.y <= 0 && this.pos.y > gy && this.pos.y - gy <= TERRAIN.snapDown && this.state !== 'launched' && !(this.state === 'dashing' && this.dash && this.dash.airborne)) this.pos.y = gy;
     if (this.pos.y <= gy) {
       if (!this.onGround) {
         this.world.audio.play('land', { volume: 0.6 });
@@ -3718,6 +3796,7 @@ export class Fighter {
       this.pos.y = gy;
       this.vel.y = 0;
       this.onGround = true;
+      this.airJumped = false;
       this.airCombo = null;
     } else {
       this.onGround = false;

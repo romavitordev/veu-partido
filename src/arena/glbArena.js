@@ -19,6 +19,9 @@ import { buildRoomShell } from './roomShell.js';
 
 const cache = {};
 
+// o .glb já está carregado? (o Campo de Batalha usa os blocos cinza enquanto o .glb não existe)
+export const isArenaLoaded = (cfg) => !!(cfg.glb && cache[cfg.glb]);
+
 export async function preloadArena(cfg) {
   if (!cache[cfg.glb]) cache[cfg.glb] = await loadGLBRetry(import.meta.env.BASE_URL + cfg.glb);
   return cache[cfg.glb];
@@ -373,7 +376,7 @@ export function createGLBArena(cfg) {
   return arena;
 }
 
-function gradientSky(stops) {
+export function gradientSky(stops) {
   const c = document.createElement('canvas');
   c.width = 4;
   c.height = 256;
@@ -404,7 +407,7 @@ function mistTexture() {
   return t;
 }
 
-function makeMist(group, o) {
+export function makeMist(group, o) {
   const tex = mistTexture();
   const puffs = [];
   const add = (n, place, size, opacity) => {
@@ -467,7 +470,7 @@ function sigilTexture(k, color) {
   return t;
 }
 
-function makeParticles(group, o) {
+export function makeParticles(group, o) {
   if (o.glyphs) {
     // 4 grupos, cada um com um sigilo; a cor vai na textura (o material fica branco)
     const parts = [0, 1, 2, 3].map((k) => makeParticles(group, { ...o, glyphs: false, count: Math.ceil((o.count ?? 40) / 4), map: sigilTexture(k, o.color), color: 0xffffff }));
@@ -529,7 +532,7 @@ function makeBeacon(group, o) {
 }
 
 // CÉU ESTRELADO: pontos numa cúpula longe (sem névoa), alguns maiores e mais brilhantes
-function makeStars(group, o) {
+export function makeStars(group, o) {
   const n = o.count ?? 900;
   const R = o.radius ?? 160;
   const pos = new Float32Array(n * 3);

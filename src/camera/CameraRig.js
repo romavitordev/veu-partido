@@ -392,6 +392,13 @@ export class CameraRig {
     );
     if (this.world.arena && this.world.arena.bounds) this.keepInside(p, K);
     else { this.clampToArena(this.pos); this.avoidSolids(dt); }
+    // CAMPO COM ALTURA (fieldCam.js): a câmera não entra no morro atrás de quem anda nem dentro das casas
+    const T = this.world.arena && this.world.arena.terrain;
+    if (T) {
+      this.avoidSolids(dt);
+      const floor = T.heightAt(this.pos.x, this.pos.z) + 0.7;
+      if (this.pos.y < floor) this.pos.y = floor;
+    }
     this.look.copy(this.target);
     this.camera.fov += (K.fov - this.camera.fov) * (snap ? 1 : Math.min(1, dt * 5));
   }

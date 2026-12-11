@@ -1,4 +1,6 @@
 import { createGLBArena, preloadArena } from './glbArena.js';
+import { createBattlefieldArena } from './battlefield.js';
+import { SANTO_BERCO_CAMPO } from './santoBercoCampo.js';
 import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
 
 // cenários do Blender carregados no início do jogo
@@ -6,6 +8,8 @@ const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo
 // variantes de horário (mesmo .glb, outra luz): não carregam de novo, só seguem a disponibilidade do original
 const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
 export async function preloadArenas() {
+  // o Campo de Batalha: sem o .glb, o mapa continua jogável em blocos (arena/battlefield.js)
+  preloadArena(SANTO_BERCO_CAMPO).catch(() => console.warn('Santo Berço — Campo de Batalha: .glb ausente, usando os blocos'));
   await Promise.all(Object.values(GLB_ARENAS).map((cfg) => preloadArena(cfg).catch((e) => {
     console.warn('Cenário indisponível:', cfg.id, e);
     // a variante de horário usa o mesmo .glb: some junto
@@ -58,6 +62,15 @@ export const ARENAS = {
     available: true,
     thumbCamera: { pos: [0, 4.5, 16], look: [0, 3, -30] }, // a praça com o labirinto e as estátuas ao fundo
     create: () => createGLBArena(SANTO_BERCO),
+  },
+  // CAMPO DE BATALHA (v6.8, em blocos): o vilarejo inteiro, com relevo, telhados e rochedos para subir
+  santo_berco_campo: {
+    name: 'Santo Berço — Campo de Batalha',
+    description: 'O vilarejo inteiro como campo de batalha: o Labirinto Infinito no centro, a estrada em anel, a Fazenda, a Ferraria, as Minas, a Taverna, o Hotel, a Torre do Porteiro, o Bosque da Provação e a Casa do Doutor. Dá para subir nos telhados, nos rochedos e na torre.',
+    colors: ['#e8c890', '#7a5a3a', '#a8442e'],
+    available: true,
+    thumbCamera: { pos: [0, 30, 48], look: [0, 0, 0] },
+    create: () => createBattlefieldArena(SANTO_BERCO_CAMPO),
   },
   santo_berco_noite: {
     name: 'Santo Berço (A Noite)',
@@ -240,5 +253,5 @@ export async function preloadPveArena(id) {
   return preloadArena(cfg);
 }
 
-export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
+export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'santo_berco_campo', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
 export const DEFAULT_ARENA = 'ferro_velho';

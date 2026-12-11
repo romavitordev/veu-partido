@@ -685,6 +685,22 @@ CLIPS.strafe_L = {
   ],
 };
 CLIPS.strafe_R = { ...CLIPS.strafe_L, axis: 'right', keys: CLIPS.strafe_L.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
+// CAMPO DE BATALHA (Santo Berço, v6.8): o PULO DUPLO (encolhe os joelhos e abre os braços no alto) e a ESCALADA de
+// beirada (estica os braços, agarra, puxa o corpo e passa a perna por cima). Os dois são curtos: a luta não para
+CLIPS.jump_air = {
+  dur: 0.36, keys: [
+    k(0, { h: 0, sp: [0.2, 0, 0], hd: [0.1, 0, 0], sL: [-1.4, 0, 0.6], eL: [-0.8, 0, 0], sR: [-1.4, 0, -0.6], eR: [-0.8, 0, 0], lL: [-0.6, 0, 0.06], kL: [1.0, 0, 0], lR: [-0.3, 0, -0.06], kR: [0.8, 0, 0] }),
+    k(0.4, { h: 0.08, sp: [0.45, 0, 0], hd: [0.2, 0, 0], sL: [-0.6, 0, 1.3], eL: [-1.2, 0, 0], sR: [-0.6, 0, -1.3], eR: [-1.2, 0, 0], lL: [-1.7, 0, 0.1], kL: [2.1, 0, 0], lR: [-1.5, 0, -0.1], kR: [2.0, 0, 0] }),
+    k(1, { h: 0, sp: [0.15, 0, 0], hd: [0.1, 0, 0], sL: [-1.1, 0, 0.9], eL: [-0.6, 0, 0], sR: [-1.1, 0, -0.9], eR: [-0.6, 0, 0], lL: [-0.6, 0, 0.06], kL: [0.9, 0, 0], lR: [-0.1, 0, -0.06], kR: [0.6, 0, 0] }),
+  ],
+};
+CLIPS.mantle = {
+  dur: 0.34, keys: [
+    k(0, { h: -0.05, sp: [-0.05, 0, 0], hd: [-0.3, 0, 0], sL: [-2.9, 0, 0.2], eL: [-0.2, 0, 0], sR: [-2.9, 0, -0.2], eR: [-0.2, 0, 0], lL: [-0.3, 0, 0], kL: [0.5, 0, 0], lR: [0.1, 0, 0], kR: [0.4, 0, 0] }),
+    k(0.45, { h: -0.25, sp: [0.55, 0, 0], hd: [0.1, 0, 0], sL: [-0.9, 0, 0.35], eL: [-1.7, 0, 0], sR: [-0.9, 0, -0.35], eR: [-1.7, 0, 0], lL: [-1.6, 0, 0.1], kL: [2.0, 0, 0], lR: [-0.2, 0, 0], kR: [1.2, 0, 0] }),
+    k(1, GUARD),
+  ],
+};
 // arremesso com a mão ESQUERDA (Lírio: a direita segura a Leonora)
 CLIPS.throw_l = { ...CLIPS.throw_r, keys: CLIPS.throw_r.keys.map((key) => ({ t: key.t, pose: mirrorPose(key.pose) })) };
 // recuo: a caminhada tocada ao contrário, com a guarda erguida

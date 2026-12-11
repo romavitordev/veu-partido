@@ -4,6 +4,7 @@
 //   bounds?: { rects: [{minX,maxX,minZ,maxZ}] },  // OU área andável como união de retângulos
 //   colliders: [{x, z, r, h?}],   // obstáculos redondos
 //   boxes?: [{minX,maxX,minZ,maxZ,h?}],  // obstáculos retangulares
+//   terrain?: chão com altura e superfícies pisáveis (arena/terrain.js) — só nos campos de batalha abertos
 // }
 
 function inRect(rc, x, z, m) {
@@ -23,6 +24,8 @@ function hitsBox(b, x, z, r) {
 
 export function isSpotFree(arena, x, z, radius, others = []) {
   if (!inBounds(arena, x, z, radius + 0.15)) return false;
+  // campo com altura (arena/terrain.js): dentro de casa, muro ou rochedo não é lugar livre
+  if (arena.terrain && arena.terrain.blocks({ x, y: arena.terrain.heightAt(x, z) + 0.5, z }, radius + 0.08)) return false;
   for (const c of arena.colliders) {
     if (Math.hypot(x - c.x, z - c.z) < c.r + radius + 0.08) return false;
   }
@@ -121,6 +124,8 @@ export function findFreeSpotNear(arena, x, z, { radius = 0.5, others = [] } = {}
 
 // Empurra um corpo circular para fora dos obstáculos e para dentro da área andável.
 export function resolveBody(arena, pos, radius) {
+  // campo com altura: as superfícies que o corpo não sobe o empurram para fora (as que ele pisa, não)
+  if (arena.terrain) arena.terrain.resolve(pos, radius);
   for (const c of arena.colliders) {
     const dx = pos.x - c.x;
     const dz = pos.z - c.z;
@@ -180,6 +185,7 @@ export function resolveBody(arena, pos, radius) {
 export function blocksPointGeneric(arena, p, r = 0) {
   if (p.y < -0.2) return true;
   if (!inBounds(arena, p.x, p.z, -0.6)) return true;
+  if (arena.terrain && arena.terrain.blocks(p, r)) return true;
   for (const c of arena.colliders) {
     if (p.y < (c.h ?? 3) && Math.hypot(p.x - c.x, p.z - c.z) < c.r + r) return true;
   }

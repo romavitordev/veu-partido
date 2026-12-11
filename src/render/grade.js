@@ -13,6 +13,7 @@ export const GRADE = {
   coliseu: { sat: 1.08, contrast: 1.05, gain: [1.07, 1.0, 0.9], lift: [0.012, 0.004, 0] }, // o entardecer na areia
   santo_berco: { sat: 1.05, contrast: 1.02, gain: [1.04, 1.0, 1.02], lift: [0.008, 0.002, 0.014] }, // dourado e lilás
   santo_berco_noite: { sat: 0.9, contrast: 1.08, gain: [0.96, 0.95, 1.08], lift: [0.006, 0.002, 0.024] }, // a Noite: violeta frio
+  santo_berco_campo: { sat: 1.05, contrast: 1.02, gain: [1.04, 1.0, 1.02], lift: [0.008, 0.002, 0.014] }, // o mesmo dourado da praça
   acampamento: { sat: 0.95, contrast: 1.05, gain: [1.02, 1.02, 0.96], lift: [0.004, 0.008, 0.004] },
   igreja: { sat: 0.82, contrast: 1.1, gain: [0.96, 0.97, 1.05], lift: [0, 0.002, 0.018] }, // fria e dura
   igreja_dia: { sat: 0.9, contrast: 1.04, gain: [1.03, 1.0, 0.96], lift: [0.006, 0.004, 0] },

@@ -366,6 +366,43 @@ export class CpuController {
     }
   }
 
+  // anda em linha reta até (x, z) pela base de movimento do lutador
+  steerTo(out, f, x, z) {
+    const dx = x - f.pos.x;
+    const dz = z - f.pos.z;
+    const l = Math.hypot(dx, dz) || 1;
+    const b = f.moveBasis();
+    out.moveX = (dx / l) * b.right.x + (dz / l) * b.right.z;
+    out.moveY = (dx / l) * b.forward.x + (dz / l) * b.forward.z;
+  }
+
+  useFieldProp(out, f, opp, FP) {
+    const d = distXZ(f.pos, opp.pos);
+    if (f.carryingProp) {
+      this.queue.length = 0;
+      const range = f.carryingProp.K.proj.range * 0.85;
+      if (d > range) { this.steerTo(out, f, opp.pos.x, opp.pos.z); return true; }
+      this.propTap = !this.propTap;
+      if (this.propTap) out.held.physical = true;
+      return true;
+    }
+    if (d < 9 || !f.onGround || !f.canAct() || opp.state === 'ko') { this.propGoal = null; return false; }
+    // o objetivo fica até alguém pegar (não troca de ideia a cada quadro)
+    let it = this.propGoal && this.propGoal.state === 'rest' ? this.propGoal : null;
+    if (!it) {
+      it = FP.nearest(f, 12);
+      this.propGoal = it;
+    }
+    if (!it) return false;
+    this.queue.length = 0;
+    const dp = Math.hypot(it.home.x - f.pos.x, it.home.z - f.pos.z);
+    if (dp > 1.2) { this.steerTo(out, f, it.home.x, it.home.z); return true; }
+    out.held.block = true;
+    this.propTap = !this.propTap;
+    if (this.propTap) out.held.physical = true;
+    return true;
+  }
+
   // REGRA DO JOGO (Anfitrião) em vigor: a CPU respeita a regra anunciada (não pula / não defende / não dá dash; parada
   // proibida → anda de lado). O nível mais fácil esquece a regra às vezes.
   produce(dt) {
@@ -497,6 +534,9 @@ export class CpuController {
       } else this.racePress = null;
       return out;
     }
+    // OBJETOS DO MAPA (Santo Berço — Campo, arena/fieldProps.js): longe do adversário, a CPU vai até o barril/caixote/
+    // pedra mais perto, pega (DEFESA + ○) e arremessa (○) quando o adversário entra no alcance
+    if (w.fieldProps && this.useFieldProp(out, f, opp, w.fieldProps)) return out;
 
     if (this.queue.length) {
       const q = this.queue[0];

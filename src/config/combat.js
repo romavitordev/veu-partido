@@ -29,6 +29,7 @@ export const COMBAT = {
 
   gravity: 32,
   jumpVelocity: 11.5,
+  doubleJumpVelocity: 9, // pulo duplo dos campos abertos (arena.movement): soma ~1,3 m ao pulo de ~2 m
   moveSpeed: 7.5,
   chargeMoveSpeed: 0.45, // carregando andando: anda a 45% da velocidade...
   chargeMoveRate: 0.5, // ...e carrega a 50% da velocidade parada

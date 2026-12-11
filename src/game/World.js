@@ -1,3 +1,5 @@
+import { FieldProps } from '../arena/fieldProps.js';
+import { FieldCamera } from '../camera/fieldCam.js';
 import { viewSize } from '../core/viewport.js';
 import * as THREE from 'three';
 import { Effects } from '../fx/Effects.js';
@@ -93,16 +95,25 @@ export class World {
     if (this.audio.setAcoustics) this.audio.setAcoustics(acousticsFor(arenaId));
     // as salas do Outro Lado como arena de luta: portas, armários, gavetas e caixas (arena/fightDressing.js)
     this.dressing = this.arena.dressing ? dressFightRoom(this, this.arena.dressing) : null;
+    // CAMPO COM ALTURA (arena/terrain.js, Santo Berço — Campo de Batalha): o chão de cada lutador vem do terreno e das
+    // superfícies pisáveis (telhados, muros, pedestais). Nos outros mapas o chão continua y = 0
+    const T = this.arena.terrain;
+    this.groundAt = T ? (f) => T.groundAt(f.pos.x, f.pos.z, f.pos.y) : null;
     this.fighters = defs.map((def, i) => new Fighter(def, i, this, this.input.players[i]));
     this.placeFighters();
+    // CAMPO ABERTO (Santo Berço — Campo): 3ª pessoa longe, câmera de luta perto, tela dividida (camera/fieldCam.js)
+    this.field = T && this.arena.movement ? new FieldCamera(this) : null;
+    // os barris, caixotes e pedras que se pegam e arremessam (arena/fieldProps.js)
+    this.fieldProps = this.arena.throwables ? new FieldProps(this, this.arena.throwables) : null;
     this.cameraRig.snap(this.fighters);
   }
 
   placeFighters() {
     const [a, b] = this.fighters;
     const s = this.arena.spawns;
-    a.pos.set(s[0].x, 0, s[0].z);
-    b.pos.set(s[1].x, 0, s[1].z);
+    const T = this.arena.terrain;
+    a.pos.set(s[0].x, T ? T.heightAt(s[0].x, s[0].z) : 0, s[0].z);
+    b.pos.set(s[1].x, T ? T.heightAt(s[1].x, s[1].z) : 0, s[1].z);
     a.yaw = yawTo(a.pos, b.pos);
     b.yaw = yawTo(b.pos, a.pos);
     for (const f of this.fighters) {
@@ -314,6 +325,8 @@ export class World {
     this.fx.clear();
     for (const f of this.fighters) { if (f.rig && f.rig.restoreLimb) f.rig.restoreLimb(); f.reset(); }
     this.placeFighters();
+    if (this.field) this.field.reset();
+    if (this.fieldProps) this.fieldProps.reset();
     this.cameraRig.snap(this.fighters);
   }
 
@@ -405,7 +418,7 @@ export class World {
       // botões apertados durante a pausa de impacto não se perdem
       for (const f of this.fighters) f.captureInputs();
       this.fx.update(dt * 0.15);
-      this.cameraRig.update(dt, this.cameraFocus ? this.cameraFocus() : this.fighters);
+      this.updateCamera(dt);
       return;
     }
 
@@ -479,13 +492,20 @@ export class World {
       for (let i = this.npcs.length - 1; i >= 0; i--) if (!this.npcs[i].alive) this.npcs.splice(i, 1);
       this.separate();
       try { this.projectiles.update(dt); } catch (e) { reportWorldError('projétil', e); try { this.projectiles.clear(); } catch { /* idem */ } }
+      if (this.fieldProps) this.fieldProps.update(dt);
     } else {
       for (const f of this.fighters) f.updatePresentation(dt);
     }
     this.fx.update(dt);
     // OUTRO LADO: a dungeon escolhe o que a câmera enquadra (o jogador e um ponto à frente na exploração)
-    this.cameraRig.update(dt, this.cameraFocus ? this.cameraFocus() : this.fighters);
+    this.updateCamera(dt);
     if (this.arena.focus !== undefined) this.arena.focus = this.fighters[0].pos;
+  }
+
+  updateCamera(dt) {
+    if (this.field) this.field.pre(dt);
+    this.cameraRig.update(dt, this.cameraFocus ? this.cameraFocus() : this.fighters);
+    if (this.field) this.field.post(dt);
   }
 
   // corpos não se sobrepõem
@@ -536,7 +556,9 @@ export class World {
     this.lastRender = now;
     const kick = this.cameraRig && this.cameraRig.shakeTime > 0 ? this.cameraRig.shakeAmt * 1.5 : 0;
     this.post = postFX(this.renderer);
-    this.post.render(this.scene, this.camera, dt, this.screenMood(), kick, this.grade);
+    const full = () => this.post.render(this.scene, this.camera, dt, this.screenMood(), kick, this.grade);
+    if (this.field) this.field.render(this.renderer, full);
+    else full();
   }
 
   // o clima da tela (render/postfx.js): especial > despertar > Outro Lado > pouca vida > normal
