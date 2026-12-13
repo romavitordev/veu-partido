@@ -2,6 +2,13 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.8.2 — Treb Ciach e a Noite no Campo
+- OUTRO LADO — TREB CIACH: o corredor das lamparinas (parte 2) agora tem MOEDAS — fileiras de 3 a 5 numa faixa do caminho, no meio dos botes; mude de faixa para pegar. Elas vão para o seu cofre na hora, mesmo que a tentativa acabe depois.
+- OUTRO LADO — TREB CIACH: o chamado do Sino Amaldiçoado alcança o MAPA TODO — todas as assombrações vão atrás dele, não só as que estavam perto.
+- OUTRO LADO — TREB CIACH: SEGURE o botão para lançar o sino mais longe, como as flechas: uma barra enche em cima do personagem (um toque crava a 4 m; carregado, vai até 16 m).
+- NOVO CENÁRIO: Santo Berço — Campo de Batalha (A Noite). O vilarejo inteiro quando a névoa sai do Labirinto Infinito: a forja é a única luz quente, a porta da Taverna e a varanda do Hotel tremem no escuro, os cristais acendem e a mata vira silhueta.
+- Santo Berço — Campo de Batalha: a imagem do cenário na seleção (de dia e de noite) não fica mais tapada por uma árvore.
+
 ## v6.8.1 — Correções do Outro Lado
 - CORREÇÃO URGENTE (Outro Lado): a tela ficava PRETA entre a parte 2 e a parte 3 de Treb Ciach quando o personagem subia de nível na chegada à Árvore Anciã — a escolha abria por baixo da tela escura e o jogo esperava às cegas. Agora a escolha espera a parte 3 começar e sempre aparece por cima.
 - CORREÇÃO URGENTE (Outro Lado): sair de uma fase de ondas pela pausa (ou porque travou) e voltar não recomeça mais da onda 1. Treb Ciach, Tipora e o Sertão guardam a onda e a parte em que você estava — com as casas, os aldeões, as lamparinas e os níveis guardados — e a onda em curso recomeça do começo dela.

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.8.1';
+export const VERSION = '6.8.2';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.8.2',
+    date: '2026-12-13',
+    title: 'Treb Ciach e a Noite no Campo',
+    items: [
+      "OUTRO LADO — TREB CIACH: o corredor das lamparinas (parte 2) agora tem MOEDAS — fileiras de 3 a 5 numa faixa do caminho, no meio dos botes; mude de faixa para pegar. Elas vão para o seu cofre na hora, mesmo que a tentativa acabe depois.",
+      "OUTRO LADO — TREB CIACH: o chamado do Sino Amaldiçoado alcança o MAPA TODO — todas as assombrações vão atrás dele, não só as que estavam perto.",
+      "OUTRO LADO — TREB CIACH: SEGURE o botão para lançar o sino mais longe, como as flechas: uma barra enche em cima do personagem (um toque crava a 4 m; carregado, vai até 16 m).",
+      "NOVO CENÁRIO: Santo Berço — Campo de Batalha (A Noite). O vilarejo inteiro quando a névoa sai do Labirinto Infinito: a forja é a única luz quente, a porta da Taverna e a varanda do Hotel tremem no escuro, os cristais acendem e a mata vira silhueta.",
+      "Santo Berço — Campo de Batalha: a imagem do cenário na seleção (de dia e de noite) não fica mais tapada por uma árvore.",
+    ],
+  },
   {
     v: '6.8.1',
     date: '2026-12-13',

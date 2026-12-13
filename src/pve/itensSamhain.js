@@ -20,6 +20,7 @@ import * as THREE from 'three';
 import { molotov } from '../models/weapons.js';
 import { glowMat } from '../models/rig.js';
 import { actionLabel } from '../ui/labels.js';
+import { chargeBar } from '../fx/chargeBar.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
@@ -34,7 +35,11 @@ export const ITEMS = {
   // dano nas assombrações")
   fire: { radius: 4.2, after: 12, dps: 60, band: 0.9 },
   flash: { radius: 7.5, blind: 4.2, damage: 70 }, // o clarão da lanterna
-  bell: { lure: 14, life: 8, toss: 4 }, // o Sino Amaldiçoado: até onde chama e quanto tempo toca
+  // o Sino Amaldiçoado: quanto tempo toca. O chamado alcança O MAPA TODO (dono, 2026-12-13: "range do sino de treb ciach
+  // deve alcançar o mapa todo, para atrair as assombrações"); antes eram 14 m. `wave` é só o anel visual da primeira badalada
+  // SEGURAR PARA LANÇAR LONGE (dono, 2026-12-13: "deve ser possivel segurar o lançamento para joga-lo mais longe, assim
+  // como as flechas"): o toque crava à frente (`toss`); segurando, a barra enche em `charge` s até `tossMax`. PROPOSTA.
+  bell: { lure: Infinity, wave: 22, life: 8, toss: 4, tossMax: 16, charge: 1.0 },
   bees: { radius: 3.2, life: 6, dps: 26, sting: 4 }, // o enxame do jarro de abelhas: quem passa nele sai PICADO (sting s)
   order: ['oil', 'torch', 'lantern', 'bell', 'bees'],
 };
@@ -350,15 +355,19 @@ export class SamhainItems {
   // ------------------------------------------------ pegar e usar (antes do mundo andar: Dungeon.update)
   input(V) {
     const p = V.p;
-    if (p.state === 'ko' || p.state === 'intro') return;
+    if (p.state === 'ko' || p.state === 'intro') {
+      for (const it of this.items) if (it.holder === p && it.charge) { it.charge.bar.dispose(); it.charge = null; } // caiu carregando
+      return;
+    }
     const pr = V.inp.pressed || {};
     const busy = ['hitstun', 'stun', 'grabbed', 'downed', 'launched'].includes(p.state);
     const held = this.items.find((it) => it.holder === p);
     const btn = actionLabel(V.i, 'ranged', V.inp.source);
     if (held) {
-      const what = held.kind === 'oil' ? 'Derramar o combustível' : held.kind === 'torch' ? (this.pools.length ? 'Leve a tocha até a poça' : 'Arremessar a tocha') : held.kind === 'bell' ? 'Cravar o sino' : held.kind === 'bees' ? 'Arremessar o jarro' : held.lit ? 'Arremessar a lanterna' : 'Acenda no fogo';
+      const what = held.kind === 'oil' ? 'Derramar o combustível' : held.kind === 'torch' ? (this.pools.length ? 'Leve a tocha até a poça' : 'Arremessar a tocha') : held.kind === 'bell' ? 'Cravar o sino (segure: mais longe)' : held.kind === 'bees' ? 'Arremessar o jarro' : held.lit ? 'Arremessar a lanterna' : 'Acenda no fogo';
       const canThrow = held.kind !== 'lantern' || held.lit;
       V.prompt && V.prompt.show(p.pos, 2.5, canThrow ? `${btn}|${what}` : `🔥|${what}`);
+      if (held.kind === 'bell') { this.chargeBell(held, p, V, pr, busy); return; }
       if (canThrow && pr.ranged && !busy) {
         pr.ranged = false;
         this.throwItem(held, p);
@@ -374,6 +383,26 @@ export class SamhainItems {
     }
   }
 
+  // o sino carregado: aperta → a barra aparece em cima de quem segura e enche; solta (ou leva um golpe) → lança
+  chargeBell(it, p, V, pr, busy) {
+    const B = ITEMS.bell;
+    if (!it.charge) {
+      if (!pr.ranged || busy) return;
+      pr.ranged = false;
+      it.charge = { t0: this.w.time, bar: chargeBar(this.w, p, { color: 0x9ad8ff }), full: false };
+    }
+    const c = it.charge;
+    const k = Math.min(1, (this.w.time - c.t0) / B.charge);
+    c.bar.set(k);
+    c.bar.update(1 / 60);
+    if (k >= 1 && !c.full) { c.full = true; this.d.audio.play('ready', { volume: 0.6 }); }
+    const holding = V.inp.held && V.inp.held.ranged;
+    if (holding && !busy) return;
+    c.bar.dispose();
+    it.charge = null;
+    this.throwItem(it, p, k);
+  }
+
   pick(it, p, i) {
     it.holder = p;
     if (it.beacon) { this.w.scene.remove(it.beacon); it.beacon = null; }
@@ -384,9 +413,9 @@ export class SamhainItems {
   }
 
   // o arremesso (a mira ajuda: a Assombração mais perto num cone de 70° à frente, até 12 m)
-  throwItem(it, p) {
+  throwItem(it, p, k = 0) {
     let yaw = p.aimYaw ?? p.yaw;
-    let dist = it.kind === 'oil' ? 2.2 : it.kind === 'bell' ? ITEMS.bell.toss : 6;
+    let dist = it.kind === 'oil' ? 2.2 : it.kind === 'bell' ? ITEMS.bell.toss + (ITEMS.bell.tossMax - ITEMS.bell.toss) * k : 6;
     if (it.kind !== 'oil' && it.kind !== 'bell') {
       let best = null;
       let bd = 12;
@@ -440,7 +469,7 @@ export class SamhainItems {
     this.bells.push({ g, lure, light, t: 0, ring: 0 });
     this.d.audio.play('bellToll', { volume: 0.9, pitch: 0.7 });
     this.d.hud.callout('O SINO AMALDIÇOADO TOCA', '#9ad8ff');
-    this.w.fx.ring(new THREE.Vector3(at.x, 0.1, at.z), { color: 0x9ad8ff, radius: ITEMS.bell.lure, life: 0.8, inner: 0.95 });
+    this.w.fx.ring(new THREE.Vector3(at.x, 0.1, at.z), { color: 0x9ad8ff, radius: ITEMS.bell.wave, life: 1.1, inner: 0.95 });
   }
 
   releaseBees(at) {
@@ -472,7 +501,7 @@ export class SamhainItems {
       // o chamado: a Assombração em volta larga o alvo (casa, aldeão, quem joga) e vai até o sino
       for (const z of this.d.copias || []) {
         if (!z.alive || ['die', 'leave', 'rise', 'blind'].includes(z.state) || z.state === 'drag' || z.held) continue;
-        if (Math.hypot(z.pos.x - b.lure.pos.x, z.pos.z - b.lure.pos.z) > L.lure) continue;
+        if (L.lure !== Infinity && Math.hypot(z.pos.x - b.lure.pos.x, z.pos.z - b.lure.pos.z) > L.lure) continue;
         if (z.state === 'chase' || z.target === b.lure) { z.target = b.lure; z.retarget = 0.5; }
       }
       if (b.t >= L.life) {
@@ -719,7 +748,7 @@ export class SamhainItems {
   dispose() {
     const S = this.w.scene;
     if (this.courier) this.dropCourier(this.courier.g);
-    for (const it of this.items) { S.remove(it.g); if (it.beacon) S.remove(it.beacon); }
+    for (const it of this.items) { S.remove(it.g); if (it.beacon) S.remove(it.beacon); if (it.charge) it.charge.bar.dispose(); }
     for (const q of this.pools) S.remove(q.mesh);
     for (const f of this.fires) S.remove(f.mesh, f.light, f.tongues);
     for (const b of this.bells) { S.remove(b.g, b.light); for (const z of this.d.copias || []) if (z.target === b.lure) z.target = null; }

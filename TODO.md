@@ -27,10 +27,16 @@
   e as dungeons de salas continuam como antes.
 
 ### Treb Ciach
-- [ ] **Moedas na parte 2** de Treb Ciach (hoje não caem).
-- [ ] **Sino de Treb Ciach com alcance no mapa todo**: o toque atrai as Assombrações de qualquer ponto do mapa.
-- [ ] **Segurar para arremessar mais longe** o sino, assim como as flechas (carregar o lançamento: quanto mais segura,
-  mais longe vai; com indicador de força).
+- [x] **Moedas na parte 2** de Treb Ciach (hoje não caem). Feito (2026-12-13, PROPOSTA de quantidade): fileiras de 3 a 5
+  moedas numa faixa do corredor a cada 3,5–5,5 s (`RUN.coin*` em `pve/corredor.js`), 1 moeda cada × a dificuldade;
+  ~30–40 numa corrida no Normal; entram no save na hora. Conferido no jogo.
+- [x] **Sino de Treb Ciach com alcance no mapa todo**: o toque atrai as Assombrações de qualquer ponto do mapa. Feito
+  (2026-12-13): `ITEMS.bell.lure = Infinity` em `pve/itensSamhain.js` (antes 14 m); o anel da 1ª badalada abre a 22 m.
+  Conferido no jogo: as 6 Assombrações da onda foram ao sino, até as que estavam a 18–20 m.
+- [x] **Segurar para arremessar mais longe** o sino, assim como as flechas (carregar o lançamento: quanto mais segura,
+  mais longe vai; com indicador de força). Feito (2026-12-13, PROPOSTA de números): toque crava a 4 m; segurando, a barra
+  (a mesma `fx/chargeBar.js` das flechas, azul) enche em 1 s até 16 m (`ITEMS.bell.toss/tossMax/charge`,
+  `SamhainItems.chargeBell`). Golpe ou queda no meio solta/cancela. Conferido no jogo: 4 / 10 / 16 m.
 
 ### Seleção de fases
 - [ ] **Fase aleatória e dificuldade aleatória** no Outro Lado: um "Aleatório" na lista de fases e outro na de
@@ -54,6 +60,27 @@
 - [ ] **Nova habilidade LENDÁRIA de Treb Ciach (só no Aniquilação, muito rara)**: chegando bem perto da fogueira e
   SEGURANDO um botão, cura TODAS as casas de uma vez (canalização com barra; PROPOSTA: com recarga, para não zerar a
   fase).
+
+## Santo Berço — mapa (pedido do dono, 2026-12-13)
+
+- [x] **Versão de NOITE do "Santo Berço — Campo de Batalha"** ("o mapa de santo berço arena de batalha já existe, só
+  precisa ser melhorado e mudar o dia para noite"). Feito: `santo_berco_campo_noite` (santoBercoCampo.js), com acústica
+  e grade de cor próprias; foto da seleção reenquadrada (dia e noite). Detalhes em docs/SANTO-BERCO-FASE.md (D28).
+- [ ] **Melhorias do Campo para a fase** (D28): a vaca Jennifer e o celeiro defensável (Ato 1), o Doutor/Ferraria/
+  Taverna como pontos de conversa da vila (D14–D15) — quando a fase for implementada.
+
+## Mobs, hipnose e marcas (pedido do dono, 2026-12-13)
+> Termo do dono: **"mobs"** = os inimigos comuns das fases (Assombrações, Felinos, Toupeiras, Vultos...).
+- [ ] **Hipnose e confusão viram mobs uns contra os outros:** as habilidades de hipnose/confusão (Hipnose Espiral do
+      Ferreiro e do Carniçal, o Transe do Alê — `hypnoSpiral`, buff `hypno` em `combat/abilities.js` — e o Blackout do
+      Damir; conferir se há outras) fazem os mobs AFETADOS atacarem os outros mobs por um tempo. Só os atingidos, não
+      a sala toda. PROPOSTA: o mob hipnotizado escolhe o mob mais perto como alvo, ganha um sinal (a espiral/olhos)
+      e volta ao normal quando o efeito acaba; chefes não viram (ou viram por menos tempo).
+- [ ] **Cada habilidade de "marca" com o seu desenho:** hoje TODAS usam o mesmo X da Jae (`xMarkTexture`/`groundMark`
+      em `combat/abilities.js`): A Marca do Medo (Jaser, `shadowTrap`), Pavor Anormal (Joui), Zona das Sombras (Jae X),
+      Zona dos Sussurros, e o X do especial da Jae. **A Marca do Medo tem que ter o SÍMBOLO DO MEDO** (o oficial, já
+      no jogo em `public/sobre/elementos/medo.webp`). Rever cada marca pelo cânone: o X fica só para a Jae; as outras
+      ganham o desenho próprio (checar a wiki de cada uma).
 
 ## Sacrifícios do Hexatombe: Caíto e Damir (pedido do dono, 2026-12-12) — entregue na v6.8.0
 > "Para ocupar os lugares vazios seria interessante adicionar o Caíto e o Damir de Hexatombe como sacrifícios em seus

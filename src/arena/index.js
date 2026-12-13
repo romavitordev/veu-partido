@@ -1,12 +1,12 @@
 import { createGLBArena, preloadArena } from './glbArena.js';
 import { createBattlefieldArena } from './battlefield.js';
-import { SANTO_BERCO_CAMPO } from './santoBercoCampo.js';
+import { SANTO_BERCO_CAMPO, SANTO_BERCO_CAMPO_NOITE } from './santoBercoCampo.js';
 import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
 
 // cenários do Blender carregados no início do jogo
 const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo_berco: SANTO_BERCO, acampamento: ACAMPAMENTO, igreja: IGREJA, palco: PALCO, tipora: TIPORA, mansao_luta: MANSAO_LUTA, escola_luta: ESCOLA_LUTA, ferro_velho: FERRO_VELHO, circo: CIRCO, treb_ciach: TREB_CIACH, passaros: PASSAROS, sertao: SERTAO };
 // variantes de horário (mesmo .glb, outra luz): não carregam de novo, só seguem a disponibilidade do original
-const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
+const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], santo_berco_campo: ['santo_berco_campo_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
 export async function preloadArenas() {
   // o Campo de Batalha: sem o .glb, o mapa continua jogável em blocos (arena/battlefield.js)
   preloadArena(SANTO_BERCO_CAMPO).catch(() => console.warn('Santo Berço — Campo de Batalha: .glb ausente, usando os blocos'));
@@ -69,8 +69,17 @@ export const ARENAS = {
     description: 'O vilarejo inteiro como campo de batalha: o Labirinto Infinito no centro, a estrada em anel, a Fazenda, a Ferraria, as Minas, a Taverna, o Hotel, a Torre do Porteiro, o Bosque da Provação e a Casa do Doutor. Dá para subir nos telhados, nos rochedos e na torre.',
     colors: ['#e8c890', '#7a5a3a', '#a8442e'],
     available: true,
-    thumbCamera: { pos: [0, 30, 48], look: [0, 0, 0] },
+    thumbCamera: { pos: [0, 34, 34], look: [0, 0, -6] },
     create: () => createBattlefieldArena(SANTO_BERCO_CAMPO),
+  },
+  // A NOITE NO CAMPO (dono, 2026-12-13): a névoa sai do Labirinto e cobre o vilarejo inteiro (o Ato 1 de Santo Berço)
+  santo_berco_campo_noite: {
+    name: 'Santo Berço — Campo de Batalha (A Noite)',
+    description: 'O vilarejo inteiro na Noite: a névoa transborda do Labirinto Infinito e rola pelas ruas e pela Fazenda, a forja é a única luz quente, as janelas da Taverna e do Hotel tremem no escuro e os cristais acendem.',
+    colors: ['#120c20', '#6a5a90', '#ff7a2a'],
+    available: true,
+    thumbCamera: { pos: [0, 34, 34], look: [0, 0, -6] },
+    create: () => createBattlefieldArena(SANTO_BERCO_CAMPO_NOITE),
   },
   santo_berco_noite: {
     name: 'Santo Berço (A Noite)',
@@ -253,5 +262,5 @@ export async function preloadPveArena(id) {
   return preloadArena(cfg);
 }
 
-export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'santo_berco_campo', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
+export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'santo_berco_campo', 'santo_berco_campo_noite', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
 export const DEFAULT_ARENA = 'ferro_velho';

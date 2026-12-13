@@ -46,6 +46,13 @@ export const RUN = {
   // as FAGULHAS (dono, 2026-11-19: "tem que ter pelo menos algo pegavel na parte 2, atualmente tudo pegavel fica no meio
   // do ataque"): uma a cada duas recompensas aparece no MEIO do caminho, sem bote, valendo menos. PROPOSTA.
   sparkXp: 0.2,
+  // as MOEDAS (dono, 2026-12-13: "coloque moedas na fase 2 de treb ciach"; PROPOSTA: quanto e onde): fileiras de 3 a 5
+  // moedas no caminho, uma faixa por vez — é preciso mudar de faixa para pegar, no meio dos botes. Cada moeda vale 1
+  // (× a dificuldade, como todas); entram no save na hora (giveCoins), mesmo que a tentativa acabe depois
+  coinEvery: [3.5, 5.5],
+  coinFirst: 2.5,
+  coinRow: [3, 5],
+  coinGap: 1.5,
   // a HORDA atrás (dono: "tem que ficar desviando das assombrações das laterais enquanto a horda (visual nao ataca de
   // verdade) vem atrás"): só cena, colada nas costas de quem foge
   horde: 14,
@@ -83,6 +90,11 @@ export class LanternRun {
     this.relics = [];
     this.relicNext = RUN.relicFirst;
     this.relicsTaken = 0;
+    this.coins = [];
+    this.coinNext = RUN.coinFirst;
+    this.coinsTaken = 0;
+    this.coinGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.05, 14);
+    this.coinMat = new THREE.MeshBasicMaterial({ color: 0xffc84a });
     this.pool = [];
     // a frente do caminho (D), a direita (R) e a origem (O, na borda da praça)
     this.D = new THREE.Vector3(Math.sin(RUN.angle), 0, Math.cos(RUN.angle));
@@ -459,6 +471,22 @@ export class LanternRun {
       if (!r.gone && rear > r.v + 2.5) { r.gone = true; this.group.remove(r.g); } // some só depois que os DOIS passaram
     }
     this.relics = this.relics.filter((r) => !r.gone);
+    // as MOEDAS: uma fileira numa faixa; quem passa por cima pega
+    this.coinNext -= dt;
+    if (this.coinNext <= 0 && this.t < this.time - 3) {
+      this.coinNext = RUN.coinEvery[0] + Math.random() * (RUN.coinEvery[1] - RUN.coinEvery[0]);
+      this.spawnCoins(P);
+    }
+    for (const c of this.coins) {
+      if (c.gone) continue;
+      c.m.rotation.y += dt * 4;
+      for (const q of live) {
+        const Q = this.local(q.pos);
+        if (Math.abs(Q.v - c.v) < 0.8 && Math.abs(Q.u - c.u) < 0.8) { this.takeCoin(c); break; }
+      }
+      if (!c.gone && rear > c.v + 2.5) { c.gone = true; this.group.remove(c.m); }
+    }
+    this.coins = this.coins.filter((c) => !c.gone);
     // os botes: o aviso no chão onde o jogador vai estar daqui a `warn` segundos
     this.next -= dt;
     if (this.next <= 0 && this.t < this.time - 1.5) {
@@ -529,6 +557,31 @@ export class LanternRun {
     g.position.set(u, h(v) + 0.75, -v);
     this.group.add(g);
     this.relics.push({ u, v, g, gone: false });
+  }
+
+  spawnCoins(P) {
+    const v0 = P.v + 16;
+    const n = RUN.coinRow[0] + Math.floor(Math.random() * (RUN.coinRow[1] - RUN.coinRow[0] + 1));
+    const u = (Math.floor(Math.random() * 3) - 1) * (RUN.half - 1.2); // esquerda, meio ou direita
+    for (let i = 0; i < n; i++) {
+      const v = v0 + i * RUN.coinGap;
+      const m = new THREE.Mesh(this.coinGeo, this.coinMat);
+      m.rotation.x = Math.PI / 2;
+      m.rotation.order = 'YXZ';
+      m.position.set(u, h(v) + 0.7, -v);
+      this.group.add(m);
+      this.coins.push({ u, v, m, gone: false });
+    }
+  }
+
+  takeCoin(c) {
+    const d = this.d;
+    c.gone = true;
+    this.group.remove(c.m);
+    this.coinsTaken++;
+    d.giveCoins(1);
+    const at = this.group.localToWorld(new THREE.Vector3(c.u, h(c.v) + 0.7, -c.v));
+    this.w.fx.burst(at, { count: 8, color: 0xffd060, speed: 2, up: 1.5, life: 0.35, size: 0.1 });
   }
 
   // uma FAGULHA no meio do caminho, sem bote (vale menos que a brasa)
@@ -653,9 +706,11 @@ export class LanternRun {
     for (const c of this.horde) c.m.root.traverse((o) => keep.add(o));
     for (const m of this.pool) m.root.traverse((o) => keep.add(o));
     for (const hz of this.hazards) hz.ghost.root.traverse((o) => keep.add(o));
-    this.group.traverse((o) => { if (keep.has(o)) return; if (o.geometry && o.geometry !== this.flameGeo && o.geometry !== this.haloGeo) o.geometry.dispose(); if (o.material && o.material !== this.flameMat && o.material !== this.haloMat) o.material.dispose(); });
+    this.group.traverse((o) => { if (keep.has(o)) return; if (o.geometry === this.coinGeo) return; if (o.geometry && o.geometry !== this.flameGeo && o.geometry !== this.haloGeo) o.geometry.dispose(); if (o.material && o.material !== this.flameMat && o.material !== this.haloMat) o.material.dispose(); });
     this.flameGeo.dispose();
     this.haloGeo.dispose();
+    this.coinGeo.dispose();
+    this.coinMat.dispose();
     this.flameMat.dispose();
     this.haloMat.dispose();
     this.hazards = [];

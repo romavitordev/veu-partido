@@ -13,7 +13,7 @@
 // peça (campo `art`). tools/export-campo-layout.mjs grava tudo em tools/blender/santo_berco_campo.json, e
 // tools/blender/arena_santo_berco_campo.py monta o .glb com as peças prontas do Kenney (CC0) exatamente nessas medidas.
 // Sem o .glb, o jogo desenha os mesmos blocos em cinza (arena/battlefield.js).
-import { SANTO_BERCO } from './configs.js';
+import { SANTO_BERCO, SANTO_BERCO_NOITE } from './configs.js';
 
 const smooth = (a, b, x) => {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -439,3 +439,63 @@ export const SANTO_BERCO_CAMPO = {
   height: campoHeight,
   roads: CAMPO_ROADS,
 };
+
+// A NOITE NO CAMPO (dono, 2026-12-13: "o mapa de santo berço arena de batalha já existe, só precisa ser melhorado e
+// mudar o dia para noite"; docs/SANTO-BERCO-FASE.md, D28). Cânone (wiki "Santo Berço"): quando a cidade se sente
+// ameaçada, a NÉVOA sai do Labirinto Infinito e cobre a região, e as criaturas atacam. É o cenário do Ato 1 (a Noite na
+// Fazenda) e da vila à noite. O mesmo .glb do dia, com a cor e o brilho de alguns materiais trocados (glbArena: cfg.materials).
+// Luz: a forja é a única luz quente; o Labirinto acende violeta por dentro da névoa; o luar frio atrás da neblina.
+const TAVERNA_C = S.find((o) => o.name === 'taverna_corpo');
+const HOTEL_C = S.find((o) => o.name === 'hotel_corpo');
+export const SANTO_BERCO_CAMPO_NOITE = {
+  ...SANTO_BERCO_CAMPO,
+  id: 'santo_berco_campo_noite',
+  name: 'Santo Berço — Campo de Batalha (A Noite)',
+  sky: SANTO_BERCO_NOITE.sky,
+  skyGradient: SANTO_BERCO_NOITE.skyGradient,
+  stars: SANTO_BERCO_NOITE.stars,
+  fog: { color: 0x1c1630, density: 0.024 }, // a névoa fecha: de longe só se vê o vulto das casas
+  materials: {
+    ...SANTO_BERCO_NOITE.materials,
+    // as copas "estranhas" das árvores (roxas, amarelas, verde-água — o mapa oficial) ficam escuras e frias à noite:
+    // somem as cores de bala e fica a silhueta da mata
+    leafsDark: { color: 0x1c3a3c },
+    leafsFall: { color: 0x5a3a24 },
+    leafsGreen_t4c7233: { color: 0x22301a },
+    leafsGreen_ta84c6b: { color: 0x3a2234 },
+    leafsGreen_tc69e38: { color: 0x4a3c1c },
+    leafsGreen_t6b3d8c: { color: 0x2c1e3a },
+    leafsGreen_t2d7a6b: { color: 0x163430 },
+    grass: { color: 0x1e3a34 },
+  },
+  lights: [
+    // o luar e o céu um pouco mais fortes que na praça: o campo aberto não tem as paredes claras rebatendo a luz, e
+    // os lutadores sumiam no escuro (conferido no jogo)
+    { type: 'hemi', sky: 0x6a5aa0, ground: 0x221a24, intensity: 1.35 },
+    { type: 'ambient', color: 0x2e2848, intensity: 0.55 },
+    { type: 'dir', color: 0x9aa0d8, intensity: 1.25, pos: [-18, 30, 12], shadow: true, area: 64 }, // o luar atrás da névoa
+    { type: 'point', color: 0xff7a2a, intensity: 32, distance: 12, pos: [FORJA.cx, campoHeight(FORJA.cx, FORJA.cz) + 1.6, FORJA.cz], flicker: true }, // a forja
+    { type: 'point', color: 0x9a6aff, intensity: 26, distance: 18, pos: [0, 5, 0] }, // o Labirinto aceso por dentro da névoa
+    { type: 'point', color: 0xffb060, intensity: 10, distance: 8, pos: [TAVERNA_C.cx - 4, 2, TAVERNA_C.cz + 4], flicker: true }, // a porta da Taverna
+    { type: 'point', color: 0xffb060, intensity: 9, distance: 8, pos: [HOTEL_C.cx - 5, 2, HOTEL_C.cz], flicker: true }, // a varanda do Hotel
+    { type: 'point', color: 0x3aff8a, intensity: 8, distance: 7, pos: [-10.5, 1.2, -12.5] }, // o cristal verde
+  ],
+  particles: [
+    { color: 0xb8a0e0, count: 260, area: 100, height: 6, rise: -0.05, drift: 0.9, size: 0.06, opacity: 0.5 }, // poeira fria no vento
+    { color: 0x0a080c, count: 60, area: 12, height: 4, rise: 0.15, drift: 0.3, size: 0.05, opacity: 0.75, center: [0, 0.2, 0] }, // cinza preta subindo do Labirinto
+  ],
+  // A NÉVOA: o banco grosso transbordando do Labirinto, um véu ralo por todo o campo e a névoa da Fazenda
+  // (Ato 1: as criaturas saem dela)
+  mist: {
+    // o anel ralo por todo o campo (a luta precisa ser vista: opacidade baixa, só um véu); os bancos densos ficam
+    // FORA do anel onde a luta começa (spawns em z 14,5)
+    color: 0x6a5a90, count: 70, inner: 10, radius: 48, height: 1.4, size: 9, opacity: 0.16, swirl: 0.03,
+    banks: [
+      { at: [0, 0], radius: 6, count: 24, y: 2.5, height: 7, size: 12, opacity: 0.65 }, // o Labirinto transbordando
+      { at: [-8, -39], radius: 12, count: 16, y: 1, height: 4, size: 12, opacity: 0.45 }, // a mata atrás da Fazenda (de onde as criaturas saem no Ato 1)
+      { at: [-44, -30], radius: 9, count: 10, y: 4, height: 4, size: 11, opacity: 0.4 }, // a boca das Minas
+      { at: [0, 40], radius: 14, count: 12, y: 1, height: 4, size: 12, opacity: 0.45 }, // o Bosque
+    ],
+  },
+};
+

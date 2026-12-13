@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v6.8.2 — Treb Ciach e a Noite no Campo
+
+- Versão 6.8.1 → **6.8.2**. Origem: dono, 2026-12-13 ("coloque moedas na fase 2 de treb ciach"; "faça o sino de treb ciach alcançar o mapa todo"; "faça segurar o lançamento do sino para jogar mais longe"; "o mapa de santo berço arena de batalha já existe, só precisa ser melhorado e mudar o dia para noite").
+- Moedas: `RUN.coinEvery/coinFirst/coinRow/coinGap` em `pve/corredor.js`; `spawnCoins` (fileira numa das 3 faixas, 16 m à frente) e `takeCoin` (`d.giveCoins(1)`, com dificuldade/Ganância/save). PROPOSTA: quantidade e posição.
+- Sino: `ITEMS.bell.lure = Infinity` (o anel visual usa `wave: 22`); `chargeBell` com `fx/chargeBar.js` — `toss 4` → `tossMax 16` em `charge 1.0` s; cair/KO cancela a carga. PROPOSTA: distâncias.
+- Noite do Campo: `SANTO_BERCO_CAMPO_NOITE` (`arena/santoBercoCampo.js`, id `santo_berco_campo_noite`) — céu/estrelas/materiais da Noite da praça, copas escurecidas por material, luar/hemi mais fortes, luzes da forja, Labirinto, Taverna, Hotel e cristal; névoa só fora da área da largada. Registro em `arena/index.js` (ARENAS, ARENA_ORDER, VARIANTS), `audio/acoustics.js`, `render/grade.js`. `thumbCamera` do Campo (dia e noite) para `[0, 34, 34]`.
+- Docs: `docs/SANTO-BERCO-FASE.md` (planejamento da fase de Santo Berço, decisões D1–D29). TODO: mobs brigando sob hipnose, marcas com visual próprio, melhorias do Campo para a fase.
+- Verificação: moedas, sino (alcance e carga 4/10/16 m) e a noite do Campo conferidos no navegador; `npm run check`, `npm test`, `npm run build`.
+
 ## v6.8.1 — Correções do Outro Lado
 
 - Versão 6.8.0 → **6.8.1** (correções). Origem: dono, 2026-12-13 ("a tela ficou preta da fase 2 para fase 3 de treb ciach … coloque no TODO como item urgente"; "quando o player volta, ele reinicia desde a onda 1 … deve voltar para onda de onde parou"; "pé de cabra da mia está em posição errada").
