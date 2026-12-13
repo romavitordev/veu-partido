@@ -34,6 +34,12 @@ export const VILLAGE = {
   rest: 0.35, // a chama que volta sozinha entre as ondas (fração da vida)
   safeRange: 3.2, // sem Assombração a esta distância da porta
   alertEvery: 6,
+  // Pavio Trançado (achado raro, Difícil para cima): `mods.houseHeal` (+0,4 por nível) multiplica o reacender e o fôlego;
+  // e a lamparina se cura sozinha (`selfHeal` × houseHeal por segundo) quando ninguém a ataca há `selfDelay` s. PROPOSTA.
+  selfHeal: 10,
+  selfDelay: 3,
+  // Coração da Fogueira (achado LENDÁRIO, só no Aniquilação): segurar perto da fogueira enche as casas acesas. PROPOSTA.
+  heart: { hold: 2.5, cooldown: 75, reach: 6.4 },
 };
 
 // a porta de cada casa, puxada para dentro do limite da luta (as casas ficam na borda)
@@ -234,6 +240,43 @@ export class SamhainVillage {
     this.total = this.houses.reduce((n, h) => n + h.villagers, 0);
     this.lost = false;
     this.storm = null;
+    this.altar = this.buildAltar();
+  }
+
+  get healMult() { return 1 + ((this.d.mods && this.d.mods.houseHeal) || 0); }
+
+  // o CORAÇÃO DA FOGUEIRA: o "objeto" de segurar no meio da praça (a fogueira, r ≈ 4,8). Dungeon.updateInteract o trata
+  // como o baú (segurar com barra); ready() só com a recarga zerada e alguma casa acesa precisando.
+  buildAltar() {
+    const v = this;
+    const H = VILLAGE.heart;
+    return {
+      isAltar: true,
+      pos: new THREE.Vector3(0, 0, 0),
+      reach: H.reach,
+      holdTime: H.hold,
+      readyAt: 0,
+      ready() { return v.t >= this.readyAt && v.houses.some((h) => h.alive && h.hp < h.maxHp * 0.98); },
+      charge(k) {
+        if (k > 0 && Math.random() < 0.5) {
+          const a = Math.random() * Math.PI * 2;
+          v.d.world.fx.burst(new THREE.Vector3(Math.sin(a) * 2.6, 1 + k * 3, Math.cos(a) * 2.6), { count: 2, color: 0xffb02e, speed: 1.2, up: 2.5, life: 0.6, size: 0.1 });
+        }
+      },
+      fire() {
+        this.readyAt = v.t + H.cooldown;
+        let n = 0;
+        for (const h of v.houses) {
+          if (!h.alive) continue;
+          h.hp = h.maxHp;
+          n++;
+          // a chama corre da fogueira até cada porta
+          for (let i = 1; i <= 6; i++) v.d.world.fx.burst(new THREE.Vector3(h.pos.x * i / 6, 2.2 - i * 0.05, h.pos.z * i / 6), { count: 4, color: 0xffc84a, speed: 0.6, up: 0.6, life: 0.7, size: 0.14 });
+        }
+        v.d.audio?.play('levelUp', { volume: 0.6, pitch: 0.8 });
+        v.d.popup(0, `CORAÇÃO DA FOGUEIRA: ${n} CASAS ACESAS DE NOVO`, '#ffb02e');
+      },
+    };
   }
 
   get alive() { return this.houses.filter((h) => h.alive).reduce((n, h) => n + h.villagers, 0); }
@@ -244,7 +287,7 @@ export class SamhainVillage {
     let n = 0;
     for (const h of this.houses) {
       if (!h.alive || h.hp >= h.maxHp) continue;
-      h.hp = Math.min(h.maxHp, h.hp + h.maxHp * VILLAGE.rest);
+      h.hp = Math.min(h.maxHp, h.hp + h.maxHp * VILLAGE.rest * this.healMult);
       n++;
     }
     if (n) this.d.popup(0, 'OS ALDEÕES AVIVARAM AS CHAMAS', '#ffd84a');
@@ -394,6 +437,11 @@ export class SamhainVillage {
     const d = this.d;
     this.t += dt;
     for (const h of this.houses) h.update(dt, this.t);
+    // PAVIO TRANÇADO: a chama volta sozinha, devagar, sem ataque há uns segundos
+    const extra = this.healMult - 1;
+    if (extra > 0) for (const h of this.houses) {
+      if (h.alive && h.hp < h.maxHp && this.t - (h.hitAt ?? -99) > VILLAGE.selfDelay) h.hp = Math.min(h.maxHp, h.hp + VILLAGE.selfHeal * extra * dt);
+    }
     // REACENDER: alguém parado perto da porta, sem Assombração por perto, devolve a chama aos poucos
     for (const h of this.houses) {
       if (!h.alive || h.hp >= h.maxHp) continue;
@@ -401,7 +449,7 @@ export class SamhainVillage {
       if (!near) continue;
       const threat = d.copias.some((c) => c.alive && c.state !== 'die' && distXZ(c.pos, h.pos) < VILLAGE.safeRange);
       if (threat) continue;
-      h.hp = Math.min(h.maxHp, h.hp + VILLAGE.relight * dt);
+      h.hp = Math.min(h.maxHp, h.hp + VILLAGE.relight * this.healMult * dt);
       if (Math.random() < dt * 8) d.world.fx.burst(h.chestPos(new THREE.Vector3()).setY(1.9), { count: 2, color: 0xffd84a, speed: 0.8, up: 1.2, life: 0.5, size: 0.08 });
     }
     if (this.storm) this.updateStorm(dt);

@@ -116,7 +116,7 @@ test('salvamento: dado quebrado ou de outra versão não derruba', () => {
 });
 
 test('dungeons: o chefe fica fora da seleção, o sorteio evita repetir e a profundidade escala', () => {
-  assert.deepEqual(DUNGEON_ORDER, ['degolificada', 'espreitador', 'tipora', 'estrangeiro', 'sertao', 'samhain']);
+  assert.deepEqual(DUNGEON_ORDER, ['degolificada', 'espreitador', 'tipora', 'estrangeiro', 'sertao', 'samhain', 'santo_berco']);
   assert.deepEqual(DUNGEON_ORDER, Object.values(DUNGEONS).filter((d) => !d.hidden).sort((a, b) => a.storyOrder - b.storyOrder).map((d) => d.id));
   assert.equal(new Set(Object.values(DUNGEONS).map((d) => d.storyOrder)).size, Object.keys(DUNGEONS).length, 'cada fase futura precisa de uma posição cronológica própria');
   assert.deepEqual(validDungeons(1), ['degolificada']);
@@ -532,10 +532,11 @@ test('Fusões: 23, cada receita com passivas que existem e nenhuma receita repet
 test('Achados das fases: três por fase, só do baú daquela fase, uma vez por tentativa; fusão pronta é garantida', async () => {
   const U = await import('../src/pve/upgrades.js');
   const { DUNGEONS } = await import('../src/pve/dungeons.js');
-  assert.equal(U.RELICS.length, 18); // v6.2.0: +1 de mecânica por fase
+  assert.equal(U.RELICS.length, 20); // v6.2.0: +1 de mecânica por fase; v6.9.0: +2 de Treb Ciach nas dificuldades altas
   for (const r of U.RELICS) {
     assert.ok(DUNGEONS[r.phase], `${r.id}: a fase ${r.phase} existe`);
-    assert.equal(U.RELICS.filter((x) => x.phase === r.phase).length, 3);
+    assert.equal(U.RELICS.filter((x) => x.phase === r.phase && !x.minDiff).length, 3);
+    assert.ok(U.RARITY[r.rarity], `${r.id}: tem raridade`);
     assert.ok(U.computeMods([r.id]), r.id);
   }
   for (let i = 0; i < 30; i++) assert.ok(!U.rollChoices([], Math.random, 4).some((u) => u.kind === 'relic'), 'nunca nas cartas');
@@ -544,6 +545,18 @@ test('Achados das fases: três por fase, só do baú daquela fase, uma vez por t
   assert.ok(U.isRelic(got[0]) && U.getUpgrade(got[0]).phase === 'sertao');
   assert.ok(!U.chestUpgrades([], always, 3).some(U.isRelic), 'sem fase, nenhum achado');
   assert.ok(!U.chestUpgrades(['denteQuibungo', 'mandacaru', 'penaArara'], always, 2, { phase: 'sertao' }).some(U.isRelic), 'já tem os três');
+  // RARIDADES (v6.9.0): os de Treb Ciach só nas dificuldades altas; o Pavio sobe até o nível 3
+  const trio = ['chamaVigilia', 'mascaraPalha', 'sinoFerro'];
+  assert.ok(!U.chestUpgrades(trio, always, 1, { phase: 'samhain', difficulty: 'normal' }).some(U.isRelic), 'no Normal, nada de Pavio/Coração');
+  assert.equal(U.chestUpgrades(trio, always, 1, { phase: 'samhain', difficulty: 'hard' })[0], 'pavioTrancado');
+  assert.ok(!U.chestUpgrades([...trio, 'pavioTrancado', 'pavioTrancado', 'pavioTrancado'], always, 1, { phase: 'samhain', difficulty: 'hard' }).some(U.isRelic), 'Pavio no máximo');
+  assert.equal(U.chestUpgrades([...trio, 'pavioTrancado', 'pavioTrancado', 'pavioTrancado'], always, 1, { phase: 'samhain', difficulty: 'annihilation' })[0], 'coracaoFogueira');
+  assert.ok(Math.abs(U.computeMods(['pavioTrancado', 'pavioTrancado']).houseHeal - 0.8) < 1e-9);
+  assert.equal(U.computeMods(['coracaoFogueira']).fireHeart, true);
+  // a chance do lendário é bem menor que a do comum
+  const band = (id) => (U.RELIC_CHANCE / 3) * U.RARITY[U.getUpgrade(id).rarity].chance;
+  assert.ok(band('coracaoFogueira') < band('chamaVigilia') / 8);
+  assert.ok(U.FUSIONS.every((f) => f.rarity === 'epica'));
   // a fusão com a receita pronta sai no próximo baú (chance 1) e a pista da carta avisa
   const pronta = ['furia', 'furia', 'furia', 'sanguessuga'];
   assert.ok(U.chestUpgrades(pronta, () => 0.99, 1).includes('carnificina'));
@@ -808,4 +821,57 @@ test('ritmo das fases (level-design): nunca 3 salas pesadas seguidas e sempre um
       }
     }
   }
+});
+
+test('Santo Berço, Ato 1: Vultos primeiro, Cobras de Lodo da 3ª, a névoa grossa no fim; mais XP nas dificuldades altas', async () => {
+  const { wavePlan, diffXp } = await import('../src/pve/dungeons.js');
+  const D = DUNGEONS.santo_berco;
+  assert.ok(D && D.waves.farm, 'a fase existe e tem a vaca');
+  for (const diff of Object.keys(PVE_DIFFICULTIES)) {
+    const plan = wavePlan(D, diff);
+    assert.equal(plan.length, D.waves.count[diff]);
+    assert.deepEqual(Object.keys(plan[0].foes), ['vulto'], 'a 1ª onda ensina: só Vultos');
+    assert.ok(!plan[1].foes.cobraLodo, 'nada de cobra na 2ª');
+    assert.ok(plan[2].foes.cobraLodo >= 1, 'as Cobras entram na 3ª');
+    const last = plan[plan.length - 1];
+    assert.equal(last.kind, 'lodoFinal');
+    assert.ok(last.foes.cavaloLodo >= 1 && last.foes.nidere >= 1, 'o fim traz o Cavalo e o Nidere');
+    for (const w of plan) for (const k of Object.keys(w.foes)) assert.ok(D.xp[k], `${k} vale XP`);
+  }
+  // a dificuldade multiplica o XP, sempre crescendo
+  const order = ['easy', 'normal', 'hard', 'superhard', 'annihilation'].map((d) => diffXp({ difficulty: d }));
+  for (let i = 1; i < order.length; i++) assert.ok(order[i] > order[i - 1], 'mais difícil, mais XP');
+  assert.equal(diffXp({ difficulty: 'normal' }), 1);
+});
+
+test('Conquistas: saem do save (fases por dificuldade, tarefas, feitos da vitória)', async () => {
+  const { evaluate, recordWin } = await import('../src/pve/achievements.js');
+  const camp = { bestTimes: { 'santo_berco:annihilation': 300, santo_berco: 300 }, phases: ['santo_berco'], tasks: { santo_berco: ['sb_metade'] }, bossKills: 3, runs: 1 };
+  recordWin(camp, { charId: 'joui', team: [], coop: null, difficulty: 'annihilation' });
+  const ctx = { data: { campaign: camp, coins: 0 }, owned: 1, total: 10, ranks: 0, found: 0, foundTotal: 5 };
+  const L = evaluate(ctx);
+  const done = (id) => L.find((a) => a.id === id).done;
+  assert.ok(done('win:santo_berco') && done('hard:santo_berco') && done('anni:santo_berco'), 'Aniquilação conta como vencida e como Difícil');
+  assert.ok(!done('win:degolificada'));
+  assert.ok(done('sb_metade') && !done('sb_jennifer'));
+  assert.ok(done('solo_anni') && !done('coop') && done('boss1') && !done('boss10'));
+  assert.deepEqual(L.find((a) => a.id === 'boss10').progress, { cur: 3, max: 10 });
+  assert.deepEqual(camp.winners, ['joui']);
+  assert.equal(new Set(L.map((a) => a.id)).size, L.length, 'ids únicos');
+});
+
+// v6.9.0: as conquistas novas (Treb Ciach, recorde, sorteio, raridades) saem dos feitos gravados
+test('Conquistas novas: Nenhuma vela apagada, recorde, Na sorte, sino e raridades', async () => {
+  const { recordWin, recordFeat, evaluate } = await import('../src/pve/achievements.js');
+  const camp = { bestTimes: {}, phases: [] };
+  recordWin(camp, { dungeon: 'samhain', charId: 'cris', difficulty: 'hard', drawn: true }, { beatRecord: true, villagers: 20, villagersTotal: 20 });
+  recordFeat(camp, 'bell5');
+  recordFeat(camp, 'bell5');
+  assert.deepEqual([...camp.feats].sort(), ['bell5', 'drawn', 'record', 'treb_all']);
+  const camp2 = { bestTimes: {}, phases: [] };
+  recordWin(camp2, { dungeon: 'samhain', charId: 'cris', difficulty: 'hard' }, { villagers: 19, villagersTotal: 20 });
+  assert.ok(!(camp2.feats || []).includes('treb_all'), 'perdeu um aldeão');
+  const list = evaluate({ data: { campaign: camp, coins: 0 }, owned: 1, total: 2, ranks: 0, found: 0, foundTotal: 10, rare: 6, rareTotal: 6, legend: 1 });
+  const on = (id) => list.find((a) => a.id === id).done;
+  for (const id of ['treb_all', 'bell5', 'record', 'drawn', 'rare_all', 'legend']) assert.ok(on(id), id);
 });

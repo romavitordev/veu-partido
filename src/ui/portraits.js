@@ -254,7 +254,8 @@ function paintBackground(ctx, w, h) {
 // um retrato em GRUPO (a tela de carregamento de uma fase sem chefe único, como as Assombrações do Samhain; dono,
 // 2026-11-19: "faltou as imagens das assombrações na tela de carregamento, pode ter umas 3 juntas"): os modelos lado a
 // lado, o do meio um passo à frente, no mesmo fundo dos retratos. `roots`: objetos já montados (o chamador os descarta).
-export function renderGroupPortrait(roots, renderer, { w = 300, h = 400, top = 2.3, bottom = 0.9 } = {}) {
+// layout: false = quem chamou já posicionou cada um (bichos de tamanhos diferentes); camX: a câmera de lado
+export function renderGroupPortrait(roots, renderer, { w = 300, h = 400, top = 2.3, bottom = 0.9, layout = true, camX = 0.25 } = {}) {
   const target = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
   target.texture.colorSpace = THREE.SRGBColorSpace;
   const scene = new THREE.Scene();
@@ -266,15 +267,17 @@ export function renderGroupPortrait(roots, renderer, { w = 300, h = 400, top = 2
   scene.add(key, rim);
   const n = roots.length;
   roots.forEach((r, i) => {
-    const off = n > 1 ? i / (n - 1) - 0.5 : 0; // -0,5 … 0,5
-    r.position.set(off * 0.9, 0, Math.abs(off) < 0.01 ? 0.35 : -0.25);
-    r.rotation.y = -off * 0.9;
+    if (layout) {
+      const off = n > 1 ? i / (n - 1) - 0.5 : 0; // -0,5 … 0,5
+      r.position.set(off * 0.9, 0, Math.abs(off) < 0.01 ? 0.35 : -0.25);
+      r.rotation.y = -off * 0.9;
+    }
     scene.add(r);
   });
   const cam = new THREE.PerspectiveCamera(26, w / h, 0.1, 30);
   const mid = (top + bottom) / 2;
   const dist = ((top - bottom) / 2) / Math.tan(THREE.MathUtils.degToRad(13)) + 1.4;
-  cam.position.set(0.25, mid + 0.2, dist);
+  cam.position.set(camX, mid + 0.2, dist);
   cam.lookAt(0, mid, 0);
   const prevTarget = renderer.getRenderTarget();
   const prevClear = renderer.getClearAlpha();

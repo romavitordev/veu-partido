@@ -1,6 +1,6 @@
 # TODO — VÉU PARTIDO (antes Arena Paranormal)
 
-**Versão de referência atual:** v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
+**Versão de referência atual:** v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
@@ -39,25 +39,30 @@
   `SamhainItems.chargeBell`). Golpe ou queda no meio solta/cancela. Conferido no jogo: 4 / 10 / 16 m.
 
 ### Seleção de fases
-- [ ] **Fase aleatória e dificuldade aleatória** no Outro Lado: um "Aleatório" na lista de fases e outro na de
+- [x] **Fase aleatória e dificuldade aleatória** no Outro Lado (v6.9.0: botão Y/△/I no rodapé das duas telas, não um cartão — dono, 2026-12-13): um "Aleatório" na lista de fases e outro na de
   dificuldades (só entre as liberadas), como já existe na escolha de personagens.
-- [ ] **Melhorar o HUD da seleção de fases**: vai crescer (Santo Berço entra no futuro) — pensar em cartões com imagem,
-  recorde, dificuldades liberadas e paginação/rolagem, em vez da lista atual.
+- [x] **Seleção de fases em CARROSSEL** (dono, 2026-12-13: "poderia ser melhorada e se tornar um carrossel, quando você
+  libera a próxima fase o carrossel gira indicando ela, ainda dá pra voltar pra trás, mas ficaria melhor do que o grid
+  atual"): no lugar da grade, um carrossel com cartões (imagem, recorde, dificuldades liberadas); ao liberar uma fase,
+  ele gira até ela; setas/controle voltam para as anteriores. **Feito:** `PveChoiceScreen` com `carousel` (cartões em arco
+  3D, setas, bolinhas, roda do mouse; ←/→ giram, ↓ VOLTAR) e `spinTo`; `campaign.phasesSeen` guarda as fases já mostradas
+  (save antigo começa sem girar). Conferido: liberando a Torre, abre na Tipora e gira até ela com o selo NOVA.
+  Névoa entre os cartões e correntes com cadeado nas fases veladas (dono, 2026-12-13) — feito.
 
 ### Conquistas
-- [ ] **Aba de CONQUISTAS para o modo Outro Lado**, com conquistas por passar cada fase do Outro Lado (por dificuldade,
+- [x] **Aba de CONQUISTAS para o modo Outro Lado** (feita em 2026-12-13; ver "Santo Berço — Ato 1"), com conquistas por passar cada fase do Outro Lado (por dificuldade,
   até o Aniquilação) e outras que dá para fazer com o que já existe. Ideias para começar (PROPOSTA): vencer cada fase em
   cada dificuldade; Treb Ciach sem perder nenhum aldeão; tocar o sino N vezes numa tentativa; descobrir todas as fusões
   e achados; juntar X moedas numa tentativa; vencer cada chefe (Quibungo, os minibosses da Torre); terminar uma fase em
   coop; vencer com cada equipe; bater o próprio recorde de tempo.
 
 ### Habilidades descobríveis com RARIDADE
-- [ ] **Raridades para as habilidades descobríveis** (o dono: "você pode criar diferentes raridades"). PROPOSTA:
+- [x] **Raridades para as habilidades descobríveis** (v6.9.0: `RARITY` em `pve/upgrades.js`; cor no baú e nas DESCOBERTAS) (o dono: "você pode criar diferentes raridades"). PROPOSTA:
   Comum, Incomum, Rara, Épica e **Lendária** (a maior de todas), cada uma com cor e brilho próprios na tela de escolha e
   chance de aparecer cada vez menor.
-- [ ] **Nova habilidade de Treb Ciach (Difícil para cima, raridade mediana/difícil de achar)**: as casas se curam MAIS
+- [x] **Nova habilidade de Treb Ciach (Difícil para cima, raridade mediana/difícil de achar)** (v6.9.0: Pavio Trançado, Raro): as casas se curam MAIS
   RÁPIDO; 3 níveis para subir. Só aparece em Treb Ciach a partir do Difícil.
-- [ ] **Nova habilidade LENDÁRIA de Treb Ciach (só no Aniquilação, muito rara)**: chegando bem perto da fogueira e
+- [x] **Nova habilidade LENDÁRIA de Treb Ciach (só no Aniquilação, muito rara)** (v6.9.0: Coração da Fogueira, recarga 75 s): chegando bem perto da fogueira e
   SEGURANDO um botão, cura TODAS as casas de uma vez (canalização com barra; PROPOSTA: com recarga, para não zerar a
   fase).
 
@@ -66,8 +71,64 @@
 - [x] **Versão de NOITE do "Santo Berço — Campo de Batalha"** ("o mapa de santo berço arena de batalha já existe, só
   precisa ser melhorado e mudar o dia para noite"). Feito: `santo_berco_campo_noite` (santoBercoCampo.js), com acústica
   e grade de cor próprias; foto da seleção reenquadrada (dia e noite). Detalhes em docs/SANTO-BERCO-FASE.md (D28).
-- [ ] **Melhorias do Campo para a fase** (D28): a vaca Jennifer e o celeiro defensável (Ato 1), o Doutor/Ferraria/
-  Taverna como pontos de conversa da vila (D14–D15) — quando a fase for implementada.
+- [~] **Melhorias do Campo para a fase** (D28): a vaca Jennifer, a Fazendeira e os pontos de nascer das criaturas na
+  borda da fazenda (Ato 1) — feitos; falta o celeiro defensável e o Doutor/Ferraria/Taverna como pontos de conversa
+  da vila (D14–D15).
+- [x] 🐞 **Lutador preso DENTRO do Labirinto** (dono, 2026-12-13: "bugs de colisão de acabar entrando dentro da parede do
+  labirinto"): quem era jogado na metade de dentro de uma sebe (teleporte, agarrão, golpe com avanço) saía para o vão
+  entre as sebes e o miolo. Agora o Labirinto é um colisor redondo sólido (`colliders` do Campo, raio 9,6 m; glbArena
+  aceita `cfg.colliders`). Conferido: de 3 a 9,6 m do centro, sempre volta para fora (10,1 m).
+- [x] 🐞 **Arremessáveis de Santo Berço não pegavam** (dono: "ainda não estão interagíveis"): segurando a DEFESA, o ○ ia
+  direto para o agarrão. Agora DEFESA + ○ pega o objeto perto (`Fighter.updateBlock` chama `fieldProps.command` antes do
+  agarrão); o arremesso mira o inimigo visível mais perto (`fieldProps.aimAt`: o adversário ou um mob, no Outro Lado).
+  Conferido no Campo à noite: pegou o barril e acertou o adversário (−43).
+- [x] 🐞 **Mobs atravessando celeiros, casas e sebes** no Campo: as criaturas do Outro Lado agora usam o terreno e os
+  colisores do mapa (`Dungeon.spawnFoe`).
+
+## Santo Berço — Ato 1, a Noite na Fazenda (pedido do dono, 2026-12-13)
+
+- [x] **A fase `santo_berco` ("Santo Berço"; o Ato 1 é a Noite na Fazenda)** no Outro Lado, no Campo à noite: 5 a 9 ondas por dificuldade, a
+  última é a NÉVOA GROSSA (Cavalo de Lodo + Nidere + Vultos). Baús a cada 2 ondas.
+- [x] **Proteja a vaca Jennifer**: ela tem vida (anel no chão), metade das criaturas vai nela, se acalma devagar fora da
+  luta; se morrer, a tentativa acaba ("A vaca Jennifer morreu"). Vida por dificuldade conferida com CPU difícil (Normal:
+  mínimo ~80%; Aniquilação: ~56%).
+- [x] **A Fazendeira** (NPC com modelo, retrato na caixa de fala e nas cartas de fase): abre a noite com a cena de
+  ABERTURA (automática, com câmera na vaca e no rosto dela).
+- [x] **Conversas por botão** (dono, 2026-12-13: "os diálogos não devem ser automáticos, apenas o inicial, você tem que
+  ir e clicar um botão para interagir com os npcs"): um "!" em cima dela (amarelo = história, branco = conselho);
+  chegando perto, "Falar com a Fazendeira" no botão de interagir, com câmera de lado nos dois. O conselho das cobras
+  depois da 2ª onda é opcional; a fase só termina falando com ela depois da névoa grossa.
+- [x] **TAREFAS no canto da tela** (`src/pve/tasks.js`): a principal em amarelo, as opcionais em cinza (sem rótulo: a cor
+  diz), as escondidas aparecem já marcadas quando cumpridas (ex.: "Ouvir o conselho da Fazendeira"). Cada cumprida vai
+  para o save em `campaign.tasks[fase]` — é dali que a aba de CONQUISTAS vai ler.
+- [x] **Mobs do Lodo**: Vulto, Cobra de Lodo, Nidere e Cavalo de Lodo (`combat/lodoBeasts.js`).
+- [x] **Mais EXP nas dificuldades altas** (dono: "quanto maior a dificuldade mais exp vem pro personagem"): Fácil ×0,85,
+  Normal ×1, Difícil ×1,2, Super Difícil ×1,45, Aniquilação ×1,75 (+10% por nível de Calor); aparece no cartão da
+  dificuldade. Vale para todas as fases.
+- [x] **Indicação para pegar objetos** (dono, 2026-12-13: "falta indicação visual para pegar objetos no mapa de santo
+  berço"): perto de um objeto livre, anel amarelo pulsando no chão e a placa "DEFESA + ○ · Pegar" com as teclas do
+  jogador; carregando, "○ · Arremessar" em cima da cabeça (`fieldProps.updateMarks`). Vale no PvP e no Outro Lado.
+- [x] **Retrato das Criaturas do Lodo na wiki** (dono: "precisam de um retrato para irem para wiki"): cartão "Fase 7 ·
+  Santo Berço" no Outro Lado do sobre.html, retrato em grupo gerado no `sobre.js` (`renderGroupPortrait` com `layout:false`).
+- [x] **Nome da fase: "Santo Berço"** (dono: "Adicione como 'Santo Berço' mesmo"); o Ato 1 continua sendo a Noite na Fazenda.
+- [x] **Aba de CONQUISTAS** (dono, 2026-12-13: "falta a página de conquistas"; "troque dados por Conquistas e dentro
+  dessa aba terá a mini aba 'dados'"; "está muito poluída visualmente"): no hub, o botão do rodapé virou CONQUISTAS
+  (com o contador e NOVAS). Dentro: aba FASES (tabela de medalhas por fase: vencida, Difícil, Aniquilação + as de campanha),
+  aba CONQUISTAS (tarefas das fases e gerais como medalhões), painel de detalhe só do que está em foco, e a mini aba
+  ⚙ DADOS (resumo da campanha + backup/reiniciar/apagar). 41 conquistas lidas do save (`pve/achievements.js`); feitos
+  novos gravados na vitória (`campaign.feats`, `campaign.winners`). Teste em tests/pve.test.js.
+  Objetivo SECRETO (nome à vista, objetivo só depois): Ouvidos atentos, Para a Ferraria, Sozinho no escuro, Cofre cheio.
+- [x] **Conquistas: mais ideias** (v6.9.0: Nenhuma vela apagada, Badaleiro, Mais rápido que antes, Na sorte, Olho para o raro, Coração em chamas; falta o aviso na luta) (PROPOSTA): Treb Ciach sem perder aldeão, tocar o sino N vezes, bater o próprio
+  recorde, um aviso na tela da luta quando uma conquista é feita.
+- [ ] **Aviso na luta quando uma conquista é feita** (PROPOSTA): um selo pequeno no canto, sem parar o jogo.
+- [x] **Diálogo com NPC sem outra interface** (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na tela"; v6.9.0: `body.pve-talking`).
+- [x] **Retrato das Criaturas do Lodo no VS** (dono, 2026-12-13: "ainda falta o retrato das criaturas de lodo"; v6.9.0).
+- [ ] **Ato 1, o resto (docs/SANTO-BERCO-FASE.md)**: a perseguição do Manancial até a árvore oca, a sirene, o refúgio no
+  celeiro, a cena do Ferreiro na Ferraria ("Vá até o Ferreiro…" como tarefa principal), favores (D29).
+- [ ] **Explorar Santo Berço** como tarefa opcional, com tarefas escondidas por NPC ("Falar com o Médico") — quando os
+  NPCs da vila existirem (o dono, 2026-12-13).
+- [ ] **Atos 2 em diante** (Minerador, Labirinto…).
+- [ ] **Câmera do Campo atrás das estátuas/sebes**: no Ato 1 a câmera às vezes fica atrás da estátua do Labirinto.
 
 ## Modelos a melhorar no futuro (pedido do dono, 2026-12-13)
 
@@ -1084,7 +1145,7 @@ baixado sem o OK do dono.
       durante a cena; online não tem cena). Textos nas chaves `scene.*`/`dialogue.*` dos 13 idiomas. Cena de exemplo
       (PROPOSTA, falas sobre a sala, não do cânone): Espreitador, depois da 1ª sala de luta. Conferido no jogo (Arthur +
       Kian): abre 1,2 s depois do SALA LIMPA, avança, pula, o cronômetro para; teste em tests/scenes.test.js.
-      **Falta:** as cenas de Santo Berço quando a fase existir; a captura de tela da caixa não saiu (janela fora de vista).
+      **Santo Berço (2026-12-13):** cenas da Fazendeira (abertura automática; as outras por conversa, `sceneById`).
 - [x] **7. Migração do save do Outro Lado** (save-systems) (v5.47.0). `src/pve/save.js`: MIGRATIONS (um degrau
       por versão) e `migratePve`, que sobe o save degrau por degrau; `normalizePve` e o backup passam por ela. Save de
       versão mais nova que o jogo continua guardado à parte, sem ser apagado, e o backup diz para atualizar o jogo.
@@ -1115,7 +1176,7 @@ baixado sem o OK do dono.
       - [ ] Falta medir cada fase no celular (tempo de quadro e chamadas de desenho).
 
 ## Outro Lado — fase futura: Santo Berço (ideia do dono, 2026-11-21)
-> Rascunho. O dono avisou que tudo ainda vai ser melhorado, inclusive a ORDEM das etapas. Conferir no cânone antes de
+> SUPERADO pelo planejamento em docs/SANTO-BERCO-FASE.md e pela seção "Santo Berço — Ato 1" acima. Rascunho. O dono avisou que tudo ainda vai ser melhorado, inclusive a ORDEM das etapas. Conferir no cânone antes de
 > fechar (o Ferreiro como receptáculo do Deus da Morte já está no jogo; o resto da sequência é ideia do dono).
 
 - [ ] **A fase em três atos, numa tentativa só:**

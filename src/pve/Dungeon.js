@@ -16,10 +16,12 @@ import { disposeRigResources } from '../models/glbRig.js';
 import { CpuController } from '../ai/CpuController.js';
 import { DanteClone, BloodZombie, GiantBloodZombie, InkZombie } from '../combat/npcs.js';
 import { InkBeast, InkSnake } from '../combat/beasts.js';
+import { Vulto, LodoBeast, LodoSnake } from '../combat/lodoBeasts.js';
 import { AraraBeast, FelinoBeast, FelinoInfernal, Quibungo, Kerberos } from '../combat/sertaoBeasts.js';
 import { KerberosInferno } from './kerberosInferno.js';
 import { Assombracao } from '../combat/assombracao.js';
 import { SamhainVillage } from './samhain.js';
+import { FarmAct, FARM } from './fazenda.js';
 import { LanternRun } from './corredor.js';
 import { TreeDefense, TREE } from './arvore.js';
 import { SamhainItems } from './itensSamhain.js';
@@ -29,9 +31,9 @@ import { resolveBody } from '../combat/positioning.js';
 import { distXZ } from '../core/util.js';
 import { applyHit } from '../combat/damage.js';
 import { RelicFx } from './relicFx.js';
-import { DUNGEONS, PVE_DIFFICULTIES, depthScale, heatScale, rollHeal, rollRouteLength, rollExits, rollLock, chestChance, charTune, wavePlan, treePlan, treeWeaken } from './dungeons.js';
+import { DUNGEONS, PVE_DIFFICULTIES, depthScale, heatScale, diffXp, rollHeal, rollRouteLength, rollExits, rollLock, chestChance, charTune, wavePlan, treePlan, treeWeaken } from './dungeons.js';
 import { RoomDoor, Drawer, InteractPrompt, makeArrow, aimArrow } from './roomDoors.js';
-import { computeMods, gainXp, rollChoices, chestUpgrades, chestCount, countOf, getUpgrade, rewardChoices, kitUpgrades, slotsOf, FUSIONS, evolutionReady } from './upgrades.js';
+import { computeMods, gainXp, rollChoices, chestUpgrades, chestCount, countOf, getUpgrade, rewardChoices, kitUpgrades, slotsOf, FUSIONS, evolutionReady, RARITY, rarityOf } from './upgrades.js';
 import { igniteFighter } from '../combat/burn.js';
 import { torreRoomCables, pulseCables, disposeCables } from './cables.js';
 import { devoradoDef, restyleDevorado, copiaOpts } from './devorado.js';
@@ -68,7 +70,8 @@ import { CoopRescue, RESCUE } from './coopRescue.js';
 import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
-import { pickScene } from './scenes.js';
+import { pickScene, sceneById, SPEAKERS } from './scenes.js';
+import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { t } from '../i18n/index.js';
 
@@ -125,7 +128,8 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
+const FOE_HP = { vulto: 110, cobraLodo: 170, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+  zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
   // dono, 2026-11-28: "deixe ele mais forte … ainda deve ser possivel derrota-lo mas só talvez depois de upar tudo do
@@ -781,6 +785,7 @@ export class Dungeon {
   canAffordRevive() {
     if (this.villageLost) return false; // os aldeões morreram: não há o que salvar pagando
     if (this.treeLost) return false; // a porta da Árvore caiu
+    if (this.farmLost) return false; // a vaca Jennifer morreu
     const price = this.revivePrice();
     return this.players.some((q, i) => this.coinsOf(i) >= price);
   }
@@ -947,7 +952,10 @@ export class Dungeon {
   speakerOf(who) {
     // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
     const def = who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
-    return def ? { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' } : { name: who, color: '#fff', portrait: '' };
+    if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' };
+    // quem não joga (a Fazendeira do Ato 1 de Santo Berço): pve/scenes.js SPEAKERS, o nome traduzido
+    const N = SPEAKERS[who];
+    return N ? { name: t(N.name), color: N.color, portrait: this.portraits[who] || '' } : { name: who, color: '#fff', portrait: '' };
   }
 
   startScene(scene) {
@@ -955,6 +963,12 @@ export class Dungeon {
     const lines = scene.lines.map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
     for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
     this.scene = scene.id;
+    // NADA MAIS NA TELA durante a fala (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na
+    // tela"): a classe esconde o HUD, as tarefas, os avisos e as placas (styles.css body.pve-talking); a caixa fica
+    document.body.classList.add('pve-talking');
+    for (const V of this.views || []) { V.prompt?.hide(); for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false; } // a placa de interagir e as setas do chão
+    this.world.fieldProps?.hideMarks?.(); // a placa "Pegar" dos arremessáveis (3D) some junto
+    if (this.farm?.mark) this.farm.mark.visible = false;
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
       onLine: () => this.audio.play('select', { volume: 0.5 }),
@@ -963,7 +977,35 @@ export class Dungeon {
 
   endScene() {
     this.dialogue = null;
+    document.body.classList.remove('pve-talking');
     this.scene = null;
+    const f = this.afterScene;
+    this.afterScene = null;
+    this.talkShot = null;
+    if (this.talkFov) { this.world.camera.fov = this.talkFov; this.world.camera.updateProjectionMatrix(); this.talkFov = null; }
+    if (f) f();
+  }
+
+  // FALAR com um NPC (o botão de interagir): a cena do que ele tem a dizer agora (pve/fazenda.js talkScene)
+  talkTo(T) {
+    if (this.dialogue || this.sceneQ || this.net || !this.farm) return;
+    const id = this.farm.talkScene();
+    const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
+    if (!scene) return;
+    for (const q of this.players) if (q.state !== 'ko') q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
+    this.startScene(scene);
+    // a câmera de CONVERSA: de frente para quem fala (o mundo para com a caixa aberta, então o plano fica parado; ao
+    // fechar, a câmera da luta volta sozinha)
+    const shot = this.farm.talkShot && this.farm.talkShot(this.player);
+    this.hintT = 0;
+    this.pveHud.hint('');
+    this.farm.mark.visible = false; // o farm.update para junto com o mundo
+    if (shot) {
+      const cam = this.world.camera;
+      this.talkShot = shot; // aplicado a cada quadro enquanto a caixa está aberta (o update da luta deste quadro ainda mexe nela)
+      if (shot.fov) { this.talkFov = cam.fov; cam.fov = shot.fov; cam.updateProjectionMatrix(); }
+    }
+    this.afterScene = () => this.farm && this.farm.onTalked(id);
   }
 
   unlockExits(hint) {
@@ -1148,6 +1190,18 @@ export class Dungeon {
       // os ITENS DA VIGÍLIA só na Árvore (dono, 2026-11-19: "Os itens como a tocha, e a lanterna de porco só devem
       // aparecer na parte 3 e nao na 1"): na vila não há mensageiro
     }
+    // SANTO BERÇO, ATO 1: a vaca Jennifer, a Fazendeira e a névoa da mata (pve/fazenda.js); a conversa de abertura
+    if (W.farm) {
+      this.farm = new FarmAct(this, W);
+      // as TAREFAS no canto (pve/tasks.js); cumpridas vão para o save da campanha (as conquistas leem dali)
+      if (this.tasks) this.tasks.dispose();
+      this.tasks = new TaskList(this.hud.root, this.run, {
+        onDone: (id) => this.onTaskDone && this.onTaskDone(this.D.id, id),
+        onNotice: (txt) => this.hud.callout(txt, '#7dffb0'),
+      });
+      this.farm.setupTasks(this.tasks);
+      this.openScene('start'); // só a ABERTURA é automática; o resto é falando com a Fazendeira
+    }
     const R = this.run.resume;
     if (R && R.dungeon === this.D.id && !this.net) this.applyResume(R);
     // SERTÃO DO QUIBUNGO: as lamparinas do Cristino pelo morro, para pegar e arremessar nos bichos (pve/lamparinas.js)
@@ -1168,6 +1222,35 @@ export class Dungeon {
     this.hud.callout('NENHUM ALDEÃO SOBREVIVEU', '#ff4a3a');
     this.audio.play('ko', { volume: 1.2 });
     this.pveHud.hint(null);
+  }
+
+  // a vaca Jennifer morreu (Ato 1 de Santo Berço, D13): a tentativa acaba, sem voltar à vida com moedas
+  onFarmLost() {
+    if (this.phase === 'dead') return;
+    this.farmLost = true;
+    this.deadFrom = 'fight';
+    this.phase = 'dead';
+    this.phaseTime = 0;
+    this.hud.callout('A JENNIFER MORREU', '#ff4a3a');
+    this.audio.play('ko', { volume: 1.2 });
+    this.pveHud.hint(null);
+  }
+
+  // uma CENA de um momento da fase (pve/scenes.js: { kind, count }), sem sala: a abertura, depois da onda n, o fim.
+  // Com câmera de abertura (a Fazenda: introShots), a cena espera os planos acabarem.
+  openScene(kind, count = 1) {
+    if (this.net || this.dialogue || this.sceneQ) return false;
+    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), seen: (this.run && this.run.scenes) || [] });
+    if (!scene) return false;
+    let t = kind === 'start' ? 0.3 : 1.2;
+    if (kind === 'start' && this.farm && this.world.cameraRig && this.world.cameraRig.playShots) {
+      // a fala entra no último plano (a caixa de fala para o mundo e a câmera junto)
+      const shots = this.farm.introShots();
+      this.world.cameraRig.playShots(shots);
+      t = shots.reduce((a, q) => a + q.dur, 0) - 0.6;
+    }
+    this.sceneQ = { scene, t };
+    return true;
   }
 
   // a tempestade vencida: a FUGA pelo CORREDOR DAS LAMPARINAS até a Árvore Anciã (a parte 2; pve/corredor.js)
@@ -1217,7 +1300,7 @@ export class Dungeon {
   // mostrar o total; a porta de pedra do arsenal é o alvo e, se cair, a tentativa acaba
   startTree(lit) {
     if (this.runner) { this.runner.dispose(); this.runner = null; }
-    if (this.village) { this.villagersLeft = this.village.alive; this.village.dispose(); this.village = null; }
+    if (this.village) { this.villagersLeft = this.village.alive; this.stats.villagersLeft = this.village.alive; this.stats.villagersTotal = this.village.total; this.village.dispose(); this.village = null; }
     for (const k of this.pickups) if (k instanceof Chest && k.dispose) k.dispose(); // os baús da praça ficam na vila
     this.pickups = this.pickups.filter((k) => k.alive !== false && !(k instanceof Chest));
     this.tree = new TreeDefense(this, lit);
@@ -1345,13 +1428,14 @@ export class Dungeon {
     const fighting = this.encounter && !this.encounter.done;
     const n = fighting ? S.n : next;
     const k = this.waveKind(n);
+    if (this.farm && this.farm.say && this.farm.say.main) { this.pveHud.setObjective('Fale com a Fazendeira'); return; }
     if (S.tree && this.tree) {
       // as ondas da Árvore têm fim, mas o total não aparece (TODO: "o jogador não sabe quantas faltam")
       this.pveHud.setObjective(`${fighting ? `Onda ${n}` : 'A próxima onda vem aí'} · ${this.tree.label()}`);
       return;
     }
-    const tag = k === 'boss' || k === 'storm' || k === 'beastBoss' ? ' (FINAL)' : k === 'giant' ? ' (GIGANTE)' : k === 'flock' ? ' (REVOADA)' : '';
-    const vil = this.village ? ` · ${this.village.label()}` : '';
+    const tag = k === 'boss' || k === 'storm' || k === 'beastBoss' || k === 'lodoFinal' ? ' (FINAL)' : k === 'giant' ? ' (GIGANTE)' : k === 'flock' ? ' (REVOADA)' : '';
+    const vil = this.village ? ` · ${this.village.label()}` : this.farm ? ` · ${this.farm.label()}` : '';
     this.pveHud.setObjective((fighting ? `Onda ${n} de ${S.total}${tag}` : `Próxima: onda ${n} de ${S.total}${tag}`) + vil);
   }
 
@@ -1359,6 +1443,11 @@ export class Dungeon {
     const S = this.waves;
     if (this.village && this.phase !== 'dead') this.village.update(dt);
     if (this.items && this.phase !== 'dead') this.items.update(dt);
+    if (this.farm && this.phase !== 'dead') {
+      this.farm.update(dt);
+      const lab = this.farm.label();
+      if (lab !== this.farmShown) { this.farmShown = lab; this.waveObjective(); }
+    }
     if (this.tree && this.phase !== 'dead') {
       this.tree.update(dt);
       const lab = this.tree.label();
@@ -1376,6 +1465,7 @@ export class Dungeon {
     const W = this.D.waves;
     const p = this.player;
     if (this.tree) return this.tree.spawnPoint(i, count);
+    if (this.farm) return this.farm.spawnPoint(i, count);
     const away = Math.atan2(-p.pos.x, -p.pos.z) + (Math.random() - 0.5) * 1.6; // do outro lado da praça
     const ang = away + (count > 1 ? ((i / (count - 1)) - 0.5) * 2.2 : 0);
     const r = (W.spawnRadius || 13) - Math.random() * 1.5;
@@ -1398,7 +1488,7 @@ export class Dungeon {
       this.waveObjective();
       return;
     }
-    this.encounter = { room: S.M, done: false, koAt: this.world.time, zombies: true, wave: n, miniboss: kind === 'giant', storm: kind === 'storm', beastBoss: kind === 'beastBoss' };
+    this.encounter = { room: S.M, done: false, koAt: this.world.time, zombies: true, wave: n, miniboss: kind === 'giant', storm: kind === 'storm', beastBoss: kind === 'beastBoss', final: kind === 'lodoFinal' };
     if (this.hush) { this.hush.burst(); this.hush = null; }
     if (kind === 'beastBoss') {
       // o chefe-BICHO (o Quibungo no Sertão): sobe pela trilha sozinho; caiu, a fase acaba como a tempestade
@@ -1454,12 +1544,14 @@ export class Dungeon {
         for (const [type, q] of Object.entries(foes)) for (let k = 0; k < q; k++) this.spawnFoe(type, this.waveSpawnPoint(i++, count));
       }
       const beasts = ['javali', 'cao', 'cobra'].filter((t) => foes[t]).length;
-      if (this.tree) this.hud.callout(`ONDA ${n}: ELAS VÊM PARA A ÁRVORE`, '#ffd84a');
+      if (this.farm) this.hud.callout(kind === 'lodoFinal' ? `ONDA ${n}: A NÉVOA ENGROSSA` : foes.nidere ? `ONDA ${n}: O NIDERE` : foes.cobraLodo && !S.cobras ? `ONDA ${n}: AS COBRAS DE LODO` : `ONDA ${n}: OS VULTOS`, kind === 'lodoFinal' ? '#ff6a3a' : '#ffd84a');
+      else if (this.tree) this.hud.callout(`ONDA ${n}: ELAS VÊM PARA A ÁRVORE`, '#ffd84a');
       else if (this.village) this.hud.callout(`ONDA ${n}: AS ASSOMBRAÇÕES`, '#ffd84a');
       else if (this.waveKind(n) === 'flock') this.hud.callout(`ONDA ${n}: A REVOADA`, '#ff6a3a');
       else if (foes.felinoDevorado || foes.araraDevorada) this.hud.callout(`ONDA ${n}: OS DEVORADOS`, '#ffd84a');
       else this.hud.callout(beasts >= 3 ? `ONDA ${n}: JAVALIS, COBRAS E LOBOS` : foes.cao && !S.wolves ? `ONDA ${n}: OS LOBOS` : `ONDA ${n}`, '#ffd84a');
       if (foes.cao) S.wolves = true;
+      if (foes.cobraLodo) S.cobras = true;
       this.audio.play('fearGaze', { volume: 0.5, pitch: 0.6 });
     }
     // na ÁRVORE quem joga apanha um pouco mais (a porta não se cura mais; pve/arvore.js TREE.playerDmg)
@@ -1500,6 +1592,10 @@ export class Dungeon {
     else if (type === 'tinta') z = new InkZombie(e, this.world, pos, { ...opts, spitter: Math.random() < 0.4 }); // 40% cospem tinta de longe
     else if (type === 'javali' || type === 'cao') z = new InkBeast(e, this.world, pos, { ...opts, kind: type });
     else if (type === 'cobra') z = new InkSnake(e, this.world, pos, opts);
+    // SANTO BERÇO, Ato 1 (combat/lodoBeasts.js): as criaturas do Lodo — e de vez em quando vão na vaca (a PRESA)
+    else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
+    else if (type === 'cobraLodo') z = new LodoSnake(e, this.world, pos, opts);
+    else if (type === 'nidere' || type === 'cavaloLodo') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : 'cavalo' });
     // O SERTÃO DO QUIBUNGO (combat/sertaoBeasts.js): as Araras e os Felinos Devorados (as INFERNAIS no Aniquilação) e o chefe
     else if (type === 'araraDevorada' || type === 'araraInfernal') z = new AraraBeast(e, this.world, pos, { ...opts, kind: type === 'araraInfernal' ? 'infernal' : 'devorada' });
     else if (type === 'felinoDevorado') z = new FelinoBeast(e, this.world, pos, opts);
@@ -1508,6 +1604,10 @@ export class Dungeon {
     else if (type === 'kerberos') z = new Kerberos(e, this.world, pos, opts);
     else z = new BloodZombie(e, this.world, pos, opts);
     z.foe = type;
+    // CAMPO COM ALTURA (Santo Berço): as criaturas batem nas casas, celeiros, sebes do Labirinto e rochedos (sem isso
+    // os mobs atravessavam tudo — o `bounds` das invocações só tem o limite do mapa)
+    if (this.world.arena.terrain && z.bounds) z.bounds = { ...z.bounds, terrain: this.world.arena.terrain, colliders: this.world.arena.colliders || [] };
+    if (this.farm) { z.prey = () => (this.farm ? this.farm.prey() : null); z.preyChance = FARM.preyChance; }
     z.onDestroyed = () => this.onZombieSlain(z);
     this.world.addNpc(z);
     this.copias.push(z);
@@ -1518,9 +1618,24 @@ export class Dungeon {
     const S = this.waves;
     if (enc.storm) { if (this.D.waves.runner) this.startRunner(enc); else this.finishStorm(); return; }
     if (enc.beastBoss) { this.finishStorm(); return; }
+    // a NÉVOA GROSSA vencida (Ato 1): a fase acaba e a Fazendeira fala (a cena entra por cima da tela de vitória)
+    // (dono, 2026-12-13: "os diálogos não devem ser automáticos"): a fase só termina depois de FALAR com a Fazendeira
+    if (enc.final) {
+      if (this.net) { this.finishStorm(); return; } // online não tem cena
+      enc.done = true;
+      this.hudRemove('pve-minor');
+      this.revivePlayers();
+      this.hud.callout('A NÉVOA RECUOU', '#ffd84a');
+      this.pveHud.hint('Fale com a Fazendeira: vá até o " ! " amarelo e aperte o botão de interagir');
+      this.hintT = 10;
+      this.farm.awaitEnd(() => this.finishStorm());
+      this.waveObjective();
+      return;
+    }
     if (S.tree && enc.wave >= S.total) { this.finishTree(enc); return; }
     if (S.tree && this.tree) this.tree.rest();
     if (this.village && !this.tree && !this.runner) this.village.rest();
+    if (this.farm) { this.farm.rest(); this.farm.onWaveDone(enc.wave); }
     enc.done = true;
     this.hudRemove('pve-minor');
     this.hud.callout(`ONDA ${enc.wave} VENCIDA`, '#7dffb0');
@@ -1837,7 +1952,7 @@ export class Dungeon {
     // A BUILD COMEÇA VAZIA (pedido do dono, 2026-11-13): o baú só sobe habilidades que o jogador ESCOLHEU ao subir de
     // nível. Antes do nível 2 (ou sem nenhuma habilidade ainda) ele só dá moedas ou experiência — sem melhoria de graça
     if ((this.run.level || 1) < 2 || !this.run.picks.length) return this.feverChest(c, this.openEarlyChest(c, n));
-    const ups = chestUpgrades(this.run.picks, Math.random, n, { discovered: this.discovered(), phase: this.D.id });
+    const ups = chestUpgrades(this.run.picks, Math.random, n, { discovered: this.discovered(), phase: this.D.id, difficulty: this.run.difficulty });
     const items = [];
     const rows = [];
     for (const id of ups) {
@@ -1866,15 +1981,18 @@ export class Dungeon {
       if (u.kind === 'fusion') {
         // a FUSÃO: a 1ª vez em qualquer tentativa é uma DESCOBERTA (fica na tela DESCOBERTAS, no save)
         const fresh = this.onDiscover ? this.onDiscover(id) : false;
-        this.hud.callout(`${fresh ? 'NOVA FUSÃO' : 'FUSÃO'}: ${u.name.toUpperCase()}`, '#d8a0ff');
+        this.hud.callout(`ÉPICA · ${fresh ? 'NOVA FUSÃO' : 'FUSÃO'}: ${u.name.toUpperCase()}`, '#d8a0ff');
         feedback(this.world, fresh ? 'discovery' : 'fusion', { at: this.player.pos, color: 0xd8a0ff });
-        for (const r of rows) if (r.name === u.name) { r.tag = fresh ? 'descoberta!' : 'fusão'; r.color = '#d8a0ff'; }
+        for (const r of rows) if (r.name === u.name) { r.tag = `Épica · ${fresh ? 'descoberta!' : 'fusão'}`; r.color = '#d8a0ff'; }
       } else if (u.kind === 'relic') {
         // o ACHADO DA FASE: também vai para a DESCOBERTAS (o mesmo `discovered` do save)
         const fresh = this.onDiscover ? this.onDiscover(id) : false;
-        this.hud.callout(`${fresh ? 'NOVO ACHADO' : 'ACHADO DA FASE'}: ${u.name.toUpperCase()}`, '#7effc8');
-        feedback(this.world, fresh ? 'discovery' : 'relic', { at: this.player.pos, color: 0x7effc8, pitch: 1.15 });
-        for (const r of rows) if (r.name === u.name) { r.tag = fresh ? 'descoberta!' : 'achado'; r.color = '#7effc8'; }
+        // a RARIDADE (v6.9.0) dá a cor e entra na etiqueta; o lendário ganha o aviso grande
+        const R = rarityOf(u) || RARITY.comum;
+        const lv = countOf(this.run.picks, id);
+        this.hud.callout(`${R.label.toUpperCase()} · ${fresh ? 'NOVO ACHADO' : lv > 1 ? `NÍVEL ${lv}` : 'ACHADO DA FASE'}: ${u.name.toUpperCase()}`, R.color);
+        feedback(this.world, fresh || u.rarity === 'lendaria' ? 'discovery' : 'relic', { at: this.player.pos, color: parseInt(R.color.slice(1), 16), pitch: 1.15 });
+        for (const r of rows) if (r.name === u.name) { r.tag = `${R.label} · ${fresh ? 'descoberta!' : lv > 1 ? 'subiu de nível' : 'achado'}`; r.color = R.color; }
       } else if (u.chest && countOf(this.run.picks, id) === 1) this.hud.callout(u.name.toUpperCase(), '#7ec8ff');
     }
     // às vezes o baú traz também um INGREDIENTE RITUALÍSTICO (mais no baú raro e no da sala do cadeado). PROPOSTA
@@ -2024,7 +2142,7 @@ export class Dungeon {
   }
 
   giveXp(n) {
-    n = Math.round(n * (this.mods.xpMult || 1));
+    n = Math.round(n * (this.mods.xpMult || 1) * diffXp(this.run)); // a dificuldade também multiplica (dungeons.js PVE_DIFFICULTIES.xp)
     const ups = gainXp(this.run, n);
     this.popup(0, `+${n} XP`, '#ffd84a');
     if (!this.runOver) this.pendingUps = (this.pendingUps || 0) + ups;
@@ -2420,6 +2538,17 @@ export class Dungeon {
         if (dd < 1.5) consider(k, dd, 1.35, 'Abrir');
       }
       if (calm) for (const dr of this.drawers) consider(dr, dr.reach(p.pos), (dr.spot.y ?? 0.6) + 0.7, 'Abrir');
+      // os NPCs de conversa (a Fazendeira do Ato 1 de Santo Berço): FALAR pelo botão — fora da luta ou, no meio da onda,
+      // sem criatura a 5 m (o descanso entre ondas é curto para atravessar o pasto; a caixa de fala pausa o mundo)
+      // o CORAÇÃO DA FOGUEIRA (achado lendário de Treb Ciach): perto da fogueira, segurar o interagir enche todas as casas
+      const altar = this.village && this.mods?.fireHeart ? this.village.altar : null;
+      if (altar && altar.ready()) { const dd = distXZ(altar.pos, p.pos); if (dd < altar.reach) consider(altar, Math.max(0, dd - 3), 5.4, 'Segure: Coração da Fogueira'); }
+      const safe = calm || !this.copias.some((z) => z.alive && z.state !== 'die' && distXZ(z.pos, p.pos) < 5);
+      if (safe && this.farm && !this.net) {
+        const T = this.farm.talker;
+        const dd = distXZ(T.pos, p.pos);
+        if (dd < 2.6) consider(T, dd, 2.5, `Falar com ${T.name}`);
+      }
     }
     // solta o baú que estava sendo segurado (o tremor e a luz param)
     const releaseChest = () => { if (V.chestHoldTarget && V.chestHoldTarget.charge) V.chestHoldTarget.charge(0); };
@@ -2430,7 +2559,8 @@ export class Dungeon {
       V.prompt.hide();
       return;
     }
-    const isChest = best.o instanceof Chest;
+    const isChest = best.o instanceof Chest || !!best.o.isAltar; // o altar também é de SEGURAR (com o próprio tempo)
+    const holdTime = best.o.holdTime || CHEST_INTERACT_HOLD_TIME;
     if (!isChest) {
       releaseChest();
       V.chestHoldT = 0;
@@ -2441,7 +2571,7 @@ export class Dungeon {
     // o botão de BATER também abre (dono, 2026-11-14: "fico apertando o botão de bater e ele fica batendo no ar"): só
     // com a sala calma (sem luta) e com algo ao alcance — não rouba golpe de ninguém
     const phys = inp.source === 'gamepad' || fighting ? '' : ` / ${actionLabel(V.i, 'physical', inp.source)}`;
-    V.prompt.show(at, best.y, `${btn}${phys}|${isChest ? 'Segure para abrir' : best.verb}`);
+    V.prompt.show(at, best.y, `${btn}${phys}|${isChest && !best.o.isAltar ? 'Segure para abrir' : best.verb}`);
     if (isChest) {
       if (!interactionHeld) { releaseChest(); V.chestHoldT = 0; V.chestHoldTarget = best.o; V.prompt.progress?.(0); return; }
       if (V.chestHoldTarget !== best.o) { releaseChest(); V.chestHoldTarget = best.o; V.chestHoldT = 0; }
@@ -2449,12 +2579,12 @@ export class Dungeon {
       V.chestHoldT += dt;
       V.interactLatch = true;
       held.block = false; pr.block = false; pr.physical = false; pr.interact = false;
-      const k = Math.min(1, V.chestHoldT / CHEST_INTERACT_HOLD_TIME);
+      const k = Math.min(1, V.chestHoldT / holdTime);
       V.prompt.progress?.(k);
       best.o.charge(k);
-      if (V.chestHoldT < CHEST_INTERACT_HOLD_TIME) return;
+      if (V.chestHoldT < holdTime) return;
       V.prompt.progress?.(0);
-    } else if (!pr.interact && !pr.physical) return;
+    } else if (!pr.interact && !(pr.physical && !fighting)) return; // na luta, só o interagir (o físico é golpe)
     // usou: o aperto é do interagir
     V.interactLatch = true;
     held.block = false; pr.block = false; pr.physical = false;
@@ -2463,6 +2593,8 @@ export class Dungeon {
 
   interact(o, V = this.views[0]) {
     const p = V.p;
+    if (o.isTalker) { V.prompt.hide(); this.talkTo(o); return; }
+    if (o.isAltar) { V.prompt.hide(); V.chestHoldT = 0; V.chestHoldTarget = null; o.fire(p); return; }
     if (o instanceof RoomDoor) {
       if (o.stairs) { V.prompt.hide(); this.startTransit(o.exit); return; }
       if (o.padlock) {
@@ -2614,6 +2746,7 @@ export class Dungeon {
     }
     // CENA CURTA (pve/scenes.js): o mundo para enquanto a caixa de fala está aberta
     if (this.dialogue) {
+      if (this.talkShot) { const cam = this.world.camera; cam.position.copy(this.talkShot.pos); cam.lookAt(this.talkShot.look); }
       if (this.dialogue.update(dt, this.views.map((V) => V.inp))) this.endScene();
       this.hud.update(this);
       return;
@@ -3010,7 +3143,7 @@ export class Dungeon {
     this.phase = 'over';
     this.fever && this.fever.stop();
     // onde a tentativa parou (a tela do fim mostra a rota até o chefe) e o nível alcançado
-    Object.assign(this.stats, { room: this.step, rooms: this.routeLen, boss: !!(this.mod && this.mod.kind === 'boss') || !!(this.waves && this.waves.n >= this.waves.total), waves: !!this.waves, villageLost: !!this.villageLost, treeLost: !!this.treeLost, tree: !!this.tree, treeWave: this.tree && this.waves ? this.waves.n : 0, level: this.run.level || 1 });
+    Object.assign(this.stats, { room: this.step, rooms: this.routeLen, boss: !!(this.mod && this.mod.kind === 'boss') || !!(this.waves && this.waves.n >= this.waves.total), waves: !!this.waves, villageLost: !!this.villageLost, treeLost: !!this.treeLost, farmLost: !!this.farmLost, tree: !!this.tree, treeWave: this.tree && this.waves ? this.waves.n : 0, level: this.run.level || 1 });
     // online: no próximo quadro da simulação (igual nos dois computadores); local: fora do quadro atual
     if (this.net) { this.endQueued = { result, stats: this.stats, run: this.run }; return; }
     setTimeout(() => { if (!this.disposed) this.onEnd && this.onEnd({ result, stats: this.stats, run: this.run }); }, 0);
@@ -3119,6 +3252,7 @@ export class Dungeon {
     for (const p of mine) if (p && p.maxEnergy > 0 && p.state !== 'ko' && !p.coffin) sanity = Math.min(sanity ?? 1, p.energy / p.maxEnergy);
     let danger = null;
     if (this.tree && this.tree.door && this.tree.door.maxHp) danger = this.tree.door.hp / this.tree.door.maxHp;
+    else if (this.farm && this.farm.cow.alive) danger = this.farm.cow.hp / this.farm.cow.maxHp;
     else if (this.village && this.encounter && !this.encounter.done) {
       for (const h of this.village.houses) if (h.alive && h.maxHp) danger = Math.min(danger ?? 1, h.hp / h.maxHp);
     }
@@ -3227,6 +3361,7 @@ export class Dungeon {
   }
 
   dispose() {
+    document.body.classList.remove('pve-talking');
     if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }
     this.disposed = true;
     this.setRestLight(null);
@@ -3253,6 +3388,8 @@ export class Dungeon {
     if (this.runner) { this.runner.dispose(); this.runner = null; }
     if (this.items) { this.items.dispose(); this.items = null; }
     if (this.village) { this.village.dispose(); this.village = null; }
+    if (this.farm) { this.farm.dispose(); this.farm = null; }
+    if (this.tasks) { this.tasks.dispose(); this.tasks = null; }
     if (this.tree) { this.tree.dispose(); this.tree = null; }
     this.maze && this.maze.dispose();
     if (this.mazeDark) { this.mazeDark.dispose(); this.mazeDark = null; }

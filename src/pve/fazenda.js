@@ -1,0 +1,347 @@
+// A NOITE NA FAZENDA — o ATO 1 de Santo Berço (docs/SANTO-BERCO-FASE.md, D2/D13/D30). O que é só deste ato:
+//  - a VACA JENNIFER, presa do lado de fora do celeiro (no cânone, a isca da noite): é a PRESA das criaturas do Lodo
+//    (combat/npcs.js Marionette.pickPrey/strike, `isPrey`). Anel de vida no chão, como as lamparinas de Treb Ciach.
+//    Morreu = a tentativa acaba (Dungeon.onFarmLost). Quem fica perto dela sem criatura por perto a ACALMA (recupera).
+//  - a FAZENDEIRA, a dona dela (o modelo do elenco `fazendeira`, parada no mapa: não luta, não leva dano); fala nas
+//    cenas (pve/scenes.js) e resmunga quando a vaca apanha;
+//  - de onde as criaturas saem: da névoa da mata, atrás da Fazenda (o arco ao norte da vaca).
+// PROPOSTA: a vida, o acalmar, as posições e as falas curtas.
+import * as THREE from 'three';
+import { buildNpcModel } from '../models/npcRig.js';
+import { buildModel, isModelLoaded } from '../models/index.js';
+import { disposeClonedRig } from '../models/glbRig.js';
+import { Animator } from '../anim/Animator.js';
+import { resolveBody } from '../combat/positioning.js';
+import { distXZ, yawTo } from '../core/util.js';
+
+export const FARM = {
+  // na frente da porta do celeiro grande (o corpo dele vai de x −12 a −6 e de z −34 a −22), no pasto
+  cow: { x: -9, z: -17.6, yaw: 0.35, radius: 1.4 },
+  // medido com a CPU Difícil jogando sem cuidar da vaca (2026-12-13): com 1450 no Normal ela nunca passou de 91%
+  // (500 de dano na noite); no Aniquilação, com 1000, desceu a 48% (1883 de dano)
+  hp: { easy: 1250, normal: 950, hard: 900, superhard: 850, annihilation: 800 },
+  calm: 22, // vida por segundo com alguém perto e nenhuma criatura colada
+  calmRange: 2.6, // além da borda da vaca
+  safeRange: 4, // nenhuma criatura a esta distância da borda
+  rest: 0.12, // fração da vida que volta entre as ondas (a Fazendeira cuida dela)
+  preyChance: 0.5, // ao nascer, metade das criaturas vem pela vaca (combat/npcs.js pickPrey)
+  fazendeira: { x: -5.4, z: -19.6 },
+  // de onde a névoa traz as criaturas: a borda da mata em volta da Fazenda (o chão plano acaba em z −27; o terraço,
+  // mais alto, fica de fora), dos dois lados do celeiro grande, atrás do celeiro vermelho e do lado da casa a leste
+  spawns: [[-14.5, -25.5], [-3.5, -26], [-18, -26.2], [1.5, -27], [2.5, -18.5], [-18.5, -13], [-27, -12], [-1, -26.5]],
+  spawnAway: 6, // longe de quem joga
+  grumble: ['QUEM QUE IRRITOU A MINHA VACA?!', 'LARGA A PEQUENINA!', 'ELES ESTÃO NA JENNIFER!'],
+};
+
+class Jennifer {
+  constructor(act, hp) {
+    this.act = act;
+    this.isPrey = true;
+    const C = FARM.cow;
+    this.pos = new THREE.Vector3(C.x, 0, C.z);
+    this.radius = C.radius;
+    this.height = 2.3;
+    this.maxHp = hp;
+    this.hp = hp;
+    this.state = 'idle';
+    this.hitAt = -99;
+  }
+  get alive() { return this.state !== 'ko'; }
+  chestPos(out = new THREE.Vector3()) { return out.set(this.pos.x, 1.4, this.pos.z); }
+  hurt(dmg) {
+    if (this.state === 'ko' || this.act.d.phase === 'dead') return;
+    this.hp = Math.max(0, this.hp - dmg);
+    this.hitAt = this.act.t;
+    this.act.onCowHit();
+    if (this.hp <= 0) { this.state = 'ko'; this.act.onCowLost(); }
+  }
+}
+
+export class FarmAct {
+  constructor(d, W) {
+    this.d = d;
+    this.w = d.world;
+    this.t = 0;
+    this.cow = new Jennifer(this, FARM.hp[d.run.difficulty] || FARM.hp.normal);
+    this.group = new THREE.Group();
+    this.w.scene.add(this.group);
+    this.buildCow();
+    this.buildRing();
+    this.buildFazendeira();
+    this.warnAt = -99;
+    this.calming = false;
+    // A CONVERSA (dono, 2026-12-13: "os diálogos não devem ser automáticos, apenas o inicial, você tem que ir e clicar um
+    // botão para interagir com os npcs"): o que ela tem a dizer agora (null = só a fala de sempre) e se é a principal
+    this.say = null; // { scene, main }
+    this.buildMarker();
+    this.talker = { isTalker: true, id: 'fazendeira', name: 'a Fazendeira', pos: new THREE.Vector3(FARM.fazendeira.x, 0, FARM.fazendeira.z) };
+  }
+
+  // as TAREFAS do ato (pve/tasks.js), montadas quando a lista existe
+  setupTasks(T) {
+    this.tasks = T;
+    T.setMain('sb_jennifer', 'Proteja a Jennifer até a névoa recuar');
+    T.add({ id: 'sb_metade', text: 'Não deixe a Jennifer cair abaixo da metade da vida', kind: 'optional' });
+  }
+
+  // o "!" em cima do chapéu: amarelo = a conversa da história; branco = um conselho opcional
+  buildMarker() {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 128;
+    const g = c.getContext('2d');
+    g.font = 'bold 110px system-ui, sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 10;
+    g.strokeStyle = '#120e08';
+    g.strokeText('!', 32, 66);
+    g.fillStyle = '#ffffff';
+    g.fillText('!', 32, 66);
+    const tex = new THREE.CanvasTexture(c);
+    this.markMat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+    this.mark = new THREE.Sprite(this.markMat);
+    this.mark.scale.set(0.42, 0.84, 1);
+    this.mark.renderOrder = 10;
+    this.mark.visible = false;
+    this.group.add(this.mark);
+  }
+
+  // o plano da conversa (o "plano americano" de lado): os dois de perfil, ela à direita, a câmera a ~3,4 m do meio
+  talkShot(p) {
+    const F = FARM.fazendeira;
+    const y = this.groundAt(F.x, F.z);
+    const px = p ? p.pos.x : F.x;
+    const pz = p ? p.pos.z : F.z + 1.6;
+    const dx = F.x - px;
+    const dz = F.z - pz;
+    const L = Math.hypot(dx, dz) || 1;
+    const mx = (F.x + px) / 2;
+    const mz = (F.z + pz) / 2;
+    // a perpendicular para o lado do pasto aberto (o sul, onde não há celeiro atrás da câmera)
+    let nx = -dz / L;
+    let nz = dx / L;
+    if (nz < 0) { nx = -nx; nz = -nz; }
+    return { pos: new THREE.Vector3(mx + nx * 3.4, y + 1.75, mz + nz * 3.4), look: new THREE.Vector3(mx, y + 1.35, mz), fov: 45 };
+  }
+
+  // o que ela diz quando o jogador fala com ela (a cena de pve/scenes.js)
+  talkScene() { return this.say ? this.say.scene : 'santo_berco_fazendeira'; }
+
+  // a conversa acabou
+  onTalked(scene) {
+    if (!this.say || this.say.scene !== scene) return;
+    const main = this.say.main;
+    this.say = null;
+    if (scene === 'santo_berco_fim' && this.tasks) this.tasks.complete('sb_fazendeira');
+    if (scene === 'santo_berco_cobras' && this.tasks) this.tasks.complete('sb_conselho', 'Ouvir o conselho da Fazendeira');
+    if (main && this.onEndTalk) { const f = this.onEndTalk; this.onEndTalk = null; f(); }
+  }
+
+  // uma onda vencida: depois da 2ª ela tem o conselho das cobras (opcional: quem não for falar não perde nada)
+  onWaveDone(n) {
+    if (n === 2 && !this.saidCobras) {
+      this.saidCobras = true;
+      this.say = { scene: 'santo_berco_cobras', main: false };
+      this.d.pveHud.hint('A Fazendeira quer dizer alguma coisa: vá até ela (o " ! ") e aperte o botão de interagir');
+      this.d.hintT = 6;
+    } else if (this.say && !this.say.main) {
+      this.say = null; // a onda seguinte começou e ninguém foi ouvir: o conselho passou
+    }
+  }
+
+  // a NÉVOA GROSSA vencida: a história só anda falando com ela
+  awaitEnd(onDone) {
+    this.say = { scene: 'santo_berco_fim', main: true };
+    this.onEndTalk = onDone;
+    if (this.tasks) {
+      this.tasks.complete('sb_jennifer');
+      if (this.cow.alive && this.tasks.has('sb_metade')) this.tasks.complete('sb_metade');
+      this.tasks.setMain('sb_fazendeira', 'Fale com a Fazendeira');
+    }
+  }
+
+  // o chão do Campo tem altura (arena/terrain.js); as criaturas andam em y 0, então o pasto escolhido é plano
+  groundAt(x, z) {
+    const T = this.w.arena && this.w.arena.terrain;
+    return T ? Math.max(0, T.heightAt(x, z)) : 0;
+  }
+
+  // ---------------------------------------------------------------- a vaca, a estaca e a corrente
+  buildCow() {
+    const C = FARM.cow;
+    const m = buildNpcModel('jennifer', { outline: 0.012, noOutline: ['glow'] });
+    this.model = m;
+    if (m) {
+      m.root.position.set(C.x, this.groundAt(C.x, C.z), C.z);
+      m.root.rotation.y = C.yaw;
+      const scar = m.joint('cicatriz');
+      if (scar) scar.visible = false; // a cicatriz é de depois do ataque do Manancial (ainda não neste ato)
+      this.group.add(m.root);
+      this.J = { torso: m.joint('torso'), head: m.joint('head'), tail: m.joint('tail'), jaw: m.joint('jaw') };
+      this.rest0 = Object.fromEntries(Object.entries(this.J).filter(([, o]) => o).map(([k, o]) => [k, o.rotation.clone()]));
+    }
+    // a ESTACA e a CORRENTE no pescoço (a isca da noite, cânone ep. 11)
+    const wood = new THREE.MeshLambertMaterial({ color: 0x4a3524 });
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.3, 7), wood);
+    const fx = C.x + Math.sin(C.yaw) * 2.6, fz = C.z + Math.cos(C.yaw) * 2.6;
+    stake.position.set(fx, 0.65, fz);
+    const iron = new THREE.MeshLambertMaterial({ color: 0x2a2a2e });
+    const neck = new THREE.Vector3(C.x + Math.sin(C.yaw) * 1.5, 1.35, C.z + Math.cos(C.yaw) * 1.5);
+    const top = new THREE.Vector3(fx, 1.0, fz);
+    const n = 7;
+    for (let i = 0; i <= n; i++) {
+      const k = i / n;
+      const p = neck.clone().lerp(top, k);
+      p.y -= Math.sin(k * Math.PI) * 0.35; // a corrente cede no meio
+      const link = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 5, 8), iron);
+      link.position.copy(p);
+      link.rotation.set(i % 2 ? Math.PI / 2 : 0, C.yaw, 0);
+      this.group.add(link);
+    }
+    this.group.add(stake);
+  }
+
+  // o ANEL no chão: o tamanho do arco é a vida da vaca (o mesmo jeito das lamparinas de Treb Ciach)
+  buildRing() {
+    const C = FARM.cow;
+    this.ringMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.2, 48), this.ringMat);
+    this.ring.rotation.x = -Math.PI / 2;
+    this.ring.position.set(C.x, 0.05, C.z);
+    const back = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.2, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    back.rotation.x = -Math.PI / 2;
+    back.position.set(C.x, 0.04, C.z);
+    this.shown = 1;
+    this.group.add(back, this.ring);
+  }
+
+  // a FAZENDEIRA parada perto do celeiro, olhando a vaca (sem luta; o forcado vem no modelo)
+  buildFazendeira() {
+    if (!isModelLoaded('fazendeira')) return;
+    try {
+      const rig = buildModel('fazendeira');
+      const F = FARM.fazendeira;
+      rig.root.position.set(F.x, this.groundAt(F.x, F.z), F.z);
+      rig.root.rotation.y = yawTo({ x: F.x, z: F.z }, { x: F.x - 1.2, z: F.z + 6 }); // de frente para o grupo que chega pelo sul
+      this.fazRig = rig;
+      this.fazAnim = new Animator(rig);
+      this.fazAnim.play('idle', { blend: 0 });
+      this.group.add(rig.root);
+    } catch (e) {
+      console.warn('Fazenda: a Fazendeira', e);
+    }
+  }
+
+  // ---------------------------------------------------------------- as criaturas
+  prey() { return this.cow.alive ? this.cow : null; }
+
+  spawnPoint(i) {
+    const ps = this.d.players.filter((p) => p && p.state !== 'ko');
+    const far = FARM.spawns.filter(([x, z]) => ps.every((p) => Math.hypot(p.pos.x - x, p.pos.z - z) > FARM.spawnAway));
+    const list = far.length ? far : FARM.spawns;
+    // a onda se espalha pelas bordas: cada criatura num ponto, a partir de um sorteado
+    this.spawnAt = i === 0 ? Math.floor(Math.random() * list.length) : this.spawnAt ?? 0;
+    const [x, z] = list[(this.spawnAt + i) % list.length];
+    const pos = new THREE.Vector3(x + (Math.random() - 0.5) * 2, 0, z + (Math.random() - 0.5) * 1.2);
+    resolveBody(this.w.arena, pos, 1.0);
+    // a névoa abre por onde ela sai
+    this.w.fx.burst(new THREE.Vector3(pos.x, 0.6, pos.z), { count: 10, color: 0xd6dcc6, kind: 'smoke', speed: 1.2, up: 1, life: 0.9, size: 0.7, grow: 1 });
+    return pos;
+  }
+
+  // ---------------------------------------------------------------- a cada quadro
+  update(dt) {
+    this.t += dt;
+    const cow = this.cow;
+    // ACALMAR: alguém perto, nenhuma criatura colada
+    const near = this.d.players.some((p) => p && p.state !== 'ko' && distXZ(p.pos, cow.pos) - cow.radius < FARM.calmRange);
+    const threat = (this.d.copias || []).some((z) => z.alive && z.state !== 'die' && z.state !== 'leave' && distXZ(z.pos, cow.pos) - cow.radius < FARM.safeRange);
+    this.calming = cow.alive && near && !threat && cow.hp < cow.maxHp;
+    if (this.calming) cow.hp = Math.min(cow.maxHp, cow.hp + FARM.calm * dt);
+    // o anel
+    const k = cow.hp / cow.maxHp;
+    if (Math.abs(k - this.shown) > 0.005) {
+      this.shown = k;
+      this.ring.geometry.dispose();
+      this.ring.geometry = new THREE.RingGeometry(2.0, 2.2, 48, 1, Math.PI / 2, Math.max(0.001, Math.PI * 2 * k));
+    }
+    const hit = this.t - cow.hitAt < 0.25;
+    this.ringMat.color.setHex(hit ? 0xff4a3a : this.calming ? 0x7dffb0 : 0xffd84a);
+    this.ringMat.opacity = this.calming ? 0.6 + Math.sin(this.t * 6) * 0.2 : 0.6;
+    this.animateCow(dt, hit);
+    if (this.fazAnim) this.fazAnim.update(dt);
+    if (this.tasks && k < 0.5) this.tasks.fail('sb_metade');
+    // o "!" flutuando em cima dela
+    const F = FARM.fazendeira;
+    this.mark.visible = !!this.say && !this.d.dialogue;
+    if (this.say) {
+      this.markMat.color.setHex(this.say.main ? 0xffd84a : 0xffffff);
+      this.mark.position.set(F.x, this.groundAt(F.x, F.z) + 2.75 + Math.sin(this.t * 3) * 0.08, F.z);
+    }
+  }
+
+  // a vaca viva: respira, balança o rabo, mexe a cabeça; apanhando, sacode e abaixa a cabeça
+  animateCow(dt, hit) {
+    const J = this.J;
+    if (!J || !this.rest0) return;
+    const t = this.t;
+    if (!this.cow.alive) {
+      // caída de lado
+      this.dying = Math.min(1, (this.dying || 0) + dt * 1.5);
+      this.model.root.rotation.z = this.dying * 1.35;
+      this.model.root.position.y = -this.dying * 0.2;
+      return;
+    }
+    const scared = hit || this.t - this.cow.hitAt < 1.2;
+    if (J.torso) J.torso.rotation.x = this.rest0.torso.x + Math.sin(t * 1.6) * 0.015 + (hit ? Math.sin(t * 40) * 0.03 : 0);
+    if (J.head) {
+      J.head.rotation.x = this.rest0.head.x + (scared ? 0.25 : Math.sin(t * 0.5) * 0.08);
+      J.head.rotation.y = this.rest0.head.y + (scared ? Math.sin(t * 9) * 0.25 : Math.sin(t * 0.33) * 0.3);
+    }
+    if (J.tail) J.tail.rotation.z = this.rest0.tail.z + Math.sin(t * (scared ? 9 : 2.2)) * (scared ? 0.6 : 0.3);
+    if (J.jaw) J.jaw.rotation.x = this.rest0.jaw.x + (scared ? 0.25 + Math.sin(t * 12) * 0.08 : Math.max(0, Math.sin(t * 2)) * 0.06); // mugindo / ruminando
+  }
+
+  onCowHit() {
+    const d = this.d;
+    if (this.t - this.warnAt > 7) {
+      this.warnAt = this.t;
+      d.hud.callout(this.t - (this.grumbleAt ?? -99) > 20 ? FARM.grumble[Math.floor(Math.random() * FARM.grumble.length)] : 'A JENNIFER ESTÁ SENDO ATACADA', '#ff9a3a');
+      this.grumbleAt = this.t;
+      d.audio.play('fearGaze', { volume: 0.35, pitch: 1.6 }); // o mugido assustado
+    }
+  }
+
+  onCowLost() {
+    const c = this.cow.chestPos();
+    this.w.fx.burst(c, { count: 30, color: 0x1a1a1c, kind: 'smoke', speed: 2, up: 1.5, life: 1.2, size: 0.9, grow: 1 });
+    this.d.onFarmLost();
+  }
+
+  rest() {
+    const C = this.cow;
+    if (C.alive) C.hp = Math.min(C.maxHp, C.hp + C.maxHp * FARM.rest);
+  }
+
+  label() {
+    const C = this.cow;
+    return `Proteja a Jennifer (${Math.ceil((C.hp / C.maxHp) * 100)}%)`;
+  }
+
+  // o plano de abertura: a câmera passa pela Fazendeira e pela vaca antes da conversa
+  introShots() {
+    const C = this.cow.pos;
+    const F = FARM.fazendeira;
+    return [
+      { dur: 2.4, fov: 46, pos: (k) => new THREE.Vector3(C.x + 7 - k * 2, 3.4 - k * 0.8, C.z + 8 - k * 2), look: () => new THREE.Vector3(C.x + 1.5, 1.4, C.z - 0.5) },
+      { dur: 1.8, fov: 40, pos: (k) => new THREE.Vector3(F.x + 0.9 - k * 0.3, 2.0, F.z + 3.6 - k * 0.5), look: () => new THREE.Vector3(F.x - 0.3, 1.7, F.z) },
+    ];
+  }
+
+  dispose() {
+    if (this.fazRig) { try { disposeClonedRig(this.fazRig.root); } catch { /* já liberado */ } }
+    this.w.scene.remove(this.group);
+    this.group.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.isOutline) o.geometry.dispose(); });
+  }
+}

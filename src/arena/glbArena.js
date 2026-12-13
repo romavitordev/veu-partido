@@ -60,7 +60,8 @@ export function fixMetal(mat) {
 }
 
 export function createGLBArena(cfg) {
-  const colliders = [];
+  // colisores redondos extras da config (cfg.colliders: [{x, z, r}]), além dos que saem das peças do .glb
+  const colliders = (cfg.colliders || []).map((c) => ({ ...c }));
   const boxes = [];
   const occluders = [];
   const solids = []; // blocos grandes que a câmera não atravessa

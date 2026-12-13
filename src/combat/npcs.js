@@ -309,6 +309,19 @@ export class Marionette {
     this.stateT = 0;
   }
 
+  // a PRESA das fases de defesa (z.prey = () => alvo ou null; z.preyChance): ao nascer, a criatura decide se veio PELA
+  // PRESA (a vaca Jennifer) — essas vão direto nela e só largam se alguém encostar (aí brigam com quem está na frente);
+  // as outras caçam quem joga, como sempre
+  pickPrey() {
+    const c = this.prey && this.prey();
+    if (!c || !c.alive) return;
+    if (this.forPrey === undefined) this.forPrey = Math.random() < (this.preyChance ?? 0.5);
+    if (!this.forPrey) return;
+    const p = this.target;
+    if (p && !p.isPrey && p.state !== 'ko' && distXZ(this.pos, p.pos) < 2.2) return;
+    this.target = c;
+  }
+
   chooseTarget() {
     const opp = this.owner.opponent;
     const dOpp = opp ? distXZ(this.pos, opp.pos) : 99;
@@ -386,14 +399,15 @@ export class Marionette {
     // ---- IA: procura, aproxima, escolhe ataque, executa, reposiciona
     this.retarget -= dt;
     // troca de alvo só fora de um ataque (senão o golpe já mirado no outro erra e a "traição" se perde)
-    if (this.state === 'chase' && (this.retarget <= 0 || !this.target || this.target.state === 'ko')) { this.retarget = 2; this.chooseTarget(); }
+    if (this.state === 'chase' && (this.retarget <= 0 || !this.target || this.target.state === 'ko')) { this.retarget = 2; this.chooseTarget(); this.pickPrey(); }
     const tg = this.target;
     if (!tg) return;
     // o Dante abriu os olhos com ela em campo: passa a cortar à distância (avisa uma vez)
     const rangedNow = this.ranged;
     if (rangedNow && !this.wasRanged) this.owner.notify('A MARIONETE LANÇA OS FIOS DO LUTO', true);
     this.wasRanged = rangedNow;
-    const d = distXZ(this.pos, tg.pos);
+    // a PRESA (a vaca Jennifer no Ato 1 de Santo Berço) é grande: a distância conta até a borda dela
+    const d = distXZ(this.pos, tg.pos) - (tg.isPrey ? tg.radius : 0);
     const face = yawTo(this.pos, tg.pos);
     const px = this.pos.x;
     const pz = this.pos.z;
@@ -430,7 +444,7 @@ export class Marionette {
       // Ironia do Destino: depois dos dois cortes, agarra quem ainda estiver ao alcance
       if (a.grabAt && !a.grabTried && t >= a.grabAt) {
         a.grabTried = true;
-        if (d - tg.radius <= a.range + 0.3 && !['ko', 'downed', 'grabbed', 'launched'].includes(tg.state) && !tg.isInvulnerable() && !w.cinematic) {
+        if (!tg.isPrey && d - tg.radius <= a.range + 0.3 && !['ko', 'downed', 'grabbed', 'launched'].includes(tg.state) && !tg.isInvulnerable() && !w.cinematic) {
           this.grab(tg);
           return this.finishTick(px, pz);
         }
@@ -561,6 +575,13 @@ export class Marionette {
   }
 
   strike(a, tg, d) {
+    // a PRESA (pve/jennifer.js): não é lutador — só leva o dano (d já é até a borda dela)
+    if (tg.isPrey) {
+      if (d > a.range + 0.4) return false;
+      tg.hurt(a.damage, this);
+      this.world.fx.burst(tg.chestPos(new THREE.Vector3()), { count: 8, color: this.cfg.fxColor || 0x3a3a3a, speed: 2, up: 1, life: 0.4, size: 0.12 });
+      return true;
+    }
     const inArc = a.arc >= 360 || Math.abs(angleDiff(this.yaw, yawTo(this.pos, tg.pos))) <= (a.arc * DEG) / 2;
     if (!(d - tg.radius <= a.range && inArc && Math.abs(tg.pos.y - this.pos.y) < 2.2)) return false;
     const heavy = a.name === 'heavy' || a.name === 'slam';

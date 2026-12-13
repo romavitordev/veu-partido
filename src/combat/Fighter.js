@@ -1991,9 +1991,11 @@ export class Fighter {
       this.tryDodge();
       return;
     }
-    // Defesa + ○/B = agarrão
+    // Defesa + ○/B = agarrão — ou, longe do adversário e perto de um barril/caixote/pedra do campo, PEGA o objeto
+    // (arena/fieldProps.js; antes o bloqueio ia direto para o agarrão e os objetos nunca eram pegos)
     if (inp.pressed.physical) {
       this.guardMoving = false;
+      if (this.world.fieldProps && this.world.fieldProps.command(this)) { this.setState('idle'); return; }
       this.tryGrab();
       return;
     }

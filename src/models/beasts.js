@@ -49,8 +49,9 @@ export function buildSphinx() {
 // javali e cão selvagem de quatro patas. Juntas: body, torso, head, jaw, legs[FL, FR, BL, BR] (+ joelho) e tail.
 // a COBRA INFECTADA (tools/blender/npc_cobra_tinta.py): J_body, os 10 segmentos em cadeia (seg0 = o pescoço), a cabeça
 // e a mandíbula. Sem o .glb: uma corrente de cápsulas marrons com as mesmas juntas.
-export function buildInkSnake() {
-  const m = buildNpcModel('cobra_tinta', { outline: 0.01, noOutline: ['tooth', 'maw', 'glow', 'goo', 'lingua'] });
+// model: 'cobra_tinta' (a Ilha) ou 'cobra_lodo' (Santo Berço, combat/lodoBeasts.js) — as mesmas juntas
+export function buildInkSnake(model = 'cobra_tinta') {
+  const m = buildNpcModel(model, { outline: 0.01, noOutline: ['tooth', 'maw', 'glow', 'goo', 'lingua', 'claw', 'socket'] });
   if (m) {
     const J = m.joint;
     return { root: m.root, joints: { body: J('body'), segs: Array.from({ length: 10 }, (_, i) => J('seg' + i)), head: J('head'), jaw: J('jaw') } };
@@ -75,8 +76,10 @@ export function buildInkSnake() {
   return { root, joints: { body, segs, head, jaw } };
 }
 
+// kind: javali / cao (a Tinta da Ilha) ou nidere / cavalo (o Lodo de Santo Berço, combat/lodoBeasts.js) — as mesmas juntas
+const BEAST_MODEL = { javali: 'javali_tinta', cao: 'cao_tinta', nidere: 'nidere', cavalo: 'cavalo_lodo' };
 export function buildInkBeast(kind) {
-  const m = buildNpcModel(kind === 'javali' ? 'javali_tinta' : 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone'] });
+  const m = buildNpcModel(BEAST_MODEL[kind] || 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone'] });
   if (m) {
     const J = m.joint;
     return {

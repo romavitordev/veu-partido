@@ -410,6 +410,11 @@ export const SANTO_BERCO_CAMPO = {
   name: 'Santo Berço — Campo de Batalha',
   glb: 'arenas/santo_berco_campo.glb',
   bounds: { rects: [{ ...CB }] },
+  // o LABIRINTO é um cilindro sólido até a face de fora das sebes (dono, 2026-12-13: "bugs de colisão de acabar entrando
+  // dentro da parede do labirinto"): as caixas das sebes empurram pela face mais perto, e quem era jogado na metade de
+  // dentro de uma (teleporte, agarrão, golpe com avanço) saía para DENTRO do anel, no vão até o miolo, e ficava preso.
+  // O colisor redondo (combat/positioning.js resolveBody) empurra sempre para fora, pelo raio.
+  colliders: [{ x: 0, z: 0, r: LAB_R + 0.6 }],
   // a luta começa no anel, na frente das estátuas, de frente para a entrada do Bosque
   spawns: [{ x: -5, z: 14.5 }, { x: 5, z: 14.5 }],
   // OBJETOS PARA ARREMESSAR (arena/fieldProps.js): DEFESA + ○ pega, ○/□ arremessa. Barris perto das casas e da

@@ -2,6 +2,25 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.9.0 — Santo Berço e as Raridades
+- OUTRO LADO — NOVA FASE: SANTO BERÇO (Ato 1, a Noite na Fazenda). A névoa sai do Labirinto Infinito e as criaturas do Lodo (Vultos, Cobras de Lodo, Nidere e o Cavalo de Lodo) vêm atrás da vaca Jennifer. Proteja a vaca até a névoa grossa recuar: se ela morrer, a tentativa acaba.
+- A FAZENDEIRA, a dona da Jennifer, abre a noite e conversa com vocês: vá até o " ! " em cima dela e aperte o botão de interagir. Só a cena de abertura é automática; o resto é você quem escolhe ouvir.
+- OUTRO LADO: a ESCOLHA A FASE virou um CARROSSEL. A fase no meio fica de frente, as outras em arco dos lados; ←/→ (ou as setas, a roda do mouse, as bolinhas) giram. Quando você libera uma fase nova, o carrossel gira sozinho até ela. Entre os cartões passa uma névoa, e as fases ainda trancadas aparecem presas por correntes com um cadeado, que treme se você tentar entrar.
+- OUTRO LADO: nova tela de CONQUISTAS (o antigo botão DADOS do menu do modo). Na aba FASES, uma medalha por fase em cada nível — vencida, no Difícil e no Aniquilação; na aba CONQUISTAS, as tarefas das fases e as conquistas gerais. Escolha uma medalha para ver o que falta; algumas têm o OBJETIVO SECRETO — só o nome serve de pista. O que você já tinha feito conta também. Backup, reiniciar e apagar ficaram na mini aba ⚙ DADOS, dentro dela.
+- TAREFAS no canto da tela: a principal em amarelo, as opcionais em cinza, e algumas escondidas que só aparecem quando você as cumpre.
+- MAIS EXPERIÊNCIA nas dificuldades altas, em todas as fases do Outro Lado: do Fácil (×0,85) ao Aniquilação (×1,75) — o personagem sobe mais de nível na mesma tentativa.
+- Santo Berço — Campo de Batalha: ninguém fica mais preso dentro das sebes do Labirinto.
+- Santo Berço — Campo de Batalha: os objetos arremessáveis voltaram a funcionar — segure a DEFESA e aperte ○ perto de um para pegar; ○ de novo arremessa.
+- Santo Berço — Campo de Batalha: perto de um objeto arremessável aparece um anel no chão e a placa com as teclas para PEGAR; carregando, a placa mostra a tecla de ARREMESSAR.
+- SOBRE O JOGO: a página ganhou o cartão de Santo Berço no Outro Lado, com o retrato das Criaturas do Lodo.
+- OUTRO LADO: FASE ALEATÓRIA e DIFICULDADE ALEATÓRIA — aperte Y/△ (ou I) na escolha de fase para sortear uma das liberadas, e de novo na dificuldade para sortear entre as abertas.
+- OUTRO LADO: RARIDADES nas habilidades descobríveis — Comum, Incomum, Rara, Épica (as fusões) e Lendária. A cor aparece no baú e na tela DESCOBERTAS; quanto mais rara, menos sai.
+- TREB CIACH, do Difícil para cima: PAVIO TRANÇADO (Raro, 3 níveis) — as lamparinas das casas se curam mais rápido, e também sozinhas quando ninguém as ataca há alguns segundos.
+- TREB CIACH, só no Aniquilação: CORAÇÃO DA FOGUEIRA (Lendário, muito raro) — perto da grande fogueira, SEGURE o interagir por 2,5 s e a Chama de Proteção enche todas as casas acesas de uma vez (recarga de 75 s).
+- CONQUISTAS novas: Nenhuma vela apagada (Treb Ciach sem perder aldeão), Badaleiro (o sino 5 vezes numa tentativa), Mais rápido que antes (bater o próprio recorde), Olho para o raro e mais duas de objetivo secreto.
+- CONVERSAS COM NPC: enquanto a caixa de fala está na tela, nada mais aparece — o HUD, as tarefas, os avisos e as setas somem até a conversa acabar.
+- Santo Berço: a tela de carregamento (VS) mostra o retrato das Criaturas do Lodo.
+
 ## v6.8.2 — Treb Ciach e a Noite no Campo
 - OUTRO LADO — TREB CIACH: o corredor das lamparinas (parte 2) agora tem MOEDAS — fileiras de 3 a 5 numa faixa do caminho, no meio dos botes; mude de faixa para pegar. Elas vão para o seu cofre na hora, mesmo que a tentativa acabe depois.
 - OUTRO LADO — TREB CIACH: o chamado do Sino Amaldiçoado alcança o MAPA TODO — todas as assombrações vão atrás dele, não só as que estavam perto.

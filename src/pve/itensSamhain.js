@@ -467,6 +467,7 @@ export class SamhainItems {
     light.position.set(at.x, 1.1, at.z);
     this.w.scene.add(light);
     this.bells.push({ g, lure, light, t: 0, ring: 0 });
+    if (this.d.stats) this.d.stats.bells = (this.d.stats.bells || 0) + 1; // a conquista do sino (5 numa tentativa)
     this.d.audio.play('bellToll', { volume: 0.9, pitch: 0.7 });
     this.d.hud.callout('O SINO AMALDIÇOADO TOCA', '#9ad8ff');
     this.w.fx.ring(new THREE.Vector3(at.x, 0.1, at.z), { color: 0x9ad8ff, radius: ITEMS.bell.wave, life: 1.1, inner: 0.95 });

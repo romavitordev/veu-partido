@@ -2,7 +2,7 @@
 // apagar dados está tão à mostra que eu apago para testar; deixe profissional, intuitivo e bonito").
 // Em cima: as MOEDAS e o resumo da campanha. No meio: o cartão da TENTATIVA (quem, profundidade, nível, dificuldade) com
 // o botão principal (CONTINUAR ou COMEÇAR). Embaixo: LOJA, MELHORIAS e, pequeno no canto, DADOS (backup, reiniciar e
-// apagar ficam lá dentro, atrás de confirmação). Devolve: 'continue' | 'new' | 'unlock' | 'tree' | 'found' | 'data' | 'back'.
+// apagar ficam lá dentro, atrás de confirmação). Devolve: 'continue' | 'new' | 'unlock' | 'tree' | 'found' | 'ach' | 'back' (os DADOS ficam numa mini aba das CONQUISTAS).
 import { SPIN_PRICE } from './economy.js';
 import { hoverIndex } from '../ui/hover.js';
 import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
@@ -15,7 +15,7 @@ export class PveHubScreen {
     const a = info.attempt;
     const c = info.campaign;
     const played = c.runs > 0 || c.bossKills > 0 || c.deaths > 0;
-    this.items = a ? ['continue', 'new', 'unlock', 'tree', 'found', 'data', 'back'] : ['new', 'unlock', 'tree', 'found', 'data', 'back'];
+    this.items = a ? ['continue', 'new', 'unlock', 'tree', 'found', 'ach', 'back'] : ['new', 'unlock', 'tree', 'found', 'ach', 'back'];
     this.index = 0;
     const el = document.createElement('div');
     el.className = 'screen pve-hub';
@@ -51,7 +51,7 @@ export class PveHubScreen {
         </nav>
         <footer class="ph-foot">
           <span>${played ? `Recorde: profundidade ${c.bestDepth} · chefes ${c.bossKills} · mortes ${c.deaths}` : 'Nenhuma descida ainda'}</span>
-          <span class="ph-sm"><button data-id="data">DADOS</button><button data-id="back">VOLTAR</button></span>
+          <span class="ph-sm"><button data-id="ach" title="Conquistas (${info.achDone || 0}/${info.achTotal || 0}) e os DADOS do save">CONQUISTAS ${info.achDone || 0}/${info.achTotal || 0}${info.achNew ? ` <em class="ph-new">${info.achNew} NOVA${info.achNew > 1 ? 'S' : ''}</em>` : ''}</button><button data-id="back">VOLTAR</button></span>
         </footer>
       </div>`;
     root.appendChild(el);

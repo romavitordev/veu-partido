@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { woodBarrel } from '../models/weapons.js';
+import { actionLabel } from '../ui/labels.js';
 
 // OBJETOS DO MAPA PARA ARREMESSAR (Santo Berço — Campo; pedido do dono, 2026-12-11: "quando se aproximar do adversário
 // ou usar um objeto do mapa pra arremessar a mira fixa no adversário"). Barris, caixotes e pedras soltos pelo campo:
@@ -94,6 +95,82 @@ export class FieldProps {
       this.group.add(mesh);
       return { i, kind: it.kind, K, mesh, home, state: 'rest', carrier: null, t: 0 };
     });
+    // A INDICAÇÃO (dono, 2026-12-13: "falta indicação visual para pegar objetos"): perto de um objeto livre, um anel
+    // no chão em volta dele e a placa "DEFESA + ○ · Pegar" em cima; carregando, a placa vira "○ · Arremessar" em cima
+    // da cabeça. Uma por jogador humano (a CPU não precisa). Só visual: não muda nada da simulação.
+    this.marks = [0, 1].map(() => this.makeMark());
+  }
+
+  makeMark() {
+    const c = document.createElement('canvas');
+    c.width = 512;
+    c.height = 96;
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true }));
+    sprite.scale.set(3.0, 0.56, 1);
+    sprite.renderOrder = 12;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.74, 40), new THREE.MeshBasicMaterial({ color: 0xffe08a, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.renderOrder = 11;
+    sprite.visible = ring.visible = false;
+    this.group.add(sprite, ring);
+    return { c, tex, sprite, ring, text: '' };
+  }
+
+  setMarkText(m, text) {
+    if (m.text === text) return;
+    m.text = text;
+    const g = m.c.getContext('2d');
+    g.clearRect(0, 0, 512, 96);
+    g.font = '700 40px system-ui, sans-serif';
+    const w = Math.min(500, g.measureText(text).width + 44);
+    g.fillStyle = 'rgba(12,10,16,0.78)';
+    g.beginPath();
+    g.roundRect((512 - w) / 2, 14, w, 68, 14);
+    g.fill();
+    g.strokeStyle = '#ffe08a';
+    g.lineWidth = 3;
+    g.stroke();
+    g.fillStyle = '#fff6da';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 256, 50);
+    m.tex.needsUpdate = true;
+  }
+
+  // as placas e anéis de cada jogador humano (chamado a cada quadro em update)
+  // esconde as placas agora (o diálogo do Outro Lado para o mundo e o update não roda até ele fechar)
+  hideMarks() { for (const m of this.marks) m.sprite.visible = m.ring.visible = false; }
+
+  updateMarks(time) {
+    const fs = (this.world.fighters || []).map((f, i) => ({ f, i })).filter(({ f }) => f && f.input && !f.input.cpu && f.visible !== false && f.state !== 'ko');
+    this.marks.forEach((m, k) => {
+      const e = fs[k];
+      m.sprite.visible = m.ring.visible = false;
+      if (!e || this.world.cinematic) return;
+      const { f, i } = e;
+      const src = f.input.source === 'gamepad' ? 'gamepad' : 'keyboard';
+      const it = f.carryingProp;
+      if (it) {
+        this.setMarkText(m, `${actionLabel(i, 'physical', src)} · Arremessar`);
+        m.sprite.visible = true;
+        m.sprite.position.set(f.pos.x, f.pos.y + THROWABLE.carryHeight + 0.95, f.pos.z);
+        return;
+      }
+      const near = this.nearest(f, THROWABLE.pickRange + 0.9);
+      if (!near) return;
+      const inReach = Math.hypot(near.home.x - f.pos.x, near.home.z - f.pos.z) < THROWABLE.pickRange;
+      this.setMarkText(m, `${actionLabel(i, 'block', src)} + ${actionLabel(i, 'physical', src)} · Pegar`);
+      m.sprite.visible = true;
+      m.sprite.position.set(near.home.x, near.home.y + 1.45 + Math.sin(time * 3) * 0.05, near.home.z);
+      m.sprite.material.opacity = inReach ? 1 : 0.55;
+      m.ring.visible = true;
+      m.ring.position.set(near.home.x, near.home.y - near.K.lift + 0.04, near.home.z);
+      const pulse = 1 + Math.sin(time * 5) * 0.06;
+      m.ring.scale.setScalar(pulse);
+      m.ring.material.opacity = inReach ? 0.9 : 0.45;
+    });
   }
 
   reset() {
@@ -133,8 +210,8 @@ export class FieldProps {
     }
     if (pr.physical && inp.held && inp.held.block && f.onGround) {
       const opp = this.world.opponentOf(f);
-      // perto do adversário, DEFESA + ○ continua sendo o agarrão
-      if (opp && opp.state !== 'ko' && Math.hypot(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z) < 2.6) return false;
+      // perto do adversário, DEFESA + ○ continua sendo o agarrão (o dono escondido do Outro Lado não conta)
+      if (opp && opp.state !== 'ko' && opp.visible !== false && Math.hypot(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z) < 2.6) return false;
       const near = this.nearest(f);
       if (!near) return false;
       this.pick(f, near);
@@ -151,9 +228,26 @@ export class FieldProps {
     f.notify && f.notify(`${it.K.name.toUpperCase()} — ○ ARREMESSA`);
   }
 
+  // o alvo do arremesso: o inimigo VISÍVEL mais perto (o adversário ou um mob do Outro Lado), até 16 m. No Outro Lado o
+  // "adversário" é o dono escondido das criaturas, fora do mapa — mirar nele jogava o barril no nada
+  aimAt(f) {
+    const w = this.world;
+    let best = null;
+    let bd = 16;
+    const consider = (t) => {
+      if (!t || t === f || t.state === 'ko' || t.visible === false) return;
+      const d = Math.hypot(t.pos.x - f.pos.x, t.pos.z - f.pos.z);
+      if (d < bd) { bd = d; best = t; }
+    };
+    const opp = w.opponentOf(f);
+    if (opp && opp.visible !== false) consider(opp);
+    for (const n of w.npcs || []) if (n.alive && n.owner !== f && n.state !== 'die' && n.state !== 'leave') consider(n);
+    return best;
+  }
+
   throw(f, it) {
     const w = this.world;
-    const opp = w.opponentOf(f);
+    const opp = this.aimAt(f);
     if (opp) f.yaw = Math.atan2(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z);
     const origin = new THREE.Vector3(f.pos.x, f.pos.y + THROWABLE.carryHeight, f.pos.z);
     const dir = opp ? new THREE.Vector3(opp.pos.x - f.pos.x, 0, opp.pos.z - f.pos.z).normalize() : new THREE.Vector3(Math.sin(f.yaw), 0, Math.cos(f.yaw));
@@ -183,6 +277,8 @@ export class FieldProps {
   }
 
   update(dt) {
+    this.time = (this.time || 0) + dt;
+    this.updateMarks(this.time);
     for (const it of this.items) {
       if (it.state === 'gone') {
         it.t -= dt;

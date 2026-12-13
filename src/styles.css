@@ -2649,3 +2649,143 @@ body.touch-ui .pv-house-arrow { font-size: 28px; }
 .pve-runmenu .rm-resume { margin-left: auto; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: .1em; padding: 6px 22px 4px; border-radius: 9px; background: linear-gradient(#ffd84a, #d8a020); color: #1a1008; border: 2px solid #fff3c0; cursor: pointer; box-shadow: 0 4px 16px #ffd84a33; }
 .pve-runmenu .rm-resume:hover { filter: brightness(1.1); }
 @media (max-width: 820px) { .pve-runmenu .rm-panel { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; } .pve-runmenu .rm-agent { grid-row: 1; border-right: none; border-bottom: 2px solid #2e2530; max-height: 30vh; } .pve-runmenu .rm-main { grid-row: 2; } .pve-runmenu .rm-recipes { grid-template-columns: 1fr; } .pve-runmenu .rm-keys { display: none; } }
+
+/* CARROSSEL da escolha de fase (dono, 2026-12-13): os cartões em arco; o do meio de frente, os outros girados para trás */
+.pve-choice .pc-stage { position: relative; height: clamp(300px, 52vh, 460px); perspective: 1400px; }
+.pve-choice .pc-grid.pc-carousel { display: block; position: absolute; inset: 0; transform-style: preserve-3d; }
+.screen.pve-choice .pc-grid.pc-carousel button.pic { position: absolute; left: 50%; top: 50%; width: min(440px, 62vw); margin: 0; flex-wrap: wrap;
+  transform: translate(-50%, -50%) translateX(calc(var(--off) * min(300px, 40vw))) translateZ(calc(var(--abs) * -170px)) rotateY(calc(var(--off) * -26deg));
+  opacity: calc(1 - var(--abs) * 0.28); filter: brightness(calc(1 - var(--abs) * 0.22));
+  transition: transform .42s cubic-bezier(.2,.8,.2,1), opacity .42s, filter .42s, box-shadow .2s; }
+.screen.pve-choice .pc-grid.pc-carousel button.pic figure { aspect-ratio: 16 / 9; }
+.pve-choice .pc-grid.pc-carousel button.far { opacity: 0; pointer-events: none; }
+.pve-choice .pc-grid.pc-carousel button:not(.mid) small { display: none; }
+.pve-choice .pc-grid.pc-carousel button:not(.mid) { cursor: pointer; }
+.pve-choice .pc-grid.pc-carousel button.mid:not(.on) { box-shadow: 0 0 0 1px #ffd84a66, 0 14px 34px #0009; }
+.pve-choice .pc-grid.pc-carousel button.unveil { animation: pc-unveil 1.4s ease-out; }
+@keyframes pc-unveil { 0% { box-shadow: 0 0 0 2px #fff, 0 0 60px #ffd84acc; } 100% { box-shadow: 0 0 0 1px #ffd84a, 0 14px 34px #f2c23033; } }
+.pve-choice .pc-arrow { position: absolute; top: 50%; z-index: 60; transform: translateY(-50%); width: 46px; height: 64px; border-radius: 10px; font-size: 40px; line-height: 1; color: #ffd84a; background: #0a0608cc; border: 1px solid #ffd84a55; cursor: pointer; }
+.pve-choice .pc-arrow.l { left: 0; } .pve-choice .pc-arrow.r { right: 0; }
+.pve-choice .pc-arrow:disabled { opacity: .25; cursor: default; }
+.pve-choice .pc-dots { display: flex; justify-content: center; gap: 8px; margin-top: 4px; }
+.pve-choice .pc-dots i { width: 9px; height: 9px; border-radius: 50%; background: #ffffff30; cursor: pointer; transition: background .2s, transform .2s; }
+.pve-choice .pc-dots i.on { background: #ffd84a; transform: scale(1.3); }
+@media (prefers-reduced-motion: reduce) { .screen.pve-choice .pc-grid.pc-carousel button.pic { transition: none; } .pve-choice .pc-grid.pc-carousel button.unveil { animation: none; } }
+
+/* NÉVOA do carrossel (dono, 2026-12-13: "falta uma névoa entre os cards, para deixar mais misterioso"): um véu de névoa
+   em cada cartão de lado, mais grosso quanto mais longe do meio, e bancos de névoa rolando pelo palco, por cima das bordas */
+.pve-choice .pc-carousel .pc-mist { position: absolute; inset: 0; z-index: 3; pointer-events: none; text-decoration: none; border-radius: inherit;
+  background: radial-gradient(ellipse 70% 55% at 30% 60%, #b8acd055, transparent 70%), radial-gradient(ellipse 60% 50% at 75% 35%, #9c90bc44, transparent 70%), linear-gradient(#1a1424aa, #0c0a12cc);
+  opacity: calc(min(1, var(--abs) * 0.6)); transition: opacity .42s; animation: veil-drift 11s ease-in-out infinite alternate; }
+.pve-choice .pc-fog { position: absolute; inset: -10% -6%; z-index: 55; pointer-events: none; overflow: hidden;
+  --mx: linear-gradient(90deg, transparent 0, #000 9%, #000 26%, transparent 34%, transparent 66%, #000 74%, #000 91%, transparent 100%);
+  --my: linear-gradient(transparent 0, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask: var(--mx), var(--my); -webkit-mask-composite: source-in; mask: var(--mx), var(--my); mask-composite: intersect; }
+.pve-choice .pc-fog i { position: absolute; left: -30%; width: 160%; height: 55%; border-radius: 50%; filter: blur(18px);
+  background: radial-gradient(ellipse 30% 40% at 20% 50%, #c8bce070, transparent 70%), radial-gradient(ellipse 25% 35% at 55% 45%, #a898c860, transparent 70%), radial-gradient(ellipse 30% 40% at 85% 55%, #c0b4dc68, transparent 70%);
+  animation: pc-fog-roll 24s linear infinite; }
+.pve-choice .pc-fog i:nth-child(1) { top: 5%; }
+.pve-choice .pc-fog i:nth-child(2) { top: 35%; animation-duration: 31s; animation-direction: reverse; opacity: .8; }
+.pve-choice .pc-fog i:nth-child(3) { top: 60%; animation-duration: 19s; opacity: .7; }
+@keyframes pc-fog-roll { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+/* as CORRENTES e o CADEADO das fases trancadas */
+.pve-choice .pc-carousel .pc-chains { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 16 / 9; z-index: 2; pointer-events: none; filter: drop-shadow(0 3px 4px #000c); }
+.pve-choice .pc-chains .lk { fill: none; stroke: #6e6878; stroke-width: 4.5; }
+.pve-choice .pc-chains .lk.s { stroke: #8a8494; stroke-width: 4; }
+.pve-choice .pc-chains .pad .sh { fill: none; stroke: #8c8698; stroke-width: 7; stroke-linecap: round; }
+.pve-choice .pc-chains .pad .bd { fill: #3a3442; stroke: #a49cb4; stroke-width: 2.5; }
+.pve-choice .pc-chains .pad .kh { fill: #0c0a10; }
+/* parado; só TREME quando alguém tenta entrar numa fase trancada (dono, 2026-12-13: "o cadeado pode ficar parado … deixe
+   apenas um shake caso alguém clique numa fase trancada") */
+.pve-choice .pc-chains .pad { transform-box: fill-box; transform-origin: 50% 0; }
+.pve-choice .pc-carousel button.shake .pc-chains .pad { animation: pc-pad-shake .45s ease-out; }
+.pve-choice .pc-carousel button.shake .pc-chains > g:first-child { animation: pc-chain-shake .45s ease-out; }
+@keyframes pc-pad-shake { 0% { rotate: 0; } 15% { rotate: -14deg; } 35% { rotate: 11deg; } 55% { rotate: -7deg; } 75% { rotate: 4deg; } 100% { rotate: 0; } }
+@keyframes pc-chain-shake { 0%, 100% { translate: 0 0; } 20% { translate: -4px 1px; } 40% { translate: 4px -1px; } 60% { translate: -2px 0; } 80% { translate: 2px 0; } }
+@media (prefers-reduced-motion: reduce) { .pve-choice .pc-fog i, .pve-choice .pc-carousel .pc-mist, .pve-choice .pc-carousel button.shake .pc-chains .pad, .pve-choice .pc-carousel button.shake .pc-chains > g:first-child { animation: none; } }
+
+/* CONQUISTAS do Outro Lado (refeita, 2026-12-13: "está muito poluída visualmente"): tabela de medalhas + medalhões,
+   e um painel de detalhe só para o que está em foco */
+.pve-ach .ph-wrap { width: min(1000px, 100%); gap: 12px; }
+.pve-ach .ach-total { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pve-ach .ach-total > b { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 40px; color: #ffd84a; line-height: 1; white-space: nowrap; }
+.pve-ach .ach-total > b small { display: inline; font-size: 20px; color: #8a7e74; }
+.pve-ach .ach-total > i { width: 150px; height: 4px; border-radius: 99px; background: linear-gradient(90deg, #ffd84a var(--p), #ffffff18 var(--p)); }
+.pve-ach .ach-tabs { display: flex; gap: 22px; align-items: flex-end; border-bottom: 1px solid #ffffff14; }
+.pve-ach .ach-tabs button { padding: 0 0 10px; font: 700 14px/1 system-ui, sans-serif; letter-spacing: .12em; color: #8a7e74; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.pve-ach .ach-tabs button em { font-style: normal; font-weight: 500; margin-left: 4px; color: #6a6058; }
+.pve-ach .ach-tabs button.on { color: #ffd84a; border-bottom-color: #ffd84a; }
+.pve-ach .ach-tabs button.mini { margin-left: auto; font-size: 12px; }
+.pve-ach .ach-body { display: grid; grid-template-columns: 1fr 260px; gap: 22px; min-height: min(52vh, 480px); }
+.pve-ach .ach-main { max-height: min(56vh, 520px); overflow-y: auto; padding: 4px 6px 4px 2px; }
+/* a medalha */
+.pve-ach .md { position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%; cursor: pointer;
+  color: #4e4640; background: #0c080a; border: 1.5px solid #ffffff14; transition: transform .12s, box-shadow .12s, border-color .12s; }
+.pve-ach .md i { font-style: normal; font-size: 19px; line-height: 1; display: grid; place-items: center; }
+.pve-ach .md svg { width: 18px; height: 20px; display: block; }
+.pve-ach .md .two { display: flex; gap: 1px; } .pve-ach .md .two svg { width: 14px; height: 16px; }
+.pve-ach .md.done { color: #2a1a06; background: radial-gradient(circle at 35% 30%, #ffe89a, #e0a830 70%, #a8761c); border-color: #ffe08a; }
+.pve-ach .md.done.gold { box-shadow: 0 0 14px #ffd84a55; }
+.pve-ach .md.secret { color: #8c80a8; border-style: dashed; }
+.pve-ach .md.on { transform: scale(1.12); border-color: #fff; box-shadow: 0 0 0 3px #ffd84a66; }
+.pve-ach .md .dot { position: absolute; top: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: #7dffb0; border: 2px solid #0c080a; text-decoration: none; }
+/* FASES: a tabela */
+.pve-ach .ft { display: grid; gap: 2px; }
+.pve-ach .ft-row { display: grid; grid-template-columns: 1fr repeat(3, 96px); align-items: center; justify-items: center; padding: 6px 8px; border-radius: 8px; }
+.pve-ach .ft-row:not(.ft-head):hover, .pve-ach .ft-row:has(.md.on) { background: #ffffff08; }
+.pve-ach .ft-head b { font: 700 10.5px/1 system-ui, sans-serif; letter-spacing: .14em; color: #6a6058; }
+.pve-ach .ft-name { justify-self: start; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: .05em; color: #e8e0d4; }
+.pve-ach .ft-row.todo .ft-name { color: #7a7068; }
+.pve-ach .ach-meta { display: flex; gap: 26px; margin-top: 14px; padding: 12px 8px 0; border-top: 1px solid #ffffff10; }
+.pve-ach .mt { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #b0a498; }
+.pve-ach .md.sm { width: 38px; height: 38px; }
+/* CONQUISTAS: os medalhões */
+.pve-ach .ach-main h3 { margin: 6px 0 10px; font: 700 11px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #8a7e74; }
+.pve-ach .ach-main h3 em { font-style: normal; font-weight: 500; color: #6a6058; margin-left: 6px; }
+.pve-ach .ach-main h3 ~ h3 { margin-top: 22px; }
+.pve-ach .mg { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 14px 8px; }
+.pve-ach .mc { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+.pve-ach .mc .md { width: 54px; height: 54px; } .pve-ach .mc .md i { font-size: 22px; }
+.pve-ach .mc span { font-size: 11.5px; line-height: 1.25; color: #8a7e74; }
+.pve-ach .mc:has(.md.done) span { color: #e8dcc4; }
+.pve-ach .mc:has(.md.on) span { color: #ffd84a; }
+/* o painel de detalhe */
+.pve-ach .ach-detail { align-self: start; position: sticky; top: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border-radius: 12px; background: linear-gradient(160deg, #1c1016e6, #0e080ae6); border: 1px solid #ffffff12; min-height: 220px; }
+.pve-ach .dt-ic { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; font-size: 28px; color: #5a504a; background: #0c080a; border: 1.5px solid #ffffff1a; }
+.pve-ach .dt-ic svg { width: 26px; height: 28px; } .pve-ach .dt-ic .two { display: flex; gap: 2px; } .pve-ach .dt-ic .two svg { width: 20px; height: 22px; }
+.pve-ach .dt-ic.done { color: #2a1a06; background: radial-gradient(circle at 35% 30%, #ffe89a, #e0a830 70%, #a8761c); border-color: #ffe08a; }
+.pve-ach .dt-k { font: 700 10.5px/1 system-ui, sans-serif; letter-spacing: .16em; color: #8a7e74; margin-top: 6px; }
+.pve-ach .dt-k.ok { color: #7dffb0; }
+.pve-ach .ach-detail h2 { margin: 0; font-family: 'Bebas Neue', Impact, sans-serif; font-size: 28px; letter-spacing: .04em; line-height: 1.05; color: #f4ece0; }
+.pve-ach .ach-detail p { margin: 0; font-size: 13.5px; line-height: 1.45; color: #b8ac9e; }
+.pve-ach .dt-bar { width: 100%; height: 5px; margin-top: 6px; border-radius: 99px; background: #ffffff14; overflow: hidden; }
+.pve-ach .dt-bar i { display: block; height: 100%; background: #e0a830; }
+.pve-ach .dt-n { font-size: 12px; color: #8a7e74; }
+.pve-ach .ach-detail dl { margin: 0; width: 100%; display: grid; gap: 8px; }
+.pve-ach .ach-detail dl div { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+.pve-ach .ach-detail dt { color: #8a7e74; } .pve-ach .ach-detail dd { margin: 0; font-weight: 700; color: #f4ece0; }
+/* DADOS */
+.pve-ach .ach-acts { display: grid; gap: 8px; }
+.pve-ach .ach-acts button { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px 16px; border-radius: 10px; text-align: left; background: #160c12d9; border: 1px solid #ffffff14; cursor: pointer; }
+.pve-ach .ach-acts button b { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 22px; letter-spacing: .06em; color: #f4ece0; }
+.pve-ach .ach-acts button small { font-size: 12.5px; color: #8a7e74; }
+.pve-ach .ach-acts button.on { background: #2a1a10e6; border-color: #ffd84a88; } .pve-ach .ach-acts button.on b { color: #ffd84a; }
+.pve-ach .ach-acts button.danger b { color: #ff8a7a; } .pve-ach .ach-acts button.danger.on { border-color: #ff6a5a; background: #2a0e0ce6; }
+.pve-ach .ach-acts button:disabled { opacity: .4; cursor: default; }
+.pve-ach .ach-hint { font-size: 12px; color: #6a6058; }
+@media (max-width: 760px) { .pve-ach .ach-body { grid-template-columns: 1fr; } .pve-ach .ach-detail { position: static; min-height: 0; } .pve-ach .ft-row { grid-template-columns: 1fr repeat(3, 60px); } }
+.pve-ach .dt-k.sec { color: #b8a4e8; }
+/* o botão ALEATÓRIA (Y/△/I) no rodapé da escolha de fase e de dificuldade */
+.pve-choice .pc-random { padding: 8px 14px; border-radius: 8px; font: 700 13px/1 system-ui, sans-serif; letter-spacing: .08em; color: #ffd84a; background: #1a1020cc; border: 1px solid #ffd84a55; cursor: pointer; }
+.pve-choice .pc-random kbd { font: inherit; padding: 2px 6px; border-radius: 4px; background: #ffd84a22; color: #fff3c8; }
+.pve-choice .pc-random:hover { background: #2a1a10e6; border-color: #ffd84a; }
+/* DESCOBERTAS: a RARIDADE de cada fusão/achado (v6.9.0) — um filete na cor e o nome pequeno */
+.pf-tile { position: relative; box-shadow: inset 0 -3px 0 var(--rc, transparent); }
+.pf-tile .pf-rar { position: absolute; top: 4px; left: 6px; font: 700 9px/1 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; color: var(--rc); opacity: .85; }
+.pf-tile.r-lendaria { box-shadow: inset 0 -3px 0 var(--rc), 0 0 12px #ffb02e44; }
+/* DIÁLOGO NA TELA (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na tela"): só a caixa
+   de fala fica — o HUD da luta, as tarefas, os avisos, o selo da mira e as placas de interagir somem até a cena acabar */
+body.pve-talking #hud > :not(#dialoguebox):not(#letterbox):not(#vignette),
+body.pve-talking #pvehud, body.pve-talking #pvetasks, body.pve-talking #npcbar, body.pve-talking #subtitle,
+body.pve-talking #hostline, body.pve-talking #banner { visibility: hidden !important; }
+body.pve-talking .pv-house-arrow { visibility: hidden !important; }

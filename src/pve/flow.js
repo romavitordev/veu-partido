@@ -25,6 +25,8 @@ import { lockedMap, isUnlocked, buyChar, pveBanned } from './unlocks.js';
 import { PveUnlockScreen } from './unlockScreen.js';
 import { PveChoiceScreen } from './choiceScreen.js';
 import { PveHubScreen } from './hubScreen.js';
+import { PveAchievementsScreen } from './achievementsScreen.js';
+import { evaluate as evalAchievements, recordWin, recordFeat } from './achievements.js';
 import { fmtTime } from './pveHud.js';
 import { spin, bossIngredients } from './economy.js';
 import { TREE, FUSIONS, RELICS } from './upgrades.js';
@@ -68,11 +70,11 @@ export function createPveFlow(ctx) {
 
   // as telas locais do modo usam o visual do menu do Outro Lado (cartões); a sala e as telas ONLINE seguem no MenuScreen
   // (toque em rede e dono do menu)
-  function menu(state, title, options, { subtitle = '', extra = '', panel = '', cols = 0, coins = true } = {}) {
+  function menu(state, title, options, { subtitle = '', extra = '', panel = '', cols = 0, coins = true, carousel = false, random = null } = {}) {
     endMatch();
     setOverlay(null, null);
     if (online() || state === 'pveonline') setScreen(state, new MenuScreen(screens, { title, subtitle, options, audio, extra, clear: false }));
-    else setScreen(state, new PveChoiceScreen(screens, { title, subtitle, options, audio, extra, panel, cols, coins: coins ? data.coins || 0 : null }));
+    else setScreen(state, new PveChoiceScreen(screens, { title, subtitle, options, audio, extra, panel, cols, carousel, random, coins: coins ? data.coins || 0 : null }));
   }
 
   // ------------------------------------------------ A ORDEM DAS TELAS (pedido do dono, 2026-11-14: "a opção Online ou
@@ -119,6 +121,12 @@ export function createPveFlow(ctx) {
       // as descobertas ainda não vistas na tela DESCOBERTAS (a etiqueta NOVO no botão; save antigo sem a lista: nenhuma)
       foundNew: data.seenFound ? (data.discovered || []).filter((id) => !data.seenFound.includes(id)).length : 0,
       warn,
+      ...(() => {
+        // CONQUISTAS: quantas feitas e quantas novas desde a última visita (a etiqueta NOVA no botão)
+        const L = evalAchievements(achCtx());
+        const done = L.filter((x) => x.done);
+        return { achDone: done.length, achTotal: L.length, achNew: Array.isArray(data.seenAch) ? done.filter((x) => !data.seenAch.includes(x.id)).length : 0 };
+      })(),
       attempt: a ? {
         name: d ? d.name : a.charId,
         portrait: portraits[a.charId] || '',
@@ -131,17 +139,9 @@ export function createPveFlow(ctx) {
   }
 
   // DADOS: o que mexe no save fica aqui dentro, longe do caminho (pedido do dono, 2026-11-12)
-  function toData() {
-    const c0 = data.campaign;
-    menu('pvedata', 'DADOS', [
-      { id: 'backup', label: 'BACKUP', icon: '⇩', desc: 'Exportar o progresso para um arquivo, ou importar um backup salvo.', wide: true },
-      { id: 'restart', label: 'REINICIAR CAMPANHA', icon: '↺', desc: 'Zera profundidade, chefes, mortes e a tentativa. Moedas, personagens e melhorias ficam.', disabled: !data.attempt && !data.campaign.runs },
-      { id: 'wipe', label: 'APAGAR TUDO', icon: '✕', desc: 'Apaga TODO o progresso do Outro Lado. Pede confirmação.', tone: 'danger' },
-      { id: 'back', label: 'VOLTAR' },
-    ], { subtitle: `Guardar, reiniciar ou apagar o progresso deste modo. O resto do jogo não muda. Recorde: profundidade ${c0.bestDepth} · chefes ${c0.bossKills} · mortes ${c0.deaths}.`, cols: 2 });
-    game.screen.index = 3;
-    game.screen.render();
-  }
+  // DADOS: agora é a mini aba DADOS dentro das CONQUISTAS (dono, 2026-12-13: "troque dados por Conquistas e dentro dessa
+  // aba terá a mini aba 'dados'"); quem voltava para os Dados (backup, confirmações) volta para ela
+  function toData() { toAchievements('dados'); }
 
   function confirmBox(state, title, text, yes) {
     const danger = state === 'pvewipe' || state === 'pveconfirm' || state === 'pverestart';
@@ -258,17 +258,38 @@ export function createPveFlow(ctx) {
         pic: { key: id, src: phaseThumb(id) },
       };
     });
+    // FASE ALEATÓRIA (TODO "Seleção de fases"; dono, 2026-12-13): sorteia entre as liberadas, como o "Aleatório" da
+    // escolha de personagens; o último cartão do carrossel
+    // (um BOTÃO, não um cartão — dono, 2026-12-13: Y/△/I)
+    const openPh = DUNGEON_ORDER.filter((id) => online() || phaseUnlocked(camp, id));
     menu('pvephase', 'ESCOLHA A FASE', opts.concat([{ id: 'back', label: 'VOLTAR' }]), {
+      random: openPh.length > 1 ? { id: 'phase:random', label: 'FASE ALEATÓRIA' } : null,
       cols: 3,
+      carousel: true,
       subtitle: 'Cada fase é uma tentativa inteira: começa no nível 1, passa por várias salas e termina no chefe. As fases de ONDAS são um mapa aberto: sobreviva às ondas até o chefe. Depois você escolhe a dificuldade; a estrela marca em quantas já venceu.',
     });
     const last = game.pvePhase ? opts.findIndex((o) => o.id === `phase:${game.pvePhase}` && !o.disabled) : -1;
     const first = opts.findIndex((o) => !o.disabled && o.tone === 'gold');
     game.screen.index = last >= 0 ? last : first >= 0 ? first : Math.max(0, opts.filter((o) => !o.disabled).length - 1);
+    // FASE RECÉM-LIBERADA (dono, 2026-12-13: "quando você libera a próxima fase o carrossel gira indicando ela"): a que
+    // abriu e ainda não foi mostrada; o carrossel começa na anterior e gira até ela. `campaign.phasesSeen` guarda as já
+    // mostradas (um save antigo começa com as abertas de agora, sem girar)
+    if (!online()) {
+      const openIds = DUNGEON_ORDER.filter((id) => phaseUnlocked(camp, id));
+      if (!Array.isArray(camp.phasesSeen)) camp.phasesSeen = openIds.slice();
+      const fresh = openIds.find((id) => !camp.phasesSeen.includes(id));
+      if (fresh && game.screen.spinTo) {
+        const at = opts.findIndex((o) => o.id === `phase:${fresh}`);
+        game.screen.index = Math.max(0, at - 1);
+        game.screen.spinTo(at);
+        camp.phasesSeen = openIds.slice();
+      }
+      save();
+    }
     game.screen.render();
   }
 
-  function toDifficulty(phaseId = game.pvePhase) {
+  function toDifficulty(phaseId = game.pvePhase, { drawn = false } = {}) {
     game.pvePhase = phaseId;
     const D = DUNGEONS[phaseId];
     const camp = online() ? { bestTimes: {} } : data.campaign;
@@ -291,15 +312,18 @@ export function createPveFlow(ctx) {
         label: d.label.toUpperCase(),
         icon: !open ? '🔒' : rec ? '★' : '☠'.repeat(order.indexOf(id) + 1),
         desc: open ? `${rec ? `VENCIDA · recorde ${fmtTime(rec)} · ` : ''}${DIFF_DESC[id] || ''}` : `Vença esta fase no ${below ? below.label : 'anterior'} para abrir.`,
-        tagHtml: open ? `${rec ? '★ ' : ''}${coinSvg()} ×${esc(fmt(d.coin))}` : '',
+        tagHtml: open ? `${rec ? '★ ' : ''}${coinSvg()} ×${esc(fmt(d.coin))} · XP ×${esc(fmt(d.xp || 1))}` : '', // moedas e experiência da dificuldade
         tag: open ? '' : 'TRANCADA',
         tone: !open ? '' : d.rage ? 'danger' : rec ? '' : id === 'normal' ? 'gold' : '',
         disabled: !open,
       };
     });
+    // DIFICULDADE ALEATÓRIA: sorteia entre as abertas nesta fase
+    const openD = opts.filter((o) => !o.disabled).length;
     menu('pvediff', 'DIFICULDADE', opts.concat([{ id: 'back', label: 'VOLTAR' }]), {
+      random: openD > 1 ? { id: 'diff:random', label: 'DIFICULDADE ALEATÓRIA' } : null,
       cols: 1,
-      subtitle: `<b>${D ? esc(D.place) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} Quanto mais difícil, mais ondas. ` : '') + 'Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).',
+      subtitle: (drawn ? '<b>FASE SORTEADA:</b> ' : '') + `<b>${D ? esc(D.place) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} Quanto mais difícil, mais ondas. ` : '') + 'Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).',
     });
     // começa na última usada; senão, na mais fácil que ainda não venceu (senão, no Normal)
     const ok = (i) => i >= 0 && !opts[i].disabled;
@@ -309,7 +333,7 @@ export function createPveFlow(ctx) {
     game.screen.render();
   }
 
-  function beginPhase(id) {
+  function beginPhase(id, { drawn = false } = {}) {
     // a dificuldade trancada nesta fase (o "PRÓXIMA FASE" com a mesma dificuldade) cai para a mais alta aberta
     const difficulty = online() ? game.pveDiff || 'normal' : clampDiff(data.campaign, id, game.pveDiff || 'normal');
     game.pveDiff = difficulty;
@@ -323,6 +347,7 @@ export function createPveFlow(ctx) {
     }
     data.attempt = newAttempt({ charId: game.pveChar, team: game.pveTeam || [], coop: game.pveCoop ? game.pveCoopPick : null, difficulty, dungeon: id });
     data.attempt.depth = phaseDepth(id);
+    if (drawn) data.attempt.drawn = true; // fase e dificuldade sorteadas (conquista "Na sorte")
     data.campaign.runs++;
     save();
     startDungeon();
@@ -336,6 +361,45 @@ export function createPveFlow(ctx) {
   }
 
   // ------------------------------------------------ DESCOBERTAS: a coleção das fusões (como no Vampire Survivors)
+  // o que as conquistas leem (pve/achievements.js)
+  function achCtx() {
+    const all = [...FUSIONS, ...RELICS];
+    return {
+      data,
+      owned: ROSTER.length - lockedMap(data, ROSTER).size,
+      total: ROSTER.length,
+      ranks: Object.values(data.tree || {}).reduce((x, y) => x + y, 0),
+      found: all.filter((f) => (data.discovered || []).includes(f.id)).length,
+      foundTotal: all.length,
+      // as RARIDADES (v6.9.0): os achados raros (e acima) e o lendário
+      rare: RELICS.filter((r) => ['rara', 'epica', 'lendaria'].includes(r.rarity) && (data.discovered || []).includes(r.id)).length,
+      rareTotal: RELICS.filter((r) => ['rara', 'epica', 'lendaria'].includes(r.rarity)).length,
+      legend: all.filter((f) => f.rarity === 'lendaria' && (data.discovered || []).includes(f.id)).length,
+    };
+  }
+
+  // CONQUISTAS (dono, 2026-12-13: "falta a página de conquistas")
+  function toAchievements(tab = null) {
+    endMatch();
+    setOverlay(null, null);
+    // um save antigo sem a lista de vistas: o que já estava feito não aparece como NOVA (como as Descobertas)
+    const list = evalAchievements(achCtx());
+    if (!Array.isArray(data.seenAch)) data.seenAch = list.filter((x) => x.done).map((x) => x.id);
+    const c0 = data.campaign;
+    const dados = {
+      canRestart: !!(data.attempt || c0.runs),
+      stats: [
+        ['Fases vencidas', `${DUNGEON_ORDER.filter((id) => phaseCleared(c0, id)).length}/${DUNGEON_ORDER.length}`],
+        ['Profundidade máxima', c0.bestDepth || 0],
+        ['Chefes derrotados', c0.bossKills || 0],
+        ['Mortes', c0.deaths || 0],
+        ['Tentativas', c0.runs || 0],
+        ['Moedas', data.coins || 0],
+      ],
+    };
+    setScreen('pveach', new PveAchievementsScreen(screens, { audio, list, seen: data.seenAch, onSeen: (ids) => { data.seenAch = ids; save(); }, dados, tab }));
+  }
+
   function toFound() {
     endMatch();
     setOverlay(null, null);
@@ -392,6 +456,11 @@ export function createPveFlow(ctx) {
       try { portraits.quibungo = await renderNpcPortrait('quibungo', renderer); }
       catch (e) { console.warn('Outro Lado: retrato do Quibungo', e); }
     }
+    // SANTO BERÇO, Ato 1: o retrato da Fazendeira para a caixa de fala (pve/scenes.js SPEAKERS)
+    if ((D.models || []).includes('fazendeira') && !portraits.fazendeira && isModelLoaded('fazendeira')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'fazendeira', name: 'A Fazendeira', model: 'fazendeira', color: '#c8b070' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato da Fazendeira', e); }
+    }
     // fase sem chefe único (o Samhain): três Assombrações juntas, cada uma com uma máscara
     if (!D.boss && D.waves && D.waves.foes === 'samhain' && !portraits._samhain) {
       try {
@@ -402,7 +471,25 @@ export function createPveFlow(ctx) {
         console.warn('Outro Lado: retrato das Assombrações', e);
       }
     }
-    loading.setOpponentPortrait(D.waves && D.waves.foes === 'sertao' ? portraits.quibungo : D.boss ? portraits[D.boss] : portraits._samhain);
+    // SANTO BERÇO (sem chefe-lutador): as quatro CRIATURAS DO LODO juntas, o mesmo retrato da página Sobre (dono, 2026-12-13:
+    // "ainda falta o retrato das criaturas de lodo" — o VS mostrava o cartão vazio)
+    if (D.waves && D.waves.foes === 'fazenda' && !portraits._lodo) {
+      try {
+        const [B, { ensureNpcModels }] = await Promise.all([import('../models/beasts.js'), import('../models/npcRig.js')]);
+        await ensureNpcModels(['vulto', 'cobra_lodo', 'nidere', 'cavalo_lodo']);
+        const lodo = [['cavalo', [0.35, -2.0], -0.8], ['nidere', [0.45, 0.35], -0.55], ['vulto', [0.95, -0.75], -0.45], ['cobra', [-0.6, 0.7], 0.7]].map(([k, [x, z], ry]) => {
+          const m = k === 'vulto' ? B.buildExistido('vulto') : k === 'cobra' ? B.buildInkSnake('cobra_lodo') : B.buildInkBeast(k);
+          m.root.position.set(x, 0, z);
+          m.root.rotation.y = ry;
+          return m.root;
+        });
+        portraits._lodo = renderGroupPortrait(lodo, renderer, { top: 3.0, bottom: -0.4, layout: false, camX: 0.3 });
+      } catch (e) {
+        console.warn('Outro Lado: retrato das Criaturas do Lodo', e);
+      }
+    }
+    const foes = D.waves && D.waves.foes;
+    loading.setOpponentPortrait(foes === 'sertao' ? portraits.quibungo : foes === 'fazenda' ? portraits._lodo : D.boss ? portraits[D.boss] : portraits._samhain);
     loading.progress(0.8);
     if (game.state !== 'loading' || game.screen !== loading) return;
     if (net0 && !online()) return; // a conexão caiu durante o carregamento
@@ -449,6 +536,13 @@ export function createPveFlow(ctx) {
     // FUSÃO descoberta: fica no save na hora (a tela DESCOBERTAS); devolve true se é a 1ª vez
     // o PONTO DE RETOMADA (Dungeon.checkpoint): a onda e a parte vão para o save na hora
     if (!net0) dungeon.onCheckpoint = () => save();
+    // as TAREFAS cumpridas (pve/tasks.js) ficam no save, por fase: é daqui que a aba de CONQUISTAS vai ler (TODO)
+    dungeon.onTaskDone = (phase, id) => {
+      const c = data.campaign;
+      c.tasks = c.tasks || {};
+      const got = c.tasks[phase] || [];
+      if (!got.includes(id)) { c.tasks[phase] = [...got, id]; save(); }
+    };
     dungeon.onDiscover = (id) => { const fresh = discover(data, id); if (fresh) { dungeon.profile.discovered = data.discovered; save(); } return fresh; };
     // moedas dos baús: entram no save na hora (a morte não leva)
     // INGREDIENTES: cada computador guarda os que ELE pegou (no save dele)
@@ -498,7 +592,7 @@ export function createPveFlow(ctx) {
     }
     const bossCls = won ? 'done' : s.boss ? 'here' : '';
     segs.push(`<i class="boss ${bossCls}" title="${esc(D.bossName || 'Chefe')}">☠</i>`);
-    const where = won ? (D.wonText ? esc(D.wonText) : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
+    const where = won ? (D.wonText ? esc(D.wonText) : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
     let recTxt = 'sem recorde ainda';
     if (recordNew) recTxt = record ? `antes ${fmtTime(record)}` : 'primeira vitória';
     else if (record) recTxt = `recorde ${fmtTime(record)}`;
@@ -529,6 +623,8 @@ export function createPveFlow(ctx) {
     const titles = D.endTitle || ['VOCÊ FOI DEVORADO', 'VOCÊS FORAM DEVORADOS'];
     const statLine = `Tempo ${time} · ${D.killsLabel || 'Devorados'} ${s.kills || 0}${D.killsLabel ? '' : ` · cópias ${s.copias || 0}`} · baús ${s.chests || 0} · moedas +${s.coins || 0} · dano causado ${Math.round(s.damage || 0)}`;
     if (online()) { onlineEnd(result, a, statLine, titles[1]); return; }
+    // feitos que valem ganhando ou perdendo (as CONQUISTAS): o sino tocado 5 vezes numa tentativa
+    if (a && (s.bells || 0) >= 5) recordFeat(data.campaign, 'bell5');
     if (result === 'death') {
       endAttemptByDeath(data);
       save();
@@ -557,6 +653,7 @@ export function createPveFlow(ctx) {
       if (!times[a.dungeon] || s.time < times[a.dungeon]) times[a.dungeon] = s.time;
       const firstClear = !(data.campaign.phases || []).includes(a.dungeon);
       data.campaign.phases = [...new Set([...(data.campaign.phases || []), a.dungeon])];
+      recordWin(data.campaign, a, { beatRecord: !!prev && s.time < prev, villagers: s.villagersLeft, villagersTotal: s.villagersTotal }); // os feitos das CONQUISTAS
       data.campaign.bestDepth = Math.max(data.campaign.bestDepth, a.depth);
       const idx = DUNGEON_ORDER.indexOf(a.dungeon);
       const nextId = DUNGEON_ORDER[idx + 1] || null;
@@ -610,6 +707,7 @@ export function createPveFlow(ctx) {
         else toPlayers();
       } else if (c === 'tree') toTree();
       else if (c === 'found') toFound();
+      else if (c === 'ach') toAchievements();
       else if (c === 'unlock') toUnlock();
       else if (c === 'data') toData();
       else if (c === 'back') toMainMenu();
@@ -650,10 +748,20 @@ export function createPveFlow(ctx) {
       else toData();
     } else if (state === 'pvephase') {
       if (c === 'back') toFormat();
-      else if (c.startsWith('phase:')) toDifficulty(c.slice(6));
+      else if (c === 'phase:random') {
+        const camp = online() ? null : data.campaign;
+        const pool = DUNGEON_ORDER.filter((id) => !camp || phaseUnlocked(camp, id));
+        audio.play('confirm');
+        game.pveDrawnPhase = true; // a conquista "Na sorte": fase E dificuldade sorteadas
+        toDifficulty(pool[Math.floor(Math.random() * pool.length)], { drawn: true });
+      } else if (c.startsWith('phase:')) { game.pveDrawnPhase = false; toDifficulty(c.slice(6)); }
     } else if (state === 'pvediff') {
       if (c === 'back') toPhase();
-      else if (c.startsWith('diff:')) { game.pveDiff = c.slice(5); beginPhase(game.pvePhase); }
+      else if (c === 'diff:random') {
+        const pool = DIFF_IDS().filter((d) => online() || diffUnlocked(data.campaign, game.pvePhase, d));
+        game.pveDiff = pool[Math.floor(Math.random() * pool.length)];
+        beginPhase(game.pvePhase, { drawn: !!game.pveDrawnPhase });
+      } else if (c.startsWith('diff:')) { game.pveDiff = c.slice(5); beginPhase(game.pvePhase); }
     } else if (state === 'pvetree') {
       if (c === 'back') toHub();
       else if (c === 'refundAsk') game.screen.say(pickLine(AGHATA_LINES.refundAsk));
@@ -677,6 +785,11 @@ export function createPveFlow(ctx) {
       }
     } else if (state === 'pvefound') {
       if (c === 'back') toHub();
+    } else if (state === 'pveach') {
+      if (c === 'backup') toBackup();
+      else if (c === 'restart') confirmBox('pverestart', 'REINICIAR CAMPANHA?', 'Zera a campanha (profundidade, chefes, mortes) e a tentativa atual. As moedas, os personagens comprados e as melhorias ficam.', 'SIM, REINICIAR');
+      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', `Apaga TODO o progresso do Outro Lado: ${coinSvg()} ${data.coins || 0} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).`, 'SIM, APAGAR TUDO');
+      else if (c === 'back') toHub();
     } else if (state === 'pveunlock') {
       if (c === 'back') toHub();
       else if (c === 'spin') {
@@ -853,5 +966,5 @@ export function createPveFlow(ctx) {
   // online: os bloqueados de cada lado (P1 pelos dados do anfitrião, P2 pelos do convidado)
   const lockedChars = () => (online() ? [lockedMap(net.data[0], ROSTER), lockedMap(net.data[1], ROSTER)] : lockedMap(data, ROSTER));
 
-  return { toHub, toDifficulty, toEntry, toPlayers, onlineRoom, beginOnline, selectBack, onSelect, update, quit, startDungeon, lockedChars, get data() { return data; }, arenaName: () => ARENAS[(DUNGEONS[attempt()?.dungeon] || DUNGEONS.espreitador).arena]?.name };
+  return { toHub, toPhase, toDifficulty, toEntry, toPlayers, onlineRoom, beginOnline, selectBack, onSelect, update, quit, startDungeon, lockedChars, get data() { return data; }, arenaName: () => ARENAS[(DUNGEONS[attempt()?.dungeon] || DUNGEONS.espreitador).arena]?.name };
 }

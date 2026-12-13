@@ -6,14 +6,64 @@
 // Formato de uma cena:
 //   id       único (vai para run.scenes quando roda: uma vez por tentativa)
 //   dungeon  em qual fase (o id de pve/dungeons.js); sem ele, qualquer fase
-//   after    { kind, count }: depois da sala do tipo `kind` (fight, waves…) número `count` ficar limpa
+//   after    { kind, count }: depois da sala do tipo `kind` (fight, waves…) número `count` ficar limpa; nas fases de
+//            ondas também 'start' (a abertura), 'wave' (depois da onda `count`) e 'end' (vencida a última; Dungeon.openScene)
 //   lines    [{ who, key, if }]
-//     who  'player' (quem joga), 'team' (o primeiro do time; a fala some se não houver) ou o id de um personagem
+//     who  'player' (quem joga), 'team' (o primeiro do time; a fala some se não houver), o id de um personagem ou
+//          alguém de SPEAKERS (quem não é jogável: a Fazendeira)
 //     key  chave em src/i18n/locales
 //     if   'team' / 'solo': a fala só entra com time / sozinho
 //
 // O texto das falas é PROPOSTA (não é fala do cânone): situação da sala, sem inventar história de personagem.
+// quem fala nas cenas sem ser do elenco jogável: o nome é uma chave de tradução; o retrato, `portraits[id]` (pve/flow.js)
+export const SPEAKERS = {
+  fazendeira: { name: 'npc.fazendeira', color: '#c8b070' },
+};
+
 export const SCENES = [
+  // SANTO BERÇO, ATO 1 (a Noite na Fazenda): a FAZENDEIRA, a dona da vaca Jennifer, abre a noite, comenta a virada das
+  // ondas e fecha o ato mandando o grupo ao Ferreiro (docs/SANTO-BERCO-FASE.md D4/D30; rabugenta, só liga para a
+  // fazenda — a wiki). Falas PROPOSTA. Só a ABERTURA é automática (dono, 2026-12-13: "os diálogos não devem ser
+  // automáticos, apenas o inicial"); as outras são de CONVERSA (after.kind 'talk': o jogador vai até ela e aperta o
+  // interagir; pve/fazenda.js talkScene escolhe qual, Dungeon.talkTo abre por sceneById).
+  {
+    id: 'santo_berco_abertura',
+    dungeon: 'santo_berco',
+    after: { kind: 'start', count: 1 },
+    lines: [
+      { who: 'fazendeira', key: 'scene.santo_berco_abertura.1' },
+      { who: 'fazendeira', key: 'scene.santo_berco_abertura.2' },
+      { who: 'fazendeira', key: 'scene.santo_berco_abertura.3' },
+      { who: 'player', key: 'scene.santo_berco_abertura.4' },
+      { who: 'team', key: 'scene.santo_berco_abertura.5', if: 'team' },
+      { who: 'fazendeira', key: 'scene.santo_berco_abertura.6' },
+    ],
+  },
+  {
+    id: 'santo_berco_cobras',
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 1 }, // o conselho (opcional) depois da 2ª onda
+    lines: [
+      { who: 'fazendeira', key: 'scene.santo_berco_cobras.1' },
+      { who: 'player', key: 'scene.santo_berco_cobras.2' },
+    ],
+  },
+  {
+    id: 'santo_berco_fim',
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 2 }, // vencida a névoa grossa: a fase só acaba falando com ela
+    lines: [
+      { who: 'fazendeira', key: 'scene.santo_berco_fim.1' },
+      { who: 'fazendeira', key: 'scene.santo_berco_fim.2' },
+      { who: 'player', key: 'scene.santo_berco_fim.3' },
+    ],
+  },
+  {
+    id: 'santo_berco_fazendeira', // a fala de sempre (pode repetir), quando ela não tem nada novo
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 3 },
+    lines: [{ who: 'fazendeira', key: 'scene.santo_berco_fazendeira.1' }],
+  },
   {
     id: 'espreitador_copias',
     dungeon: 'espreitador',
@@ -44,4 +94,12 @@ export function pickScene(ctx, list = SCENES) {
     if (lines.length) return { id: s.id, lines };
   }
   return null;
+}
+
+// uma cena pelo id (as conversas com NPC: o jogador escolhe quando), com as falas filtradas por time/sozinho
+export function sceneById(id, hasTeam = false, list = SCENES) {
+  const s = list.find((q) => q.id === id);
+  if (!s) return null;
+  const lines = s.lines.filter((l) => !(l.if === 'team' && !hasTeam) && !(l.if === 'solo' && hasTeam) && !(l.who === 'team' && !hasTeam));
+  return lines.length ? { id: s.id, lines } : null;
 }

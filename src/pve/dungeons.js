@@ -722,6 +722,70 @@ export const DUNGEONS = {
       coinsBoss: 16,
     },
   },
+  // SANTO BERÇO — O SEGREDO NA FLORESTA (docs/SANTO-BERCO-FASE.md). Uma tentativa longa em ATOS (D1); este é o ATO 1,
+  // A NOITE NA FAZENDA (D2, D30; base ep. 11–12): a névoa desce, as criaturas do Lodo saem da mata atrás da Fazenda e
+  // vão atrás da VACA JENNIFER, presa do lado de fora do celeiro (pve/fazenda.js). A dona dela, a FAZENDEIRA, abre e
+  // fecha o ato (pve/scenes.js). Se a vaca morrer, a tentativa acaba (D13). Os mobs: Vultos nas primeiras ondas, Cobras
+  // de Lodo no meio, Nidere e Cavalo de Lodo no fim (combat/lodoBeasts.js). AINDA FALTA do plano do ato: o Manancial que
+  // fere a vaca e a PERSEGUIÇÃO até a árvore oca, a sirene, o Ferreiro no fim e os Atos 2+ (TODO).
+  // PROPOSTA: as quantidades, a vida da vaca, o XP e os textos das cenas.
+  santo_berco: {
+    id: 'santo_berco',
+    storyOrder: 5, // a fase mais nova: abre ao vencer Treb Ciach (a ordem de lançamento, não a da série)
+    name: 'Santo Berço', // o dono, 2026-12-13: "Adicione como 'Santo Berço' mesmo" (o Ato 1 é a Noite na Fazenda)
+    place: 'Santo Berço',
+    cardName: 'Santo Berço',
+    thumb: { arena: 'santo_berco_campo_noite', pos: [-2, 4.5, -8], look: [-9, 1.4, -19], focus: [-9, -18] }, // a vaca na frente dos celeiros
+    color: '#b8c8a0',
+    arena: 'santo_berco_campo_noite',
+    models: ['fazendeira'], // a dona da Jennifer, no mapa (pve/fazenda.js)
+    boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
+    bossName: 'AS CRIATURAS DO LODO',
+    restricted: [],
+    waves: {
+      foes: 'fazenda',
+      count: { easy: 5, normal: 6, hard: 7, superhard: 8, annihilation: 9 },
+      chestEvery: 2, chestFade: 6,
+      rest: 6,
+      firstDelay: 5,
+      farm: true, // a vaca Jennifer, a Fazendeira e de onde as criaturas saem (pve/fazenda.js)
+    },
+    about: 'ATO 1 DE SANTO BERÇO, FASE DE ONDAS: a névoa desce sobre a Fazenda e as criaturas do Lodo saem da mata atrás da VACA JENNIFER. Vultos, Cobras de Lodo e, no fim, o Nidere e o Cavalo de Lodo. Se a Jennifer morrer, acabou.',
+    aboutShort: 'Fase de ONDAS: defenda a vaca Jennifer das criaturas do Lodo durante a noite na Fazenda',
+    tips: [
+      '<b>Ato 1, a Fazenda:</b> as criaturas do Lodo vão atrás de você e da <b>VACA JENNIFER</b>. Se ela morrer, a tentativa acaba.',
+      'O <b>anel no chão</b> em volta da Jennifer mostra quanto ela aguenta. Fique perto dela sem criatura por perto e ela se acalma (recupera vida).',
+      'Os <b>VULTOS</b> são fumaça e caem rápido; as <b>COBRAS DE LODO</b> dão o bote de longe.',
+      'Na última onda a névoa engrossa: vêm o <b>NIDERE</b>, o cão do Lodo, e o <b>CAVALO DE LODO</b>, que dispara e derruba.',
+    ],
+    minDepth: 3,
+    minions: 'zumbi',
+    drops: { heal: { chance: 0.45, amount: 0.18 } },
+    xp: { vulto: 20, cobraLodo: 30, nidere: 36, cavaloLodo: 70, boss: 160 },
+    exploreHint: 'Prepare-se: a névoa vem da mata',
+    deathText: 'VOCÊ CAIU',
+    endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],
+    killsLabel: 'Criaturas do Lodo',
+    bossDownText: 'A NÉVOA RECUOU',
+    wonText: 'A Jennifer sobreviveu à noite',
+    route: { rooms: [0, 0], monsters: [0, 0] },
+    start: 'fazenda',
+    bossModule: 'fazenda',
+    modules: {
+      fazenda: {
+        kind: 'waves', floor: 0, title: 'A Fazenda', objective: 'Proteja a Jennifer',
+        // o pasto na frente dos celeiros, no chão plano (o terraço da Fazenda começa em z −27: as criaturas não sobem)
+        entry: { x: -4.5, z: -15.5, yaw: Math.PI }, // longe das estátuas do anel do Labirinto (z −9): a câmera fica atrás, ao sul
+        spawn: { x: -9, z: -24 },
+        exits: {},
+        chests: [{ x: -2, z: -15 }, { x: -15.5, z: -15.5 }, { x: -1.5, z: -22 }],
+        drawers: [],
+      },
+    },
+    exit: { door: { x: 80, z: 0, hidden: true } },
+    chests: { chance: { waves: 0 }, coinsBoss: 18 },
+  },
+
 };
 
 // uma sala de aula da Escola Nostradamus (12 × 10, a partir de x0, z0): a porta de entrada no oeste, o quadro e a mesa do
@@ -898,6 +962,7 @@ export function wavePlan(D, difficulty = 'normal') {
   if (!W) return [];
   if (W.foes === 'samhain') return samhainPlan(W, difficulty);
   if (W.foes === 'sertao') return sertaoPlan(W, difficulty);
+  if (W.foes === 'fazenda') return fazendaPlan(W, difficulty);
   const total = W.count[difficulty] ?? W.count.normal;
   const every = W.bossEvery || 3;
   const X = WAVE_DIFF[difficulty] || WAVE_DIFF.normal;
@@ -962,6 +1027,41 @@ export function sertaoPlan(W, difficulty = 'normal') {
     put(foes, 'araraDevorada', birds - infB);
     put(foes, 'araraInfernal', infB);
     out.push({ n, kind: 'horde', count, strongs: infB + infC, foes });
+  }
+  return out;
+}
+
+// as ondas do ATO 1 DE SANTO BERÇO (a Noite na Fazenda): 1–2 só VULTOS (ensinam a defender a vaca), as COBRAS DE LODO
+// entram na 3ª, o NIDERE na penúltima metade, e a ÚLTIMA é a NÉVOA GROSSA (kind 'lodoFinal'): o Cavalo de Lodo com Nideres e
+// Vultos. Mais criaturas nas dificuldades altas. PROPOSTA: as quantidades.
+const FAZENDA_DIFF = {
+  easy: { extra: 0, horses: 1 },
+  normal: { extra: 0, horses: 1 },
+  hard: { extra: 1, horses: 1 },
+  superhard: { extra: 1, horses: 2 },
+  annihilation: { extra: 2, horses: 2 },
+};
+export function fazendaPlan(W, difficulty = 'normal') {
+  const total = W.count[difficulty] ?? W.count.normal;
+  const X = FAZENDA_DIFF[difficulty] || FAZENDA_DIFF.normal;
+  const out = [];
+  for (let n = 1; n <= total; n++) {
+    const foes = {};
+    const put = (k, v) => { if (v > 0) foes[k] = (foes[k] || 0) + v; };
+    if (n === total) {
+      put('cavaloLodo', X.horses);
+      put('nidere', 2 + X.extra);
+      put('vulto', 2 + X.extra);
+      out.push({ n, kind: 'lodoFinal', count: Object.values(foes).reduce((a, b) => a + b, 0), strongs: X.horses, foes });
+      continue;
+    }
+    const count = Math.min(8, 2 + Math.ceil(n * 0.7) + X.extra);
+    const cobras = n >= 3 ? Math.min(count - 1, 1 + Math.floor((n - 3) / 2)) : 0;
+    const nideres = n >= Math.ceil(total / 2) + 1 ? 1 + (n >= total - 1 && X.extra ? 1 : 0) : 0;
+    put('cobraLodo', cobras);
+    put('nidere', Math.min(nideres, count - cobras - 1));
+    put('vulto', count - cobras - Math.min(nideres, count - cobras - 1));
+    out.push({ n, kind: 'horde', count, strongs: 0, foes });
   }
   return out;
 }
@@ -1087,16 +1187,22 @@ export function charTune(id) {
 export const PVE_TIPS = [
   'As MOEDAS dos baús entram no save na hora: cair não leva as moedas que você já pegou.',
   'Caiu? Com moedas dá para pagar e <b>voltar à luta</b>. O preço sobe a cada vez.',
-  'Dificuldades mais altas dão mais moedas. Cada uma abre ao vencer esta fase na dificuldade de baixo.',
+  'Dificuldades mais altas dão mais moedas e mais EXPERIÊNCIA: você sobe mais níveis na tentativa. Cada uma abre ao vencer esta fase na dificuldade de baixo.',
 ];
 
+// xp: multiplica TODA a experiência da tentativa (abates, gemas, brasas do corredor) — dono, 2026-12-13: "quanto maior a
+// dificuldade mais exp vem pro personagem, pois ele upará mais nessa tentativa". PROPOSTA: os números (o Normal fica 1).
 export const PVE_DIFFICULTIES = {
-  easy: { label: 'Fácil', cpu: 'normal', minion: 'normal', hp: 1, dealt: 0.95, drop: 1.2, warnMult: 1.25, coin: 0.7, counter: 9 },
-  normal: { label: 'Normal', cpu: 'veryhard', minion: 'hard', hp: 1.25, dealt: 1.3, drop: 1, warnMult: 0.9, coin: 1, counter: 7 },
-  hard: { label: 'Difícil', cpu: 'veryhard', minion: 'veryhard', hp: 1.55, dealt: 1.65, drop: 0.85, warnMult: 0.7, coin: 1.4, counter: 6 },
-  superhard: { label: 'Super Difícil', cpu: 'superhard', minion: 'veryhard', hp: 1.9, dealt: 2.05, drop: 0.7, warnMult: 0.55, coin: 1.9, counter: 5, rage: true },
-  annihilation: { label: 'Aniquilação', cpu: 'superhard', minion: 'superhard', hp: 2.4, dealt: 2.6, drop: 0.55, warnMult: 0.45, coin: 2.6, counter: 4, rage: true, annihilation: true },
+  easy: { label: 'Fácil', cpu: 'normal', minion: 'normal', hp: 1, dealt: 0.95, drop: 1.2, warnMult: 1.25, coin: 0.7, xp: 0.85, counter: 9 },
+  normal: { label: 'Normal', cpu: 'veryhard', minion: 'hard', hp: 1.25, dealt: 1.3, drop: 1, warnMult: 0.9, coin: 1, xp: 1, counter: 7 },
+  hard: { label: 'Difícil', cpu: 'veryhard', minion: 'veryhard', hp: 1.55, dealt: 1.65, drop: 0.85, warnMult: 0.7, coin: 1.4, xp: 1.2, counter: 6 },
+  superhard: { label: 'Super Difícil', cpu: 'superhard', minion: 'veryhard', hp: 1.9, dealt: 2.05, drop: 0.7, warnMult: 0.55, coin: 1.9, xp: 1.45, counter: 5, rage: true },
+  annihilation: { label: 'Aniquilação', cpu: 'superhard', minion: 'superhard', hp: 2.4, dealt: 2.6, drop: 0.55, warnMult: 0.45, coin: 2.6, xp: 1.75, counter: 4, rage: true, annihilation: true },
 };
+// a experiência da dificuldade; o "calor" depois da Aniquilação soma +10% a cada degrau
+export function diffXp(run) {
+  return ((PVE_DIFFICULTIES[run.difficulty] || PVE_DIFFICULTIES.normal).xp || 1) * (1 + 0.1 * (run.heat || 0));
+}
 
 // a ordem das dificuldades: ao terminar TODAS as dungeons ainda não jogadas, a tentativa volta à primeira um degrau acima
 // (pedido do dono, 2026-11-05); depois da Aniquilação sobe o "calor" (+1, +2…: +20% de vida e dano cada)

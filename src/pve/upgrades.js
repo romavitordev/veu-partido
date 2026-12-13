@@ -13,6 +13,29 @@
 
 // max: quantas vezes a mesma melhoria pode ser escolhida na tentativa (o nível dela)
 // kind: 'kit' | 'passive'; chest: só sai de BAÚ (nunca nas cartas de nível)
+// RARIDADE das habilidades descobríveis (dono, 2026-12-13: "você pode criar diferentes raridades"): os ACHADOS DAS FASES
+// e as FUSÕES. A cor aparece no baú e na tela DESCOBERTAS; `chance` multiplica a vez do achado no baú (o comum sai mais,
+// o lendário quase nunca). As fusões são épicas (saem garantidas com a receita pronta). PROPOSTA: as cores e os números.
+export const RARITY = {
+  comum: { label: 'Comum', color: '#c8c0b4', chance: 1.3 },
+  incomum: { label: 'Incomum', color: '#7effc8', chance: 1 },
+  rara: { label: 'Rara', color: '#6ab8ff', chance: 0.7 },
+  epica: { label: 'Épica', color: '#d8a0ff', chance: 0.45 },
+  lendaria: { label: 'Lendária', color: '#ffb02e', chance: 0.12 },
+};
+export const rarityOf = (u) => RARITY[u?.rarity] || null;
+// os três achados de cada fase: o primeiro comum, o segundo incomum, o de mecânica (o terceiro) raro
+const RELIC_RARITY = {
+  olhoFresta: 'comum', chaveMestra: 'incomum', velaApagada: 'rara',
+  tesoura: 'comum', giz: 'incomum', retalho: 'rara',
+  frascoTinta: 'comum', lanternaFarol: 'incomum', conchaMar: 'rara',
+  chamaVigilia: 'comum', mascaraPalha: 'incomum', sinoFerro: 'rara',
+  mandacaru: 'comum', denteQuibungo: 'incomum', penaArara: 'rara',
+  antenaTorta: 'comum', fitaTransmissao: 'incomum', radioChiado: 'rara',
+};
+const DIFF_STEPS = ['easy', 'normal', 'hard', 'superhard', 'annihilation'];
+const diffAtLeast = (d, min) => !min || DIFF_STEPS.indexOf(d || 'normal') >= DIFF_STEPS.indexOf(min);
+
 export const UPGRADES = [
   // ---------------- PASSIVAS
   { id: 'vigor', kind: 'passive', name: 'Vigor', icon: '♥', max: 5, desc: '+12% de vida máxima (e cura o que ganhou).', apply: (m) => { m.hpMult += 0.12; } },
@@ -67,7 +90,7 @@ export const UPGRADES = [
     { id: 'passoFantasma', name: 'Passo Fantasma', icon: '☁', needs: [['agilidade', 3], ['lucidez', 1]], desc: 'A ESQUIVA atravessa os monstros e deixa um rastro frio: 35 de dano em cada um que você cruzar.', apply: (m) => { m.ghostStep += 35; } },
   // A FUSÃO É GARANTIDA (2026-11-20): com a receita pronta, o PRÓXIMO baú traz (como a evolução do Vampire Survivors).
   // Antes: o 1º ingrediente no nível 5 e 30% por baú — numa fase só quase ninguém chegava (2–4% das tentativas simuladas)
-  ].map((f) => ({ ...f, kind: 'fusion', chest: true, max: 1, evolve: { needs: f.needs, chance: 1 } })),
+  ].map((f) => ({ rarity: 'epica', ...f, kind: 'fusion', chest: true, max: 1, evolve: { needs: f.needs, chance: 1 } })),
   // ---------------- ACHADOS DAS FASES (pedido do dono, 2026-11-20: "mais variedade de melhorias que posso descobrir nas
   // fases"): três por fase (o terceiro desde a v6.2.0), só saem dos BAÚS daquela fase (RELIC_CHANCE por baú), cada um uma vez por tentativa, sem
   // ocupar vaga; achado uma vez, fica na tela DESCOBERTAS. PROPOSTA: todos os nomes, efeitos e números.
@@ -91,7 +114,11 @@ export const UPGRADES = [
     { id: 'sinoFerro', phase: 'samhain', name: 'Sino de Ferro', icon: '⍾', desc: 'A cada 5 monstros derrotados o sino toca: +20% de Sanidade e +4% de vida.', apply: (m) => { m.ironBell = true; } },
     { id: 'penaArara', phase: 'sertao', name: 'Pena de Arara', icon: '❧', desc: 'Pegar uma cura deixa você 25% mais rápido por 3 s e intocável por um instante.', apply: (m) => { m.macawFeather = true; } },
     { id: 'radioChiado', phase: 'estrangeiro', name: 'Rádio Chiado', icon: '⌇', desc: 'A cada 8 s, um pulso de estática acerta os 3 monstros mais perto (até 6 m).', apply: (m) => { m.staticPulse = 8; } },
-  ].map((r) => ({ ...r, kind: 'relic', chest: true, max: 1 })),
+    // TREB CIACH só nas dificuldades altas (dono, 2026-12-13; PROPOSTA: nomes e números). `minDiff`: só sai do baú a partir
+    // dessa dificuldade. O Pavio sobe 3 níveis (o baú da fase traz de novo para subir).
+    { id: 'pavioTrancado', phase: 'samhain', minDiff: 'hard', rarity: 'rara', max: 3, name: 'Pavio Trançado', icon: '❦', desc: 'As lamparinas das casas se curam 40% mais rápido por nível — também sozinhas, devagar, quando ninguém as ataca há 3 s.', apply: (m) => { m.houseHeal += 0.4; } },
+    { id: 'coracaoFogueira', phase: 'samhain', minDiff: 'annihilation', rarity: 'lendaria', name: 'Coração da Fogueira', icon: '♛', desc: 'Perto da grande fogueira, SEGURE o interagir por 2,5 s: a Chama de Proteção corre para TODAS as casas acesas e enche as lamparinas. Recarga de 75 s.', apply: (m) => { m.fireHeart = true; } },
+  ].map((r) => ({ rarity: RELIC_RARITY[r.id] || 'comum', max: 1, ...r, kind: 'relic', chest: true })),
 ];
 
 // a chance de um achado da fase sair de cada baú (um por baú). PROPOSTA
@@ -185,6 +212,8 @@ export function baseMods() {
     ironBell: false,
     macawFeather: false,
     staticPulse: 0,
+    houseHeal: 0, // Pavio Trançado (Treb Ciach): +40% por nível na cura das lamparinas
+    fireHeart: false, // Coração da Fogueira (Treb Ciach, lendário): segurar perto da fogueira enche todas as casas
     ingrLuck: 0, // a Sorte da loja (v6.3.0): mais ingredientes
     // o KIT: { slot: nível } (slot = id da habilidade, 'ranged', 'melee' ou 'special') e o que cada nível vira
     kit: {},
@@ -336,12 +365,19 @@ export function rollChoices(picks, rng = Math.random, n = 3, def = null) {
 // deveriam vir habilidades novas, apenas upar as que você já possui"); de novo só a FUSÃO das que você tem e o ACHADO
 // da fase. Ids sem repetir, só abaixo do máximo. Devolve [] quando não há mais nada: aí o baú oferece moedas
 // ou vida (Dungeon.openChest)
-export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = [], phase = null } = {}) {
+export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = [], phase = null, difficulty = 'normal' } = {}) {
   const have = [...picks];
   const out = [];
-  // o ACHADO DA FASE (só nos baús dela; no máximo um por baú)
-  const relics = phase ? RELICS.filter((r) => r.phase === phase && !have.includes(r.id)) : [];
-  if (relics.length && rng() < RELIC_CHANCE) { const r = relics[Math.floor(rng() * relics.length)]; out.push(r.id); have.push(r.id); }
+  // o ACHADO DA FASE (só nos baús dela; no máximo um por baú). Cada um tem a sua faixa: RELIC_CHANCE/3 × a chance da
+  // RARIDADE (os três de sempre somam os mesmos 18%; o lendário fica com ~0,7%). `minDiff` o esconde nas mais fáceis; o
+  // que sobe de nível (max > 1) volta enquanto não chegou ao máximo.
+  const relics = phase ? RELICS.filter((r) => r.phase === phase && countOf(have, r.id) < r.max && diffAtLeast(difficulty, r.minDiff)) : [];
+  if (relics.length) {
+    const roll = rng();
+    let acc = 0;
+    const r = relics.find((x) => (acc += (RELIC_CHANCE / 3) * (RARITY[x.rarity]?.chance ?? 1)) > roll);
+    if (r) { out.push(r.id); have.push(r.id); }
+  }
   // a FUSÃO primeiro, SÓ com a receita pronta (os ingredientes nos níveis pedidos). Antes a já descoberta também vinha
   // "bem rara" (3%) sem a receita — o dono pegou uma sem ter os ingredientes (2026-11-28: "analise se as fusoes estao
   // vindo só com os igredients nescessarios"); agora nunca. `discovered` segue só para as pistas na tela.

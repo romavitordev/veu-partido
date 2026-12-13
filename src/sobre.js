@@ -78,6 +78,16 @@ async function buildBossPortraits() {
     // o Quibungo: o modelo jogável na pose do retrato (de lado, encarando, a língua erguida como um rabo)
     await ensureModels(['quibungo']);
     Object.assign(portraits, renderPortraits([quibungoDef.default], renderer, { w: 240, h: 320 }));
+    // Santo Berço: as quatro CRIATURAS DO LODO juntas (o cavalo atrás, o Nidere, o Vulto e a cobra na frente)
+    const B = await import('./models/beasts.js');
+    await ensureNpcModels(['vulto', 'cobra_lodo', 'nidere', 'cavalo_lodo']);
+    const lodo = [['cavalo', [0.35, -2.0], -0.8], ['nidere', [0.45, 0.35], -0.55], ['vulto', [0.95, -0.75], -0.45], ['cobra', [-0.6, 0.7], 0.7]].map(([k, [x, z], ry]) => {
+      const m = k === 'vulto' ? B.buildExistido('vulto') : k === 'cobra' ? B.buildInkSnake('cobra_lodo') : B.buildInkBeast(k);
+      m.root.position.set(x, 0, z);
+      m.root.rotation.y = ry;
+      return m.root;
+    });
+    portraits.lodo = renderGroupPortrait(lodo, renderer, { w: 240, h: 320, top: 3.0, bottom: -0.4, layout: false, camX: 0.3 });
     for (const img of bossRosterEl.querySelectorAll('.boss-portrait')) {
       const src = portraits[img.dataset.boss];
       if (src) img.src = src;
