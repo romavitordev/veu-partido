@@ -54,6 +54,13 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
 - **Ferreiro** jogável com o **Deus da Morte** (`src/characters/ferreiro.js`, `forms/deus_morte.js`).
 - Sistema de diálogo em dados (TODO, item 6) e o rascunho antigo de três atos (TODO, "fase futura: Santo Berço").
 - Fases do Outro Lado em partes numa tentativa só (Treb Ciach: ondas → corredor → Árvore).
+- **Ato 1 jogável desde a v6.9.0 (2026-12-13):** fase `santo_berco` (`pve/dungeons.js`, `pve/fazenda.js`): a vaca
+  Jennifer com vida própria (morreu = fim), ondas de Vultos, Cobras de Lodo e Nidere e a névoa grossa com o Cavalo de
+  Lodo; a Fazendeira abre a noite e conversa pelo botão de interagir (`Dungeon.talkTo`, a caixa de fala esconde toda a
+  outra interface); tarefas no canto (`pve/tasks.js`: proteger a Jennifer, não deixar cair da metade, o conselho
+  escondido sobre as cobras, falar com ela no fim) que também viram conquistas; retrato das Criaturas do Lodo no VS e
+  no Sobre. **Falta do Ato 1:** a perseguição do Manancial até a árvore oca, a sirene, o celeiro-refúgio e a cena do
+  Ferreiro (TODO, "Ato 1, o resto").
 
 ## 2. Possibilidades de adaptação (PROPOSTAS, nada decidido)
 

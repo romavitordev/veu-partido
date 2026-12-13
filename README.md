@@ -49,6 +49,13 @@ Versão atual do jogo: **v6.9.0**.
 > Vampiros (Dama da Culpa, especial Confissão); o Henri entra como Sacrifício dos Mascarados. **Mosto** abre os
 > Transtornados; **Xande** refeito; **Gal** e **Kian** no cânone; Mia, Lupi e Jaser pelas artes. Mapa beta **Santo
 > Berço — Campo de Batalha** (o vilarejo inteiro, com telhados e rochedos para subir).
+>
+> **Santo Berço e as Raridades (v6.9.0):** fase nova do Outro Lado, **Santo Berço — Ato 1, a Noite na Fazenda**
+> (proteja a vaca Jennifer das Criaturas do Lodo; a Fazendeira conversa pelo botão de interagir e as tarefas ficam no
+> canto da tela). Escolha de fase em **carrossel**, fase e dificuldade **aleatórias** no Y/△/I, tela de **Conquistas**
+> (47, algumas com objetivo secreto, e a mini aba Dados), **raridades** de Comum a Lendária nas fusões e achados, e dois
+> achados novos em Treb Ciach: **Pavio Trançado** (Raro, Difícil+) e **Coração da Fogueira** (Lendário, Aniquilação).
+> Mais experiência nas dificuldades altas; diálogo com NPC sem outra interface na tela.
 
 > Jogo **fan made**: projeto de fã sem fins lucrativos, baseado em *Ordem Paranormal* (Cellbit). Não é um jogo oficial.
 
@@ -164,8 +171,10 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 - **Torneio:** chave de 2 a 8 participantes (humanos ou CPU), solo ou em equipe, com as regras escolhidas.
 - **Outro Lado:** o modo PvE com tentativas (roguelite). Fases: Território do Espreitador, Território da
   Degolificada, Proteja a Ilha de Tipora, Proteja Treb Ciach (a vila, o Corredor das Lamparinas e a Árvore Anciã),
-  Sertão do Quibungo e Território do Estrangeiro. Dificuldades do Fácil ao **Aniquilação** (cada uma abre vencendo a
-  de baixo). Cartas de melhoria a cada nível, fusões, achados nos baús, moedas para a loja/gacha e as melhorias
+  Sertão do Quibungo, Território do Estrangeiro e Santo Berço (Ato 1, a Noite na Fazenda). A escolha de fase é um
+  carrossel; Y/△/I sorteia a fase e a dificuldade. Dificuldades do Fácil ao **Aniquilação** (cada uma abre vencendo a
+  de baixo; mais moedas e mais experiência quanto mais difícil). Cartas de melhoria a cada nível, fusões e achados nos
+  baús com raridade (Comum a Lendária), tarefas nas fases, 47 conquistas, moedas para a loja/gacha e as melhorias
   permanentes da Aghata. Joga-se sozinho, em dois no mesmo PC (tela dividida **lado a lado**: P1 à esquerda, P2 à
   direita) ou online.
 - **Tutorial e Treinamento:** os golpes de cada personagem passo a passo e o alvo de treino.
