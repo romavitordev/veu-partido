@@ -4,7 +4,7 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
-## Sacrifícios do Hexatombe: Caíto e Damir (pedido do dono, 2026-12-12)
+## Sacrifícios do Hexatombe: Caíto e Damir (pedido do dono, 2026-12-12) — entregue na v6.8.0
 > "Para ocupar os lugares vazios seria interessante adicionar o Caíto e o Damir de Hexatombe como sacrifícios em seus
 > respectivos times do hexatombe, criar uma classe só para os Sacrifícios."
 - [x] **Classe Sacrifícios** (PROPOSTA): `teams: ['Sacrifícios']` + `sacrifice: { stigma, team }` na ficha (cor em
@@ -114,7 +114,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
   - Nunca passaram pelos Kits Refeitos (v5.33/v6.5/v6.6/v6.7): Arthur, Dante, Kian, Nubi, Gal, Xande, Guizo, Juan,
     Jae, Aguiar, Damir, Artemis, Cristino e os mais novos (PSIKOLERA, Vampiros, Vigília).
 
-## Enigma do Medo melhorado e o primeiro Transtornado (pedido do dono, 2026-12-12)
+## Enigma do Medo melhorado e o primeiro Transtornado (pedido do dono, 2026-12-12) — entregue na v6.8.0
 > "faça melhorias nos kits dos personagens de enigma do medo e comece a fazer personagens da equipe dos transtornados".
 - [x] **Rivalidades do cânone no Enigma do Medo** (passivas genéricas novas, valem para qualquer kit):
       `rivalry` em `passives.js` (+15% de dano contra ids listados) e `fearless.except` no `Fighter.js` (o medo volta
@@ -140,7 +140,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       **Tarrafa** (Arpão do Pescador) — ler a página e 3–4 artes de cada um antes.
 - [ ] Polir o modelo do Mosto no Blender MCP (está jogável; ombros/braços ainda de boneco, mãos simples).
 
-## Mia, Lupi e Jaser melhorados (pedido do dono, 2026-12-12)
+## Mia, Lupi e Jaser melhorados (pedido do dono, 2026-12-12) — entregue na v6.8.0
 > "veja o to-do e veja as atualizações que precisam ser feitas imediatas… melhore os personagens que foram adicionados
 > recentemente, que é a Mia, o Lupe e o desassombrado Jazer". Artes conferidas na galeria da wiki antes de mexer
 > (Lupi: retrato, arte conceitual, capa e fogueira; Mia: 2 retratos de diálogo, arte com o pé de cabra, sprite, capa;
