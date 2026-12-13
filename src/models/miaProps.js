@@ -204,8 +204,10 @@ export function addMiaProps(rig, { outro = false } = {}) {
   rig.sockets.handR.add(pistol);
   rig.props.pistol = pistol;
   rig.muzzle = pistol.userData.muzzle;
-  const crowbar = inFist(miaCrowbar());
-  crowbar.visible = false;
+  // (dono, 2026-12-13: "pé de cabra em posição errada") com a pegada das outras armas a barra saía para TRÁS da mão,
+  // atravessando as costas; meia volta a mais e ela aponta para a frente, como quem empunha um porrete
+  const crowbar = inFist(miaCrowbar(), GRIP + Math.PI);
+  crowbar.visible = !outro; // a Mia de sempre já nasce com ele na mão (o retrato e a seleção mostram)
   rig.sockets.handR.add(crowbar);
   rig.props.crowbar = crowbar;
   const lanternHand = paranormalLantern();

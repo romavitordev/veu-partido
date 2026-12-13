@@ -140,6 +140,15 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       **Tarrafa** (Arpão do Pescador) — ler a página e 3–4 artes de cada um antes.
 - [ ] Polir o modelo do Mosto no Blender MCP (está jogável; ombros/braços ainda de boneco, mãos simples).
 
+## Mia: pé de cabra e especial (pedido do dono, 2026-12-13)
+
+- [x] Pé de cabra em posição errada: com a pegada das outras armas a barra saía para trás da mão, atravessando as
+  costas; agora aponta para a frente (`inFist(miaCrowbar(), GRIP + Math.PI)` em `models/miaProps.js`) e a Mia de sempre
+  já aparece com ele na mão no retrato e na seleção.
+- [x] Mecha branca: já existe na transformação (Outro Final), não falta nada.
+- [ ] **Melhorar o especial da Mia** (Ritual de Imersão, `characters/mia.js`) — o dono: "o especial dela precisa ser
+  melhorado depois". Rever pelo cânone (o ritual que ela aprende ao Transcender e leva ao Outro Final) antes de mexer.
+
 ## Mia, Lupi e Jaser melhorados (pedido do dono, 2026-12-12) — entregue na v6.8.0
 > "veja o to-do e veja as atualizações que precisam ser feitas imediatas… melhore os personagens que foram adicionados
 > recentemente, que é a Mia, o Lupe e o desassombrado Jazer". Artes conferidas na galeria da wiki antes de mexer
