@@ -2104,6 +2104,21 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 4, thick: 6, color: '#d8d6d0' },
     mouth: { mouthW: 14, smile: 0 },
   }),
+  // ---------------- A FAZENDEIRA (Luzidia, dona da vaca Jennifer — Santo Berço, Ato 1): a pele cinza-esverdeada, os
+  // olhos todo pretos e a FAIXA PRETA que cruza o rosto na horizontal, de têmpora a têmpora por cima dos olhos (a wiki e
+  // a arte da graphic novel); rabugenta: a boca fechada e caída
+  face_fazendeira: face((g) => {
+    g.fillStyle = 'rgba(10,10,12,0.94)';
+    g.beginPath();
+    g.moveTo(0, EYE_Y - 20); g.quadraticCurveTo(CX, EYE_Y - 26, W, EYE_Y - 20);
+    g.lineTo(W, EYE_Y + 14); g.quadraticCurveTo(CX, EYE_Y + 22, 0, EYE_Y + 14);
+    g.closePath(); g.fill();
+  }, {
+    skin: '#8a9088',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.02 },
+    brow: { angry: 3, thick: 4, color: '#1a1a1c' },
+    mouth: { mouthW: 13, smile: -0.4 },
+  }),
   // braços inteiros marcados pelas queimaduras (nas artes: pele cinza toda manchada de placas marrom-avermelhadas
   // com contorno escuro, como couro rachado), mais densas no antebraço
   arms_luzidio: () => canvasTex(256, 512, (g) => {

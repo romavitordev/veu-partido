@@ -28,13 +28,16 @@ from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
 
 def build(kind):
     boar = kind == 'javali'
+    # o NIDERE (O Segredo na Floresta; npc_nidere.py): o cão de Lodo — lobo PRETO e maior, cara de CRÂNIO cinza, olhos
+    # vermelhos, espetos atrás das orelhas; sem as veias e o flanco derretido da Tinta
+    nid = kind == 'nidere'
     cat = kind == 'felino'  # o FELINO DEVORADO do Sertão do Quibungo (npc_felino_devorado.py): a jaguatirica tomada pelo Sangue
-    random.seed(17 if boar else 41 if cat else 23)
+    random.seed(17 if boar else 41 if cat else 59 if nid else 23)
     reset()
     M = {
         'fur': vcol_material('fur_bicho', 0.85),  # o corpo inteiro (pelo, carne, veias) com a cor por vértice
-        'mane': material('fur2_bicho', '#3a2618' if boar else '#4a3424', 0.9),  # a crina e os tufos
-        'horn': material('horn_felino', '#6a1a12', 0.5),  # a coroa de chifres-garra do felino
+        'mane': material('fur2_nidere' if nid else 'fur2_bicho', '#3a2618' if boar else '#101012' if nid else '#4a3424', 0.9),  # a crina e os tufos
+        'horn': material('horn_nidere' if nid else 'horn_felino', '#141416' if nid else '#6a1a12', 0.5),  # a coroa de chifres-garra do felino
         'blade': material('blade_felino', '#d8c098', 0.35),  # a lâmina do rabo
         'tooth': material('tooth_bicho', '#d8c8a0', 0.4),
         'maw': material('maw_bicho', '#1a0604', 0.8),
@@ -44,8 +47,9 @@ def build(kind):
         'tongue': material('flesh_lingua_bicho', '#a0404a', 0.45),
     }
     C = {k: Vector(hex_rgb(v)) for k, v in {
-        'fur': '#4a3222' if boar else '#a83a26' if cat else '#5a3e28', 'tip': '#7a5a3a' if boar else '#c8603c' if cat else '#8a6a48',
-        'dark': '#3a0806' if cat else '#22160e',
+        'fur': '#4a3222' if boar else '#a83a26' if cat else '#1a1a1e' if nid else '#5a3e28',
+        'tip': '#7a5a3a' if boar else '#c8603c' if cat else '#34343a' if nid else '#8a6a48',
+        'dark': '#3a0806' if cat else '#060608' if nid else '#22160e', 'skull': '#7c7c78', 'skullDark': '#3e3e3a',
         'flesh': '#6a2420', 'vein': '#7a3424', 'bone': '#c8b48c', 'snout': '#3a2a24',
     }.items()}
 
@@ -60,6 +64,10 @@ def build(kind):
         # de gato, o tronco fino com a barriga caída, o PESCOÇO alto erguendo a cabeça coroada de garras
         legH, halfL, bodyR, humpH, headL = 0.74, 0.5, (0.16, 0.2), 0.1, 0.3
         legR, legX = (0.052, 0.034), 0.12
+    elif nid:
+        # maior que o cão da Tinta: o lobo de Lodo da miniatura (pernas compridas, a cabeça grande de crânio)
+        legH, halfL, bodyR, humpH, headL = 0.86, 0.58, (0.2, 0.25), 0.16, 0.5
+        legR, legX = (0.058, 0.04), 0.14
     else:
         # (2026-11-19) de LOBO magro, como na arte: pernas altas, os ombros acima da anca, o pescoço erguido
         legH, halfL, bodyR, humpH, headL = 0.68, 0.45, (0.16, 0.2), 0.12, 0.4
@@ -143,10 +151,11 @@ def build(kind):
     side = 1
     fz = -halfL * 0.05
     p0, d0 = surf(midY(fz), fz, math.pi * 0.5, side)
-    S.ell(tuple(p0 - d0 * bodyR[0] * 0.12), (bodyR[0] * 0.28, bodyR[1] * 0.45, halfL * 0.38), 'flesh')
+    if not nid:
+        S.ell(tuple(p0 - d0 * bodyR[0] * 0.12), (bodyR[0] * 0.28, bodyR[1] * 0.45, halfL * 0.38), 'flesh')
     rr = 0.02 if boar else 0.013
     ribs = []
-    for r in range(5 if boar else 4):
+    for r in range(0 if nid else 5 if boar else 4):
         z = fz - halfL * 0.26 + r * halfL * 0.13
         pts = [surf(midY(z), z, a, side) for a in (0.95, 1.25, 1.57, 1.9, 2.2)]
         ribs.append([tuple(p + d * rr * 0.2) for p, d in pts])
@@ -155,7 +164,7 @@ def build(kind):
     vr = 0.03 if boar else 0.018
     veins = []
     for s in (1, -1):
-        for i in range(3 if boar else 2):
+        for i in range(0 if nid else 3 if boar else 2):
             z = -halfL * (0.75 - i * 0.3)
             a = random.uniform(1.0, 1.6)
             pts = []
@@ -195,14 +204,14 @@ def build(kind):
         z = random.uniform(-halfL * 0.85, halfL * 1.0)
         a = random.uniform(0.5, 2.9)
         s = random.choice((1, -1))
-        if s == side and abs(z - fz) < halfL * 0.35 and a < 2.4:
+        if not nid and s == side and abs(z - fz) < halfL * 0.35 and a < 2.4:
             continue  # o flanco aberto fica sem pelo
         p, d = surf(midY(z), z, a, s)
         ln = random.uniform(0.07, 0.14) if boar else random.uniform(0.05, 0.1)
         base = p - d * 0.015
         tip = (base.x + d.x * ln * 0.35, base.y - ln * 0.75, base.z - ln * 0.6)
         add(torso, f'shag{i}', spike(tuple(base), tip, 0.03 if boar else 0.02, seg=4), M['mane'])
-    for i in range(4):  # a gosma pingando do flanco aberto
+    for i in range(0 if nid else 4):  # a gosma pingando do flanco aberto
         z = fz + random.uniform(-halfL * 0.3, halfL * 0.3)
         p, d = surf(midY(z), z, 2.3, side)
         ln = random.uniform(0.08, 0.18)
@@ -231,6 +240,16 @@ def build(kind):
             Hs.ell((s * 0.06, 0.07, headL * 0.38), (0.024, 0.024, 0.02), 'flesh', neg=True)  # órbita
             Hs.ell((s * 0.08, -0.03, headL * 0.45), (0.04, 0.05, 0.08))  # as bochechas inchadas da bocarra
         jawZ = headL * 0.2
+    elif nid:
+        # o CRÂNIO de lobo da miniatura: a caixa larga, as órbitas fundas e o focinho comprido de osso
+        Hs.ell((0, 0.06, 0.0), (0.15, 0.15, 0.15))
+        Hs.ell((0, 0.04, headL * 0.45), (0.1, 0.09, 0.16))
+        Hs.ell((0, 0.01, headL * 0.85), (0.065, 0.06, 0.12))
+        Hs.ell((0, 0.01, headL + 0.01), (0.04, 0.035, 0.03), 'snout')
+        for s in (1, -1):
+            Hs.ell((s * 0.08, 0.2, -0.04), (0.04, 0.11, 0.025), dir=(s * 0.35, 1, -0.35))  # a orelha pontuda
+            Hs.ell((s * 0.08, 0.09, headL * 0.36), (0.04, 0.035, 0.035), 'flesh', neg=True)  # a órbita grande
+        jawZ = headL * 0.3
     else:
         Hs.ell((0, 0.05, 0.0), (0.11, 0.11, 0.12))  # crânio de lobo
         Hs.ell((0, 0.03, headL * 0.45), (0.075, 0.07, 0.13))
@@ -241,18 +260,25 @@ def build(kind):
             Hs.ell((s * 0.06, 0.07, headL * 0.38), (0.024, 0.024, 0.02), 'flesh', neg=True)  # órbita
         jawZ = headL * 0.3
     for s in (1, -1):  # as veias irradiando do olho
-        for i in range(4):
+        for i in range(0 if nid else 4):
             a = i / 4 * TAU + 0.4
             ex, ey, ez = (s * (0.11 if boar else 0.06), 0.1 if boar else 0.07, headL * (0.32 if boar else 0.38))
             ln = (0.12 if boar else 0.08)
             Hs.chain([(ex * 1.08, ey + math.sin(a) * 0.02, ez + math.cos(a) * 0.02), (ex * 1.1, ey + math.sin(a) * ln, ez + math.cos(a) * ln * 0.9 - 0.02)], [0.012 if boar else 0.008, 0.008 if boar else 0.005], 'vein', step=0.5)
     hd = fur_disp()
-    Hs.build(head, M['fur'], 1800 if boar else 1300, res=0.009 if boar else 0.006, smooth=3, disp=hd, color=color_fn(hd))
+    head_col = color_fn(hd)
+    if nid:  # a cara de osso cinza (da testa ao focinho); a nuca e as orelhas pretas de pelo
+        def head_col(p, sc, base=head_col):
+            if p.z > -0.02 and not (p.y > 0.14 and p.z < 0.08):
+                return Vector(hex_rgb('#7c7c78')).lerp(Vector(hex_rgb('#3e3e3a')), max(0.0, min(1.0, 0.45 + n3(p, 13) * 1.5)))
+            return base(p, sc)
+    Hs.build(head, M['fur'], 1800 if boar else 1300, res=0.009 if boar else 0.006, smooth=3, disp=None if nid else hd, color=head_col)
     # os olhos pequenos, vermelhos e arregalados; a tinta escorrendo
     for s in (1, -1):
-        ex, ey, ez = (s * (0.11 if boar else 0.06), 0.1 if boar else 0.07, headL * (0.32 if boar else 0.38))
-        add(head, f'eye{s}', rod([(ex * 0.95, ey, ez - 0.01), (ex * 0.98, ey, ez + 0.005)], 0.02 if boar else 0.014, seg=8), M['eye'])
-        add(head, f'tear{s}', rod([(ex * 1.05, ey - 0.02, ez + 0.01), (ex * 1.1, ey - 0.06, ez + 0.03), (ex * 1.08, ey - 0.12, ez + 0.02)], [0.012, 0.008, 0.002], seg=5), M['goo'])
+        ex, ey, ez = (s * (0.11 if boar else 0.08 if nid else 0.06), 0.1 if boar else 0.09 if nid else 0.07, headL * (0.32 if boar else 0.36 if nid else 0.38))
+        add(head, f'eye{s}', rod([(ex * 0.95, ey, ez - 0.01), (ex * 0.98, ey, ez + 0.005)], 0.02 if boar else 0.024 if nid else 0.014, seg=8), M['eye'])
+        if not nid:
+            add(head, f'tear{s}', rod([(ex * 1.05, ey - 0.02, ez + 0.01), (ex * 1.1, ey - 0.06, ez + 0.03), (ex * 1.08, ey - 0.12, ez + 0.02)], [0.012, 0.008, 0.002], seg=5), M['goo'])
     # a boca de cima: céu escuro e os DENTES grandes saindo para fora
     add(head, 'mawU', rod([(0, -0.07, jawZ - 0.02), (0, -0.075, jawZ + headL * 0.3), (0, -0.06, headL * 0.95)], [0.07 if boar else 0.04, 0.06 if boar else 0.035, 0.03 if boar else 0.02], seg=10), M['maw'])
     nU = 10 if boar else 12
@@ -284,11 +310,19 @@ def build(kind):
             pts = curve((s * 0.06, 0.0, -0.08), (s * 0.18, 0.02, -0.12), (s * 0.2, 0.12, -0.06), 5)
             add(head, f'nape{s}', rod(pts, [0.022, 0.018, 0.012, 0.007, 0.002], seg=6), M['horn'])
 
+    if nid:
+        # os ESPETOS atrás das orelhas (a miniatura: três de cada lado, curvos para trás e para cima, pretos)
+        for s in (1, -1):
+            for k, (ln, ang) in enumerate(((0.3, 0.35), (0.24, 0.75), (0.18, 1.1))):
+                b = (s * 0.07, 0.16 - k * 0.03, -0.06 - k * 0.04)
+                pts = curve(b, (s * (0.1 + ln * 0.3 * math.sin(ang)), 0.16 + ln * 0.7, -0.12 - ln * 0.3), (s * (0.12 + ln * 0.4 * math.sin(ang)), 0.16 + ln * 0.9, -0.2 - ln * 0.5), 6)
+                add(head, f'espeto{s}{k}', rod(pts, [0.03, 0.026, 0.02, 0.014, 0.007, 0.0015], seg=6), M['horn'])
     jaw = joint('J_jaw', (0, -0.08, jawZ), head)
     Js = Sculpt('mandibula_' + kind)
     Js.chain([(0, -0.02, -0.04), (0, -0.04, headL * 0.25), (0, -0.04, headL * (0.5 if boar else 0.62))], [0.09 if boar else 0.05, 0.075 if boar else 0.04, 0.05 if boar else 0.028], step=0.5)
     jd = fur_disp()
-    Js.build(jaw, M['fur'], 700 if boar else 500, res=0.008 if boar else 0.006, smooth=2, disp=jd, color=color_fn(jd))
+    Js.build(jaw, M['fur'], 700 if boar else 500, res=0.008 if boar else 0.006, smooth=2, disp=None if nid else jd,
+             color=(lambda p, sc: Vector(hex_rgb('#6e6e6a'))) if nid else color_fn(jd))  # o maxilar de osso do Nidere
     add(jaw, 'mawL', rod([(0, 0.01, 0.0), (0, 0.015, headL * (0.45 if boar else 0.55))], [0.06 if boar else 0.035, 0.03 if boar else 0.02], seg=8), M['maw'])
     nL = 8 if boar else 10
     for i in range(nL):

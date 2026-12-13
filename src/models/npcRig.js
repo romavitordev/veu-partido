@@ -26,6 +26,14 @@ export const NPC_MODELS = {
   felino_devorado: 'npcs/felino_devorado.glb', // sobre o cão da tinta (as juntas do InkBeast)
   felino_infernal: 'npcs/felino_infernal.glb', // sobre o Zumbi de Sangue fraco (de pé), mais o rabo
   quibungo: 'npcs/quibungo.glb', // sobre o Zumbi de Sangue gigante: 4 braços, mandíbulas, bocarra e língua nas costas
+  // SANTO BERÇO, Ato 1 (docs/SANTO-BERCO-FASE.md, D30): a vaca Jennifer, o objetivo da Noite na Fazenda (tools/blender/npc_jennifer.py)
+  jennifer: 'npcs/jennifer.glb',
+  // os mobs do Lodo do Ato 1 (vistos nas miniaturas da wiki): Vulto (juntas do Zumbi), Cobra de Lodo (as da Cobra
+  // Infectada + patas J_armL/R), Nidere e Cavalo de Lodo (as do InkBeast) — tools/blender/npc_<id>.py
+  vulto: 'npcs/vulto.glb',
+  cobra_lodo: 'npcs/cobra_lodo.glb',
+  nidere: 'npcs/nidere.glb',
+  cavalo_lodo: 'npcs/cavalo_lodo.glb',
   kerberos: 'npcs/kerberos.glb', // a 2ª forma do Quibungo no Aniquilação: 6 patas e 3 cabeças (tools/blender/npc_kerberos.py)
   // ARMAS feitas no Blender (peças rígidas, mesmo carregador): models/weapons.js usa o .glb e, sem ele, a versão em código
   xande_bat: 'npcs/xande_bat.glb', // o taco com arame farpado do Xande

@@ -69,6 +69,27 @@
 - [ ] **Melhorias do Campo para a fase** (D28): a vaca Jennifer e o celeiro defensável (Ato 1), o Doutor/Ferraria/
   Taverna como pontos de conversa da vila (D14–D15) — quando a fase for implementada.
 
+## Modelos a melhorar no futuro (pedido do dono, 2026-12-13)
+
+Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
+modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
+arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **Cavalo de Lodo** (`npc_cavalo_lodo.py`): a cabeça ainda pequena e lisa — na miniatura cabeça e crina são uma
+  massa só de Lodo enrolado em ganchos grossos; os fios do Lodo leem como listras; o flanco aberto precisa das rachaduras
+  mais marcadas e de borda de Lodo grossa em volta.
+- [ ] **Vulto** (`npc_vulto.py`): no jogo lê mais como um homem pálido sólido do que fumaça — mais transparência nas
+  bordas, os fios saindo do corpo inteiro e o rosto vazio mais escuro.
+- [ ] **Cobra de Lodo** (`npc_cobra_lodo.py`): as costelas quase não aparecem; o crânio pode ganhar dentes maiores e o
+  corpo o desenho de fios escorrendo mais visível.
+- [ ] **Nidere** (`npc_bicho_lib.py`, kind 'nidere'): o pelo é liso demais (a arte é desgrenhada, com tufos); garras
+  das patas da frente mais longas; anda mais curvado.
+- [ ] **Jennifer** (`npc_jennifer.py`): a cicatriz (prop_cicatriz) e a parte afundada da cabeça depois do ataque; a
+  versão da graphic novel (Símbolo de Santo Berço no corpo, argola no focinho).
+- [ ] **Dara** e **Carniçal**: refazer pelas artes oficiais (ver a memória "Modelos precisam do Blender MCP").
+- [ ] **A Fazendeira** (`char_fazendeira.py`, NPC de conversa do Ato 1; 1ª versão feita em 2026-12-13): o peitilho
+  do macacão ficou estreito e liso; o chapéu de palha sem a trama marcada; o rosto ainda tem o rubor rosado padrão (os
+  Luzidios não coram); a versão de cabelo preto da graphic novel.
+
 ## Mobs, hipnose e marcas (pedido do dono, 2026-12-13)
 > Termo do dono: **"mobs"** = os inimigos comuns das fases (Assombrações, Felinos, Toupeiras, Vultos...).
 - [ ] **Hipnose e confusão viram mobs uns contra os outros:** as habilidades de hipnose/confusão (Hipnose Espiral do

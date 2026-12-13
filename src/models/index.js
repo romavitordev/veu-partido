@@ -41,6 +41,7 @@ const BLENDER_MODELS = {
   lirio: { url: 'models/lirio.glb', props: addLirioProps },
   ferreiro: { url: 'models/ferreiro.glb', props: addFerreiroProps }, // o Luzidio de Santo Berço
   deus_morte: { url: 'models/deus_morte.glb', props: null }, // forma de chefe (sem armas)
+  fazendeira: { url: 'models/fazendeira.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: a dona da vaca Jennifer (o forcado vem no modelo)
   morato: { url: 'models/morato.glb', props: addMoratoProps }, // Os Cinco: o líder (faixa vermelha, jaqueta azul, colar militar)
   chico: { url: 'models/chico.glb', props: addChicoProps }, // Os Cinco: o técnico (óculos com gambiarra, fones, bolsa com toca-discos)
   carina: { url: 'models/carina.glb', props: addCarinaProps }, // Equipe Abutres: a artista marcial (o Mangual do pai na mão, Glock no □)

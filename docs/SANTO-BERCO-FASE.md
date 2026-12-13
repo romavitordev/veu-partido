@@ -246,6 +246,37 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   fechar: os favores vêm do Ato 1 (mobs abatidos, vaca com mais vida, perseguição sem a vaca se ferir) e quanto custa
   cada coisa. A cura do Doutor continua de graça.
 
+- **D30 (2026-12-13) — A construção começa pelo ATO 1, a Noite na Fazenda,** como fatia jogável: roda no mapa
+  `santo_berco_campo_noite` (D28) e no sistema de ondas que já existe (Sertão/Treb Ciach). Modelos novos pelo Blender
+  MCP, a partir das artes oficiais: a vaca **Jennifer** e os mobs **Vulto**, **Cobra de Lodo**, **Nidere** e
+  **Cavalo de Lodo** (o Manancial já existe). Depois do Ato 1 jogável é que se passa ao Ato 2.
+
+- **Plano do Ato 1 (PROPOSTA, a confirmar item a item — D30):**
+  - **Mapa:** `santo_berco_campo_noite`, recortado na Fazenda (norte do Campo: os dois celeiros, as plantações e a
+    borda da mata atrás, onde já está o banco de névoa). A vaca fica no pasto entre os celeiros; o celeiro grande é o
+    refúgio (D13).
+  - **Ritmo** (escala de Treb Ciach/Sertão): ondas 1–2 de **Vultos** (ensinam a defender a vaca) → ondas 3–4 com
+    **Cobras de Lodo** → o **Manancial** fere a vaca e foge: a vaca entra no celeiro e começa a **perseguição** até a
+    árvore oca (D12) → ele cai, a **sirene** toca → **onda final** com **Nidere** e **Cavalo de Lodo**, a vaca exposta
+    de novo → cena com o Ferreiro. Normal ≈ 6 ondas antes da perseguição; mais ou menos conforme a dificuldade.
+  - **A vaca Jennifer:** barra de vida própria na HUD (como as casas de Treb Ciach); morreu = fim da tentativa (D13).
+    A vaca não fala: quem conversa com a equipe é a **dona dela, a Fazendeira** (correção do dono, 2026-12-13; a wiki
+    confirma: "† A Fazendeira (dona)", que a chama de "Pequenina"). PROPOSTA: a Fazendeira abre o Ato 1 pedindo a
+    guarda da vaca (no cânone, a Jennifer fica acorrentada do lado de fora do celeiro como isca) e fecha o ato — na
+    graphic novel é ela quem cura a Jennifer com um Cristal Verde.
+  - **Modelos (Blender MCP, pelas artes oficiais vistas na wiki em 2026-12-13):**
+    - **Jennifer** — vaca enorme e redonda, malhada de preto e branco, focinho rosa, chifres curtos, pernas curtas,
+      rabo enrolado, a cabeça PEQUENA para o corpo (a wiki); a versão "com cicatriz" depois do ataque do Manancial.
+    - **A Fazendeira** (NPC de conversa, não luta) — Luzidia magra de ~2,10 m, pele cinza, olhos todos pretos, orelhas
+      pontudas e uma faixa preta cruzando o rosto na horizontal; chapéu de palha, macacão azul-escuro sobre camiseta
+      bege, botas marrons; cabelo loiro na campanha (preto na graphic novel). Rabugenta, só liga para a fazenda.
+    - **Vulto** — silhueta humana de fumaça branca/cinza que se desfaz nas bordas (translúcido, sem rosto).
+    - **Cobra de Lodo** — corpo de serpente preto e grosso, cabeça de crânio com olhos vermelhos, duas patas dianteiras
+      ossudas com garras.
+    - **Nidere** — o cão de lodo: lobo preto e magro, cara de crânio, olhos vermelhos, garras longas; anda curvado.
+    - **Cavalo de Lodo** — cavalo preto com crina ondulada e faixas de textura de casca/lodo cinza no corpo.
+  - **Favores (D29):** contados no fim do ato — mobs abatidos e a vida que sobrou na vaca.
+
 ### Dúvidas em aberto
 1. O que precisa ser modelado de novo (Fazenda/celeiro, entrada e galerias das Minas, bunker, Labirinto jogável, caverna central com celas e o coração) (um mapa por região, D8).
 
@@ -335,10 +366,12 @@ WebFetch). Baixar para `Referencias visuais/Mapas/santo-berco/` só com o OK do 
 | **O Porteiro** | ❌ | `Arte de Porteiro em Livro de Regras.png`, `Porteiro em O Segredo na Floresta - Pt.2.png` |
 | **O Minerador** (aliado → chefe) | ❌ | `O Minerador em OSNF - Pt. 2.png`, `Picareta do Minerador…Parte 2.png` |
 | **O Doutor**, **o Taverneiro** (+ Tecelão, Enfermeira, Guarda) | ❌ | `Doutor … Pt.2.png`, `Taverneiro … Pt.2.png`, `Manteiga na Manteiga em OSNF Parte 2.jpg` |
-| **Jennifer** (a vaca gigante) | ❌ | `Miniatura Jennifer…`, `Jeniffer.png` |
-| Mobs: **Vultos** | ⚠ existe "vulto" como efeito, não como mob | `Arte do Vulto no Livro de Regras.png` |
-| **Nidere** (Cão de Lodo) | ❌ | `Cães de Lodo em OSNF - Pt. 2.jpg`, `Miniatura Nidere em O Segredo na Floresta.png` (+ muitas artes de Quarentena) |
-| **Cavalo de Lodo**, **Cobra de Lodo**, **Toupeira de Lodo**, **Labra** | ❌ | só as miniaturas `Miniatura … em O Segredo na Floresta.png` |
+| **Jennifer** (a vaca gigante) | ✅ `jennifer.glb` (1ª versão) | `Miniatura Jennifer…`, `Jeniffer.png` |
+| **A Fazendeira** (dona da Jennifer, NPC de conversa) | ✅ `fazendeira.glb` (1ª versão, esqueleto padrão: anima como os lutadores) | a miniatura de OSNF, a arte da graphic novel Pt. 2 e a Antiga Fazendeira (página "A Fazendeira") |
+| Mobs: **Vultos** | ✅ `vulto.glb` (1ª versão) | `Arte do Vulto no Livro de Regras.png` |
+| **Nidere** (Cão de Lodo) | ✅ `nidere.glb` (1ª versão) | `Cães de Lodo em OSNF - Pt. 2.jpg`, `Miniatura Nidere em O Segredo na Floresta.png` (+ muitas artes de Quarentena) |
+| **Cavalo de Lodo**, **Cobra de Lodo** | ✅ `cavalo_lodo.glb`, `cobra_lodo.glb` (1ª versão) | só as miniaturas |
+| **Toupeira de Lodo**, **Labra** | ❌ | só as miniaturas `Miniatura … em O Segredo na Floresta.png` |
 | **Morcegosa** | ❌ | `Morcegosa em O Segredo na Floresta - Pt. 2.png`, `Arte Morcegosa em Enigma do Medo.png` |
 | **Succ** | ❌ | `Succ em O Segredo na Floresta - Pt. 2.png`, `Arte do Succ no Livro de Regras.png`, `Lineart Aparição Succ OSNF - Pt. 2.jpg` |
 | **Zumbi de Lodo** | ❌ (sem página na wiki) | buscar nas artes do ep. 16 / graphic novel |
