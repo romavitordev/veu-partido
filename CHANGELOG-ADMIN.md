@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.0.0 — Santo Berço: Vila e Minas
+
+- Versão estável `7.0.0` (2026-12-13); o aviso de desenvolvimento se refere somente ao conteúdo de Santo Berço/Ato 2.
+- `pve/vila.js` + `pve/vilaInteriors.js`: exploração diurna livre após a defesa da Fazenda, com Ferraria, Taverna, Doutor e interações localizadas.
+- `pve/minas.js`: primeira etapa explorável das Minas, guia do Minerador, galerias de cristais e pacotes de combate. O Ato 2 permanece incompleto; há inimigos substitutos e faltam a Porta funcional, inimigos próprios e conclusão narrativa.
+- `pve/Dungeon.js`, `pve/fazenda.js` e `pve/santoBercoFarmLayout.js`: integração da exploração e reposicionamento da Fazenda.
+- `pve/scenes.js` e `i18n/locales/*.js`: novas cenas e traduções nos 13 idiomas.
+- Minerador adicionado ao registro de modelos; Mosto e Veritus Rancor receberam modelos atualizados.
+- `package.json`, lockfile, `src/config/version.js` e README alinhados em `7.0.0`.
+
 ## v6.9.5 — Controles Mobile e Correções de Combate
 
 - Lançada em 2026-12-13 (VERSION 6.9.5; package.json/README). Pedido do dono: "Faça a responsividade mobile do jogo e esses itens que você citou agora".

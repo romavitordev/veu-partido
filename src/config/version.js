@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.9.5';
+export const VERSION = '7.0.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,19 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.0.0',
+    date: '2026-12-13',
+    title: 'Santo Berço — Vila e Minas',
+    items: [
+      "SANTO BERÇO — EM DESENVOLVIMENTO: depois da defesa da Fazenda, explore a vila durante o dia, sem combate ou cronômetro; converse com o Ferreiro, o Minerador e o Doutor.",
+      "INTERIORES: entre na Ferraria e na Taverna; o Doutor oferece uma cura opcional, e a Taverna prepara melhorias para a exploração das Minas.",
+      "MINAS — EM DESENVOLVIMENTO: primeira etapa explorável, com escadaria, galerias de cristais, trecho até a Porta, Minerador como guia e encontros de combate.",
+      "CONTEÚDO PROVISÓRIO: o Ato 2 ainda não está completo; alguns inimigos das galerias são substitutos e a Porta, os encontros próprios e a conclusão da história ainda serão desenvolvidos.",
+      "DIÁLOGOS: novas conversas da vila e das Minas traduzidas para os idiomas disponíveis no jogo.",
+      "PERSONAGENS E CENÁRIOS: modelo do Minerador adicionado; modelos do Mosto e do Veritus Rancor atualizados; Fazenda reposicionada para abrir espaço à exploração.",
+    ],
+  },
   {
     v: '6.9.5',
     date: '2026-12-13',
