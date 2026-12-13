@@ -21,6 +21,9 @@ import balu from './balu.js';
 import arnaldo from './arnaldo.js';
 import calisto from './calisto.js';
 import calistoEnigma from './calisto_enigma.js';
+import mosto from './mosto.js';
+import caito from './caito.js';
+import damirHexatombe from './damir_hexatombe.js';
 import verissimo from './verissimo.js';
 import jae from './jae.js';
 import dalmo from './dalmo.js';
@@ -95,10 +98,10 @@ export const ROSTER = [
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
-  cristino, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo
+  cristino, mosto, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo; o Mosto, o segurança ensacado (2026-12-12)
   jaser, jaserDesassombradoVersao, // Culto do Medo (Enigma do Medo) — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
-  eloy, cindy, caio, franco, ale, // PSIKOLERA (Hexatombe) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
-  raziel, sabara, alvira, velisar, zefero, // Vampiros (Hexatombe) — o líder, a batedora, a Primeira Vampira (2026-11-18), o Velisar e o Zéfero (2026-11-19)
+  eloy, cindy, caio, franco, ale, caito, // PSIKOLERA (Hexatombe) — e o CAÍTO, o sacrifício da banda (classe Sacrifícios, 2026-12-12) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
+  raziel, sabara, alvira, velisar, zefero, damirHexatombe, // Vampiros (Hexatombe) — e o DAMIR, o sacrifício da Culpa (classe Sacrifícios, 2026-12-12) — o líder, a batedora, a Primeira Vampira (2026-11-18), o Velisar e o Zéfero (2026-11-19)
   bran, branInquebravelVersao, mael, maelHeroiVersao, gwayne, gwayneMortoVersao, zuri, zuriGuerreiraVersao, eileen, eileenFantasiaVersao, maedb, maedbAssombracaoVersao, fergus, fergusAssombracaoVersao, marban, marbanTuathaVersao, aed, aedAssombracaoVersao, // A Vigília (a Maedb, o Fergus, o Marban e o trio Aed · Cathal · Tadg: 2026-11-29) (Treb Ciach, 890) — o Bran (2026-11-27), o Mael, o Gwayne, a Zuri e a Eileen (2026-11-28)
   // (2026-10-27) PORTADORES ≠ RELÍQUIAS: quem CARREGA a Relíquia e quem É a Relíquia. As formas ainda acontecem na luta
   // (Henri → Juan (Portador) → Portador do Trono; Arnaldo → Anfitrião; Ferreiro → Deus da Morte), mas também dá para

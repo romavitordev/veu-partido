@@ -200,6 +200,14 @@ export const GRAB_SCENES = {
   marban: scene({ ...S('hammer_h', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hammer_diag', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'hammer_ground', fx: 'slam', sound: 'slashFinal' }),
   fergus: scene({ ...S('hook_l', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'slam', sound: 'slashFinal' }),
   // JASER: segura pelo ombro sem expressão, dois cortes curtos e o corte de saque (o mesmo da Catedral)
+  // CAÍTO: segura pela camiseta, coronhada, joelhada e o tiro à queima-roupa (os Sacrifícios, 2026-12-12)
+  caito: scene({ ...S('cross', 0.28), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('kick_front', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'shoot_rifle', fx: 'slam', sound: 'sniper' }),
+  // CAÍTO (ÓDIO SUPRIMIDO): duas garras e a mordida no pescoço (o Eloy, cânone)
+  caito_odio: scene({ ...S('ai_claw_r', 0.28), fx: { kind: 'slash' }, sound: 'clawHit' }, { ...S('ai_claw_l', 0.28), fx: { kind: 'slash' }, sound: 'clawHit' }, { anim: 'raziel_bite', fx: 'slam', sound: 'slashFinal' }),
+  // DAMIR (HEXATOMBE): segura pela gola, duas bengaladas e o "SENTA." com a bengala na nuca
+  damir_hexatombe: scene({ ...S('slash_h', 0.32), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h_back', 0.32), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { anim: 'slash_v', fx: 'slam', sound: 'slashFinal' }),
+  // MOSTO: duas cutiladas segurando pela gola e a cabeçada com o saco de pão
+  mosto: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { ...S('slash_h_back', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'headbutt', fx: 'slam', sound: 'heavyPunch' }),
   jaser: scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('thrust', 0.3), fx: { kind: 'stab' }, sound: 'bladeHit' }, { anim: 'iai_slash', fx: 'slam', sound: 'slashFinal' }),
   mia: scene({ ...S('slash_h', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('side_kick', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'slash_finisher', fx: 'slam', sound: 'slashFinal' }),
   maedb: scene({ ...S('shoulder_bash', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'axeHit' }, { anim: 'slash_v', fx: 'slam', sound: 'slashFinal' }),
@@ -309,7 +317,8 @@ GRAB_SCENES.maedb_assombracao = GRAB_SCENES.maedb;
 GRAB_SCENES.fergus_assombracao = GRAB_SCENES.fergus; // a Assombração agarra como o Fergus
 GRAB_SCENES.marban_tuatha = GRAB_SCENES.marban; // a forma real agarra como o Marban
 GRAB_SCENES.mia_outro_final = GRAB_SCENES.mia;
-GRAB_SCENES.jaser_desassombrado = GRAB_SCENES.jaser; // o Desassombrado agarra como o Jaser
+GRAB_SCENES.jaser_desassombrado = GRAB_SCENES.jaser;
+GRAB_SCENES.mosto_sem_mascara = GRAB_SCENES.mosto; // sem o saco, agarra do mesmo jeito // o Desassombrado agarra como o Jaser
 GRAB_SCENES.aed_assombracao = GRAB_SCENES.aed; // a Assombração agarra como o Aed
 GRAB_SCENES.eileen_fantasia = GRAB_SCENES.eileen; // a Eileen fantasiada agarra como a Eileen
 GRAB_SCENES.juan_odio = GRAB_SCENES.juan; // o Ódio do Diabo agarra como o Juan (as garras no lugar da faca)

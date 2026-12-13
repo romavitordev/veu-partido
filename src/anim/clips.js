@@ -14,6 +14,7 @@
 import { addFormClips } from './formClips.js';
 import { addVictoryClips } from './victoryClips.js';
 import { addCharClips } from './charClips.js';
+import { addSacrificeClips } from './sacrificeClips.js';
 import { addSpearClips } from './spearClips.js';
 import { addWeaponClips } from './weaponClips.js';
 import { addIdleClips } from './idleClips.js';
@@ -713,6 +714,7 @@ CLIPS.walk_back = {
 addFormClips(CLIPS, k, mirrorPose);
 addVictoryClips(CLIPS, k);
 addCharClips(CLIPS, k);
+addSacrificeClips(CLIPS, k); // o Caíto e o Damir de Hexatombe (os Sacrifícios, 2026-12-12)
 addSpearClips(CLIPS, k, GUARD);
 addWeaponClips(CLIPS, k, GUARD);
 addIdleClips(CLIPS, k);

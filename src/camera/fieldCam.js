@@ -44,7 +44,7 @@ export class FieldCamera {
     this.mode = 'near';
     this.aimT = [0, 0];
     this.rigs[0].chase = null;
-    for (const f of this.world.fighters || []) { f.camBasis = null; f.lockOn = true; }
+    for (const f of this.world.fighters || []) { f.camBasis = null; f.lockOn = true; f.fieldLock = false; }
   }
 
   // os lutadores que um humano controla nesta tela (online: só o deste computador)
@@ -78,7 +78,18 @@ export class FieldCamera {
       r1.pos.copy(r0.pos); r1.target.copy(r0.target); r1.look.copy(r0.look);
     }
     fs.forEach((f, i) => {
-      this.aimT[i] = AIMING.has(f.state) || f.carryingProp ? FIELD_CAM.aimHold : Math.max(0, this.aimT[i] - dt);
+      // R3 / F / Num5 (pedido do dono, 2026-12-11: "um botão para mira travar no adversário, como o R3 ... mesmo numa
+      // distância que o golpe talvez não acerte"): liga/desliga a trava; com ela, a câmera longe olha para o adversário
+      // (pela borda do botão segurado: um quadro com dois passos de simulação não liga e desliga de uma vez)
+      const held = !!(f.input && f.input.held && f.input.held.lock);
+      const edge = held && !f.lockHeld;
+      f.lockHeld = held;
+      if (edge) {
+        f.fieldLock = !f.fieldLock;
+        if (f.notify) f.notify(f.fieldLock ? 'MIRA TRAVADA' : 'MIRA LIVRE');
+        this.world.audio.play('select', { volume: 0.5, pitch: f.fieldLock ? 1.2 : 0.8 });
+      }
+      this.aimT[i] = AIMING.has(f.state) || f.carryingProp || f.fieldLock ? FIELD_CAM.aimHold : Math.max(0, this.aimT[i] - dt);
       f.lockOn = this.mode === 'near' || this.aimT[i] > 0;
     });
     if (this.mode === 'near') {

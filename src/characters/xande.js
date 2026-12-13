@@ -1,7 +1,10 @@
 // XANDE (Alexandre) (id: xande) — Os Cinco (Sinais do Outro Lado). Skatista, teórico da conspiração e
 // ocultista da trilha Lâmina Paranormal: taco de baseball com arame farpado preso por corrente ao braço e o
-// Skate Caótico. Rituais: Amaldiçoar Arma com Sangue, Polarização Caótica, Tela de Ruído, Velocidade Mortal.
-// Passiva Gladiador Paranormal: cada golpe físico que acerta devolve sanidade.
+// Skate Caótico. Kit refeito pela ficha da wiki (pedido do dono, 2026-12-12: "Refazer o Xande"): os rituais dele são
+// Amaldiçoar Arma (Sangue e Conhecimento), Polarização Caótica, Tela de Ruído, Velocidade Mortal, Cicatrização,
+// DESCARNAR (novo, △ + ×), Sopro do Caos (no especial), Tecer Ilusão, Cinerária, Perturbação, Armadura de Sangue e
+// Luz; as habilidades Gladiador Paranormal, LÂMINA MALDITA (nova) e EU JÁ SABIA (nova). PROPOSTA de jogo (marcada): os
+// números, Descarnar no △ + ×, o especial Por Eles como a cena dos rituais (combat/specials/xandeSpecials.js).
 export default {
   id: 'xande',
   name: 'XANDE',
@@ -137,6 +140,28 @@ export default {
       color: 0xa7a3ad,
     },
     {
+      // △ + × DESCARNAR (ritual canônico de Sangue da ficha dele: lacerações na pele e nos órgãos e uma HEMORRAGIA
+      // SEVERA que segue machucando): aponta o taco, a carne do alvo se abre em cortes e ele fica sangrando forte
+      id: 'descarnar',
+      name: 'Descarnar',
+      input: 'carga+jump',
+      type: 'ritualCuts',
+      description: 'Ritual de Sangue: aponta o taco e a carne do alvo se abre em quatro cortes seguidos (até 9 m à frente); no último, a HEMORRAGIA SEVERA — sangra forte por 5 s. Ritual: dá para interromper na preparação.',
+      energyCost: 28,
+      cooldown: 15,
+      windup: 0.5,
+      range: 9,
+      arc: 50,
+      cuts: 4,
+      interval: 0.11,
+      damage: 58,
+      bleed: { dps: 7, duration: 5 },
+      label: 'HEMORRAGIA SEVERA',
+      element: 'sangue',
+      color: 0xc01828,
+      ritual: true,
+    },
+    {
       id: 'cicatrizacao',
       name: 'Cicatrização',
       input: 'carga+dodge',
@@ -151,31 +176,24 @@ export default {
     },
   ],
 
-  // Especial "POR ELES": sobe no skate, atropela, lança o inimigo e acaba com o taco amaldiçoado
+  // Especial POR ELES (combat/specials/xandeSpecials.js → chaosRide; base canônica: os rituais da ficha dele — Sopro do
+  // Caos, Polarização Caótica, Velocidade Mortal e Amaldiçoar Arma com Sangue; a cena é PROPOSTA): bate o pé no skate e o
+  // Sopro do Caos corre pelo chão (esquivar ou estar a mais de 10 m escapa), o redemoinho ergue a presa e a Polarização a
+  // segura no ar, três passadas de skate com os rastros da Velocidade Mortal e a tacada final com o taco vermelho de Sangue
   special: {
-    // POR ELES: chega no Skate Caótico, a VELOCIDADE MORTAL vira uma rajada de tacadas, o taco voa na corrente presa
-    // ao braço e volta, e a última tacada desce de cima. Cada golpe conta para o Gladiador Paranormal (sanidade).
     name: 'Por Eles',
     banner: 'Por eles...',
-    type: 'cinematicCombo',
+    type: 'chaosRide',
     energyCost: 50,
     cooldown: 14,
     color: 0xf2c230,
     sound: 'specialStart',
-    applyMeleePassives: true,
-    prepare: { anim: 'charge', time: 0.5, fx: 'bladeGlow' },
-    dash: { speed: 26, maxTime: 0.6, contact: 1.9, anim: 'skate_ride', ride: true },
-    hits: [
-      { t: 0.6, anim: 'dash_slash', dur: 0.3, share: 0.12, fx: { kind: 'slash', tilt: 0.1 }, sound: 'heavyPunch' },
-      { t: 0.95, anim: 'slash_rapid', dur: 0.16, share: 0.12, fx: { kind: 'slash', tilt: 0.3 }, sound: 'heavyPunch', shout: 'VELOCIDADE MORTAL' },
-      { t: 1.12, anim: 'slash_rapid', dur: 0.16, share: 0.12, fx: { kind: 'slash', tilt: -0.3, flip: true }, sound: 'heavyPunch' },
-      { t: 1.5, anim: 'chain_throw', dur: 0.4, share: 0.2, fx: { kind: 'smash', chain: 'R' }, sound: 'heavyPunch' },
-      { t: 2.15, anim: 'slash_v', dur: 0.44, share: 0.44, fx: { kind: 'slash', roll: 1.55, big: true }, sound: 'slashFinal', final: true },
-    ],
-    bannerAt: 0.3,
-    length: 3.2,
+    range: 10,
+    windup: 0.55,
+    missRecovery: 0.6,
+    bleed: { dps: 5, duration: 3 },
+    length: 3.4,
   },
-
 
   // DESPERTAR (Barra de Transformação cheia + vida baixa, segurando △) — cânone: Gladiador Paranormal — o caçador que aprendeu a lutar com o paranormal; aguenta golpes. Até o fim do round.
   awakening: {
@@ -187,5 +205,7 @@ export default {
 
   passives: [
     { type: 'paranormalGladiator', energy: 3 }, // Gladiador Paranormal: +3 de sanidade a cada golpe físico que acerta
+    { type: 'cursedBlade', mult: 1.15 }, // Lâmina Maldita (cânone): com o taco amaldiçoado, os golpes físicos +15%
+    { type: 'iKnewIt', mult: 0.85 }, // Eu Já Sabia (cânone): resistência mental, −15% de dano de Conhecimento
   ],
 };

@@ -1,6 +1,6 @@
 import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PLAYER_DEVICES } from '../config/controls.js';
 
-const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact'];
+const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock'];
 const DIRS = ['up', 'down', 'left', 'right'];
 
 // Estado de entrada de UM jogador, já normalizado (teclado + controle somados).

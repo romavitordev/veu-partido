@@ -11,7 +11,8 @@ export default {
   model: 'juan',
   color: '#c01828',
   origin: 'Mascarados', // o grupo do Estigma do Desejo em Hexatombe (com Labirinto e Aguiar)
-  teams: ['Escriptas'], // o Henri era Escripta da Desconjuração antes do pacto
+  teams: ['Escriptas', 'Sacrifícios'], // Henri: Escripta da Desconjuração antes do pacto; no Hexatombe, o SACRIFÍCIO dos Mascarados (o dono: "Henri: Escripta / Sacrifício / Mascarados")
+  sacrifice: { stigma: 'do Desejo', team: 'Mascarados' },
   element: 'sangue', // o HENRI é de Sangue; o JUAN (forms/juan_odio.js), depois de tocar a Coroa de Espinhos, é de Intenção
   energyColor: 0xc01828,
   info: {
@@ -180,5 +181,6 @@ export default {
     { type: 'lifesteal', ratio: 0.1 }, // Faca Predadora: cura 10% do dano dos cortes (era 15%)
     { type: 'masochist', ratio: 0.08 }, // Masoquista: apanhar devolve sanidade (0,12 → 0,08: chegava rápido demais à transformação)
     { type: 'bloodHardens', threshold: 400, ability: 'armaduraSangueDiabolica' }, // a cada 400 de dano recebido, a armadura nasce sozinha (60% do tempo, gasta a recarga)
+    { type: 'stigma', below: 0.35, mult: 1.15 }, // O ESTIGMA (classe Sacrifícios, 2026-12-12): o sacrifício dos Mascarados
   ],
 };

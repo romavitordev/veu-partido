@@ -99,6 +99,7 @@ import { AGHATA_TYPES, linkAghata } from './aghataPowers.js';
 import { CARNICAL_TYPES } from './carnicalPowers.js';
 import { CALISTO_TYPES } from './calistoPowers.js';
 import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
+import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
 import { transform, revertForm } from './forms.js';
@@ -649,10 +650,57 @@ export const ABILITY_TYPES = {
             sound: 'bladeHit', color: a.color, scale: 0.6, ignoreInvuln: !last, pos: p,
           });
           if (!last && opp.state !== 'ko' && opp.state !== 'block') opp.anim.play('hit', { restart: true });
+          // a.bleed: a HEMORRAGIA SEVERA do Descarnar (cânone: o alvo segue sangrando depois dos cortes) — o Xande
+          if (last && a.bleed && opp.state !== 'ko') { opp.applyBleed(a.bleed, f); opp.notify(a.label || 'HEMORRAGIA SEVERA', true); }
         });
       }
       tl.end(a.windup + 0.05 + a.cuts * a.interval + 0.15);
       return seqFrom(tl, { cancel: () => { glow.stop(); f.glowTint = null; } });
+    },
+  },
+
+  // SUGADA MORTAL (Gal Sal, cânone: "retira permanentemente 2 pontos da constituição de seu alvo"; ele sabe o ritual mas
+  // nunca o usou na série — o efeito no jogo é PROPOSTA): a mão aberta puxa um fio dourado do peito do alvo; se pega,
+  // a VIDA MÁXIMA dele cai a.maxCut (fração) até o fim do round — acumula até a.stacks vezes — e leva a.damage
+  vitalDrain: {
+    start(f, a, world) {
+      const opp = f.opponent;
+      const tl = new Timeline();
+      f.vel.set(0, 0, 0);
+      if (opp) f.yaw = yawTo(f.pos, opp.pos);
+      f.anim.play('point', { restart: true, duration: a.windup + 0.5 });
+      const hand = () => f.rig.sockets.handR.getWorldPosition(new THREE.Vector3());
+      const glow = world.fx.emitter({ rate: 70, follow: hand, particle: { color: a.color, speed: 0.8, spread: 0.5, life: 0.4, size: 0.2, jitter: 0.1 } });
+      f.glowTint = { color: a.color, base: 0.12 };
+      world.audio.play('ritual', { volume: 0.6, pitch: 0.8 });
+      let thread = null;
+      let sip = null;
+      const drop = () => { thread?.stop(); sip?.stop(); thread = sip = null; };
+      tl.add(a.windup, () => {
+        glow.stop();
+        f.glowTint = null;
+        if (!opp || !inCone(f, opp, a.range, a.arc) || opp.isInvulnerable() || opp.state === 'ko') {
+          world.fx.burst(hand(), { count: 12, color: a.color, speed: 1.6, life: 0.4, size: 0.1 });
+          return;
+        }
+        thread = world.fx.chain(() => opp.chestPos(), hand, { links: 16, sag: 0.12, rope: true, color: a.color, glow: 0x7a5a10, thick: 0.012, twist: 0.02 });
+        world.audio.play('descarnar', { pitch: 1.3 });
+        applyHit(world, f, opp, { damage: a.damage, kind: 'ability', element: a.element, reaction: true, hitstun: 0.6, knockback: 0, sound: 'bladeHit', color: a.color, scale: 0.7 });
+        if (opp.state === 'ko') return;
+        const n = opp.vitalDrained || 0;
+        if (n < a.stacks) {
+          opp.vitalDrained = n + 1;
+          const cut = Math.round((opp.baseMaxHealth ?? opp.maxHealth) * a.maxCut);
+          if (opp.baseMaxHealth == null) opp.baseMaxHealth = opp.maxHealth;
+          opp.maxHealth = Math.max(1, opp.maxHealth - cut);
+          opp.health = Math.min(opp.health, opp.maxHealth);
+          opp.notify(`${a.label} · −${cut} VIDA MÁX.`, true);
+        } else opp.notify(a.label, true);
+        sip = world.fx.emitter({ rate: 60, follow: () => opp.chestPos(), particle: { color: a.color, speed: 2, spread: 0.4, life: 0.5, size: 0.16, jitter: 0.1 } });
+      });
+      tl.add(a.windup + 0.5, drop);
+      tl.end(a.windup + 0.6);
+      return seqFrom(tl, { cancel: () => { glow.stop(); f.glowTint = null; drop(); } });
     },
   },
 
@@ -775,6 +823,8 @@ export const ABILITY_TYPES = {
       const opp = f.opponent;
       const dir = f.moveInputWorld(new THREE.Vector3());
       let want;
+      // a.away (Caíto — Covardia): foge sempre para longe do adversário, não importa a direção apertada
+      if (a.away && opp) dir.set(f.pos.x - opp.pos.x, 0, f.pos.z - opp.pos.z);
       if (dir.length() > 0.3) {
         dir.normalize();
         want = { x: f.pos.x + dir.x * a.distance, z: f.pos.z + dir.z * a.distance };
@@ -2520,6 +2570,8 @@ Object.assign(ABILITY_TYPES, {
           world.audio.play(a.shotSound || 'sniper', { volume: 0.5, pitch: 1.4 });
         });
       }
+      // a.emptyClick (Caíto, cânone: sem munição na hora de atirar no Henri): depois da última bala, o clique do tambor vazio
+      if (a.emptyClick) tl.add(a.windup + a.count * a.interval + 0.05, () => { f.notify('*CLIQUE*'); world.audio.play('reload', { volume: 0.6, pitch: 1.6 }); });
       tl.end(a.windup + a.count * a.interval + 0.2);
       return seqFrom(tl, { cancel: restore });
     },
@@ -5163,6 +5215,7 @@ Object.assign(ABILITY_TYPES, ERIN_TYPES); // a Erin: Cinto de Granadas, Granada 
 linkErin(ABILITY_TYPES);
 Object.assign(ABILITY_TYPES, CINCO_TYPES); // Os Cinco: Paramédico, mina e Scanner do Chico, Supressão (combat/cincoPowers.js)
 linkCinco(ABILITY_TYPES);
+Object.assign(ABILITY_TYPES, SACRIFICE_TYPES); // os Sacrifícios do Hexatombe: o Globo da Morte do Caíto e a Dama da Culpa do Damir (combat/sacrificePowers.js)
 Object.assign(ABILITY_TYPES, KEMI_TYPES); // a Kemi: tambor do .38 e o ponto fraco da Perita (combat/kemiPowers.js)
 linkKemi(ABILITY_TYPES);
 Object.assign(ABILITY_TYPES, BALU_TYPES); // o Balu: a Fala Imponente vira zona (combat/baluPowers.js)

@@ -123,7 +123,7 @@ export function specialBlurb(c) {
 }
 
 // os nomes das passivas (a lista de comandos detalha; a ficha só nomeia)
-const PASSIVE_NAMES = { meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor' };
+const PASSIVE_NAMES = { meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', cursedBlade: 'Lâmina Maldita', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor', cursedBlessing: 'Bênção Maldita Discente', immortality: 'Imortalidade', stigma: 'O Estigma' };
 export function passiveNames(c) {
   return (c.passives || []).map((p) => p.name || PASSIVE_NAMES[p.type]).filter(Boolean);
 }

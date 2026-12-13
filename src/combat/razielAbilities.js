@@ -116,7 +116,7 @@ Object.assign(ABILITY_TYPES, {
         from = opp.pos.clone();
         opp.cancelAction && opp.cancelAction();
         opp.stun(a.pull + a.stun, 'stagger');
-        opp.notify('PUXADO PELA LÍNGUA', true);
+        opp.notify(a.label || 'PUXADO PELA LÍNGUA', true); // a.label: o arame do Mosto
         world.fx.burst(opp.chestPos(), { count: 14, color: BLOOD, speed: 2.5, life: 0.4, size: 0.12, gravity: 7 });
       });
       tl.each((t) => {

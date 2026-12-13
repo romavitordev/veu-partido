@@ -193,5 +193,8 @@ export default {
     { type: 'elementalAffinity', element: 'conhecimento', mult: 1.12 },
     // rituais de Conhecimento SEM INGREDIENTES (cânone): os rituais custam menos (a Conjuração Verdadeira da Magistrada)
     { type: 'trueConjuring', mult: 0.85 },
+    // OBCECADO (v6.8; cânone: vinte anos atrás da Profecia do Desassombrado — "eu vou te esperar no Outro Final"): bate
+    // mais forte no Jaser e no Desassombrado (PROPOSTA: o número)
+    { type: 'rivalry', ids: ['jaser', 'jaser_desassombrado'], mult: 1.15, label: 'VINTE ANOS DE OBSESSÃO' },
   ],
 };

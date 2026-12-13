@@ -2,6 +2,8 @@
 import { VICTORY_MIA } from './victoryMia.js';
 import { VICTORY_JASER } from './victoryJaser.js';
 import { VICTORY_CALISTO } from './victoryCalisto.js';
+import { VICTORY_MOSTO } from './victoryMosto.js';
+import { VICTORY_SACRIFICES } from './victorySacrifices.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
 import { HOST_VICTORY, VICTORY_VS_HOST, BATTLE_EXTRA, BATTLE_REPLIES_EXTRA } from './hostLines.js';
 import { BATTLE_RECENT, BATTLE_REPLIES_RECENT } from './battleRecent.js';
@@ -35,6 +37,9 @@ export const CHARACTER_NAMES = {
   estrangeiro: 'O Estrangeiro',
   amigo: 'Amigo Imaginário',
   cristino: 'Cristino',
+  mosto: 'Mosto',
+  caito: 'Caíto',
+  damir_hexatombe: 'Damir',
   cristopher: 'Cristopher',
   raziel: 'Raziel',
   celestine: 'Celestine',
@@ -90,7 +95,7 @@ export const CHARACTER_NAMES = {
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
+export const BASE_CHARACTER = { caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'juan', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -656,6 +661,20 @@ const INTRO_EXCHANGES = {
   'celestine+magistrada': [
     { starter: 'magistrada', line: 'Eu conheço essa Máscara. Ela pesou no seu rosto antes de pesar no meu.', response: 'celestine', responseLine: 'Então você sabe que eu não devolvo nada que é meu.' },
     { starter: 'celestine', line: 'Você é a última, né? Eu fui a primeira. Bem mais divertida.', response: 'magistrada', responseLine: 'Saber tudo custa tudo, Celestine. Você pagou primeiro.' },
+  ],
+  // MOSTO (2026-12-12): o Colosso que desfigurou o rosto dele, o colega de equipe calado e a assassina que o enganou na
+  // porta do The Monica Club (cânone: ela mostrou a pistola de pregos do Carrara e ele deixou entrar)
+  'dalmo+mosto': [
+    { starter: 'mosto', line: 'Colosso... eu vim te buscar.', response: 'dalmo', responseLine: 'Eu lembro de você, grandão. Achei que tinha ficado na arena.' }, // (cânone: a fala do Mosto)
+    { starter: 'dalmo', line: 'Ainda usando o saco de pão? Fui eu que fiz isso, né?', response: 'mosto', responseLine: 'Foi.' },
+  ],
+  'cristino+mosto': [
+    { starter: 'cristino', line: 'O Giovanni mandou você ou você veio sozinho?', response: 'mosto', responseLine: 'Sozinho.' },
+    { starter: 'mosto', line: 'Tarrafa.', response: 'cristino', responseLine: 'Eu sei. Não é pessoal, grandão. Nunca foi.' },
+  ],
+  'kemi+mosto': [
+    { starter: 'mosto', line: 'Ingresso.', response: 'kemi', responseLine: 'Mandada pelo Carrara, lembra? Você nunca pergunta duas vezes.' },
+    { starter: 'kemi', line: 'Da última vez você me deixou entrar sem perguntar nada.', response: 'mosto', responseLine: 'Não de novo.' },
   ],
   'cristino+raziel': [
     { starter: 'raziel', line: 'O senhor desceu do telhado sem ser convidado. Que falta de modos.', response: 'cristino', responseLine: 'Não é pessoal. Só quero o seu braço.' },
@@ -4653,6 +4672,8 @@ for (const [w, m] of Object.entries(VICTORY_AED)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // a Mia e o Lupi (config/victoryMia.js)
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
+for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
+for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
 

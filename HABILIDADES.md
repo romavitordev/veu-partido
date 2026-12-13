@@ -957,307 +957,6 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
-## KIAN
-
-*Força física absurda + paranormal + mobilidade + ataques devastadores* · arma: Punhos (sem armas)
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Jab | 24 | 1.8 m |  |
-| ○ 2 | Direto | 26 | 1.8 m |  |
-| ○ 3 | Rajada sigilar | 42 (3 acertos) | 1.8 m |  |
-| ○ 4 | Soco no corpo | 28 | 1.7 m |  |
-| ○ 5 | Cruzado | 30 | 1.8 m |  |
-| ○ 6 | Golpe da Transcendência | 60 | 1.9 m | finalizador: lança |
-| Frente + ○ | Avanço | 36 | 1.8 m |  |
-| Trás + ○ | Agarrão e empurrão | 32 | 1.5 m | finalizador: afasta |
-| Lado + ○ | Gancho em movimento | 30 | 1.8 m |  |
-| No ar + ○ | Soco meteoro aéreo | 40 | 1.9 m | desce com impacto |
-| ↑ + ○ (no combo) | Gancho ascendente | 42 | 1.9 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Soco meteoro | 52 | 1.9 m | finalizador: derruba |
-
-### Principal (□ / X): Impacto Sigilar
-
-- Dano 70 · alcance 22 m · cooldown 3.5 s · custo 20
-
-### Habilidades
-
-- **Teletransporte** — △ + □ / Y + X · custo 20 · cooldown 7 s
-  Some numa distorção e reaparece numa posição válida: na direção do analógico ou, sem direção, ao lado do adversário.
-- **Levitação** — R2 + △ / RT + Y · custo 30 · cooldown 15 s · dano 16 · alcance 18 m
-  Ergue a mão e as pedras do chão flutuam em volta dele; depois voam uma a uma contra o alvo (dá para defender ou sair da frente).
-- **Lâmina do Medo** — △ + ○ / Y + B · custo 40 · cooldown 25 s · dano 160 · alcance 2.8 m
-  Manifesta uma lâmina translúcida de medo ao redor da mão para um golpe curto devastador que quebra a defesa. Errar deixa ele exposto.
-- **Rejeitar Névoa** — R2 + × / RT + A · custo 25 · cooldown 18 s
-  Dissipa a névoa em volta dele por 6 s: dentro da área, todo ritual do adversário vira conjuração contínua (0,7 s parado, um golpe interrompe) e sai 25% mais fraco. A névoa da Kaiser some na hora.
-- **Toque da Morte** — △ + L2 / Y + LT · custo 40 · cooldown 55 s · dano 30 · alcance 1.3 m
-  Toca o alvo e o envelhece: ele definha e fica lento por alguns segundos e FRACO (−20% de dano) até o fim do round. Curtíssimo alcance, como o Inexistir — dá para esquivar. Recarga muito longa.
-- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
-
-### Especial: Inexistir
-
-Corpo a corpo, sem limite de usos, mas cada uso soma 16 s à recarga do próximo, não pode ser defendido: o alvo vira pó. Escapa esquivando no contato; com a sanidade cheia resiste levando 450 de dano (nunca morre por isso). Custo 50.
-
-### Transformação: Realizador da Calamidade
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
-
----
-
-## GAL SAL
-
-*Lâminas + correntes + puxão + cura que drena a sanidade + controle de espaço* · arma: Duas lâminas com correntes
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Corte curto | 34 | 2 m | Y = 5 |
-| ○ 2 | Corte alternado | 34 | 2 m | Y = 5 |
-| ○ 3 | Corte cruzado | 44 | 2.1 m | Y = 7 |
-| ○ 4 | Ataque giratório | 48 (2 acertos) | 2.2 m | Y = 4 |
-| ○ 5 | Duas correntes | 56 | 3.6 m | finalizador: lança, usa corrente, Y = 9 |
-| Frente + ○ | Lançamento de lâmina | 32 | 4.6 m | usa corrente, Y = 5 |
-| Trás + ○ | Puxão da lâmina | 26 | 4.6 m | usa corrente, puxa o inimigo, Y = 5 |
-| Lado + ○ | Corte lateral alternado | 30 | 2 m | Y = 5 |
-| No ar + ○ | Cruz aérea | 36 | 2.1 m | Y = 6, desce com impacto |
-| ↑ + ○ (no combo) | Lâminas para cima | 40 | 2.1 m | finalizador: lança alto (combo aéreo), Y = 7 |
-| ↓ + ○ (no combo) | Cruz das lâminas | 46 | 2.1 m | finalizador: derruba, Y = 8 |
-
-### Principal (□ / X): Corrente de Captura
-
-- Dano 25 · alcance 15 m · cooldown 5 s · custo 15
-- Prende e puxa o inimigo para 1.4 m, abrindo 0.7 s para combar
-- Trás + □: **Ativar Ereshkigal** (habilidade)
-
-### Habilidades
-
-- **Ativar Ereshkigal** — Trás + □ / Trás + X · custo 15 · cooldown 14 s
-  Por 6 s, cada golpe físico que acerta faz o inimigo recuperar parte da vida e pagar 1,5× isso em sanidade — que vai para o Gal.
-- **Corrente Gancho** — △ + □ / Y + X · custo 20 · cooldown 8 s · dano 28 · alcance 14 m
-  Prende a corrente no adversário e puxa o PRÓPRIO Gal até o adversário, chegando com um corte cruzado.
-- **Teletransporte** — R2 + × / RT + A · custo 22 · cooldown 9 s
-  Some em faíscas douradas e surge atrás do adversário, como fez com Arthur e Erin no orfanato.
-- **Controle Mental** — △ + ○ / Y + B · custo 35 · cooldown 18 s · alcance 10 m
-  Um sigilo dourado sobre a cabeça do alvo: por alguns segundos o corpo dele obedece ao Gal — anda sozinho até ele e não consegue defender.
-- **Corrente Giratória** — △ + L2 / Y + LT · custo 25 · cooldown 11 s · dano 75
-  Gira as duas lâminas presas às correntes em volta do corpo: três cortes em área, o último lança — o 1º giro laça e arrasta quem estiver perto.
-- **Velocidade Mortal** — R2 + △ / RT + Y · custo 25 · cooldown 20 s
-  O ritual do Leque da Fatalidade distorce o tempo em volta dele: por 6 s fica muito mais rápido, bate mais rápido, recupera as esquivas e deixa rastros dele no ar.
-- **Bloqueio Perfeito** — defender no instante exato (0.15 s) anula o dano e atordoa o atacante por 0.7 s
-- **Passiva — Desviar de Balas:** esquivar de um projétil não gasta carga
-- **Passiva — Resistente:** −7% de dano físico recebido
-- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
-- **Passiva:** o físico tira X de vida; o INIMIGO recupera Y (Y < X) e perde Y × 1.5 de sanidade (energia). O Injustiça não se cura.
-
-### Especial: Injustiça né?
-
-250 de dano · custo 50 · cooldown 14 s.
-
-### Transformação: O Realizador do Destino
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +10% de dano, −15% de dano recebido, +10% de velocidade, cura 10% na hora, não é pego desprevenido, Bloqueio Perfeito com janela de 0,2 s.
-
----
-
-## NUBI
-
-*Escripta de Morte: para ela cada segundo dura horas — nada a apressa* · arma: A bengala da cabeça de chacal
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Pancada horizontal | 26 | 2.1 m |  |
-| ○ 2 | Ponta de volta | 26 | 2.1 m |  |
-| ○ 3 | Passo e pancada no tronco | 30 | 2 m |  |
-| ○ 4 | Batida ascendente | 56 | 2.2 m | finalizador: lança |
-| Frente + ○ | Passo calmo | 34 | 2.2 m |  |
-| Trás + ○ | Recuo e ponta | 32 | 2.1 m | invulnerável no começo |
-| Lado + ○ | Giro do manto | 30 | 2.2 m |  |
-| No ar + ○ | Bengala no ar | 34 | 2.2 m | desce com impacto |
-| ↑ + ○ (no combo) | Bengala de baixo | 38 | 2.2 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Bengala fincada | 46 | 2.2 m | finalizador: derruba |
-
-### Principal (□ / X): Lodo da Morte
-
-- Dano 38 · alcance 15 m · cooldown 3.2 s · custo 0
-- Prende o inimigo por 0.45 s
-
-### Habilidades
-
-- **Desvio Imperturbável** — △ + L2 / Y + LT · custo 15 · cooldown 12 s
-  Fica imóvel por um instante, olhando: se um golpe ou tiro chegar nessa janela, ela desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
-- **Decadência** — △ + ○ / Y + B · custo 25 · cooldown 10 s · dano 58 · alcance 9 m
-  Espirais de Morte surgem em volta do alvo, apertam e ele DEFINHA (dano de Morte e uma decadência curta depois). Dá para esquivar quando as espirais fecham.
-- **Lodo que Prende** — △ + □ / Y + X · custo 25 · cooldown 12 s · dano 52 · alcance 9 m
-  O Lodo escorre do rosto dela até o chão e brota embaixo do inimigo em tentáculos que prendem e apertam.
-- **Sentença do Chacal** — R2 + × / RT + A · custo 25 · cooldown 13 s · dano 58 · alcance 2.4 m
-  Um passo firme e a pancada de cima com a cabeça de chacal da bengala. A Morte fica no ferimento: o alvo não se cura por 8 s. Aguenta um golpe na preparação.
-- **Ritual de Drenagem** — R2 + △ / RT + Y · custo 25 · cooldown 16 s · alcance 12 m
-  Finca a bengala: a marca de Lodo abre embaixo do alvo e os filamentos fecham — ele fica LENTO por 2,5 s.
-- **Passo Imperturbável** (esquiva própria) — invulnerável por undefined s · cooldown undefined s
-- **Passiva — Afinidade Elemental:** rituais +10%
-
-### Especial: Carniçal da Esfinge
-
-250 de dano · custo 50 · cooldown 50 s.
-
-### Transformação: O Chacal Desperto
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +15% de dano (habilidades, especial, distância), recargas 40% mais rápidas, sanidade regenera +40%, cura 10% na hora.
-
----
-
-## DAMIR LUKIC
-
-*O gêmeo esperto dos Lukic, que se achava poderoso* · arma: A bengala de castão de prata e o caderninho de rituais
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Castão | 24 | 2 m |  |
-| ○ 2 | Volta da bengala | 24 | 2 m |  |
-| ○ 3 | Ponta no peito | 28 | 2 m |  |
-| ○ 4 | Sigilo no queixo | 52 | 2.1 m | finalizador: lança |
-| Frente + ○ | Passo do trapezista | 32 | 2.1 m |  |
-| Trás + ○ | Recua e cutuca | 30 | 2 m | invulnerável no começo |
-| Lado + ○ | Giro do blazer | 28 | 2.1 m |  |
-| No ar + ○ | Salto do trapézio | 32 | 2.1 m | desce com impacto |
-| ↑ + ○ (no combo) | Bengala por baixo | 36 | 2.1 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Bengala no chão | 44 | 2.1 m | finalizador: derruba |
-
-### Principal (□ / X): Cartas do Destino
-
-- Dano 16 × 3 · alcance 15 m · cooldown 2.8 s · custo 0
-- Prende o inimigo por 0.18 s
-
-### Habilidades
-
-- **Amaldiçoar Arma** — △ + □ / Y + X · custo 20 · cooldown 18 s
-  Esfrega a bengala: os sigilos dourados de Conhecimento acendem e por 8 s cada golpe da bengala tira sanidade do alvo.
-- **Perturbação** — △ + ○ / Y + B · custo 22 · cooldown 12 s · dano 12 · alcance 7 m
-  Aponta a bengala e dá a ordem: "SENTA!". O alvo perto ajoelha na hora e fica parado por um instante.
-- **Blackout** — △ + L2 / Y + LT · custo 28 · cooldown 16 s · alcance 10 m
-  Lê o caderninho e apaga a mente do alvo: quem está atacando ou andando fica CONFUSO (comandos invertidos); quem está defendendo fica FRUSTRADO (perde sanidade e a guarda cai). Dá para esquivar do clarão.
-- **Horus** — R2 + × / RT + A · custo 26 · cooldown 22 s
-  O sangue sobe e fecha numa armadura de falcão: por 7 s recebe menos dano e aguenta golpes sem recuar.
-- **Embaralhar** — R2 + △ / RT + Y · custo 28 · cooldown 22 s
-  Some num clarão roxo, troca de lugar e deixa 3 cópias que imitam cada movimento dele. Por 7 s, um golpe (não especial) pode acertar uma cópia no lugar dele.
-- **Cicatrização** — Energia + Pulo (△+× / Y+A) · custo 30 · cooldown 26 s
-  Acelera o tempo nas feridas: recupera vida em instantes.
-- **Passiva — Afinidade com Conhecimento:** rituais de Conhecimento +10%
-- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
-
-### Especial: Baralho dos Lukic
-
-250 de dano · custo 50 · cooldown 14 s.
-
-### Transformação: O Olho Amarelo
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial, distância), recargas 40% mais rápidas, sanidade regenera +30%, cura 10% na hora.
-
----
-
-## BORIS LUKIC
-
-*O gêmeo grandão e sereno dos Lukic, que segue o irmão sem perguntar* · arma: A foice dos Lukic (com o cabo da bengala do Damir) e o Elmo Sangrento
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Varrida baixa | 30 | 2.7 m |  |
-| ○ 2 | Volta da lâmina | 32 | 2.7 m |  |
-| ○ 3 | Ceifa por cima | 40 | 2.8 m |  |
-| ○ 4 | Colheita | 60 | 2.9 m | finalizador: lança |
-| Frente + ○ | Investida do grandão | 36 | 2.7 m |  |
-| Trás + ○ | Recua e ceifa | 32 | 2.7 m |  |
-| Lado + ○ | Giro da gadanha | 30 | 2.8 m |  |
-| No ar + ○ | Salto do Trapézio | 36 | 2.6 m | desce com impacto |
-| ↑ + ○ (no combo) | Gancho da gadanha | 38 | 2.6 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Lâmina no chão | 42 | 2.6 m | finalizador: derruba |
-
-### Principal (□ / X): Onda de Morte
-
-- Dano 42 · alcance 16 m · cooldown 3.4 s · custo 0
-
-### Habilidades
-
-- **Ataque Volátil** — △ + ○ / Y + B · custo 25 · cooldown 10 s · alcance 2.9 m
-  SEGURE o ○ para carregar e solte para descer a gadanha. Solto cedo sai rápido e fraco; carregado até o fim (o brilho estala) DOBRA a força: atravessa a defesa e derruba. Aguenta um golpe pequeno enquanto carrega.
-- **Puxada da Gadanha** — R2 + △ / RT + Y · custo 20 · cooldown 11 s · dano 32 · alcance 6 m
-  Estica a gadanha e engancha o adversário pela lâmina de até 6 m: puxa para a frente dele e, por 1,5 s, o alvo não consegue defender. Lenta para sair: dá para esquivar.
-- **Elmo Sangrento** — R2 + × / RT + A · custo 25 · cooldown 20 s
-  Veste o Elmo Sangrento por 8 s: os golpes físicos viram CABEÇADAS e OMBRADAS que empurram, aguenta 2 golpes sem recuar, recebe 20% menos dano (tiros quase não passam) e a Onda de Morte do □ sai 40% mais forte e mais larga.
-- **Salto do Trapezista** — △ + L2 / Y + LT · custo 15 · cooldown 7 s · dano 30
-  Crava a gadanha, gira no cabo como no trapézio e cai até 7 m para onde o analógico aponta (sem direção: em cima do adversário). Intocável no giro; a queda derruba quem estiver perto.
-- **Passiva — Afinidade com Morte:** rituais de Morte +10%
-- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
-- **Passiva — Resistente:** −8% de dano físico recebido
-
-### Especial: Pela Família Lukic
-
-250 de dano · custo 50 · cooldown 14 s.
-
-### Transformação: Ainda de Pé
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −15% de dano recebido, +4% de velocidade, recargas 20% mais rápidas, regenera 3 de vida/s, cura 12% na hora.
-
----
-
-## ARTEMIS
-
-*A "Mamãe" dos Escriptas e o saruê que mora no bolso dela* · arma: O Revólver Apache, o rifle de precisão e o Gambá
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Soqueira | 20 | 1.6 m |  |
-| ○ 2 | Corte da lâmina | 22 | 1.6 m |  |
-| ○ 3 | Volta da lâmina | 22 | 1.6 m |  |
-| ○ 4 | Tiro colado | 50 | 1.9 m | finalizador: lança |
-| Frente + ○ | Bote | 28 | 1.8 m |  |
-| Trás + ○ | Recua e corta | 32 | 1.7 m | invulnerável no começo |
-| Lado + ○ | Corte de lado | 22 | 1.6 m |  |
-| No ar + ○ | Lâmina do alto | 28 | 1.7 m | desce com impacto |
-| ↑ + ○ (no combo) | Gancho de soqueira | 30 | 1.7 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Rasteira | 34 | 1.8 m | finalizador: derruba |
-
-### Principal (□ / X): Rifle de Precisão
-
-- Dano 90 · alcance 60 m · cooldown 3.4 s · custo 0
-
-### Habilidades
-
-- **Amaldiçoar Arma** — △ + □ / Y + X · custo 20 · cooldown 18 s
-  As veias do Apache acendem em roxo: por 8 s os golpes saem com Energia, imprevisíveis, e às vezes dão choque.
-- **Mira de Elite** — R2 + △ / RT + Y · custo 28 · cooldown 15 s
-  Ajoelha, firma o rifle e mira com calma: um tiro certeiro e pesado, difícil de sair da frente.
-- **Distorcer Aparência** — △ + L2 / Y + LT · custo 24 · cooldown 11 s
-  O corpo se desfaz numa casca de sangue e ela reaparece pelas costas do alvo já cortando: ele fica desprevenido.
-- **Enfeitiçar** — △ + ○ / Y + B · custo 32 · cooldown 18 s · alcance 10 m
-  Fala mansa de "mamãe": um anel de sangue fecha em volta do alvo (dá para esquivar) e ele vem andando até ela sem se defender. Apertar botões resiste.
-- **Gambá!** — Energia + Pulo (△+× / Y+A) · custo 18 · cooldown 9 s · dano 34 · alcance 7 m
-  Aponta e o Gambá salta do ombro (ou do chão) no alvo perto: morde forte, atordoa e faz sangrar. Escondido no bolso, ele não sai.
-- **Queima-Roupa** — R2 + × / RT + A · custo 18 · cooldown 9 s · dano 46 · alcance 2.4 m
-  Enfia a soqueira no adversário e dispara o Apache colado: só funciona de perto e joga longe.
-- **Passiva — Afinidade com Sangue:** rituais de Sangue +10%
-
-### Especial: Gostou do que a Mamãe Fez?
-
-250 de dano · custo 50 · cooldown 14 s.
-
-### Transformação: O Homem
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial), +6% de velocidade, recargas 30% mais rápidas, regenera 2 de vida/s, cura 10% na hora.
-
----
-
 ## XANDE
 
 *Brigão versátil: amaldiçoa o taco, puxa ou repele com magnetismo e se protege com a Tela de Ruído* · arma: Taco com arame farpado e o Skate Caótico
@@ -1292,6 +991,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Película de Energia que absorve até 140 de dano físico e de projétil por alguns segundos.
 - **Velocidade Mortal** — R2 + × / RT + A · custo 25 · cooldown 20 s
   Distorce o tempo em volta de si: por 6 s fica muito mais rápido, bate mais rápido, recupera as esquivas e deixa rastros dele no ar.
+- **Descarnar** — Energia + Pulo (△+× / Y+A) · custo 28 · cooldown 15 s · dano 58 · alcance 9 m
+  Ritual de Sangue: aponta o taco e a carne do alvo se abre em quatro cortes seguidos (até 9 m à frente); no último, a HEMORRAGIA SEVERA — sangra forte por 5 s. Ritual: dá para interromper na preparação.
 - **Cicatrização** — △ + L2 / Y + LT · custo 30 · cooldown 26 s
   Acelera o tempo nas feridas: recupera vida em instantes.
 - **Bloqueio Perfeito** — defender no instante exato (0.14 s) anula o dano e atordoa o atacante por 0.45 s
@@ -1538,6 +1239,312 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Último Sacrifício
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +20% de dano, −15% de dano recebido, +8% de velocidade, cura 8% na hora.
+
+---
+
+## KIAN
+
+*Força física absurda + paranormal + mobilidade + ataques devastadores* · arma: Punhos (sem armas)
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Jab | 24 | 1.8 m |  |
+| ○ 2 | Direto | 26 | 1.8 m |  |
+| ○ 3 | Rajada sigilar | 42 (3 acertos) | 1.8 m |  |
+| ○ 4 | Soco no corpo | 28 | 1.7 m |  |
+| ○ 5 | Cruzado | 30 | 1.8 m |  |
+| ○ 6 | Golpe da Transcendência | 60 | 1.9 m | finalizador: lança |
+| Frente + ○ | Avanço | 36 | 1.8 m |  |
+| Trás + ○ | Agarrão e empurrão | 32 | 1.5 m | finalizador: afasta |
+| Lado + ○ | Gancho em movimento | 30 | 1.8 m |  |
+| No ar + ○ | Soco meteoro aéreo | 40 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho ascendente | 42 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Soco meteoro | 52 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Impacto Sigilar
+
+- Dano 70 · alcance 22 m · cooldown 3.5 s · custo 20
+
+### Habilidades
+
+- **Teletransporte** — △ + □ / Y + X · custo 20 · cooldown 7 s
+  Some numa distorção e reaparece numa posição válida: na direção do analógico ou, sem direção, ao lado do adversário.
+- **Levitação** — R2 + △ / RT + Y · custo 30 · cooldown 15 s · dano 16 · alcance 18 m
+  Ergue a mão e as pedras do chão flutuam em volta dele; depois voam uma a uma contra o alvo (dá para defender ou sair da frente).
+- **Lâmina do Medo** — △ + ○ / Y + B · custo 40 · cooldown 25 s · dano 160 · alcance 2.8 m
+  Manifesta uma lâmina translúcida de medo ao redor da mão para um golpe curto devastador que quebra a defesa. Errar deixa ele exposto.
+- **Rejeitar Névoa** — R2 + × / RT + A · custo 25 · cooldown 18 s
+  Dissipa a névoa em volta dele por 6 s: dentro da área, todo ritual do adversário vira conjuração contínua (0,7 s parado, um golpe interrompe) e sai 25% mais fraco. A névoa da Kaiser some na hora.
+- **Toque da Morte** — △ + L2 / Y + LT · custo 40 · cooldown 55 s · dano 30 · alcance 1.3 m
+  Toca o alvo e o envelhece: ele definha e fica lento por alguns segundos e FRACO (−20% de dano) até o fim do round. Curtíssimo alcance, como o Inexistir — dá para esquivar. Recarga muito longa.
+- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
+
+### Especial: Inexistir
+
+Corpo a corpo, sem limite de usos, mas cada uso soma 16 s à recarga do próximo, não pode ser defendido: o alvo vira pó. Escapa esquivando no contato; com a sanidade cheia resiste levando 450 de dano (nunca morre por isso). Custo 50.
+
+### Transformação: Realizador da Calamidade
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## GAL SAL
+
+*Lâminas + correntes + puxão + cura que drena a sanidade + controle de espaço* · arma: Duas lâminas com correntes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte curto | 34 | 2 m | Y = 5 |
+| ○ 2 | Corte alternado | 34 | 2 m | Y = 5 |
+| ○ 3 | Corte cruzado | 44 | 2.1 m | Y = 7 |
+| ○ 4 | Ataque giratório | 48 (2 acertos) | 2.2 m | Y = 4 |
+| ○ 5 | Duas correntes | 56 | 3.6 m | finalizador: lança, usa corrente, Y = 9 |
+| Frente + ○ | Lançamento de lâmina | 32 | 4.6 m | usa corrente, Y = 5 |
+| Trás + ○ | Puxão da lâmina | 26 | 4.6 m | usa corrente, puxa o inimigo, Y = 5 |
+| Lado + ○ | Corte lateral alternado | 30 | 2 m | Y = 5 |
+| No ar + ○ | Cruz aérea | 36 | 2.1 m | Y = 6, desce com impacto |
+| ↑ + ○ (no combo) | Lâminas para cima | 40 | 2.1 m | finalizador: lança alto (combo aéreo), Y = 7 |
+| ↓ + ○ (no combo) | Cruz das lâminas | 46 | 2.1 m | finalizador: derruba, Y = 8 |
+
+### Principal (□ / X): Corrente de Captura
+
+- Dano 25 · alcance 15 m · cooldown 5 s · custo 15
+- Prende e puxa o inimigo para 1.4 m, abrindo 0.7 s para combar
+- Trás + □: **Ativar Ereshkigal** (habilidade)
+- Frente + □: **Sugada Mortal** (habilidade)
+
+### Habilidades
+
+- **Ativar Ereshkigal** — Trás + □ / Trás + X · custo 15 · cooldown 14 s
+  Por 6 s, cada golpe físico que acerta faz o inimigo recuperar parte da vida e pagar 1,5× isso em sanidade — que vai para o Gal.
+- **Corrente Gancho** — △ + □ / Y + X · custo 20 · cooldown 8 s · dano 28 · alcance 14 m
+  Prende a corrente no adversário e puxa o PRÓPRIO Gal até o adversário, chegando com um corte cruzado.
+- **Teletransporte** — R2 + × / RT + A · custo 22 · cooldown 9 s
+  Some em faíscas douradas e surge atrás do adversário, como fez com Arthur e Erin no orfanato.
+- **Controle Mental** — △ + ○ / Y + B · custo 35 · cooldown 18 s · alcance 10 m
+  Um sigilo dourado sobre a cabeça do alvo: por alguns segundos o corpo dele obedece ao Gal — anda sozinho até ele e não consegue defender.
+- **Corrente Giratória** — △ + L2 / Y + LT · custo 25 · cooldown 11 s · dano 75
+  Gira as duas lâminas presas às correntes em volta do corpo: três cortes em área, o último lança — o 1º giro laça e arrasta quem estiver perto.
+- **Velocidade Mortal** — R2 + △ / RT + Y · custo 25 · cooldown 20 s
+  O ritual do Leque da Fatalidade distorce o tempo em volta dele: por 6 s fica muito mais rápido, bate mais rápido, recupera as esquivas e deixa rastros dele no ar.
+- **Amaldiçoar Arma** — Energia + Pulo (△+× / Y+A) · custo 20 · cooldown 18 s
+  Amaldiçoa as duas lâminas com Conhecimento por 8 s: os cortes drenam a sanidade de quem toma e levam a vantagem do elemento.
+- **Sugada Mortal** — Frente + □ / Frente + X · custo 25 · cooldown 16 s · dano 24 · alcance 7 m
+  Um fio dourado sai do peito do alvo até a mão do Gal: a VIDA MÁXIMA dele cai 6% até o fim do round (acumula duas vezes).
+- **Bloqueio Perfeito** — defender no instante exato (0.15 s) anula o dano e atordoa o atacante por 0.7 s
+- **Passiva — Desviar de Balas:** esquivar de um projétil não gasta carga
+- **Passiva — Resistente:** −7% de dano físico recebido
+- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
+- **Passiva:** o físico tira X de vida; o INIMIGO recupera Y (Y < X) e perde Y × 1.5 de sanidade (energia). O Injustiça não se cura.
+
+### Especial: Injustiça né?
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Realizador do Destino
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +10% de dano, −15% de dano recebido, +10% de velocidade, cura 10% na hora, não é pego desprevenido, Bloqueio Perfeito com janela de 0,2 s.
+
+---
+
+## NUBI
+
+*Escripta de Morte: para ela cada segundo dura horas — nada a apressa* · arma: A bengala da cabeça de chacal
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Pancada horizontal | 26 | 2.1 m |  |
+| ○ 2 | Ponta de volta | 26 | 2.1 m |  |
+| ○ 3 | Passo e pancada no tronco | 30 | 2 m |  |
+| ○ 4 | Batida ascendente | 56 | 2.2 m | finalizador: lança |
+| Frente + ○ | Passo calmo | 34 | 2.2 m |  |
+| Trás + ○ | Recuo e ponta | 32 | 2.1 m | invulnerável no começo |
+| Lado + ○ | Giro do manto | 30 | 2.2 m |  |
+| No ar + ○ | Bengala no ar | 34 | 2.2 m | desce com impacto |
+| ↑ + ○ (no combo) | Bengala de baixo | 38 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Bengala fincada | 46 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Lodo da Morte
+
+- Dano 38 · alcance 15 m · cooldown 3.2 s · custo 0
+- Prende o inimigo por 0.45 s
+
+### Habilidades
+
+- **Desvio Imperturbável** — △ + L2 / Y + LT · custo 15 · cooldown 12 s
+  Fica imóvel por um instante, olhando: se um golpe ou tiro chegar nessa janela, ela desvia com um passo calmo, sem gastar esquiva. Não vale contra especiais.
+- **Decadência** — △ + ○ / Y + B · custo 25 · cooldown 10 s · dano 58 · alcance 9 m
+  Espirais de Morte surgem em volta do alvo, apertam e ele DEFINHA (dano de Morte e uma decadência curta depois). Dá para esquivar quando as espirais fecham.
+- **Lodo que Prende** — △ + □ / Y + X · custo 25 · cooldown 12 s · dano 52 · alcance 9 m
+  O Lodo escorre do rosto dela até o chão e brota embaixo do inimigo em tentáculos que prendem e apertam.
+- **Sentença do Chacal** — R2 + × / RT + A · custo 25 · cooldown 13 s · dano 58 · alcance 2.4 m
+  Um passo firme e a pancada de cima com a cabeça de chacal da bengala. A Morte fica no ferimento: o alvo não se cura por 8 s. Aguenta um golpe na preparação.
+- **Ritual de Drenagem** — R2 + △ / RT + Y · custo 25 · cooldown 16 s · alcance 12 m
+  Finca a bengala: a marca de Lodo abre embaixo do alvo e os filamentos fecham — ele fica LENTO por 2,5 s.
+- **Passo Imperturbável** (esquiva própria) — invulnerável por undefined s · cooldown undefined s
+- **Passiva — Afinidade Elemental:** rituais +10%
+
+### Especial: Carniçal da Esfinge
+
+250 de dano · custo 50 · cooldown 50 s.
+
+### Transformação: O Chacal Desperto
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +15% de dano (habilidades, especial, distância), recargas 40% mais rápidas, sanidade regenera +40%, cura 10% na hora.
+
+---
+
+## DAMIR LUKIC
+
+*O gêmeo esperto dos Lukic, que se achava poderoso* · arma: A bengala de castão de prata e o caderninho de rituais
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Castão | 24 | 2 m |  |
+| ○ 2 | Volta da bengala | 24 | 2 m |  |
+| ○ 3 | Ponta no peito | 28 | 2 m |  |
+| ○ 4 | Sigilo no queixo | 52 | 2.1 m | finalizador: lança |
+| Frente + ○ | Passo do trapezista | 32 | 2.1 m |  |
+| Trás + ○ | Recua e cutuca | 30 | 2 m | invulnerável no começo |
+| Lado + ○ | Giro do blazer | 28 | 2.1 m |  |
+| No ar + ○ | Salto do trapézio | 32 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Bengala por baixo | 36 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Bengala no chão | 44 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): Cartas do Destino
+
+- Dano 16 × 3 · alcance 15 m · cooldown 2.8 s · custo 0
+- Prende o inimigo por 0.18 s
+
+### Habilidades
+
+- **Amaldiçoar Arma** — △ + □ / Y + X · custo 20 · cooldown 18 s
+  Esfrega a bengala: os sigilos dourados de Conhecimento acendem e por 8 s cada golpe da bengala tira sanidade do alvo.
+- **Perturbação** — △ + ○ / Y + B · custo 22 · cooldown 12 s · dano 12 · alcance 7 m
+  Aponta a bengala e dá a ordem: "SENTA!". O alvo perto ajoelha na hora e fica parado por um instante.
+- **Blackout** — △ + L2 / Y + LT · custo 28 · cooldown 16 s · alcance 10 m
+  Lê o caderninho e apaga a mente do alvo: quem está atacando ou andando fica CONFUSO (comandos invertidos); quem está defendendo fica FRUSTRADO (perde sanidade e a guarda cai). Dá para esquivar do clarão.
+- **Horus** — R2 + × / RT + A · custo 26 · cooldown 22 s
+  O sangue sobe e fecha numa armadura de falcão: por 7 s recebe menos dano e aguenta golpes sem recuar.
+- **Embaralhar** — R2 + △ / RT + Y · custo 28 · cooldown 22 s
+  Some num clarão roxo, troca de lugar e deixa 3 cópias que imitam cada movimento dele. Por 7 s, um golpe (não especial) pode acertar uma cópia no lugar dele.
+- **Cicatrização** — Energia + Pulo (△+× / Y+A) · custo 30 · cooldown 26 s
+  Acelera o tempo nas feridas: recupera vida em instantes.
+- **Passiva — Afinidade com Conhecimento:** rituais de Conhecimento +10%
+- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
+
+### Especial: Baralho dos Lukic
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Olho Amarelo
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial, distância), recargas 40% mais rápidas, sanidade regenera +30%, cura 10% na hora.
+
+---
+
+## BORIS LUKIC
+
+*O gêmeo grandão e sereno dos Lukic, que segue o irmão sem perguntar* · arma: A foice dos Lukic (com o cabo da bengala do Damir) e o Elmo Sangrento
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Varrida baixa | 30 | 2.7 m |  |
+| ○ 2 | Volta da lâmina | 32 | 2.7 m |  |
+| ○ 3 | Ceifa por cima | 40 | 2.8 m |  |
+| ○ 4 | Colheita | 60 | 2.9 m | finalizador: lança |
+| Frente + ○ | Investida do grandão | 36 | 2.7 m |  |
+| Trás + ○ | Recua e ceifa | 32 | 2.7 m |  |
+| Lado + ○ | Giro da gadanha | 30 | 2.8 m |  |
+| No ar + ○ | Salto do Trapézio | 36 | 2.6 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho da gadanha | 38 | 2.6 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Lâmina no chão | 42 | 2.6 m | finalizador: derruba |
+
+### Principal (□ / X): Onda de Morte
+
+- Dano 42 · alcance 16 m · cooldown 3.4 s · custo 0
+
+### Habilidades
+
+- **Ataque Volátil** — △ + ○ / Y + B · custo 25 · cooldown 10 s · alcance 2.9 m
+  SEGURE o ○ para carregar e solte para descer a gadanha. Solto cedo sai rápido e fraco; carregado até o fim (o brilho estala) DOBRA a força: atravessa a defesa e derruba. Aguenta um golpe pequeno enquanto carrega.
+- **Puxada da Gadanha** — R2 + △ / RT + Y · custo 20 · cooldown 11 s · dano 32 · alcance 6 m
+  Estica a gadanha e engancha o adversário pela lâmina de até 6 m: puxa para a frente dele e, por 1,5 s, o alvo não consegue defender. Lenta para sair: dá para esquivar.
+- **Elmo Sangrento** — R2 + × / RT + A · custo 25 · cooldown 20 s
+  Veste o Elmo Sangrento por 8 s: os golpes físicos viram CABEÇADAS e OMBRADAS que empurram, aguenta 2 golpes sem recuar, recebe 20% menos dano (tiros quase não passam) e a Onda de Morte do □ sai 40% mais forte e mais larga.
+- **Salto do Trapezista** — △ + L2 / Y + LT · custo 15 · cooldown 7 s · dano 30
+  Crava a gadanha, gira no cabo como no trapézio e cai até 7 m para onde o analógico aponta (sem direção: em cima do adversário). Intocável no giro; a queda derruba quem estiver perto.
+- **Passiva — Afinidade com Morte:** rituais de Morte +10%
+- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
+- **Passiva — Resistente:** −8% de dano físico recebido
+
+### Especial: Pela Família Lukic
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Ainda de Pé
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −15% de dano recebido, +4% de velocidade, recargas 20% mais rápidas, regenera 3 de vida/s, cura 12% na hora.
+
+---
+
+## ARTEMIS
+
+*A "Mamãe" dos Escriptas e o saruê que mora no bolso dela* · arma: O Revólver Apache, o rifle de precisão e o Gambá
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Soqueira | 20 | 1.6 m |  |
+| ○ 2 | Corte da lâmina | 22 | 1.6 m |  |
+| ○ 3 | Volta da lâmina | 22 | 1.6 m |  |
+| ○ 4 | Tiro colado | 50 | 1.9 m | finalizador: lança |
+| Frente + ○ | Bote | 28 | 1.8 m |  |
+| Trás + ○ | Recua e corta | 32 | 1.7 m | invulnerável no começo |
+| Lado + ○ | Corte de lado | 22 | 1.6 m |  |
+| No ar + ○ | Lâmina do alto | 28 | 1.7 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho de soqueira | 30 | 1.7 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 34 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Rifle de Precisão
+
+- Dano 90 · alcance 60 m · cooldown 3.4 s · custo 0
+
+### Habilidades
+
+- **Amaldiçoar Arma** — △ + □ / Y + X · custo 20 · cooldown 18 s
+  As veias do Apache acendem em roxo: por 8 s os golpes saem com Energia, imprevisíveis, e às vezes dão choque.
+- **Mira de Elite** — R2 + △ / RT + Y · custo 28 · cooldown 15 s
+  Ajoelha, firma o rifle e mira com calma: um tiro certeiro e pesado, difícil de sair da frente.
+- **Distorcer Aparência** — △ + L2 / Y + LT · custo 24 · cooldown 11 s
+  O corpo se desfaz numa casca de sangue e ela reaparece pelas costas do alvo já cortando: ele fica desprevenido.
+- **Enfeitiçar** — △ + ○ / Y + B · custo 32 · cooldown 18 s · alcance 10 m
+  Fala mansa de "mamãe": um anel de sangue fecha em volta do alvo (dá para esquivar) e ele vem andando até ela sem se defender. Apertar botões resiste.
+- **Gambá!** — Energia + Pulo (△+× / Y+A) · custo 18 · cooldown 9 s · dano 34 · alcance 7 m
+  Aponta e o Gambá salta do ombro (ou do chão) no alvo perto: morde forte, atordoa e faz sangrar. Escondido no bolso, ele não sai.
+- **Queima-Roupa** — R2 + × / RT + A · custo 18 · cooldown 9 s · dano 46 · alcance 2.4 m
+  Enfia a soqueira no adversário e dispara o Apache colado: só funciona de perto e joga longe.
+- **Passiva — Afinidade com Sangue:** rituais de Sangue +10%
+
+### Especial: Gostou do que a Mamãe Fez?
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Homem
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial), +6% de velocidade, recargas 30% mais rápidas, regenera 2 de vida/s, cura 10% na hora.
 
 ---
 
@@ -1902,6 +1909,50 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## MOSTO
+
+*O segurança ensacado do The Monica Club — tirando o saco de pão, vira o Mosto Sem Máscara* · arma: O Cutelo e os Arames Farpados Dourados
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Cutilada | 32 | 1.9 m |  |
+| ○ 2 | Volta do Cutelo | 32 | 1.9 m |  |
+| ○ 3 | Cabeça no Saco | 34 | 1.5 m |  |
+| ○ 4 | Carneada | 60 | 2 m | finalizador: lança |
+| Frente + ○ | Segurança na Porta | 38 | 1.9 m |  |
+| Trás + ○ | Recua e Corta | 36 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Cutilada Larga | 32 | 2 m |  |
+| No ar + ○ | Cutelo do Alto | 38 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Cutelo de Baixo | 40 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Na Tábua de Carne | 46 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Arame Dourado
+
+- Dano 26 · alcance 14 m · cooldown 2.4 s · custo 0
+
+### Habilidades
+
+- **Sem Ingresso, Não Entra** — △ + L2 / Y + LT · custo 28 · cooldown 12 s · alcance 1.8 m
+  Avança e agarra pela gola: duas cabeçadas segurando e joga o adversário longe, como quem tira alguém da porta. Não dá para defender — só esquivar.
+- **Vem.** — △ + □ / Y + X · custo 22 · cooldown 10 s · dano 52 · alcance 7 m
+  O arame dourado dispara do rosto e enrola a presa (até ~7 m à frente): PUXA até ele e o cutelo desce — sangra. Não dá para defender depois de pego; esquivar o arame escapa, e errar deixa ele aberto.
+- **Carnear** — R2 + △ / RT + Y · custo 25 · cooldown 12 s · dano 64 · alcance 2.4 m
+  Ergue o cutelo e desce com tudo: não recua apanhando enquanto prepara, quebra a defesa e faz SANGRAR. Em quem está atordoado, agarrado ou caído, corta 50% mais fundo.
+- **Monstro** — R2 + × / RT + A · custo 20 · cooldown 16 s
+  Urra como o monstro que as crianças viam: por 6 s os golpes físicos ficam 15% mais fortes e fazem sangrar, e ele aguenta 3 golpes sem recuar.
+
+### Especial: Eu Vim Te Buscar
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Sem Máscara
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
 ## JASER
 
 *O Desassombrado: o Ídolo do Culto do Medo, que se lembra de todas as vezes* · arma: A Espada da Catedral e as correntes que só ele vê
@@ -2221,6 +2272,53 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## CAÍTO ROCHA
+
+*O sacrifício da PSIKOLERA, que dita o final* · arma: Revólver .38
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Tapa | 20 | 1.7 m |  |
+| ○ 2 | Coronhada | 26 | 1.7 m |  |
+| ○ 3 | Empurrão | 24 | 1.6 m |  |
+| ○ 4 | Coturnada | 30 | 1.9 m |  |
+| ○ 5 | Queima-roupa | 50 | 2.2 m | finalizador: lança |
+| Frente + ○ | Avança xingando | 30 | 1.8 m |  |
+| Trás + ○ | Recua atirando | 26 | 6 m | invulnerável no começo |
+| Lado + ○ | Chute de lado | 28 | 1.9 m |  |
+| No ar + ○ | Pula em cima | 30 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Coronhada no queixo | 36 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão de coturno | 40 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Revólver .38
+
+- Dano 24 · alcance 24 m · cooldown 1 s · custo 0
+
+### Habilidades
+
+- **Exigência** — △ + □ / Y + X · custo 12 · cooldown 18 s
+  Encosta o revólver na própria cabeça e exige: por 4 s toma 45% menos dano (ninguém quer perder o sacrifício) e recupera sanidade.
+- **Globo da Morte** — △ + L2 / Y + LT · custo 26 · cooldown 20 s
+  O globo da morte de espinhos fecha em volta dele: por 2,2 s nada o atinge e quem bate no globo se corta e sangra.
+- **Descarregar o Tambor** — △ + ○ / Y + B · custo 22 · cooldown 12 s
+  Atira as balas que restam no tambor, uma atrás da outra, sem mirar direito; depois vem o CLIQUE de arma vazia.
+- **Covardia** — R2 + × / RT + A · custo 16 · cooldown 9 s
+  Foge correndo para longe do adversário, intocável no caminho.
+- **Surto de Rancor** — R2 + △ / RT + Y · custo 22 · cooldown 18 s
+  O estigma na testa sangra: por 6 s bate e atira 20% mais forte, mas toma 10% mais dano.
+
+### Especial: Eu Dito o Final
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Ódio Suprimido
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
 ## RAZIEL
 
 *O líder dos Vampiros e anfitrião da Ceia na Igreja Antiga — por baixo das vestes, a verdadeira forma* · arma: Garras, a Mordida e os rituais de Sangue
@@ -2444,6 +2542,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Sem Coleira
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +15% de dano (físico, habilidades, especial), +15% de velocidade, recargas 30% mais rápidas, regenera 2.5 de vida/s, cura 10% na hora.
+
+---
+
+## DAMIR LUKIC
+
+*O sacrifício dos Vampiros, preso na Dama da Culpa* · arma: A bengala de castão de prata e os rituais que sobraram
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Castão | 23 | 2 m |  |
+| ○ 2 | Volta da bengala | 23 | 2 m |  |
+| ○ 3 | Ponta no peito | 26 | 2 m |  |
+| ○ 4 | Sigilo no queixo | 49 | 2.1 m | finalizador: lança |
+| Frente + ○ | Tropeço para a frente | 30 | 2.1 m |  |
+| Trás + ○ | Recua e cutuca | 28 | 2 m | invulnerável no começo |
+| Lado + ○ | Giro do blazer rasgado | 26 | 2.1 m |  |
+| No ar + ○ | Salto do trapézio | 30 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Bengala por baixo | 34 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Bengala no chão | 41 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): Cartas do Destino
+
+- Dano 16 × 3 · alcance 15 m · cooldown 2.8 s · custo 0
+- Prende o inimigo por 0.18 s
+
+### Habilidades
+
+- **Perturbação** — △ + □ / Y + X · custo 22 · cooldown 12 s · dano 12 · alcance 7 m
+  A voz rouca ainda manda: "SENTA!". O alvo perto ajoelha na hora e fica parado por um instante.
+- **Blackout** — △ + ○ / Y + B · custo 28 · cooldown 16 s · alcance 10 m
+  Lê o caderninho e apaga a mente do alvo: quem está atacando ou andando fica CONFUSO (comandos invertidos); quem está defendendo fica FRUSTRADO (perde sanidade e a guarda cai). Dá para esquivar do clarão.
+- **Dama da Culpa** — △ + L2 / Y + LT · custo 26 · cooldown 18 s · dano 70
+  A dama de ferro fecha em volta dele: 1,6 s intocável. Ao abrir, os espinhos de dentro furam quem estiver perto (e um pouco ele mesmo).
+- **Sangue da Alvira** — R2 + × / RT + A · custo 28 · cooldown 24 s
+  Bebe o sangue que a Alvira oferecia: recupera vida em instantes e o sangue para de escorrer.
+- **Embaralhar** — R2 + △ / RT + Y · custo 28 · cooldown 22 s
+  Some num clarão roxo, troca de lugar e deixa 3 cópias que imitam cada movimento dele. Por 7 s, um golpe (não especial) pode acertar uma cópia no lugar dele.
+- **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
+
+### Especial: Confissão
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Sacrifício da Culpa
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial, distância), recargas 35% mais rápidas, sanidade regenera +30%, cura 12% na hora.
 
 ---
 

@@ -14,11 +14,32 @@ import { spikedLantern, molotov } from '../models/weapons.js';
 const seqFrom = (tl, extra = {}) => ({ update: (dt) => tl.update(dt), ...extra });
 export const FIRE = 0xff7a2a;
 
+// a mancha de brasa: laranja no meio, escurecendo para a borda (alpha suave, sem aro duro)
+let EMBER_TEX = null;
+function emberTex() {
+  if (EMBER_TEX) return EMBER_TEX;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const r = g.createRadialGradient(64, 64, 4, 64, 64, 64);
+  r.addColorStop(0, 'rgba(255,190,110,1)');
+  r.addColorStop(0.45, 'rgba(230,110,40,0.85)');
+  r.addColorStop(0.8, 'rgba(90,30,10,0.5)');
+  r.addColorStop(1, 'rgba(40,15,5,0)');
+  g.fillStyle = r;
+  g.fillRect(0, 0, 128, 128);
+  EMBER_TEX = new THREE.CanvasTexture(c);
+  EMBER_TEX.colorSpace = THREE.SRGBColorSpace;
+  return EMBER_TEX;
+}
+
 const foeOf = (world, owner) => (world.opponentOf ? world.opponentOf(owner) : owner.opponent);
 
 // FOGO NO CHÃO: queima quem é do outro lado e fica em cima (dano por segundo); some sozinho
 export function addFireZone(world, owner, x, z, { radius = 1.6, life = 5, dps = 14 } = {}) {
-  const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0xff5a10, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+  // mistura NORMAL com a borda suave (era aditiva a 50%: na areia clara do Sertão, somada ao bloom, o disco estourava
+  // em branco puro — dono, 2026-12-12). O brilho fica nas chamas/partículas; o chão só tinge de brasa.
+  const mesh = new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0xe0601a, map: emberTex(), transparent: true, opacity: 0, depthWrite: false }));
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.set(x, 0.045, z);
   mesh.renderOrder = 1;
@@ -31,7 +52,7 @@ export function addFireZone(world, owner, x, z, { radius = 1.6, life = 5, dps = 
       t += dt;
       const k = t / life;
       mesh.scale.setScalar(radius * Math.min(1, t / 0.2));
-      mesh.material.opacity = 0.5 * (k > 0.75 ? (1 - k) / 0.25 : 1) * (0.85 + 0.15 * Math.sin(t * 17));
+      mesh.material.opacity = 0.62 * (k > 0.75 ? (1 - k) / 0.25 : 1) * (0.85 + 0.15 * Math.sin(t * 17));
       // as chamas subindo
       if (Math.random() < dt * 28 * (1 - k * 0.6)) {
         const a = Math.random() * Math.PI * 2;
@@ -64,7 +85,7 @@ export function addFireZone(world, owner, x, z, { radius = 1.6, life = 5, dps = 
     dispose() {
       world.scene.remove(mesh);
       mesh.geometry.dispose();
-      mesh.material.dispose();
+      mesh.material.dispose(); // a textura é compartilhada (EMBER_TEX): não descarta
     },
   });
 }

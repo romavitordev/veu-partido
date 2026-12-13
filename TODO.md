@@ -4,6 +4,177 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## Sacrifícios do Hexatombe: Caíto e Damir (pedido do dono, 2026-12-12)
+> "Para ocupar os lugares vazios seria interessante adicionar o Caíto e o Damir de Hexatombe como sacrifícios em seus
+> respectivos times do hexatombe, criar uma classe só para os Sacrifícios."
+- [x] **Classe Sacrifícios** (PROPOSTA): `teams: ['Sacrifícios']` + `sacrifice: { stigma, team }` na ficha (cor em
+  `config/teams.js`, referência nas falas em `introVoices.js`) e a passiva compartilhada **O Estigma** (`passives.js`
+  `stigma`): abaixo de 35% de vida o estigma acende (aviso "ESTIGMA DO …") e o dano sobe 15%. Os três: Caíto (do
+  Rancor, PSIKOLERA), Damir (da Culpa, Vampiros) e o **Henri** (do Desejo, Mascarados — `juan.js` ganhou a etiqueta e a passiva).
+- [x] **Caíto Rocha** (`characters/caito.js`) fecha a PSIKOLERA na grade (6ª vaga): Revólver .38, Exigência (a arma na
+  própria cabeça: recebe menos dano), Globo da Morte (abrigo de espinhos: intocável, fura quem bate — `sacrificePowers.js`
+  `deathGlobe`), Descarregar o Tambor (5 tiros e o *CLIQUE*), Covardia (teleporte sempre para longe: `blink` com
+  `away`), Surto de Rancor; especial próprio **Eu Dito o Final** (`specials/sacrificeSpecials.js` `caitoFinale`: errou =
+  tambor vazio) e a Transformação **Ódio Suprimido** (cena `rage`, forma `caito_odio` de garras e mordida; ao acabar
+  fica EXAUSTO — `maskTransform` `exhaust`).
+- [x] **Damir de Hexatombe** (`characters/damir_hexatombe.js`, cartão próprio, sem `baseId`) fecha os Vampiros:
+  bengala cansada, Cartas do Destino, Perturbação, Blackout, Embaralhar, **Dama da Culpa** (a dama de ferro: intocável,
+  ao abrir os pregos furam quem está perto e ele também — `ironMaiden`) e **Sangue da Alvira** (cura); especial
+  **Confissão** (`damirConfession`: SENTA, três badaladas do sino); passivas Estigma, Precognição e Penitência.
+- [x] Modelos `tools/blender/char_caito.py` e `char_damir_hexatombe.py` (+ texturas em `textures.js`, peças em
+  `models/sacrificeProps.js`), retratos `public/sobre/elenco/caito.webp` e `damir_hexatombe.webp`, falas de
+  introdução/combate/vitória (`config/victorySacrifices.js`), agarrões, poses e animações (`anim/sacrificeClips.js`).
+- [x] **Modelo do Caíto refeito** pelas artes "Arte Caito em Hexatombe", "de costas" e "Transformado" (o dono: "péssimo
+  e nada parecido"): cabelo preto repicado até o meio das costas com a risca de lado e o grampo verde, óculos
+  RETANGULARES pretos, camiseta OVERSIZED com o logo vermelho na frente e o SETLIST de verdade nas costas, correntes no
+  pescoço, dois cintos (o de tachas e o marrom dos bottons), calça larga rasgada com os zíperes de puxador, coturno de
+  cadarço e SOLA VERMELHOS; retrato do Sobre refeito.
+- [x] Etiquetas (o dono): **Henri** = Escripta / Sacrifício / Mascarados; **Juan** = Sacrifício / Mascarados
+  (`selectableForms.js` `juanPortador`).
+- [x] Damir de Hexatombe polido no Blender MCP pela "Arte Damir Lukic em Hexatombe": blazer violeta gasto, calça
+  cinza-chumbo, coleira de ferro LARGA com duas fileiras de espinhos grandes; retrato refeito. Caíto e Mosto também
+  rodados e conferidos no Blender ao vivo (`tools/blender/mcp_run.py`).
+- [x] Cristino Desertor mais detalhado (o dono: "já bate com a referência, só mais detalhes"): olhos vermelhos acesos,
+  estrelas de espinho cor de brasa dos lados do chapéu, lágrimas de sangue e barra do gibão em tiras; cores mantidas.
+- [x] Chamas do lampião do Cristino estourando a tela em chão claro (de novo) e lutador queimando ficando branco.
+- [ ] Damir de Hexatombe: faltam os rasgos na calça e a bandagem no braço esquerdo (detalhe da arte, PROPOSTA).
+
+## Auditoria do elenco contra a wiki (pedido do dono, 2026-12-12)
+> "Seria bom você ler a wiki de todos os personagens atuais, para ver se está esquecendo de algo que não foi ajustado."
+Lidas as seções de Rituais/Habilidades/Poderes/Itens das 82 páginas base (API da wiki pelo navegador; sem ficha: Mia,
+Aed, Arnaldo, Tristan, Maedb, Degolificada, Espreitador, Marban, O Diabo, Mael, Zéfero, Gaius, Nubi, Calisto). O que
+aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido, Expertise, Eclético, Afinidade Elemental):
+- [ ] **Juan — Desejo Diabólico** (Poder de Intenção do Hexatombe: escolhe um teste da cena que vira sucesso ou crítico
+  automático) → passiva: uma vez por round a 1ª habilidade/especial que acerta é crítico garantido.
+- [ ] **Raziel — Fazer Sangrar** (obriga o sangue a sair do corpo: dano de Sangue + sangramento) e **Vampirismo**
+  (amaldiçoa um corpo; quem o devora absorve as intenções — narrativo).
+- [ ] **Quibungo** — **Regeneração Acelerada** (fecha feridas rápido, mas NÃO cura dano de Morte), **Dilacerar** (o 2º
+  acerto de garra no mesmo alvo abre o corte fundo), **Agarrão** depois da garra, **Investida Brutal** (corre e dá dois
+  golpes), **Instintos Bestiais** (esquiva tiros/áreas) e **Bocarra Torturadora** (mastiga quem agarrou).
+- [ ] **Magistrada — Portal das Sombras** (puxa um objeto/arma até a mão); **Estrangeiro — Voo** e **Apagar Memória**.
+- [ ] Menores: **Joui — Ataque Destruidor**, **Kemi — Analítica**, **Jaser — Imersão** (memória da lápide),
+  **Beatrice — Descarnar**, **Guizo — Grimório Ritualístico**, **Gal — Arremessar / Derrubar e Atacar**.
+- Falsos alarmes conferidos: os rituais com apelido (Rebirth, Dystopia, Templo do Ódio, Cinerária, Blackout) já estão
+  nos kits com o nome curto; Amaldiçoar Balas da Aghata é serviço que ela vende.
+
+## Levantamento: especiais genéricos e kits fora do cânone (pedido do dono, 2026-12-12)
+> "Mosto precisa de especial, veja quais personagens estão com kits não fiéis ao cânone e quais estão com o especial
+> padrão sem o próprio". O especial padrão é o `cinematicCombo` (avança e dá uma sequência de 4–7 golpes; muda só o
+> detalhe). Os kits foram cruzados com a ficha da wiki em `lore/membros.json` (rituais e habilidades de cada um).
+- [x] **Mosto com especial próprio**: `bellHunt` (`combat/specials/mostoSpecials.js`) — o sino toca três vezes, os
+      arames dourados saem do olho (esquivar ou estar a mais de 11 m escapa e ele fica exposto), puxam a presa, duas
+      cutiladas segurando pela gola (sangram) e a cabeça da presa no chão. A Trocação Justa (forma) segue no padrão.
+      Bateria depois do especial novo: **48%** (171 lutas), o mesmo de antes — `BALANCE.mosto` 1.12/0.93 fica.
+- [ ] **Ainda no especial padrão (49 do elenco de 94 — o Xande saiu; as formas selecionáveis entram junto da base):**
+  - **Ordo Realitas (11):** Balu, Carina, Rubens, Beatrice, Fernando, Tristan, Ivete, Veríssimo, Mia, Cristopher,
+    Calisto (Enigma do Medo).
+  - **Os Cinco (4):** Guizo, Lírio, Chico, Morato.
+  - **Escriptas (4):** Gal, Damir, Boris, Artemis.
+  - **Mascarados (4):** Dalmo, Aguiar, Jae, Juan (+ Juan no Ódio).
+  - **Culto do Medo (2):** Jaser, Jaser Desassombrado.
+  - **PSIKOLERA (5, a banda inteira):** Eloy, Cindy, Caio, Franco, Alê.
+  - **Vampiros (2):** Raziel, Sabara.
+  - **A Vigília (5 + formas):** Bran, Maedb, Fergus, Marban, Aed (+ Inquebrável, Assombrações, Tuatha).
+  - **Ordo Calamitas (2):** Celestine, Gaius. **Relíquias (2):** Ferreiro, Magistrada.
+  - **Outro Lado (2):** Carniçal, Quibungo.
+  - Já têm cena própria (44): Arthur, Joui, Kaiser, Dante, Erin, Aghata, Arnaldo, Calisto (SDOL), Zuri, Dara, Kian,
+    Nubi, Kemi, Amalia, Labirinto, Cristino, Alvira, Velisar, Zéfero, Mael, Gwayne, Eileen, a Ordo Calamitas da v5.33
+    (Cascadia, Cornelius, Karise, Marcellus, Faustus, Marius, Remus, Veritus, Veritus no Rancor, Nero), O Diabo, Deus da Morte, Anfitrião,
+    Estrangeiro, Amigo, Degolificada, Espreitador, Mosto.
+- [ ] **Kits que fogem da ficha da wiki** (30 conferíveis pelo `membros.json`; 15 com falta; a maioria das faltas são
+      traços de RPG — Agilidade, Saque Rápido, Afinidade Elemental — que não viram golpe). Os que pesam:
+  - [x] **Xande** — corrigido o diagnóstico: as cinco habilidades que ele já tinha SÃO rituais da ficha (Amaldiçoar
+    Arma, Polarização Caótica, Tela de Ruído, Velocidade Mortal, Cicatrização); faltavam os outros. **Refeito
+    (2026-12-12):** △ + × **Descarnar** (ritual de Sangue: quatro cortes e a HEMORRAGIA SEVERA, 7/s por 5 s; o
+    `ritualCuts` ganhou `bleed`), passivas **Lâmina Maldita** (`cursedBlade`: +15% no físico com o taco amaldiçoado)
+    e **Eu Já Sabia** (`iKnewIt`), e o especial próprio **Por Eles** (`chaosRide`, `combat/specials/xandeSpecials.js`:
+    o Sopro do Caos corre pelo chão, o redemoinho ergue a presa, a Polarização a segura no ar, três passadas de skate
+    com os rastros da Velocidade Mortal e a tacada com o taco vermelho de Sangue). Ficam de fora (sem golpe): Tecer
+    Ilusão, Cinerária, Perturbação, Armadura de Sangue e Luz.
+    Balanço (foco, 167 e 186 lutas): **60% → 59%** sem mexer no `BALANCE.xande` (1.05/0.97; antes 42%). O especial
+    acerta pouco contra a CPU (ela esquiva ou interrompe na preparação, de propósito); o alcance de início dele e do
+    Mosto ficou em alcance + 1 m (antes + 4 m, a CPU gastava no vazio).
+  - [x] **Gal** (2026-12-12): △ + × **Amaldiçoar Arma** (as duas lâminas com Conhecimento, 8 s), frente + □ **Sugada
+    Mortal** (`vitalDrain`: um fio dourado tira 6% da VIDA MÁXIMA do alvo até o fim do round, acumula 2×; o efeito é
+    PROPOSTA — na série ele só sabe o ritual) e a passiva **Bênção Maldita Discente** (`cursedBlessing`: os 5 primeiros
+    acertos físicos de cada round são críticos ×1,3). Bateria (foco, 186 lutas): **46%** (antes 52%; `BALANCE.gal_sal` fica).
+  - [x] **Kian** (2026-12-12): passivas **Imortalidade** (`immortality`: uma vez por PARTIDA o golpe fatal só o derruba e
+    ele levanta com 20% da vida), **Físico Sobrenatural** (`thickSkin`: menos empurrão e menos desgaste na defesa) e
+    **Entidade Amaldiçoada** (`trueConjuring`: rituais 15% mais baratos). O Segredo do Outro Lado ficou de fora
+    (narrativo: transforma quem ouve em Existido). Bateria (foco, 186 lutas): **62%** (antes 59%; `BALANCE.kian` 0.86 fica).
+  - **Dante** (10 de 29, muitos rituais na ficha): faltam Eco Espiral "Eco Dolor", Mergulho Mental "Inferno",
+    Derreter Criaturas "Brute", Terceiro Olho, Leitura Psíquica, Paradoxo, Invocação de Criatura e Disparo de Energia
+    Concentrada — escolher 1–2 que troquem uma habilidade menos marcante.
+  - Menores: Joui (Ataque Volátil/Destruidor), Kaiser (a C.R.I.S), Beatrice (Descarnar).
+  - Falsos alarmes conferidos: Kemi (o Disparo Espiral é o especial "Contrato de Morte") e Aghata (amaldiçoar balas é o
+    serviço que ela vende, não golpe).
+  - **Sem ficha no `membros.json`** (64; gerado em 2026-10-16, antes de Vigília, Vampiros, PSIKOLERA, Ordo Calamitas,
+    Outro Lado…): esses foram feitos já com as notas do cânone no cabeçalho de cada kit (`lore/A-VIGILIA.md`,
+    `lore/EQUIPES-HEXATOMBE.md`, `lore/ORDO-CALAMITAS-KITS.md`). Para conferir do mesmo jeito: `npm run lore` de novo.
+  - Nunca passaram pelos Kits Refeitos (v5.33/v6.5/v6.6/v6.7): Arthur, Dante, Kian, Nubi, Gal, Xande, Guizo, Juan,
+    Jae, Aguiar, Damir, Artemis, Cristino e os mais novos (PSIKOLERA, Vampiros, Vigília).
+
+## Enigma do Medo melhorado e o primeiro Transtornado (pedido do dono, 2026-12-12)
+> "faça melhorias nos kits dos personagens de enigma do medo e comece a fazer personagens da equipe dos transtornados".
+- [x] **Rivalidades do cânone no Enigma do Medo** (passivas genéricas novas, valem para qualquer kit):
+      `rivalry` em `passives.js` (+15% de dano contra ids listados) e `fearless.except` no `Fighter.js` (o medo volta
+      contra ids listados). Calisto (EDM) bate +15% no Jaser e no Desassombrado ("VINTE ANOS DE OBSESSÃO"); o Jaser
+      perde o "NÃO EXISTE MEDO" contra a Mia e a Mia do Outro Final ("ISSO NUNCA ACONTECE!"). O "Puxão da Língua"
+      do Raziel virou `tongueLash` com texto configurável (`label`), reusado no Mosto.
+- [x] **MOSTO jogável** (Transtornados; `characters/mosto.js`, forma `mosto_sem_mascara.js`): pesado (vel. 7.0), cutelo
+      no físico, □ Arame Dourado (sangra), △+L2 Sem Ingresso, Não Entra (agarrão de segurança de boate), △+□ "Vem."
+      (arame puxa e o cutelo desce), R2+△ Carnear (quebra defesa, +50% em quem está caído), R2+× Monstro (6 s de golpes
+      +15% com sangramento e armadura de 3 golpes); passivas pele grossa, mão pesada, ÓDIO DO SINO (fúria abaixo de 30%)
+      e rivalidade com o Dalmo/Colosso ("COLOSSO..."). Especial **Eu Vim Te Buscar**; Transformação **Sem Máscara**
+      (cena nova `unbag` em `maskTransform.js`: puxa o saco de pão, papel voando, o olho vermelho) → forma com a
+      **Trocação Justa** (larga o cutelo e troca socos, como no cânone). Falas de vitória contra o elenco inteiro em
+      `config/victoryMosto.js`, falas de luta, intro, agarrão, pose de vitória `vic_mosto`, loja (faixa 250).
+- [x] **Modelo do Mosto** (`tools/blender/char_mosto.py` → `public/models/mosto.glb`): corpulento, avental de açougueiro
+      manchado com a MÃO de sangue na barriga, jeans azul-acinzentado, saco de pão com os dois furos e o arame dourado
+      enrolado (`prop_bag`); por baixo o rosto da arte — o lado direito todo costurado, o olho esquerdo um buraco de onde
+      saem os arames (`prop_unmasked`, só aparece sem o saco), íris vermelha. Tatuagem no braço esquerdo, costuras pelo
+      corpo. Texturas em `textures.js` (`face_mosto`, `bag_mosto`, `apron_mosto`…). Retrato do Sobre/VS gerado.
+- [x] **Balanço do Mosto** (foco, 186 lutas por rodada): 26% com 1.0/1.0 → 65% com 1.2/0.88 → **48%** com
+      `BALANCE.mosto` 1.12/0.93.
+- [ ] Próximos Transtornados: **Giovanni Opspor** (líder, gaiola de espinhos), **Cleo Brisa** (9 mm e pé de cabra) e
+      **Tarrafa** (Arpão do Pescador) — ler a página e 3–4 artes de cada um antes.
+- [ ] Polir o modelo do Mosto no Blender MCP (está jogável; ombros/braços ainda de boneco, mãos simples).
+
+## Mia, Lupi e Jaser melhorados (pedido do dono, 2026-12-12)
+> "veja o to-do e veja as atualizações que precisam ser feitas imediatas… melhore os personagens que foram adicionados
+> recentemente, que é a Mia, o Lupe e o desassombrado Jazer". Artes conferidas na galeria da wiki antes de mexer
+> (Lupi: retrato, arte conceitual, capa e fogueira; Mia: 2 retratos de diálogo, arte com o pé de cabra, sprite, capa;
+> Jaser: retrato adulto, sprite, arte conceitual, Desassombrado).
+- [x] **Lupi refeito** (`models/lupi.js`): marrom-chocolate (era alaranjado), focinho/bochechas/peito/patas creme, as
+      "sobrancelhas" claras de husky, olhos grandes com brilho, peito felpudo em tufos, cabeça maior, pernas mais
+      grossas, corpo menos comprido e a cauda peluda em FOICE com a ponta branca (o rabo caía para baixo: sinal invertido
+      na rotação, também no modelo antigo). Com medo continua agachando, deitando as orelhas e descendo o rabo.
+- [x] **Lupi mais presente na luta**: a mordida sozinha passou de 22% a cada 7 s para 35% a cada 5 s, dano 12 → 15.
+- [x] **Mia nas cores das artes do jogo** (`char_mia.py`): jaqueta CINZA-CHUMBO com o vivo LARANJA, camiseta BRANCA e
+      calça quase preta (o azul-marinho e o jeans azul vinham só da capa, com a luz azul). Retrato do Sobre/VS refeito.
+- [x] **Jaser** (`char_jaser.py`): o alto ESPETADO e bagunçado (56 pontas abrindo para os lados; antes lia como corte
+      de cuia), a MECHA BRANCA por cima, visível de frente, e as ORELHAS PONTUDAS do retrato. Retratos do Jaser e do
+      Desassombrado refeitos.
+- [x] **Balanço** (bateria focada, 184 lutas cada contra os 92 outros): Mia 36% (com 1.1/0.95) e Jaser 37% (sem ajuste)
+      → Visão do Jaser a cada 13 s (era 16) e três rodadas: com 1.2/0.9 e 1.12/0.92 deu Mia 59% e Jaser 64%; ficou
+      `BALANCE.mia` 1.15/0.93 → **52%** e `BALANCE.jaser` 1.06/0.96 → **61%** (ruído de ±4% com 184 lutas).
+- [ ] O Desassombrado como forma selecionável ainda não tem linha própria no `BALANCE` (usa 1.0/1.0); medir.
+- [ ] Bateria do Calisto (as duas versões), que segue pendente desde a v6.7.0.
+- 🐞 **Achado nesta sessão (já corrigido):** `src/render/grade.js` estava com 0 bytes no disco (o jogo nem abria: "does
+  not provide an export named NEUTRAL") e dois objetos do Git estavam vazios (`src/anim/clips.js` e
+  `src/ai/CpuController.js` no commit fa1283d). Os dois arquivos do disco estavam íntegros (o hash bate com o commit):
+  os objetos foram recriados a partir deles e o `git fsck` passou limpo. Os vazios estão guardados no scratchpad
+  (`git-empty-bak`). A causa provável é uma gravação interrompida em 11/12 por volta das 11h55–12h41.
+
+### Personagens que podem entrar (levantamento de 2026-12-12, pela regra de fechar equipes)
+- **Elizabeth Webber** — fecha a **Força D** (Desconjuração); já sugerida neste TODO.
+- **Transtornados** (Cristino e Mosto no jogo): faltam Giovanni Opspor (líder, gaiola de espinhos), Cleo Brisa (pistola
+  9 mm e pé de cabra) e Tarrafa (o Arpão do Pescador). Notas em
+  `lore/EQUIPES-HEXATOMBE.md`.
+- **Couraças** (futuro, pedido de 2026-11-13): os donos do Ferro Velho; falta ler a wiki da equipe e de cada membro.
+- **Enigma do Medo**: com Mia, Jaser e as duas versões do Calisto no jogo, o elenco do jogo pede o **Abraão Strach** e a
+  **Sofia** (a decidir com o dono; ler a wiki antes).
+
 ## Revisão geral pós-lançamento da v6.0.0 (pedido do dono, 2026-12-07)
 > Só registrado: o dono pediu para NÃO executar ainda. Cada item foi conferido no código (o arquivo está anotado);
 > o que depende de decisão de design está como **A decidir** (PROPOSTA, sem decisão tomada). Regras do pedido: não

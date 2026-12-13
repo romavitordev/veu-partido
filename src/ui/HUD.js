@@ -25,7 +25,7 @@ export function hpBarOf(f) {
   const d = f.def;
   if (d.hpBar) return d.hpBar;
   const teams = [d.origin, ...(d.teams || [])];
-  if (teams.includes('Vampiros')) return f.findBuff && f.findBuff('awakened') ? VAMP_BLOOD : VAMP_BAR;
+  if (teams.includes('Vampiros') && !d.sacrifice) return f.findBuff && f.findBuff('awakened') ? VAMP_BLOOD : VAMP_BAR;
   if (!d.form && teams.includes('Ordo Calamitas')) return ORDO_BAR;
   return null;
 }

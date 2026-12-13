@@ -61,14 +61,23 @@ function rawHeight(x, z) {
 // as construções ficam em PLATÔS: o chão em volta de cada casa/torre é achatado na altura do centro dela
 const PADS = [];
 export function campoHeight(x, z) {
-  let h = rawHeight(x, z);
+  const h = rawHeight(x, z);
+  // os platôs se MISTURAM com peso w⁸ (o mais forte manda, sem degrau onde dois se encontram). Antes, um por cima do
+  // outro: o da Ferraria, no morro, desfazia o do celeiro vermelho e a colisão ficava enterrada de um lado e
+  // flutuando do outro (bugs de colisão relatados pelo dono, 2026-12-11)
+  let W = 0;
+  let sw = 0;
+  let sh = 0;
   for (const p of PADS) {
     const d = Math.hypot(x - p.cx, z - p.cz);
     if (d >= p.r + 3) continue;
     const w = 1 - smooth(p.r, p.r + 3, d);
-    h = h * (1 - w) + p.h * w;
+    if (w > W) W = w;
+    const k = w ** 8;
+    sw += k;
+    sh += k * p.h;
   }
-  return Math.max(0, h);
+  return Math.max(0, sw > 0 ? h * (1 - W) + (sh / sw) * W : h);
 }
 
 // os BAIRROS se afastam do anel ("mais aberto"): cada grupo de peças anda junto (o relevo entre elas não muda), na
@@ -140,6 +149,8 @@ for (let i = 0; i < 5; i++) {
   block({ name: `estatua_${i}`, cx, cz, hw: 0.35, hd: 0.3, rot, top: 4.6, mat: 'estatua' }, { type: 'statue' });
 }
 
+const FIELD_PADS = []; // platôs extras (os campos de tocos do Bosque), além dos de cada peça
+
 // ================================================================ OS BAIRROS, pelo MAPA OFICIAL visto de cima (o dono mandou
 // as artes em 2026-12-11: "Santo Berço", o close do "Bosque da Provação" e a versão destruída). No mapa: o Labirinto
 // (a névoa) um pouco acima do meio; o MORRO das Minas com o paredão e a caverna a noroeste; a Fazenda ao norte (as
@@ -152,11 +163,16 @@ for (let i = 0; i < 5; i++) {
 // --- FAZENDA (norte): o celeiro grande (comprido, norte–sul), o celeiro vermelho, feno, cercas e as plantações
 house('celeiro_grande', -9, -28, HALF_PI, [4, 2], 1, 2.0, { wood: true, barn: true, roof: 'brown', walls: 'wood' });
 house('celeiro_vermelho', -22, -20, -0.35, [4, 2], 1, 1.8, { wood: true, barn: true, roof: 'red', walls: 'wood' });
-block({ name: 'feno_1', cx: -14.6, cz: -19.6, hw: 0.9, hd: 0.7, top: 1.1, mat: 'feno' }, { type: 'block', mat: 'hay' });
+block({ name: 'feno_1', cx: -13.2, cz: -19.2, hw: 0.9, hd: 0.7, top: 1.1, mat: 'feno' }, { type: 'block', mat: 'hay' });
 block({ name: 'feno_2', cx: -15.4, cz: -23.4, hw: 0.9, hd: 0.7, rot: 0.2, top: 2.2, mat: 'feno' }, { type: 'block', mat: 'hay', stack: 2 });
 block({ name: 'feno_3', cx: -3.6, cz: -21.2, hw: 0.9, hd: 0.7, rot: -0.3, top: 1.1, mat: 'feno' }, { type: 'block', mat: 'hay' });
 for (const [i, x0, z0, len, rot] of [[1, -22, -35, 11, 0], [2, -27.5, -31.5, 7, HALF_PI], [3, 3, -36.5, 9, 0], [4, 7.5, -33, 7, HALF_PI]]) {
-  block({ name: `cerca_${i}`, cx: x0, cz: z0, hw: len / 2, hd: 0.08, rot, top: 1.0, mat: 'madeira' }, { type: 'fence' });
+  // em trechos de ~1,6 m: cada um assenta no chão dele (a cerca inteira reta ficava enterrada/flutuando no degrau)
+  const n = Math.max(1, Math.round(len / 1.6));
+  for (let k = 0; k < n; k++) {
+    const u = -len / 2 + (len * (k + 0.5)) / n;
+    block({ name: `cerca_${i}_${k}`, cx: x0 + u * Math.cos(rot), cz: z0 - u * Math.sin(rot), hw: len / n / 2, hd: 0.08, rot, top: 1.0, mat: 'madeira' }, { type: 'fence' });
+  }
 }
 deco({ type: 'crops', cx: -21.5, cz: -31.5, w: 10, d: 6 });
 deco({ type: 'crops', cx: 2.5, cz: -32.5, w: 8, d: 6 });
@@ -243,6 +259,7 @@ block({ name: 'portao_passarela', cx: GATE[0], cz: GATE[1], hw: 3.2, hd: 0.6, ro
     // as toras deitadas em volta do campo (degrau baixo: pisável)
     const W2 = (cols * 3.4) / 2 + 1.2;
     const D2 = (rowsN * 3.2) / 2 + 1.0;
+    FIELD_PADS.push({ cx: fx, cz: fz, r: Math.hypot(W2, D2) * 0.85 }); // o campo inteiro num platô (os tocos assentam)
     for (const [k, u, v, len, along] of [[0, 0, -D2, W2 * 1.6, true], [1, 0, D2, W2 * 1.6, true], [2, -W2, 0, D2 * 1.4, false], [3, W2, 0, D2 * 1.4, false]]) {
       if (f === 'o' && k === 3) continue; // a abertura para a trilha
       if (f === 'l' && k === 2) continue;
@@ -347,9 +364,40 @@ deco({ type: 'forest', near: 12, far: 60, seed: 8 });
 deco({ type: 'mist', cx: 0, cz: 0, r: 9 }); // os discos de névoa girando sobre o Labirinto
 
 // os platôs debaixo das construções (campoHeight)
+// platô embaixo de toda peça de colisão (casas, degraus de pedra, andaimes, toras, portão...), menos as árvores e os
+// tocos (soltos no chão) e as cercas (em trechos curtos que acompanham o relevo)
 for (const o of S) {
-  if (!/_corpo$/.test(o.name)) continue;
-  PADS.push({ cx: o.cx, cz: o.cz, r: Math.hypot(o.hw, o.hd) + 1, h: rawHeight(o.cx, o.cz) });
+  if (/^(bosquete|toco|cerca|tora)_/.test(o.name) || /_(telhado|sacada|varanda|passarela|patamar|viga)$/.test(o.name)) continue;
+  PADS.push({ cx: o.cx, cz: o.cz, r: Math.hypot(o.hw, o.hd) + 0.6, h: rawHeight(o.cx, o.cz) });
+}
+
+for (const p of FIELD_PADS) PADS.push({ ...p, h: rawHeight(p.cx, p.cz) });
+
+// platôs que se sobrepõem, de altura parecida, viram UM platô (mesma altura: a média ponderada pela área): os degraus de pedra das Minas,
+// a Torre com o andaime, as toras de cada campo de tocos. Sem isso, a mistura entre dois platôs vizinhos deixava rampas
+// íngremes entre eles e as peças ficavam meio enterradas
+{
+  // só junta grupos de ALTURA PARECIDA (até 0,6 m): o morro das Minas e o degrau da Fazenda continuam morros; os
+  // degraus de pedra ficam cada um no seu platô, em alturas diferentes
+  const G = PADS.map((p) => ({ w: p.r * p.r, h: p.h, items: [p] }));
+  const of = new Map(PADS.map((p, i) => [p, G[i]]));
+  const pairs = [];
+  for (let i = 0; i < PADS.length; i++) {
+    for (let j = i + 1; j < PADS.length; j++) {
+      const d = Math.hypot(PADS[i].cx - PADS[j].cx, PADS[i].cz - PADS[j].cz);
+      if (d < PADS[i].r + PADS[j].r + 1) pairs.push([d, PADS[i], PADS[j]]);
+    }
+  }
+  pairs.sort((x, y) => x[0] - y[0]);
+  for (const [, A, B2] of pairs) {
+    const ga = of.get(A);
+    const gb = of.get(B2);
+    if (ga === gb || Math.abs(ga.h - gb.h) > 0.6) continue;
+    ga.h = (ga.h * ga.w + gb.h * gb.w) / (ga.w + gb.w);
+    ga.w += gb.w;
+    for (const p of gb.items) { ga.items.push(p); of.set(p, ga); }
+  }
+  for (const p of PADS) p.h = of.get(p).h;
 }
 
 export const SANTO_BERCO_CAMPO_SURFACES = S;
@@ -371,7 +419,10 @@ export const SANTO_BERCO_CAMPO = {
     ...[[20, -8], [-24, -10], [-14, 22], [35, 24], [-40, -2], [30, 16], [16, -30], [-6, 20], [40, -4]].map(([x, z]) => ({ kind: 'caixote', x, z })),
     ...[[-22, -30], [-38, -30], [44, -20], [46, 30], [-42, 26], [52, -2], [-52, 10]].map(([x, z]) => ({ kind: 'pedra', x, z })),
   ],
-  movement: { doubleJump: true, mantle: true, mantleReach: 1.3, mantleTime: 0.3 }, // escalada: agarra beirada até a altura do ombro
+  // escalada (dono, 2026-12-11: "a movimentação de escalar paredes deve ser melhorada"): no ar agarra a beirada até
+  // ~1,9 m acima dos pés (os braços esticados); contra uma parede alta, um impulso de escalada por pulo (até 3,6 m);
+  // no chão, correndo contra um degrau de 0,6–1,3 m (fardo, muro, toco alto), sobe direto sem pular
+  movement: { doubleJump: true, mantle: true, mantleReach: 1.9, mantleTime: 0.3, vaultHeight: 1.3, wallClimb: 3.6 },
   lights: [
     ...SANTO_BERCO.lights.filter((L) => L.type !== 'point'),
     { type: 'point', color: 0xff7a2a, intensity: 22, distance: 9, pos: [FORJA.cx, campoHeight(FORJA.cx, FORJA.cz) + 1.6, FORJA.cz], flicker: true }, // a forja

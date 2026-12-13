@@ -24,6 +24,7 @@ export default {
   id: 'juan_odio',
   form: true,
   baseId: 'juan',
+  teams: ['Sacrifícios'], // o Juan já não é Escripta: Sacrifício / Mascarados (o dono, 2026-12-12; o Henri segue Escripta / Sacrifício / Mascarados)
   name: 'JUAN',
   element: 'intencao', // o Juan nasce ao tocar a Coroa de Espinhos em Hexatombe (o Henri, base, segue de Sangue)
   model: 'juan_odio',

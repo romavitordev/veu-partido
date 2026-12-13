@@ -302,6 +302,60 @@ export const maskTransform = {
       tl.add(1.5, () => world.audio.play('shhh', { volume: 1 }));
       tl.add(2.15, () => maskOn(true));
       total = 3.0;
+    } else if (scene === 'unbag') {
+      // MOSTO → SEM MÁSCARA (cânone: a Trocação Justa só vem depois de tirar o saco de pão): segura o saco pelas bordas,
+      // arranca e joga para o lado — o rosto que o Colosso destruiu aparece, o olho vermelho acende e ele urra
+      f.anim.play('hood_grab', { restart: true, duration: 0.5 });
+      lightTo = 2;
+      world.cameraRig.playShots([
+        faceClose(f, { dur: 1.1, from: 1.9, to: 1.5, side: 0.2, height: hy - 0.15, fov: 36 }),
+        faceClose(f, { dur: 1.0, from: 1.4, to: 1.0, side: -0.15, height: hy - 0.02, fov: 32 }),
+        lowAngle(f, { dur: 1.0, dist: 3.0, side: 0.7 }),
+      ]);
+      tl.add(0.25, () => world.specialBanner(f, sp, sp.name));
+      tl.add(0.9, () => {
+        f.anim.play('hood_pull', { restart: true, duration: 0.5 });
+        world.audio.play('swing', { volume: 0.6, pitch: 0.6 });
+      });
+      tl.add(1.2, () => {
+        for (const [p, v] of sp.swap || []) if (f.rig.props[p]) f.rig.showProp(p, v);
+        // o papel do saco rasgando: lascas pardas voando para o lado
+        world.fx.burst(head(), { count: 22, color: 0xb08a58, speed: 3.2, life: 0.8, size: 0.12, gravity: 6 });
+        world.audio.play('whip', { volume: 0.5, pitch: 0.6 });
+      });
+      tl.add(1.45, () => world.fx.flash(head(), { color: 0xff1a10, size: 0.8, life: 0.3 })); // o olho vermelho
+      tl.add(2.1, () => maskOn(true));
+      total = 3.0;
+    } else if (scene === 'rage') {
+      // CAÍTO → ÓDIO SUPRIMIDO (cânone: "ao explodir de raiva, assume uma forma demoníaca"; os braços abrem em cortes
+      // profundos, o sangue cristaliza no pescoço e nas mãos, ri e berra com a voz duplicada): curva-se segurando a
+      // cabeça, os dois braços rasgam de uma vez, o rosto troca (olhos pretos de íris vermelha) e ele urra
+      const elbow = (s) => f.rig.joints[s].getWorldPosition(new THREE.Vector3());
+      f.anim.play('madness_kneel', { restart: true, duration: 0.9 });
+      lightTo = 3;
+      world.cameraRig.playShots([
+        faceClose(f, { dur: 1.1, from: 1.8, to: 1.3, side: 0.25, height: hy - 0.25, fov: 36 }),
+        lowAngle(f, { dur: 1.0, dist: 2.6, side: -0.6 }),
+        faceClose(f, { dur: 1.0, from: 1.3, to: 0.95, side: -0.1, height: hy - 0.02, fov: 32 }),
+      ]);
+      tl.add(0.2, () => world.specialBanner(f, sp, sp.name));
+      tl.add(0.35, () => world.audio.play('heartbeat', { volume: 0.9, pitch: 0.8 }));
+      tl.add(1.05, () => {
+        // os cortes: os dois antebraços abrem de uma vez
+        for (const j of ['eL', 'eR']) world.fx.burst(elbow(j), { count: 30, color: 0xb00018, speed: 3.4, life: 0.6, size: 0.15, gravity: 7 });
+        world.audio.play('descarnar', { volume: 0.9, pitch: 0.9 });
+        world.cameraRig.shake(0.4, 0.2);
+      });
+      tl.add(1.3, () => {
+        for (const [p, v] of sp.swap || []) if (f.rig.props[p]) f.rig.showProp(p, v);
+        f.anim.play('taunt_roar', { restart: true, duration: 1.0 });
+        // a voz duplicada: dois urros desafinados um do outro
+        world.audio.play('fearGaze', { volume: 0.8, pitch: 0.7 });
+        world.audio.play('fearGaze', { volume: 0.6, pitch: 1.15 });
+        world.fx.flash(head(), { color: 0xff1a10, size: 0.9, life: 0.3 });
+      });
+      tl.add(2.1, () => maskOn(true));
+      total = 3.0;
     } else if (scene === 'hate') {
       // JUAN — ÓDIO DO DIABO (a arte "pose ultimate"): 1) ri baixo e corta o próprio antebraço com a Faca Predadora ·
       // 2) o sangue jorra e SOBE pelo braço, endurecendo nas garras (a faca cai e some no sangue) · 3) puxa o capuz
@@ -1013,7 +1067,10 @@ export const maskTransform = {
       world.fx.burst(f.chestPos(), { count: 50, color: col, speed: 5, life: 0.7, size: 0.3 });
       const bonus = sp.bonusHealth || 0;
       const baseRig = f.rig;
-      transform(f, sp.form, { duration: sp.duration, health: f.health + bonus, bonusHealth: bonus, banner: sp.formBanner });
+      // sp.exhaust (Caíto — Ódio Suprimido, cânone: "ao término da explosão, ele fica exausto"): a forma com tempo acaba e
+      // ele fica parado, ofegante, por sp.exhaust segundos
+      const onEnd = sp.exhaust ? (g) => { g.notify('EXAUSTO', true); g.stun(sp.exhaust, 'breath'); } : null;
+      transform(f, sp.form, { duration: sp.duration, health: f.health + bonus, bonusHealth: bonus, banner: sp.formBanner, onEnd });
       // o modelo base fica guardado para o próximo round: a máscara mostrada na cena tem que sair dele, senão o
       // personagem volta mascarado (a forma tem a máscara no próprio modelo)
       if (sp.prop && baseRig.props[sp.prop]) baseRig.showProp(sp.prop, false);

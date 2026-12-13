@@ -150,6 +150,12 @@ export function addVictoryClips(CLIPS, k) {
     // Aed: o arco erguido para o alto, a outra mão no peito (o bilhete guardado), a cabeça erguida
     vic_aed: pose({ sp: [-0.05, 0, 0], hd: [-0.2, 0.1, 0], sL: [-2.8, 0, 0.25], eL: [-0.2, 0, 0], sR: [-0.6, 0.6, -0.2], eR: [-1.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.12] }),
     // Cathal: as mãos na barriga, rindo para trás, o cutelo pendurado
+    // Mosto: parado, olhando por baixo do saco de pão, o cutelo pendurado e pingando na direita e o punho esquerdo fechado
+    // Caíto: o revólver apontado para cima, de lado, o queixo erguido e o sorriso de quem venceu sem merecer (o arrogante)
+    vic_caito: pose({ hip: [0, 0.25, 0.04], sp: [-0.06, 0.15, 0], hd: [-0.22, -0.25, 0.1], sR: [-2.5, 0.2, -0.35], eR: [-0.4, 0, 0], sL: [0.1, 0, 0.35], eL: [-0.5, 0, 0], lL: [-0.05, 0, 0.18], kL: [0.15, 0, 0], lR: [0.08, 0, -0.1], kR: [0.05, 0, 0] }),
+    // Damir (Hexatombe): de joelho só um, apoiado na bengala, a mão no estigma do peito e a cabeça baixa (a confissão)
+    vic_damir_hex: pose({ h: -0.42, sp: [0.25, 0, 0], hd: [0.45, 0, 0], sR: [-0.6, 0, -0.15], eR: [-0.5, 0, 0], sL: [-0.5, 0.25, 0.05], eL: [-2.0, 0, 0], lL: [-1.5, 0, 0.1], kL: [1.55, 0, 0], lR: [0.4, 0, -0.1], kR: [2.1, 0, 0] }),
+    vic_mosto: pose({ h: -0.03, sp: [0.12, 0, 0], hd: [0.12, -0.08, 0], sR: [0.1, 0.15, -0.2], eR: [-0.3, 0, 0], sL: [0.05, -0.1, 0.28], eL: [-0.9, 0, 0], lL: [-0.04, 0, 0.18], kL: [0.12, 0, 0], lR: [0.04, 0, -0.18], kR: [0.12, 0, 0] }),
     vic_cathal: pose({ sp: [-0.18, 0, 0], hd: [-0.35, 0, 0], sR: [-0.3, 0.3, -0.35], eR: [-1.6, 0, 0], sL: [-0.3, -0.3, 0.35], eL: [-1.6, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.05, 0, -0.16] }),
     // Tadg: a espada de pé na frente, as duas mãos no pomo, o queixo erguido (o ar de superioridade)
     vic_tadg: pose({ sp: [0.02, 0, 0], hd: [-0.18, 0, 0], sR: [-0.75, -0.3, 0.1], eR: [-1.0, 0, 0], sL: [-0.75, 0.3, -0.1], eL: [-1.0, 0, 0], lL: [0, 0, 0.1], lR: [0, 0, -0.1] }),

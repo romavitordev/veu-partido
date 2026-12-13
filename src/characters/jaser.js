@@ -222,8 +222,9 @@ export default {
   passives: [
     // A VISÃO (cânone: lembra de tudo o que vai acontecer): de tempos em tempos desvia sozinho de um golpe e o próximo
     // golpe dele vem mais forte (o chronoSense do Anfitrião, com o nome dele)
-    { type: 'chronoSense', cooldown: 16, window: 1.5, mult: 1.2, label: 'A VISÃO', buffName: 'JÁ ACONTECEU' },
+    // (v6.8: a cada 13 s, era 16 — o Jaser estava em 37% na bateria)
+    { type: 'chronoSense', cooldown: 13, window: 1.5, mult: 1.2, label: 'A VISÃO', buffName: 'JÁ ACONTECEU' },
     // NÃO EXISTE MEDO QUANDO SE SABE (cânone: incapaz de sentir medo): os atordoamentos de medo quase não o seguram
-    { type: 'fearless', max: 0.15, label: 'NÃO EXISTE MEDO' },
+    { type: 'fearless', max: 0.15, label: 'NÃO EXISTE MEDO', except: ['mia', 'mia_outro_final'], exceptLabel: 'ISSO NUNCA ACONTECE!' }, // v6.8: menos contra a Mia (cânone)
   ],
 };

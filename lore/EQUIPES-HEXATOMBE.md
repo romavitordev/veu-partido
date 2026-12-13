@@ -211,3 +211,19 @@ Fonte: página "Caio Teles" da wiki (infobox, Aparência, Personalidade, Biograf
 - Os donos do Ferro Velho; o cenário "Base dos Couraças" já está no jogo.
 - A equipe entra depois do Eloy e da Sabara.
 - Pendente: ler na wiki a página da equipe e de cada membro (aparência, armas, cenas de Hexatombe) e anotar aqui.
+
+
+## SACRIFÍCIOS (classe do jogo, 2026-12-12)
+Os estigmados que o Diabo escolheu, um por equipe do Hexatombe. No jogo viram a classe **Sacrifícios** (etiqueta extra
+no cartão; passiva O Estigma — PROPOSTA):
+- **Henri** (Mascarados) — Estigma do Desejo.
+- **Caíto Rocha** (PSIKOLERA) — Estigma do Rancor. 19 anos, magro, cabelo escuro liso até os ombros, delineador borrado,
+  piercings e brincos de lâmina, camiseta preta da banda com o setlist nas costas, munhequeiras e cinto de spikes,
+  calça cargo verde larga rasgada nos joelhos, coturnos; o revólver .38. Ameaçava se matar para conseguir o que queria;
+  protegido no globo da morte pelo ritual da Alê; tentou atirar no Henri sem bala; mordeu o pescoço do Eloy; morto pelo
+  Cristino. Poder de Sacrifício: forma demoníaca (Ódio Suprimido), exausto ao fim. Frase: "Tudo começa pelo Sangue, e
+  nada realmente termina até que Caíto dite o final."
+- **Damir Lukic** (Vampiros) — Estigma da Culpa. Preso na Dama da Culpa, perfurado para os Vampiros beberem; a boina do
+  Boris, a coleira de espinhos, o blazer roxo aberto sem camisa, descalço, o antebraço esquerdo enfaixado. Bebeu o
+  sangue da Alvira, confessou ("achava que era mais forte e poderoso do que realmente era") e foi devorado quando o sino
+  tocou; o estigma passou para o Raziel.

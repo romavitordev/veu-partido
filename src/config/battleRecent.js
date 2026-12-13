@@ -9,6 +9,10 @@
 
 export const BATTLE_RECENT = {
   critical: {
+    mosto: 'Não. Ainda não.',
+    caito: 'Ninguém encosta em mim! Ninguém! Eu PUXO esse gatilho!',
+    damir_hexatombe: '(apoia na bengala, sangrando do peito) ...Eu achava que era forte.',
+    mosto_sem_mascara: '(o olho vermelho não pisca) ...Colosso.',
     calisto: 'Tá. Respira. Café depois. Pensa agora.',
     calisto_enigma: 'Isso não estava na visão... ainda não acabou.',
     veritus: 'A Ordo não cai enquanto eu estiver de pé.',
@@ -63,6 +67,10 @@ export const BATTLE_RECENT = {
     tadg: 'Hm. De pé.',
   },
   special: {
+    mosto: 'COLOSSO... EU VIM TE BUSCAR.', // (cânone)
+    caito: '...até que EU dite o final.', // (cânone, a citação)
+    damir_hexatombe: 'Eu achava que era forte... que era poderoso.', // (cânone: a confissão)
+    mosto_sem_mascara: 'Trocação justa.',
     calisto: 'Os Sinais estão todos aqui. Decifrados.',
     calisto_enigma: 'Eu vou te esperar no Outro Final.', // (cânone)
     veritus: 'A gente não tava nessa Ordem pra lutar uns contra os outros!',
@@ -117,6 +125,8 @@ export const BATTLE_RECENT = {
     tadg: 'Hm.',
   },
   transform: {
+    mosto_sem_mascara: '(arranca o saco de pão; o arame dourado sai do olho que não existe mais) ...Mão.',
+    caito_odio: '(os braços abrem em cortes; ri com duas vozes) HAHAHAHA!',
     veritus_rancor: 'O Estigma acordou. O Trono lembra de mim.',
     carina_leone: 'Todos os Leone vivem dentro de mim!', // (cânone)
     luciano: 'Fernando, pode descansar. Eu assumo.',
@@ -143,6 +153,10 @@ export const BATTLE_RECENT = {
 
 export const BATTLE_REPLIES_RECENT = {
   critical: {
+    mosto: 'Hm.',
+    caito: 'Chora. Chora mais.',
+    damir_hexatombe: 'Senta. Acabou.',
+    mosto_sem_mascara: 'Ainda.',
     calisto: 'Sangue no papel? Isso borra a anotação.',
     calisto_enigma: 'Eu já vi a minha morte. A sua não me assusta.',
     veritus: 'Levanta. Ninguém fica pra trás na Ordo.',
@@ -197,6 +211,10 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: 'Arranhão.',
   },
   special: {
+    mosto: 'Não.',
+    caito: '(arregala os olhos e corre pro lado)',
+    damir_hexatombe: '...Que o sino toque, então.',
+    mosto_sem_mascara: '(aguenta o golpe de pé e cospe sangue) ...Mais.',
     calisto: 'Anotado. Página nova.',
     calisto_enigma: 'Isso também estava na profecia.',
     veritus: 'A Ordo aguenta. Eu aguento.',
@@ -251,6 +269,10 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: '(ergue a espada, calado)',
   },
   transform: {
+    mosto: '...Monstro.',
+    caito: 'Ei... EI! Isso não tava no combinado!',
+    damir_hexatombe: 'Eu já vi coisa pior de dentro da dama.',
+    mosto_sem_mascara: '...Monstro.',
     carina: 'Mudou de forma. A minha mira continua a mesma.',
     rubens: 'Forma nova. Mesmo alvo.',
     beatrice: 'Quem é você agora? ...Eu também já fui outra pessoa.',

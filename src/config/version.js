@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.7.0';
+export const VERSION = '6.8.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,25 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.8.0',
+    date: '2026-12-12',
+    title: 'Sacrifícios do Hexatombe',
+    items: [
+      "NOVA CLASSE — SACRIFÍCIOS: os escolhidos do Diabo no Hexatombe carregam o ESTIGMA na pele; com a vida abaixo de 35% ele acende e o dano sobe 15%. São três: Caíto (do Rancor, PSIKOLERA), Damir (da Culpa, Vampiros) e Henri (do Desejo, Mascarados).",
+      "NOVO LUTADOR — CAÍTO ROCHA (PSIKOLERA): briga mal e sabe disso — revólver .38, coronhadas e coturno; Exigência (a arma na própria cabeça: ninguém quer perder o sacrifício), Globo da Morte (os espinhos o protegem e cortam quem bate), Descarregar o Tambor (cinco tiros e o *CLIQUE*), Covardia (some para longe). Especial EU DITO O FINAL e a Transformação ÓDIO SUPRIMIDO: garras, dentes e orelhas pontudas — e EXAUSTO quando passa.",
+      "NOVO LUTADOR — DAMIR DE HEXATOMBE (Vampiros): o Damir cansado, de boné e coleira de ferro, com a bengala, as cartas e o caderninho; a DAMA DA CULPA (a dama de ferro: intocável, e ao abrir os pregos furam todos — ele também) e o SANGUE DA ALVIRA (cura). Especial CONFISSÃO: \"SENTA.\" e três badaladas do sino.",
+      "NOVO LUTADOR — MOSTO (Transtornados): o açougueiro do saco de pão, com o cutelo e o arame dourado; Sem Ingresso, Não Entra, \"Vem.\", Carnear e Monstro. Especial EU VIM TE BUSCAR (o sino toca três vezes) e a Transformação SEM MÁSCARA, que larga o cutelo para a Trocação Justa.",
+      "MAPA NOVO (BETA) — SANTO BERÇO, CAMPO DE BATALHA: o vilarejo inteiro como campo aberto — o Labirinto Infinito no centro, a Fazenda, a Ferraria, as Minas, a Taverna, o Hotel, a Torre do Porteiro e o Bosque; dá para subir nos telhados, nos rochedos e na torre.",
+      "XANDE REFEITO: Descarnar (quatro cortes e hemorragia), Lâmina Maldita e o especial próprio POR ELES, com o skate, o redemoinho do Caos e a tacada de Sangue.",
+      "GAL E KIAN NO CÂNONE: o Gal amaldiçoa as lâminas, drena a vida máxima com a Sugada Mortal e acerta críticos com a Bênção Maldita; o Kian ganhou a Imortalidade (uma vez por partida levanta do golpe fatal), o Físico Sobrenatural e rituais mais baratos.",
+      "ENIGMA DO MEDO: o Calisto bate mais forte no Jaser (vinte anos de obsessão) e o Jaser volta a sentir medo da Mia. Lupi refeito (marrom, rabo em foice) e mordendo mais; a Mia nas cores das artes do jogo; o cabelo espetado e a mecha branca do Jaser. HENRI E JUAN agora aparecem como Sacrifício dos Mascarados.",
+      "CORREÇÃO: as chamas do lampião do Cristino não estouram mais a tela em chão claro (a Caatinga ao sol), e quem está queimando não fica todo branco a cada tique do fogo.",
+      "CRISTINO DESERTOR mais detalhado: olhos vermelhos acesos atrás dos óculos, as estrelas de espinho cor de brasa dos lados do chapéu, lágrimas de sangue e a barra do gibão em tiras.",
+      "DAMIR DE HEXATOMBE polido pela arte: blazer violeta gasto, calça cinza-chumbo e a coleira de ferro larga com duas fileiras de espinhos grandes.",
+      "BALANCEAMENTO (lutas entre CPUs): Mosto 48%, Xande 59%, Gal 46%, Kian 62%, Mia 52%, Jaser 61%, Caíto 50%, Damir 46%, Henri 52%.",
+    ],
+  },
   {
     v: '6.7.0',
     date: '2026-12-08',

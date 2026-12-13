@@ -18,9 +18,10 @@ export const STYLES = {
 };
 
 const STYLE_OF = {
-  balu: 'pesado', aguiar: 'pesado', aguiar_mutilador: 'pesado', dalmo: 'pesado', colosso: 'pesado', lirio: 'pesado', gal_sal: 'pesado',
+  balu: 'pesado', aguiar: 'pesado', aguiar_mutilador: 'pesado', dalmo: 'pesado', colosso: 'pesado', mosto: 'pesado', mosto_sem_mascara: 'pesado', lirio: 'pesado', gal_sal: 'pesado',
   joui: 'esgrima', joui_shinokage: 'esgrima', jae: 'esgrima', jae_x: 'esgrima', celestine: 'esgrima', cristino: 'esgrima', cristino_desertor: 'esgrima', juan: 'esgrima',
   kaiser: 'militar', verissimo: 'militar', arthur: 'militar', cristopher: 'militar',
+  caito: 'caotico', caito_odio: 'caotico', damir_hexatombe: 'elegante', // os Sacrifícios (2026-12-12): o Caíto briga sem técnica; o Damir conjura
   xande: 'caotico', guizo: 'caotico', guizo_et: 'caotico', guizo_bombado: 'caotico', guizo_velho: 'caotico', arnaldo: 'caotico', anfitriao: 'caotico', erin_caos: 'caotico', juan_odio: 'caotico',
   // os que estavam no padrão (2026-11-01): agentes de arma controlados, quem luta de faca no ritmo da esgrima, as criaturas
   // e o Diabo pesados ou caóticos, os conjuradores elegantes

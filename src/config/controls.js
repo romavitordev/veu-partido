@@ -50,6 +50,7 @@ export const KEYBOARD_LAYOUTS = {
     select: ['Tab'],
     start: ['Escape'],
     interact: ['KeyE'], // Outro Lado: portas, baús, gavetas (a Dungeon decide se vira defesa)
+    lock: ['KeyF'], // Campo de Batalha: liga/desliga a mira travada no adversário (como o R3)
   },
   // Jogador 2 — setas + teclado numérico (alternativas para notebook)
   // Jogador 2 — setas + teclado numérico, com o MESMO losango (8 △ · 4 □ · 6 ○ · 2 ×)
@@ -71,6 +72,7 @@ export const KEYBOARD_LAYOUTS = {
     pageL: ['PageUp'],
     pageR: ['PageDown'],
     start: ['Backspace'],
+    lock: ['Numpad5'], // Campo de Batalha: mira travada (o centro do losango numérico)
   },
 };
 
@@ -97,6 +99,8 @@ export const GAMEPAD_LAYOUT = {
   // B / ○ no Outro Lado: portas, gavetas e baús (na luta, só o baú e só SEGURANDO — o toque continua sendo o golpe físico).
   // v6.0.0 tinha passado para RT/R2; o dono pediu de volta no B na revisão pós-lançamento (2026-12-07).
   interact: [1],
+  // R3 no Campo de Batalha (camera/fieldCam.js): liga/desliga a mira travada no adversário, a qualquer distância
+  lock: [11],
 };
 
 export const GAMEPAD_DEADZONE = 0.25;

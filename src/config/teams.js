@@ -15,6 +15,10 @@ export const TEAM_COLORS = {
   'RelÃ­quias': '#d63c8c',
   'Outro Lado': '#7fa89a',
   'A Vigília': '#7a8aa8', // A Vigília (Treb Ciach, 890): o cinza-azulado das penas do corvo e da noite do Samhain (PROPOSTA)
+  // SACRIFÍCIOS (dono, 2026-12-12: "criar uma classe só para os Sacrifícios"): os estigmados do Hexatombe que o Diabo
+  // escolheu, um por equipe (Caíto da PSIKOLERA, Damir dos Vampiros, Henri dos Mascarados). É a 2ª equipe deles
+  // (teams), a 1ª segue a do Hexatombe; a cor é o osso do estigma gravado na pele (PROPOSTA)
+  'Sacrifícios': '#d8cdb4',
   'Ordo Calamitas': '#4a62e0', // a ordem de 67 d.C. (Celestine, Gaius, Amalia, Cornelius): azul-real, nenhuma outra usa
 };
 

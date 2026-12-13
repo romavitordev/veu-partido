@@ -21,7 +21,7 @@ export const BALANCE = {
   o_diabo: { dealt: 0.76, taken: 1.14 }, // 100 → 94 → 93 → 74 → 51% (focada) (o kit também perdeu vida, regeneração e roubo de vida) | v4.13: 42 → 39 → 37 → 22% → 41% (focada)
   kian: { dealt: 0.86 }, // 90 → 93 → 59 → 59% (+ kit: Inexistir e Escrita)
   kemi: { dealt: 0.97 }, // 56 → 54 → 63 → 43%
-  juan: { dealt: 1.06, taken: 0.95 }, // 62 → 65 → 46 → 57% | v4.13: 36 → 18% (o Henri; o Portador selecionável é a linha juan_odio) → 42% → 57%
+  juan: { dealt: 1.0, taken: 0.98 }, // v6.8 com o Estigma: 66% com 1.06/0.95 → 52% com 1.0/0.98 (189 lutas) | 62 → 65 → 46 → 57% | v4.13: 36 → 18% (o Henri; o Portador selecionável é a linha juan_odio) → 42% → 57%
   ferreiro: { dealt: 0.97 }, // 63 → 65 → 49 → 59%
   dante: { dealt: 0.94, taken: 1.02 }, // 86 → 59 → 56 → 57% | v4.13: 34% → 39% → 41% → 36%
   joui: { dealt: 1, taken: 0.97 }, // 73 → 59 → 48 → 48% | v4.13: 29% → 38% → 42% → 45%
@@ -42,6 +42,9 @@ export const BALANCE = {
   aghata: { dealt: 1.19, taken: 0.88 }, // 28 → 28 → 57 → 46% | v4.13: 32% → 50% → 46% → 41%
   estrangeiro: { dealt: 1.06, taken: 0.92 }, // 30 → 28 → 46 → 48% | v4.13: 61 → 67% → 67% → 46%
   arthur: { dealt: 1.16, taken: 0.9 }, // 25 → 24 → 48 → 52%
+  caito: { dealt: 1.16, taken: 0.86 }, // novo (2026-12-12, Sacrifício da PSIKOLERA): 13% com 1.0/1.0 → 79% com 1.35/0.8 → 50% (186 lutas)
+  damir_hexatombe: { dealt: 1.15, taken: 0.87 }, // novo (2026-12-12, Sacrifício dos Vampiros): 17% com 1.0/1.0 → 78% com 1.32/0.8 → 46% (183 lutas)
+  mosto: { dealt: 1.12, taken: 0.93 }, // novo (2026-12-12): 26% com 1.0/1.0, 65% com 1.2/0.88 → 48% (186 lutas de foco cada)
   cristino: { dealt: 1.08, taken: 0.97 }, // 48 → 57 → 42 → 35% | v4.13: 33% → 43% → 42% → 33%
   // v4.13 (39 personagens, 1482 lutas): entram os que ainda não tinham ajuste
   juan_odio: { dealt: 0.82, taken: 1.1 }, // 91 → 91% (a linha só passou a valer com a correção do balanceOf) → 58% → 61%
@@ -96,8 +99,9 @@ export const BALANCE = {
   gwayne: { dealt: 0.86, taken: 1.08 }, // 80% (sem ajuste) → ? | v6.7.0 (focada, 80 lutas): 59%
   eileen: { dealt: 1.15, taken: 0.9 }, // 32% (sem ajuste) → ? | v6.7.0 (focada, 80 lutas, com 1.06/0.96): 30% → 1.15/0.9
   maedb: { dealt: 1.13, taken: 0.92 }, // 23% (sem ajuste) → ?
-  mia: { dealt: 1.1, taken: 0.95 }, // nova (2026-12-06): PROPOSTA até a bateria
-  jaser: { dealt: 1.0, taken: 1.0 }, // novo (2026-12-06): PROPOSTA até a bateria
+  // v6.8 (2026-12-12, focada: 184 lutas cada contra os 92 outros): Mia 36% (com 1.1/0.95) e Jaser 37% (sem ajuste)
+  mia: { dealt: 1.15, taken: 0.93 }, // 36% → 59% com 1.2/0.9 (e o Lupi morde mais: 35% a cada 5 s) → 52% com 1.15/0.93
+  jaser: { dealt: 1.06, taken: 0.96 }, // 37% → 64% com 1.12/0.92 (e a Visão volta em 13 s) → 61% com 1.06/0.96
   fergus: { dealt: 1.18, taken: 0.89 }, // 17% (sem ajuste) → ?
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
   marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → ?

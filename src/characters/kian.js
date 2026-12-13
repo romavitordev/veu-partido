@@ -210,5 +210,11 @@ export default {
     // A ESCRITA: o Conhecimento escreve no corpo de quem ele marca (os "Marcados"); cada golpe deixa uma marca e, com 5,
     // a escrita detona — dano de Conhecimento que não dá para defender e um atordoamento curto (kianPowers.js)
     { type: 'kianScript', max: 5, burst: 30, stun: 0.3, time: 5 }, // balanceamento v3.32 (era 45 de dano e 0,5 s)
+    // IMORTALIDADE (cânone): uma vez por partida o golpe fatal só o derruba e ele levanta com 20% da vida
+    { type: 'immortality', hp: 0.2 },
+    // FÍSICO SOBRENATURAL (cânone: rápido, forte e resistente sem rituais): é empurrado menos e a defesa gasta menos
+    { type: 'thickSkin', name: 'Físico Sobrenatural', knockback: 0.7, chip: 0.75 },
+    // ENTIDADE AMALDIÇOADA (cânone: qualquer um conjura sem transcender perto dele): os rituais custam 15% menos sanidade
+    { type: 'trueConjuring', name: 'Entidade Amaldiçoada', mult: 0.85 },
   ],
 };

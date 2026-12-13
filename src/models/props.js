@@ -1080,18 +1080,81 @@ function scribbleGlow(mat, seed) {
 
 // CRISTINO DESERTOR (Transformação "Tocado pela Coroa"): o corpo todo coberto de rabiscos vermelhos e o RIFLE no lugar da
 // Socadeira (as artes do Desertor)
+// CRISTINO DESERTOR (artes "Arte Cristino Desertor em Hexatombe", de frente/de costas/com rifle; dono, 2026-12-12: "está
+// bom e bate com a referência, só quero mais detalhes"): as cores do modelo base ficam; por cima vêm as lentes vermelhas
+// ACESAS como olhos que brilham, as duas ESTRELAS DE ESPINHO cor de brasa dos lados do chapéu, as lágrimas de sangue,
+// a barra do gibão em tiras, os rabiscos da Coroa e o rifle. Nada aditivo: brilho emissivo moderado (o bloom estourava).
 export function addCristinoDesertorProps(rig) {
   addCristinoProps(rig, { rifle: true });
   const done = new Set();
   let seed = 5;
   rig.body.traverse((o) => {
-    // só o corpo (malhas com esqueleto, material toon): as armas e a chama do lampião ficam como estão
-    if (!o.isSkinnedMesh || o.userData.isOutline || !o.geometry.attributes.uv || !o.material.isMeshToonMaterial) return;
+    if (!o.isMesh || o.userData.isOutline || !o.material) return;
     const m = o.material;
-    if (done.has(m) || m.userData.glow) return;
+    if (done.has(m)) return;
     done.add(m);
+    const name = m.name || '';
+    if (name.endsWith('lens_cristino')) { // os olhos vermelhos atrás dos óculos
+      m.emissive = new THREE.Color(0xff1a10);
+      m.emissiveIntensity = 1.1;
+      m.userData.baseEmissive = { color: m.emissive.clone(), intensity: 1.1 };
+      m.needsUpdate = true;
+      return;
+    }
+    if (name.endsWith('spark_glow_cristino')) { o.visible = false; return; } // trocadas pelas estrelas grandes
+    // só o corpo (malhas com esqueleto, material toon): as armas e a chama do lampião ficam como estão
+    if (!o.isSkinnedMesh || !o.geometry.attributes.uv || !m.isMeshToonMaterial || m.userData.glow) return;
     scribbleGlow(m, (seed += 7919));
   });
+  const starMat = new THREE.MeshBasicMaterial({ color: 0xff7a26 });
+  for (const s of [1, -1]) {
+    const star = new THREE.Group();
+    for (let i = 0; i < 8; i++) { // oito espinhos em volta de um miolo: a estrela de espinhos das artes
+      const len = i % 2 ? 0.07 : 0.11;
+      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.012, len, 4), starMat);
+      const a = (i / 8) * Math.PI * 2 + 0.2;
+      sp.position.set(Math.cos(a) * len * 0.5, Math.sin(a) * len * 0.5, 0);
+      sp.rotation.z = a - Math.PI / 2;
+      star.add(sp);
+    }
+    star.add(new THREE.Mesh(new THREE.OctahedronGeometry(0.02), starMat));
+    star.position.set(s * 0.26, 0.1, 0.02);
+    star.userData.spin = s;
+    rig.sockets.head.add(star);
+    rig.props[s > 0 ? 'coronaStarL' : 'coronaStarR'] = star;
+  }
+  // as LÁGRIMAS DE SANGUE escorrendo de baixo das lentes pelas bochechas (o rosto da arte, riscado de vermelho)
+  const tearMat = new THREE.MeshBasicMaterial({ color: 0x7a0c0a, side: THREE.DoubleSide });
+  const tears = new THREE.Group();
+  for (const s of [1, -1]) {
+    for (let k = 0; k < 2; k++) {
+      const len = k ? 0.05 : 0.085;
+      const g = new THREE.PlaneGeometry(0.013 - k * 0.003, len);
+      g.translate(0, -len / 2, 0);
+      const t = new THREE.Mesh(g, tearMat);
+      t.position.set(s * (0.042 + k * 0.016), 0.143, 0.178 - k * 0.008);
+      t.rotation.set(-0.12, s * 0.35, s * 0.05);
+      tears.add(t);
+    }
+  }
+  rig.sockets.head.add(tears);
+  rig.props.bloodTears = tears;
+  // as TIRAS RASGADAS na barra do gibão ensopado (as artes de frente e de costas: a barra em farrapos)
+  const ragMat = new THREE.MeshToonMaterial({ color: 0x4a120c, side: THREE.DoubleSide });
+  const rags = new THREE.Group();
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + 0.3;
+    if (Math.abs(Math.sin(a / 2)) < 0.22) continue; // a frente aberta do gibão
+    const len = 0.07 + ((i * 37) % 5) * 0.018;
+    const g = new THREE.PlaneGeometry(0.045, len);
+    g.translate(0, -len / 2, 0);
+    const r = new THREE.Mesh(g, ragMat);
+    r.position.set(Math.sin(a) * 0.278 - 0.18, -0.15, Math.cos(a) * 0.2);
+    r.rotation.set(Math.cos(a) * 0.12, a, -Math.sin(a) * 0.12);
+    rags.add(r);
+  }
+  rig.sockets.hip.add(rags);
+  rig.props.hemRags = rags;
 }
 
 // DANTE (modelo próprio: tools/blender/char_dante.py): sem armas. As orelhas pontudas (prop_eartip) só aparecem de

@@ -38,7 +38,7 @@ const copyMelee = (m) => {
 // base (vida igual, especial de 250, transformação obrigatória) e fala pelas falas do personagem base (dialogues.js)
 const selectable = (form, extra) => ({ ...form, form: false, selectableForm: true, melee: copyMelee(form.melee), ...extra });
 
-export const juanPortador = selectable(juanOdio, { origin: 'Mascarados', teams: [] }); // (2026-11-20) a equipe Portadores saiu: o Juan é a versão do Henri
+export const juanPortador = selectable(juanOdio, { origin: 'Mascarados', teams: ['Sacrifícios'] }); // (2026-11-20) a equipe Portadores saiu: o Juan é a versão do Henri Sacrifício / Mascarados (o dono, 2026-12-12)
 // O DESASSOMBRADO (Enigma do Medo): dá para começar já livre, com o kit da forma (o Jaser chega nela na Transformação)
 export const jaserDesassombradoVersao = selectable(jaserDesassombrado, { origin: 'Culto do Medo', teams: [] });
 export const deusMorteReliquia = selectable(deusMorte, { origin: 'Relíquias', teams: [], relic: 'morte' });

@@ -13,7 +13,9 @@ from lib import merge
 from sculpt_lib import rod, Sculpt
 
 
-def shaggy(b, hc, H, mat, mat_under, *, long, seed):
+def shaggy(b, hc, H, mat, mat_under, *, long, seed, fringe=1.0, part=None):
+    """fringe: fração das mechas da franja que ficam (Caíto: poucas, a testa aparece); part: +1/-1 varre a franja
+    toda para um lado só (risca de lado). Os padrões mantêm o Calisto como era."""
     import bpy
     from mathutils.bvhtree import BVHTree
     random.seed(seed)
@@ -60,6 +62,9 @@ def shaggy(b, hc, H, mat, mat_under, *, long, seed):
         front = math.cos(phi)
         sx = 1 if math.sin(phi) >= 0 else -1
         th0 = random.uniform(0.0, 0.45)
+        skip = front > 0.55 and random.random() > fringe
+        if front > 0.55 and part:
+            sx = part
         if long:
             # a franja até o meio da testa; os lados cobrindo a orelha até a mandíbula; a nuca até a gola
             th1 = (1.18 + random.uniform(-0.2, 0.15) if front > 0.55 else 2.15 + random.uniform(-0.4, 0.15) if front > -0.3 else 2.25 + random.uniform(-0.35, 0.1))
@@ -89,7 +94,8 @@ def shaggy(b, hc, H, mat, mat_under, *, long, seed):
         if long and abs(math.sin(phi)) > 0.6:  # as pontas dos lados abrem um pouco (desgrenhado)
             for k in range(4, n + 1):
                 pts[k] = pts[k] + Vector((sx * 0.012 * H * (k - 3) / 4, 0, 0))
-        top.append(rod(pts, rad, 6, flat=(lambda p: (p - HC).normalized(), 0.7)))
+        if not skip:
+            top.append(rod(pts, rad, 6, flat=(lambda p: (p - HC).normalized(), 0.7)))
     # as pontas soltas no alto: poucas e curtas no SDOL; o topo espetado do Enigma
     for i in range(0 if long else 34):
         phi = random.uniform(-math.pi, math.pi)

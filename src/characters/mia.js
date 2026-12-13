@@ -47,7 +47,7 @@ export default {
   dodge: { style: 'default', distance: 4.8 },
   // o LUPI anda do lado dela a luta inteira (combat/companion.js: ground, o cão não sobe no ombro); scared: quando ela
   // apanha, ele se encolhe e deita as orelhas (cânone: medroso); às vezes morde sozinho (a passiva companionAttack)
-  companion: { kind: 'lupi', ground: true, scared: true, damage: 12, bleed: { dps: 2, duration: 1.5 }, element: 'conhecimento' },
+  companion: { kind: 'lupi', ground: true, scared: true, damage: 15, bleed: { dps: 2, duration: 1.5 }, element: 'conhecimento' },
   // o rastro dos últimos segundos, para o Déjà Vu (combat/miaPowers.js)
   trail: true,
 
@@ -243,6 +243,8 @@ export default {
   },
 
   passives: [
-    { type: 'companionAttack', chance: 0.22, interval: 7 }, // o Lupi morde sozinho às vezes (PROPOSTA)
+    // o Lupi morde sozinho quando ela acerta de perto (PROPOSTA). v6.8 (dono, 2026-12-12: "melhore o Lupi"): mais presente
+    // na luta — de 22% a cada 7 s para 35% a cada 5 s, e a mordida de 12 para 15
+    { type: 'companionAttack', chance: 0.35, interval: 5 },
   ],
 };

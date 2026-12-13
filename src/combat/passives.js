@@ -400,6 +400,13 @@ export const PASSIVES = {
       return victim && victim.def && (victim.def.id === 'anfitriao' || victim.def.id === 'amphitruo') ? passive.mult ?? 1.3 : 1;
     },
   },
+  // RIVALIDADE (genérica, v6.8): bate mais forte em ids específicos — as rixas do cânone (Calisto, o Obcecado, contra o
+  // Desassombrado da profecia que perseguiu por vinte anos; o Mosto contra o Colosso que desfigurou o rosto dele)
+  rivalry: {
+    damageMod({ victim, passive }) {
+      return victim && victim.def && (passive.ids || []).includes(victim.def.id) ? passive.mult ?? 1.15 : 1;
+    },
+  },
   // Raziel — Turno Extra: o finalizador abre a janela da ação extra (lido no acerto e em useAbility, Fighter.js)
   extraTurn: {},
   // Rubens — Surto Temporal: a 1ª habilidade do round abre a janela do Turno Extra (Fighter.useAbility)
@@ -540,6 +547,44 @@ export const PASSIVES = {
     },
   },
   // Guizo — Eu Já Sabia: resistência mental (rituais e golpes de Conhecimento doem menos)
+  // Xande — LÂMINA MALDITA (cânone: com Amaldiçoar Arma, ataca com a arma usando o Ocultismo): com a arma amaldiçoada,
+  // os golpes físicos pesam mais (PROPOSTA: o número)
+  cursedBlade: {
+    damageMod({ attacker, kind, passive }) {
+      return attacker && kind === 'melee' && attacker.findBuff && attacker.findBuff('curse') ? passive.mult ?? 1.15 : 1;
+    },
+  },
+  // BÊNÇÃO MALDITA DISCENTE (Gal Sal, cânone: conhece o resultado das 5 próximas tentativas e reorganiza os sucessos):
+  // os passive.hits primeiros golpes físicos que acertam em cada round já "sabiam" que iam acertar — crítico (×mult)
+  cursedBlessing: {
+    damageMod({ attacker, victim, kind, passive }) {
+      const max = passive.hits ?? 5;
+      if (kind !== 'melee' || !attacker || !victim || victim.state === 'block' || (attacker.blessingUsed || 0) >= max) return 1;
+      attacker.blessingUsed = (attacker.blessingUsed || 0) + 1;
+      attacker.notify(`BÊNÇÃO MALDITA ${attacker.blessingUsed}/${max}`, true);
+      return passive.mult ?? 1.3;
+    },
+  },
+  // IMORTALIDADE (Kian, cânone: virou uma entidade de Conhecimento; a Lâmina de Sangue na testa só o desacordou):
+  // uma vez por PARTIDA o golpe que o mataria o derruba e ele levanta com passive.hp da vida (Fighter.takeDamage)
+  immortality: {},
+  // O ESTIGMA (classe SACRIFÍCIO — dono, 2026-12-12; PROPOSTA a partir do Hexatombe: cada sacrifício carrega na pele o
+  // estigma das emoções que o Diabo escolheu, e o poder dele aflora no desespero): com a vida abaixo de passive.below o
+  // estigma ACENDE e todo o dano dele sobe passive.mult enquanto a vida estiver baixa (o aviso sai cada vez que acende)
+  stigma: {
+    damageMod({ attacker, passive, world }) {
+      if (!attacker || attacker.health > attacker.maxHealth * (passive.below ?? 0.35)) return 1;
+      if (!attacker.stigmaLit) {
+        attacker.stigmaLit = true;
+        const name = attacker.def.sacrifice && attacker.def.sacrifice.stigma;
+        attacker.notify(name ? `ESTIGMA ${name.toUpperCase()}` : 'O ESTIGMA ACENDE', true);
+        if (world) world.fx.burst(attacker.chestPos(), { count: 26, color: 0xb01020, speed: 2.6, up: 1.2, life: 0.7, size: 0.2 });
+      }
+      return passive.mult ?? 1.15;
+    },
+    // curou (ou começou outro round com a vida cheia): o estigma apaga e o aviso volta a valer
+    tick(f, passive) { if (f.stigmaLit && f.health > f.maxHealth * (passive.below ?? 0.35)) f.stigmaLit = false; },
+  },
   iKnewIt: {
     damageTakenMod({ element, passive, o }) {
       return element === 'conhecimento' || (o && o.element === 'conhecimento') ? passive.mult ?? 0.85 : 1;

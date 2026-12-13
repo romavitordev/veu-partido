@@ -2,6 +2,8 @@ import { addKaiserProps, addArthurProps, addJouiProps, addAghataProps, addGalSal
 import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps, addAedProps, addCathalProps, addTadgProps, addAedAssombracaoProps, addCathalAssombracaoProps, addTadgAssombracaoProps } from './vigiliaProps.js';
 import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroProps, addFaustusProps, addMariusProps, addRemusProps, addCascadiaProps, addCorneliusProps, addKariseProps, addMarcellusProps } from './ordoProps.js';
 import { addMiaProps, addMiaOutroProps, addCalistoEnigmaProps } from './miaProps.js';
+import { addMostoProps, addMostoSemMascaraProps } from './mostoProps.js';
+import { addCaitoProps, addCaitoOdioProps, addDamirHexProps } from './sacrificeProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
 import { preloadNpcModels } from './npcRig.js';
@@ -80,6 +82,9 @@ const BLENDER_MODELS = {
   arnaldo: { url: 'models/arnaldo.glb', props: addArnaldoProps }, // Arnaldo Fritz (Desconjuração/Calamidade)
   calisto: { url: 'models/calisto.glb' }, // Calisto Besatt (Sinais do Outro Lado): o casaco marrom, os papéis e a trança
   calisto_enigma: { url: 'models/calisto_enigma.glb', props: addCalistoEnigmaProps }, // Calisto (Enigma do Medo): a Interventus e a pistola (miaProps.js)
+  caito: { url: 'models/caito.glb', props: addCaitoProps }, // Caíto (PSIKOLERA, Sacrifício do Rancor): o .38 e os óculos (sacrificeProps.js)
+  damir_hexatombe: { url: 'models/damir_hexatombe.glb', props: addDamirHexProps }, // Damir no Hexatombe (Sacrifício da Culpa): a bengala e o caderninho
+  mosto: { url: 'models/mosto.glb', props: addMostoProps }, // Mosto (Transtornados): o cutelo (mostoProps.js); o saco de pão é o prop_bag do modelo
   anfitriao: { url: 'models/anfitriao.glb', props: addAnfitriaoProps }, // O Anfitrião (máscara fundida, cabos)
   verissimo: { url: 'models/verissimo.glb', props: addVerissimoProps }, // Senhor Veríssimo (Calamidade)
   jae: { url: 'models/jae.glb', props: addJaeProps }, // Park Jae-Yoon (Hexatombe)
@@ -113,6 +118,8 @@ const MODEL_VARIANTS = {
   aguiar_mutilador: { base: 'aguiar', props: addAguiarMutiladorProps }, // máscara do Mutilador Noturno
   jae_x: { base: 'jae', props: addJaeXProps }, // capuz do X
   colosso: { base: 'dalmo', props: addColossoProps }, // o escafandro e as Manoplas
+  mosto_sem_mascara: { base: 'mosto', props: addMostoSemMascaraProps }, // sem o saco de pão (o rosto desfigurado)
+  caito_odio: { base: 'caito', props: (rig) => { addCaitoOdioProps(rig); rig.showProp('ears', true); } }, // Ódio Suprimido: rosto e braços trocados + orelhas pontudas (sem o revólver nem os óculos)
   guizo_et: { base: 'guizo', props: addGuizoETProps },
   guizo_bombado: { base: 'guizo', props: addGuizoBombadoProps }, // Distorcer Aparência: a versão bombada
   guizo_velho: { base: 'guizo', props: addGuizoVelhoProps }, // Distorcer Aparência: a versão velha

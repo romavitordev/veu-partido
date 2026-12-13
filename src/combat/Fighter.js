@@ -158,6 +158,9 @@ export class Fighter {
     this.jacketUsed = false; // Jaqueta de Veríssimo: uma vez por round (damage.js)
     this.secretRound = false; // Segredo de Veríssimo contra o Kian: uma vez por round
     this.escapedDeath = false; // Escapar da Morte (Boris): uma vez por round
+    this.blessingUsed = 0; // Bênção Maldita (Gal): os 5 primeiros acertos de cada round
+    if (this.baseMaxHealth != null) { this.maxHealth = this.baseMaxHealth; this.health = this.maxHealth; this.baseMaxHealth = null; } // Sugada Mortal (Gal): só até o fim do round
+    this.vitalDrained = 0;
     this.unbreakableUses = 0; // INQUEBRÁVEL (Bran): quantas vezes já levantou neste round
     this.sceneUntil = 0; // ATOR (Arnaldo): a cena aberta pela finta e o Ato Final (passives.js actorScene)
     this.encoreUntil = 0;
@@ -314,7 +317,13 @@ export class Fighter {
       this.dodgeDmgAcc -= COMBAT.dodge.damagePerCharge;
       if (this.dodges < COMBAT.dodge.charges) this.dodges++;
     }
-    this.flash = 0.12;
+    // o flash branco do golpe: dano CONTÍNUO (fogo no chão, sangramento — pedacinhos de 1–7 várias vezes por segundo)
+    // pisca no máximo a cada 0,45 s; antes reacendia a cada tique e o lutador ficava BRANCO estourado no fogo do
+    // Cristino (dono, 2026-12-12)
+    if (dealt >= 8 || !(this.dotFlashCd > 0)) {
+      this.flash = 0.12;
+      if (dealt < 8) this.dotFlashCd = 0.45;
+    }
     // ACESA (a Existida, cânone: atacada, os olhos e a boca brilham em amarelo e ela fica agressiva e forte): cada golpe
     // recebido acende ou renova o brilho e o dano a mais
     const lit = dealt > 0 && this.health > 0 && (this.def.passives || []).find((p) => p.type === 'litWhenHit');
@@ -379,6 +388,18 @@ export class Fighter {
       this.notify('ESCAPAR DA MORTE', true);
       this.world.fx.burst(this.chestPos(), { count: 34, color: 0x8a8494, kind: 'smoke', speed: 3.5, life: 0.7, size: 0.26 });
       this.world.audio.play('perfectBlock', { volume: 0.8, pitch: 0.6 });
+      return dealt;
+    }
+    // IMORTALIDADE (Kian): uma vez por partida, o golpe fatal só o derruba — levanta com passive.hp da vida
+    const imm = this.health <= 0 && !this.sacrificeWin && !this.immortalUsed ? (this.def.passives || []).find((p) => p.type === 'immortality') : null;
+    if (imm) {
+      this.immortalUsed = true;
+      this.health = Math.max(1, Math.round(this.maxHealth * (imm.hp ?? 0.2)));
+      this.invuln = Math.max(this.invuln, 1.6);
+      this.notify('IMORTALIDADE', true);
+      this.world.fx.burst(this.chestPos(), { count: 44, color: 0xffd88a, speed: 4, up: 2, life: 0.9, size: 0.24 });
+      this.world.fx.ring(this.pos, { color: 0xffd88a, radius: 2.6, life: 0.6 });
+      this.world.audio.play('perfectBlock', { volume: 0.9, pitch: 0.45 });
       return dealt;
     }
     if (this.health <= 0 && this.lethalHook) {
@@ -566,8 +587,11 @@ export class Fighter {
     const mm = (this.def.passives || []).find((p) => p.type === 'mentalMaze');
     if (mm) time *= mm.stunMult ?? 0.6;
     // NÃO EXISTE MEDO (Jaser, cânone: o Desassombrado não sente medo): o susto não o segura
-    if (anim === 'fear' && hasPassive(this, 'fearless')) {
-      const fl = this.def.passives.find((p) => p.type === 'fearless');
+    // (v6.8, cânone: ao ver a Mia ele sente medo pela primeira vez — contra ela, fl.except, o susto pega inteiro)
+    const fl = anim === 'fear' && hasPassive(this, 'fearless') ? this.def.passives.find((p) => p.type === 'fearless') : null;
+    if (fl && (fl.except || []).includes(this.opponent?.def?.id)) {
+      this.notify(fl.exceptLabel || 'ISSO NUNCA ACONTECE!', true);
+    } else if (fl) {
       time = Math.min(time, fl.max ?? 0.15);
       this.notify(fl.label || 'NÃO EXISTE MEDO', true);
     }
@@ -774,6 +798,8 @@ export class Fighter {
     this.dash = null;
     this.mantle = null;
     this.airJumped = false;
+    this.wallClimbed = false;
+    this.vaultPush = 0;
     this.setVisible(true);
     this.setOpacity(1);
     this.hideRangedProps();
@@ -1072,6 +1098,7 @@ export class Fighter {
     if (this.rig.tickers) for (const t of this.rig.tickers) t(dt, this);
     if (this.def.inkStream) this.updateInkStream();
     this.glowClock = (this.glowClock || 0) + dt;
+    if (this.dotFlashCd > 0) this.dotFlashCd -= dt;
     if (this.flash > 0) {
       this.flash -= dt;
       this.rig.setTint(0xffffff, Math.max(0, this.flash / 0.12) * 0.8);
@@ -1614,8 +1641,10 @@ export class Fighter {
     } else if (inp.pressed.jump && this.tryAirJump()) {
       return;
     }
-    // ESCALADA (campo de batalha): no ar, indo contra uma beirada alcançável, agarra e sobe
-    if (!this.onGround && mag > 0.3 && this.tryMantle(dir)) return;
+    // ESCALADA (campo de batalha): no ar, indo contra uma beirada alcançável, agarra e sobe; no chão, correndo contra
+    // um degrau baixo, sobe direto; no ar contra uma parede alta, impulso de escalada
+    if (mag > 0.3 && this.tryMantle(dir, dt, mag)) return;
+    if (mag <= 0.3) this.vaultPush = 0;
 
     if (!this.onGround) {
       this.locoWas = 'air';
@@ -1791,13 +1820,44 @@ export class Fighter {
     return true;
   }
 
-  tryMantle(dir) {
+  tryMantle(dir, dt = 1 / 60, mag = 1) {
     const M = this.moveRules();
     const T = this.world.arena && this.world.arena.terrain;
-    if (!M || !M.mantle || !T || this.vel.y > 4 || this.riding) return false;
-    const L = T.ledge(this.pos, dir.x, dir.z, { reach: 0.9, minUp: 0.5, maxUp: M.mantleReach ?? 1.3 });
-    if (!L) return false;
-    this.mantle = { from: this.pos.clone(), to: new THREE.Vector3(L.x, L.y, L.z), t: 0, dur: M.mantleTime ?? 0.3 };
+    if (!M || !M.mantle || !T || this.riding || this.carryingProp) return false;
+    const ground = this.onGround;
+    if (!ground && this.vel.y > 4) return false;
+    const L = ground
+      ? (mag > 0.6 && M.vaultHeight ? T.ledge(this.pos, dir.x, dir.z, { reach: this.radius + 0.35, minUp: 0.6, maxUp: M.vaultHeight }) : null)
+      : T.ledge(this.pos, dir.x, dir.z, { reach: 0.9, minUp: 0.5, maxUp: M.mantleReach ?? 1.3 });
+    if (!L) {
+      this.vaultPush = 0;
+      // IMPULSO DE ESCALADA: no ar, empurrando contra uma parede cuja beirada ainda está alta demais, o corpo "anda"
+      // parede acima uma vez por pulo, o bastante para as mãos chegarem na beirada (aí a escalada normal agarra)
+      if (!ground && M.wallClimb && !this.wallClimbed && this.vel.y < 5) {
+        const W = T.ledge(this.pos, dir.x, dir.z, { reach: this.radius + 0.35, minUp: (M.mantleReach ?? 1.3) + 0.01, maxUp: M.wallClimb + Math.max(0, this.vel.y) * 0.1 });
+        if (W) {
+          this.wallClimbed = true;
+          const h = Math.max(0.4, W.y - this.pos.y - (M.mantleReach ?? 1.3) + 0.35);
+          this.vel.y = Math.min(11, Math.sqrt(2 * COMBAT.gravity * h));
+          this.vel.x *= 0.2;
+          this.vel.z *= 0.2;
+          this.yaw = Math.atan2(dir.x, dir.z);
+          this.anim.play('mantle', { restart: true, duration: 0.32, blend: 0.05 });
+          this.world.audio.play('land', { volume: 0.3, pitch: 1.5 });
+          if (this.world.fx && this.world.fx.burst) this.world.fx.burst(v2.set(this.pos.x + dir.x * 0.3, this.pos.y + 0.4, this.pos.z + dir.z * 0.3), { count: 6, color: 0xd8d0c0, kind: 'smoke', speed: 1, life: 0.3, size: 0.25 });
+        }
+      }
+      return false;
+    }
+    // no chão: só sobe depois de empurrar ~0,12 s contra o degrau (passar raspando não vira escalada)
+    if (ground) {
+      this.vaultPush = (this.vaultPush || 0) + dt;
+      if (this.vaultPush < 0.12) return false;
+      this.vaultPush = 0;
+    }
+    const upH = L.y - this.pos.y;
+    const dur = (M.mantleTime ?? 0.3) * Math.max(0.7, Math.min(1.4, 0.55 + upH * 0.4)); // mais alto, mais demorado
+    this.mantle = { from: this.pos.clone(), to: new THREE.Vector3(L.x, L.y, L.z), t: 0, dur };
     this.vel.set(0, 0, 0);
     this.yaw = Math.atan2(dir.x, dir.z);
     this.anim.play('mantle', { restart: true, duration: this.mantle.dur, blend: 0.04 });
@@ -3797,6 +3857,7 @@ export class Fighter {
       this.vel.y = 0;
       this.onGround = true;
       this.airJumped = false;
+      this.wallClimbed = false;
       this.airCombo = null;
     } else {
       this.onGround = false;

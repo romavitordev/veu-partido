@@ -75,7 +75,7 @@ export default {
     sound: 'chainThrow',
     hitSound: 'chainPull',
     // trás + □: Ativar Ereshkigal (habilidade com recarga própria; recarregando, sai a Corrente de Captura)
-    variants: { back: { ability: 'ativarEreshkigal' } },
+    variants: { back: { ability: 'ativarEreshkigal' }, forward: { ability: 'sugadaMortal' } },
   },
 
   abilities: [
@@ -182,6 +182,40 @@ export default {
       animTime: 0.4,
       color: 0xa7a3ad,
     },
+    {
+      // Amaldiçoar Arma com Conhecimento (cânone: amaldiçoou a Ereshkigal na invasão da Mansão Leone)
+      id: 'amaldicoarLaminas',
+      name: 'Amaldiçoar Arma',
+      input: 'carga+jump', // △ + × / Y + A
+      type: 'curseWeapon',
+      description: 'Amaldiçoa as duas lâminas com Conhecimento por 8 s: os cortes drenam a sanidade de quem toma e levam a vantagem do elemento.',
+      energyCost: 20,
+      cooldown: 18,
+      duration: 8,
+      props: ['bladeL', 'bladeR'],
+      element: 'conhecimento',
+      color: 0xffcf4a,
+    },
+    {
+      // Sugada Mortal (cânone: ele sabe o ritual mas nunca o usou na série; o efeito no jogo é PROPOSTA)
+      id: 'sugadaMortal',
+      name: 'Sugada Mortal',
+      input: 'ranged+forward', // frente + □
+      type: 'vitalDrain',
+      label: 'SUGADA MORTAL',
+      description: 'Um fio dourado sai do peito do alvo até a mão do Gal: a VIDA MÁXIMA dele cai 6% até o fim do round (acumula duas vezes).',
+      energyCost: 25,
+      cooldown: 16,
+      windup: 0.45,
+      range: 7,
+      arc: 40,
+      damage: 24,
+      maxCut: 0.06, // com o alvo de vida cheia o corte do teto também tira vida (≈ 90 no começo do round)
+      stacks: 2,
+      element: 'conhecimento',
+      color: 0xffcf4a,
+      ai: { max: 2 },
+    },
   ],
 
   // INJUSTIÇA — a cena do cânone (Desconjuração, ep. 6): o Controle Mental faz Joui ajoelhar numa reverência forçada,
@@ -243,5 +277,6 @@ export default {
     { type: 'precognition' },
     // a cura que cobra sanidade NÃO é mais passiva (pedido do usuário): só vale com a Ereshkigal ativada
     { type: 'meleeDrain', energyRatio: 1.5, giveEnergyToAttacker: true, whileBuff: 'ereshkigal' },
+    { type: 'cursedBlessing', hits: 5, mult: 1.3 }, // Bênção Maldita Discente (cânone): os 5 primeiros acertos do round são críticos
   ],
 };

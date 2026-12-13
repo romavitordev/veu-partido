@@ -225,6 +225,28 @@ def rock(name, pos, size, mat, rot_y=0.0, jit=0.12, layers=3):
 # ---------------------------------------------------------------- cores: as peças do kit leem um atlas 8 x 8 (colormap);
 # trocar a célula do UV troca a cor sem textura nova. Células (coluna, linha de cima para baixo):
 # telhado vermelho (0, 6-7); tábuas (5, 6-7) e vigas (4, 6-7) da parede de madeira; pedra (1, 4-5).
+def drape(name, x0, z0, w, dd, mat, lift=0.05, step=0.5):
+    """retângulo de chão (canteiro) que segue o relevo: grade de `step` m na altura do terreno + `lift`"""
+    bm = bmesh.new()
+    nx = max(1, int(math.ceil(w / step)))
+    nz = max(1, int(math.ceil(dd / step)))
+    vs = []
+    for j in range(nz + 1):
+        for i in range(nx + 1):
+            x = x0 - w / 2 + w * i / nx
+            z = z0 - dd / 2 + dd * j / nz
+            vs.append(bm.verts.new(B(x, height(x, z) + lift, z)))
+    for j in range(nz):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            bm.faces.new((vs[a], vs[a + nx + 1], vs[a + nx + 2], vs[a + 1]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        if f.normal.z < 0:
+            f.normal_flip()
+    return _obj_from_bmesh(name, bm, mat)
+
+
 def remap(o, mapping):
     """move os polígonos cujas UVs caem numa célula de `mapping` para a célula de destino (mesmo degradê)"""
     if not mapping:
@@ -395,9 +417,10 @@ for s in L['surfaces']:
         x, z = local(s, -1.6, 0.6)
         put('town', 'blade', (x, height(x, z), z), s['rot'], 3.0)
     elif t == 'rock':
-        # o paredão das Minas: pedra em estratos nas medidas do degrau (topo plano = onde se pisa); as peças de penhasco
+        # o paredão das Minas: pedra em estratos nas medidas do degrau (topo plano = onde se pisa), fundo no morro (2,5 m
+        # abaixo do centro: no lado de baixo da encosta a pedra não fica flutuando); as peças de penhasco
         # do Nature Kit saíram brancas no atlas, então a pedra é nossa
-        rock(f'{n}_rocha', (s['cx'], base - 0.8, s['cz']), (2 * s['hw'], top + 0.8, 2 * s['hd']), M['field'] if len(n) % 2 else M['stone'], rot_y=s['rot'], layers=4)
+        rock(f'{n}_rocha', (s['cx'], base - 2.5, s['cz']), (2 * s['hw'], top + 2.5, 2 * s['hd']), M['field'] if len(n) % 2 else M['stone'], rot_y=s['rot'], layers=4)
         for k in range(3):  # pedras soltas do kit em volta da base
             u, v = random.uniform(-1, 1) * s['hw'], (1 if k % 2 else -1) * (s['hd'] + 0.4)
             x, z = local(s, u, v)
@@ -501,7 +524,8 @@ for d in L['decor']:
     elif t == 'crops':
         # a plantação: canteiro de terra e fileiras de folhas
         x0, z0, w, dd = d['cx'], d['cz'], d['w'], d['d']
-        box(f'FLOOR_canteiro_{x0:.0f}', (x0, d['base'] + 0.02, z0), (w, 0.1, dd), M['soil'])
+        # o canteiro ACOMPANHA o chão (o retângulo reto ficava flutuando no degrau da Fazenda; print do dono, 2026-12-11)
+        drape(f'FLOOR_canteiro_{x0:.0f}', x0, z0, w, dd, M['soil'], lift=0.05)
         kind = 'crops_cornStageD' if x0 < 0 else 'crops_wheatStageB'
         for j in range(int(dd / 1.5)):
             for i in range(int(w / 1.3)):

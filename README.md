@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v6.7.0**.
+Versão atual do jogo: **v6.8.0**.
 
 > **Kits refeitos (v6.5.0):** nove personagens com kits que eram só buffs genéricos ganharam mecânicas próprias —
 > Veríssimo (ordens e flancos), Boris (carga segurada, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas
@@ -43,6 +43,12 @@ Versão atual do jogo: **v6.7.0**.
 > Os Cinco subiram acima das Escriptas na seleção. **Carniçal** refeito (Pancada Poderosa com salto, O Bote). No Outro
 > Lado, a rota nunca tem 3 salas pesadas seguidas e sempre dá um respiro antes do chefe; cenas de diálogo entre salas;
 > Sino Amaldiçoado e Jarro de Abelhas na Vigília de Samhain. `npm run smoke` roda o teste de fumaça no navegador.
+>
+> **Sacrifícios do Hexatombe (v6.8.0):** classe nova **Sacrifícios** (o Estigma acende abaixo de 35% de vida): **Caíto
+> Rocha** fecha a PSIKOLERA (revólver, Globo da Morte, Transformação Ódio Suprimido) e o **Damir de Hexatombe** fecha os
+> Vampiros (Dama da Culpa, especial Confissão); o Henri entra como Sacrifício dos Mascarados. **Mosto** abre os
+> Transtornados; **Xande** refeito; **Gal** e **Kian** no cânone; Mia, Lupi e Jaser pelas artes. Mapa beta **Santo
+> Berço — Campo de Batalha** (o vilarejo inteiro, com telhados e rochedos para subir).
 
 > Jogo **fan made**: projeto de fã sem fins lucrativos, baseado em *Ordem Paranormal* (Cellbit). Não é um jogo oficial.
 

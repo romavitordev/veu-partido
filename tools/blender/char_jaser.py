@@ -212,7 +212,8 @@ for i in range(150):
         t = k / n
         th = th0 + (th1 - th0) * t
         ph = phi + 0.14 * math.sin(i * 1.7) * t
-        r = 1.13 + 0.12 * math.sin(t * math.pi) + 0.36 * t ** 2 * lift
+        # v6.8: as pontas ABREM para fora (o cabelo espetado e bagunçado do retrato), menos no lado longo
+        r = 1.13 + 0.12 * math.sin(t * math.pi) + (0.36 if left else 0.58) * t ** 2 * lift
         pts.append(hp(ph, th, r))
         rad.append((0.03 - 0.028 * t ** 1.2) * H)
     if front > 0.7:
@@ -220,20 +221,29 @@ for i in range(150):
             pts[k] = pts[k] + Vector((0.006 * H * (k - 2) / 4, -0.02 * H * (k - 2) / 4, 0))
     piece = rod(pts, rad, 6, flat=(lambda p: (p - HC).normalized(), 0.65))
     (streak if white_side else strands).append(piece)
-# o topo espetado e bagunçado
-for i in range(24):
+# o topo espetado e bagunçado (v6.8: o dobro de pontas, mais compridas e abrindo para todos os lados, como no retrato
+# de diálogo e na arte conceitual — antes o alto lia como um corte de cuia)
+for i in range(56):
     phi = random.uniform(-math.pi, math.pi)
-    p0 = hp(phi, random.uniform(0.15, 0.6), 1.08)
+    p0 = hp(phi, random.uniform(0.1, 0.85), 1.08)
     nn = (p0 - HC).normalized()
-    tip = p0 + (nn * 0.9 + Vector((random.uniform(-0.4, 0.4), 0.6, 0.1))).normalized() * random.uniform(0.04, 0.075) * H
-    strands.append(rod([p0, p0.lerp(tip, 0.5), tip], [0.026 * H, 0.016 * H, 0.002 * H], 6))
+    tip = p0 + (nn * 1.0 + Vector((random.uniform(-0.35, 0.35), 0.35, 0.15))).normalized() * random.uniform(0.05, 0.1) * H
+    strands.append(rod([p0, p0.lerp(tip, 0.5), tip], [0.026 * H, 0.016 * H, 0.002 * H], 6, flat=(lambda p: (p - HC).normalized(), 0.6)))
 # garante a mecha branca bem visível: 5 mechas largas do lado direito, por cima da orelha
-for j in range(5):
-    phi = -1.3 - j * 0.09
-    pts = [hp(phi, 0.4 + j * 0.03, 1.24), hp(phi - 0.05, 0.8, 1.28), hp(phi - 0.08, 1.1, 1.32), hp(phi - 0.1, 1.36, 1.4)]
+# (v6.8: mais à frente e abrindo para fora, para aparecer também de frente, como no retrato)
+for j in range(6):
+    phi = -1.12 - j * 0.09
+    pts = [hp(phi, 0.4 + j * 0.03, 1.3), hp(phi - 0.05, 0.8, 1.42), hp(phi - 0.08, 1.1, 1.56), hp(phi - 0.12, 1.34, 1.74)]
     streak.append(rod(pts, [0.03 * H, 0.027 * H, 0.017 * H, 0.002 * H], 6, flat=(lambda p: (p - HC).normalized(), 0.65)))
 b.add('hair_strands', merge(*strands), hairm, region='head', subdiv=0)
 b.add('hair_streak', merge(*streak), white, region='head', subdiv=0)
+
+# ================================================================ ORELHAS PONTUDAS (v6.8; retrato de diálogo do Jaser adulto)
+for s in (1, -1):
+    base = Vector((s * 0.132 * H, 0.004 * H, hc.z + 0.012 * H))
+    E = Sculpt()
+    E.chain([base, base + Vector((s * 0.016 * H, 0.02 * H, 0.04 * H)), base + Vector((s * 0.03 * H, 0.036 * H, 0.072 * H))], [0.018 * H, 0.012 * H, 0.003 * H], step=0.5)
+    b.add(f'eartip_{"L" if s > 0 else "R"}', E.mesh(res=0.004, smooth=2, target=300), M['skin'], region='head', subdiv=0)
 
 import sculpt_lib
 sculpt_lib.hair_pass(b.parts, ['hair_jaser'], H, (HC.x, HC.y, HC.z))

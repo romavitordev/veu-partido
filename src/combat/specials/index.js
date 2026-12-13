@@ -1,5 +1,8 @@
 import { mistField } from './mistField.js';
 import { cinematicCombo } from './cinematicCombo.js';
+import { bellHunt } from './mostoSpecials.js';
+import { chaosRide } from './xandeSpecials.js';
+import { caitoFinale, damirConfession } from './sacrificeSpecials.js';
 import { teleportStrike } from './teleportStrike.js';
 import { ritual } from './ritual.js';
 import { erase } from './erase.js';
@@ -33,4 +36,4 @@ import { protectionCircle, twinArrows, weakPoint, hiveSwarm } from './vigiliaSpe
 // Para criar um tipo novo: { canStart(f, sp, world), start(f, sp, world) → {update(dt)→done, cancel()} }
 // Se acerta à distância sem projétil, defina também telegraph(f, sp) → aviso antes de conectar (ver telegraph.js).
 
-export const SPECIALS = { racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm };
+export const SPECIALS = { racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm, bellHunt, chaosRide, caitoFinale, damirConfession };

@@ -902,6 +902,28 @@ function caioSpatter(g, w, h, n, seed) {
   }
 }
 
+// MOSTO: cicatrizes e COSTURAS grossas (o pesponto preto atravessado nos rasgos mal fechados)
+function mostoStitches(g, w, h, n, seed) {
+  const rnd = seeded(seed);
+  g.lineCap = 'round';
+  for (let i = 0; i < n; i++) {
+    const x = rnd() * w, y = rnd() * h, a = rnd() * Math.PI, l = 24 + rnd() * 60;
+    const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l;
+    g.strokeStyle = 'rgba(110,40,34,0.7)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = 'rgba(230,170,150,0.55)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke();
+    if (rnd() < 0.6) {
+      g.strokeStyle = 'rgba(20,14,12,0.9)'; g.lineWidth = 1.4;
+      const k = Math.round(l / 7);
+      for (let j = 0; j <= k; j++) {
+        const px = x + (x1 - x) * j / k, py = y + (y1 - y) * j / k;
+        g.beginPath(); g.moveTo(px - Math.sin(a) * 5, py + Math.cos(a) * 5); g.lineTo(px + Math.sin(a) * 5, py - Math.cos(a) * 5); g.stroke();
+      }
+    }
+  }
+}
+
 // o rosto do Caio (a maquiagem preta, a sobrancelha cortada, os piercings e a barba rala) e as opções do face()
 function caioFace(g) {
   stubble(g, 'rgba(30,20,16,0.3)', 1100, { y0: 150, y1: 226, w: 74 });
@@ -968,6 +990,36 @@ const ALE_FACE = {
   brow: { angry: 0.1, thick: 2.4, color: '#c87a3a' },
   mouth: { mouthW: 13, smile: 3, lip: 'rgba(150,90,90,0.5)' },
 };
+
+// CAÍTO: o delineador borrado escorrendo, o piercing da sobrancelha e do lábio, o estigma do Rancor na testa; no Ódio
+// Suprimido (odio = true), os dentes afiados e o sangue cristalizado no queixo e no pescoço
+const CAITO_FACE = {
+  skin: '#e8cdb8',
+  eye: { iris: '#2a1a14', irisLight: '#5a3a28', w: 14, h: 7, tilt: 0.08, lid: 3.4 },
+  brow: { angry: 0.7, thick: 2.6, color: '#1a1214' },
+  mouth: { mouthW: 13, smile: -1, lip: 'rgba(120,70,74,0.55)' },
+};
+function caitoFace(g, odio) {
+  for (const s of [-1, 1]) { // o delineador: o contorno grosso e o borrão escorrendo
+    g.strokeStyle = 'rgba(14,10,12,0.9)'; g.lineWidth = 4;
+    g.beginPath(); g.ellipse(CX + s * 32, EYE_Y, 17, 9, 0, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = 'rgba(20,14,18,0.35)'; g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 8, 18, 10, 0, 0, Math.PI); g.fill();
+    g.strokeStyle = 'rgba(20,14,18,0.55)'; g.lineWidth = 2; g.lineCap = 'round';
+    for (const dx of [-7, 5]) { g.beginPath(); g.moveTo(CX + s * 32 + dx, EYE_Y + 10); g.lineTo(CX + s * 32 + dx + s, EYE_Y + 26 + Math.abs(dx)); g.stroke(); }
+  }
+  g.fillStyle = '#c8c8cc'; // os piercings: a argola na sobrancelha esquerda e no canto do lábio
+  g.beginPath(); g.arc(CX + 50, EYE_Y - 22, 2.4, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(CX + 9, MOUTH_Y + 4, 2.2, 0, Math.PI * 2); g.fill();
+  // o ESTIGMA DO RANCOR na testa: a marca vermelha em gancho
+  g.strokeStyle = odio ? 'rgba(230,20,24,0.95)' : 'rgba(170,20,26,0.85)'; g.lineWidth = 4; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(CX - 12, 62); g.lineTo(CX, 48); g.lineTo(CX + 12, 62); g.moveTo(CX, 48); g.lineTo(CX, 78); g.stroke();
+  if (!odio) return;
+  g.fillStyle = '#f4f0e8'; // os dentes afiados
+  for (let i = -4; i <= 4; i++) { g.beginPath(); g.moveTo(CX + i * 4.4 - 2.2, MOUTH_Y - 2); g.lineTo(CX + i * 4.4, MOUTH_Y + 6); g.lineTo(CX + i * 4.4 + 2.2, MOUTH_Y - 2); g.fill(); }
+  g.strokeStyle = 'rgba(150,0,10,0.95)'; g.lineWidth = 3; // o sangue cristalizado escorrendo do queixo
+  for (const dx of [-10, -2, 8]) { g.beginPath(); g.moveTo(CX + dx, MOUTH_Y + 6); g.lineTo(CX + dx + 1, 236 + Math.abs(dx) * 2); g.stroke(); }
+  for (const s of [-1, 1]) { g.strokeStyle = 'rgba(200,10,20,0.7)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(CX + s * 32, EYE_Y + 9); g.lineTo(CX + s * 33, EYE_Y + 44); g.stroke(); } // lágrimas de sangue
+}
 
 export const MATERIAL_TEXTURES = {
   // ---------------- KAISER: queimadura no lado ESQUERDO (x > 256)
@@ -2890,6 +2942,118 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 0.6, thick: 2.6, color: '#6a5444' },
     mouth: { mouthW: 13, smile: 3, lip: 'rgba(140,80,80,0.5)' },
   }),
+  // ---------------- DAMIR NO HEXATOMBE (o Sacrifício da Culpa; artes "Damir Lukic em Hexatombe"): sem o tapa-olho — a
+  // CICATRIZ de Calamidade cruzando o rosto por cima do olho direito (esbranquiçado), o rosto sujo de SANGUE seco
+  // escorrendo da testa, cortes nas maçãs e o cansaço fundo embaixo dos olhos
+  face_damir_hex: face((g) => {
+    g.fillStyle = 'rgba(214,208,200,0.8)'; // o olho direito (sob a cicatriz) esbranquiçado
+    g.beginPath(); g.ellipse(CX - 32, EYE_Y - 1, 6.5, 6, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(150,80,74,0.8)'; g.lineWidth = 5; g.lineCap = 'round'; // a cicatriz, da testa à bochecha
+    g.beginPath(); g.moveTo(CX - 62, EYE_Y - 44); g.quadraticCurveTo(CX - 34, EYE_Y, CX - 8, EYE_Y + 46); g.stroke();
+    g.strokeStyle = 'rgba(236,196,180,0.7)'; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(CX - 60, EYE_Y - 44); g.quadraticCurveTo(CX - 32, EYE_Y - 1, CX - 6, EYE_Y + 45); g.stroke();
+    g.fillStyle = 'rgba(70,40,40,0.22)'; // o cansaço
+    for (const s of [-1, 1]) { g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 13, 19, 6, 0, 0, Math.PI * 2); g.fill(); }
+    g.lineCap = 'round'; // o sangue seco escorrendo da testa e do nariz
+    const rnd = seeded(77);
+    for (let i = 0; i < 7; i++) {
+      const x = CX - 70 + rnd() * 140; const y0 = 30 + rnd() * 30; const l = 40 + rnd() * 90;
+      g.strokeStyle = `rgba(${110 + rnd() * 40 | 0},12,18,${0.55 + rnd() * 0.3})`; g.lineWidth = 2 + rnd() * 3;
+      g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + (rnd() - 0.5) * 10, y0 + l * 0.5, x + (rnd() - 0.5) * 8, y0 + l); g.stroke();
+    }
+    g.strokeStyle = 'rgba(120,14,20,0.75)'; g.lineWidth = 2;
+    for (const [x, y] of [[CX + 50, EYE_Y + 30], [CX - 48, EYE_Y + 52]]) { g.beginPath(); g.moveTo(x - 9, y - 3); g.lineTo(x + 9, y + 3); g.stroke(); }
+  }, {
+    skin: '#d8b8a2',
+    eye: { iris: '#4a3020', irisLight: '#7a5434', w: 14, h: 6, tilt: 0.06, lid: 4 },
+    brow: { angry: 0.2, thick: 2.6, color: '#6a5444' },
+    mouth: { mouthW: 13, smile: -2, lip: 'rgba(140,60,60,0.55)' },
+  }),
+  // o PEITO NU do Damir no Hexatombe (o blazer aberto sem camisa): a pele pálida, os furos dos Vampiros e a grande
+  // FERIDA do ESTIGMA DA CULPA no meio do peito (o alto da tela é a cintura no UV do tronco)
+  torso_damir_hex: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#d8b8a2'; g.fillRect(0, 0, 256, 256);
+    const rnd = seeded(41);
+    for (let i = 0; i < 26; i++) { // os furos das perfurações (a dama de ferro e as mordidas)
+      const x = rnd() * 256, y = rnd() * 256;
+      g.fillStyle = 'rgba(90,10,16,0.85)'; g.beginPath(); g.arc(x, y, 2 + rnd() * 2, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(130,16,22,0.55)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y + 8 + rnd() * 16); g.stroke();
+    }
+    g.lineCap = 'round';
+    for (let i = 0; i < 12; i++) { // os cortes
+      const x = rnd() * 256, y = rnd() * 256, a = (rnd() - 0.5) * 1.4, l = 16 + rnd() * 30;
+      g.strokeStyle = 'rgba(140,20,26,0.7)'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+    // a FERIDA do estigma: o rasgo vertical aberto no meio do peito, com a carne viva e o sangue escorrendo
+    const cx = 128, cy = 175; // a frente (u = 0,5), no meio do peito
+    const grd = g.createRadialGradient(cx, cy, 4, cx, cy, 46);
+    grd.addColorStop(0, 'rgba(60,0,6,0.95)'); grd.addColorStop(0.45, 'rgba(150,14,22,0.9)'); grd.addColorStop(1, 'rgba(150,14,22,0)');
+    g.fillStyle = grd; g.beginPath(); g.ellipse(cx, cy, 22, 46, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#2a0004'; g.lineWidth = 5; g.beginPath(); g.moveTo(cx, cy - 34); g.quadraticCurveTo(cx + 6, cy, cx - 2, cy + 34); g.stroke();
+    g.strokeStyle = 'rgba(130,10,18,0.8)'; g.lineWidth = 3;
+    for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(cx - 10 + k * 7, cy - 30); g.lineTo(cx - 12 + k * 7, cy - 70 - rnd() * 40); g.stroke(); }
+  }, { wrap: true }),
+  // ---------------- CAÍTO ROCHA (o Sacrifício da PSIKOLERA; wiki e artes "Caíto Rocha"): pálido, o DELINEADOR preto
+  // borrado escorrendo, olhos escuros de quem não dorme, o piercing na sobrancelha e no lábio e o ESTIGMA DO RANCOR (a
+  // marca vermelha) na testa
+  face_caito: face((g) => caitoFace(g, false), CAITO_FACE),
+  // ÓDIO SUPRIMIDO: a esclera PRETA com a íris VERMELHA, os dentes afiados à mostra, o sangue cristalizado escorrendo
+  face_caito_odio: face((g) => caitoFace(g, true), { ...CAITO_FACE, eye: { ...CAITO_FACE.eye, iris: '#e01010', irisLight: '#ff5a40', sclera: '#0a0606', glow: 'rgba(255,30,20,0.6)' }, mouth: { mouthW: 20, smile: 6, lip: 'rgba(120,8,14,0.95)' } }),
+  // os braços de fora (a camiseta sem manga por baixo das munhequeiras): pele pálida com arranhões
+  arm_caito: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#e8cdb8'; g.fillRect(0, 0, 256, 256);
+    const rnd = seeded(19);
+    g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const x = rnd() * 256, y = rnd() * 256, a = (rnd() - 0.5) * 0.8, l = 10 + rnd() * 14;
+      g.strokeStyle = 'rgba(190,110,100,0.5)'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+  }, { wrap: true }),
+  // ÓDIO SUPRIMIDO: os braços abrem em CORTES profundos e o sangue CRISTALIZA (os riscos escuros com o brilho vermelho)
+  arm_caito_odio: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#d8b4a4'; g.fillRect(0, 0, 256, 256);
+    const rnd = seeded(66);
+    g.lineCap = 'round';
+    for (let i = 0; i < 18; i++) {
+      const x = rnd() * 256, y = rnd() * 256, a = (rnd() - 0.5) * 0.5, l = 30 + rnd() * 50;
+      g.strokeStyle = 'rgba(40,0,4,0.95)'; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+      g.strokeStyle = 'rgba(220,20,30,0.9)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(x, y - 1); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l - 1); g.stroke();
+      g.strokeStyle = 'rgba(160,10,20,0.7)'; g.lineWidth = 2.4;
+      for (let k = 0; k < 3; k++) { const t = rnd(); g.beginPath(); g.moveTo(x + Math.cos(a) * l * t, y + Math.sin(a) * l * t); g.lineTo(x + Math.cos(a) * l * t, y + Math.sin(a) * l * t + 10 + rnd() * 26); g.stroke(); }
+    }
+  }, { wrap: true }),
+  // a CAMISETA preta da PSIKOLERA: o logo na frente e o SETLIST nas costas (a arte de costas), desbotada
+  tee_caito: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#18171a'; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < 400; i++) g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    g.textAlign = 'center';
+    // no UV do tronco a FRENTE é o meio da tela (u = 0,5) e as COSTAS ficam nas bordas; o alto da tela é a cintura
+    const up = (t, x, y) => { g.save(); g.translate(x, y); g.scale(1, -1); g.fillText(t, 0, 0); g.restore(); }; // o UV é invertido na vertical
+    g.fillStyle = '#c8181e'; g.font = 'bold 14px Impact, sans-serif'; up('PSIKOLERA', 128, 192); // a frente: o logo VERMELHO de metal
+    g.strokeStyle = '#c8181e'; g.lineWidth = 1.4; // os espinhos do logo
+    for (let i = 0; i < 9; i++) { const x = 96 + i * 8; g.beginPath(); g.moveTo(x, 200); g.lineTo(x + (i - 4) * 2, 214 + (i % 2) * 6); g.stroke(); }
+    g.font = 'bold 8px monospace'; // as costas: SETLIST em vermelho e as músicas em branco (a arte de costas)
+    for (const x of [0, 256]) {
+      g.fillStyle = '#c8181e'; up('SETLIST', x, 214);
+      g.fillStyle = '#d8d4cc';
+      ['DESARME', 'TORMENTA TARDIA', 'COÁGULO SOVIÉTICO', 'BRUTAL', 'NADA RESTA', 'PORTAL', 'EPITÁFIO', 'INFARTE'].forEach((t, i) => up(t, x, 202 - i * 11));
+    }
+  }, { wrap: true }),
+  // a calça CARGO verde-oliva larga, gasta, com os joelhos rasgados (a pele aparecendo)
+  pants_caito: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#4e5434'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(20,24,10,0.25)'; g.lineWidth = 1;
+    for (let i = 0; i < 256; i += 3) { g.beginPath(); g.moveTo(0, i); g.lineTo(256, i + 6); g.stroke(); }
+    for (const x of [64, 192]) { // os rasgos dos joelhos
+      g.fillStyle = '#e8cdb8'; g.beginPath(); g.ellipse(x, 128, 18, 10, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = '#d8d2bc'; g.lineWidth = 1.2;
+      for (let k = -14; k <= 14; k += 4) { g.beginPath(); g.moveTo(x + k, 120); g.lineTo(x + k + 1, 136); g.stroke(); }
+    }
+  }, { wrap: true }),
   // ---------------- BORIS LUKIC (wiki: a barba curta cinzenta, o rosto sereno e o sorriso meigo)
   face_boris: face((g) => {
     stubble(g, 'rgba(110,108,104,0.75)', 2600, { y0: 150, y1: 236, w: 88 });
@@ -3957,6 +4121,111 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 2, thick: 7, color: '#2e1e14' },
     mouth: { mouthW: 18, lip: 'rgba(110,60,44,0.7)' },
   }),
+  // ---------------- MOSTO (Transtornados, Hexatombe; arte da wiki sem máscara): o rosto que o Colosso destruiu — o lado
+  // DIREITO (x < 256) cheio de feridas abertas mal costuradas, o olho ESQUERDO (x > 256) é só um buraco escuro (os arames
+  // saem dele no modelo) e o olho que sobrou tem a íris VERMELHA; sobrancelha franzida, barba rala loira
+  face_mosto: face((g) => {
+    stubble(g, 'rgba(130,90,40,0.35)', 1300, { y0: 150, y1: 228, w: 92 });
+    // o buraco do olho esquerdo: carne escura e o sangue escorrido
+    const hole = g.createRadialGradient(CX + 32, EYE_Y, 2, CX + 32, EYE_Y, 20);
+    hole.addColorStop(0, '#1a0606'); hole.addColorStop(0.55, '#4a0c0c'); hole.addColorStop(1, 'rgba(120,40,34,0)');
+    g.fillStyle = hole; g.beginPath(); g.ellipse(CX + 32, EYE_Y, 21, 15, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(110,14,14,0.75)'; g.fillRect(CX + 28, EYE_Y + 10, 4, 34); g.fillRect(CX + 38, EYE_Y + 8, 3, 22);
+    // o lado direito: as feridas abertas (rasgos vermelhos) com os pontos pretos atravessados
+    const rnd = seeded(77);
+    const wound = (x0, y0, x1, y1) => {
+      g.strokeStyle = 'rgba(90,10,12,0.9)'; g.lineWidth = 6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      g.strokeStyle = 'rgba(190,60,50,0.85)'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      const n = Math.max(3, Math.round(Math.hypot(x1 - x0, y1 - y0) / 8));
+      g.strokeStyle = 'rgba(20,12,10,0.95)'; g.lineWidth = 1.6;
+      const nx = -(y1 - y0), ny = x1 - x0, L = Math.hypot(nx, ny) || 1;
+      for (let k = 0; k <= n; k++) {
+        const x = x0 + (x1 - x0) * k / n, y = y0 + (y1 - y0) * k / n;
+        g.beginPath(); g.moveTo(x - nx / L * 6, y - ny / L * 6); g.lineTo(x + nx / L * 6, y + ny / L * 6); g.stroke();
+      }
+    };
+    wound(CX - 70, EYE_Y - 46, CX - 34, EYE_Y - 16);
+    wound(CX - 78, EYE_Y + 4, CX - 52, EYE_Y + 52);
+    wound(CX - 46, NOSE_Y + 6, CX - 18, MOUTH_Y + 26);
+    wound(CX - 20, EYE_Y - 60, CX + 6, EYE_Y - 30);
+    for (let i = 0; i < 14; i++) { // inchaço e hematomas
+      g.fillStyle = `rgba(${120 + rnd() * 40},${40 + rnd() * 20},${50 + rnd() * 20},0.22)`;
+      g.beginPath(); g.ellipse(CX - 40 - rnd() * 50, EYE_Y - 20 + rnd() * 90, 8 + rnd() * 14, 6 + rnd() * 10, 0, 0, Math.PI * 2); g.fill();
+    }
+    // cicatrizes velhas do lado bom
+    g.strokeStyle = 'rgba(120,64,48,0.6)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(CX + 50, NOSE_Y); g.lineTo(CX + 64, NOSE_Y + 22); g.stroke();
+  }, {
+    skin: '#c08868',
+    eye: { iris: '#c01010', irisLight: '#ff3a2a', tilt: -0.05, h: 6.5, lid: 4 },
+    brow: { angry: 4, thick: 6, color: '#6a4a22' },
+    mouth: { mouthW: 19, lip: 'rgba(110,50,40,0.75)' },
+  }),
+  // o tronco (aparece nas costas e nos lados do avental): cicatrizes e costuras grossas
+  skin_torso_mosto: () => canvasTex(512, 256, (g) => {
+    g.fillStyle = '#c08868'; g.fillRect(0, 0, 512, 256);
+    const sh = g.createLinearGradient(0, 0, 0, 256);
+    sh.addColorStop(0, 'rgba(255,220,190,0.06)'); sh.addColorStop(1, 'rgba(60,20,10,0.2)');
+    g.fillStyle = sh; g.fillRect(0, 0, 512, 256);
+    mostoStitches(g, 512, 256, 18, 31);
+  }, { wrap: true }),
+  // braço direito: as costuras e cicatrizes da arte
+  arm_mosto: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#c08868'; g.fillRect(0, 0, 256, 256);
+    mostoStitches(g, 256, 256, 9, 53);
+  }, { wrap: true }),
+  // braço esquerdo: a tatuagem do símbolo do Diabo no lado de fora (u = 0,75) e as costuras
+  arm_mosto_tattoo: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#c08868'; g.fillRect(0, 0, 256, 256);
+    mostoStitches(g, 256, 256, 6, 67);
+    g.save(); g.translate(192, 70); g.strokeStyle = 'rgba(24,16,16,0.88)'; g.lineWidth = 4; g.lineCap = 'round';
+    // a cruz invertida dentro do círculo com as pontas — o "símbolo do Diabo" das artes (linhas grossas de tatuagem)
+    g.beginPath(); g.arc(0, 0, 34, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(0, -30); g.lineTo(0, 34); g.moveTo(-16, 14); g.lineTo(16, 14); g.stroke();
+    for (const a of [-2.4, -0.75]) { g.beginPath(); g.moveTo(Math.cos(a) * 34, Math.sin(a) * 34); g.lineTo(Math.cos(a) * 52, Math.sin(a) * 52); g.stroke(); }
+    g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 42, 0.3, 2.8); g.stroke();
+    g.restore();
+  }, { wrap: true }),
+  // o AVENTAL de açougueiro: branco encardido, o sangue encharcando a barra e a frente, a MÃO de sangue na barriga
+  apron_mosto: () => canvasTex(256, 512, (g) => {
+    caioCloth(g, 256, 512, 91);
+    caioSpatter(g, 256, 512, 26, 92);
+    caioSoak(g, 256, 380, 132, 0.8, 93); // a barra, de baixo para cima
+    const rnd = seeded(94);
+    for (let i = 0; i < 40; i++) { // os escorridos verticais da frente
+      g.fillStyle = `rgba(${110 + rnd() * 40},16,18,${0.25 + rnd() * 0.35})`;
+      g.fillRect(40 + rnd() * 176, 120 + rnd() * 200, 2 + rnd() * 4, 20 + rnd() * 70);
+    }
+    // a mão de sangue na barriga (a arte)
+    g.save(); g.translate(150, 230); g.rotate(-0.3); g.fillStyle = 'rgba(130,16,18,0.8)';
+    g.beginPath(); g.ellipse(0, 0, 18, 22, 0, 0, Math.PI * 2); g.fill();
+    for (const [x, l] of [[-14, 26], [-5, 32], [4, 32], [13, 26]]) g.fillRect(x - 3, -18 - l, 7, l);
+    g.fillRect(-26, -4, 10, 20);
+    g.restore();
+  }, { wrap: true }),
+  // o SACO DE PÃO: papel pardo, as dobras e vincos, manchas de gordura e de sangue (os furos dos olhos são malhas)
+  bag_mosto: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#a88252'; g.fillRect(0, 0, 256, 256);
+    const rnd = seeded(101);
+    for (let i = 0; i < 900; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(80,56,30,0.12)' : 'rgba(210,180,130,0.12)'; g.fillRect(rnd() * 256, rnd() * 256, 2, 2); }
+    g.strokeStyle = 'rgba(70,46,24,0.4)'; g.lineWidth = 1.5;
+    for (let i = 0; i < 18; i++) { const x = rnd() * 256, y = rnd() * 256; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 60, y + (rnd() - 0.5) * 60); g.stroke(); }
+    for (const x of [0, 64, 128, 192]) { g.strokeStyle = 'rgba(60,40,20,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 4, 256); g.stroke(); }
+    for (let i = 0; i < 6; i++) { g.fillStyle = 'rgba(90,60,30,0.25)'; g.beginPath(); g.ellipse(rnd() * 256, rnd() * 256, 10 + rnd() * 18, 8 + rnd() * 12, 0, 0, Math.PI * 2); g.fill(); }
+    caioSpatter(g, 256, 256, 4, 117); // poucas manchas (uma redonda na bochecha parecia rosto pintado)
+  }, { wrap: true }),
+  // a calça jeans cinza-azulada, gasta e manchada de sangue
+  jeans_mosto: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#56657a'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(30,40,60,0.22)'; g.lineWidth = 1;
+    for (let i = -256; i < 256; i += 4) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke(); }
+    const fade = g.createRadialGradient(128, 130, 4, 128, 130, 90);
+    fade.addColorStop(0, 'rgba(220,230,240,0.25)'); fade.addColorStop(1, 'rgba(220,230,240,0)');
+    g.fillStyle = fade; g.fillRect(0, 0, 256, 256);
+    caioSpatter(g, 256, 256, 8, 111);
+  }, { wrap: true }),
   // camisa social azul-esverdeada, amassada e suja de sangue
   shirt_cristino: () => canvasTex(512, 256, (g, w, h) => {
     const rnd = leather(g, w, h, '#3f8a86', 23, { dark: '14,40,40', light: '140,200,190', marks: 40 });

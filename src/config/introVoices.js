@@ -19,6 +19,7 @@ export const TEAM_REF = {
   'A Vigília': { one: 'alguém da Vigília', group: 'a Vigília' },
   'Relíquias': { one: 'uma Relíquia', group: 'as Relíquias' },
   'Outro Lado': { one: 'algo do Outro Lado', group: 'o Outro Lado' },
+  'Sacrifícios': { one: 'um sacrifício do Hexatombe', group: 'os Sacrifícios' }, // a classe dos estigmados (2026-12-12)
 };
 
 // [opener, reply] por personagem
@@ -806,6 +807,45 @@ export const VOICES = {
       ally: (o) => `...sim... ${o.name}... brincar...`,
       rival: (o) => `...${o.group}... derretem... igual...`,
       any: [(o) => `(a tinta pinga no chão) ...${o.name}...`, (o) => `...todo mundo... vai morrer... ${o.name}...`],
+    },
+  },
+  // CAÍTO: arrogante e mimado, exige e ameaça (a arma na própria cabeça); "nada termina até que Caíto dite o final"
+  caito: {
+    open: {
+      ally: (o) => `${o.name}, fica do meu lado e faz o que eu mandar. É simples.`,
+      rival: (o) => `${o.group}? Nunca ouvi falar. Sai do meu palco, ${o.name}.`,
+      any: [(o) => `Tudo começa pelo Sangue, ${o.name}. E eu dito o final.`, (o) => `Ou você faz do meu jeito, ${o.name}, ou eu puxo esse gatilho. Na minha cabeça. Quer ver?`],
+    },
+    reply: {
+      ally: (o) => `Tá. Mas o show é meu, ${o.name}.`,
+      rival: (o) => `${o.group} não toca nem no meu ensaio, ${o.name}.`,
+      any: [(o) => `Fala baixo comigo, ${o.name}.`, (o) => `(gira o tambor do .38) Quantas balas sobrou, ${o.name}? Adivinha.`],
+    },
+  },
+  // DAMIR (HEXATOMBE): cansado, ferido, confessional; ainda lê as cartas e ainda manda sentar
+  damir_hexatombe: {
+    open: {
+      ally: (o) => `${o.name}... outro estigmado. A gente carrega o peso juntos, então.`,
+      rival: (o) => `${o.name}. A carta já me mostrou ${o.group}. Não muda nada.`,
+      any: [(o) => `Eu achava que era forte, ${o.name}. Vem descobrir se ainda sou.`, (o) => `(ajeita a boina do irmão) ${o.name}. Senta.`],
+    },
+    reply: {
+      ally: (o) => `Tá bom, ${o.name}. Sem pressa.`,
+      rival: (o) => `${o.group}. Já me furaram pior que isso, ${o.name}.`,
+      any: [(o) => `A carta saiu, ${o.name}. Não foi boa pra você.`, (o) => `(apoia na bengala) Eu levanto. Sempre levanto, ${o.name}.`],
+    },
+  },
+  // MOSTO: fala o mínimo — uma palavra, às vezes duas (cânone)
+  mosto: {
+    open: {
+      ally: (o) => `${o.name}. Treino.`,
+      rival: (o) => `${o.group}. Ingresso, ${o.name}.`,
+      any: [(o) => `...${o.name}. Vem.`, (o) => `Sem ingresso, não entra, ${o.name}.`],
+    },
+    reply: {
+      ally: (o) => `Hm. ${o.name}.`,
+      rival: (o) => `...Não.`,
+      any: [(o) => `Vem.`, (o) => `(passa o polegar no cutelo) ...Tá.`],
     },
   },
   cristino: {
