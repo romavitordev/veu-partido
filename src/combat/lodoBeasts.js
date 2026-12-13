@@ -47,6 +47,15 @@ export const LODO_BEAST = {
     },
     firstCd: { gore: 0.5, charge: 0.8 },
   },
+  toupeira: {
+    name: 'TOUPEIRA DE LODO', hp: 125, duration: 12, speed: 5.3, radius: 0.48, height: 0.9,
+    element: 'morte', fxColor: 0x9d5360, poolColor: LODO, noPool: true,
+    attacks: {
+      swipe: { windup: 0.24, active: 0.16, recovery: 0.42, range: 1.65, arc: 150, damage: 12, cd: 1.25, knockback: 1.1 },
+      burrow: { windup: 0.38, active: 0.55, recovery: 0.58, range: 2.0, arc: 110, damage: 20, cd: 3.6, knockback: 2.2, dash: 12, hits: [0.68] },
+    },
+    firstCd: { swipe: 0.35, burrow: 0.8 },
+  },
 };
 
 const COBRA_LODO = { ...INK_SNAKE, name: 'COBRA DE LODO', hp: 150, element: 'morte', fxColor: 0x6a6a66, poolColor: LODO };
@@ -103,23 +112,23 @@ export class LodoBeast extends InkBeast {
   pickAttack(d) {
     const c = this.cds;
     const A = this.cfg.attacks;
-    const [near, far] = this.kind === 'cavalo' ? ['gore', 'charge'] : ['bite', 'pounce'];
-    if (d > 2.6 && d < 9 && c[far] <= 0) return far;
+    const [near, far] = this.kind === 'cavalo' ? ['gore', 'charge'] : this.kind === 'toupeira' ? ['swipe', 'burrow'] : ['bite', 'pounce'];
+    if (d > (this.kind === 'toupeira' ? 2.1 : 2.6) && d < 9 && c[far] <= 0) return far;
     if (d < A[near].range - 0.1 && c[near] <= 0) return near;
     return null;
   }
-  bob() { return Math.abs(Math.sin(this.gait * (this.kind === 'cavalo' ? 2.4 : 4.5))) * 0.05; }
+  bob() { return Math.abs(Math.sin(this.gait * (this.kind === 'cavalo' ? 2.4 : this.kind === 'toupeira' ? 5.4 : 4.5))) * (this.kind === 'toupeira' ? 0.035 : 0.05); }
   risePose(k) {
     const root = this.model.root;
-    root.position.set(this.pos.x, -1.0 * (1 - k), this.pos.z);
+    root.position.set(this.pos.x, (this.kind === 'toupeira' ? -0.75 : -1.0) * (1 - k), this.pos.z);
     root.scale.setScalar(1);
     if (Math.random() < 0.4) lodoPuff(this.world, this.pos, 0.4);
   }
   vanishPose(k) {
     const root = this.model.root;
-    if (this.state !== 'die') { root.position.y = -k * 1.4; return; }
+    if (this.state !== 'die') { root.position.y = -k * (this.kind === 'toupeira' ? 1.0 : 1.4); return; }
     root.scale.set(1 + k * 0.4, Math.max(0.05, 1 - k * 0.95), 1 + k * 0.4);
-    if (!this.melted) { this.melted = true; lodoPuff(this.world, this.pos, this.kind === 'cavalo' ? 1.6 : 1); }
+    if (!this.melted) { this.melted = true; lodoPuff(this.world, this.pos, this.kind === 'cavalo' ? 1.6 : 1, this.kind === 'toupeira' ? 0x49343e : LODO); }
   }
   swingFx(a) {
     if (a.dash) return;

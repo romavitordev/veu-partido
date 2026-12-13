@@ -55,7 +55,7 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
 - Sistema de diálogo em dados (TODO, item 6) e o rascunho antigo de três atos (TODO, "fase futura: Santo Berço").
 - Fases do Outro Lado em partes numa tentativa só (Treb Ciach: ondas → corredor → Árvore).
 - **Ato 1 jogável desde a v6.9.0 (2026-12-13):** fase `santo_berco` (`pve/dungeons.js`, `pve/fazenda.js`): a vaca
-  Jennifer com vida própria (morreu = fim), ondas de Vultos, Cobras de Lodo e Nidere e a névoa grossa com o Cavalo de
+  Jennifer com vida própria (morreu = fim), ondas de Vultos, Cobras de Lodo, Toupeiras de Lodo e Nidere e a névoa grossa com o Cavalo de
   Lodo; a Fazendeira abre a noite e conversa pelo botão de interagir (`Dungeon.talkTo`, a caixa de fala esconde toda a
   outra interface); tarefas no canto (`pve/tasks.js`: proteger a Jennifer, não deixar cair da metade, o conselho
   escondido sobre as cobras, falar com ela no fim) que também viram conquistas; retrato das Criaturas do Lodo no VS e
@@ -378,7 +378,10 @@ WebFetch). Baixar para `Referencias visuais/Mapas/santo-berco/` só com o OK do 
 | Mobs: **Vultos** | ✅ `vulto.glb` (1ª versão) | `Arte do Vulto no Livro de Regras.png` |
 | **Nidere** (Cão de Lodo) | ✅ `nidere.glb` (1ª versão) | `Cães de Lodo em OSNF - Pt. 2.jpg`, `Miniatura Nidere em O Segredo na Floresta.png` (+ muitas artes de Quarentena) |
 | **Cavalo de Lodo**, **Cobra de Lodo** | ✅ `cavalo_lodo.glb`, `cobra_lodo.glb` (1ª versão) | só as miniaturas |
-| **Toupeira de Lodo**, **Labra** | ❌ | só as miniaturas `Miniatura … em O Segredo na Floresta.png` |
+| **Toupeira de Lodo** | 🟡 | inimigo funcional e modelo procedural adicionados em 6.9.5; GLB final ainda não existe |
+| **Labra** | ❌ | só as miniaturas `Miniatura … em O Segredo na Floresta.png` |
+
+> **Estado runtime (2026-12-13):** a Toupeira de Lodo tem classe de combate, modelo procedural provisório, entrada/saída do chão e dois ataques. Surge em ondas alternadas da Fazenda para tornar o inimigo jogável até a futura implementação das Minas; produzir GLB final continua pendente. A correção de investida após deslocamento também cobre os botes das Cobras de Lodo.
 | **Morcegosa** | ❌ | `Morcegosa em O Segredo na Floresta - Pt. 2.png`, `Arte Morcegosa em Enigma do Medo.png` |
 | **Succ** | ❌ | `Succ em O Segredo na Floresta - Pt. 2.png`, `Arte do Succ no Livro de Regras.png`, `Lineart Aparição Succ OSNF - Pt. 2.jpg` |
 | **Zumbi de Lodo** | ❌ (sem página na wiki) | buscar nas artes do ep. 16 / graphic novel |

@@ -1,12 +1,18 @@
 # Registro administrativo de alterações
 
-## v6.9.5 — Controles Mobile e Ajustes do Outro Lado
+## v6.9.5 — Controles Mobile e Correções de Combate
 
 - Lançada em 2026-12-13 (VERSION 6.9.5; package.json/README). Pedido do dono: "Faça a responsividade mobile do jogo e esses itens que você citou agora".
 - `ui/touchControls.js` adapta escala e arco dos botões em telas estreitas; `styles.css` compacta e permite rolar tarefas no touch.
 - `pve/flow.js` + `ui/HUD.js`: avisos enfileirados para conquistas inéditas durante a partida, incluindo as registradas na vitória.
 - `combat/abilities.js` + `combat/npcs.js`: Hipnose Espiral, Transe e Blackout redirecionam mobs comuns para outros mobs próximos; chefes sem `confuse()` ficam imunes.
 - Marcas do chão: símbolos Medo, Conhecimento/Medo e Sombras distintos; X preservado para as zonas da Jae.
+- `combat/teamSpecials.js`: confirmação de especial em equipe agora avança assist 1 → assist 2 → líder, iniciando a coreografia existente no primeiro acerto; abertura é defendível e a energia/cooldown só são consumidos ao confirmar.
+- `config/combat.js`: velocidade e dano das três investidas configuráveis.
+- `combat/beasts.js`: Cobra Infectada e Cobra de Lodo (herda `INK_SNAKE`) agora percorrem o bote antes da janela de acerto; janela de agarrão posicionada depois do golpe.
+- `pve/pickups.js`: baú mantém o Y ajustado por `resolveBody` e ancora efeitos e animação nessa altura, corrigindo o afundamento em terreno elevado de Santo Berço.
+- `combat/lodoBeasts.js` + `models/beasts.js` + `pve/dungeons.js`: Toupeira de Lodo implementada com modelo procedural provisório, ataques de arranhão/investida e entrada/saída do chão; aparece em ondas alternadas da Fazenda. GLB final permanece pendente.
+- Versão mantida em 6.9.5; sem alteração de package/version/tag.
 - Sem testes executados nesta etapa.
 
 ## v6.9.0 — Santo Berço e as Raridades

@@ -4371,6 +4371,8 @@ Confirmadas pelo pedido:
   **Versões do mesmo personagem** (pedido): uma versão nova é uma ficha com `baseId`; na ligação, `'kaiser'` vale para
   qualquer versão e `'kaiser_calamidade'` só para ela; duas versões na mesma equipe contam como um membro; com várias
   ligações valendo, ganha `priority` > grupo/trio/dupla > a mais específica > a do líder (testado com ligações de teste).
+- [x] **Abertura confiável do Especial em Equipe (v6.9.5):** documentada em `docs/ESPECIAL-EM-EQUIPE.md`; assist 1 → assist 2 → líder correm até o alvo em ordem, e o primeiro contato inicia a coreografia (inclusive customizada). Se os três errarem, não inicia a cena nem consome energia/cooldown.
+- [x] **Toupeira de Lodo (v6.9.5):** NPC funcional com modelo procedural provisório, ataques de arranhão e investida, surgindo em ondas alternadas da Fazenda; substituir por GLB final quando a arte estiver pronta.
 - [x] Telas: a placa da seleção da equipe mostra "ESPECIAL EM EQUIPE · <nome>" (tracejado enquanto o cursor completa a
   ligação, cheio quando ela está escolhida), no PC e no celular.
 

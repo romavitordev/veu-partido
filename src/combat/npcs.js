@@ -428,7 +428,7 @@ export class Marionette {
     if (rangedNow && !this.wasRanged) this.owner.notify('A MARIONETE LANÇA OS FIOS DO LUTO', true);
     this.wasRanged = rangedNow;
     // a PRESA (a vaca Jennifer no Ato 1 de Santo Berço) é grande: a distância conta até a borda dela
-    const d = distXZ(this.pos, tg.pos) - (tg.isPrey ? tg.radius : 0);
+    let d = distXZ(this.pos, tg.pos) - (tg.isPrey ? tg.radius : 0);
     const face = yawTo(this.pos, tg.pos);
     const px = this.pos.x;
     const pz = this.pos.z;
@@ -454,6 +454,10 @@ export class Marionette {
       if (a.dash && t >= a.windup && t < a.windup + a.active + 0.1 && d > 1.4) {
         this.pos.x += Math.sin(this.yaw) * a.dash * dt;
         this.pos.z += Math.cos(this.yaw) * a.dash * dt;
+        resolveBody(this.bounds, this.pos, this.radius);
+        // Golpes de bote precisam checar a distância depois de avançar; usar o d do início do quadro fazia
+        // a janela de contato falhar mesmo quando o modelo já tinha alcançado o alvo.
+        d = distXZ(this.pos, tg.pos) - (tg.isPrey ? tg.radius : 0);
       }
       const hits = a.hits || [a.windup];
       const win = a.hits ? 0.1 : a.active;

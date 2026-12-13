@@ -241,6 +241,8 @@ export class InkBeast extends Marionette {
       else if (a.name === 'charge') { headX = 0.45; torsoX = 0.1; jaw = 0.5; }
       else if (a.name === 'bite') { headX = after ? 0.2 : -0.3 * k; jaw = after ? 0.05 : 0.8 * k; }
       else if (a.name === 'pounce') { headX = -0.3; torsoX = after ? -0.35 : 0.2 * k; jaw = 0.9; }
+      else if (a.name === 'burrow') { headX = after ? -0.45 : 0.65 * k; torsoX = after ? -0.2 : 0.25 * k; jaw = 0.4; }
+      else if (a.name === 'swipe') { headX = after ? 0.35 : -0.3 * k; torsoX = 0.2 * k; jaw = 0.2; }
     }
     J.torso.rotation.set(torsoX + tremble, 0, tremble);
     if (J.head) J.head.rotation.x = headX;
@@ -267,7 +269,9 @@ export const INK_SNAKE = {
   element: 'tinta', fxColor: 0x8a4a22, poolColor: 0x2a1006, noPool: true,
   attacks: {
     bite: { windup: 0.28, active: 0.12, recovery: 0.45, range: 2.1, arc: 110, damage: 14, cd: 1.3, knockback: 1.2 },
-    strike: { windup: 0.4, active: 0.22, recovery: 0.55, range: 2.0, arc: 90, damage: 18, cd: 5, knockback: 0, dash: 14, grabAt: 0.62, hold: 1.5, squeeze: 9, release: 10 },
+    // Bote longo o bastante para alcançar o jogador antes da mordida/agarrão; o hit antigo ocorria no primeiro
+    // quadro ativo, antes de a cobra percorrer a distância do dash, deixando-a parada ou errando quase sempre.
+    strike: { windup: 0.35, active: 0.55, recovery: 0.55, range: 2.2, arc: 90, damage: 18, cd: 5, knockback: 0, dash: 14, hits: [0.78], grabAt: 0.9, hold: 1.5, squeeze: 9, release: 10 },
   },
   firstCd: { bite: 0.4, strike: 1.2 },
 };

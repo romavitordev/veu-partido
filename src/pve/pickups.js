@@ -176,7 +176,7 @@ export class Chest {
     this.alive = true;
     this.opened = false;
     this.anim = null;
-    this.pos = new THREE.Vector3(pos.x, 0, pos.z);
+    this.pos = new THREE.Vector3(pos.x, pos.y ?? 0, pos.z);
     // o MODELO (v6.3.0, pve/lootModels.js): um baú por fase — `skin` vem de DUNGEONS[...].chestSkin (a Mansão, a Escola,
     // Tipora, a caixa da Vigília no Samhain, o baú de couro do Sertão e o case da Torre). PROPOSTA de desenho
     const { group: g, lid, inner, glow } = chestModel(skin);
@@ -198,7 +198,7 @@ export class Chest {
       // aberto e vazio: espera um pouco e afunda no chão (abre espaço para os próximos)
       this.goneT += dt;
       const k = (this.goneT - this.fadeAfter) / 1.2;
-      if (k > 0) this.group.position.y = -0.75 * Math.min(1, k);
+      if (k > 0) this.group.position.y = this.pos.y - 0.75 * Math.min(1, k);
       if (k >= 1) this.dispose();
       return;
     }
@@ -253,8 +253,8 @@ export class Chest {
       this.group.position.z = this.pos.z + Math.cos(t * 53) * 0.02 * k;
       this.lid.rotation.x = -0.12 * k + Math.sin(t * 40) * 0.04 * k;
       this.inner.material.opacity = k;
-      if (L) { L.position.set(this.pos.x, 0.9, this.pos.z); L.color.setHex(0xffd84a); L.intensity = 4 * k; }
-      if (Math.random() < dt * 30) w.fx.burst(new THREE.Vector3(this.pos.x, 0.55, this.pos.z), { count: 1, color: 0xffd84a, speed: 0.8, up: 1.2, life: 0.4, size: 0.06 });
+      if (L) { L.position.set(this.pos.x, this.pos.y + 0.9, this.pos.z); L.color.setHex(0xffd84a); L.intensity = 4 * k; }
+      if (Math.random() < dt * 30) w.fx.burst(new THREE.Vector3(this.pos.x, this.pos.y + 0.55, this.pos.z), { count: 1, color: 0xffd84a, speed: 0.8, up: 1.2, life: 0.4, size: 0.06 });
       return;
     }
     if (!A.burst) {
@@ -268,11 +268,11 @@ export class Chest {
       if (L) L.color.copy(col);
       w.audio.play('creak', { volume: 0.8, pitch: 1.5 });
       feedback(w, 'chest', { pitch: items.length >= 3 ? 1.25 : 1 });
-      w.fx.burst(new THREE.Vector3(this.pos.x, 0.8, this.pos.z), { count: 22 + items.length * 10, color: A.color, speed: 3, life: 0.7, size: 0.12, up: 2.2 });
-      w.fx.ring(new THREE.Vector3(this.pos.x, 0.06, this.pos.z), { color: A.color, radius: 1.4 + items.length * 0.3, life: 0.5 });
+      w.fx.burst(new THREE.Vector3(this.pos.x, this.pos.y + 0.8, this.pos.z), { count: 22 + items.length * 10, color: A.color, speed: 3, life: 0.7, size: 0.12, up: 2.2 });
+      w.fx.ring(new THREE.Vector3(this.pos.x, this.pos.y + 0.06, this.pos.z), { color: A.color, radius: 1.4 + items.length * 0.3, life: 0.5 });
       // o facho de luz
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.42, 6, 18, 1, true), new THREE.MeshBasicMaterial({ color: A.color, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, toneMapped: false }));
-      beam.position.set(this.pos.x, 3.4, this.pos.z);
+      beam.position.set(this.pos.x, this.pos.y + 3.4, this.pos.z);
       w.scene.add(beam);
       A.beam = beam;
       // os itens: sobem em leque
@@ -303,7 +303,7 @@ export class Chest {
       const ease = 1 - Math.pow(1 - up, 3);
       const size = e < 2.4 ? 0.62 * Math.min(1, e / 0.25) : Math.max(0.01, 0.62 * (1 - (e - 2.4) / 0.4));
       it.s.scale.setScalar(size);
-      it.s.position.set(this.pos.x + it.spread * ease, 0.7 + ease * 1.5 + Math.sin(t * 3 + it.delay * 9) * 0.06, this.pos.z);
+      it.s.position.set(this.pos.x + it.spread * ease, this.pos.y + 0.7 + ease * 1.5 + Math.sin(t * 3 + it.delay * 9) * 0.06, this.pos.z);
       if (e > 2.8) it.s.visible = false;
     }
     if (k > 3.4) this.endAnim();

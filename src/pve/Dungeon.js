@@ -128,7 +128,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { vulto: 110, cobraLodo: 170, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -1546,7 +1546,7 @@ export class Dungeon {
         for (const [type, q] of Object.entries(foes)) for (let k = 0; k < q; k++) this.spawnFoe(type, this.waveSpawnPoint(i++, count));
       }
       const beasts = ['javali', 'cao', 'cobra'].filter((t) => foes[t]).length;
-      if (this.farm) this.hud.callout(kind === 'lodoFinal' ? `ONDA ${n}: A NÉVOA ENGROSSA` : foes.nidere ? `ONDA ${n}: O NIDERE` : foes.cobraLodo && !S.cobras ? `ONDA ${n}: AS COBRAS DE LODO` : `ONDA ${n}: OS VULTOS`, kind === 'lodoFinal' ? '#ff6a3a' : '#ffd84a');
+      if (this.farm) this.hud.callout(kind === 'lodoFinal' ? `ONDA ${n}: A NÉVOA ENGROSSA` : foes.toupeiraLodo ? `ONDA ${n}: TOUPEIRAS DE LODO` : foes.nidere ? `ONDA ${n}: O NIDERE` : foes.cobraLodo && !S.cobras ? `ONDA ${n}: AS COBRAS DE LODO` : `ONDA ${n}: OS VULTOS`, kind === 'lodoFinal' ? '#ff6a3a' : '#ffd84a');
       else if (this.tree) this.hud.callout(`ONDA ${n}: ELAS VÊM PARA A ÁRVORE`, '#ffd84a');
       else if (this.village) this.hud.callout(`ONDA ${n}: AS ASSOMBRAÇÕES`, '#ffd84a');
       else if (this.waveKind(n) === 'flock') this.hud.callout(`ONDA ${n}: A REVOADA`, '#ff6a3a');
@@ -1597,7 +1597,7 @@ export class Dungeon {
     // SANTO BERÇO, Ato 1 (combat/lodoBeasts.js): as criaturas do Lodo — e de vez em quando vão na vaca (a PRESA)
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
     else if (type === 'cobraLodo') z = new LodoSnake(e, this.world, pos, opts);
-    else if (type === 'nidere' || type === 'cavaloLodo') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : 'cavalo' });
+    else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : 'cavalo' });
     // O SERTÃO DO QUIBUNGO (combat/sertaoBeasts.js): as Araras e os Felinos Devorados (as INFERNAIS no Aniquilação) e o chefe
     else if (type === 'araraDevorada' || type === 'araraInfernal') z = new AraraBeast(e, this.world, pos, { ...opts, kind: type === 'araraInfernal' ? 'infernal' : 'devorada' });
     else if (type === 'felinoDevorado') z = new FelinoBeast(e, this.world, pos, opts);

@@ -79,6 +79,7 @@ export function buildInkSnake(model = 'cobra_tinta') {
 // kind: javali / cao (a Tinta da Ilha) ou nidere / cavalo (o Lodo de Santo Berço, combat/lodoBeasts.js) — as mesmas juntas
 const BEAST_MODEL = { javali: 'javali_tinta', cao: 'cao_tinta', nidere: 'nidere', cavalo: 'cavalo_lodo' };
 export function buildInkBeast(kind) {
+  if (kind === 'toupeira') return buildLodoMole();
   const m = buildNpcModel(BEAST_MODEL[kind] || 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone'] });
   if (m) {
     const J = m.joint;
@@ -107,6 +108,42 @@ export function buildInkBeast(kind) {
     leg.position.y = -0.25;
     hip.add(leg);
     return { hip, knee: mk(hip, [0, -0.25, 0]) };
+  });
+  return { root, joints: { body, torso, head, jaw, tail, legs } };
+}
+
+// Toupeira de Lodo (Santo Berço, Ato 2): corpo baixo e robusto, focinho rosado e garras largas para escavar.
+// Modelo procedural próprio enquanto não há GLB; mantém a mesma interface de juntas dos quadrúpedes da Marionette.
+function buildLodoMole() {
+  const root = new THREE.Group();
+  const mat = (color) => toon(color);
+  const body = new THREE.Group(); root.add(body);
+  const torso = new THREE.Group(); torso.position.y = 0.28; body.add(torso);
+  const ellipsoid = (parent, color, scale, pos) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), mat(color));
+    mesh.scale.set(...scale); mesh.position.set(...pos); parent.add(mesh); return mesh;
+  };
+  ellipsoid(torso, 0x29262b, [0.42, 0.31, 0.57], [0, 0, -0.06]);
+  const head = new THREE.Group(); head.position.set(0, 0.02, 0.43); torso.add(head);
+  ellipsoid(head, 0x373139, [0.32, 0.26, 0.36], [0, 0, 0.1]);
+  ellipsoid(head, 0x9d5360, [0.16, 0.12, 0.19], [0, -0.035, 0.39]);
+  for (const side of [-1, 1]) {
+    ellipsoid(head, 0x140f13, [0.035, 0.035, 0.035], [side * 0.2, 0.08, 0.16]);
+    ellipsoid(head, 0x9d5360, [0.09, 0.1, 0.045], [side * 0.26, 0.14, -0.03]);
+  }
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.12, 0.27); head.add(jaw);
+  ellipsoid(jaw, 0x171216, [0.18, 0.055, 0.16], [0, 0, 0.09]);
+  const tail = new THREE.Group(); tail.position.set(0, 0.01, -0.57); torso.add(tail);
+  ellipsoid(tail, 0x713f49, [0.085, 0.08, 0.12], [0, 0, -0.04]);
+  const legs = [[-1, 1], [1, 1], [-1, -1], [1, -1]].map(([side, front], i) => {
+    const hip = new THREE.Group(); hip.position.set(side * 0.27, -0.08, front > 0 ? 0.3 : -0.34); torso.add(hip);
+    ellipsoid(hip, 0x302b31, [i < 2 ? 0.13 : 0.11, 0.14, 0.18], [0, -0.03, 0.04]);
+    if (i < 2) for (let claw = -1; claw <= 1; claw++) {
+      const talon = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.2, 6), mat(0xc7bdac));
+      talon.position.set(claw * 0.075, -0.12, 0.2); talon.rotation.x = Math.PI / 2; hip.add(talon);
+    }
+    const knee = new THREE.Group(); knee.position.y = -0.12; hip.add(knee);
+    return { hip, knee };
   });
   return { root, joints: { body, torso, head, jaw, tail, legs } };
 }

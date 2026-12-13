@@ -750,18 +750,19 @@ export const DUNGEONS = {
       firstDelay: 5,
       farm: true, // a vaca Jennifer, a Fazendeira e de onde as criaturas saem (pve/fazenda.js)
     },
-    about: 'ATO 1 DE SANTO BERÇO, FASE DE ONDAS: a névoa desce sobre a Fazenda e as criaturas do Lodo saem da mata atrás da VACA JENNIFER. Vultos, Cobras de Lodo e, no fim, o Nidere e o Cavalo de Lodo. Se a Jennifer morrer, acabou.',
+    about: 'ATO 1 DE SANTO BERÇO, FASE DE ONDAS: a névoa desce sobre a Fazenda e as criaturas do Lodo saem da mata atrás da VACA JENNIFER. Vultos, Cobras e Toupeiras de Lodo e, no fim, o Nidere e o Cavalo de Lodo. Se a Jennifer morrer, acabou.',
     aboutShort: 'Fase de ONDAS: defenda a vaca Jennifer das criaturas do Lodo durante a noite na Fazenda',
     tips: [
       '<b>Ato 1, a Fazenda:</b> as criaturas do Lodo vão atrás de você e da <b>VACA JENNIFER</b>. Se ela morrer, a tentativa acaba.',
       'O <b>anel no chão</b> em volta da Jennifer mostra quanto ela aguenta. Fique perto dela sem criatura por perto e ela se acalma (recupera vida).',
       'Os <b>VULTOS</b> são fumaça e caem rápido; as <b>COBRAS DE LODO</b> dão o bote de longe.',
+      'As <b>TOUPEIRAS DE LODO</b> emergem da terra e avançam com as garras; esquive do bote quando elas recuam para escavar.',
       'Na última onda a névoa engrossa: vêm o <b>NIDERE</b>, o cão do Lodo, e o <b>CAVALO DE LODO</b>, que dispara e derruba.',
     ],
     minDepth: 3,
     minions: 'zumbi',
     drops: { heal: { chance: 0.45, amount: 0.18 } },
-    xp: { vulto: 20, cobraLodo: 30, nidere: 36, cavaloLodo: 70, boss: 160 },
+    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],
@@ -1058,9 +1059,11 @@ export function fazendaPlan(W, difficulty = 'normal') {
     const count = Math.min(8, 2 + Math.ceil(n * 0.7) + X.extra);
     const cobras = n >= 3 ? Math.min(count - 1, 1 + Math.floor((n - 3) / 2)) : 0;
     const nideres = n >= Math.ceil(total / 2) + 1 ? 1 + (n >= total - 1 && X.extra ? 1 : 0) : 0;
+    const moles = n >= 4 && n % 2 === 0 ? 1 : 0;
     put('cobraLodo', cobras);
+    put('toupeiraLodo', moles);
     put('nidere', Math.min(nideres, count - cobras - 1));
-    put('vulto', count - cobras - Math.min(nideres, count - cobras - 1));
+    put('vulto', count - cobras - Math.min(nideres, count - cobras - 1) - moles);
     out.push({ n, kind: 'horde', count, strongs: 0, foes });
   }
   return out;

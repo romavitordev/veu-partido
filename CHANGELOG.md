@@ -1,10 +1,14 @@
 # Changelog
 
-## v6.9.5 — Controles Mobile e Ajustes do Outro Lado
+## v6.9.5 — Controles Mobile e Correções de Combate
 - MOBILE: controles touch se adaptam melhor a telas estreitas; os botões de habilidade permanecem visíveis e a lista de tarefas pode ser rolada sem cobrir a luta.
 - OUTRO LADO: Hipnose Espiral, Transe e Blackout podem confundir mobs comuns, que atacam outros mobs próximos durante o efeito.
 - MARCAS NO CHÃO: cada ritual tem um símbolo próprio; o X permanece exclusivo das zonas da Jae.
 - CONQUISTAS: um aviso discreto aparece quando uma conquista é desbloqueada, sem pausar o jogo.
+- ESPECIAL EM EQUIPE: as duas assistências avançam em sequência e depois o jogador; o acerto de qualquer um inicia a cena especial.
+- COBRAS: bote com aproximação e janela de acerto corrigidas; vale também para as Cobras de Lodo.
+- SANTO BERÇO: baús agora respeitam a altura do terreno e não ficam enterrados em áreas elevadas.
+- TOUPEIRA DE LODO: inimigo funcional introduzido nas ondas alternadas da Fazenda; emerge do chão, arranha de perto e investe com as garras.
 
 ## v6.9.0 — Santo Berço e as Raridades
 - OUTRO LADO — NOVA FASE: SANTO BERÇO (Ato 1, a Noite na Fazenda). A névoa sai do Labirinto Infinito e as criaturas do Lodo (Vultos, Cobras de Lodo, Nidere e o Cavalo de Lodo) vêm atrás da vaca Jennifer. Proteja a vaca até a névoa grossa recuar: se ela morrer, a tentativa acaba.

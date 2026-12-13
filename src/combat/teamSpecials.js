@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { Timeline, distXZ, smooth, yawTo } from '../core/util.js';
+import { Timeline, distXZ, forwardFromYaw, smooth, yawTo } from '../core/util.js';
 import { Assist, rushStrike, shoot } from './assists.js';
-import { findSpotBehind, findFreeSpotNear } from './positioning.js';
+import { findSpotBehind, findFreeSpotNear, resolveBody } from './positioning.js';
 import { applyHit } from './damage.js';
 import { twoShot, orbit, pullBack, overShoulder, lowAngle, faceClose, impactClose } from '../camera/shots.js';
 import { ROSTER } from '../characters/index.js';
@@ -3243,6 +3243,36 @@ const CHOREO = {
   },
 };
 
+function openingDuration(distance, speed) { return Math.max(0.75, Math.min(4.5, distance / speed + 0.35)); }
+
+function openingRush(c, { speed, damage, onHit }) {
+  const tl = new Timeline();
+  const duration = openingDuration(distXZ(c.as.pos, c.opp.pos), speed);
+  let struck = false;
+  c.as.play('run', duration);
+  tl.each((time, dt) => {
+    if (struck || c.opp.state === 'ko') return;
+    const d = distXZ(c.as.pos, c.opp.pos);
+    c.as.face(c.opp);
+    const reach = (c.opp.radius || 0.5) + 0.78;
+    if (d <= reach) {
+      struck = true;
+      const st = strikeOf(c.def);
+      c.as.play(st.anim, 0.42);
+      c.world.audio.play(st.hitSound || 'heavyPunch', { volume: 0.85 });
+      const result = c.hit(damage, { reaction: false, knockback: 0.2, hitstun: 0.16, sound: st.hitSound || 'heavyPunch' });
+      onHit(result);
+      return;
+    }
+    const step = Math.min(speed * dt, d - reach);
+    c.as.pos.x += ((c.opp.pos.x - c.as.pos.x) / d) * step;
+    c.as.pos.z += ((c.opp.pos.z - c.as.pos.z) / d) * step;
+    resolveBody(c.world.arena, c.as.pos, 0.5);
+    if (time >= duration) c.as.play('idle', 0.2);
+  });
+  return tl.end(duration);
+}
+
 // A CENA (abilities.js teamSpecial). Devolve { tl, cancel }.
 export function teamScene(f, world, TS) {
   const opp = f.opponent;
@@ -3250,13 +3280,16 @@ export function teamScene(f, world, TS) {
   const { crew, guests } = teamCrew(f, world, link);
   f.teamGuests = guests;
   const color = link ? link.color : f.def.energyColor ?? 0xffd84a;
-  // dano em escada (COMBAT.teamSpecial): sem ligação < com ligação; o líder transformado sobe um degrau
   const total = link ? (f.baseForm ? TS.formDamage : TS.damage) : (f.baseForm ? TS.plainFormDamage : TS.plainDamage);
   const tl = new Timeline();
   const h0 = opp.health;
   let caught = false;
   let inScene = false;
   let undoSceneProps = () => {};
+  let sceneTl = null;
+  let openingStep = -1;
+  let openingEnd = 0;
+  let playerStruck = false;
   const formed = [];
   const cleanup = () => {
     for (const a of formed.splice(0)) a.revertEmpower();
@@ -3271,39 +3304,16 @@ export function teamScene(f, world, TS) {
 
   f.vel.set(0, 0, 0);
   f.yaw = yawTo(f.pos, opp.pos);
-  f.invuln = Math.max(f.invuln, TS.catchAt + 0.5); // o líder não é interrompido na abertura (quem pode errar é o golpe de abertura)
   f.anim.play('concentrate', { restart: true, duration: 1 });
   world.audio.play('specialStart', { volume: 0.9 });
   world.fx.ring(f.pos.clone().setY(0.06), { color, radius: 2.8, life: 0.7 });
-  // 1º TEXTO: só o nome da equipe
   world.showBanner(link ? link.banner : 'Especial em Equipe!', color);
 
-  // ABERTURA: o primeiro membro avança e golpeia (com reação normal: dá para defender ou esquivar)
-  const opener = crew[0];
-  tl.add(0.05, () => {
-    if (!opener) return;
-    // o golpe próprio da ligação (LINK_MOVES; Mascarados: o de roda); quem atira avança e golpeia (o tiro chegaria tarde)
-    const st = strikeOf(opener.def);
-    const own = link && link.style === 'circle' ? circleStrike : !RANGED_LOOK[linkId(opener.def)] && link ? moveFor(opener.def) : (c) => rushStrike(c, st.anim, [[0.28, 30]], st.hitSound || 'heavyPunch', { knockback: 0.2 });
-    opener.perform(own, { quiet: true, guest: guests.includes(opener) });
-  });
-  tl.each(() => {
-    if (!caught && tl.time <= TS.catchAt + 0.05 && opp.health < h0 && opp.state !== 'ko') caught = true;
-  });
-
-  // ERROU: acaba aqui (o líder não gasta o especial)
-  tl.add(TS.catchAt + 0.06, () => {
-    if (caught) return;
-    f.notify('ESPECIAL EM EQUIPE ERROU', true);
-    cleanup();
-    tl.end(tl.time + 0.3);
-  });
-
-  // PEGOU: vira cena
-  const C = TS.catchAt + 0.06;
-  tl.add(C, () => {
-    if (!caught || opp.state === 'ko') return;
-    if (opener && opener.active) opener.leave();
+  const beginCinematic = () => {
+    if (caught || opp.state === 'ko') return;
+    caught = true;
+    const current = openingStep < 2 ? f.assists[openingStep] : null;
+    if (current && current.active) current.leave();
     world.beginCinematic(f, opp);
     inScene = true;
     f.invuln = Math.max(f.invuln, 30);
@@ -3315,50 +3325,101 @@ export function teamScene(f, world, TS) {
     }
     const undoMasks = wearMasks(link, [f, ...crew]);
     const undoProps = showSceneProps(link, [f, ...crew]);
-    undoSceneProps = () => {
-      undoProps();
-      undoMasks();
-    };
-    // conta como o especial do líder (a sanidade do especial, a recarga e o uso na partida)
+    undoSceneProps = () => { undoProps(); undoMasks(); };
     f.spendEnergy(Math.min(f.energy, f.specialCost()));
     f.cooldowns.special = f.cooldownMax.special;
     f.specialUses++;
-    world.cameraRig.playShots([{ ...orbit(opp, { dur: TS.banner + TS.cards - C + 0.2, radius: 5, height: 2.4, a0: -1.2, a1: 0.4, lookH: 1 }), cut: true }]);
-  });
-  // 2º TEXTO: os retratos (depois que o nome saiu)
-  tl.add(TS.banner, () => {
-    if (!inScene || !world.ui || !world.ui.teamCut) return;
-    const cards = link ? linkCards(link, f) : [...crew.map((a) => a.def), f.def];
-    world.ui.teamCut(cards.map((d) => ({ id: d.id, name: d.name, color: '#' + new THREE.Color(d.energyColor ?? color).getHexString() })), { quick: true });
-  });
+    const scene = sceneTl = new Timeline();
+    scene.add(TS.banner, () => {
+      if (!inScene || !world.ui || !world.ui.teamCut) return;
+      const cards = link ? linkCards(link, f) : [...crew.map((a) => a.def), f.def];
+      world.ui.teamCut(cards.map((d) => ({ id: d.id, name: d.name, color: '#' + new THREE.Color(d.energyColor ?? color).getHexString() })), { quick: true });
+    });
+    const S = TS.banner + TS.cards;
+    const crewTotal = Math.round(total * TS.crewShare);
+    const choreo = link && CHOREO[link.choreo];
+    const F = choreo
+      ? choreo({ tl: scene, S, f, opp, world, crew, guests, color, crewTotal, live: () => inScene && opp.state !== 'ko' })
+      : genericParts({ tl: scene, S, f, opp, world, crew, guests, color, crewTotal, TS, live: () => inScene && opp.state !== 'ko' });
+    if (link) scene.add(F, () => { if (inScene) world.showBanner(link.name, color); });
+    scene.add(F + 0.4, () => {
+      if (!inScene) return;
+      const dealt = h0 - opp.health;
+      const rest = Math.max(Math.round(total * 0.3), total - dealt);
+      inScene = false;
+      world.endCinematic();
+      if (opp.state === 'ko') return;
+      opp.comboHits = 0;
+      const dir = new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize();
+      applyHit(world, f, opp, { damage: rest, kind: 'special', knockback: 7, launch: true, dir, ignoreInvuln: true, unblockable: true, sound: 'slashFinal', color, scale: 2.2 });
+      world.fx.ring(opp.chestPos(), { color, radius: 2.4, life: 0.4, vertical: true, yaw: f.yaw + Math.PI / 2 });
+      world.fx.burst(opp.chestPos(), { count: 40, color, speed: 6, life: 0.5, size: 0.2 });
+      world.screenFlash && world.screenFlash(color, 0.18);
+      world.cameraRig.shake(0.45, 0.3);
+      world.hitstop(0.14);
+    });
+    scene.add(F + 0.75, () => { f.invuln = Math.min(f.invuln, 0.3); cleanup(); });
+    scene.end(F + 0.9);
+    tl.end(tl.time + scene.length + 0.05);
+    world.cameraRig.playShots([{ ...orbit(opp, { dur: TS.banner + TS.cards + 0.2, radius: 5, height: 2.4, a0: -1.2, a1: 0.4, lookH: 1 }), cut: true }]);
+  };
 
-  const S = TS.banner + TS.cards;
-  const crewTotal = Math.round(total * TS.crewShare);
-  const choreo = link && CHOREO[link.choreo];
-  const F = choreo
-    ? choreo({ tl, S, f, opp, world, crew, guests, color, crewTotal, live: () => inScene && opp.state !== 'ko' })
-    : genericParts({ tl, S, f, opp, world, crew, guests, color, crewTotal, TS, live: () => inScene && opp.state !== 'ko' });
-  // 3º TEXTO (só nas ligações): o NOME DO ESPECIAL EM EQUIPE, sozinho, no golpe final — nunca o especial próprio do líder
-  if (link) tl.add(F, () => { if (inScene) world.showBanner(link.name, color); });
-  // o golpe final: o que falta para o total exato, com a reação de verdade (voa longe)
-  tl.add(F + 0.4, () => {
-    if (!inScene) return;
-    const dealt = h0 - opp.health;
-    const rest = Math.max(Math.round(total * 0.3), total - dealt); // o golpe final nunca é fraco
-    inScene = false;
-    world.endCinematic();
-    if (opp.state === 'ko') return;
-    opp.comboHits = 0;
-    const dir = new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize();
-    applyHit(world, f, opp, { damage: rest, kind: 'special', knockback: 7, launch: true, dir, ignoreInvuln: true, unblockable: true, sound: 'slashFinal', color, scale: 2.2 });
-    world.fx.ring(opp.chestPos(), { color, radius: 2.4, life: 0.4, vertical: true, yaw: f.yaw + Math.PI / 2 });
-    world.fx.burst(opp.chestPos(), { count: 40, color, speed: 6, life: 0.5, size: 0.2 });
-    world.screenFlash && world.screenFlash(color, 0.18);
-    world.cameraRig.shake(0.45, 0.3);
-    world.hitstop(0.14);
+  const launchAssist = (index) => {
+    openingStep = index;
+    const assist = f.assists[index];
+    const speed = TS.openingSpeed ?? 12;
+    const duration = openingDuration(distXZ(f.pos, opp.pos) + 2, speed);
+    openingEnd = tl.time + duration + 0.02;
+    if (!assist || !assist.perform((c) => openingRush(c, { speed, damage: TS.openingAssistDamage ?? 28, onHit: (r) => { if (typeof r === 'number' && r > 0) beginCinematic(); } }), { quiet: true })) openingEnd = tl.time;
+  };
+  const launchPlayer = () => {
+    openingStep = 2;
+    const speed = TS.openingSpeed ?? 12;
+    const duration = openingDuration(distXZ(f.pos, opp.pos), speed);
+    openingEnd = tl.time + duration;
+    playerStruck = false;
+    f.anim.play('run', { restart: true, duration, blend: 0.05 });
+  };
+  const finishMiss = () => {
+    if (caught) return;
+    f.notify('ESPECIAL EM EQUIPE ERROU', true);
+    cleanup();
+    tl.end(tl.time + 0.3);
+  };
+
+  tl.each((time, dt) => {
+    if (sceneTl) {
+      if (sceneTl.update(dt)) tl.end(tl.time);
+      return;
+    }
+    if (caught) return;
+    if (openingStep === -1 && time >= 0.05) { launchAssist(0); return; }
+    if (openingStep === 0 && time >= openingEnd) { launchAssist(1); return; }
+    if (openingStep === 1 && time >= openingEnd) { launchPlayer(); return; }
+    if (openingStep !== 2) return;
+
+    const speed = TS.openingSpeed ?? 12;
+    f.vel.set(0, 0, 0);
+    const d = distXZ(f.pos, opp.pos);
+    f.yaw = yawTo(f.pos, opp.pos);
+    const reach = (opp.radius || 0.5) + f.radius + 0.72;
+    if (!playerStruck && d <= reach) {
+      playerStruck = true;
+      const st = strikeOf(f.def);
+      f.anim.play(st.anim, { restart: true, duration: 0.42, blend: 0.04 });
+      world.audio.play(st.hitSound || 'heavyPunch', { volume: 0.85 });
+      const result = applyHit(world, f, opp, { damage: TS.openingPlayerDamage ?? 36, kind: 'ability', element: f.def.element, reaction: false, knockback: 0.2, hitstun: 0.16, dir: forwardFromYaw(f.yaw), sound: st.hitSound || 'heavyPunch', color });
+      if (typeof result === 'number' && result > 0) beginCinematic();
+    } else if (!playerStruck && time < openingEnd) {
+      const step = Math.min(speed * dt, Math.max(0, d - reach));
+      const next = f.pos.clone();
+      if (d > 0.001) { next.x += ((opp.pos.x - f.pos.x) / d) * step; next.z += ((opp.pos.z - f.pos.z) / d) * step; }
+      resolveBody(world.arena, next, f.radius);
+      f.pos.copy(next);
+    }
+    if (time >= openingEnd && !caught) finishMiss();
   });
-  tl.add(F + 0.75, () => { f.invuln = Math.min(f.invuln, 0.3); cleanup(); });
-  tl.end(F + 0.9);
+  tl.end(60); // o encerramento fica dinâmico: após o acerto ou depois que as três investidas falharem
   return { tl, cancel: () => { f.invuln = Math.min(f.invuln, 0.3); cleanup(); } };
 }
 
