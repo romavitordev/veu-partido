@@ -81,7 +81,7 @@ export function doorGlow() {
     glowTex = new THREE.CanvasTexture(c);
   }
   const m = new THREE.Mesh(
-    new THREE.CircleGeometry(1.25, 48),
+    new THREE.CircleGeometry(1.65, 64),
     new THREE.MeshBasicMaterial({ map: glowTex, color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, fog: false }),
   );
   m.renderOrder = 2;
@@ -114,7 +114,7 @@ export class VilaAct {
       { id: 'minerador', place: 'taverna', name: 'o Minerador', pos: flat(TV.spots.minerador), model: 'minerador', placeholder: 'minerador', face: TV.door },
       { id: 'taverna_saida', place: 'taverna', name: 'a porta', pos: flat(TV.door), passage: 'exit' },
       ...Object.keys(TAVERNA_FOOD).map((k) => ({ id: `prato_${k}`, place: 'taverna', name: TAVERNA_FOOD[k].name, pos: new THREE.Vector3(TV.spots[k].x, 0, TV.spots[k].z + 0.75), food: k, reach: 1.15 })),
-      { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), door: true },
+      { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), door: true, placeholder: 'doutor' },
     ];
     for (const n of this.people) {
       n.isTalker = true;
@@ -162,6 +162,18 @@ export class VilaAct {
 
   // o Minerador provisório: sentado à mesa, olhando a porta (a placa fica acima da cabeça sentada)
   buildPlaceholder(n) {
+    if (n.placeholder === 'doutor') {
+      const m = new THREE.Group();
+      const mat = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.8 });
+      const coat = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.05, 0.34), mat(0xe8e9e5)); coat.position.y = 1.05; m.add(coat);
+      const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.42, 0.06), mat(0x5a7b9b)); shirt.position.set(0, 1.05, 0.2); m.add(shirt);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 12, 10), mat(0xb98768)); head.position.y = 1.78; m.add(head);
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.255, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.45), mat(0x403a35)); hair.position.y = 1.84; m.add(hair);
+      for (const side of [-1, 1]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.72, 0.25), mat(0x353c48)); leg.position.set(side * 0.16, 0.36, 0); m.add(leg); }
+      const bag = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.28, 0.14), mat(0x7b6044)); bag.position.set(0.42, 0.8, -0.02); m.add(bag);
+      m.position.copy(n.pos); m.rotation.y = yawTo(n.pos, n.face || { x: n.pos.x, z: n.pos.z + 1 });
+      n.rig = { root: m }; n.markY = 2.35; this.group.add(m); return;
+    }
     const m = buildMinerPlaceholder();
     m.position.copy(n.pos);
     m.rotation.y = yawTo(n.pos, n.face);
@@ -184,7 +196,7 @@ export class VilaAct {
   available(n) {
     if (n.place !== this.place) return false;
     if (n.id === 'minerador') return this.progress.talked.includes('ferreiro');
-    if (n.food) return !this.food.has(n.food);
+    if (n.food) return !this.food.has(n.food) && this.d.run?.santoBercoJenniferAlive !== false;
     return true;
   }
 
@@ -212,7 +224,7 @@ export class VilaAct {
   // COMPRAR UM PRATO (D16): some do balcão, guarda na tentativa e avisa o efeito (vale nas Minas). O preço em favores
   // (D29) ainda não tem regra: por ora sai de graça
   takeFood(n) {
-    if (this.food.has(n.food)) return;
+    if (this.food.has(n.food) || this.d.run?.santoBercoJenniferAlive === false) return;
     this.food.add(n.food);
     const run = this.d.run;
     if (run) { run.santoBercoFood = [...this.food]; if (this.d.onCheckpoint) this.d.onCheckpoint(); }

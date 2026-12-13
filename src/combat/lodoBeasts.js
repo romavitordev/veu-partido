@@ -56,6 +56,22 @@ export const LODO_BEAST = {
     },
     firstCd: { swipe: 0.35, burrow: 0.8 },
   },
+  morcegosa: {
+    name: 'MORCEGOSA (PROVISÓRIA)', hp: 78, duration: 12, speed: 6.2, radius: 0.45, height: 1.8,
+    element: 'morte', fxColor: 0x8e587f, poolColor: LODO, noPool: true,
+    attacks: {
+      claw: { windup: 0.22, active: 0.14, recovery: 0.38, range: 1.7, arc: 140, damage: 10, cd: 1.0, knockback: 1.1 },
+      leap: { windup: 0.34, active: 0.35, recovery: 0.48, range: 1.8, arc: 110, damage: 17, cd: 2.8, knockback: 2.2, dash: 12 },
+    }, firstCd: { claw: 0.3, leap: 0.8 },
+  },
+  succ: {
+    name: 'SUCC (EXEMPLO PROVISÓRIO)', hp: 180, duration: 12, speed: 4.8, radius: 0.7, height: 1.4,
+    element: 'morte', fxColor: 0x77a994, poolColor: LODO, noPool: true,
+    attacks: {
+      bite: { windup: 0.3, active: 0.18, recovery: 0.5, range: 1.8, arc: 120, damage: 16, cd: 1.4, knockback: 1.4 },
+      pounce: { windup: 0.48, active: 0.35, recovery: 0.7, range: 2.0, arc: 110, damage: 26, cd: 4.2, knockback: 3.2, dash: 13 },
+    }, firstCd: { bite: 0.5, pounce: 1.1 },
+  },
 };
 
 const COBRA_LODO = { ...INK_SNAKE, name: 'COBRA DE LODO', hp: 150, element: 'morte', fxColor: 0x6a6a66, poolColor: LODO };
@@ -112,12 +128,12 @@ export class LodoBeast extends InkBeast {
   pickAttack(d) {
     const c = this.cds;
     const A = this.cfg.attacks;
-    const [near, far] = this.kind === 'cavalo' ? ['gore', 'charge'] : this.kind === 'toupeira' ? ['swipe', 'burrow'] : ['bite', 'pounce'];
+    const [near, far] = this.kind === 'cavalo' ? ['gore', 'charge'] : this.kind === 'toupeira' ? ['swipe', 'burrow'] : this.kind === 'morcegosa' ? ['claw', 'leap'] : ['bite', 'pounce'];
     if (d > (this.kind === 'toupeira' ? 2.1 : 2.6) && d < 9 && c[far] <= 0) return far;
     if (d < A[near].range - 0.1 && c[near] <= 0) return near;
     return null;
   }
-  bob() { return Math.abs(Math.sin(this.gait * (this.kind === 'cavalo' ? 2.4 : this.kind === 'toupeira' ? 5.4 : 4.5))) * (this.kind === 'toupeira' ? 0.035 : 0.05); }
+  bob() { return this.kind === 'morcegosa' ? 0.75 + Math.sin(this.t * 4) * 0.16 : Math.abs(Math.sin(this.gait * (this.kind === 'cavalo' ? 2.4 : this.kind === 'toupeira' ? 5.4 : 4.5))) * (this.kind === 'toupeira' ? 0.035 : 0.05); }
   risePose(k) {
     const root = this.model.root;
     root.position.set(this.pos.x, (this.kind === 'toupeira' ? -0.75 : -1.0) * (1 - k), this.pos.z);

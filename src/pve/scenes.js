@@ -120,22 +120,22 @@ export const SCENES = [
   },
   // AS MINAS (pve/minas.js): o Minerador para na entrada de cada mina e explica o cristal dela (dono, 2026-12-13:
   // "Minerador pode parar em alguns momentos para diálogo e explicação sobre os cristais"). Paráfrases do ep. 13
-  { id: 'santo_berco_minas_verde', dungeon: 'santo_berco', lines: [
+  { id: 'santo_berco_minas_verde', dungeon: 'santo_berco', after: { kind: 'talk', count: 16 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.2' },
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.3' },
     { who: 'player', key: 'scene.santo_berco_minas_verde.4' },
   ] },
-  { id: 'santo_berco_minas_vermelha', dungeon: 'santo_berco', lines: [
+  { id: 'santo_berco_minas_vermelha', dungeon: 'santo_berco', after: { kind: 'talk', count: 17 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.2' },
   ] },
-  { id: 'santo_berco_minas_azul', dungeon: 'santo_berco', lines: [
+  { id: 'santo_berco_minas_azul', dungeon: 'santo_berco', after: { kind: 'talk', count: 18 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.2' },
     { who: 'player', key: 'scene.santo_berco_minas_azul.3' },
   ] },
-  { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', lines: [
+  { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', after: { kind: 'talk', count: 19 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.2' },
     { who: 'player', key: 'scene.santo_berco_minas_pretos.3' },

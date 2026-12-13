@@ -15,7 +15,7 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
 | 2 | 10 | Vila à noite → Hotel | ✅ O **Ajudante** aparece morto, com "Manancial" escrito em sangue. O Ferreiro dá ARMAS da Ferraria (katana, espada longa, funda, martelo, duas foices). A equipe **corre pela vila perseguida por criaturas de fumaça saídas da névoa** até a casa do Doutor e depois ao Hotel. No Hotel: **Parasita de Culpa** (pesadelos com mortos de cada um). | criaturas da névoa; Parasita de Culpa |
 | 3 | 11 | Taverna → Fazenda | ✅ Luto pelo Ajudante; desconfiam da equipe. Algo mata as vacas da **Fazenda** à noite. O Ferreiro vê o **cartão preto** do Velho Louco e lembra de uma "porta" na caverna de mineração. O **sino do Porteiro** anuncia a noite; a equipe passa a noite no celeiro guardando a vaca (Jennifer). | o "luzídio selvagem" (um **Manancial** solto) |
 | 4 | 12 | Floresta → Fazenda → vila → Torre → Bosque | ✅ Na névoa da floresta: **Vultos, Nidere, Cavalo de Lodo e duas Cobras de Lodo**. Volta à Fazenda; cura com o Doutor; noite no Hotel. O Porteiro **não toca o sino da manhã** → a Torre dele tem sangue e cristal verde: ele é o assassino. O **Coletor** aparece morto no Bosque. O Ferreiro manda a equipe abrir a porta da caverna com o cartão; o **Minerador** vai de guia. | Vultos, Nidere, Cavalo de Lodo, Cobras de Lodo |
-| 5 | 13 | **Minas** (caverna de mineração, a oeste da vila) | ✅ Quatro galerias de cristal: **verde** (Toupeiras de Lodo + revoada de Morcegosas), **vermelha** (uma **Labra**, morta por Arthur e o Minerador), **azul/fria** (o **Succ**, "som de aspirador", gruda no rosto e suga o ar; morre engolindo pedra vermelha). Chegam à **Porta**: o cartão acende o **Símbolo Espiral**, mas falta a combinação. O Minerador leva à galeria dos **cristais pretos**: lá está o **Porteiro**. O **Minerador ataca a equipe**, arranca o braço de Arthur e tenta arrastar Cesar ao cristal preto; Thiago o mata. O Porteiro conta a verdade (foi Manancial; o Ferreiro é seu pai; os Luzidios estão sob o Santo) e **abre a porta** apontando os 4 sigilos errados do Símbolo. | Toupeiras, Morcegosas, Labra, Succ **(com o Minerador ajudando)** → **o Minerador** |
+| 5 | 13 | **Minas** (caverna de mineração, a oeste da vila) | ✅ Quatro salas de cristal: **verde** (Toupeiras de Lodo + revoada de Morcegosas), **vermelha** (uma **Labra**, morta por Arthur e o Minerador), **azul/fria** (o **Succ**, "som de aspirador", gruda no rosto e suga o ar; morre engolindo pedra vermelha). Chegam à **Porta**: o cartão acende o **Símbolo Espiral**, mas falta a combinação. O Minerador leva à sala dos **cristais pretos**: lá está o **Porteiro**. O **Minerador ataca a equipe**, arranca o braço de Arthur e tenta arrastar Cesar ao cristal preto; Thiago o mata. O Porteiro conta a verdade (foi Manancial; o Ferreiro é seu pai; os Luzidios estão sob o Santo) e **abre a porta** apontando os 4 sigilos errados do Símbolo. | Toupeiras, Morcegosas, Labra, Succ **(com o Minerador ajudando)** → **o Minerador** |
 | 6 | 14 | **Bunker** (atrás da Porta) → quarto do Ferreiro → Ferraria → **Labirinto Infinito** | ✅ O bunker: maquete antiga da vila, fitas da Eva van Gloss, diário do Eric Jour (o Velho Louco), Projeto Santo Berço, **Parasita de Dimensões**, **Mananciais** = pessoas presas virando energia. A escotilha dá no **quarto do Ferreiro**. Discussão de quem leva o Símbolo; **Thiago recebe o Símbolo nas costas** (é ele quem vê o caminho). O **Porteiro se sacrifica** (vai ser executado no Bosque) para distrair os Luzidios; a equipe vira "**Equipe E**" e entra no Labirinto pela vila; meia hora depois, vê a **caverna escura no fim de um corredor**. | — (furtividade/distração) |
 | 7 | 15 | **Caverna central** (no centro do Labirinto) | ✅ Portas trancadas; numa cela, **Kenan Thomas** (Equipe Kelvin), preso há "décadas" (lá fora, um mês). Ele conta a história da Equipe Kelvin (a Ferreira, Miguel vira o Ferreiro, Mariana morta, a **mochila de explosivos escondida** na caverna). | — |
 | 8 | 16 | Caverna central → **Área do Santo** | ✅ Outras celas: **Mananciais** (um jovem foge, um velho obcecado, um catatônico, um que ataca). **Zumbi de Lodo** no caminho até a mochila. Liz quer matar os Mananciais; Thiago impede. Seguindo a pulsação: o **coração pulsante suspenso** = o **Parasita**. Kenan sobe num tentáculo para pôr os explosivos; **o Ferreiro chega** e implora; luta; Liz o executa. **O lodo levanta o corpo do Ferreiro: nasce o Deus da Morte** (crânio exposto, Símbolo gigante no peito). Ele **congela o tempo** em quem agarra (Liz envelhece 22 anos). Kenan enlouquece com os explosivos nas costas; Cesar o mata. **Thiago é agarrado e detona** com o tempo parado para ele (morre aos "84 anos"). Fora: a vila e os Luzidios **pegam fogo sozinhos**. | Mananciais, Zumbi de Lodo → **o Ferreiro** → **o Deus da Morte** |
@@ -25,10 +25,10 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
   **Labirinto Infinito** fica no centro da vila. A **Caverna central** (onde está o Coração) fica **no centro do
   Labirinto**. Por isso parecia estranho: o Coração está numa caverna, mas numa caverna DIFERENTE das minas.
 - **Como se chega ao Coração:** pelo Labirinto ✅, guiado por quem tem o Símbolo no corpo. Existe uma parede "reta
-  demais" no fundo da galeria dos cristais pretos que separa as minas da caverna central ✅, mas ninguém passa por ela
+  demais" no fundo da sala dos cristais pretos que separa as minas da caverna central ✅, mas ninguém passa por ela
   na série. O caminho real foi: minas → Porta → bunker → escotilha → quarto do Ferreiro (na vila) → Labirinto →
   caverna central.
-- **A criatura das minas antes do Minerador:** a Labra (com o Minerador ajudando) e o **Succ** (galeria azul).
+- **A criatura das minas antes do Minerador:** a Labra (com o Minerador ajudando) e o **Succ** (sala azul).
   "**Tsuki**" era o **Succ** (confirmado pelo dono, D10).
 - **Bunker:** o laboratório dos Cinco Guardiões atrás da Porta, com os documentos que explicam tudo ✅. A Porta só abre
   com o cartão do Eric Jour + a combinação (os 4 sigilos que não são do Símbolo), que o Porteiro sabe ✅.
@@ -65,7 +65,7 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
 ## 2. Possibilidades de adaptação (PROPOSTAS, nada decidido)
 
 **Pode ficar como no cânone:** a ordem minas → bunker → Labirinto → caverna central → Ferreiro → Deus da Morte; as
-galerias por cor de cristal; o Minerador guia e depois trai; o Deus da Morte que congela o tempo de quem agarra.
+salas por cor de cristal; o Minerador guia e depois trai; o Deus da Morte que congela o tempo de quem agarra.
 
 **Pode ser simplificado:** os mistérios de assassinato (Ajudante, Coletor, Porteiro culpado) viram diálogos e
 descobertas, não jogabilidade; o bunker vira uma sala de "ler documentos" curta; o Hotel/Parasita de Culpa vira
@@ -73,7 +73,7 @@ opcional ou corte.
 
 **Pode virar jogabilidade:**
 - *Noite na Fazenda* (ep. 11–12): proteger a vaca/o celeiro de ondas saídas da névoa (base canônica da "defesa").
-- *Galerias das Minas*: cada cor muda o ambiente — verde (cura perto, mas tocar faz mal), vermelha (calor: dano ao
+- *Salas das Minas*: cada cor muda o ambiente — verde (cura perto, mas tocar faz mal), vermelha (calor: dano ao
   encostar), azul (frio: lentidão) — e tem o seu monstro (Toupeiras/Morcegosas, Labra, Succ).
 - *Porta do Símbolo*: um quebra-cabeça curto (achar os 4 sigilos que não pertencem ao Símbolo).
 - *Labirinto Infinito*: só quem tem o Símbolo vê o caminho (o chão ou a marca nas costas pulsa na direção certa);
@@ -94,11 +94,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   Ferreiro mandando o grupo às Minas. PROPOSTA ainda a fechar: quantas ondas, se há chefe da onda final (o Manancial
   solto do ep. 11–12 é candidato) e o que a "vida" do objetivo é (o celeiro, a vaca ou os dois).
 
-- **D3 (2026-12-13) — Ato 2, as Minas:** fiel à série, em sequência, sem escolha de caminho: galeria VERDE (Toupeiras
-  de Lodo + Morcegosas) → VERMELHA (Labra) → AZUL (Succ) → a Porta → galeria dos cristais PRETOS, onde o **Minerador
+- **D3 (2026-12-13) — Ato 2, as Minas:** fiel à série, em sequência, sem escolha de caminho: sala VERDE (Toupeiras
+  de Lodo + Morcegosas) → VERMELHA (Labra) → AZUL (Succ) → a Porta → sala dos cristais PRETOS, onde o **Minerador
   trai o grupo e vira o chefe do ato**. Até ali ele luta ao lado do jogador (aliado controlado pelo jogo). PROPOSTA a
-  fechar: o clima de cada galeria (verde cura perto, vermelha queima ao encostar, azul deixa lento) e se o Porteiro
-  aparece na galeria preta como na série.
+  fechar: o clima de cada sala (verde cura perto, vermelha queima ao encostar, azul deixa lento) e se o Porteiro
+  aparece na sala preta como na série.
 
 - **D4 (2026-12-13) — Entre a Fazenda e as Minas, exploração da vila:** depois da Noite na Fazenda o grupo FALA com o
   Ferreiro, que manda **encontrar o Minerador** para irem às Minas; o jogador anda pela vila para achá-lo (dono: "assim
@@ -131,12 +131,12 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   controlado pelo jogo, como o Minerador nas Minas). PROPOSTA a fechar: o que acontece com ele no fim (na série
   enlouquece e morre; aqui quem detona é o jogador, D7) e se ele pode cair (e o que acontece se cair).
 
-- **D10 (2026-12-13) — "Tsuki" era o SUCC** (o dono confirmou): o monstro da galeria azul das Minas, comprido, com
+- **D10 (2026-12-13) — "Tsuki" era o SUCC** (o dono confirmou): o monstro da sala azul das Minas, comprido, com
   som de aspirador, gruda no rosto e suga o ar; na série morre engolindo uma pedra vermelha (dá para virar a fraqueza
   dele no jogo — PROPOSTA).
 
 - **D11 (2026-12-13) — O elenco das falas (aprovado):** fim da Fazenda → **Ferreiro** (manda achar o Minerador);
-  vila → **Minerador** na Taverna (avisos das Minas); Minas → **Minerador** (falas curtas por galeria e o Succ); depois
+  vila → **Minerador** na Taverna (avisos das Minas); Minas → **Minerador** (falas curtas por sala e o Succ); depois
   da luta com o Minerador → **Porteiro** (a verdade e abre a Porta); bunker → **fitas da Eva van Gloss e diário do
   Eric Jour**; antes do Labirinto → **Porteiro** (desenha o Símbolo e sai para distrair: o sacrifício dele); caverna
   central → **Kenan Thomas** (Equipe Kelvin, entra no grupo, leva à mochila); diante do coração → **Ferreiro** (implora
@@ -171,11 +171,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   cheia).
 
 - **D16 (2026-12-13) — Os pratos da Taverna (aprovados), cada um contra um perigo das Minas, valem até o fim delas:**
-  **manteiga na manteiga** = esquiva mais longa e recarga mais rápida (Toupeiras e Morcegosas, galeria verde);
-  **água na água** = os cristais vermelhos ferem bem menos ao encostar (galeria vermelha);
-  **sanduíche no sanduíche** = o Succ suga o ar por menos tempo e o jogador se solta mais rápido (galeria azul).
+  **manteiga na manteiga** = esquiva mais longa e recarga mais rápida (Toupeiras e Morcegosas, sala verde);
+  **água na água** = os cristais vermelhos ferem bem menos ao encostar (sala vermelha);
+  **sanduíche no sanduíche** = o Succ suga o ar por menos tempo e o jogador se solta mais rápido (sala azul).
 
-- **D17 (2026-12-13) — Os perigos das galerias das Minas (aprovados):**
+- **D17 (2026-12-13) — Os perigos das salas das Minas (aprovados):**
   **entrada/escada** = névoa grossa, visão curta; a luz é o cristal vermelho no capacete do Minerador (longe dele,
   escuro). **Verde** = encostar num cristal cura um pouco mas dá tontura (controles lentos) por alguns segundos;
   Toupeiras de Lodo (saem do chão) e revoada de Morcegosas. **Vermelha** = encostar nos cristais queima (água na água
@@ -190,7 +190,7 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   fica livre para bater. No coop, o parceiro pode puxá-lo de volta (cânone: todos tentaram soltar Cesar no ep. 13).
 
 - **D19 (2026-12-13) — O Porteiro na luta do Minerador:** a abertura é fiel (cena: o Porteiro escondido com a faca
-  na galeria preta; o grupo se vira para ele e o Minerador ataca pelas costas). Durante a luta ele **cura uma vez**,
+  na sala preta; o grupo se vira para ele e o Minerador ataca pelas costas). Durante a luta ele **cura uma vez**,
   com cristal verde, a primeira pessoa que ficar com pouca vida (cânone: salvou Arthur no ep. 13).
 
 - **D20 (2026-12-13) — A Porta é um ENIGMA do jogador:** o cartão acende o Símbolo Espiral no painel com sigilos a
@@ -289,7 +289,7 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   - **Favores (D29):** contados no fim do ato — mobs abatidos e a vida que sobrou na vaca.
 
 ### Dúvidas em aberto
-1. O que precisa ser modelado de novo (Fazenda/celeiro, entrada e galerias das Minas, bunker, Labirinto jogável, caverna central com celas e o coração) (um mapa por região, D8).
+1. O que precisa ser modelado de novo (Fazenda/celeiro, entrada e salas das Minas, bunker, Labirinto jogável, caverna central com celas e o coração) (um mapa por região, D8).
 
 ### Ideias descartadas
 - Invasão da vila inteira como abertura (não é canônica; trocada pela Noite na Fazenda, D2).
@@ -363,7 +363,7 @@ WebFetch). Baixar para `Referencias visuais/Mapas/santo-berco/` só com o OK do 
 |---|---|---|---|
 | **Fazenda** (Ato 1) | o terraço da Fazenda no mapa aberto (`santoBercoCampo.js`, norte: dois celeiros e plantações) | recorte jogável da Fazenda à noite: o celeiro-refúgio que dá para entrar, o pasto da vaca, a borda da floresta e o caminho até a **árvore oca** (não existe) | `Fazenda de Santo Berço.png` (vista de cima: celeiro comprido, plantações, mata); miniaturas `Jennifer`, `Galinha`, `Porco de Santo Berço` |
 | **Vila** (pausa) | `santo_berco` (dia), `santo_berco_noite` e o mapa aberto inteiro (`santo_berco_campo.glb`), já no layout do mapa oficial | interiores que a pausa usa: Taverna, Casa do Doutor e Ferraria (com o quarto do Ferreiro e a escotilha); moradores parados com fala | `SantoBerçoCentro.png` (a vila de cima, o Labirinto como nuvem no centro), `Taverna de Santo Berço.png`, `Ferraria de Santo Berço.jpg`, `Casa do Doutor … Pt.2.jpg`, `Bosque da Provação.png`, `Concept de Santo Berço.jpg` |
-| **Minas** (Ato 2) | só o rochedo das Minas no mapa aberto | o mapa inteiro: entrada com picaretas/carrinhos, a escada na névoa, galerias verde/vermelha/azul, a Porta e a galeria preta (arena do Minerador) | **`Amanda-brotto-caverna-refeita.jpg`** — o mapa de mesa das Minas visto de cima, com as zonas verde, vermelha e azul, as escadas e a Porta/bunker; `Cristal Verde/Vermelho/Azul/Preto … Pt.2.png` |
+| **Minas** (Ato 2) | só o rochedo das Minas no mapa aberto | o mapa inteiro: entrada com picaretas/carrinhos, a escada na névoa, salas verde/vermelha/azul, a Porta e a sala preta (arena do Minerador) | **`Amanda-brotto-caverna-refeita.jpg`** — o mapa de mesa das Minas visto de cima, com as zonas verde, vermelha e azul, as escadas e a Porta/bunker; `Cristal Verde/Vermelho/Azul/Preto … Pt.2.png` |
 | **Bunker** | — | sala única: maquete da vila na mesa, gabinetes, mesa dos cristais, gravador; escada e escotilha | `Maquete de Santo Berço.png`, `Projeto Santo Berço.png`, `Ficha Cobaia 01.png`, fitas (`FitaAzul/Amarela/Vermelha.png`) |
 | **Labirinto Infinito** (Ato 3) | a sebe + névoa no centro do mapa aberto | o labirinto por dentro (corredores que mudam, névoa branca densa) e a entrada enorme da caverna | ⚠ não há página nem arte do INTERIOR; só a nuvem em `SantoBerçoCentro.png`. As paredes por dentro serão interpretação (marcar PROPOSTA) |
 | **Caverna central** (Ato 4) | — | entrada com lodo preto, a bifurcação, o corredor das **6 celas** (quartos brancos com o Símbolo), o labirintinho a sudoeste com a pedra da mochila, a **Área do Santo** com o Símbolo vermelho no chão e o coração | **`Thiago-baltar-caverna-final-01.jpg`** (o mapa de mesa da caverna: as salas das celas e os túneis), **`Caverna de Santo Berço (Parasita).jpg`** (o coração de veias vermelhas), `Parasita.png`, `Miniatura Mochila do Kenan` |

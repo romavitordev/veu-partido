@@ -750,11 +750,11 @@ export const DUNGEONS = {
       firstDelay: 5,
       farm: true, // a vaca Jennifer, a Fazendeira e de onde as criaturas saem (pve/fazenda.js)
     },
-    about: 'ATO 1 DE SANTO BERÇO, FASE DE ONDAS: a névoa desce sobre a Fazenda e as criaturas do Lodo saem da mata atrás da VACA JENNIFER. Vultos, Cobras e Toupeiras de Lodo e, no fim, o Nidere e o Cavalo de Lodo. Se a Jennifer morrer, acabou.',
+    about: 'ATO 1 DE SANTO BERÇO, FASE DE ONDAS: a névoa desce sobre a Fazenda e as criaturas do Lodo saem da mata atrás da VACA JENNIFER. Vultos, Cobras e Toupeiras de Lodo e, no fim, o Nidere e o Cavalo de Lodo. Se a Jennifer morrer, a fase continua, mas os bônus da Taverna ficam bloqueados.',
     aboutShort: 'Fase de ONDAS: defenda a vaca Jennifer das criaturas do Lodo durante a noite na Fazenda',
     tips: [
-      '<b>Ato 1, a Fazenda:</b> as criaturas do Lodo vão atrás de você e da <b>VACA JENNIFER</b>. Se ela morrer, a tentativa acaba.',
-      'O <b>anel no chão</b> em volta da Jennifer mostra quanto ela aguenta. Fique perto dela sem criatura por perto e ela se acalma (recupera vida).',
+      '<b>Ato 1, a Fazenda:</b> as criaturas do Lodo vão atrás de você e da <b>VACA JENNIFER</b>. Se ela morrer, a fase continua; os bônus da Taverna ficam bloqueados.',
+      'O <b>anel no chão</b> em volta da Jennifer mostra quanto ela aguenta. Use um fardo de feno encontrado nos baús para recuperar parte da vida dela.',
       'Os <b>VULTOS</b> são fumaça e caem rápido; as <b>COBRAS DE LODO</b> dão o bote de longe.',
       'As <b>TOUPEIRAS DE LODO</b> emergem da terra e avançam com as garras; esquive do bote quando elas recuam para escavar.',
       'Na última onda a névoa engrossa: vêm o <b>NIDERE</b>, o cão do Lodo, e o <b>CAVALO DE LODO</b>, que dispara e derruba.',

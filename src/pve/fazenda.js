@@ -1,11 +1,11 @@
 // A NOITE NA FAZENDA — o ATO 1 de Santo Berço (docs/SANTO-BERCO-FASE.md, D2/D13/D30). O que é só deste ato:
 //  - a VACA JENNIFER, presa do lado de fora do celeiro (no cânone, a isca da noite): é a PRESA das criaturas do Lodo
 //    (combat/npcs.js Marionette.pickPrey/strike, `isPrey`). Anel de vida no chão, como as lamparinas de Treb Ciach.
-//    Morreu = a tentativa acaba (Dungeon.onFarmLost). Quem fica perto dela sem criatura por perto a ACALMA (recupera).
+//    A morte não encerra a tentativa: bloqueia os bônus da Taverna; fardos de feno dos baús podem curá-la.
 //  - a FAZENDEIRA, a dona dela (o modelo do elenco `fazendeira`, parada no mapa: não luta, não leva dano); fala nas
 //    cenas (pve/scenes.js) e resmunga quando a vaca apanha;
 //  - de onde as criaturas saem: da névoa da mata, atrás da Fazenda (o arco ao norte da vaca).
-// PROPOSTA: a vida, o acalmar, as posições e as falas curtas.
+// PROPOSTA: a vida, a cura por feno, as posições e as falas curtas.
 import * as THREE from 'three';
 import { buildNpcModel } from '../models/npcRig.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
@@ -55,6 +55,9 @@ export class FarmAct {
     this.buildFazendeira();
     this.warnAt = -99;
     this.calming = false;
+    this.hayDropped = 0;
+    this.hayQuota = 1 + Math.floor(Math.random() * 3);
+    this.hayBales = [];
     // A CONVERSA (dono, 2026-12-13: "os diálogos não devem ser automáticos, apenas o inicial, você tem que ir e clicar um
     // botão para interagir com os npcs"): o que ela tem a dizer agora (null = só a fala de sempre) e se é a principal
     this.say = null; // { scene, main }
@@ -250,11 +253,7 @@ export class FarmAct {
   update(dt) {
     this.t += dt;
     const cow = this.cow;
-    // ACALMAR: alguém perto, nenhuma criatura colada
-    const near = this.d.players.some((p) => p && p.state !== 'ko' && distXZ(p.pos, cow.pos) - cow.radius < FARM.calmRange);
-    const threat = (this.d.copias || []).some((z) => z.alive && z.state !== 'die' && z.state !== 'leave' && distXZ(z.pos, cow.pos) - cow.radius < FARM.safeRange);
-    this.calming = cow.alive && near && !threat && cow.hp < cow.maxHp;
-    if (this.calming) cow.hp = Math.min(cow.maxHp, cow.hp + FARM.calm * dt);
+    this.calming = false;
     // o anel
     const k = cow.hp / cow.maxHp;
     if (Math.abs(k - this.shown) > 0.005) {
@@ -315,9 +314,27 @@ export class FarmAct {
     this.d.onFarmLost();
   }
 
-  rest() {
-    const C = this.cow;
-    if (C.alive) C.hp = Math.min(C.maxHp, C.hp + C.maxHp * FARM.rest);
+  dropHay(pos) {
+    if (this.hayDropped >= this.hayQuota || !this.cow.alive) return;
+    this.hayDropped++;
+    const root = new THREE.Group();
+    root.position.set(pos.x + (Math.random() - 0.5) * 1.6, 0, pos.z + (Math.random() - 0.5) * 1.6);
+    const bale = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.42, 0.52), new THREE.MeshStandardMaterial({ color: 0xc3a052, roughness: 0.95 }));
+    bale.position.y = 0.28; root.add(bale);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.44, 0.55), new THREE.MeshStandardMaterial({ color: 0x78623a }));
+    tie.position.set(-0.18, 0.28, 0); root.add(tie);
+    this.group.add(root);
+    this.hayBales.push({ isHayBale: true, name: 'fardo de feno', pos: root.position, root, host: this, reach: 1.45 });
+  }
+
+  useHay(bale) {
+    if (!bale || !this.hayBales.includes(bale) || !this.cow.alive) return false;
+    this.cow.hp = Math.min(this.cow.maxHp, this.cow.hp + this.cow.maxHp * 0.28);
+    this.group.remove(bale.root);
+    bale.root.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+    this.hayBales.splice(this.hayBales.indexOf(bale), 1);
+    this.d.hud.callout('JENNIFER RECUPEROU A VIDA', '#7dffb0');
+    return true;
   }
 
   label() {

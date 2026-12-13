@@ -232,6 +232,7 @@ export class InkBeast extends Marionette {
     let headX = Math.sin(t * 3) * 0.05 + tremble * 2;
     let jaw = 0.15 + Math.abs(Math.sin(t * 9)) * 0.1;
     let torsoX = 0;
+    let wing = this.kind === 'morcegosa' ? 0.45 + Math.sin(t * 7) * 0.3 : 0;
     const a = this.atk;
     if (a && this.state === 'attack') {
       const st = this.stateT;
@@ -243,11 +244,15 @@ export class InkBeast extends Marionette {
       else if (a.name === 'pounce') { headX = -0.3; torsoX = after ? -0.35 : 0.2 * k; jaw = 0.9; }
       else if (a.name === 'burrow') { headX = after ? -0.45 : 0.65 * k; torsoX = after ? -0.2 : 0.25 * k; jaw = 0.4; }
       else if (a.name === 'swipe') { headX = after ? 0.35 : -0.3 * k; torsoX = 0.2 * k; jaw = 0.2; }
+      else if (a.name === 'claw') { headX = after ? 0.22 : -0.3 * k; torsoX = after ? 0.16 : -0.12 * k; wing = after ? 1.0 : 0.5; }
+      else if (a.name === 'leap') { torsoX = after ? -0.28 : 0.18 * k; wing = after ? 1.1 : 0.55; }
     }
     J.torso.rotation.set(torsoX + tremble, 0, tremble);
     if (J.head) J.head.rotation.x = headX;
     if (J.jaw) J.jaw.rotation.x = jaw;
     if (J.tail) J.tail.rotation.set(Math.sin(t * 6) * 0.3, Math.sin(t * 4) * 0.4, 0);
+    if (J.wingL) J.wingL.rotation.z = wing;
+    if (J.wingR) J.wingR.rotation.z = -wing;
     J.legs.forEach((l, i) => {
       const diag = i === 0 || i === 3 ? 0 : Math.PI; // FL+BR juntas, FR+BL juntas
       const s = Math.sin(ph + diag);

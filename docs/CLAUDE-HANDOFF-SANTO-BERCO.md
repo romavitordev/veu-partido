@@ -44,7 +44,7 @@ O escopo pedido agora é **preparação e implementação do Ato 1 restante**. D
 - **D13:** se Jennifer morrer durante a defesa, a tentativa acaba.
 - **D14:** vila de dia, sem combate; é uma pausa tranquila para andar, conversar e se preparar.
 - **D15 revisada por D29:** Doutor cura de graça; trocas são por favores, não por moedas. Não introduzir economia em dinheiro na vila.
-- **D16:** três pratos da Taverna têm utilidades ligadas às galerias das Minas: manteiga (esquiva contra Toupeiras/Morcegosas), água (proteção dos cristais vermelhos) e sanduíche (reduz a sucção do Succ).
+- **D16:** três pratos da Taverna têm utilidades ligadas às salas das Minas: manteiga (esquiva contra Toupeiras/Morcegosas), água (proteção dos cristais vermelhos) e sanduíche (reduz a sucção do Succ).
 - **D26:** no solo, Thiago acompanha como aliado no arco completo. A presença dele já desde a Fazenda ainda é uma decisão em aberto; não exigir esse personagem para entregar a vila livre.
 - **D30:** Ato 1 começa pela Noite na Fazenda; depois dele, seguir para o Ato 2.
 
@@ -105,7 +105,7 @@ Falas novas abaixo são **rascunhos para implementação, não citações canôn
 | Fazenda — Fazendeira | fechar a defesa e apontar ao Ferreiro | reconhecer que Jennifer está viva; pedir para falar com o Ferreiro; continuar disponível com comentário opcional sobre a fazenda |
 | Ferraria — Ferreiro | direcionar à Taverna/Minerador | reconhecer a noite; dizer que o Minerador será o guia; dar o contexto mínimo de que a saída para as Minas fica a oeste |
 | Casa do Doutor — Doutor | serviço opcional | agradecer a defesa e curar gratuitamente; uma fala curta sobre cristal verde/estado da vila |
-| Taverna — Minerador | concluir exploração e abrir Ato 2 | avisar dos perigos por galeria; explicar que vai guiar o grupo; pergunta/ação clara para partir |
+| Taverna — Minerador | concluir exploração e abrir Ato 2 | avisar dos perigos por sala; explicar que vai guiar o grupo; pergunta/ação clara para partir |
 | Taverna — atendente/moradores | ambiente opcional | uma ou duas falas, sem missões obrigatórias nem novo arco inventado |
 | Bosque, Hotel e Labirinto | ambientação | pequenos comentários opcionais; não iniciar combate ou Ato 3 por visitar esses lugares |
 
@@ -137,9 +137,9 @@ Essas frases são propostas. A revisão de português, os nomes e a ordem das fa
 
 ## Etapa C — preparar Ato 2 sem implementá-lo junto
 
-O roteiro confirmado é D3/D8/D10/D11/D17: entrada/escada com névoa e luz do capacete do Minerador → galeria verde (Toupeiras/Morcegosas; cristal cura e causa tontura) → galeria vermelha (Labra e calor) → galeria azul (Succ e sucção) → Porta do Símbolo → cristais pretos; o Minerador trai o grupo e é o chefe do ato; Porteiro revela a verdade e ajuda a abrir a Porta. Mapas separados com fade, não um cenário contínuo.
+O roteiro confirmado é D3/D8/D10/D11/D17: entrada/escada com névoa e luz do capacete do Minerador → sala verde (Toupeiras/Morcegosas; cristal cura e causa tontura) → sala vermelha (Labra e calor) → sala azul (Succ e sucção) → Porta do Símbolo → cristais pretos; o Minerador trai o grupo e é o chefe do ato; Porteiro revela a verdade e ajuda a abrir a Porta. Mapas separados com fade, não um cenário contínuo.
 
-Organizar o Ato 2 como entregável seguinte e inventariar antes de codar: mapas/GLBs disponíveis, modelos de Toupeira/Morcegosa/Labra/Succ/Minerador/Porteiro, efeitos dos cristais, regras dos consumíveis, checkpoints/resume entre partes, falas em todos os idiomas e comportamento solo/coop. Não fechar as propostas abertas das galerias nem a luta do Porteiro sem registrar claramente o que foi confirmado e o que continua proposta.
+Organizar o Ato 2 como entregável seguinte e inventariar antes de codar: mapas/GLBs disponíveis, modelos de Toupeira/Morcegosa/Labra/Succ/Minerador/Porteiro, efeitos dos cristais, regras dos consumíveis, checkpoints/resume entre partes, falas em todos os idiomas e comportamento solo/coop. Não fechar as propostas abertas das salas nem a luta do Porteiro sem registrar claramente o que foi confirmado e o que continua proposta.
 
 ## Mapa de integração para a próxima implementação
 
@@ -170,11 +170,11 @@ Ao implementar, confirmar com o sistema de localização se intervalos `.1–2` 
 
 | Peça | Existe hoje | Falta para o Ato 2 |
 |---|---|---|
-| Praça/vila e Campo aberto | Arenas `santo_berco`, variantes noturnas e `santo_berco_campo` em [`src/arena/index.js`](../src/arena/index.js); Campo tem casas, entrada de caverna e versão dia/noite. | Não há arenas próprias das galerias, Porta/minas ou bunker identificadas no registro de arenas. Separar mapas como D8 exige novos layouts/entradas. |
+| Praça/vila e Campo aberto | Arenas `santo_berco`, variantes noturnas e `santo_berco_campo` em [`src/arena/index.js`](../src/arena/index.js); Campo tem casas, entrada de caverna e versão dia/noite. | Não há arenas próprias das salas, Porta/minas ou bunker identificadas no registro de arenas. Separar mapas como D8 exige novos layouts/entradas. |
 | Fazenda/Ato 1 | `santo_berco`, ondas e `FarmAct` implementados em [`dungeons.js`](../src/pve/dungeons.js) e [`fazenda.js`](../src/pve/fazenda.js); Fazendeira tem ator/modelo. | Perseguição, sirene, refúgio no celeiro e integração da vila seguem TODO. |
 | Diálogo | [`scenes.js`](../src/pve/scenes.js) e localizações já sustentam abertura, conselho, fim e fala recorrente da Fazendeira; há 13 arquivos de idioma. | No código, `SPEAKERS` de Santo Berço só registra a Fazendeira. Ferreiro, Doutor, Minerador, Porteiro, Kenan e registros do bunker ainda precisam de conteúdo/atores, conforme cada parte for produzida. |
 | Personagens/minas | Ferreiro existe como personagem jogável e o modelo da Fazendeira existe. | A Toupeira de Lodo ganhou classe de combate e modelo procedural provisório em v6.9.5; falta substituir por arte/GLB final. Ainda não há implementação específica para NPC Minerador, Doutor, Porteiro, Morcegosas, Labra ou Succ. Tratar cada um como trabalho separado, sem reaproveitar silenciosamente outro modelo. |
-| Sistemas de fase | [`Dungeon.js`](../src/pve/Dungeon.js) já tem ondas, encontros, fim de fase e retomada geral de tentativa; [`dungeons.js`](../src/pve/dungeons.js) descreve módulos de rota. | Ato 2 ainda não possui módulos de galerias, estados ambientais, aliado Minerador, enigma da Porta, chefe Minerador ou checkpoint entre atos registrado como implementação Santo Berço. Planejar cada um conforme D3/D17–D20 e política de retomada D1. |
+| Sistemas de fase | [`Dungeon.js`](../src/pve/Dungeon.js) já tem ondas, encontros, fim de fase e retomada geral de tentativa; [`dungeons.js`](../src/pve/dungeons.js) descreve módulos de rota. | Ato 2 ainda não possui módulos de salas, estados ambientais, aliado Minerador, enigma da Porta, chefe Minerador ou checkpoint entre atos registrado como implementação Santo Berço. Planejar cada um conforme D3/D17–D20 e política de retomada D1. |
 | Serviços e favores | O módulo preparatório enumera Doutor/Taverna/Ferraria, sem ativação. | Persistência de usos até o fim das Minas, origem/saldo de favores e custo da melhoria continuam sem implementação; custo não deve ser inferido das antigas referências a moedas (D29 revisa para favores). |
 
 Esta é uma leitura de presença no código, não uma decisão sobre recortar conteúdo canônico. A especificação narrativa e as decisões continuam em [`SANTO-BERCO-FASE.md`](./SANTO-BERCO-FASE.md); quando o inventário mudar, atualizar esta tabela para não duplicar assets ou sistemas.

@@ -80,6 +80,8 @@ export function buildInkSnake(model = 'cobra_tinta') {
 const BEAST_MODEL = { javali: 'javali_tinta', cao: 'cao_tinta', nidere: 'nidere', cavalo: 'cavalo_lodo' };
 export function buildInkBeast(kind) {
   if (kind === 'toupeira') return buildLodoMole();
+  if (kind === 'morcegosa') return buildMorcegosa();
+  if (kind === 'succ') return buildSucc();
   const m = buildNpcModel(BEAST_MODEL[kind] || 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone'] });
   if (m) {
     const J = m.joint;
@@ -144,6 +146,70 @@ function buildLodoMole() {
     }
     const knee = new THREE.Group(); knee.position.y = -0.12; hip.add(knee);
     return { hip, knee };
+  });
+  return { root, joints: { body, torso, head, jaw, tail, legs } };
+}
+
+// Provisórios do Ato 2: deixam as mecânicas jogáveis até chegarem os modelos finais.
+function buildMorcegosa() {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const torso = new THREE.Group(); torso.position.y = 1.05; body.add(torso);
+  const ellipsoid = (parent, color, scale, pos) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), toon(color));
+    mesh.scale.set(...scale); mesh.position.set(...pos); parent.add(mesh); return mesh;
+  };
+  ellipsoid(torso, 0x29232e, [0.3, 0.48, 0.23], [0, 0, 0]);
+  const head = new THREE.Group(); head.position.set(0, 0.46, 0.05); torso.add(head);
+  ellipsoid(head, 0x332838, [0.28, 0.22, 0.26], [0, 0, 0.04]);
+  ellipsoid(head, 0xff5b58, [0.045, 0.045, 0.025], [-0.12, 0.025, 0.24]);
+  ellipsoid(head, 0xff5b58, [0.045, 0.045, 0.025], [0.12, 0.025, 0.24]);
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.12, 0.16); head.add(jaw);
+  ellipsoid(jaw, 0x100d14, [0.15, 0.07, 0.1], [0, 0, 0.05]);
+  const wingMat = new THREE.MeshToonMaterial({ color: 0x57405f, side: THREE.DoubleSide });
+  const wings = [];
+  for (const side of [-1, 1]) {
+    const wing = new THREE.Group(); wing.position.set(side * 0.2, 0.27, 0); torso.add(wing);
+    const geo = new THREE.BufferGeometry();
+    const s = side;
+    geo.setAttribute('position', new THREE.Float32BufferAttribute([
+      0, 0, 0, s * 0.72, 0.36, -0.02, s * 0.94, -0.02, 0,
+      0, 0, 0, s * 0.94, -0.02, 0, s * 0.62, -0.48, 0.02,
+      0, 0, 0, s * 0.62, -0.48, 0.02, s * 0.28, -0.3, 0.03,
+    ], 3));
+    geo.computeVertexNormals();
+    wing.add(new THREE.Mesh(geo, wingMat));
+    wings.push(wing);
+  }
+  const legs = [-1, 1].map((side) => {
+    const hip = new THREE.Group(); hip.position.set(side * 0.15, -0.35, 0); torso.add(hip);
+    ellipsoid(hip, 0x211b26, [0.08, 0.22, 0.09], [0, -0.12, 0]);
+    const knee = new THREE.Group(); knee.position.y = -0.23; hip.add(knee);
+    return { hip, knee };
+  });
+  return { root, joints: { body, torso, head, jaw, legs, wingL: wings[0], wingR: wings[1] } };
+}
+
+function buildSucc() {
+  const root = new THREE.Group();
+  const body = new THREE.Group(); root.add(body);
+  const torso = new THREE.Group(); torso.position.y = 0.65; body.add(torso);
+  const ellipsoid = (parent, color, scale, pos) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 9), toon(color));
+    mesh.scale.set(...scale); mesh.position.set(...pos); parent.add(mesh); return mesh;
+  };
+  ellipsoid(torso, 0x25292a, [0.48, 0.42, 0.62], [0, 0, -0.02]);
+  const head = new THREE.Group(); head.position.set(0, 0.12, 0.48); torso.add(head);
+  ellipsoid(head, 0x343a38, [0.36, 0.32, 0.38], [0, 0, 0.1]);
+  ellipsoid(head, 0x0b0d0d, [0.25, 0.15, 0.16], [0, -0.13, 0.37]);
+  for (const side of [-1, 1]) ellipsoid(head, 0x82c8ab, [0.045, 0.045, 0.03], [side * 0.17, 0.06, 0.42]);
+  const jaw = new THREE.Group(); jaw.position.set(0, -0.15, 0.32); head.add(jaw);
+  ellipsoid(jaw, 0x0b0d0d, [0.2, 0.06, 0.12], [0, 0, 0.08]);
+  const tail = new THREE.Group(); tail.position.set(0, 0, -0.48); torso.add(tail);
+  const legs = [-1, 1].map((side) => {
+    const hip = new THREE.Group(); hip.position.set(side * 0.28, -0.2, -0.1); torso.add(hip);
+    ellipsoid(hip, 0x202525, [0.13, 0.2, 0.16], [0, -0.1, 0]);
+    return { hip, knee: new THREE.Group() };
   });
   return { root, joints: { body, torso, head, jaw, tail, legs } };
 }

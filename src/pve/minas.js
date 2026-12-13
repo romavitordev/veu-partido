@@ -9,8 +9,8 @@
 //  - o TÚNEL até A PORTA (de metal, arranhada, com o painel e a entrada do cartão embaixo, à esquerda);
 //  - a ÁREA DOS CRISTAIS PRETOS, no fundo, com a parede "reta demais para ser natural".
 // O MINERADOR vai na frente com a luz vermelha do capacete (D17) e espera o grupo em cada trecho. Nesta fatia não há
-// perigo nem mob: os cristais, as Toupeiras, as Morcegosas, a Labra, o Succ, o enigma da Porta (D20) e a luta do
-// Minerador (D19) vêm nas próximas. Chegando aos cristais pretos (depois de ver a Porta), a fase termina.
+// combate provisório: duas ondas de Toupeiras/Morcegosas e criaturas do Lodo por sala, um Succ de exemplo e a luta
+// provisória contra o Minerador. A Labra, o enigma completo da Porta e o Porteiro ficam para implementação futura.
 // Tudo é montado aqui (three.js, sem .glb), longe dos outros mapas. PROPOSTA: as medidas das salas, as falas curtas
 // do Minerador (paráfrases do ep. 13, não citações) e as cores da névoa.
 import * as THREE from 'three';
@@ -69,22 +69,30 @@ const DOOR_STOP = 16;
 const TALKS = { 5: 'verde', 8: 'vermelha', 12: 'azul', 19: 'pretos' };
 
 // OS MOBS de cada mina (dono, 2026-12-13: "coloque alguns mobs nessa caverna para serem derrotados"): saem depois da
-// explicação do Minerador, e ele só segue com a sala limpa. Cânone: Toupeiras de Lodo (+ Morcegosas) na verde, a Labra
-// na vermelha, o Succ na azul. A Labra, o Succ e as Morcegosas ainda não existem no jogo: por ora as criaturas do Lodo
-// do Ato 1 ficam no lugar delas (PROPOSTA, provisório). Os pontos são locais (x, z), longe dos cristais grandes
+// explicação do Minerador, e ele só segue com as duas ondas da sala limpas. Morcegosas e Succ usam modelos provisórios.
+// A Labra segue representada por criaturas do Lodo (PROPOSTA). Os pontos são locais (x, z), longe dos cristais grandes.
 const PACKS = {
-  verde: { name: 'AS TOUPEIRAS DE LODO', foes: [['toupeiraLodo', 38, 30], ['toupeiraLodo', 46, 27], ['toupeiraLodo', 50, 32], ['toupeiraLodo', 42, 37]] },
-  vermelha: { name: 'AS CRIATURAS DO LODO', foes: [['cobraLodo', 34, 52], ['cobraLodo', 42, 54], ['nidere', 36, 60], ['cobraLodo', 50, 60]] },
-  azul: { name: 'OS VULTOS NO FRIO', foes: [['vulto', 26, 78], ['vulto', 34, 72], ['vulto', 44, 79], ['cobraLodo', 50, 74], ['vulto', 40, 70]] },
+  verde: { waves: [
+    { name: 'MORCEGOSAS NA CAVERNA · 1/2', foes: [['morcegosa', 38, 30], ['morcegosa', 46, 27], ['toupeiraLodo', 50, 32]] },
+    { name: 'TOUPEIRAS DE LODO · 2/2', foes: [['toupeiraLodo', 42, 37], ['toupeiraLodo', 36, 35], ['morcegosa', 51, 31]] },
+  ] },
+  vermelha: { waves: [
+    { name: 'CRIATURAS DO LODO · 1/2', foes: [['cobraLodo', 34, 52], ['nidere', 42, 54], ['morcegosa', 50, 56]] },
+    { name: 'CRIATURAS DO LODO · 2/2', foes: [['cobraLodo', 36, 60], ['morcegosa', 48, 60], ['nidere', 29, 55]] },
+  ] },
+  azul: { waves: [
+    { name: 'VULTOS NO FRIO · 1/2', foes: [['vulto', 26, 78], ['vulto', 34, 72], ['succ', 44, 79]] },
+    { name: 'VULTOS NO FRIO · 2/2', foes: [['vulto', 50, 74], ['vulto', 40, 70], ['morcegosa', 30, 75]] },
+  ] },
 };
 
 // O QUE OS CRISTAIS FAZEM em quem chega perto demais (dono, 2026-12-13: "congelamento, queimadura, sensação de ser
 // consumido e cura em troca de remover pouca sanidade máxima"). PROPOSTA: todos os números
 export const CRYSTAL_FX = {
-  reach: 0.9, // além do raio do cristal
+  reach: 4.2, // além do raio do cristal
   green: { heal: 0.15, sanity: 0.04, floor: 0.5, every: 1.6 }, // cura 15% da vida; tira 4% da sanidade máxima (até metade)
   red: { dps: 0.06, water: 0.35, time: 1.6 }, // queima 6% da vida por segundo; com "água na água", 35% disso
-  blue: { rise: 0.55, fall: 0.35, warm: 3.5, slow: 0.55, freeze: 1.4 }, // o frio sobe perto; a luz do capacete aquece
+  blue: { rise: 0.55, fall: 0.35, warm: 3.5, slow: 0.55, freeze: 1.4, damage: 0.035, every: 2.5 }, // o frio sobe perto; a luz do capacete aquece
   black: { sanity: 0.1, hp: 0.02, pull: 1.3 }, // consome sanidade e vida e PUXA para o cristal
 };
 
@@ -899,6 +907,10 @@ export class MinasAct {
     this.departing = false; // (o Dungeon trata a vila e as Minas igual: quem parte não mostra placas)
     this.group = new THREE.Group();
     this.w.scene.add(this.group);
+    this.vignette = document.createElement('div');
+    this.vignette.className = 'minas-suspense-vignette';
+    Object.assign(this.vignette.style, { position: 'fixed', inset: '0', zIndex: '4', pointerEvents: 'none', opacity: '0.22', background: 'radial-gradient(ellipse at center, transparent 48%, rgba(9,7,14,.22) 78%, rgba(5,4,9,.6) 100%)', transition: 'opacity 1.5s ease' });
+    document.getElementById('hud')?.appendChild(this.vignette);
     this.fogCol = new THREE.Color(ZONES.boca.fog);
     this.fogDens = ZONES.boca.dens;
     // o MINERADOR, que vai na frente
@@ -906,6 +918,7 @@ export class MinasAct {
     this.guide = { pos: new THREE.Vector3(S.x, UP, S.z), wi: 0, yaw: 0, moving: false, rig: null, anim: null };
     this.buildGuide();
     this.guideT = { id: 'minerador', name: 'o Minerador', pos: this.guide.pos, host: this };
+    this.roomRuns = {};
     // a sanidade máxima que os cristais verdes já levaram nesta tentativa (volta no "continuar")
     const lost = (d.run && d.run.minasSanLost) || [];
     d.players.forEach((p, i) => { p.minasBaseSan = p.maxEnergy; if (lost[i]) { p.maxEnergy = Math.max(p.maxEnergy * CRYSTAL_FX.green.floor, p.maxEnergy * (1 - lost[i])); p.energy = Math.min(p.energy, p.maxEnergy); } });
@@ -971,18 +984,49 @@ export class MinasAct {
     if (done === 'pretos' && !this.ended) {
       this.ended = true;
       this.departing = true;
-      this.d.world.after(1.2, () => this.d.finishMinas && this.d.finishMinas());
+      this.startMineradorBoss();
     }
   }
 
   // os mobs da mina saem do chão e das sombras
   spawnPack(zone) {
     const P = PACKS[zone];
-    this.packs[zone] = P.foes.map(([type, lx, lz]) => {
+    const run = this.roomRuns[zone] || (this.roomRuns[zone] = { wave: 0, nextAt: 0, complete: false });
+    const wave = P.waves[run.wave];
+    if (!wave) { run.complete = true; return; }
+    run.wave++;
+    this.packs[zone] = wave.foes.map(([type, lx, lz]) => {
       const p = W(lx, lz);
       return this.d.spawnFoe(type, new THREE.Vector3(p.x, minasFloor(p.x, p.z), p.z));
     });
-    this.d.hud.callout(P.name, '#ff6a3a');
+    this.d.hud.callout(wave.name, '#ff6a3a');
+    this.d.waveObjective();
+  }
+
+  updateRoomWaves() {
+    for (const [zone, run] of Object.entries(this.roomRuns)) {
+      if (run.complete || this.fighting(zone)) continue;
+      if (!run.nextAt) { run.nextAt = this.t + 2.4; continue; }
+      if (this.t < run.nextAt) continue;
+      run.nextAt = 0;
+      if (run.wave < PACKS[zone].waves.length) this.spawnPack(zone);
+      else { run.complete = true; this.d.waveObjective(); }
+    }
+  }
+
+  startMineradorBoss() {
+    const p = this.d.player?.pos || this.guide.pos;
+    const boss = this.d.spawnFoe('mineradorProvisorio', new THREE.Vector3(p.x + 4, p.y, p.z + 3), { hpMul: 0.7 });
+    boss.name = 'MINERADOR (EXEMPLO)';
+    // O Succ fica como base de IA/ataques; sua malha é trocada pelo boneco do Minerador até o modelo de combate existir.
+    boss.model.root.traverse((o) => { if (o.isMesh || o.isLight) o.visible = false; });
+    const standIn = buildMinerPlaceholder();
+    standIn.position.y = 0;
+    boss.model.root.add(standIn);
+    const destroyed = boss.onDestroyed;
+    boss.onDestroyed = () => { destroyed(); this.d.world.after(1.5, () => this.d.finishMinas && this.d.finishMinas()); };
+    this.d.hud.callout('O MINERADOR SE VOLTA CONTRA VOCÊ · EXEMPLO', '#b48aff');
+    if (this.tasks) this.tasks.setMain('sb_minas_boss', 'Derrote o Minerador');
     this.d.waveObjective();
   }
 
@@ -1027,7 +1071,7 @@ export class MinasAct {
   }
 
   objectiveText() {
-    if (this.fighting()) return 'Derrote as criaturas da mina';
+    if (this.fighting() || Object.values(this.roomRuns).some((run) => !run.complete)) return 'Derrote as criaturas da mina';
     return this.doorSeen ? 'Siga o Minerador até os cristais pretos' : 'Siga o Minerador pela caverna até a Porta';
   }
 
@@ -1064,7 +1108,7 @@ export class MinasAct {
     let dist = Math.hypot(dx, dz);
     // chegou numa PARADA: espera o grupo e conversa antes de seguir
     const stop = TALKS[G.wi];
-    const waiting = dist < 0.25 && stop && (!this.talked.has(stop) || this.fighting(stop));
+    const waiting = dist < 0.25 && stop && (!this.talked.has(stop) || !this.roomRuns[stop]?.complete);
     if (waiting && !this.talked.has(stop) && near.d < 4.5 && !this.pending && !this.d.dialogue && !this.d.sceneQ && !this.d.partSwap) this.startTalk(stop);
     // chegou no ponto: segue para o próximo só com o grupo perto
     if (dist < 0.25 && !waiting && G.wi < last && near.d < MINAS.lead) {
@@ -1075,6 +1119,11 @@ export class MinasAct {
       dist = Math.hypot(dx, dz);
     }
     const moving = dist > 0.25;
+    if (moving) this.waitT = 0;
+    else if (near.d > MINAS.lead && !this.fighting() && !this.pending && !this.d.dialogue && !this.d.sceneQ) {
+      this.waitT = (this.waitT || 0) + dt;
+      if (this.waitT > 12) { this.waitT = 0; this.say(['Vai ficar por aí mesmo?', 'Temos que ir.', 'Vamos, não dá para ficar parado.'][Math.floor(Math.random() * 3)], 3); }
+    } else this.waitT = 0;
     if (moving) {
       const step = Math.min(dist, MINAS.speed * dt);
       G.pos.x += (dx / dist) * step;
@@ -1086,7 +1135,7 @@ export class MinasAct {
     G.pos.y = minasFloor(G.pos.x, G.pos.z);
     if (moving !== G.moving && G.anim) G.anim.play(moving ? 'walk' : 'idle', { blend: 0.2 });
     G.moving = moving;
-    if (G.anim) G.anim.update(dt);
+    if (G.anim) { G.anim.speed = moving ? 1 : 0; G.anim.update(dt); }
     G.rig.root.position.copy(G.pos);
     G.rig.root.rotation.y = G.yaw;
   }
@@ -1119,6 +1168,8 @@ export class MinasAct {
   update(dt) {
     this.t += dt;
     this.updateGuide(dt);
+    this.updateRoomWaves();
+    this.updateMineradorAssist(dt);
     this.updateZone(dt);
     const D = this.door;
     const on = !this.doorSeen && !this.d.dialogue;
@@ -1135,10 +1186,24 @@ export class MinasAct {
     if (!this.d.dialogue) this.updateCrystals(dt);
     const fight = this.fighting();
     if (fight !== this.wasFighting) {
-      if (this.wasFighting && !fight) { this.d.hud.callout('A MINA ESTÁ LIMPA', '#7dffb0'); this.say('Minerador: por aqui. Fiquem perto.', 4); }
+      if (this.wasFighting && !fight && Object.values(this.roomRuns).every((run) => run.complete)) { this.d.hud.callout('A MINA ESTÁ LIMPA', '#7dffb0'); this.say('Minerador: por aqui. Fiquem perto.', 4); }
       this.wasFighting = fight;
       this.d.waveObjective();
     }
+  }
+
+  updateMineradorAssist(dt) {
+    if (!this.fighting() || this.d.dialogue || this.d.partSwap) return;
+    this.assistT = (this.assistT || 0) + dt;
+    if (this.assistT < 4.5) return;
+    this.assistT = 0;
+    const enemies = this.d.copias.filter((foe) => foe.alive && foe.state !== 'die' && foe.state !== 'leave');
+    if (!enemies.length) return;
+    enemies.sort((a, b) => Math.hypot(a.pos.x - this.guide.pos.x, a.pos.z - this.guide.pos.z) - Math.hypot(b.pos.x - this.guide.pos.x, b.pos.z - this.guide.pos.z));
+    const foe = enemies[0];
+    if (Math.hypot(foe.pos.x - this.guide.pos.x, foe.pos.z - this.guide.pos.z) > 13) return;
+    foe.hitBy(this.guideT, 7, { kind: 'assist', element: 'fisico', knockback: 0.3 });
+    this.w.fx.burst(foe.chestPos(), { count: 5, color: 0xff6844, speed: 1.3, life: 0.3, size: 0.16 });
   }
 
   // OS CRISTAIS em quem chega perto demais (o mais próximo de cada cor manda)
@@ -1151,7 +1216,7 @@ export class MinasAct {
       const near = {};
       for (const c of this.A.crystals) {
         const dd = Math.hypot(p.pos.x - c.x, p.pos.z - c.z) - c.r;
-        if (dd < X.reach && (!near[c.zone] || dd < near[c.zone].dd)) near[c.zone] = { c, dd };
+        if (dd < (c.zone === 'azul' ? 9 : X.reach) && (!near[c.zone] || dd < near[c.zone].dd)) near[c.zone] = { c, dd };
       }
       // VERDE: cura quem está ferido e leva um pouco da sanidade máxima
       if (near.verde && p.health < p.maxHealth && this.t >= (p.minasGreenAt || 0)) {
@@ -1181,6 +1246,11 @@ export class MinasAct {
       }
       // AZUL: o frio sobe perto deles e desce longe; a luz do capacete aquece. Cheio, CONGELA um instante
       const warm = Math.hypot(p.pos.x - G.pos.x, p.pos.z - G.pos.z) < X.blue.warm;
+      if (near.azul && !warm && this.t >= (p.minasBlueHitAt || 0)) {
+        p.minasBlueHitAt = this.t + X.blue.every;
+        p.takeDamage(Math.max(1, Math.round(p.maxHealth * X.blue.damage)));
+        this.w.fx.burst(p.chestPos(), { count: 8, color: 0x9bdcff, speed: 1.5, life: 0.45, size: 0.2 });
+      }
       p.minasCold = Math.max(0, Math.min(1, (p.minasCold || 0) + (near.azul && !warm ? X.blue.rise : -X.blue.fall * (warm ? 3 : 1)) * dt));
       let cold = p.findBuff('minasCold');
       if (p.minasCold > 0.02) {
@@ -1228,6 +1298,7 @@ export class MinasAct {
     this.door.glow.geometry.dispose();
     this.door.glow.material.dispose();
     this.w.scene.remove(this.group);
+    this.vignette?.remove();
   }
 }
 

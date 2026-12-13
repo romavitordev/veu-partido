@@ -801,7 +801,6 @@ export class Dungeon {
   canAffordRevive() {
     if (this.villageLost) return false; // os aldeões morreram: não há o que salvar pagando
     if (this.treeLost) return false; // a porta da Árvore caiu
-    if (this.farmLost) return false; // a vaca Jennifer morreu
     const price = this.revivePrice();
     return this.players.some((q, i) => this.coinsOf(i) >= price);
   }
@@ -1248,16 +1247,12 @@ export class Dungeon {
     this.pveHud.hint(null);
   }
 
-  // a vaca Jennifer morreu (Ato 1 de Santo Berço, D13): a tentativa acaba, sem voltar à vida com moedas
+  // a Jennifer morreu: a fase continua, mas os bônus da Taverna ficam bloqueados
   onFarmLost() {
-    if (this.phase === 'dead') return;
     this.farmLost = true;
-    this.deadFrom = 'fight';
-    this.phase = 'dead';
-    this.phaseTime = 0;
-    this.hud.callout('A JENNIFER MORREU', '#ff4a3a');
-    this.audio.play('ko', { volume: 1.2 });
-    this.pveHud.hint(null);
+    if (this.run) this.run.santoBercoJenniferAlive = false;
+    this.hud.callout('JENNIFER MORREU · BÔNUS DA TAVERNA BLOQUEADOS', '#ff4a3a');
+    this.waveObjective();
   }
 
   // uma CENA de um momento da fase (pve/scenes.js: { kind, count }), sem sala: a abertura, depois da onda n, o fim.
@@ -1612,6 +1607,7 @@ export class Dungeon {
   finishMinas() {
     if (this.disposed || this.phase === 'dead' || this.phase === 'bossDown') return;
     if (this.tasks) this.tasks.complete('sb_minas_pretos');
+    if (this.tasks) this.tasks.complete('sb_minas_boss');
     this.finishStorm();
     this.hud.callout('OS CRISTAIS PRETOS', '#b48aff');
   }
@@ -1792,7 +1788,7 @@ export class Dungeon {
     else if (this.waves && !this.tree && !this.village && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
     const W = this.D.waves || {};
     const giant = type === 'gigante' || type === W.giant;
-    const base = giant ? W.giantHp || 900 : FOE_HP[type] || FOE_HP.zumbi;
+    const base = giant ? W.giantHp || 900 : FOE_HP[type] || (type === 'morcegosa' ? 78 : type === 'succ' || type === 'mineradorProvisorio' ? 190 : FOE_HP.zumbi);
     const opts = { duration: Infinity, hp: Math.round(base * hpMul), strong: type === 'forte' || type === 'assombracaoForte' || type === 'broen' };
     let z;
     if (type === 'assombracao' || type === 'assombracaoForte' || type === 'broen') {
@@ -1813,7 +1809,7 @@ export class Dungeon {
     // SANTO BERÇO, Ato 1 (combat/lodoBeasts.js): as criaturas do Lodo — e de vez em quando vão na vaca (a PRESA)
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
     else if (type === 'cobraLodo') z = new LodoSnake(e, this.world, pos, opts);
-    else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : 'cavalo' });
+    else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorProvisorio') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' || type === 'mineradorProvisorio' ? 'succ' : 'cavalo' });
     // O SERTÃO DO QUIBUNGO (combat/sertaoBeasts.js): as Araras e os Felinos Devorados (as INFERNAIS no Aniquilação) e o chefe
     else if (type === 'araraDevorada' || type === 'araraInfernal') z = new AraraBeast(e, this.world, pos, { ...opts, kind: type === 'araraInfernal' ? 'infernal' : 'devorada' });
     else if (type === 'felinoDevorado') z = new FelinoBeast(e, this.world, pos, opts);
@@ -1853,7 +1849,7 @@ export class Dungeon {
     if (S.tree && enc.wave >= S.total) { this.finishTree(enc); return; }
     if (S.tree && this.tree) this.tree.rest();
     if (this.village && !this.tree && !this.runner) this.village.rest();
-    if (this.farm) { this.farm.rest(); this.farm.onWaveDone(enc.wave); }
+    if (this.farm) this.farm.onWaveDone(enc.wave);
     enc.done = true;
     this.hudRemove('pve-minor');
     this.hud.callout(`ONDA ${enc.wave} VENCIDA`, '#7dffb0');
@@ -2166,6 +2162,7 @@ export class Dungeon {
   // moedas. Devolve os ícones que saem do baú (a animação em pickups.js Chest)
   openChest(c) {
     this.stats.chests++;
+    if (this.farm) this.farm.dropHay(c.pos);
     const n = chestCount(Math.random, (c.luck || 0) + (this.mods?.chestLuck || 0)); // + Baú Farto (loja da Aghata)
     // A BUILD COMEÇA VAZIA (pedido do dono, 2026-11-13): o baú só sobe habilidades que o jogador ESCOLHEU ao subir de
     // nível. Antes do nível 2 (ou sem nenhuma habilidade ainda) ele só dá moedas ou experiência — sem melhoria de graça
@@ -2757,6 +2754,10 @@ export class Dungeon {
         const dd = distXZ(k.pos, p.pos);
         if (dd < 1.5) consider(k, dd, 1.35, 'Abrir');
       }
+      if (this.farm) for (const bale of this.farm.hayBales) {
+        const dd = distXZ(bale.pos, p.pos);
+        if (dd < bale.reach) consider(bale, dd, 1.0, 'Usar feno na Jennifer');
+      }
       if (calm) for (const dr of this.drawers) consider(dr, dr.reach(p.pos), (dr.spot.y ?? 0.6) + 0.7, 'Abrir');
       // os NPCs de conversa (a Fazendeira do Ato 1 de Santo Berço): FALAR pelo botão — fora da luta ou, no meio da onda,
       // sem criatura a 5 m (o descanso entre ondas é curto para atravessar o pasto; a caixa de fala pausa o mundo)
@@ -2825,6 +2826,7 @@ export class Dungeon {
 
   interact(o, V = this.views[0]) {
     const p = V.p;
+    if (o.isHayBale && this.farm) { V.prompt.hide(); this.farm.useHay(o); return; }
     if (o.isTalker) { V.prompt.hide(); this.talkTo(o); return; }
     if (o.isAltar) { V.prompt.hide(); V.chestHoldT = 0; V.chestHoldTarget = null; o.fire(p); return; }
     if (o instanceof RoomDoor) {
