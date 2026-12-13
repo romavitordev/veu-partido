@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.8.0';
+export const VERSION = '6.8.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.8.1',
+    date: '2026-12-13',
+    title: 'Correções do Outro Lado',
+    items: [
+      "CORREÇÃO URGENTE (Outro Lado): a tela ficava PRETA entre a parte 2 e a parte 3 de Treb Ciach quando o personagem subia de nível na chegada à Árvore Anciã — a escolha abria por baixo da tela escura e o jogo esperava às cegas. Agora a escolha espera a parte 3 começar e sempre aparece por cima.",
+      "CORREÇÃO URGENTE (Outro Lado): sair de uma fase de ondas pela pausa (ou porque travou) e voltar não recomeça mais da onda 1. Treb Ciach, Tipora e o Sertão guardam a onda e a parte em que você estava — com as casas, os aldeões, as lamparinas e os níveis guardados — e a onda em curso recomeça do começo dela.",
+      "MIA: o pé de cabra saía para trás da mão, atravessando as costas; agora ela empunha para a frente, e já aparece com ele na mão no retrato e na seleção.",
+    ],
+  },
   {
     v: '6.8.0',
     date: '2026-12-12',

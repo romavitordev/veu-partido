@@ -1148,6 +1148,8 @@ export class Dungeon {
       // os ITENS DA VIGÍLIA só na Árvore (dono, 2026-11-19: "Os itens como a tocha, e a lanterna de porco só devem
       // aparecer na parte 3 e nao na 1"): na vila não há mensageiro
     }
+    const R = this.run.resume;
+    if (R && R.dungeon === this.D.id && !this.net) this.applyResume(R);
     // SERTÃO DO QUIBUNGO: as lamparinas do Cristino pelo morro, para pegar e arremessar nos bichos (pve/lamparinas.js)
     if (W.lanterns) {
       if (this.items) this.items.dispose();
@@ -1171,6 +1173,8 @@ export class Dungeon {
   // a tempestade vencida: a FUGA pelo CORREDOR DAS LAMPARINAS até a Árvore Anciã (a parte 2; pve/corredor.js)
   startRunner(enc) {
     enc.done = true;
+    this.checkpoint('corredor', this.waves ? this.waves.total : 0);
+    this.runnerPending = true; // a cena da horda até o corredor abrir: nada de escolha no meio (o mundo pararia)
     if (this.items) { this.items.dispose(); this.items = null; }
     this.hudRemove('pve-minor');
     this.revivePlayers();
@@ -1184,6 +1188,7 @@ export class Dungeon {
       if (this.village) this.village.clearHorde();
       this.runner = new LanternRun(this);
       this.runner.start();
+      this.runnerPending = false;
       this.enemy.cpuEdge = { dealt: 1, taken: 1 }; // o dano do corredor já vem pela fração da vida
       for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
       this.pveHud.fade(false, 0.6);
@@ -1196,10 +1201,15 @@ export class Dungeon {
     this.stats.lamps = lit;
     this.hud.callout(`A ÁRVORE ANCIÃ · ${lit} ${lit === 1 ? 'LAMPARINA ACESA' : 'LAMPARINAS ACESAS'}`, '#ffd84a');
     this.pveHud.fade(true, 0.7);
+    // (dono, 2026-12-13: "a tela ficou preta da fase 2 para a fase 3") a escolha de nível abria NESTE instante (o corredor
+    // acabou): a cortina preta fica por cima da tela de escolha e o mundo para enquanto se escolhe, então o relógio que
+    // tira a cortina não andava — escolhia-se às cegas. As escolhas esperam a troca de parte terminar.
+    this.partSwap = true;
     this.world.after(0.9, () => {
-      if (this.disposed || this.phase === 'dead') return;
+      if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       this.startTree(lit);
       this.pveHud.fade(false, 0.8);
+      this.world.after(0.8, () => { this.partSwap = false; });
     });
   }
 
@@ -1235,9 +1245,52 @@ export class Dungeon {
     }
     for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
     this.tree.intro();
+    this.checkpoint('arvore', 0);
     // o RESGATE: os níveis guardados (os da vila que sobraram e as brasas do corredor) abrem agora, antes da 1ª onda
     if (this.pendingUps > 0) this.world.after(1.2, () => { if (this.tree && this.pendingUps > 0) this.hud.callout(`RESGATE: ${this.pendingUps} ${this.pendingUps === 1 ? 'NÍVEL' : 'NÍVEIS'}`, '#ffd84a'); });
     this.waveObjective();
+  }
+
+  // O PONTO DE RETOMADA (dono, 2026-12-13: "quando o player volta, ele reinicia desde a onda 1, mas permanece com as
+  // coisas da fase … ele deve voltar para onda de onde parou"): a cada onda e a cada parte (vila → corredor → Árvore) a
+  // tentativa guarda onde está — a onda em curso recomeça do começo dela, com as casas, os aldeões e os níveis guardados
+  // como estavam. Vai para o save na hora (o `onCheckpoint` do flow.js): se o jogo travar e precisar sair, volta dali.
+  checkpoint(part, wave = 0) {
+    if (this.net || !this.run) return;
+    const r = { dungeon: this.D.id, part, wave, pendingUps: this.pendingUps || 0 };
+    if (this.village) r.houses = this.village.houses.map((h) => [Math.round(h.hp), h.villagers, h.visitors, h.state === 'ko' ? 1 : 0]);
+    if (this.villagersLeft !== undefined) r.villagersLeft = this.villagersLeft;
+    this.run.resume = r;
+    if (this.onCheckpoint) this.onCheckpoint();
+  }
+
+  applyResume(R) {
+    const S = this.waves;
+    if (R.houses && this.village) {
+      R.houses.forEach(([hp, vil, vis, ko], i) => {
+        const h = this.village.houses[i];
+        if (!h) return;
+        h.villagers = vil;
+        h.visitors = vis;
+        h.hp = ko ? 0 : Math.min(h.maxHp, Math.max(1, hp));
+        if (ko) h.state = 'ko';
+      });
+    }
+    if (R.villagersLeft !== undefined) this.villagersLeft = R.villagersLeft;
+    if (R.pendingUps) this.pendingUps = (this.pendingUps || 0) + R.pendingUps;
+    if (R.part === 'ondas' && R.wave > 0) {
+      S.n = Math.min(R.wave, S.total - 1);
+      this.step = Math.min(S.n, S.total - 1);
+      S.wait = Math.max(S.wait, 6);
+    } else if (R.part === 'corredor') {
+      S.n = S.total;
+      this.resumeLater = () => this.startRunner({});
+    } else if (R.part === 'arvore') {
+      S.n = S.total;
+      this.resumeLater = () => { this.startTree(this.run.samhainLamps || 0); this.waves.n = Math.min(R.wave, this.waves.total - 1); this.waveObjective(); };
+    } else return;
+    const where = R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
+    this.resumeNote = `RETOMANDO: ${where}`;
   }
 
   // a porta do arsenal caiu: a tentativa acaba (sem voltar à vida com moedas)
@@ -1335,6 +1388,7 @@ export class Dungeon {
     const S = this.waves;
     const W = this.D.waves;
     const kind = this.waveKind(n);
+    this.checkpoint(S.tree ? 'arvore' : 'ondas', n - 1);
     S.n = n;
     this.step = Math.min(n, S.total - 1);
     const e = this.enemy;
@@ -2571,14 +2625,21 @@ export class Dungeon {
       this.hud.update(this);
       return;
     }
+    if ((this.resumeLater || this.resumeNote) && this.phase === 'explore' && !this.world.cinematic && !this.choosing) {
+      const f = this.resumeLater;
+      this.resumeLater = null;
+      if (this.resumeNote) { this.hud.callout(this.resumeNote, '#ffd84a'); this.resumeNote = null; }
+      if (f) f();
+      this.waveObjective();
+    }
     const cs = this.chestShows && this.chestShows[0];
-    if (!this.choosing && cs && this.stats.time >= cs.at && this.phase !== 'dead' && this.phase !== 'exit' && !this.world.cinematic) {
+    if (!this.choosing && !this.partSwap && cs && this.stats.time >= cs.at && this.phase !== 'dead' && this.phase !== 'exit' && !this.world.cinematic) {
       this.chestShows.shift();
       this.choosing = true;
       this.pveHud.openChestShow(cs.rows, { title: cs.title, tier: cs.tier, who: 0, onDone: () => { this.choosing = false; } });
-    } else if (!this.choosing && this.pendingRewards && this.pendingRewards.length && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) this.openReward(this.pendingRewards.shift());
+    } else if (!this.choosing && !this.partSwap && this.pendingRewards && this.pendingRewards.length && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) this.openReward(this.pendingRewards.shift());
     // no CORREDOR das lamparinas ninguém sobe de nível no meio da corrida (dono, 2026-11-19): as escolhas esperam a chegada
-    else if (this.pendingUps > 0 && !(this.runner && !this.runner.done) && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) {
+    else if (this.pendingUps > 0 && !this.partSwap && !this.resumeLater && !this.runnerPending && !(this.runner && !this.runner.done) && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) {
       this.openLevelUp();
       return;
     }

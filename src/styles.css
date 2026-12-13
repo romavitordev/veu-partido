@@ -1687,6 +1687,9 @@ body.touch-capable #options { padding-left: 64px; padding-right: 64px; }
 /* SUBIU DE NÍVEL — a lista no estilo do Vampire Survivors, em vidro escuro */
 #pvehud .pv-choose { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.6); backdrop-filter: blur(3px); pointer-events: auto; }
 #pvehud .pv-choose[hidden] { display: none; }
+/* a escolha fica SEMPRE por cima da cortina preta das trocas de parte (dono, 2026-12-13: tela preta escolhendo às cegas) */
+#pvehud .pv-choose { z-index: 2; }
+#pvehud .pv-fade { z-index: 1; }
 #pvehud .pv-panel { width: min(500px, calc(100% - 24px)); max-height: calc(100% - 24px); overflow: auto; padding: 18px 18px 14px; background: rgba(14,14,17,.9); border: 1px solid var(--pv-line); border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,.6); display: flex; flex-direction: column; gap: 10px; text-align: center; animation: pvPop .22s ease-out; }
 @keyframes pvPop { from { transform: translateY(8px); opacity: 0; } to { transform: none; opacity: 1; } }
 #pvehud .pv-panel h3 { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .24em; color: var(--pv-acc); text-transform: uppercase; }

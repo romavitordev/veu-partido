@@ -447,6 +447,8 @@ export function createPveFlow(ctx) {
       save();
     };
     // FUSÃO descoberta: fica no save na hora (a tela DESCOBERTAS); devolve true se é a 1ª vez
+    // o PONTO DE RETOMADA (Dungeon.checkpoint): a onda e a parte vão para o save na hora
+    if (!net0) dungeon.onCheckpoint = () => save();
     dungeon.onDiscover = (id) => { const fresh = discover(data, id); if (fresh) { dungeon.profile.discovered = data.discovered; save(); } return fresh; };
     // moedas dos baús: entram no save na hora (a morte não leva)
     // INGREDIENTES: cada computador guarda os que ELE pegou (no save dele)

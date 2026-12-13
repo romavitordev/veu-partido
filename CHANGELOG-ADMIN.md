@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v6.8.1 — Correções do Outro Lado
+
+- Versão 6.8.0 → **6.8.1** (correções). Origem: dono, 2026-12-13 ("a tela ficou preta da fase 2 para fase 3 de treb ciach … coloque no TODO como item urgente"; "quando o player volta, ele reinicia desde a onda 1 … deve voltar para onda de onde parou"; "pé de cabra da mia está em posição errada").
+- Tela preta: `Dungeon.onRunnerDone` liga `partSwap` durante a cortina (`pveHud.fade`); nível, recompensa e baú não abrem enquanto ela dura (o mundo parado na escolha impedia o `world.after` de tirar a cortina). CSS: `#pvehud .pv-choose` z-index 2 acima de `.pv-fade` (1).
+- Retomada: `Dungeon.checkpoint(part, wave)` grava `run.resume` (`{dungeon, part: 'ondas'|'corredor'|'arvore', wave, pendingUps, houses: [hp, aldeões, visitantes, apagada], villagersLeft}`) em `startWave`, `startRunner` e `startTree`; `flow.js` salva na hora (`onCheckpoint`, só local). `applyResume` na montagem das ondas; corredor e Árvore entram adiados (`resumeLater`) quando a fase está em `explore`; `runnerPending` segura as escolhas até o corredor abrir. Torre/salas sem mudança.
+- Mia: `inFist(miaCrowbar(), GRIP + Math.PI)` e `crowbar.visible = !outro` (`models/miaProps.js`).
+- TODO: seção "Outro Lado: travas de Treb Ciach, conquistas e habilidades lendárias" (conquistas, raridades, habilidades de cura das casas, fase/dificuldade aleatória, HUD da seleção) e "Mia: pé de cabra e especial".
+- Verificação: as três correções reproduzidas e conferidas no navegador; `npm run check`, `npm test`, `npm run build`.
+
 ## v6.8.0 — Sacrifícios do Hexatombe
 
 - Versão 6.7.0 → **6.8.0**. Origem: dono ("Santo Berço Beta", commit fa1283d; "melhorias nos kits de Enigma do Medo e comece os Transtornados"; "Mosto precisa de especial…"; "Refazer o Xande"; "Gal e Kian no cânone"; "Caíto e Damir de Hexatombe como sacrifícios… uma classe só para os Sacrifícios"; "melhore o modelo do Caíto… nada parecido com o original"; "ler a wiki de todos os personagens"; "Henri: Escripta / Sacrifício / Mascarados; Juan: Sacrifício / Mascarados").
