@@ -53,11 +53,12 @@ function emitAt(audio, pos, fn) {
 }
 
 export class World {
-  constructor({ renderer, audio, input, ui }) {
+  constructor({ renderer, audio, input, ui, fieldCamera = true }) {
     this.renderer = renderer;
     this.audio = audio;
     this.input = input;
     this.ui = ui;
+    this.fieldCameraEnabled = fieldCamera;
     this.scene = new THREE.Scene();
     // near maior: objetos colados na câmera (mesas, cadeiras) não tapam a luta
     this.camera = new THREE.PerspectiveCamera(50, viewSize().w / viewSize().h, 0.7, 300);
@@ -102,7 +103,7 @@ export class World {
     this.fighters = defs.map((def, i) => new Fighter(def, i, this, this.input.players[i]));
     this.placeFighters();
     // CAMPO ABERTO (Santo Berço — Campo): 3ª pessoa longe, câmera de luta perto, tela dividida (camera/fieldCam.js)
-    this.field = !this.isDungeon && T && this.arena.movement ? new FieldCamera(this) : null;
+    this.field = this.fieldCameraEnabled && T && this.arena.movement ? new FieldCamera(this) : null;
     // os barris, caixotes e pedras que se pegam e arremessam (arena/fieldProps.js)
     this.fieldProps = this.arena.throwables ? new FieldProps(this, this.arena.throwables) : null;
     this.cameraRig.snap(this.fighters);
