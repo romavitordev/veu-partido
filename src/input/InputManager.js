@@ -2,6 +2,10 @@ import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PL
 
 const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock'];
 const DIRS = ['up', 'down', 'left', 'right'];
+const cameraStickAxis = (value) => {
+  const magnitude = Math.abs(value || 0);
+  return magnitude <= GAMEPAD_DEADZONE ? 0 : Math.sign(value) * (magnitude - GAMEPAD_DEADZONE) / (1 - GAMEPAD_DEADZONE);
+};
 
 // Estado de entrada de UM jogador, já normalizado (teclado + controle somados).
 // O combate só enxerga isto — nunca teclas ou botões diretamente.
@@ -154,8 +158,8 @@ export class InputManager {
         if (this.coopLook && this.freeLook && !p.cpu && !p._virtual && pad) {
           const rx = pad.axes[2] || 0;
           const ry = pad.axes[3] || 0;
-          L.x = Math.abs(rx) > 0.15 ? rx : 0;
-          L.y = Math.abs(ry) > 0.15 ? ry : 0;
+          L.x = cameraStickAxis(rx);
+          L.y = cameraStickAxis(ry);
           L.lockBtn = !!(pad.buttons[11] && pad.buttons[11].pressed);
         }
       }
@@ -166,8 +170,8 @@ export class InputManager {
           if (pad) {
             const rx = pad.axes[2] || 0;
             const ry = pad.axes[3] || 0;
-            L.x = Math.abs(rx) > 0.15 ? rx : 0;
-            L.y = Math.abs(ry) > 0.15 ? ry : 0;
+            L.x = cameraStickAxis(rx);
+            L.y = cameraStickAxis(ry);
           }
           L.mx = this.mouseDX;
           L.my = this.mouseDY;
@@ -298,7 +302,7 @@ export class InputManager {
       const pad = pads[PLAYER_DEVICES[0].gamepadSlot];
       const rx = pad ? pad.axes[2] || 0 : 0;
       const ry = pad ? pad.axes[3] || 0 : 0;
-      d.look = { x: Math.abs(rx) > 0.15 ? rx : 0, y: Math.abs(ry) > 0.15 ? ry : 0, mx: this.mouseDX, my: this.mouseDY, lockBtn: this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
+      d.look = { x: cameraStickAxis(rx), y: cameraStickAxis(ry), mx: this.mouseDX, my: this.mouseDY, lockBtn: this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
     }
     this.mouseDX = 0;
     this.mouseDY = 0;
