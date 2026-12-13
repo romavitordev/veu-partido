@@ -129,7 +129,23 @@
 - [ ] **Explorar Santo Berço** como tarefa opcional, com tarefas escondidas por NPC ("Falar com o Médico") — quando os
   NPCs da vila existirem (o dono, 2026-12-13). Plano de fluxo, NPCs, diálogos e critérios: [docs/CLAUDE-HANDOFF-SANTO-BERCO.md](docs/CLAUDE-HANDOFF-SANTO-BERCO.md). Módulo preparatório de dados/progresso (ainda sem ligação ao gameplay): `src/pve/santoBercoVillage.js`.
   Preparação adicional ainda desligada: [configuração central da Fazenda](src/pve/santoBercoFarmLayout.js); as posições e o layout aguardam revisão visual. O módulo da vila também lista chaves futuras de objetivos/diálogos e serviços inativos, sem ligar NPCs ou compras.
-- [ ] **Atos 2 em diante** (Minerador, Labirinto…).
+- [x] **Jennifer e a Fazendeira num pasto próprio** (handoff Etapa A + dono, 2026-12-13: "está muito apertado ali …
+  o labirinto atrapalha bastante"): o campo plano a LESTE, entre o Hotel, a casa 4 e o bosquete da Torre — vaca em
+  (42, −6), 8,8 m livres, 42 m do Labirinto; Fazendeira, baús, entrada (ao sul), miniatura e os 8 pontos das criaturas
+  acompanharam (`santoBercoFarmLayout.js`, conferido no jogo: as criaturas chegam e a câmera fica no aberto). Na
+  Fazenda não sobra chão plano com mais de ~5 m livres.
+- [x] **A vila de dia, fim do Ato 1** (handoff Etapa B, 2026-12-13; `pve/vila.js` + `pve/vilaInteriors.js`): depois da
+  última fala da Fazendeira a tela escurece e o mesmo Campo volta de dia, sem ondas, dano nem cronômetro.
+  "Entrar na Ferraria" leva a um interior separado (forja, bigorna, ferramentas) onde o Ferreiro manda achar o
+  Minerador; "Entrar na Taverna" leva ao salão com o Minerador e as MELHORIAS — os três pratos da D16 no balcão, uma vez
+  cada, guardados na tentativa (de graça por ora: o custo em favores da D29 segue em aberto, e o efeito só existe nas
+  Minas). O Doutor, na porta do consultório, cura uma vez (opcional). As portas de passagem têm um CÍRCULO DE LUZ no
+  chão (dourado no caminho da história), e a Taverna avisa que dá para COMPRAR os pratos. "Partir para as Minas" com o Minerador encerra a
+  fase (o Ato 2 ainda não existe). Falas nos 13 idiomas. Online segue como antes; no coop o grupo entra e sai junto.
+- [x] 🐞 **Relevo do Campo sem colisão no Outro Lado** (dono, 2026-12-13: "personagem está entrando dentro dos
+  relevos"): o `world.groundAt` do PvE devolvia sempre 0 e escondia o do terreno; agora lê o terreno do cenário atual.
+- [ ] **Pratos da Taverna valendo nas Minas** (D16) e o custo em favores (D29), quando o Ato 2 existir.
+- [ ] **Atos 2 em diante** (Minas, Labirinto…).
 - [ ] **Câmera do Campo atrás das estátuas/sebes**: no Ato 1 a câmera às vezes fica atrás da estátua do Labirinto.
 
 ## Modelos a melhorar no futuro (pedido do dono, 2026-12-13)
@@ -148,6 +164,26 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
   das patas da frente mais longas; anda mais curvado.
 - [ ] **Jennifer** (`npc_jennifer.py`): a cicatriz (prop_cicatriz) e a parte afundada da cabeça depois do ataque; a
   versão da graphic novel (Símbolo de Santo Berço no corpo, argola no focinho).
+- [x] **Minerador** (2026-12-13, `char_minerador.py` → `minerador.glb`, pelo Blender MCP e pelas artes da wiki, com
+  prioridade à graphic novel Parte 2): elmo com a lanterna de Cristal Vermelho e o protetor de nariz, orelhas pontudas,
+  as duas faixas pretas descendo dos olhos, barba ruiva amarrada, barriga e peito peludo à mostra, suspensórios,
+  ombreiras, o cinturão de placa com a espiral, mãos enfaixadas, calça marrom, joelheiras, botas pretas e a picareta
+  na mão (a miniatura). Em pé na Taverna, de frente para a porta; o boneco provisório só se o .glb não carregar.
+- [ ] **Minerador, polimento**: os braços ficam curtos para a HQ (o esqueleto padrão); a picareta pendurada em vez de
+  no ombro; o cabelo castanho do texto x ruivo da arte (ficou o ruivo); a forma de combate do Ep. 13 (fúria) quando
+  ele virar chefe nas Minas.
+- [ ] **Doutor** (NPC do Ato 1, sem modelo): hoje só a porta do consultório ("Bater na porta").
+- [ ] **Interiores da Ferraria e da Taverna**: feitos em caixas no three.js (`pve/vilaInteriors.js`); passar para o
+  Blender pelas artes ("Ferraria de Santo Berço.jpg", "Taverna de Santo Berço.png").
+- [x] **Sacrifício do Rancor** (`char_veritus_rancor.py`) e **Mosto** (`char_mosto.py`): braços fora do tronco
+  (o dono, 2026-12-13). Causa: o perfil do tronco afinava logo acima do peito (z 0,56–0,57) e o ombro do esqueleto
+  fica em z 0,60, mais para fora — sobrava um vão entre o braço e o peito. Agora o tronco segue largo até a altura do
+  ombro e desce em rampa até o pescoço (o trapézio), com um DELTOIDE fazendo a ponte (o Mosto, de ombros a 0,43·H,
+  ganhou também o peito mais largo). Refeito no Blender MCP (4 vistas) e conferido no jogo parado, com o braço
+  levantado e com os braços abertos.
+- [ ] **Rancor e Mosto, o resto do polimento com as skills**: o Rancor ainda tem o físico de "boneco" (sem o volume
+  dos ombros e costas da arte do Hexatombe); os retratos do Sobre/VS (`public/sobre/elenco/`) foram gerados com o
+  ombro antigo.
 - [ ] **Dara** e **Carniçal**: refazer pelas artes oficiais (ver a memória "Modelos precisam do Blender MCP").
 - [ ] **A Fazendeira** (`char_fazendeira.py`, NPC de conversa do Ato 1; 1ª versão feita em 2026-12-13): o peitilho
   do macacão ficou estreito e liso; o chapéu de palha sem a trama marcada; o rosto ainda tem o rubor rosado padrão (os
@@ -343,6 +379,11 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
   9 mm e pé de cabra) e Tarrafa (o Arpão do Pescador). Notas em
   `lore/EQUIPES-HEXATOMBE.md`.
 - **Couraças** (futuro, pedido de 2026-11-13): os donos do Ferro Velho; falta ler a wiki da equipe e de cada membro.
+- **Luzidios** (futuro, pedido do dono de 2026-12-13): o povo de Santo Berço como equipe jogável — **Minerador**,
+  **Fazendeira**, **Porteiro** e **Ferreiro**. Hoje o Ferreiro já é jogável (em "Relíquias") e o Minerador e a
+  Fazendeira só existem como NPCs do Ato 1 (`minerador.glb`, `fazendeira.glb`); falta o modelo do Porteiro (o
+  assassino da Torre do sino) e os kits pelas fichas da wiki (o Minerador com a picareta e a fúria do Ep. 13). A equipe
+  "Luzidios" tinha saído do jogo na v4 por não ter membros (ver "EQUIPES DUPLAS"); volta com estes quatro.
 - **Enigma do Medo**: com Mia, Jaser e as duas versões do Calisto no jogo, o elenco do jogo pede o **Abraão Strach** e a
   **Sofia** (a decidir com o dono; ler a wiki antes).
 

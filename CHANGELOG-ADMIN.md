@@ -14,6 +14,7 @@
 - `combat/lodoBeasts.js` + `models/beasts.js` + `pve/dungeons.js`: Toupeira de Lodo implementada com modelo procedural provisório, ataques de arranhão/investida e entrada/saída do chão; aparece em ondas alternadas da Fazenda. GLB final permanece pendente.
 - Versão mantida em 6.9.5; sem alteração de package/version/tag.
 - Sem testes executados nesta etapa.
+- Aviso de versão nova (`ui/updateHint.js`, só Electron/Capacitor): consulta `api.github.com/repos/romavitordev/veu-partido/releases/latest` ao abrir (8 s de limite, sem dado do jogador), compara com `VERSION` (`isNewer`, testado em `tests/updateHint.test.js`) e mostra no título/menu o link do APK ou do .exe; fechar guarda a versão em `arena_versao_nova_fechada`. Só funciona a partir dos apps v6.9.5: quem está na v6.9.0 ou antes precisa instalar uma vez à mão.
 
 ## v6.9.0 — Santo Berço e as Raridades
 

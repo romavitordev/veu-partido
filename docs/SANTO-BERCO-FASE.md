@@ -160,6 +160,10 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
 - **D14 (2026-12-13) — A vila é uma PAUSA TRANQUILA, sem combate:** de dia, a névoa foi embora; o jogador anda,
   conversa, se prepara e acha o Minerador na Taverna. Um respiro entre a Fazenda e as Minas (cânone: os perigos de
   Santo Berço são da noite).
+  **Feito em 2026-12-13** (`pve/vila.js`, `pve/vilaInteriors.js`): o mesmo Campo de dia. Pelo pedido do dono, a
+  Ferraria (com o Ferreiro) e a Taverna (com o Minerador e os pratos da D16) são interiores à parte, e o grupo é levado
+  a eles por "Entrar na …". O Doutor fica na porta do consultório. "Partir para as Minas" com o Minerador fecha a fase
+  até o Ato 2 existir.
 
 - **D15 (2026-12-13; o pagamento revisto na D29: favores, não moedas) — A preparação na vila:** a **cura do Doutor é de graça** (ele agradece pela Fazenda); a
   **melhoria da Ferraria** e a **comida da Taverna** são **pagas com moedas**. O cardápio da Taverna: **manteiga na

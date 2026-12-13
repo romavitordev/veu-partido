@@ -18,6 +18,10 @@
 // quem fala nas cenas sem ser do elenco jogável: o nome é uma chave de tradução; o retrato, `portraits[id]` (pve/flow.js)
 export const SPEAKERS = {
   fazendeira: { name: 'npc.fazendeira', color: '#c8b070' },
+  // a VILA DE DIA (pve/vila.js): o Ferreiro (o retrato do elenco), o Doutor e o Minerador (ainda sem modelo: sem retrato)
+  ferreiro: { name: 'npc.ferreiro', color: '#8e9096' },
+  doutor: { name: 'npc.doutor', color: '#9ad8b0' },
+  minerador: { name: 'npc.minerador', color: '#e0a060' },
 };
 
 export const SCENES = [
@@ -64,6 +68,78 @@ export const SCENES = [
     after: { kind: 'talk', count: 3 },
     lines: [{ who: 'fazendeira', key: 'scene.santo_berco_fazendeira.1' }],
   },
+  // A VILA DE DIA (fim do Ato 1; docs/CLAUDE-HANDOFF-SANTO-BERCO.md, Etapa B): todas de CONVERSA (o jogador escolhe
+  // quando; pve/vila.js talkScene). O Minerador fala dos cristais pelo que já está confirmado das galerias (D16/D17).
+  {
+    id: 'santo_berco_vila_fazendeira', // de dia, na Fazenda (pode repetir)
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 10 },
+    lines: [{ who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira.1' }],
+  },
+  {
+    id: 'santo_berco_vila_ferreiro',
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 11 },
+    lines: [
+      { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro.1' },
+      { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro.2' },
+      { who: 'player', key: 'scene.santo_berco_vila_ferreiro.3' },
+    ],
+  },
+  {
+    id: 'santo_berco_vila_ferreiro_de_novo',
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 12 },
+    lines: [{ who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro_de_novo.1' }],
+  },
+  {
+    id: 'santo_berco_vila_doutor', // a cura de graça (uma vez)
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 13 },
+    lines: [
+      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.1' },
+      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.2' },
+    ],
+  },
+  {
+    id: 'santo_berco_vila_doutor_de_novo',
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 14 },
+    lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_de_novo.1' }],
+  },
+  {
+    id: 'santo_berco_vila_minerador', // depois dele, falar de novo é PARTIR PARA AS MINAS
+    dungeon: 'santo_berco',
+    after: { kind: 'talk', count: 15 },
+    lines: [
+      { who: 'minerador', key: 'scene.santo_berco_vila_minerador.1' },
+      { who: 'minerador', key: 'scene.santo_berco_vila_minerador.2' },
+      { who: 'minerador', key: 'scene.santo_berco_vila_minerador.3' },
+      { who: 'player', key: 'scene.santo_berco_vila_minerador.4' },
+    ],
+  },
+  // AS MINAS (pve/minas.js): o Minerador para na entrada de cada mina e explica o cristal dela (dono, 2026-12-13:
+  // "Minerador pode parar em alguns momentos para diálogo e explicação sobre os cristais"). Paráfrases do ep. 13
+  { id: 'santo_berco_minas_verde', dungeon: 'santo_berco', lines: [
+    { who: 'minerador', key: 'scene.santo_berco_minas_verde.1' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_verde.2' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_verde.3' },
+    { who: 'player', key: 'scene.santo_berco_minas_verde.4' },
+  ] },
+  { id: 'santo_berco_minas_vermelha', dungeon: 'santo_berco', lines: [
+    { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.1' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.2' },
+  ] },
+  { id: 'santo_berco_minas_azul', dungeon: 'santo_berco', lines: [
+    { who: 'minerador', key: 'scene.santo_berco_minas_azul.1' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_azul.2' },
+    { who: 'player', key: 'scene.santo_berco_minas_azul.3' },
+  ] },
+  { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', lines: [
+    { who: 'minerador', key: 'scene.santo_berco_minas_pretos.1' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_pretos.2' },
+    { who: 'player', key: 'scene.santo_berco_minas_pretos.3' },
+  ] },
   {
     id: 'espreitador_copias',
     dungeon: 'espreitador',

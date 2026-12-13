@@ -2119,6 +2119,53 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 3, thick: 4, color: '#1a1a1c' },
     mouth: { mouthW: 13, smile: -0.4 },
   }),
+  // ---------------- O MINERADOR (Luzidio, Santo Berço — a arte colorida da graphic novel Parte 2): pele cinza, olhos todo
+  // pretos e as DUAS FAIXAS PRETAS que descem retas de baixo de cada olho até a barba; sobrancelhas ruivas
+  face_minerador: face((g) => {
+    g.fillStyle = 'rgba(10,10,12,0.94)';
+    for (const s of [-1, 1]) {
+      const x = CX + s * 32;
+      g.beginPath();
+      g.moveTo(x - 9, EYE_Y + 2); g.lineTo(x + 9, EYE_Y + 2);
+      g.lineTo(x + 7, EYE_Y + 86); g.quadraticCurveTo(x, EYE_Y + 92, x - 7, EYE_Y + 86);
+      g.closePath(); g.fill();
+    }
+  }, {
+    skin: '#8e9096',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.02 },
+    brow: { angry: 1, thick: 7, color: '#a04a22' },
+    mouth: { mouthW: 15, smile: 0.4 },
+  }),
+  // o peito e a barriga à mostra: pele cinza com os pelos ruivo-escuros no peito e a linha que desce até o umbigo
+  // (tubo do tronco: u = 0,5 na frente; no .glb o v = 0 é a linha de CIMA do canvas → a cintura fica em cima e o peito
+  // embaixo; a barba cobre o alto do peito, então o que aparece é o meio do peito e a linha da barriga)
+  skin_chest_minerador: () => canvasTex(256, 512, (g) => {
+    g.fillStyle = '#8e9096'; g.fillRect(0, 0, 256, 512);
+    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'; g.fillRect(Math.random() * 256, Math.random() * 512, 3, 2); }
+    let sd = 41;
+    const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const hairs = (cx, cy, rx, ry, n) => {
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * Math.PI * 2; const r = Math.sqrt(rnd());
+        const x = cx + Math.cos(a) * rx * r; const y = cy + Math.sin(a) * ry * r;
+        g.strokeStyle = rnd() < 0.5 ? 'rgba(96,52,34,0.32)' : 'rgba(70,40,28,0.28)'; g.lineWidth = 1;
+        const dx = (x - cx) * 0.05 + (rnd() - 0.5) * 2.5;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + dx, y - 2, x + dx * 1.5, y - 5 - rnd() * 3); g.stroke();
+      }
+    };
+    hairs(128, 372, 36, 52, 330); // o peito (entre os suspensórios)
+    hairs(128, 262, 8, 56, 90); // a linha que desce pela barriga até o cinturão
+  }),
+  // a barba e o cabelo RUIVOS da HQ (os fios escuros e claros correndo para baixo)
+  beard_minerador: () => canvasTex(128, 128, (g) => {
+    g.fillStyle = '#a8481f'; g.fillRect(0, 0, 128, 128);
+    g.lineWidth = 1;
+    for (let i = 0; i < 650; i++) {
+      g.strokeStyle = Math.random() < 0.5 ? 'rgba(90,30,12,0.5)' : 'rgba(240,150,90,0.35)';
+      const x = Math.random() * 128; const y = Math.random() * 128;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 6, y + 4 + Math.random() * 5); g.stroke();
+    }
+  }, { wrap: true, repeat: [3, 2] }),
   // braços inteiros marcados pelas queimaduras (nas artes: pele cinza toda manchada de placas marrom-avermelhadas
   // com contorno escuro, como couro rachado), mais densas no antebraço
   arms_luzidio: () => canvasTex(256, 512, (g) => {

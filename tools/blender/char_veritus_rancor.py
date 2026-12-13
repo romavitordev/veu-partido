@@ -34,12 +34,18 @@ for m in bpy.data.materials:
     for k, c in {'face_veritus_rancor': '#d8ac90'}.items():
         if m.name.endswith(k):
             m['preview'] = c
-TP = [(-0.115, 0.17), (0.0, 0.164), (0.17, 0.142), (0.36, 0.196), (0.47, 0.21), (0.57, 0.114), (0.63, 0.066)]
+# o tronco continua largo até a ALTURA DO OMBRO (z 0,6) e só então desce em rampa até o pescoço — antes ele afinava
+# em z 0,57 e os braços ficavam soltos, com um vão até o peito (o dono, 2026-12-13: "braço fora do tronco")
+TP = [(-0.115, 0.17), (0.0, 0.164), (0.17, 0.142), (0.36, 0.196), (0.47, 0.215), (0.53, 0.212), (0.58, 0.188), (0.615, 0.13), (0.64, 0.072)]
 HR = (0.13, 0.14, 0.155)
 M['legs'] = pants
 M['feet'] = boots
 hc = b.body(M, TP, arm_r=(0.068, 0.058, 0.047), leg_r=(0.094, 0.073, 0.056), head_r=HR, feet='bare')
 O = Ordo(b, hc, HR)
+# os DELTOIDES: a ponte entre o tronco e o alto do braço (encostam nos dois)
+for side in ('L', 'R'):
+    s_ = sk['s' + side]
+    b.add('delt' + side, ellipsoid((s_.x * 0.84, s_.y, s_.z - 0.03 * H), (0.1 * H, 0.088 * H, 0.085 * H), 14, 10), skin, region='arm' + side)
 O.muscles(1.25)
 for side in ('L', 'R'):
     f = sk['foot' + side]

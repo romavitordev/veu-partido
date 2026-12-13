@@ -1,11 +1,15 @@
 // Configuração central da Noite na Fazenda (Ato 1).
-// Mantém os valores atuais; mudanças de posição devem aguardar conferência visual/navegável.
-// Consulte docs/CLAUDE-HANDOFF-SANTO-BERCO.md antes de escolher um novo pasto.
+// O PASTO DA JENNIFER (dono, 2026-12-13: "está muito apertado ali, elas poderiam ter um lugar próprio e mais aberto, o
+// labirinto atrapalha bastante"): a vaca e a Fazendeira saíram da Fazenda (entre os celeiros, o feno e as estátuas do
+// Labirinto) para o campo plano a LESTE, entre o Hotel, a casa 4 e o bosquete da Torre — medido nas superfícies reais
+// do mapa (arena/santoBercoCampo.js): 8,8 m livres até a casa mais perto, chão plano (y 0, onde as criaturas andam),
+// 42 m do Labirinto, e as criaturas chegam por 7 caminhos abertos (norte, nordeste, sudeste, sul e oeste). Na região
+// da Fazenda não sobra chão plano com mais de ~5 m livres (o que é aberto lá é a encosta do morro).
 export const FARM = {
-  // Posições atuais no mapa aberto. A posição da Jennifer é provisória: o espaço em volta está apertado.
-  cow: { x: -9, z: -17.6, yaw: 0.35, radius: 1.4 },
-  fazendeira: { x: -5.4, z: -19.6 },
-  layoutReview: { status: 'needs-gameplay-review', cowClearance: null },
+  cow: { x: 42, z: -6, yaw: 0.35, radius: 1.4 },
+  // a dona a 4 m, a oeste (do lado de quem chega pela estrada; 4,8 m livres), sem ficar entre a vaca e as criaturas
+  fazendeira: { x: 38.4, z: -7.6 },
+  layoutReview: { status: 'reviewed', cowClearance: 8.8, fazendeiraClearance: 4.8 },
 
   hp: { easy: 1250, normal: 950, hard: 900, superhard: 850, annihilation: 800 },
   calm: 22,
@@ -13,7 +17,8 @@ export const FARM = {
   safeRange: 4,
   rest: 0.12,
   preyChance: 0.5,
-  spawns: [[-14.5, -25.5], [-3.5, -26], [-18, -26.2], [1.5, -27], [2.5, -18.5], [-18.5, -13], [-27, -12], [-1, -26.5]],
+  // de 10 a 16 m da vaca, nos caminhos abertos (cada ponto com 3 a 6 m livres, medido)
+  spawns: [[42, 7], [54.1, -1.1], [45.7, -15.3], [42, -18], [51.2, -15.2], [38.3, 3.3], [26, -6], [46.9, -18.1]],
   spawnAway: 6,
   grumble: ['QUEM QUE IRRITOU A MINHA VACA?!', 'LARGA A PEQUENINA!', 'ELES ESTÃO NA JENNIFER!'],
 
@@ -24,7 +29,7 @@ export const FARM = {
   camera: {
     talk: { distance: 3.4, height: 1.75, lookHeight: 1.35, fov: 45, defaultPlayerOffset: 1.6 },
     intro: {
-      cow: { duration: 2.4, fov: 46, start: [7, 3.4, 8], travel: [-2, -0.8, -2], look: [1.5, 1.4, -0.5] },
+      cow: { duration: 2.4, fov: 46, start: [-6, 3.4, 7], travel: [2, -0.8, -2], look: [-0.5, 1.4, -0.5] }, // de sudoeste: o ponto antigo (+7, +8) caía dentro da sebe do Labirinto
       fazendeira: { duration: 1.8, fov: 40, start: [0.9, 2.0, 3.6], travel: [-0.3, 0, -0.5], look: [-0.3, 1.7, 0] },
     },
   },

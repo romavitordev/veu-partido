@@ -2,6 +2,34 @@
 
 Este documento e [santoBercoVillage.js](../src/pve/santoBercoVillage.js) preparam a próxima etapa de desenvolvimento. O módulo de dados/progresso está começado, mas a vila ainda não foi ligada ao jogo. Use junto com [SANTO-BERCO-FASE.md](./SANTO-BERCO-FASE.md), que é a fonte das decisões já confirmadas.
 
+## Estado em 2026-12-13 (entregue)
+
+- **Etapa A feita:** a pedido do dono ("o labirinto atrapalha bastante"), Jennifer e a Fazendeira ganharam um pasto
+  próprio no campo plano a LESTE: vaca em `(42, -6)` (8,8 m livres, 42 m do Labirinto) e Fazendeira em `(38.4, -7.6)`.
+  Junto com elas foram movidos:
+  - a entrada do módulo, ao sul da vaca;
+  - os baús, a miniatura e os 8 pontos das criaturas.
+
+  Tudo está em [santoBercoFarmLayout.js](../src/pve/santoBercoFarmLayout.js) e `dungeons.js`. Conferido no jogo: as
+  criaturas alcançam a vaca e a câmera fica no aberto.
+- **Etapa B feita** ([vila.js](../src/pve/vila.js), [vilaInteriors.js](../src/pve/vilaInteriors.js), `Dungeon.startVila`):
+  - a última fala da Fazendeira escurece a tela e o Campo volta de dia (`santo_berco_campo`): sem ondas, dano ou
+    cronômetro; checkpoint `part: 'vila'` para continuar ali.
+  - Pedido do dono: os interiores são **mapas à parte** (o grupo é levado ao interior por "Entrar na …"):
+    - na **Ferraria** fica o Ferreiro;
+    - na **Taverna** ficam o Minerador e as **melhorias**: os três pratos da D16 no balcão, uma vez cada, guardados
+      em `attempt.santoBercoFood`. São de graça por ora, porque os favores da D29 seguem em aberto, e o efeito ainda
+      não existe porque as Minas não existem.
+  - O Doutor fica na porta do consultório e cura uma vez.
+  - As portas de passagem têm um círculo de luz no chão (dourado no caminho da história).
+  - A Taverna avisa que dá para comprar os pratos.
+  - "Partir para as Minas" com o Minerador encerra a fase: o Ato 2 é o próximo passo.
+  - `SANTO_BERCO_SERVICES` continua como catálogo; a lógica ativa está em `vila.js`.
+- **Correção junto:** o PvE andava sempre em y = 0 no Campo (o `world.groundAt` do Dungeon escondia o do terreno);
+  agora lê o terreno do cenário atual.
+- **Pendente:** modelos do Minerador e do Doutor (hoje o Minerador é um boneco provisório); interiores pelo Blender;
+  efeitos dos pratos e custo em favores no Ato 2.
+
 ## Objetivo do próximo trabalho
 
 Completar o Ato 1 sem transformá-lo numa fase que termina imediatamente após a defesa da Jennifer: quando a névoa recuar, abrir uma pausa diurna e livre na vila de Santo Berço. O jogador deve poder andar, conversar com NPCs e encontrar o Minerador, seguindo o rumo para as Minas. Reposicionar Jennifer no trecho da Fazenda antes disso para um pasto mais amplo e legível, pois o ponto atual está apertado.
@@ -84,7 +112,7 @@ Falas novas abaixo são **rascunhos para implementação, não citações canôn
 Rascunho-base de encadeamento, adaptar ao diálogo já existente e traduzir para todos os idiomas suportados:
 
 - **Fazendeira:** “A névoa recuou. A Pequenina fica comigo. O Ferreiro está na ferraria — vá falar com ele.”
-- **Ferreiro:** “O Minerador conhece as galerias. Procure-o na Taverna; quando estiver pronto, ele leva vocês até a entrada.”
+- **Ferreiro:** “O Minerador conhece a caverna. Procure-o na Taverna; quando estiver pronto, ele leva vocês até a entrada.”
 - **Doutor:** “Vocês ajudaram a Fazenda. Venha, deixe-me cuidar desses ferimentos. Não vou cobrar por isso.”
 - **Minerador:** introduzir sucintamente os cristais verde/vermelho/azul e perguntar se o jogador está pronto para descer.
 

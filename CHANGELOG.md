@@ -5,6 +5,7 @@
 - OUTRO LADO: Hipnose Espiral, Transe e Blackout podem confundir mobs comuns, que atacam outros mobs próximos durante o efeito.
 - MARCAS NO CHÃO: cada ritual tem um símbolo próprio; o X permanece exclusivo das zonas da Jae.
 - CONQUISTAS: um aviso discreto aparece quando uma conquista é desbloqueada, sem pausar o jogo.
+- APPS: o jogo instalado no PC e no Android avisa na tela inicial quando sai uma versão nova, com o botão de baixar; instala por cima e o progresso fica.
 - ESPECIAL EM EQUIPE: as duas assistências avançam em sequência e depois o jogador; o acerto de qualquer um inicia a cena especial.
 - COBRAS: bote com aproximação e janela de acerto corrigidas; vale também para as Cobras de Lodo.
 - SANTO BERÇO: baús agora respeitam a altura do terreno e não ficam enterrados em áreas elevadas.

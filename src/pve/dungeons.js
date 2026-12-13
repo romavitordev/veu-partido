@@ -735,10 +735,10 @@ export const DUNGEONS = {
     name: 'Santo Berço', // o dono, 2026-12-13: "Adicione como 'Santo Berço' mesmo" (o Ato 1 é a Noite na Fazenda)
     place: 'Santo Berço',
     cardName: 'Santo Berço',
-    thumb: { arena: 'santo_berco_campo_noite', pos: [-2, 4.5, -8], look: [-9, 1.4, -19], focus: [-9, -18] }, // a vaca na frente dos celeiros
+    thumb: { arena: 'santo_berco_campo_noite', pos: [39, 4.5, -15.5], look: [42, 1.4, -6], focus: [42, -6] }, // a vaca no pasto dela, a leste (o Hotel atrás)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
-    models: ['fazendeira'], // a dona da Jennifer, no mapa (pve/fazenda.js)
+    models: ['fazendeira', 'ferreiro', 'minerador'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
     boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
     bossName: 'AS CRIATURAS DO LODO',
     restricted: [],
@@ -775,11 +775,11 @@ export const DUNGEONS = {
     modules: {
       fazenda: {
         kind: 'waves', floor: 0, title: 'A Fazenda', objective: 'Proteja a Jennifer',
-        // o pasto na frente dos celeiros, no chão plano (o terraço da Fazenda começa em z −27: as criaturas não sobem)
-        entry: { x: -4.5, z: -15.5, yaw: Math.PI }, // longe das estátuas do anel do Labirinto (z −9): a câmera fica atrás, ao sul
-        spawn: { x: -9, z: -24 },
+        // o pasto da Jennifer, no campo plano a leste (pve/santoBercoFarmLayout.js)
+        entry: { x: 42, z: -12.5, yaw: 0 }, // ao sul da vaca, de frente para ela: a câmera fica no aberto (a oeste há casa a 2 m)
+        spawn: { x: -9, z: -24 }, // onde o inimigo do módulo espera invisível (Dungeon.lurk): longe do pasto
         exits: {},
-        chests: [{ x: -2, z: -15 }, { x: -15.5, z: -15.5 }, { x: -1.5, z: -22 }],
+        chests: [{ x: 42, z: 1 }, { x: 37, z: -11 }, { x: 51.3, z: -2.3 }],
         drawers: [],
       },
     },

@@ -22,6 +22,13 @@ import { KerberosInferno } from './kerberosInferno.js';
 import { Assombracao } from '../combat/assombracao.js';
 import { SamhainVillage } from './samhain.js';
 import { FarmAct, FARM } from './fazenda.js';
+import { VilaAct, VILA } from './vila.js';
+import { createInterior, INTERIORS } from './vilaInteriors.js';
+import { createMinas, MinasAct, MINAS } from './minas.js';
+import { ARENAS, preloadPveArena } from '../arena/index.js';
+import { SANTO_BERCO_CAMPO_SURFACES } from '../arena/santoBercoCampo.js';
+import { accelerate } from '../render/bvh.js';
+import { gradeFor } from '../render/grade.js';
 import { LanternRun } from './corredor.js';
 import { TreeDefense, TREE } from './arvore.js';
 import { SamhainItems } from './itensSamhain.js';
@@ -239,7 +246,14 @@ export class Dungeon {
     w.onDrain = () => {};
     w.cameraFocus = () => this.cameraTargets();
     // o chão: a escada (Mansão) e as pilastras sobre o precipício (Torre; só para quem joga)
-    w.groundAt = (f) => (f.onStairs ? this.stairHeight(f) : this.pillars && this.players.includes(f) ? this.pillars.ground(f) : 0);
+    // e o RELEVO do Campo de Santo Berço (arena/terrain.js; o World.groundAt dele ficava por baixo deste e o PvE andava
+    // sempre em y = 0, entrando nos morros — dono, 2026-12-13). Lido do cenário ATUAL: a noite, o dia e os interiores
+    w.groundAt = (f) => {
+      if (f.onStairs) return this.stairHeight(f);
+      if (this.pillars && this.players.includes(f)) return this.pillars.ground(f);
+      const T = w.arena && w.arena.terrain;
+      return T ? T.groundAt(f.pos.x, f.pos.z, f.pos.y) : 0;
+    };
     // pontos que a câmera enquadra além do jogador; visible + chestPos: as paredes na frente deles também ficam transparentes
     const camPt = () => { const o = { pos: new THREE.Vector3(), size: 1, visible: true, chestPos: (v = new THREE.Vector3()) => v.set(o.pos.x, 1.2, o.pos.z) }; return o; };
     this.focusPt = camPt();
@@ -971,6 +985,8 @@ export class Dungeon {
     for (const V of this.views || []) { V.prompt?.hide(); for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false; } // a placa de interagir e as setas do chão
     this.world.fieldProps?.hideMarks?.(); // a placa "Pegar" dos arremessáveis (3D) some junto
     if (this.farm?.mark) this.farm.mark.visible = false;
+    this.vila?.hideMarks();
+    this.minas?.hideMarks();
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
       onLine: () => this.audio.play('select', { volume: 0.5 }),
@@ -990,24 +1006,29 @@ export class Dungeon {
 
   // FALAR com um NPC (o botão de interagir): a cena do que ele tem a dizer agora (pve/fazenda.js talkScene)
   talkTo(T) {
-    if (this.dialogue || this.sceneQ || this.net || !this.farm) return;
-    const id = this.farm.talkScene();
+    const host = T.host || this.farm; // a Fazendeira (pve/fazenda.js) ou a gente da vila de dia (pve/vila.js)
+    if (this.dialogue || this.sceneQ || this.net || !host) return;
+    const act = host.action && host.action(T);
+    if (act) { act(); return; } // PARTIR PARA AS MINAS: uma ação, não uma conversa
+    const id = host.talkScene(T);
     const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
     if (!scene) return;
     for (const q of this.players) if (q.state !== 'ko') q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
     this.startScene(scene);
     // a câmera de CONVERSA: de frente para quem fala (o mundo para com a caixa aberta, então o plano fica parado; ao
     // fechar, a câmera da luta volta sozinha)
-    const shot = this.farm.talkShot && this.farm.talkShot(this.player);
+    const shot = host.talkShot && host.talkShot(this.player, T);
     this.hintT = 0;
     this.pveHud.hint('');
-    this.farm.mark.visible = false; // o farm.update para junto com o mundo
+    if (this.farm?.mark) this.farm.mark.visible = false; // o farm.update para junto com o mundo
+    this.vila?.hideMarks();
+    this.minas?.hideMarks();
     if (shot) {
       const cam = this.world.camera;
       this.talkShot = shot; // aplicado a cada quadro enquanto a caixa está aberta (o update da luta deste quadro ainda mexe nela)
       if (shot.fov) { this.talkFov = cam.fov; cam.fov = shot.fov; cam.updateProjectionMatrix(); }
     }
-    this.afterScene = () => this.farm && this.farm.onTalked(id);
+    this.afterScene = () => host.onTalked(id, T);
   }
 
   unlockExits(hint) {
@@ -1194,6 +1215,7 @@ export class Dungeon {
     }
     // SANTO BERÇO, ATO 1: a vaca Jennifer, a Fazendeira e a névoa da mata (pve/fazenda.js); a conversa de abertura
     if (W.farm) {
+      if (!this.net) preloadPveArena(VILA.dayArena).catch(() => {}); // a vila de dia (pve/vila.js) usa o cenário do dia
       this.farm = new FarmAct(this, W);
       // as TAREFAS no canto (pve/tasks.js); cumpridas vão para o save da campanha (as conquistas leem dali)
       if (this.tasks) this.tasks.dispose();
@@ -1370,11 +1392,17 @@ export class Dungeon {
     } else if (R.part === 'corredor') {
       S.n = S.total;
       this.resumeLater = () => this.startRunner({});
+    } else if (R.part === 'vila') {
+      S.n = S.total;
+      this.resumeLater = () => this.startVila({ resume: true });
+    } else if (R.part === 'minas') {
+      S.n = S.total;
+      this.resumeLater = () => this.startMinas({ resume: true });
     } else if (R.part === 'arvore') {
       S.n = S.total;
       this.resumeLater = () => { this.startTree(this.run.samhainLamps || 0); this.waves.n = Math.min(R.wave, this.waves.total - 1); this.waveObjective(); };
     } else return;
-    const where = R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
+    const where = R.part === 'vila' ? 'A VILA DE SANTO BERÇO' : R.part === 'minas' ? 'AS MINAS' : R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
     this.resumeNote = `RETOMANDO: ${where}`;
   }
 
@@ -1404,9 +1432,193 @@ export class Dungeon {
   }
 
   // a TEMPESTADE (a última onda do Samhain) vencida: a fase acaba como a queda de um chefe (a recompensa onde se está)
+  // ---------------------------------------------------------------- SANTO BERÇO: A VILA DE DIA (pve/vila.js)
+  // a conversa com a Fazendeira fechou a noite: a tela escurece, o mapa volta de dia e o grupo anda pela vila sem
+  // ondas até achar o Minerador. Retomando (o jogo fechou no meio do passeio), entra direto aqui.
+  startVila({ resume = false } = {}) {
+    if (this.vila || this.disposed) return;
+    this.checkpoint('vila');
+    this.partSwap = true;
+    this.pveHud.fade(true, resume ? 0 : 0.8);
+    const go = () => {
+      if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
+      this.swapToDay();
+      if (this.farm) this.farm.toDay();
+      this.vila = new VilaAct(this);
+      this.vila.setupTasks(this.tasks);
+      for (const [i, p] of this.players.entries()) {
+        p.runDir = null;
+        p.pos.set(VILA.start.x + (i ? 1.4 : 0), 0, VILA.start.z + (i ? 0.6 : 0));
+        p.vel.set(0, 0, 0);
+        p.yaw = VILA.start.yaw;
+        if (p.state !== 'ko') p.setState('idle');
+      }
+      this.revivePlayers();
+      for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
+      this.hud.callout('SANTO BERÇO · A MANHÃ SEGUINTE', '#ffd84a');
+      this.pveHud.hint('A vila está calma: ande à vontade. A luz no chão marca as portas; na Taverna dá para comprar pratos para as Minas');
+      this.hintT = 8;
+      this.waveObjective();
+      this.pveHud.fade(false, 1.0);
+      this.world.after(0.8, () => { this.partSwap = false; });
+    };
+    // o cenário de dia é o mesmo .glb com outra luz: já veio no carregamento (setup); se não, espera chegar
+    preloadPveArena(VILA.dayArena).then(() => this.world.after(resume ? 0 : 0.9, go), () => this.world.after(0.9, go));
+  }
+
+  // o MESMO mapa de dia: o cenário do dia (mesmas superfícies e terreno, outra luz, céu e névoa) troca o da noite
+  swapToDay() {
+    const A = ARENAS[VILA.dayArena];
+    const w = this.world;
+    if (!A || !w.arena || w.arena.id === VILA.dayArena) return;
+    try {
+      const day = A.create();
+      day.build(w.scene);
+      w.arena.dispose(w.scene);
+      w.arena = day;
+      accelerate(day.group);
+      w.grade = gradeFor(VILA.dayArena);
+    } catch (e) {
+      console.warn('Vila: o cenário de dia', e);
+    }
+  }
+
+  // ENTRAR NA FERRARIA / NA TAVERNA (dono, 2026-12-13: "outro mapa onde o player é teleportado"): a tela escurece, o
+  // cenário da vila sai de cena (guardado, com o céu e a névoa) e entra o interior (pve/vilaInteriors.js); o grupo todo
+  // vai junto
+  enterPlace(place) {
+    const R = INTERIORS[place];
+    if (!this.vila || this.vila.place !== 'vila' || this.partSwap || !R) return;
+    this.partSwap = true;
+    this.pveHud.fade(true, 0.35);
+    this.world.after(0.4, () => {
+      if (this.disposed || !this.vila) return;
+      const w = this.world;
+      this.outside = { arena: w.arena, bg: w.scene.background, fog: w.scene.fog };
+      try {
+        const inside = createInterior(place);
+        w.scene.remove(w.arena.group);
+        inside.build(w.scene);
+        w.arena = inside;
+        accelerate(inside.group);
+      } catch (e) {
+        console.warn('Vila: o interior da Ferraria', e);
+      }
+      const E = R.entry;
+      this.placePlayers(E.x, 0, E.z, E.yaw);
+      this.vila.setPlace(place);
+      this.hud.callout(R.name, R.color);
+      this.waveObjective();
+      this.pveHud.fade(false, 0.5);
+      this.world.after(0.5, () => { this.partSwap = false; });
+    });
+  }
+
+  // SAIR: o interior é descartado e o cenário da vila (o mesmo objeto, sem recarregar) volta; o grupo sai pela porta
+  leavePlace() {
+    if (!this.vila || this.vila.place === 'vila' || this.partSwap || !this.outside) return;
+    this.partSwap = true;
+    this.pveHud.fade(true, 0.35);
+    this.world.after(0.4, () => {
+      if (this.disposed || !this.vila) return;
+      const w = this.world;
+      const O = this.outside;
+      this.outside = null;
+      try {
+        w.arena.dispose(w.scene);
+        w.scene.add(O.arena.group);
+        w.scene.background = O.bg;
+        w.scene.fog = O.fog;
+        w.arena = O.arena;
+      } catch (e) {
+        console.warn('Vila: voltar da Ferraria', e);
+      }
+      const from = this.vila.place;
+      this.vila.setPlace('vila');
+      const door = this.vila.people.find((n) => n.id === `${from}_porta`);
+      // de costas para a porta, olhando a vila (a fachada vira para fora da casa: do centro dela para a porta)
+      const body = SANTO_BERCO_CAMPO_SURFACES.find((o) => o.name === `${from}_corpo`);
+      const yaw = body ? Math.atan2(door.pos.x - body.cx, door.pos.z - body.cz) : 0;
+      this.placePlayers(door.pos.x + Math.sin(yaw) * 0.6, door.pos.y, door.pos.z + Math.cos(yaw) * 0.6, yaw);
+      this.waveObjective();
+      this.pveHud.fade(false, 0.5);
+      this.world.after(0.5, () => { this.partSwap = false; });
+    });
+  }
+
+  // o grupo todo num ponto (o 2º jogador do coop ao lado)
+  placePlayers(x, y, z, yaw) {
+    for (const [i, p] of this.players.entries()) {
+      p.runDir = null;
+      p.pos.set(x + (i ? Math.cos(yaw) * 1.2 : 0), y, z - (i ? Math.sin(yaw) * 1.2 : 0));
+      p.vel.set(0, 0, 0);
+      p.yaw = yaw;
+      if (p.state !== 'ko') p.setState('idle');
+    }
+    // a câmera atrás de quem entra/sai (posição = alvo + (sin yaw, cos yaw)·distância)
+    for (const v of this.views) if (v.rig) { v.rig.yaw = yaw + Math.PI; v.rig.update(0, [v.p], true); }
+  }
+
+  // o Doutor: todos de vida cheia (os caídos do coop se levantam antes)
+  healAll() {
+    this.revivePlayers();
+    for (const p of this.players) if (p.state !== 'ko') p.heal(p.maxHealth);
+  }
+
+  // PARTIR PARA AS MINAS: o grupo vai com o Minerador para a caverna (pve/minas.js, o Ato 2)
+  leaveVila() {
+    this.hud.callout('PARA AS MINAS', '#ffd84a');
+    this.startMinas();
+  }
+
+  // ---------------------------------------------------------------- SANTO BERÇO: AS MINAS (pve/minas.js)
+  // a tela escurece, a vila (e o interior da Taverna, se for de lá) sai de vez e entra a caverna, um mapa feito em
+  // código; o grupo começa na boca com o Minerador na frente. Retomando (o jogo fechou lá dentro), entra direto aqui.
+  startMinas({ resume = false } = {}) {
+    if (this.minas || this.disposed) return;
+    this.checkpoint('minas');
+    this.partSwap = true;
+    this.pveHud.fade(true, resume ? 0 : 0.8);
+    this.world.after(resume ? 0 : 1.0, () => {
+      if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
+      const w = this.world;
+      if (this.vila) { this.vila.dispose(); this.vila = null; }
+      if (this.farm) { this.farm.dispose(); this.farm = null; }
+      try {
+        const cave = createMinas();
+        cave.build(w.scene);
+        if (this.outside) { try { this.outside.arena.dispose(w.scene); } catch { /* já fora */ } this.outside = null; }
+        w.arena.dispose(w.scene);
+        w.arena = cave;
+        accelerate(cave.group);
+        w.grade = gradeFor(cave.id);
+      } catch (e) {
+        console.warn('Minas: o cenário', e);
+      }
+      this.minas = new MinasAct(this);
+      this.minas.setupTasks(this.tasks);
+      const S = MINAS.start;
+      this.placePlayers(S.x, 0, S.z, S.yaw);
+      for (const p of this.players) p.pos.y = w.arena.terrain ? w.arena.terrain.heightAt(p.pos.x, p.pos.z) : 0;
+      this.revivePlayers();
+      for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
+      this.waveObjective();
+      this.pveHud.fade(false, 1.0);
+      this.world.after(0.8, () => { this.partSwap = false; });
+    });
+  }
+
+  // o fim do que existe das Minas (os cristais pretos): a vitória de sempre. A luta do Minerador (D19) entra aqui depois
+  finishMinas() {
+    if (this.disposed || this.phase === 'dead' || this.phase === 'bossDown') return;
+    if (this.tasks) this.tasks.complete('sb_minas_pretos');
+    this.finishStorm();
+    this.hud.callout('OS CRISTAIS PRETOS', '#b48aff');
+  }
+
   finishStorm() {
     const p = this.player;
-    this.encounter.done = true;
+    if (this.encounter) this.encounter.done = true; // retomando na vila de Santo Berço não há onda em curso
     this.hudRemove('pve-minor');
     this.bossDeadAt = p.pos.clone();
     this.phase = 'bossDown';
@@ -1430,6 +1642,8 @@ export class Dungeon {
     const fighting = this.encounter && !this.encounter.done;
     const n = fighting ? S.n : next;
     const k = this.waveKind(n);
+    if (this.vila) { this.pveHud.setObjective(this.vila.objectiveText()); return; }
+    if (this.minas) { this.pveHud.setObjective(this.minas.objectiveText()); return; }
     if (this.farm && this.farm.say && this.farm.say.main) { this.pveHud.setObjective('Fale com a Fazendeira'); return; }
     if (S.tree && this.tree) {
       // as ondas da Árvore têm fim, mas o total não aparece (TODO: "o jogador não sabe quantas faltam")
@@ -1445,6 +1659,8 @@ export class Dungeon {
     const S = this.waves;
     if (this.village && this.phase !== 'dead') this.village.update(dt);
     if (this.items && this.phase !== 'dead') this.items.update(dt);
+    if (this.vila) this.vila.update(dt);
+    if (this.minas) this.minas.update(dt);
     if (this.farm && this.phase !== 'dead') {
       this.farm.update(dt);
       const lab = this.farm.label();
@@ -1630,7 +1846,7 @@ export class Dungeon {
       this.hud.callout('A NÉVOA RECUOU', '#ffd84a');
       this.pveHud.hint('Fale com a Fazendeira: vá até o " ! " amarelo e aperte o botão de interagir');
       this.hintT = 10;
-      this.farm.awaitEnd(() => this.finishStorm());
+      this.farm.awaitEnd(() => this.startVila()); // a conversa fecha a noite: a vila de dia (pve/vila.js)
       this.waveObjective();
       return;
     }
@@ -2284,7 +2500,9 @@ export class Dungeon {
         const d = distXZ(dr.pos, p);
         if (d < bd) { bd = d; chest = dr.pos; }
       }
-      if (this.reward && this.reward.alive) yellow.push(this.reward.pos);
+      if (this.vila) { const tg = this.vila.target(); if (tg && !this.vila.departing) yellow.push(tg); } // a VILA: quem a história quer agora
+      else if (this.minas) { if (!this.minas.departing) yellow.push(this.minas.target()); } // as MINAS: o Minerador (ou a Porta)
+      else if (this.reward && this.reward.alive) yellow.push(this.reward.pos);
       else if (this.exitDoor.unlocked) yellow.push(v3.set(this.D.exit.door.x, 0, this.D.exit.door.z));
       else if (!this.maze) for (const d of this.doors) if (d.exit && !d.locked) yellow.push(d.target(new THREE.Vector3())); // no labirinto, achar a saída é o desafio
     }
@@ -2551,6 +2769,18 @@ export class Dungeon {
         const dd = distXZ(T.pos, p.pos);
         if (dd < 2.6) consider(T, dd, 2.5, `Falar com ${T.name}`);
       }
+      if (this.vila && !this.net && !this.vila.departing) {
+        for (const T of this.vila.talkers()) {
+          const dd = distXZ(T.pos, p.pos);
+          if (dd < (T.reach || VILA.reach)) consider(T, dd, T.pos.y + 2.5, this.vila.verb(T));
+        }
+      }
+      if (this.minas && !this.net && !this.minas.departing) {
+        for (const T of this.minas.talkers()) {
+          const dd = distXZ(T.pos, p.pos);
+          if (dd < (T.reach || MINAS.reach)) consider(T, dd, T.pos.y + 2.5, this.minas.verb(T));
+        }
+      }
     }
     // solta o baú que estava sendo segurado (o tremor e a luz param)
     const releaseChest = () => { if (V.chestHoldTarget && V.chestHoldTarget.charge) V.chestHoldTarget.charge(0); };
@@ -2779,7 +3009,7 @@ export class Dungeon {
       return;
     }
     this.phaseTime += dt;
-    this.stats.time += dt;
+    if (!this.vila) this.stats.time += dt; // a vila de dia é passeio: o cronômetro (e o recorde) é só da defesa
     if (this.fever && this.fever.active) {
       if (this.phase === 'dead' || this.phase === 'exit') this.fever.stop();
       else this.fever.update(dt);
@@ -3390,6 +3620,9 @@ export class Dungeon {
     if (this.runner) { this.runner.dispose(); this.runner = null; }
     if (this.items) { this.items.dispose(); this.items = null; }
     if (this.village) { this.village.dispose(); this.village = null; }
+    if (this.vila) { this.vila.dispose(); this.vila = null; }
+    if (this.minas) { this.minas.dispose(); this.minas = null; }
+    if (this.outside) { try { this.outside.arena.dispose(this.world.scene); } catch { /* já fora de cena */ } this.outside = null; } // saiu da fase dentro da Ferraria
     if (this.farm) { this.farm.dispose(); this.farm = null; }
     if (this.tasks) { this.tasks.dispose(); this.tasks = null; }
     if (this.tree) { this.tree.dispose(); this.tree = null; }

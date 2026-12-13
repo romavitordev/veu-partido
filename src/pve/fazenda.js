@@ -112,10 +112,17 @@ export class FarmAct {
   }
 
   // o que ela diz quando o jogador fala com ela (a cena de pve/scenes.js)
-  talkScene() { return this.say ? this.say.scene : 'santo_berco_fazendeira'; }
+  talkScene() { return this.say ? this.say.scene : this.day ? 'santo_berco_vila_fazendeira' : 'santo_berco_fazendeira'; }
+
+  // a MANHÃ (pve/vila.js): a defesa acabou — o anel some (a vaca não é mais alvo) e ela ganha a fala de dia
+  toDay() {
+    this.day = true;
+    this.say = null;
+    this.group.children.forEach((o) => { if (o.geometry && o.geometry.type === 'RingGeometry') o.visible = false; });
+  }
 
   // a conversa acabou
-  onTalked(scene) {
+  onTalked(scene, _who) {
     if (!this.say || this.say.scene !== scene) return;
     const main = this.say.main;
     this.say = null;

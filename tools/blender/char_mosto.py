@@ -44,7 +44,9 @@ hair_m = material('hair_mosto', '#7a5a30', 0.7)
 gore_m = material('gore_mosto', '#2a0606', 0.6)
 
 # o TRONCO: peito largo e a barriga redonda (coordenadas antes da escala do Builder)
-TORSO = [(-0.12, 0.205), (0.0, 0.22), (0.12, 0.24), (0.24, 0.245), (0.36, 0.245), (0.47, 0.25), (0.56, 0.145), (0.63, 0.078)]
+# (largo até a ALTURA DO OMBRO, z 0,6, e só então a rampa do trapézio até o pescoço — antes afinava em z 0,56 e os
+# braços ficavam soltos do peito; o dono, 2026-12-13: "braço fora do tronco")
+TORSO = [(-0.12, 0.205), (0.0, 0.22), (0.12, 0.24), (0.24, 0.25), (0.36, 0.268), (0.47, 0.29), (0.53, 0.29), (0.58, 0.262), (0.615, 0.18), (0.64, 0.09)]  # o ombro dele fica em x 0,43·H: o peito chega até o braço
 hc = b.body(M, TORSO, arm_r=(0.088, 0.074, 0.06), leg_r=(0.112, 0.088, 0.068), head_r=(0.142, 0.15, 0.162),
             feet='bare', neck_r=0.078)
 
@@ -55,7 +57,7 @@ b.add('belly', ellipsoid(tuple(BELLY_C), BELLY_R, 16, 12), M['torso'], region='t
 # os ombros redondos e o peitoral pesado
 for s in (1, -1):
     sh = sk['sL' if s > 0 else 'sR']
-    b.add(f'delt{s}', ellipsoid((sh.x * 0.9, sh.y, sh.z - 0.045 * H), (0.085 * H, 0.09 * H, 0.085 * H), 12, 8), M['armL' if s > 0 else 'armR'], region='arm' + ('L' if s > 0 else 'R'))
+    b.add(f'delt{s}', ellipsoid((sh.x * 0.8, sh.y, sh.z - 0.04 * H), (0.125 * H, 0.105 * H, 0.1 * H), 14, 10), M['armL' if s > 0 else 'armR'], region='arm' + ('L' if s > 0 else 'R'))
     b.add(f'pec{s}', ellipsoid((s * 0.09 * H, -0.09 * H, hz + 0.48 * H), (0.11 * H, 0.06 * H, 0.08 * H), 12, 8), M['torso'], region='torso')
 
 
