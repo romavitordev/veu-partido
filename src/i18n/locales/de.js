@@ -315,6 +315,8 @@ export default {
   "install.app": "Spiel installieren: startet im Vollbild und läuft offline.",
   "install.button": "INSTALLIEREN",
   "install.close": "Schließen",
+  "update.available": "Neue Version {v} verfügbar (du hast {cur}). Herunterladen und darüber installieren: der Fortschritt bleibt.",
+  "update.button": "HERUNTERLADEN",
   "hud.damage": "SCHADEN",
   "hud.hits": "{n} TREFFER",
   "hud.used": "BENUTZT",

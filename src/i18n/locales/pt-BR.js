@@ -315,6 +315,8 @@ export default {
   "install.app": "Instale o jogo: abre em tela cheia e funciona sem internet.",
   "install.button": "INSTALAR",
   "install.close": "Fechar",
+  "update.available": "Versão nova {v} disponível (você tem a {cur}). Baixe e instale por cima: o progresso fica.",
+  "update.button": "BAIXAR",
   "hud.damage": "DANO",
   "hud.hits": "{n} ACERTOS",
   "hud.used": "USADO",

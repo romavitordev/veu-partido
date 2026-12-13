@@ -315,6 +315,8 @@ export default {
   "install.app": "Installez le jeu : plein écran et hors ligne.",
   "install.button": "INSTALLER",
   "install.close": "Fermer",
+  "update.available": "Nouvelle version {v} disponible (vous avez la {cur}). Téléchargez-la et installez par-dessus : la progression est conservée.",
+  "update.button": "TÉLÉCHARGER",
   "hud.damage": "DÉGÂTS",
   "hud.hits": "{n} COUPS",
   "hud.used": "UTILISÉ",

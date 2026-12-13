@@ -315,6 +315,8 @@ export default {
   "install.app": "게임 설치: 전체 화면으로 열리고 오프라인에서도 됩니다.",
   "install.button": "설치",
   "install.close": "닫기",
+  "update.available": "새 버전 {v}이(가) 나왔습니다(현재 {cur}). 덮어서 설치해도 진행 상황은 유지됩니다.",
+  "update.button": "다운로드",
   "hud.damage": "대미지",
   "hud.hits": "{n} 히트",
   "hud.used": "사용됨",

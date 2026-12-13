@@ -315,6 +315,8 @@ export default {
   "install.app": "安装游戏：全屏打开，离线也能玩。",
   "install.button": "安装",
   "install.close": "关闭",
+  "update.available": "新版本 {v} 已发布（当前为 {cur}）。下载后覆盖安装，进度会保留。",
+  "update.button": "下载",
   "hud.damage": "伤害",
   "hud.hits": "{n} 连击",
   "hud.used": "已用",

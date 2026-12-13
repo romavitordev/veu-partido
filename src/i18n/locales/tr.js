@@ -315,6 +315,8 @@ export default {
   "install.app": "Oyunu yükle: tam ekran açılır, internetsiz çalışır.",
   "install.button": "YÜKLE",
   "install.close": "Kapat",
+  "update.available": "Yeni sürüm {v} hazır (sizdeki {cur}). İndirip üstüne kurun: ilerlemeniz korunur.",
+  "update.button": "İNDİR",
   "hud.damage": "HASAR",
   "hud.hits": "{n} VURUŞ",
   "hud.used": "KULLANILDI",

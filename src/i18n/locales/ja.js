@@ -315,6 +315,8 @@ export default {
   "install.app": "ゲームをインストール：全画面で起動し、オフラインでも遊べます。",
   "install.button": "インストール",
   "install.close": "閉じる",
+  "update.available": "新しいバージョン {v} があります（現在は {cur}）。上書きでインストールしても進行状況はそのままです。",
+  "update.button": "ダウンロード",
   "hud.damage": "ダメージ",
   "hud.hits": "{n} ヒット",
   "hud.used": "使用済み",

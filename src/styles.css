@@ -2789,3 +2789,11 @@ body.pve-talking #hud > :not(#dialoguebox):not(#letterbox):not(#vignette),
 body.pve-talking #pvehud, body.pve-talking #pvetasks, body.pve-talking #npcbar, body.pve-talking #subtitle,
 body.pve-talking #hostline, body.pve-talking #banner { visibility: hidden !important; }
 body.pve-talking .pv-house-arrow { visibility: hidden !important; }
+/* VERSÃO NOVA nos apps (ui/updateHint.js): no alto da tela inicial, como o aviso de instalar, em dourado */
+#update-hint { display: none; position: fixed; top: calc(max(10px, env(safe-area-inset-top)) + 40px); left: 50%; transform: translateX(-50%); z-index: 41; max-width: min(92vw, 560px);
+  align-items: center; gap: 10px; padding: 7px 8px 7px 14px; border: 1px solid rgba(255,216,74,.55); border-radius: 10px; background: rgba(20,14,6,.92);
+  color: #f4ead0; font: 600 12px/1.35 Inter, system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.5); animation: homeIn .4s ease-out; }
+#update-hint.on { display: flex; }
+#update-hint .uh-go { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 8px; background: #ffd84a; color: #1a1206; font: 800 12px/1 Inter, sans-serif; letter-spacing: .08em; text-decoration: none; }
+#update-hint .uh-x { flex: none; width: 34px; min-height: 34px; border: 0; border-radius: 8px; cursor: pointer; background: transparent; color: #d8c898; font-size: 20px; }
+body.touch-capable #update-hint { max-width: min(64vw, 560px); }

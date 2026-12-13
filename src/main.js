@@ -34,6 +34,7 @@ import { createPveFlow } from './pve/flow.js';
 import { pveBanned } from './pve/unlocks.js';
 import { PveRunMenu } from './pve/runMenu.js';
 import { registerPWA, InstallHint } from './ui/installHint.js';
+import { UpdateHint } from './ui/updateHint.js';
 import { pinPrograms } from './core/programPin.js';
 
 const touchDevice = isTouchDevice();
@@ -1053,6 +1054,7 @@ game.touch = touch;
 // app instalável: service worker (site publicado) + como instalar, na tela inicial
 registerPWA();
 const installHint = new InstallHint();
+const updateHint = new UpdateHint(); // os apps (PC/Android) avisam quando há versão nova no GitHub
 
 // comandos do menu que não precisam dos modelos (o resto espera os downloads)
 const MENU_ONLY = new Set(['start', 'back', 'move', 'news', 'options', 'about']);
@@ -1060,6 +1062,7 @@ const MENU_ONLY = new Set(['start', 'back', 'move', 'news', 'options', 'about'])
 function tick(dt) {
   if (touch) touch.sync(game.state, !!input.teamMode, game.state === 'mainmenu' && game.screen.menu, game.state === 'fight' && !!game.match && ['entrance', 'dialogue'].includes(game.match.phase), game.match && game.match.fighters ? game.match.fighters[input.netSlot || 0] : null);
   installHint.sync(game.state);
+  updateHint.sync(game.state);
   if (game.tutorial) game.tutorial.el.style.display = game.state === 'fight' ? '' : 'none';
   input.update(dt);
   if (input.netFrame) applyNetTaps();
