@@ -300,6 +300,8 @@ html.vp-fix canvas#game, html.vp-fix #hud, html.vp-fix .screen, html.vp-fix #tou
 .rounds i.on.p2 { background: var(--p2); border-color: #fff; }
 
 #callout { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-family: 'Bebas Neue', sans-serif; font-size: clamp(60px, 12vw, 150px); letter-spacing: .06em; text-shadow: 5px 5px 0 #000, 0 0 30px rgba(164,107,255,.7); opacity: 0; }
+#achievementToast { position: absolute; z-index: 12; top: max(72px, calc(env(safe-area-inset-top) + 64px)); left: 50%; max-width: min(360px, calc(100vw - 32px)); padding: 8px 14px; transform: translate(-50%, -8px); border: 1px solid rgba(255,210,90,.72); border-left: 4px solid #ffd25a; border-radius: 5px; background: rgba(12,9,18,.9); color: #fff0bd; font: 800 12px/1.25 Inter, sans-serif; letter-spacing: .08em; text-align: center; text-shadow: 0 1px 3px #000; box-shadow: 0 4px 18px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease; }
+#achievementToast.show { opacity: 1; transform: translate(-50%, 0); }
 #subtitle { position: absolute; left: 6%; right: 6%; bottom: 9%; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; opacity: 0; transform: translateY(10px); transition: opacity .25s, transform .25s; pointer-events: none; }
 #subtitle.right { align-items: flex-end; text-align: right; }
 #subtitle.on { opacity: 1; transform: none; }
@@ -1076,6 +1078,11 @@ body.touch-ui .hint { display: none; }
    tela — a HUD fica só com o nome e as barras, e sobra espaço para ver a luta */
 body.touch-ui .panel .abilities, body.touch-ui .panel .row, body.touch-ui .panel .buff, body.touch-ui .panel .assists { display: none; }
 body.touch-ui .panel { width: min(36vw, 440px); }
+body.touch-ui #achievementToast { top: max(56px, calc(env(safe-area-inset-top) + 50px)); max-width: min(280px, 44vw); padding: 6px 9px; font-size: 10px; }
+body.touch-ui #pvetasks { top: max(58px, calc(env(safe-area-inset-top) + 52px)); right: max(8px, env(safe-area-inset-right)); width: min(190px, 31vw); max-height: min(106px, 34vh); overflow-x: hidden; overflow-y: auto; font-size: 10px; }
+body.touch-ui #pvetasks .tk { gap: 5px; margin-bottom: 3px; padding: 4px 5px; }
+body.touch-ui #pvetasks .tk-h { margin-bottom: 2px; font-size: 8px; }
+body.touch-ui #pvetasks .tk-t { line-height: 1.2; }
 
 @media (orientation: portrait) {
   body.touch-capable #touch .t-rotate { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(5,3,10,.97); text-align: center; pointer-events: auto; }

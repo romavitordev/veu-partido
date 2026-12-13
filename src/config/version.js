@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '6.9.0';
+export const VERSION = '6.9.5';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,17 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '6.9.5',
+    date: '2026-12-13',
+    title: 'Controles Mobile e Ajustes do Outro Lado',
+    items: [
+      "MOBILE: controles touch se adaptam melhor a telas estreitas; botões de habilidade permanecem visíveis e as tarefas podem ser roladas sem cobrir a luta.",
+      "OUTRO LADO: Hipnose Espiral, Transe e Blackout podem confundir mobs comuns, que passam a atacar outros mobs próximos durante o efeito.",
+      "MARCAS NO CHÃO: cada ritual agora tem um símbolo próprio; o X permanece exclusivo das zonas da Jae.",
+      "CONQUISTAS: um aviso discreto aparece durante a partida quando uma conquista é desbloqueada, sem pausar o jogo.",
+    ],
+  },
   {
     v: '6.9.0',
     date: '2026-12-13',

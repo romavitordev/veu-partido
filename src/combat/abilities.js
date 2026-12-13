@@ -138,6 +138,40 @@ function inCone(f, target, range, arc) {
   return Math.abs(angleDiff(f.yaw, yawTo(f.pos, target.pos))) <= (arc * DEG) / 2;
 }
 
+// No Outro Lado, hipnose/confusão pode escolher um mob comum próximo no cone do golpe.
+// Chefes e NPCs aliados não entram na lista; em lutas normais o caminho original permanece intacto.
+function startMobConfusion(f, a, world, kind) {
+  if (!f.pveMods || !world.hostileNpcs) return null;
+  const mob = world.hostileNpcs(f)
+    .filter((n) => n.foe && n.alive && n.confuse && n.state !== 'die' && n.state !== 'leave'
+      && distXZ(f.pos, n.pos) <= a.range && inCone(f, n, a.range, a.arc ?? 360)
+      && world.npcs.some((other) => other !== n && other.foe != null && other.alive && other.state !== 'die' && other.state !== 'leave' && other.state !== 'rise'))
+    .sort((x, y) => distXZ(f.pos, x.pos) - distXZ(f.pos, y.pos))[0];
+  if (!mob) return null;
+  const tl = new Timeline();
+  f.vel.set(0, 0, 0);
+  f.yaw = yawTo(f.pos, mob.pos);
+  f.anim.play('point', { restart: true, duration: a.windup + a.recovery });
+  if (a.showProp) f.rig.showProp(a.showProp, true);
+  world.audio.play('fearGaze', { pitch: kind === 'hypno' ? 0.8 : 1.3 });
+  world.fx.ring(mob.pos.clone().setY(0.07), { color: a.color || 0x9a80cc, radius: 1.1, life: a.windup, inner: 0.85 });
+  tl.add(a.windup, () => {
+    if (!mob.alive || mob.state === 'die' || mob.state === 'leave'
+      || distXZ(f.pos, mob.pos) > a.range || !inCone(f, mob, a.range, a.arc ?? 360)) {
+      f.notify('ERROU', true);
+      return;
+    }
+    mob.confuse(a.duration);
+    world.fx.ring(mob.pos.clone().setY(0.07), { color: a.color || 0x9a80cc, radius: 1.25, life: Math.min(a.duration, 1.5), inner: 0.9 });
+    world.fx.burst(mob.pos.clone().setY(0.7), { count: 18, color: a.color || 0x9a80cc, kind: 'smoke', speed: 1.4, up: 0.8, life: 0.6, size: 0.18 });
+    f.notify('HIPNOTIZADO · ATACA OS OUTROS MOBS', true);
+  });
+  const hide = () => a.showProp && f.rig.showProp(a.showProp, false);
+  tl.add(a.windup + a.recovery - 0.02, hide);
+  tl.end(a.windup + a.recovery);
+  return seqFrom(tl, { cancel: hide });
+}
+
 // Armadura de Sangue de QUEM CONJURA o ritual (a.bloodArm): o braço vira uma arma de sangue — golpes físicos mais
 // fortes e o braço de sangue aparece (Fighter.updateBloodShell). Recebida por assistência, só dá a resistência.
 function bloodArmBuff(a) {
@@ -1443,6 +1477,8 @@ Object.assign(ABILITY_TYPES, {
 
   mindControl: {
     start(f, a, world) {
+      const mobCast = startMobConfusion(f, a, world, 'control');
+      if (mobCast) return mobCast;
       const opp = f.opponent;
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
@@ -1553,6 +1589,8 @@ Object.assign(ABILITY_TYPES, {
   // quase não valem enquanto isso; chegando no centro (ou no fim do tempo) fica parado, hipnotizado.
   hypnoSpiral: {
     start(f, a, world) {
+      const mobCast = startMobConfusion(f, a, world, 'hypno');
+      if (mobCast) return mobCast;
       const opp = f.opponent;
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
@@ -4908,36 +4946,76 @@ export function veilFighter(world, f, a) {
 }
 
 // marca do X no chão (Zona dos Sussurros / Zona das Sombras): dois riscos de pincel cruzados
-const _xTex = {};
-function xMarkTexture(color) {
-  const key = String(color);
-  if (_xTex[key]) return _xTex[key];
+const _markTex = {};
+function groundMarkTexture(color, style = 'x') {
+  const key = `${color}:${style}`;
+  if (_markTex[key]) return _markTex[key];
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const col = new THREE.Color(color);
   const rgb = `${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)}`;
   g.lineCap = 'round';
-  for (const [x0, y0, x1, y1] of [[40, 50, 216, 210], [216, 46, 44, 214]]) {
-    for (let k = 0; k < 6; k++) {
-      g.strokeStyle = `rgba(${rgb},${0.25 + k * 0.12})`;
-      g.lineWidth = 26 - k * 4;
-      g.beginPath();
-      g.moveTo(x0 + (Math.random() - 0.5) * 6, y0 + (Math.random() - 0.5) * 6);
-      g.quadraticCurveTo(128 + (Math.random() - 0.5) * 18, 128 + (Math.random() - 0.5) * 18, x1, y1);
-      g.stroke();
+  g.lineJoin = 'round';
+  g.strokeStyle = `rgba(${rgb},0.78)`;
+  g.fillStyle = `rgba(${rgb},0.5)`;
+  if (style === 'x') {
+    // Marca do X: riscos largos e irregulares, exclusiva da Jae.
+    for (const [x0, y0, x1, y1] of [[40, 50, 216, 210], [216, 46, 44, 214]]) {
+      for (let k = 0; k < 6; k++) {
+        g.strokeStyle = `rgba(${rgb},${0.25 + k * 0.12})`;
+        g.lineWidth = 26 - k * 4;
+        g.beginPath();
+        g.moveTo(x0 + (Math.random() - 0.5) * 6, y0 + (Math.random() - 0.5) * 6);
+        g.quadraticCurveTo(128 + (Math.random() - 0.5) * 18, 128 + (Math.random() - 0.5) * 18, x1, y1);
+        g.stroke();
+      }
     }
+  } else if (style === 'fear') {
+    // Forma simplificada da Marca do Medo, baseada no símbolo local de public/sobre/elementos/medo.webp.
+    g.lineWidth = 12;
+    g.beginPath(); g.moveTo(105, 26); g.quadraticCurveTo(82, 104, 103, 222); g.stroke();
+    g.beginPath(); g.moveTo(103, 28); g.bezierCurveTo(210, 8, 205, 72, 139, 83); g.stroke();
+    g.beginPath(); g.moveTo(100, 130); g.quadraticCurveTo(163, 126, 174, 174); g.stroke();
+    g.beginPath(); g.moveTo(174, 174); g.quadraticCurveTo(104, 173, 89, 226); g.stroke();
+    g.lineWidth = 8;
+    g.beginPath(); g.arc(139, 83, 12, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(174, 174, 11, 0, Math.PI * 2); g.stroke();
+  } else if (style === 'knowledgeFear') {
+    // Olho/espiral (Conhecimento) atravessado pelo gancho curvo do Medo: silhueta distinta do X e da Marca do Medo.
+    g.lineWidth = 8;
+    g.beginPath(); g.moveTo(32, 128); g.quadraticCurveTo(128, 44, 224, 128); g.quadraticCurveTo(128, 212, 32, 128); g.stroke();
+    g.beginPath(); g.arc(128, 128, 26, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(128, 128, 9, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(125, 28); g.bezierCurveTo(218, 10, 215, 76, 157, 83); g.quadraticCurveTo(202, 106, 198, 154); g.stroke();
+    g.beginPath(); g.arc(157, 83, 9, 0, Math.PI * 2); g.stroke();
+  } else if (style === 'shadow') {
+    // Armadilha da Jae: quase apagada, feita de arcos interrompidos e um núcleo em estrela (não um X).
+    g.lineWidth = 5;
+    for (let i = 0; i < 8; i++) {
+      const start = i * Math.PI / 4 + 0.12;
+      g.beginPath(); g.arc(128, 128, 88 + (i % 2) * 12, start, start + 0.48); g.stroke();
+    }
+    g.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const r = i % 2 ? 12 : 32;
+      const a = -Math.PI / 2 + i * Math.PI / 4;
+      const x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r;
+      if (!i) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath(); g.stroke();
+    g.beginPath(); g.arc(128, 128, 5, 0, Math.PI * 2); g.fill();
   }
   // borda do círculo da zona
   g.strokeStyle = `rgba(${rgb},0.35)`;
   g.lineWidth = 4;
   g.beginPath(); g.arc(128, 128, 122, 0, Math.PI * 2); g.stroke();
-  _xTex[key] = new THREE.CanvasTexture(c);
-  return _xTex[key];
+  _markTex[key] = new THREE.CanvasTexture(c);
+  return _markTex[key];
 }
 
-export function groundMark(world, pos, radius, color, opacity) {
-  const mat = new THREE.MeshBasicMaterial({ map: xMarkTexture(color), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
+export function groundMark(world, pos, radius, color, opacity, style = 'x') {
+  const mat = new THREE.MeshBasicMaterial({ map: groundMarkTexture(color, style), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(radius * 2, radius * 2), mat);
   m.rotation.x = -Math.PI / 2;
   m.position.set(pos.x, 0.04, pos.z);
@@ -5022,7 +5100,8 @@ Object.assign(ABILITY_TYPES, {
         const opp0 = f.opponent;
         const far = a.atTarget && opp0 && opp0.state !== 'ko' && distXZ(f.pos, opp0.pos) <= a.atTarget;
         const pos = far ? new THREE.Vector3(opp0.pos.x, 0, opp0.pos.z) : new THREE.Vector3(f.pos.x + F.x * 1.6, 0, f.pos.z + F.z * 1.6);
-        const mark = groundMark(world, pos, a.radius, a.color, 0.5);
+        const markStyle = a.markStyle || (a.blood ? 'fear' : a.stun ? 'knowledgeFear' : 'shadow');
+        const mark = groundMark(world, pos, a.radius, a.color, 0.5, markStyle);
         world.audio.play('grenadePin', { volume: 0.5 });
         let t = 0;
         let sprung = false;
@@ -5238,6 +5317,8 @@ Object.assign(ABILITY_TYPES, {
   // guarda cai). Adaptação do jogo (PROPOSTA): os dois estados e os números
   blackout: {
     start(f, a, world) {
+      const mobCast = startMobConfusion(f, a, world, 'blackout');
+      if (mobCast) return mobCast;
       const opp = f.opponent;
       const tl = new Timeline();
       f.vel.set(0, 0, 0);

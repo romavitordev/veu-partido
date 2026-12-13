@@ -378,6 +378,23 @@ export function createPveFlow(ctx) {
     };
   }
 
+  function seedAchievementToastTracking(dungeon) {
+    if (!dungeon || online()) return;
+    dungeon.achievementBaseline = new Set(evalAchievements(achCtx()).filter((a) => a.done).map((a) => a.id));
+    dungeon.achievementNotified = new Set();
+  }
+
+  function notifyNewAchievements(dungeon) {
+    if (!dungeon || online() || !dungeon.achievementBaseline) return;
+    const alreadySeen = new Set(data.seenAch || []);
+    for (const achievement of evalAchievements(achCtx())) {
+      if (!achievement.done || dungeon.achievementBaseline.has(achievement.id)
+        || alreadySeen.has(achievement.id) || dungeon.achievementNotified.has(achievement.id)) continue;
+      dungeon.achievementNotified.add(achievement.id);
+      hud.achievement && hud.achievement(`CONQUISTA · ${achievement.name.toUpperCase()}`);
+    }
+  }
+
   // CONQUISTAS (dono, 2026-12-13: "falta a página de conquistas")
   function toAchievements(tab = null) {
     endMatch();
@@ -542,8 +559,13 @@ export function createPveFlow(ctx) {
       c.tasks = c.tasks || {};
       const got = c.tasks[phase] || [];
       if (!got.includes(id)) { c.tasks[phase] = [...got, id]; save(); }
+      notifyNewAchievements(dungeon);
     };
-    dungeon.onDiscover = (id) => { const fresh = discover(data, id); if (fresh) { dungeon.profile.discovered = data.discovered; save(); } return fresh; };
+    dungeon.onDiscover = (id) => {
+      const fresh = discover(data, id);
+      if (fresh) { dungeon.profile.discovered = data.discovered; save(); notifyNewAchievements(dungeon); }
+      return fresh;
+    };
     // moedas dos baús: entram no save na hora (a morte não leva)
     // INGREDIENTES: cada computador guarda os que ELE pegou (no save dele)
     dungeon.onIngredients = (n) => { data.ingredients = (data.ingredients || 0) + n; save(); };
@@ -555,7 +577,7 @@ export function createPveFlow(ctx) {
       dungeon.wallet = { coins: (i) => net.coins[i] || 0, spend: (i, n) => { net.coins[i] -= n; if (i === me) { data.coins = Math.max(0, (data.coins || 0) - n); save(); } } };
     } else {
       dungeon.coinsTotal = () => data.coins || 0;
-      dungeon.onCoins = (n) => { data.coins = (data.coins || 0) + n; save(); };
+      dungeon.onCoins = (n) => { data.coins = (data.coins || 0) + n; save(); notifyNewAchievements(dungeon); };
       // no mesmo computador as moedas são uma bolsa só
       dungeon.wallet = { coins: () => data.coins || 0, spend: (i, n) => { data.coins = Math.max(0, (data.coins || 0) - n); save(); } };
     }
@@ -568,6 +590,7 @@ export function createPveFlow(ctx) {
     if (!net0 && game.state === 'loading' && game.screen === loading) await loading.waitStart();
     if (game.state !== 'loading' || game.screen !== loading || (net0 && !online())) { dungeon.dispose(); return; }
     const begin = () => {
+      seedAchievementToastTracking(dungeon);
       input.players[0].cpu = null;
       input.players[0].setVirtual(null);
       if (coopDef) { input.players[1].cpu = null; input.players[1].setVirtual(null); }
@@ -660,6 +683,7 @@ export function createPveFlow(ctx) {
       const done = a;
       data.attempt = null;
       save();
+      notifyNewAchievements(dungeon);
       const p = profileOf(data, done.charId);
       const badges = [];
       if (record) badges.push('★ NOVO RECORDE');

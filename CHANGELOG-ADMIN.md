@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v6.9.5 — Controles Mobile e Ajustes do Outro Lado
+
+- Lançada em 2026-12-13 (VERSION 6.9.5; package.json/README). Pedido do dono: "Faça a responsividade mobile do jogo e esses itens que você citou agora".
+- `ui/touchControls.js` adapta escala e arco dos botões em telas estreitas; `styles.css` compacta e permite rolar tarefas no touch.
+- `pve/flow.js` + `ui/HUD.js`: avisos enfileirados para conquistas inéditas durante a partida, incluindo as registradas na vitória.
+- `combat/abilities.js` + `combat/npcs.js`: Hipnose Espiral, Transe e Blackout redirecionam mobs comuns para outros mobs próximos; chefes sem `confuse()` ficam imunes.
+- Marcas do chão: símbolos Medo, Conhecimento/Medo e Sombras distintos; X preservado para as zonas da Jae.
+- Sem testes executados nesta etapa.
+
 ## v6.9.0 — Santo Berço e as Raridades
 
 - Lançada em 2026-12-13 (VERSION 6.9.0; package.json/README). Origem: dono, 2026-12-13 ("comece o ato 1, suas cutscenes, diálogos, npcs no mapa"; "quanto maior a dificuldade mais exp"; "jogue a fase, veja se tem bugs … entrando dentro da parede do labirinto"; "os objetos arremessáveis … ainda não estão interagíveis"; "os diálogos não devem ser automáticos, apenas o inicial … tasks ao canto da tela"; "não precisa ter o aviso de opcional"; "falta indicação visual para pegar objetos"; "criaturas de lodo precisam de um retrato para irem para wiki"; "adicione como 'Santo Berço' mesmo"; "tela de seleção de fase … carrossel"; "falta a página de conquistas"; "troque dados por Conquistas … mini aba dados"; "está muito poluída visualmente"; "o cadeado pode ficar parado … shake").

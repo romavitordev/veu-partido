@@ -13,25 +13,10 @@ import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 import { resolveBody } from '../combat/positioning.js';
 import { distXZ, yawTo } from '../core/util.js';
+import { FARM } from './santoBercoFarmLayout.js';
 
-export const FARM = {
-  // na frente da porta do celeiro grande (o corpo dele vai de x −12 a −6 e de z −34 a −22), no pasto
-  cow: { x: -9, z: -17.6, yaw: 0.35, radius: 1.4 },
-  // medido com a CPU Difícil jogando sem cuidar da vaca (2026-12-13): com 1450 no Normal ela nunca passou de 91%
-  // (500 de dano na noite); no Aniquilação, com 1000, desceu a 48% (1883 de dano)
-  hp: { easy: 1250, normal: 950, hard: 900, superhard: 850, annihilation: 800 },
-  calm: 22, // vida por segundo com alguém perto e nenhuma criatura colada
-  calmRange: 2.6, // além da borda da vaca
-  safeRange: 4, // nenhuma criatura a esta distância da borda
-  rest: 0.12, // fração da vida que volta entre as ondas (a Fazendeira cuida dela)
-  preyChance: 0.5, // ao nascer, metade das criaturas vem pela vaca (combat/npcs.js pickPrey)
-  fazendeira: { x: -5.4, z: -19.6 },
-  // de onde a névoa traz as criaturas: a borda da mata em volta da Fazenda (o chão plano acaba em z −27; o terraço,
-  // mais alto, fica de fora), dos dois lados do celeiro grande, atrás do celeiro vermelho e do lado da casa a leste
-  spawns: [[-14.5, -25.5], [-3.5, -26], [-18, -26.2], [1.5, -27], [2.5, -18.5], [-18.5, -13], [-27, -12], [-1, -26.5]],
-  spawnAway: 6, // longe de quem joga
-  grumble: ['QUEM QUE IRRITOU A MINHA VACA?!', 'LARGA A PEQUENINA!', 'ELES ESTÃO NA JENNIFER!'],
-};
+export { FARM } from './santoBercoFarmLayout.js';
+
 
 class Jennifer {
   constructor(act, hp) {
@@ -110,9 +95,10 @@ export class FarmAct {
   // o plano da conversa (o "plano americano" de lado): os dois de perfil, ela à direita, a câmera a ~3,4 m do meio
   talkShot(p) {
     const F = FARM.fazendeira;
+    const camera = FARM.camera.talk;
     const y = this.groundAt(F.x, F.z);
     const px = p ? p.pos.x : F.x;
-    const pz = p ? p.pos.z : F.z + 1.6;
+    const pz = p ? p.pos.z : F.z + camera.defaultPlayerOffset;
     const dx = F.x - px;
     const dz = F.z - pz;
     const L = Math.hypot(dx, dz) || 1;
@@ -122,7 +108,7 @@ export class FarmAct {
     let nx = -dz / L;
     let nz = dx / L;
     if (nz < 0) { nx = -nx; nz = -nz; }
-    return { pos: new THREE.Vector3(mx + nx * 3.4, y + 1.75, mz + nz * 3.4), look: new THREE.Vector3(mx, y + 1.35, mz), fov: 45 };
+    return { pos: new THREE.Vector3(mx + nx * camera.distance, y + camera.height, mz + nz * camera.distance), look: new THREE.Vector3(mx, y + camera.lookHeight, mz), fov: camera.fov };
   }
 
   // o que ela diz quando o jogador fala com ela (a cena de pve/scenes.js)
@@ -182,19 +168,21 @@ export class FarmAct {
       this.rest0 = Object.fromEntries(Object.entries(this.J).filter(([, o]) => o).map(([k, o]) => [k, o.rotation.clone()]));
     }
     // a ESTACA e a CORRENTE no pescoço (a isca da noite, cânone ep. 11)
+    const stakeConfig = FARM.stake;
+    const chainConfig = FARM.chain;
     const wood = new THREE.MeshLambertMaterial({ color: 0x4a3524 });
-    const stake = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.3, 7), wood);
-    const fx = C.x + Math.sin(C.yaw) * 2.6, fz = C.z + Math.cos(C.yaw) * 2.6;
-    stake.position.set(fx, 0.65, fz);
+    const stake = new THREE.Mesh(new THREE.CylinderGeometry(stakeConfig.radiusTop, stakeConfig.radiusBottom, stakeConfig.length, 7), wood);
+    const fx = C.x + Math.sin(C.yaw) * stakeConfig.forward, fz = C.z + Math.cos(C.yaw) * stakeConfig.forward;
+    stake.position.set(fx, stakeConfig.height, fz);
     const iron = new THREE.MeshLambertMaterial({ color: 0x2a2a2e });
-    const neck = new THREE.Vector3(C.x + Math.sin(C.yaw) * 1.5, 1.35, C.z + Math.cos(C.yaw) * 1.5);
-    const top = new THREE.Vector3(fx, 1.0, fz);
-    const n = 7;
+    const neck = new THREE.Vector3(C.x + Math.sin(C.yaw) * chainConfig.neckForward, chainConfig.neckHeight, C.z + Math.cos(C.yaw) * chainConfig.neckForward);
+    const top = new THREE.Vector3(fx, chainConfig.stakeTop, fz);
+    const n = chainConfig.segments;
     for (let i = 0; i <= n; i++) {
       const k = i / n;
       const p = neck.clone().lerp(top, k);
-      p.y -= Math.sin(k * Math.PI) * 0.35; // a corrente cede no meio
-      const link = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.016, 5, 8), iron);
+      p.y -= Math.sin(k * Math.PI) * chainConfig.sag; // a corrente cede no meio
+      const link = new THREE.Mesh(new THREE.TorusGeometry(chainConfig.linkRadius, chainConfig.tubeRadius, 5, 8), iron);
       link.position.copy(p);
       link.rotation.set(i % 2 ? Math.PI / 2 : 0, C.yaw, 0);
       this.group.add(link);
@@ -205,13 +193,14 @@ export class FarmAct {
   // o ANEL no chão: o tamanho do arco é a vida da vaca (o mesmo jeito das lamparinas de Treb Ciach)
   buildRing() {
     const C = FARM.cow;
+    const ring = FARM.healthRing;
     this.ringMat = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
-    this.ring = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.2, 48), this.ringMat);
+    this.ring = new THREE.Mesh(new THREE.RingGeometry(ring.inner, ring.outer, ring.segments), this.ringMat);
     this.ring.rotation.x = -Math.PI / 2;
-    this.ring.position.set(C.x, 0.05, C.z);
-    const back = new THREE.Mesh(new THREE.RingGeometry(2.0, 2.2, 48), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
+    this.ring.position.set(C.x, ring.y, C.z);
+    const back = new THREE.Mesh(new THREE.RingGeometry(ring.inner, ring.outer, ring.segments), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false, side: THREE.DoubleSide }));
     back.rotation.x = -Math.PI / 2;
-    back.position.set(C.x, 0.04, C.z);
+    back.position.set(C.x, ring.backY, C.z);
     this.shown = 1;
     this.group.add(back, this.ring);
   }
@@ -333,9 +322,12 @@ export class FarmAct {
   introShots() {
     const C = this.cow.pos;
     const F = FARM.fazendeira;
+    const shots = FARM.camera.intro;
+    const cow = shots.cow;
+    const fazendeira = shots.fazendeira;
     return [
-      { dur: 2.4, fov: 46, pos: (k) => new THREE.Vector3(C.x + 7 - k * 2, 3.4 - k * 0.8, C.z + 8 - k * 2), look: () => new THREE.Vector3(C.x + 1.5, 1.4, C.z - 0.5) },
-      { dur: 1.8, fov: 40, pos: (k) => new THREE.Vector3(F.x + 0.9 - k * 0.3, 2.0, F.z + 3.6 - k * 0.5), look: () => new THREE.Vector3(F.x - 0.3, 1.7, F.z) },
+      { dur: cow.duration, fov: cow.fov, pos: (k) => new THREE.Vector3(C.x + cow.start[0] + k * cow.travel[0], cow.start[1] + k * cow.travel[1], C.z + cow.start[2] + k * cow.travel[2]), look: () => new THREE.Vector3(C.x + cow.look[0], cow.look[1], C.z + cow.look[2]) },
+      { dur: fazendeira.duration, fov: fazendeira.fov, pos: (k) => new THREE.Vector3(F.x + fazendeira.start[0] + k * fazendeira.travel[0], fazendeira.start[1] + k * fazendeira.travel[1], F.z + fazendeira.start[2] + k * fazendeira.travel[2]), look: () => new THREE.Vector3(F.x + fazendeira.look[0], fazendeira.look[1], F.z + fazendeira.look[2]) },
     ];
   }
 

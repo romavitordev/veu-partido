@@ -2,6 +2,12 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v6.9.5 — Controles Mobile e Ajustes do Outro Lado
+- MOBILE: controles touch se adaptam melhor a telas estreitas; os botões de habilidade permanecem visíveis e a lista de tarefas pode ser rolada sem cobrir a luta.
+- OUTRO LADO: Hipnose Espiral, Transe e Blackout podem confundir mobs comuns, que atacam outros mobs próximos durante o efeito.
+- MARCAS NO CHÃO: cada ritual tem um símbolo próprio; o X permanece exclusivo das zonas da Jae.
+- CONQUISTAS: um aviso discreto aparece quando uma conquista é desbloqueada, sem pausar o jogo.
+
 ## v6.9.0 — Santo Berço e as Raridades
 - OUTRO LADO — NOVA FASE: SANTO BERÇO (Ato 1, a Noite na Fazenda). A névoa sai do Labirinto Infinito e as criaturas do Lodo (Vultos, Cobras de Lodo, Nidere e o Cavalo de Lodo) vêm atrás da vaca Jennifer. Proteja a vaca até a névoa grossa recuar: se ela morrer, a tentativa acaba.
 - A FAZENDEIRA, a dona da Jennifer, abre a noite e conversa com vocês: vá até o " ! " em cima dela e aperte o botão de interagir. Só a cena de abertura é automática; o resto é você quem escolhe ouvir.

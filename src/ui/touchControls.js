@@ -79,8 +79,9 @@ function fitLabel(text, width, maxPx) {
   return { text: s, px: Math.max(7, Math.floor(px * 10) / 10) };
 }
 
-// escala dos controles pela tela (o desenho é feito para 844 × 390, celular comum deitado)
-const scaleFor = () => { const { w, h } = viewSize(); return Math.max(0.8, Math.min(1.35, Math.min(h / 390, w / 800))); };
+// Escala sem piso exagerado: em telas compactas o layout também reduz os raios dos anéis.
+// Os botões de ação mantêm área tocável mínima mesmo em aparelhos estreitos.
+const scaleFor = () => { const { w, h } = viewSize(); return Math.max(0.68, Math.min(1.18, Math.min(h / 390, w / 844))); };
 
 export class TouchControls {
   constructor(input) {
@@ -191,25 +192,36 @@ export class TouchControls {
 
   // posições dos botões da direita: ATAQUE no canto, anel de dentro e anel de fora (habilidades), na escala da tela
   layout() {
+    const { w } = viewSize();
     const k = scaleFor();
     this.k = k;
-    const cx = 80 * k; // centro do ATAQUE, medido da direita
-    const cy = 84 * k; // e de baixo
+    const compact = w < 700;
+    const cx = (compact ? 68 : 80) * k; // centro do ATAQUE, medido da direita
+    const cy = (compact ? 72 : 84) * k; // e de baixo
     const put = (el, ang, r, size) => {
       const rad = (ang * Math.PI) / 180;
       const x = cx - Math.cos(rad) * r;
       const y = cy + Math.sin(rad) * r;
-      el.style.width = el.style.height = `${size}px`;
-      el.style.right = `${x - size / 2}px`;
-      el.style.bottom = `${y - size / 2}px`;
+      const diameter = Math.max(compact ? 42 : 44, size);
+      el.style.width = el.style.height = `${diameter}px`;
+      el.style.right = `${x - diameter / 2}px`;
+      el.style.bottom = `${y - diameter / 2}px`;
     };
-    put(this.root.querySelector('.c-atk'), 0, 0, 88 * k);
-    for (const [a, , , ang] of RING) put(this.ringEls[a], ang, 98 * k, 56 * k);
-    // anel de fora: o ESPECIAL em cima e as habilidades descendo para a esquerda
-    const step = 19.5;
-    const size = 56 * k;
-    put(this.spBtn, 81, 172 * k, size);
-    this.abilBtns.forEach((b, i) => put(b, 81 + step * (i + 1), 172 * k, size));
+    const attackSize = Math.max(compact ? 62 : 68, 88 * k);
+    const innerSize = Math.max(compact ? 42 : 44, 56 * k);
+    const outerSize = Math.max(compact ? 42 : 44, 56 * k);
+    put(this.root.querySelector('.c-atk'), 0, 0, attackSize);
+    const innerRadius = compact ? Math.max(72, 82 * k) : 98 * k;
+    for (const [a, , , ang] of RING) put(this.ringEls[a], ang, innerRadius, innerSize);
+    // anel de fora: abre o arco e aproxima os botões em telas estreitas para liberar área de jogo.
+    const step = compact ? 22 : 19.5;
+    const radius = compact ? Math.max(118, 145 * k) : 172 * k;
+    const size = outerSize;
+    put(this.spBtn, 81, radius, size);
+    this.abilBtns.forEach((b, i) => {
+      const angle = compact ? 100 + 15 * i : 81 + step * (i + 1);
+      put(b, angle, radius, size);
+    });
     this.root.style.setProperty('--k', k);
     // nomes: o maior tamanho de letra que cabe (a largura útil do círculo é menor que o diâmetro)
     for (const b of [this.spBtn, ...this.abilBtns]) {

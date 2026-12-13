@@ -259,6 +259,7 @@ export class Marionette {
     for (const k in cfg.attacks) this.cds[k] = (cfg.firstCd && cfg.firstCd[k]) ?? 0.6;
     this.target = owner.opponent;
     this.retarget = 2;
+    this.confusionLeft = 0;
     this.flash = 0;
     this.held = null;
     this.forceRanged = !!o.ranged; // invocada com o Dante transformado: já nasce com os Fios do Luto
@@ -309,6 +310,20 @@ export class Marionette {
     this.stateT = 0;
   }
 
+  confuse(duration = 3) {
+    if (!this.alive || this.state === 'die' || this.state === 'leave' || this.foe == null) return false;
+    this.confusionLeft = Math.max(this.confusionLeft || 0, duration);
+    this.retarget = 0;
+    return true;
+  }
+
+  confusedTarget() {
+    if (!(this.confusionLeft > 0)) return null;
+    return this.world.npcs
+      .filter((n) => n !== this && n.foe != null && n.alive && n.state !== 'die' && n.state !== 'leave' && n.state !== 'rise')
+      .sort((a, b) => distXZ(this.pos, a.pos) - distXZ(this.pos, b.pos))[0] || null;
+  }
+
   // a PRESA das fases de defesa (z.prey = () => alvo ou null; z.preyChance): ao nascer, a criatura decide se veio PELA
   // PRESA (a vaca Jennifer) — essas vão direto nela e só largam se alguém encostar (aí brigam com quem está na frente);
   // as outras caçam quem joga, como sempre
@@ -323,6 +338,7 @@ export class Marionette {
   }
 
   chooseTarget() {
+    if (this.confusionLeft > 0) { this.target = this.confusedTarget(); return; }
     const opp = this.owner.opponent;
     const dOpp = opp ? distXZ(this.pos, opp.pos) : 99;
     const dDante = distXZ(this.pos, this.owner.pos);
@@ -348,7 +364,7 @@ export class Marionette {
     if (d < 2.6 && c.heavy <= 0 && Math.random() < 0.35) return 'heavy';
     if (d < 2.8 && c.quick <= 0) return 'quick';
     // de longe: FIOS DO LUTO (puxa a vítima para a foice)
-    if (this.ranged && this.target !== this.owner && d > 3.5 && d < this.cfg.attacks.strings.range - 1 && c.strings <= 0) return 'strings';
+    if (!(this.confusionLeft > 0) && this.ranged && this.target !== this.owner && d > 3.5 && d < this.cfg.attacks.strings.range - 1 && c.strings <= 0) return 'strings';
     if (d > 4 && d < 10 && c.lunge <= 0) return 'lunge';
     return null;
   }
@@ -367,6 +383,7 @@ export class Marionette {
     const w = this.world;
     this.t += dt;
     this.stateT += dt;
+    this.confusionLeft = Math.max(0, (this.confusionLeft || 0) - dt);
     for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt);
     if (this.flash > 0) this.flash -= dt;
     const J = this.model.joints;
@@ -399,7 +416,11 @@ export class Marionette {
     // ---- IA: procura, aproxima, escolhe ataque, executa, reposiciona
     this.retarget -= dt;
     // troca de alvo só fora de um ataque (senão o golpe já mirado no outro erra e a "traição" se perde)
-    if (this.state === 'chase' && (this.retarget <= 0 || !this.target || this.target.state === 'ko')) { this.retarget = 2; this.chooseTarget(); this.pickPrey(); }
+    if (this.state === 'chase' && (this.retarget <= 0 || !this.target || this.target.alive === false || this.target.state === 'ko' || this.target.state === 'die' || this.target.state === 'leave')) {
+      this.retarget = this.confusionLeft > 0 ? 0.45 : 2;
+      this.chooseTarget();
+      if (!(this.confusionLeft > 0)) this.pickPrey();
+    }
     const tg = this.target;
     if (!tg) return;
     // o Dante abriu os olhos com ela em campo: passa a cortar à distância (avisa uma vez)
@@ -442,7 +463,7 @@ export class Marionette {
         if (!a.done[i] && this.strike(a, tg, d)) a.done[i] = true;
       }
       // Ironia do Destino: depois dos dois cortes, agarra quem ainda estiver ao alcance
-      if (a.grabAt && !a.grabTried && t >= a.grabAt) {
+      if (!(this.confusionLeft > 0) && a.grabAt && !a.grabTried && t >= a.grabAt) {
         a.grabTried = true;
         if (!tg.isPrey && d - tg.radius <= a.range + 0.3 && !['ko', 'downed', 'grabbed', 'launched'].includes(tg.state) && !tg.isInvulnerable() && !w.cinematic) {
           this.grab(tg);
@@ -584,6 +605,10 @@ export class Marionette {
     }
     const inArc = a.arc >= 360 || Math.abs(angleDiff(this.yaw, yawTo(this.pos, tg.pos))) <= (a.arc * DEG) / 2;
     if (!(d - tg.radius <= a.range && inArc && Math.abs(tg.pos.y - this.pos.y) < 2.2)) return false;
+    if (this.confusionLeft > 0 && tg.foe != null && typeof tg.hitBy === 'function') {
+      tg.hitBy(this, Math.max(1, Math.round(a.damage * 0.55)), { kind: 'melee', confused: true });
+      return true;
+    }
     const heavy = a.name === 'heavy' || a.name === 'slam';
     const res = applyHit(this.world, this.owner, tg, {
       damage: a.damage, kind: 'ability', element: this.cfg.element || 'morte', knockback: a.knockback, launch: !!a.knockdown, lowLaunch: !!a.knockdown,
@@ -863,6 +888,7 @@ export class BloodZombie extends Marionette {
 
   // leal: sempre ataca o adversário do dono
   chooseTarget() {
+    if (this.confusionLeft > 0) { this.target = this.confusedTarget(); return; }
     this.target = this.owner.opponent;
   }
 

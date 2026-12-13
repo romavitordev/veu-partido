@@ -44,6 +44,7 @@ export class HUD {
       <div class="dmg p1"><small>DANO</small><b></b><i></i></div>
       <div class="dmg p2"><small>DANO</small><b></b><i></i></div>
       <div id="callout"></div>
+      <div id="achievementToast" role="status" aria-live="polite"></div>
       <div id="subtitle"><b></b><span></span></div>
       <div id="hostline"><b></b><span></span></div>
       <div id="banner"><div class="stripe"></div><div class="txt"></div></div>
@@ -54,6 +55,8 @@ export class HUD {
     this.timerEl = root.querySelector('#timer');
     this.roundsEl = root.querySelector('.rounds');
     this.callEl = root.querySelector('#callout');
+    this.achievementEl = root.querySelector('#achievementToast');
+    this.achievementQueue = [];
     this.subEl = root.querySelector('#subtitle');
     this.hostEl = root.querySelector('#hostline');
     this.dmgEls = [root.querySelector('.dmg.p1'), root.querySelector('.dmg.p2')];
@@ -474,6 +477,26 @@ export class HUD {
     el.classList.remove('show');
     void el.offsetWidth;
     el.classList.add('show');
+  }
+
+  achievement(text) {
+    if (!text || !this.achievementEl) return;
+    this.achievementQueue.push(String(text));
+    if (!this.achievementTimer) this.showNextAchievement();
+  }
+
+  showNextAchievement() {
+    const el = this.achievementEl;
+    const text = this.achievementQueue.shift();
+    if (!el || !text) { this.achievementTimer = null; return; }
+    el.textContent = text;
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    this.achievementTimer = setTimeout(() => {
+      el.classList.remove('show');
+      this.achievementTimer = setTimeout(() => this.showNextAchievement(), 260);
+    }, 2600);
   }
 
   // a TELA DE K.O. (dono, 2026-11-14: "tela de K.O bugada... a faixa está na frente do K.O"): a faixa com o nome do
