@@ -102,7 +102,7 @@ export class World {
     this.fighters = defs.map((def, i) => new Fighter(def, i, this, this.input.players[i]));
     this.placeFighters();
     // CAMPO ABERTO (Santo Berço — Campo): 3ª pessoa longe, câmera de luta perto, tela dividida (camera/fieldCam.js)
-    this.field = T && this.arena.movement ? new FieldCamera(this) : null;
+    this.field = !this.isDungeon && T && this.arena.movement ? new FieldCamera(this) : null;
     // os barris, caixotes e pedras que se pegam e arremessam (arena/fieldProps.js)
     this.fieldProps = this.arena.throwables ? new FieldProps(this, this.arena.throwables) : null;
     this.cameraRig.snap(this.fighters);

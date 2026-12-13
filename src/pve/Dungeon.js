@@ -193,6 +193,9 @@ export class Dungeon {
     this.cloneDefs = [playerDef, ...this.teamDefs, ...(coopDef ? [coopDef, ...this.coopTeam] : [])];
     this.stats = { kills: 0, copias: 0, time: 0, damage: 0, coins: 0, chests: 0 };
     this.world = new World({ renderer, audio, input, ui: hud });
+    // A câmera de campo (arena aberta) não se aplica ao Outro Lado: aqui há um slot de lutador da CPU
+    // mesmo no solo, então ela confundia esse slot com um segundo jogador e dividia a tela à distância.
+    this.world.isDungeon = true;
     if (net) { this.world.netplay = true; this.world.viewSlot = net.slot ? 2 : 0; }
     const devDef = devoradoDef(playerDef, { hp: Math.round(DEVORADO_HP * this.scale.hp) });
     this.devDef = devDef;
