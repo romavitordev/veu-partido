@@ -449,3 +449,9 @@ tbody tr:last-child th, tbody tr:last-child td { border-bottom: 0; }
   .dg-pic img { aspect-ratio: 4 / 3; object-position: 50% 15%; }
   .of-shop img { max-width: 140px; }
 }
+/* "O que mudou nas últimas versões": uma lista curta, a mais nova em cima */
+.feature-text.news .news-list { list-style: none; margin: var(--s2) 0 0; padding: 0; display: grid; gap: var(--s2); max-width: 72ch; }
+.feature-text.news .news-list li { display: grid; gap: 4px; }
+.feature-text.news .news-list b { font-size: .95rem; letter-spacing: .02em; color: var(--accent, #e8c070); }
+.feature-text.news .news-list li:first-child b::after { content: ' · nova'; color: #7effc8; }
+.feature p + p { margin-top: .75em; }
