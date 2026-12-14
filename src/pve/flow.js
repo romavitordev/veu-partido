@@ -478,6 +478,15 @@ export function createPveFlow(ctx) {
       try { Object.assign(portraits, renderPortraits([{ id: 'fazendeira', name: 'A Fazendeira', model: 'fazendeira', color: '#c8b070' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato da Fazendeira', e); }
     }
+    // ... e o do MINERADOR (a caixa das conversas das Minas e as falas dele pelo caminho)
+    if ((D.models || []).includes('minerador') && !portraits.minerador && isModelLoaded('minerador')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'minerador', name: 'O Minerador', model: 'minerador', color: '#e0a060' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Minerador', e); }
+    }
+    if ((D.models || []).includes('porteiro') && !portraits.porteiro && isModelLoaded('porteiro')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'porteiro', name: 'O Porteiro', model: 'porteiro', color: '#9ad8b0' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Porteiro', e); }
+    }
     // fase sem chefe único (o Samhain): três Assombrações juntas, cada uma com uma máscara
     if (!D.boss && D.waves && D.waves.foes === 'samhain' && !portraits._samhain) {
       try {

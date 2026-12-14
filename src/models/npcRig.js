@@ -34,6 +34,12 @@ export const NPC_MODELS = {
   cobra_lodo: 'npcs/cobra_lodo.glb',
   nidere: 'npcs/nidere.glb',
   cavalo_lodo: 'npcs/cavalo_lodo.glb',
+  // as criaturas das Minas do Ato 2 (vistas nas miniaturas da wiki e na arte do Livro de Regras do Succ):
+  // Toupeira de Lodo e Succ (juntas do InkBeast), Morcegosa (as do InkBeast + J_wingL/R), Labra (as da Cobra de Lodo)
+  toupeira_lodo: 'npcs/toupeira_lodo.glb',
+  morcegosa: 'npcs/morcegosa.glb',
+  succ: 'npcs/succ.glb',
+  labra: 'npcs/labra.glb',
   kerberos: 'npcs/kerberos.glb', // a 2ª forma do Quibungo no Aniquilação: 6 patas e 3 cabeças (tools/blender/npc_kerberos.py)
   // ARMAS feitas no Blender (peças rígidas, mesmo carregador): models/weapons.js usa o .glb e, sem ele, a versão em código
   xande_bat: 'npcs/xande_bat.glb', // o taco com arame farpado do Xande

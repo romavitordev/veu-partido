@@ -145,7 +145,42 @@
 - [x] 🐞 **Relevo do Campo sem colisão no Outro Lado** (dono, 2026-12-13: "personagem está entrando dentro dos
   relevos"): o `world.groundAt` do PvE devolvia sempre 0 e escondia o do terreno; agora lê o terreno do cenário atual.
 - [ ] **Pratos da Taverna valendo nas Minas** (D16) e o custo em favores (D29), quando o Ato 2 existir.
-- [ ] **Atos 2 em diante** (Minas, Labirinto…).
+- [x] **Minas, 1ª etapa** (v7.0.0, `pve/minas.js`): caverna pelo mapa de mesa (boca, curva, escada na névoa, minas
+  verde/vermelha/azul, túnel da Porta, sala dos cristais pretos), o Minerador como guia que PARA e explica cada cristal
+  (falas nos 13 idiomas), duas ondas de mobs por mina, os cristais agindo em quem chega perto (verde cura e tira um pouco
+  da sanidade máxima, vermelho queima, azul deixa lento e congela, preto consome e puxa), a Porta com o painel da
+  espiral e a luta provisória contra o Minerador.
+- [x] **Minas pelo combinado** (dono, 2026-12-13: "o minerador que enfrenta na fase final deveria ser o minerador que
+  te acompanha"): o PRÓPRIO guia vira o chefe (modelo `minerador`, luz do capacete, golpe de picareta de cima e
+  investida com o ombro, KO quando cai; barra "O MINERADOR"). A abertura da D19 (o vulto com a faca no fundo da sala,
+  o golpe pelas costas), o ARRASTO até o cristal preto (bater nele solta), o Porteiro cura uma vez. Cristal preto pela
+  wiki ("Cristais da Hipnose": encostar conecta ao Santo): perto, a sanidade escorre; encostar = Hipnose Espiral (a
+  espiral na tela, o corpo anda sozinho até o Minerador), sem dano na vida. Mobs pelo cânone: verde Morcegosas +
+  Toupeiras, vermelha Morcegosas + a Labra, azul Morcegosas + o Succ (gruda no rosto e suga o ar); nada das criaturas
+  da floresta. O calor da sala vermelha gasta sanidade. Pratos da Taverna valendo (manteiga = esquiva, água = queima,
+  sanduíche = o Succ solta rápido), bloqueados se a Jennifer morreu. As falas do Minerador pelo caminho na caixa de
+  fala com o RETRATO dele, sem parar o jogo (`Dungeon.bark`); as conversas das paradas também ganharam o retrato.
+- [x] **O Succ, mini chefe da mina azul** (2026-12-13): antes dele a cena do Minerador avisando (`santo_berco_minas_succ`,
+  com retrato, 13 idiomas); o anúncio "NÃO PODE SER! É O SUCC!", a barra de chefe no topo e 700 de vida; abaixo de
+  35% o Minerador joga a PEDRA VERMELHA na boca dele (cânone D10: queima 18% da vida e o deixa tonto; PROPOSTA).
+- [x] **Modelos das criaturas das Minas** pelo Blender MCP e as artes oficiais (miniaturas da wiki; o Succ pela arte do
+  Livro de Regras): `npc_succ.py`, `npc_labra.py` (o verme no rig da Cobra de Lodo, agora tipo próprio `labra`),
+  `npc_toupeira_lodo.py`, `npc_morcegosa.py` → `public/npcs/*.glb`; os provisórios em código ficam de reserva.
+- [x] **O enigma da Porta** (D20; dono, 2026-12-13: "uma sequencia de botoes e ter que clicar no tempo certo"):
+  `pve/doorPuzzle.js` — o Símbolo Espiral com seus 4 sigilos no centro e um anel de 8; os 4 intrusos piscam (a ordem),
+  e cada um se aperta na ordem quando a luz giratória passa por cima (clique, ou pular/A). Erro = choque de 5% da
+  sanidade, a ordem de novo e a luz 18% mais lenta; depois de 3 erros dá para pular (L). Abriu: "Bem-vindo, Ferreiro".
+- [x] **O Porteiro e a ordem do cânone na Porta** (ep. 13; dono, 2026-12-13: "faz o enigma da porta e outras coisas
+  que faltam"): antes dos cristais pretos a Porta só acende ("falta a combinação"); depois da luta o Porteiro aparece
+  (modelo `char_porteiro.py`, retrato, rosto com as 3 faixas), a cena `santo_berco_minas_verdade` (Manancial, o Ajudante
+  e o Coletor, os Luzidios sob o Santo, o Ferreiro é o pai dele), ele vai até a Porta e o enigma abre com as DICAS dele
+  (1º erro: quais são os do Símbolo; 2º: marca o 1º intruso; 3º em diante: marca cada um na vez). Abriu = fim das Minas.
+  Textos do enigma e a cena nos 13 idiomas.
+- [x] **Coop: puxar quem está em transe** (D18): o parceiro chega a 2,2 m e aperta interagir.
+- [ ] **Minas, o que falta**: o painel do enigma compartilhado no coop em rede (hoje abre direto); o Minerador de
+  combate na forma de fúria do Ep. 13 (hoje o modelo do guia); o Porteiro curando à vista durante a luta (hoje só a
+  cura, sem o corpo); as falas soltas das Minas (`say`/barks) só em português.
+- [ ] **Atos 2 em diante** (depois das Minas: a caverna central, o Labirinto…).
 - [ ] **Câmera do Campo atrás das estátuas/sebes**: no Ato 1 a câmera às vezes fica atrás da estátua do Labirinto.
 
 ## Modelos a melhorar no futuro (pedido do dono, 2026-12-13)
@@ -153,6 +188,14 @@
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **Succ** (`npc_succ.py`): as patas ainda com calombos do metaball (na arte são lisas e finas); a cabeça de
+  mandíbulas pode crescer mais; a língua-tubo não estica no bote (hoje só o pescoço abaixa).
+- [ ] **Labra** (`npc_labra.py`): a boca não abre e fecha (o lábio de baixo é a mandíbula); o chocalho não vibra.
+- [ ] **Toupeira de Lodo** (`npc_toupeira_lodo.py`): o par do meio não anda (preso no torso); a cabeça some atrás da
+  estrela vista de frente.
+- [ ] **Morcegosa** (`npc_morcegosa.py`): asas de mariposa com manchas simples; o corpo pode ter mais pelo.
+- [ ] **Porteiro** (`char_porteiro.py`): mangas fofas ainda grossas e retas; o colete sem a textura listrada da arte;
+  a nuca aparece por baixo do cabelo; o retrato pega o corpo inteiro (podia ser só o busto).
 - [ ] **Cavalo de Lodo** (`npc_cavalo_lodo.py`): a cabeça ainda pequena e lisa — na miniatura cabeça e crina são uma
   massa só de Lodo enrolado em ganchos grossos; os fios do Lodo leem como listras; o flanco aberto precisa das rachaduras
   mais marcadas e de borda de Lodo grossa em volta.

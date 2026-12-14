@@ -18,10 +18,12 @@
 // quem fala nas cenas sem ser do elenco jogável: o nome é uma chave de tradução; o retrato, `portraits[id]` (pve/flow.js)
 export const SPEAKERS = {
   fazendeira: { name: 'npc.fazendeira', color: '#c8b070' },
-  // a VILA DE DIA (pve/vila.js): o Ferreiro (o retrato do elenco), o Doutor e o Minerador (ainda sem modelo: sem retrato)
+  // a VILA DE DIA (pve/vila.js): o Ferreiro (o retrato do elenco), o Doutor (sem modelo: sem retrato) e o Minerador (retrato do minerador.glb, pve/flow.js)
   ferreiro: { name: 'npc.ferreiro', color: '#8e9096' },
   doutor: { name: 'npc.doutor', color: '#9ad8b0' },
   minerador: { name: 'npc.minerador', color: '#e0a060' },
+  // o PORTEIRO nas Minas (pve/minas.js): a verdade depois da luta e as dicas do enigma (retrato do porteiro.glb, pve/flow.js)
+  porteiro: { name: 'npc.porteiro', color: '#9ad8b0' },
 };
 
 export const SCENES = [
@@ -134,6 +136,23 @@ export const SCENES = [
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.2' },
     { who: 'player', key: 'scene.santo_berco_minas_azul.3' },
+  ] },
+  // o aviso antes do MINI CHEFE da mina azul (dono, 2026-12-13: "precisa de dialogo do minerador falando para tomar
+  // cuidado com ele"): o som de aspirador (ep. 13), o rosto e o ar (D10); a pedra vermelha fica de dica (D10, o fim dele)
+  { id: 'santo_berco_minas_succ', dungeon: 'santo_berco', after: { kind: 'talk', count: 20 }, lines: [
+    { who: 'minerador', key: 'scene.santo_berco_minas_succ.1' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_succ.2' },
+    { who: 'player', key: 'scene.santo_berco_minas_succ.3' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_succ.4' },
+  ] },
+  // A VERDADE (cânone, ep. 13; D20): depois da luta o Porteiro conta que foi Manancial, que libertou o Ajudante e o
+  // Coletor, que os Luzidios estão sob o Santo e que o Ferreiro é o pai dele — e leva a equipe à Porta. Paráfrase PROPOSTA
+  { id: 'santo_berco_minas_verdade', dungeon: 'santo_berco', after: { kind: 'talk', count: 21 }, lines: [
+    { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.1' },
+    { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.2' },
+    { who: 'player', key: 'scene.santo_berco_minas_verdade.3' },
+    { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.4' },
+    { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.5' },
   ] },
   { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', after: { kind: 'talk', count: 19 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.1' },

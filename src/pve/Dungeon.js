@@ -135,7 +135,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { mineradorChefe: 620, labra: 600, succ: 700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -973,6 +973,33 @@ export class Dungeon {
     return N ? { name: t(N.name), color: N.color, portrait: this.portraits[who] || '' } : { name: who, color: '#fff', portrait: '' };
   }
 
+  // A FALA SOLTA de um NPC (o Minerador chamando pelo caminho nas Minas): a mesma caixa da cena, com retrato e nome,
+  // mas sem parar o jogo nem pedir botão — some sozinha depois de `time` segundos (a próxima substitui)
+  bark(who, text, time = 4) {
+    const S = this.speakerOf(who);
+    let el = this.barkEl;
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'npcbark';
+      el.innerHTML = '<div class="dl-card"><img class="dl-face" alt=""><div class="dl-body"><b class="dl-name"></b><p class="dl-text"></p></div></div>';
+      (document.getElementById('hud') || document.body).appendChild(el);
+      this.barkEl = el;
+    }
+    const face = el.querySelector('.dl-face');
+    face.src = S.portrait || '';
+    face.style.display = S.portrait ? '' : 'none';
+    const name = el.querySelector('.dl-name');
+    name.textContent = S.name;
+    name.style.color = S.color || '#fff';
+    el.style.setProperty('--c', S.color || '#fff');
+    el.querySelector('.dl-text').textContent = text;
+    el.classList.remove('on');
+    void el.offsetWidth;
+    el.classList.add('on');
+    clearTimeout(this.barkTimer);
+    this.barkTimer = setTimeout(() => el.classList.remove('on'), time * 1000);
+  }
+
   startScene(scene) {
     if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
     const lines = scene.lines.map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
@@ -1788,7 +1815,7 @@ export class Dungeon {
     else if (this.waves && !this.tree && !this.village && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
     const W = this.D.waves || {};
     const giant = type === 'gigante' || type === W.giant;
-    const base = giant ? W.giantHp || 900 : FOE_HP[type] || (type === 'morcegosa' ? 78 : type === 'succ' || type === 'mineradorProvisorio' ? 190 : FOE_HP.zumbi);
+    const base = giant ? W.giantHp || 900 : FOE_HP[type] || (type === 'morcegosa' ? 78 : type === 'succ' ? 190 : FOE_HP.zumbi);
     const opts = { duration: Infinity, hp: Math.round(base * hpMul), strong: type === 'forte' || type === 'assombracaoForte' || type === 'broen' };
     let z;
     if (type === 'assombracao' || type === 'assombracaoForte' || type === 'broen') {
@@ -1808,8 +1835,8 @@ export class Dungeon {
     else if (type === 'cobra') z = new InkSnake(e, this.world, pos, opts);
     // SANTO BERÇO, Ato 1 (combat/lodoBeasts.js): as criaturas do Lodo — e de vez em quando vão na vaca (a PRESA)
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
-    else if (type === 'cobraLodo') z = new LodoSnake(e, this.world, pos, opts);
-    else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorProvisorio') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' || type === 'mineradorProvisorio' ? 'succ' : 'cavalo' });
+    else if (type === 'cobraLodo' || type === 'labra') z = new LodoSnake(e, this.world, pos, type === 'labra' ? { ...opts, kind: 'labra' } : opts);
+    else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' ? 'succ' : type === 'mineradorChefe' ? 'minerador' : 'cavalo' });
     // O SERTÃO DO QUIBUNGO (combat/sertaoBeasts.js): as Araras e os Felinos Devorados (as INFERNAIS no Aniquilação) e o chefe
     else if (type === 'araraDevorada' || type === 'araraInfernal') z = new AraraBeast(e, this.world, pos, { ...opts, kind: type === 'araraInfernal' ? 'infernal' : 'devorada' });
     else if (type === 'felinoDevorado') z = new FelinoBeast(e, this.world, pos, opts);
@@ -3597,6 +3624,8 @@ export class Dungeon {
   dispose() {
     document.body.classList.remove('pve-talking');
     if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }
+    clearTimeout(this.barkTimer);
+    this.barkEl?.remove();
     this.disposed = true;
     this.setRestLight(null);
     this.audio && this.audio.music && this.audio.music.stop();

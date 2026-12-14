@@ -185,6 +185,9 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   cartão acende o Símbolo, falta a combinação. **Cristais pretos** = arena do chefe: o Minerador tenta ARRASTAR o
   jogador até o cristal preto (cânone: fez isso com Cesar); encostar é muito perigoso.
 
+- **Estado no jogo (2026-12-13, depois da v7.0.0):** D17–D19 ligados em `pve/minas.js` — o guia vira o chefe, arrasta ao
+  cristal preto, o Porteiro (ainda sem modelo) cura uma vez; o cristal preto segue a wiki ("Cristais da Hipnose":
+  sanidade escorre perto, encostar = transe, sem dano na vida). A D20 virou sequência no tempo (pve/doorPuzzle.js, pedido do dono), na ordem do cânone: a Porta acende antes dos pretos, e o enigma só abre depois da luta, com a verdade e as dicas do Porteiro (modelo char_porteiro.py).
 - **D18 (2026-12-13) — Encostar no cristal preto = TRANSE HIPNÓTICO:** a "Hipnose Espiral" por alguns segundos — a
   espiral toma a tela, os controles ficam invertidos/lentos e o jogador anda sozinho em direção ao Minerador, que
   fica livre para bater. No coop, o parceiro pode puxá-lo de volta (cânone: todos tentaram soltar Cesar no ep. 13).

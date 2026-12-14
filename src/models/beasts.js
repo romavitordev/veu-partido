@@ -77,19 +77,21 @@ export function buildInkSnake(model = 'cobra_tinta') {
 }
 
 // kind: javali / cao (a Tinta da Ilha) ou nidere / cavalo (o Lodo de Santo Berço, combat/lodoBeasts.js) — as mesmas juntas
-const BEAST_MODEL = { javali: 'javali_tinta', cao: 'cao_tinta', nidere: 'nidere', cavalo: 'cavalo_lodo' };
+const BEAST_MODEL = { javali: 'javali_tinta', cao: 'cao_tinta', nidere: 'nidere', cavalo: 'cavalo_lodo', toupeira: 'toupeira_lodo', morcegosa: 'morcegosa', succ: 'succ' };
+// as criaturas das Minas (Ato 2) têm um provisório em código para quando o .glb não carregou
+const BEAST_FALLBACK = { toupeira: () => buildLodoMole(), morcegosa: () => buildMorcegosa(), succ: () => buildSucc() };
 export function buildInkBeast(kind) {
-  if (kind === 'toupeira') return buildLodoMole();
-  if (kind === 'morcegosa') return buildMorcegosa();
-  if (kind === 'succ') return buildSucc();
-  const m = buildNpcModel(BEAST_MODEL[kind] || 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone'] });
+  const m = buildNpcModel(BEAST_MODEL[kind] || 'cao_tinta', { outline: 0.012, noOutline: ['vein', 'tooth', 'ink', 'goo', 'glow', 'claw', 'bone', 'maw', 'lingua', 'tentacle', 'membrane', 'estrela'] });
+  if (!m && BEAST_FALLBACK[kind]) return BEAST_FALLBACK[kind]();
   if (m) {
     const J = m.joint;
+    const wings = kind === 'morcegosa'; // a Morcegosa: só os braços (FL/FR) apoiam, e as asas de mariposa batem
     return {
       root: m.root,
       joints: {
-        body: J('body'), torso: J('torso'), head: J('head'), jaw: J('jaw'), tail: J('tail'),
-        legs: ['FL', 'FR', 'BL', 'BR'].map((n) => ({ hip: J('leg' + n), knee: J('knee' + n) })),
+        body: J('body'), torso: J('torso'), head: J('head'), jaw: J('jaw'), tail: wings ? null : J('tail'),
+        legs: (wings ? ['FL', 'FR'] : ['FL', 'FR', 'BL', 'BR']).map((n) => ({ hip: J('leg' + n), knee: J('knee' + n) })),
+        ...(wings ? { wingL: J('wingL'), wingR: J('wingR') } : {}),
       },
     };
   }

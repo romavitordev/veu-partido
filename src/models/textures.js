@@ -2119,6 +2119,26 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 3, thick: 4, color: '#1a1a1c' },
     mouth: { mouthW: 13, smile: -0.4 },
   }),
+  // ---------------- O PORTEIRO (Luzidio, Santo Berço — a arte do Livro de Regras e a graphic novel): pele cinza, olhos
+  // todo pretos, uma faixa de cada olho descendo meio curva para a bochecha e uma terceira da boca até o queixo (wiki);
+  // simpático: o sorriso de canto
+  face_porteiro: face((g) => {
+    g.fillStyle = 'rgba(10,10,12,0.94)';
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(CX + s * 26, EYE_Y + 6);
+      g.quadraticCurveTo(CX + s * 30, EYE_Y + 46, CX + s * 50, EYE_Y + 82);
+      g.lineTo(CX + s * 57, EYE_Y + 78);
+      g.quadraticCurveTo(CX + s * 40, EYE_Y + 44, CX + s * 38, EYE_Y + 6);
+      g.closePath(); g.fill();
+    }
+    g.beginPath(); g.moveTo(CX - 3, MOUTH_Y + 9); g.lineTo(CX + 3, MOUTH_Y + 9); g.lineTo(CX + 2, MOUTH_Y + 46); g.lineTo(CX - 2, MOUTH_Y + 46); g.closePath(); g.fill();
+  }, {
+    skin: '#8c9294',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.03 },
+    brow: { angry: 0, thick: 5, color: '#141416' },
+    mouth: { mouthW: 13, smile: 0.5 },
+  }),
   // ---------------- O MINERADOR (Luzidio, Santo Berço — a arte colorida da graphic novel Parte 2): pele cinza, olhos todo
   // pretos e as DUAS FAIXAS PRETAS que descem retas de baixo de cada olho até a barba; sobrancelhas ruivas
   face_minerador: face((g) => {

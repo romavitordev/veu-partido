@@ -57,15 +57,26 @@ export const LODO_BEAST = {
     firstCd: { swipe: 0.35, burrow: 0.8 },
   },
   morcegosa: {
-    name: 'MORCEGOSA (PROVISÓRIA)', hp: 78, duration: 12, speed: 6.2, radius: 0.45, height: 1.8,
+    name: 'MORCEGOSA', hp: 78, duration: 12, speed: 6.2, radius: 0.45, height: 1.8,
     element: 'morte', fxColor: 0x8e587f, poolColor: LODO, noPool: true,
     attacks: {
       claw: { windup: 0.22, active: 0.14, recovery: 0.38, range: 1.7, arc: 140, damage: 10, cd: 1.0, knockback: 1.1 },
       leap: { windup: 0.34, active: 0.35, recovery: 0.48, range: 1.8, arc: 110, damage: 17, cd: 2.8, knockback: 2.2, dash: 12 },
     }, firstCd: { claw: 0.3, leap: 0.8 },
   },
+  // O MINERADOR quando trai a equipe (Ato 2, sala dos cristais pretos; D17–D19): a IA das criaturas com a picareta —
+  // o golpe de cima (bite) e a investida com o ombro (pounce). O corpo que aparece é o do guia (pve/minas.js anima o
+  // modelo `minerador` por cima desta IA; a malha daqui fica escondida). PROPOSTA: os números
+  minerador: {
+    name: 'O MINERADOR', hp: 620, duration: 12, speed: 4.6, radius: 0.6, height: 2.1,
+    element: 'fisico', fxColor: 0xff6a48, poolColor: 0x4a3a30, noPool: true, // (a poeira da caverna, não o Lodo preto)
+    attacks: {
+      bite: { windup: 0.42, active: 0.16, recovery: 0.55, range: 2.3, arc: 130, damage: 22, cd: 1.5, knockback: 2.6 },
+      pounce: { windup: 0.5, active: 0.35, recovery: 0.75, range: 2.0, arc: 100, damage: 28, cd: 5, knockback: 4, dash: 12, knockdown: true },
+    }, firstCd: { bite: 0.6, pounce: 2 },
+  },
   succ: {
-    name: 'SUCC (EXEMPLO PROVISÓRIO)', hp: 180, duration: 12, speed: 4.8, radius: 0.7, height: 1.4,
+    name: 'O SUCC', hp: 700, duration: 12, speed: 4.8, radius: 0.8, height: 2.2,
     element: 'morte', fxColor: 0x77a994, poolColor: LODO, noPool: true,
     attacks: {
       bite: { windup: 0.3, active: 0.18, recovery: 0.5, range: 1.8, arc: 120, damage: 16, cd: 1.4, knockback: 1.4 },
@@ -75,6 +86,15 @@ export const LODO_BEAST = {
 };
 
 const COBRA_LODO = { ...INK_SNAKE, name: 'COBRA DE LODO', hp: 150, element: 'morte', fxColor: 0x6a6a66, poolColor: LODO };
+// A LABRA (Ato 2, mina de cristais vermelhos; tools/blender/npc_labra.py): o verme de ~3 m de boca circular. A IA da
+// cobra — a mordida e o bote que agarra (a "boca que engole") —, mais grossa, lenta e forte. PROPOSTA: os números
+const LABRA = {
+  ...INK_SNAKE, name: 'A LABRA', hp: 600, speed: 3.8, radius: 0.75, height: 1.0, element: 'morte', fxColor: 0xb0402a, poolColor: 0x4a3a30,
+  attacks: {
+    bite: { ...INK_SNAKE.attacks.bite, range: 2.6, damage: 20, cd: 1.5, knockback: 2.4 },
+    strike: { ...INK_SNAKE.attacks.strike, range: 2.8, damage: 24, cd: 6, dash: 13, hold: 1.4, squeeze: 12 },
+  },
+};
 
 // a FUMAÇA do Lodo subindo onde a criatura nasce ou morre (no lugar da poça de tinta da Ilha)
 function lodoPuff(world, pos, size = 1, color = LODO) {
@@ -122,7 +142,8 @@ export class LodoBeast extends InkBeast {
     this.kind = LODO_BEAST[o.kind] ? o.kind : 'nidere';
     this.isMarionette = false;
     this.isInkBeast = true;
-    const m = buildInkBeast(this.kind);
+    if (this.kind === 'minerador') this.noLeave = true; // o chefe só sai lutando
+    const m = buildInkBeast(this.kind === 'minerador' ? 'succ' : this.kind);
     return m;
   }
   pickAttack(d) {
@@ -153,12 +174,16 @@ export class LodoBeast extends InkBeast {
 }
 
 export class LodoSnake extends InkSnake {
-  configFor() { return { ...COBRA_LODO, attacks: Object.fromEntries(Object.entries(COBRA_LODO.attacks).map(([k, v]) => [k, { ...v }])) }; }
-  buildModel() {
+  configFor(o) {
+    const c = o && o.kind === 'labra' ? LABRA : COBRA_LODO;
+    return { ...c, attacks: Object.fromEntries(Object.entries(c.attacks).map(([k, v]) => [k, { ...v }])) };
+  }
+  buildModel(o) {
     this.isMarionette = false;
     this.isInkBeast = true;
     this.kind = 'cobra';
-    return buildInkSnake('cobra_lodo');
+    this.labra = !!(o && o.kind === 'labra');
+    return buildInkSnake(this.labra ? 'labra' : 'cobra_lodo');
   }
   risePose(k) {
     const root = this.model.root;

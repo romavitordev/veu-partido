@@ -6,8 +6,8 @@ Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
 - **EM DESENVOLVIMENTO — SANTO BERÇO (Ato 2):** depois da defesa da Fazenda, explore a vila durante o dia, sem combate ou cronômetro, e converse com o Ferreiro, o Minerador e o Doutor.
 - **INTERIORES:** Ferraria e Taverna exploráveis; o Doutor oferece uma cura opcional, e a Taverna prepara melhorias para a exploração das Minas.
-- **MINAS — PRIMEIRA ETAPA:** caverna explorável com escadaria, galerias de cristais, trecho até a Porta, Minerador como guia e encontros de combate.
-- **CONTEÚDO PROVISÓRIO:** o Ato 2 ainda não está completo; alguns inimigos das galerias são substitutos. A Porta, encontros próprios e a conclusão da história ainda serão desenvolvidos.
+- **MINAS — PRIMEIRA ETAPA:** caverna explorável com escadaria, minas de cristais, trecho até a Porta, Minerador como guia e encontros de combate.
+- **CONTEÚDO PROVISÓRIO:** o Ato 2 ainda não está completo; alguns inimigos das minas são substitutos. A Porta, encontros próprios e a conclusão da história ainda serão desenvolvidos.
 - **DIÁLOGOS:** novas conversas da vila e das Minas traduzidas para os idiomas disponíveis no jogo.
 - **PERSONAGENS E CENÁRIOS:** modelo do Minerador adicionado; modelos do Mosto e do Veritus Rancor atualizados; Fazenda reposicionada para abrir espaço à exploração.
 

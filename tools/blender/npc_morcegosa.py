@@ -1,0 +1,161 @@
+"""
+MORCEGOSA (O Segredo na Floresta, Ato 2 de Santo Berço — as três minas, D3/D17). Pela miniatura oficial vista na wiki
+(2026-12-13, "Miniatura Morcegosa em O Segredo na Floresta") e o texto da página:
+  - um MORCEGO enorme, a pele MARROM-ESCURA, o corpo curvado para a frente, o tufo de pelo escuro no peito e nos ombros;
+  - as ORELHAS grandes e pontudas (ecolocalização), os dentes afiados e os TENTÁCULOS PRETOS saindo de dentro da boca
+    (é com eles que fura a pele e bebe o sangue);
+  - os braços de morcego com os DEDOS UNIDOS POR MEMBRANA, apoiados como patas, com garras;
+  - nas costas o par de ASAS DE MARIPOSA enormes, CINZA, erguidas, com as manchas escuras de "olho" perto das pontas.
+Juntas (src/models/beasts.js → combat/beasts.js, a mesma interface do provisório): J_body, J_torso (a 1,05 m: ela voa),
+J_head, J_jaw, J_legFL/FR (os braços, com J_knee*) e J_wingL/J_wingR (a asa abre girando em z).
+PROPOSTA: o tamanho (~1,6 m de asa a asa) e as cores exatas.
+Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("morcegosa", kind="npc")
+"""
+import sys
+import os
+import math
+import random
+
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
+from mathutils import Vector
+
+from lib import reset, material, export_glb, hex_rgb
+from npc_lib import rod, curve, joint, add, finish
+from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
+
+random.seed(97)
+reset()
+M = {
+    'skin': vcol_material('skin_morcegosa', 0.75),
+    'wing': vcol_material('wing_morcegosa', 0.85),
+    'membrane': material('membrane_morcegosa', '#3a2a22', 0.8),
+    'tooth': material('tooth_morcegosa', '#e6dcc6', 0.35),
+    'claw': material('claw_morcegosa', '#1a1412', 0.4),
+    'tentacle': material('tentacle_morcegosa', '#0c0a0c', 0.4),
+    'maw': material('maw_morcegosa', '#2a0808', 0.8),
+    'eye': material('glow_morcegosa', '#ff4a3a', 0.3, emission='#ff4a3a', strength=2.0),
+}
+C = {k: Vector(hex_rgb(v)) for k, v in {
+    'skin': '#4a3428', 'fur': '#1e1612', 'skinPale': '#6a4c3a',
+    'wing': '#8a847c', 'wingPale': '#c4beb4', 'wingDark': '#4a4642', 'spot': '#1a1816',
+}.items()}
+
+TY = 1.05
+
+
+def fur(p):
+    return 0.012 * (ridge(p.x * 60 + n3(p, 5) * 4, 3) - 0.3) * max(0.0, min(1.0, p.y * 4 + 0.6)) + 0.004 * n3(p, 16)
+
+
+def skin_color(p, S):
+    f = S.field(p)
+    if f.get('fur', 0) > 0.3:
+        return C['fur'].lerp(C['skin'], max(0.0, n3(p, 12)) * 0.3)
+    return C['skin'].lerp(C['skinPale'], max(0.0, n3(p, 6)) * 0.4)
+
+
+body = joint('J_body', (0, 0, 0))
+torso = joint('J_torso', (0, TY, 0), body)
+
+# ---------------- o CORPO curvado para a frente; o tufo de pelo no peito e nos ombros
+T_ = Sculpt('corpo_morcegosa')
+T_.chain([(0, -0.34, -0.1), (0, -0.1, -0.04), (0, 0.16, 0.06), (0, 0.32, 0.16)], [0.16, 0.2, 0.22, 0.18], step=0.4)
+T_.ell((0, 0.22, 0.14), (0.27, 0.14, 0.17), 'fur')  # a juba dos ombros
+T_.ell((0, 0.06, 0.18), (0.16, 0.16, 0.1), 'fur')  # o peito peludo
+# as pernas de trás, curtas e penduradas
+for s in (1, -1):
+    T_.chain([(s * 0.1, -0.38, -0.08), (s * 0.14, -0.56, -0.02), (s * 0.12, -0.7, 0.04)], [0.06, 0.045, 0.035], step=0.45)
+T_.build(torso, M['skin'], 1800, res=0.011, smooth=3, disp=fur, color=skin_color)
+for s in (1, -1):
+    for k in range(4):
+        b = (s * (0.1 + (k - 1.5) * 0.025), -0.72, 0.05)
+        add(torso, f'garra_pe{s}{k}', rod(curve(b, (b[0], -0.78, 0.08), (b[0], -0.8, 0.13), 4), [0.012, 0.008, 0.005, 0.001], seg=5), M['claw'])
+
+# ---------------- a CABEÇA de morcego: as orelhas grandes, o focinho curto, os dentes e os tentáculos pretos
+head = joint('J_head', (0, 0.42, 0.24), torso)
+H = Sculpt('cabeca_morcegosa')
+H.ell((0, 0.0, 0.0), (0.15, 0.14, 0.15))
+H.ell((0, -0.03, 0.12), (0.09, 0.08, 0.09))  # o focinho curto
+H.ell((0, 0.01, 0.19), (0.05, 0.04, 0.03))  # o nariz amassado
+for s in (1, -1):  # as ORELHAS grandes e pontudas
+    H.chain([(s * 0.08, 0.1, -0.02), (s * 0.16, 0.24, -0.04), (s * 0.2, 0.38, -0.06)], [0.07, 0.05, 0.015], step=0.4)
+    H.ell((s * 0.07, 0.04, 0.1), (0.035, 0.03, 0.03), neg=True)  # a órbita
+H.build(head, M['skin'], 1600, res=0.008, smooth=3, disp=lambda p: 0.003 * n3(p, 16), color=skin_color)
+for s in (1, -1):
+    add(head, f'olho{s}', rod([(s * 0.07, 0.04, 0.1), (s * 0.075, 0.04, 0.115)], 0.022, seg=8), M['eye'])
+jaw = joint('J_jaw', (0, -0.08, 0.08), head)
+Jw = Sculpt('mandibula_morcegosa')
+Jw.chain([(0, 0, -0.02), (0, -0.02, 0.1)], [0.08, 0.06], step=0.45)
+Jw.build(jaw, M['skin'], 400, res=0.007, smooth=2, color=skin_color)
+add(jaw, 'boca', rod([(0, 0.03, 0.02), (0, 0.03, 0.13)], [0.05, 0.04], seg=10, flat=0.5), M['maw'])
+for s in (1, -1):
+    for k in range(3):  # as presas afiadas
+        b = (s * (0.04 - k * 0.01), 0.04, 0.12 - k * 0.025)
+        add(jaw, f'presa{s}{k}', rod([b, (b[0], b[1] + 0.06 - k * 0.015, b[2])], [0.01, 0.001], seg=5), M['tooth'])
+        bt = (s * (0.045 - k * 0.01), 0.12, 0.12 - k * 0.025)
+        add(head, f'presa_cima{s}{k}', rod([bt, (bt[0], bt[1] - 0.06 + k * 0.015, bt[2])], [0.01, 0.001], seg=5), M['tooth'])
+for k in range(6):  # os TENTÁCULOS pretos saindo de dentro da boca, pendurados e enrolando
+    a = (k - 2.5) * 0.35
+    b = (math.sin(a) * 0.03, 0.04, 0.1)
+    e = (math.sin(a) * 0.12, -0.18 - abs(a) * 0.05, 0.16 + random.uniform(-0.03, 0.03))
+    m = ((b[0] + e[0]) * 0.5 + math.sin(a * 3) * 0.04, -0.06, 0.2)
+    add(jaw, f'tentaculo{k}', rod(curve(b, m, e, 7), [0.014, 0.013, 0.011, 0.009, 0.007, 0.004, 0.001], seg=6), M['tentacle'])
+
+# ---------------- os BRAÇOS de morcego apoiados como patas: o antebraço e a mão de dedos com membrana
+for nm, s in (('FL', 1), ('FR', -1)):
+    hip = joint(f'J_leg{nm}', (s * 0.2, 0.2, 0.12), torso)
+    elbow = (s * 0.36, -0.12, 0.2)
+    U = Sculpt(f'braco{nm}_morcegosa')
+    U.chain([(0, 0, 0), elbow], [0.07, 0.05], step=0.45)
+    U.build(hip, M['skin'], 400, res=0.008, smooth=2, color=skin_color)
+    knee = joint(f'J_knee{nm}', elbow, hip)
+    wrist = (s * 0.06, -0.46, 0.2)
+    L = Sculpt(f'antebraco{nm}_morcegosa')
+    L.chain([(0, 0, 0), wrist], [0.045, 0.035], step=0.45)
+    L.build(knee, M['skin'], 400, res=0.008, smooth=2, color=skin_color)
+    # os dedos compridos e a MEMBRANA entre eles; as garras na ponta
+    tips = []
+    for k in range(4):
+        a = (k - 1.5) * 0.45
+        tip = (wrist[0] + s * math.sin(a) * 0.2 + s * 0.05, wrist[1] - 0.16, wrist[2] + math.cos(a) * 0.14)
+        add(knee, f'dedo{nm}{k}', rod([wrist, tip], [0.018, 0.01], seg=6), M['membrane'])
+        add(knee, f'garra{nm}{k}', rod(curve(tip, (tip[0], tip[1] - 0.03, tip[2] + 0.02), (tip[0], tip[1] - 0.06, tip[2] + 0.01), 4), [0.012, 0.008, 0.005, 0.001], seg=5), M['claw'])
+        tips.append(tip)
+    V = [wrist] + tips
+    F = [(0, i, i + 1) for i in range(1, 4)]
+    from npc_lib import T
+    add(knee, f'membrana{nm}', ([tuple(T(*v)) for v in V], F, [(0, 0)] * len(V)), M['membrane'])
+
+# ---------------- as ASAS DE MARIPOSA, erguidas nas costas: cinza, a borda clara e a mancha de "olho" perto da ponta
+def wing_color(p, S, s):
+    # p em espaço local da junta da asa: x para fora (s), y para cima
+    q = Vector((p.x * s, p.y, 0))
+    spot = (q - Vector((0.58, 0.82, 0))).length
+    if spot < 0.09:
+        return C['spot']
+    if spot < 0.14:
+        return C['wingPale']
+    edge = max(0.0, min(1.0, (q.length - 0.7) * 4))
+    vein = ridge(math.atan2(q.y, q.x) * 14, 6)
+    return C['wing'].lerp(C['wingDark'], vein * 0.5).lerp(C['wingPale'], edge * 0.6)
+
+
+for nm, s in (('L', 1), ('R', -1)):
+    wj = joint(f'J_wing{nm}', (s * 0.12, 0.28, -0.06), torso)
+    W = Sculpt(f'asa{nm}_morcegosa')
+    # a asa de cima (grande, larga na ponta) e a de baixo (menor), finas como folha
+    for k in range(12):
+        t = k / 11
+        W.ell((s * (0.08 + t * 0.6), 0.12 + t * 0.76, -0.02), (0.11 + 0.13 * math.sin(t * math.pi), 0.13 + 0.07 * t, 0.02), 'wing')
+    for k in range(7):
+        t = k / 6
+        W.ell((s * (0.08 + t * 0.4), 0.0 - t * 0.16, -0.02), (0.09 + 0.05 * math.sin(t * math.pi), 0.09, 0.018), 'wing')
+    W.build(wj, M['wing'], 1400, res=0.008, smooth=4, disp=lambda p: 0.002 * n3(p, 12), color=lambda p, S, s=s: wing_color(p, S, s))
+    WF = Sculpt(f'asa_pelo{nm}_morcegosa')
+    WF.ell((s * 0.06, 0.06, 0.0), (0.09, 0.12, 0.07), 'fur')  # o pelo escuro na raiz da asa
+    WF.build(wj, M['skin'], 300, res=0.008, smooth=2, disp=fur, color=skin_color)
+
+white_vcols()
+finish()
+out = sys.argv[sys.argv.index('--') + 1]
+export_glb(out)

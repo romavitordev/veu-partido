@@ -315,6 +315,15 @@ html.vp-fix canvas#game, html.vp-fix #hud, html.vp-fix .screen, html.vp-fix #tou
 #dialoguebox .dl-body { flex: 1; min-width: 0; }
 #dialoguebox .dl-name { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: .08em; text-shadow: 2px 2px 0 #000; }
 #dialoguebox .dl-text { margin: 4px 0 0; font-size: 19px; line-height: 1.4; color: #f2eef8; min-height: 2.8em; }
+/* a fala solta de NPC (Dungeon.bark): o mesmo cartão, um pouco menor, mais alto que as barras e sem clique */
+#npcbark { position: absolute; left: 50%; top: 136px; width: min(560px, 56%); transform: translate(-50%, -10px); opacity: 0; transition: opacity .25s, transform .25s; z-index: 29; pointer-events: none; }
+#npcbark.on { opacity: 1; transform: translate(-50%, 0); }
+#npcbark .dl-card { display: flex; gap: 12px; align-items: stretch; padding: 10px 14px; background: rgba(8, 5, 12, .86); border: 1px solid rgba(255, 255, 255, .08); border-left: 4px solid var(--c, #fff); box-shadow: 0 8px 30px rgba(0, 0, 0, .6); }
+#npcbark .dl-face { width: 60px; height: 80px; object-fit: cover; object-position: top; flex: none; background: rgba(255, 255, 255, .04); }
+#npcbark .dl-body { flex: 1; min-width: 0; }
+#npcbark .dl-name { display: block; font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: .08em; text-shadow: 2px 2px 0 #000; }
+#npcbark .dl-text { margin: 2px 0 0; font-size: 17px; line-height: 1.35; color: #f2eef8; }
+body.pve-talking #npcbark { display: none; }
 #dialoguebox .dl-keys { display: block; margin-top: 6px; text-align: right; font-size: 13px; color: var(--muted); text-shadow: 1px 1px 0 #000; }
 #subtitle .subtitle-word { display: inline-block; font-style: normal; animation: subtitleWord .12s ease-out both; }
 @keyframes subtitleWord { from { opacity: 0; transform: translateY(3px) scale(.94); } to { opacity: 1; transform: none; } }
@@ -2804,3 +2813,33 @@ body.pve-talking .pv-house-arrow { visibility: hidden !important; }
 #update-hint .uh-go { flex: none; display: inline-flex; align-items: center; min-height: 34px; padding: 0 14px; border-radius: 8px; background: #ffd84a; color: #1a1206; font: 800 12px/1 Inter, sans-serif; letter-spacing: .08em; text-decoration: none; }
 #update-hint .uh-x { flex: none; width: 34px; min-height: 34px; border: 0; border-radius: 8px; cursor: pointer; background: transparent; color: #d8c898; font-size: 20px; }
 body.touch-capable #update-hint { max-width: min(64vw, 560px); }
+
+/* O ENIGMA DA PORTA (pve/doorPuzzle.js, Santo Berço Ato 2): o painel do Símbolo Espiral, o anel de sigilos e a luz */
+.door-puzzle { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(10, 30, 18, 0.55), rgba(0, 0, 0, 0.82)); font-family: inherit; }
+.door-puzzle .dp-panel { width: min(440px, 92vw); padding: 18px 18px 14px; border: 1px solid #2f5a3c; border-radius: 6px; background: #0b130e; box-shadow: 0 0 40px rgba(60, 255, 140, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.8); color: #bfe8cb; text-align: center; }
+.door-puzzle .dp-panel.shake { animation: dp-shake 0.35s; }
+@keyframes dp-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+.door-puzzle .dp-title { font-size: 13px; letter-spacing: 0.18em; color: #6dff9a; margin-bottom: 10px; }
+.door-puzzle .dp-dial { position: relative; width: 360px; height: 360px; max-width: 86vw; max-height: 86vw; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #101d15 0 34%, #0a120d 35% 100%); border: 2px solid #23402d; }
+.door-puzzle .dp-sweep { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; background: conic-gradient(from -20deg, rgba(109, 255, 154, 0.32) 0deg 40deg, transparent 40deg 360deg); -webkit-mask: radial-gradient(circle, transparent 30%, #000 31%); mask: radial-gradient(circle, transparent 30%, #000 31%); }
+.door-puzzle .dp-core { position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; transform: translate(-50%, -50%); color: #6dff9a; }
+.door-puzzle .dp-spiral { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); filter: drop-shadow(0 0 6px rgba(109, 255, 154, 0.6)); }
+.door-puzzle .dp-orig { position: absolute; left: 50%; top: 50%; color: #8fcfa2; opacity: 0.9; transform: translate(-50%, -50%) rotate(var(--a)) translateY(-62px) rotate(calc(-1 * var(--a))); }
+.door-puzzle .dp-sig { position: absolute; width: 58px; height: 58px; transform: translate(-50%, -50%); display: grid; place-items: center; border-radius: 50%; border: 2px solid #2b4a35; background: #0e1a12; color: #7fae8c; cursor: pointer; padding: 0; transition: background 0.08s, color 0.08s, box-shadow 0.08s; }
+.door-puzzle .dp-sig:hover { border-color: #4a8a5e; }
+.door-puzzle .dp-sig.lit { color: #e8fff0; border-color: #6dff9a; box-shadow: 0 0 14px rgba(109, 255, 154, 0.6); }
+.door-puzzle .dp-sig.flash { color: #10170f; background: #ffd84a; border-color: #ffd84a; box-shadow: 0 0 22px rgba(255, 216, 74, 0.8); }
+.door-puzzle .dp-sig.hit { color: #10170f; background: #6dff9a; border-color: #6dff9a; }
+.door-puzzle .dp-sig.bad { animation: dp-bad 0.5s; }
+@keyframes dp-bad { 0%, 60% { background: #ff4a3a; border-color: #ff4a3a; color: #fff; } }
+.door-puzzle .dp-steps { display: flex; gap: 8px; justify-content: center; margin: 12px 0 8px; }
+.door-puzzle .dp-steps i { width: 26px; height: 6px; border-radius: 3px; background: #1d3324; }
+.door-puzzle .dp-steps i.on { background: #6dff9a; }
+.door-puzzle .dp-hint { min-height: 2.6em; font-size: 14px; line-height: 1.35; color: #d8f2df; }
+.door-puzzle .dp-skip { display: none; margin-top: 6px; font-size: 12px; color: #7a9a84; }
+.door-puzzle.can-skip .dp-skip { display: block; }
+.door-puzzle .dp-skip b { border: 1px solid #4a6a54; border-radius: 3px; padding: 0 5px; }
+.door-puzzle.won .dp-dial { box-shadow: 0 0 60px rgba(109, 255, 154, 0.5); border-color: #6dff9a; }
+.door-puzzle.won .dp-hint { color: #6dff9a; font-size: 18px; letter-spacing: 0.06em; }
+.door-puzzle .dp-sig.hinted { border-style: dashed; border-color: #ffd84a; }
+.door-puzzle .dp-hint { white-space: pre-line; }

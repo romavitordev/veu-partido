@@ -738,7 +738,7 @@ export const DUNGEONS = {
     thumb: { arena: 'santo_berco_campo_noite', pos: [39, 4.5, -15.5], look: [42, 1.4, -6], focus: [42, -6] }, // a vaca no pasto dela, a leste (o Hotel atrás)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
-    models: ['fazendeira', 'ferreiro', 'minerador'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
+    models: ['fazendeira', 'ferreiro', 'minerador', 'porteiro'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
     boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
     bossName: 'AS CRIATURAS DO LODO',
     restricted: [],
@@ -762,7 +762,7 @@ export const DUNGEONS = {
     minDepth: 3,
     minions: 'zumbi',
     drops: { heal: { chance: 0.45, amount: 0.18 } },
-    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, boss: 160 },
+    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],
