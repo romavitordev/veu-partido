@@ -81,6 +81,7 @@ import { pickScene, sceneById, SPEAKERS } from './scenes.js';
 import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { t } from '../i18n/index.js';
+import { ThiagoAlly } from './thiago.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
 const CHEST_INGR_CHANCE = 0.06; // v6.5.0: era 0.12 ("tá muito fácil de comprar tudo")
@@ -1684,6 +1685,12 @@ export class Dungeon {
     if (this.items && this.phase !== 'dead') this.items.update(dt);
     if (this.vila) this.vila.update(dt);
     if (this.minas) this.minas.update(dt);
+    // THIAGO acompanha o grupo em Santo Berço (pve/thiago.js; dono, 2026-12-14). No coop em rede ainda não (o convidado
+    // não teria o corpo dele sincronizado)
+    if (this.D.id === 'santo_berco' && !this.net && this.phase !== 'dead') {
+      if (!this.thiago && this.player) this.thiago = new ThiagoAlly(this);
+      this.thiago.update(dt);
+    }
     if (this.farm && this.phase !== 'dead') {
       this.farm.update(dt);
       const lab = this.farm.label();
@@ -3653,6 +3660,7 @@ export class Dungeon {
     if (this.village) { this.village.dispose(); this.village = null; }
     if (this.vila) { this.vila.dispose(); this.vila = null; }
     if (this.minas) { this.minas.dispose(); this.minas = null; }
+    if (this.thiago) { this.thiago.dispose(); this.thiago = null; }
     if (this.outside) { try { this.outside.arena.dispose(this.world.scene); } catch { /* já fora de cena */ } this.outside = null; } // saiu da fase dentro da Ferraria
     if (this.farm) { this.farm.dispose(); this.farm = null; }
     if (this.tasks) { this.tasks.dispose(); this.tasks = null; }

@@ -177,6 +177,13 @@
   (1º erro: quais são os do Símbolo; 2º: marca o 1º intruso; 3º em diante: marca cada um na vez). Abriu = fim das Minas.
   Textos do enigma e a cena nos 13 idiomas.
 - [x] **Coop: puxar quem está em transe** (D18): o parceiro chega a 2,2 m e aperta interagir.
+- [x] **Arremesso vai em quem está na mira** (dono, 2026-12-14: "os objetos arremessados estão indo pra longe"): com a
+  câmera livre, barril/caixote/pedra vão no bicho do cone da mira; o arco mirava no "adversário" escondido fora do mapa
+  (combat/projectiles.js `lobTarget` + arena/fieldProps.js). Vale também para lamparinas e outros arcos.
+- [x] **Thiago acompanha e ajuda em Santo Berço** (dono, 2026-12-14): `pve/thiago.js` + `char_thiago.py` (a armadura amarela
+  do Tecelão, capuz preto, escudo nas costas, espada longa, barba e a cicatriz). Segue quem joga, aparece atrás de você
+  depois de portas e trocas de parte, e na luta vai no bicho mais perto do grupo (~13 por golpe a cada 1,15 s, PROPOSTA).
+  Não cai (NPC da história). Falta: coop em rede, falas dele pelo caminho, e o papel no Ato 2 do bunker (Símbolo nas costas).
 - [ ] **Minas, o que falta**: o painel do enigma compartilhado no coop em rede (hoje abre direto); o Minerador de
   combate na forma de fúria do Ep. 13 (hoje o modelo do guia); o Porteiro curando à vista durante a luta (hoje só a
   cura, sem o corpo); as falas soltas das Minas (`say`/barks) só em português.
@@ -194,6 +201,8 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
 - [ ] **Toupeira de Lodo** (`npc_toupeira_lodo.py`): o par do meio não anda (preso no torso); a cabeça some atrás da
   estrela vista de frente.
 - [ ] **Morcegosa** (`npc_morcegosa.py`): asas de mariposa com manchas simples; o corpo pode ter mais pelo.
+- [ ] **Thiago** (`char_thiago.py`): a gola preta é uma placa lisa (na arte é um capuz enrolado com volume); as ombreiras da
+  túnica ficam quadradas; a espada sem animação própria (usa os golpes de espada do esqueleto).
 - [ ] **Porteiro** (`char_porteiro.py`): mangas fofas ainda grossas e retas; o colete sem a textura listrada da arte;
   a nuca aparece por baixo do cabelo; o retrato pega o corpo inteiro (podia ser só o busto).
 - [ ] **Cavalo de Lodo** (`npc_cavalo_lodo.py`): a cabeça ainda pequena e lisa — na miniatura cabeça e crina são uma

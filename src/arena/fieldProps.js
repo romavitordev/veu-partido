@@ -247,12 +247,16 @@ export class FieldProps {
 
   throw(f, it) {
     const w = this.world;
-    const opp = this.aimAt(f);
-    if (opp) f.yaw = Math.atan2(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z);
+    // com a câmera livre (Outro Lado), vai em QUEM ESTÁ NA MIRA (o cone da câmera); ninguém na mira → reto para onde a
+    // câmera aponta. Sem mira pela câmera (arena), o inimigo visível mais perto
+    const free = f.aimYaw != null;
+    const opp = free ? f.aimTarget(it.K.proj.range) : this.aimAt(f);
+    const yaw = opp ? Math.atan2(opp.pos.x - f.pos.x, opp.pos.z - f.pos.z) : free ? f.aimYaw : f.yaw;
+    f.yaw = yaw;
     const origin = new THREE.Vector3(f.pos.x, f.pos.y + THROWABLE.carryHeight, f.pos.z);
-    const dir = opp ? new THREE.Vector3(opp.pos.x - f.pos.x, 0, opp.pos.z - f.pos.z).normalize() : new THREE.Vector3(Math.sin(f.yaw), 0, Math.cos(f.yaw));
+    const dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const idx = it.i;
-    w.projectiles.spawn(f, { ...it.K.proj, kind: 'ranged', model: () => it.K.model(idx) }, origin, dir);
+    w.projectiles.spawn(f, { ...it.K.proj, kind: 'ranged', lobTarget: opp || null, model: () => it.K.model(idx) }, origin, dir);
     f.anim.play('throw_r', { restart: true, duration: 0.45 });
     w.audio.play('swing', { volume: 0.9, pitch: 0.8 });
     this.gone(it);

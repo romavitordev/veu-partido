@@ -2119,6 +2119,18 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 3, thick: 4, color: '#1a1a1c' },
     mouth: { mouthW: 13, smile: -0.4 },
   }),
+  // ---------------- THIAGO FRITZ em Santo Berço (a graphic novel Pt.2): olhos castanhos, sobrancelhas grossas e a
+  // CICATRIZ que vai da orelha esquerda até a bochecha (wiki); a barba é peça do modelo
+  face_thiago: face((g) => {
+    g.strokeStyle = 'rgba(150,80,70,0.85)';
+    g.lineWidth = 4;
+    g.beginPath(); g.moveTo(CX + 112, EYE_Y + 6); g.quadraticCurveTo(CX + 84, EYE_Y + 22, CX + 58, EYE_Y + 44); g.stroke();
+  }, {
+    skin: '#d6a482',
+    eye: { iris: '#5a3a22', irisLight: '#8a5a32', tilt: 0.02 },
+    brow: { angry: 2, thick: 7, color: '#6a4a30' },
+    mouth: { mouthW: 14, smile: 0.1 },
+  }),
   // ---------------- O PORTEIRO (Luzidio, Santo Berço — a arte do Livro de Regras e a graphic novel): pele cinza, olhos
   // todo pretos, uma faixa de cada olho descendo meio curva para a bochecha e uma terceira da boca até o queixo (wiki);
   // simpático: o sorriso de canto

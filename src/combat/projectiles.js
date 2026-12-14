@@ -717,7 +717,14 @@ export class Projectiles {
     };
     // arco (granada / machado arremessado): sai para cima e cai no alvo com gravidade
     if (ability.gravity) {
-      const opp = this.world.opponentOf(owner);
+      // o alvo do arco: o que veio pedido (lobTarget), senão quem está na MIRA da câmera, senão o adversário VISÍVEL.
+      // No Outro Lado o "adversário" é o dono escondido das criaturas, fora do mapa: mirar nele mandava o barril para
+      // longe (dono, 2026-12-14: "os objetos arremessados estão indo pra longe")
+      let opp = ability.lobTarget || (owner && owner.aimYaw != null && owner.aimTarget ? owner.aimTarget(ability.range) : null);
+      if (!opp) {
+        const o = this.world.opponentOf(owner);
+        if (o && o.visible !== false && !o.lurking && o.state !== 'ko' && Math.hypot(o.pos.x - origin.x, o.pos.z - origin.z) <= ability.range) opp = o;
+      }
       const flat = dir.clone().setY(0).normalize();
       let dist = ability.range * 0.5;
       let dy = 0;
