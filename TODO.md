@@ -66,6 +66,16 @@
   SEGURANDO um botão, cura TODAS as casas de uma vez (canalização com barra; PROPOSTA: com recarga, para não zerar a
   fase).
 
+## Santo Berço — Minas: Succ, fúria do Minerador e Porteiro (pedido do dono, 2026-12-17)
+
+- [x] Succ no cânone: escolhe uma presa, bote do pescoço com faixa no chão, Sucção que puxa o ar, grudar no rosto (soltar só com ajuda ou debatendo), pedra vermelha do Minerador
+- [x] Minerador: fúria em 55% com cutscene (capacete vermelho, urro que empurra), golpe de picareta "BRAÇO FERIDO", arrasto mais frequente, cena de morte ("Não... não... Meu Santo...")
+- [x] Falas do Minerador e do Porteiro reescritas e traduzidas nos 13 idiomas
+- [x] Picareta do Minerador: a cabeça de ferro estava de ponta-cabeça (pontas agora voltam para o cabo)
+- [ ] Nome da barra "O MINERADOR · FÚRIA" e do buff "SEM AR" ainda só em PT
+- [ ] Minerador, Porteiro, Succ e Thiago jogáveis no modo de luta (kits pelo cânone)
+- [ ] Thiago: remodelar no Blender (MCP + skills de modelagem) a partir do modelo atual e das artes da wiki; ver [[modelos-a-melhorar]]
+
 ## Santo Berço — mapa (pedido do dono, 2026-12-13)
 
 - [x] **Versão de NOITE do "Santo Berço — Campo de Batalha"** ("o mapa de santo berço arena de batalha já existe, só
@@ -184,9 +194,41 @@
   do Tecelão, capuz preto, escudo nas costas, espada longa, barba e a cicatriz). Segue quem joga, aparece atrás de você
   depois de portas e trocas de parte, e na luta vai no bicho mais perto do grupo (~13 por golpe a cada 1,15 s, PROPOSTA).
   Não cai (NPC da história). Falta: coop em rede, falas dele pelo caminho, e o papel no Ato 2 do bunker (Símbolo nas costas).
-- [ ] **Minas, o que falta**: o painel do enigma compartilhado no coop em rede (hoje abre direto); o Minerador de
-  combate na forma de fúria do Ep. 13 (hoje o modelo do guia); o Porteiro curando à vista durante a luta (hoje só a
-  cura, sem o corpo); as falas soltas das Minas (`say`/barks) só em português.
+- [x] **Falas soltas das Minas nos 13 idiomas** (2026-12-17): falas do Minerador e do Porteiro, avisos dos cristais,
+  nomes das salas e das ondas, chamadas na tela, objetivo, tarefas, verbos de interagir e avisos sobre o personagem
+  (78 chaves `minas.l01`–`l78`). O código segue escrevendo em pt-BR e `tPhrase('minas.', texto)` (`i18n/index.js`) acha
+  a tradução pelo texto. O título "TAREFAS" e o aviso "TAREFA CUMPRIDA" (`pve/tasks.js`) também traduzidos, para todas
+  as fases. Conferido no jogo em inglês do começo das Minas ao fim da fase.
+- [x] **O Porteiro curando à vista durante a luta** (2026-12-17): quando alguém cai abaixo de 35% ele sai das sombras
+  no fundo da sala preta (dentro da sala, à frente da câmera, sem cristal nem o Minerador no meio), iluminado de verde,
+  e ARREMESSA o cristal verde em arco; a cura (40%) vale quando o cristal chega, e ele some de novo até depois da luta
+  (o mesmo corpo volta para a conversa). Conferido no jogo com print.
+- [x] **Santo Berço inteiro no coop online + o enigma da Porta compartilhado (2026-12-17)**: antes, online, a fase
+  acabava no fim do Ato 1 (sem vila nem Minas) e a Porta abria direto. Agora a conversa com a Fazendeira, a vila, as
+  paradas do Minerador e o Porteiro funcionam online pelos controles sincronizados (lockstep): a caixa de fala e o
+  painel da Porta não aceitam clique online (`noClick`; o clique é de um computador só e separaria as simulações), o
+  pulo de QUALQUER um dos dois avança a fala e aperta o sigilo sob a luz, o choque tira sanidade dos dois, e a ordem
+  dos sigilos sai do sorteio com semente (a mesma nas duas telas). Fala nova `door.go_net` nos 13 idiomas. A troca
+  para a vila de dia não espera mais a promessa do carregamento online (cada computador a resolveria num quadro
+  diferente). Testado no navegador com o modo em rede ligado: clique ignorado, pulo do P2 abre e resolve a Porta,
+  mesma semente = mesmo painel, vila em 54 quadros. ⚠ Falta jogar em DOIS computadores de verdade (sala online).
+  Continua fora do online: o Thiago, a retomada salva no meio da fase e as cenas automáticas de abertura.
+- [ ] **Minas, o que falta**: o Minerador de combate na forma de fúria do Ep. 13 (hoje o modelo do guia); ainda em português: o nome nas barras de vida
+  ("O MINERADOR", "A LABRA", "O SUCC") e os nomes dos efeitos sobre o personagem (MANTEIGA, AGARRADO, SEM AR, TRANSE…),
+  que usam o sistema geral de barras/efeitos do jogo.
+- [x] 🐞 **Teste da fase inteira (2026-12-17)**: Ato 1 → vila (Doutor, Ferraria, Taverna, Minerador) → Minas (verde,
+  vermelha com a Labra, azul com o Succ, a Porta, a traição, o Minerador, o Porteiro e o enigma) → FASE CONCLUÍDA,
+  jogado no navegador do app. Achados e corrigidos:
+  - **As Minas travavam na 1ª luta**: a ajuda do Minerador (a cada 4,5 s, no mob mais perto) chamava `foe.chestPos()`,
+    que só os lutadores têm — erro no update e o jogo parava (`pve/minas.js` `updateMineradorAssist`).
+  - **"Proteja a Jennifer" ficava cumprida com ela morta** (e contava como conquista): agora sai da lista
+    (`pve/fazenda.js` `awaitEnd`).
+  - **O jogo não abria** ("Não foi possível carregar"): `cathal.glb` e `ivete.glb` estavam com 0 bytes e o `juan.glb`
+    com o conteúdo estragado (mesmo tamanho; o git nem via). Restaurados do último commit. O `.git` também tinha 7
+    objetos corrompidos e um pacote danificado (os dois trocados pelas cópias do GitHub; todos os objetos conferidos).
+    Comparando com um clone limpo apareceram mais dois estragados em silêncio: `tools/blender/fonte/eileen.blend` e
+    `gwayne.blend` (restaurados). **Sinal de problema no disco E:** — cópia saudável do projeto em
+    `C:\Users\Vitor\arena-paranormal` (clone do GitHub + as mudanças locais).
 - [ ] **Atos 2 em diante** (depois das Minas: a caverna central, o Labirinto…).
 - [ ] **Câmera do Campo atrás das estátuas/sebes**: no Ato 1 a câmera às vezes fica atrás da estátua do Labirinto.
 

@@ -2818,6 +2818,7 @@ body.touch-capable #update-hint { max-width: min(64vw, 560px); }
 .door-puzzle { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: radial-gradient(circle at 50% 45%, rgba(10, 30, 18, 0.55), rgba(0, 0, 0, 0.82)); font-family: inherit; }
 .door-puzzle .dp-panel { width: min(440px, 92vw); padding: 18px 18px 14px; border: 1px solid #2f5a3c; border-radius: 6px; background: #0b130e; box-shadow: 0 0 40px rgba(60, 255, 140, 0.12), inset 0 0 30px rgba(0, 0, 0, 0.8); color: #bfe8cb; text-align: center; }
 .door-puzzle .dp-panel.shake { animation: dp-shake 0.35s; }
+.door-puzzle.no-click .dp-sig { pointer-events: none; cursor: default; } /* coop em rede: só os controles sincronizados */
 @keyframes dp-shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 .door-puzzle .dp-title { font-size: 13px; letter-spacing: 0.18em; color: #6dff9a; margin-bottom: 10px; }
 .door-puzzle .dp-dial { position: relative; width: 360px; height: 360px; max-width: 86vw; max-height: 86vw; margin: 0 auto; border-radius: 50%; background: radial-gradient(circle, #101d15 0 34%, #0a120d 35% 100%); border: 2px solid #23402d; }

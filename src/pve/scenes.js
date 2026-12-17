@@ -131,6 +131,8 @@ export const SCENES = [
   { id: 'santo_berco_minas_vermelha', dungeon: 'santo_berco', after: { kind: 'talk', count: 17 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.2' },
+    { who: 'player', key: 'scene.santo_berco_minas_vermelha.3' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.4' },
   ] },
   { id: 'santo_berco_minas_azul', dungeon: 'santo_berco', after: { kind: 'talk', count: 18 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.1' },
@@ -144,8 +146,9 @@ export const SCENES = [
     { who: 'minerador', key: 'scene.santo_berco_minas_succ.2' },
     { who: 'player', key: 'scene.santo_berco_minas_succ.3' },
     { who: 'minerador', key: 'scene.santo_berco_minas_succ.4' },
+    { who: 'minerador', key: 'scene.santo_berco_minas_succ.5' },
   ] },
-  // A VERDADE (cânone, ep. 13; D20): depois da luta o Porteiro conta que foi Manancial, que libertou o Ajudante e o
+  // A VERDADE (cânone, ep. 13; D20; reescrita em 2026-12-17 pelo pedido do dono): depois da luta o Porteiro conta que foi Manancial, que libertou o Ajudante e o
   // Coletor, que os Luzidios estão sob o Santo e que o Ferreiro é o pai dele — e leva a equipe à Porta. Paráfrase PROPOSTA
   { id: 'santo_berco_minas_verdade', dungeon: 'santo_berco', after: { kind: 'talk', count: 21 }, lines: [
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.1' },
@@ -153,6 +156,8 @@ export const SCENES = [
     { who: 'player', key: 'scene.santo_berco_minas_verdade.3' },
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.4' },
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.5' },
+    { who: 'player', key: 'scene.santo_berco_minas_verdade.6' },
+    { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.7' },
   ] },
   { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', after: { kind: 'talk', count: 19 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.1' },

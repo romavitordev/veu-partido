@@ -76,7 +76,9 @@ export const LODO_BEAST = {
     }, firstCd: { bite: 0.6, pounce: 2 },
   },
   succ: {
-    name: 'O SUCC', hp: 700, duration: 12, speed: 4.8, radius: 0.8, height: 2.2,
+    // "ágil e pouco resistente" (wiki, página Succ): menos vida que a Labra, mais rápido. O bote, a sucção e a ventosa no
+    // rosto ficam em pve/minasFights.js
+    name: 'O SUCC', hp: 460, duration: 12, speed: 5.6, radius: 0.8, height: 2.2,
     element: 'morte', fxColor: 0x77a994, poolColor: LODO, noPool: true,
     attacks: {
       bite: { windup: 0.3, active: 0.18, recovery: 0.5, range: 1.8, arc: 120, damage: 16, cd: 1.4, knockback: 1.4 },

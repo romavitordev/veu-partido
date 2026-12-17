@@ -393,11 +393,11 @@ fwd = Vector((0, -1, 0))
 fwd = (fwd - ax * fwd.dot(ax)).normalized()
 head_c = bot + ax * 0.01 * H
 pick = []
-for s_ in (1, -1):  # as duas pontas curvas da cabeça de ferro, curvando para o chão
+for s_ in (1, -1):  # as duas pontas curvas da cabeça de ferro: o arco fica para fora e as pontas voltam para o cabo
     pts, rad = [], []
     for k in range(7):
         t = k / 6
-        pts.append(head_c + fwd * s_ * (0.3 * H * t) + ax * (0.09 * H * t * t))
+        pts.append(head_c + fwd * s_ * (0.3 * H * t) - ax * (0.09 * H * t * t))
         rad.append((0.04 - 0.036 * t) * H)
     pick.append(rod(pts, rad, 6, flat=(lambda p: Vector((1, 0, 0)), 0.55)))
 pick.append(ellipsoid(tuple(head_c), (0.042 * H, 0.05 * H, 0.05 * H), 10, 6))

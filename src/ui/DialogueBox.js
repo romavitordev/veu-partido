@@ -11,7 +11,9 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 export class DialogueBox {
   // lines: [{ name, color, portrait, text }] (o texto já traduzido); parent: onde a caixa entra (o #hud)
-  constructor(parent, lines, { source = 'keyboard', onLine = null } = {}) {
+  // noClick: no coop em rede a fala só anda pelos controles dos dois (o clique é de um computador só e tiraria os dois
+  // da mesma simulação)
+  constructor(parent, lines, { source = 'keyboard', onLine = null, noClick = false } = {}) {
     this.lines = lines;
     this.i = 0;
     this.shown = 0;
@@ -25,7 +27,7 @@ export class DialogueBox {
     el.id = 'dialoguebox';
     el.innerHTML = `<div class="dl-card"><img class="dl-face" alt=""><div class="dl-body"><b class="dl-name"></b><p class="dl-text"></p></div></div>
       <small class="dl-keys">${esc(actionLabel(0, 'jump', source))} ${esc(t('dialogue.next'))} · ${esc(actionLabel(0, 'physical', source))} ${esc(t('dialogue.skip'))}</small>`;
-    el.addEventListener('pointerdown', () => { this.clicked = true; });
+    if (!noClick) el.addEventListener('pointerdown', () => { this.clicked = true; });
     parent.appendChild(el);
     this.el = el;
     this.show();

@@ -151,7 +151,9 @@ export class FarmAct {
     this.say = { scene: 'santo_berco_fim', main: true };
     this.onEndTalk = onDone;
     if (this.tasks) {
-      this.tasks.complete('sb_jennifer');
+      // a Jennifer morreu (a fase segue, Dungeon.onFarmLost): a tarefa e a conquista de protegê-la não valem
+      if (this.cow.alive) this.tasks.complete('sb_jennifer');
+      else this.tasks.fail('sb_jennifer');
       if (this.cow.alive && this.tasks.has('sb_metade')) this.tasks.complete('sb_metade');
       this.tasks.setMain('sb_fazendeira', 'Fale com a Fazendeira');
     }

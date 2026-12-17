@@ -22,6 +22,11 @@ import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 import { buildMinerPlaceholder } from './vilaInteriors.js';
 import { markSprite, doorGlow } from './vila.js';
+import { tPhrase } from '../i18n/index.js';
+import { SuccFight, MineradorFight, MINER } from './minasFights.js';
+
+// as falas e avisos daqui são escritos em pt-BR; os 13 idiomas ficam nas chaves minas.* (achadas pelo texto)
+const tm = (text) => tPhrase('minas.', text);
 
 // as salas em metros, num canto do mundo só delas (x = leste, z = sul); a entrada fica em cima (y = UP) e o resto,
 // depois da escada, no chão (y = 0)
@@ -48,13 +53,13 @@ const DOOR = { x: 72, z: 71 }; // na parede leste do túnel, de frente para quem
 
 // o que cada sala muda: a névoa (cor e densidade), a cor da rocha e do chão, e o que o Minerador diz ao chegar
 const ZONES = {
-  boca: { name: 'A ENTRADA DAS MINAS', fog: 0x2a2621, dens: 0.03, rock: 0x4d463d, floor: 0x3f3a33, say: 'Minerador: fiquem perto de mim. Lá embaixo, longe da luz do capacete, não se vê nada.' },
-  escada: { name: 'A ESCADA', fog: 0x7c7b77, dens: 0.17, rock: 0x57534c, floor: 0x5c5850, say: 'Minerador: cuidado com os degraus. A névoa engole a escada.' },
+  boca: { name: 'A ENTRADA DAS MINAS', fog: 0x2a2621, dens: 0.03, rock: 0x4d463d, floor: 0x3f3a33, say: 'Minerador: fiquem pertinho. Lá embaixo, longe da luz do capacete, não dá para ver nem a mão na frente do nariz.' },
+  escada: { name: 'A ESCADA', fog: 0x7c7b77, dens: 0.17, rock: 0x57534c, floor: 0x5c5850, say: 'Minerador: cuidado nos degraus! Já perdi dois ajudantes nesta escada. Brincadeira. Foi um só.' },
   trilho: { fog: 0x1d1d1a, dens: 0.06, rock: 0x3e3a34, floor: 0x36322c },
   verde: { name: 'A MINA DE CRISTAIS VERDES', fog: 0x0e2112, dens: 0.05, rock: 0x34433a, floor: 0x2c3a30, light: 0x3dff72, say: 'Minerador: não encostem nos cristais. O verde cura, mas desse tamanho deixa a gente zonzo.' },
   vermelha: { name: 'A MINA DE CRISTAIS VERMELHOS', fog: 0x2b0c07, dens: 0.045, rock: 0x4c2f28, floor: 0x3d2722, light: 0xff3a22, say: 'Minerador: aqui é quente feito forno. Encostar num desses é encostar em brasa.' },
   azul: { name: 'A MINA DE CRISTAIS AZUIS', fog: 0x0a1a2c, dens: 0.05, rock: 0x2f3b4a, floor: 0x29323e, light: 0x4aa8ff, say: 'Minerador: o frio daqui deixa a gente lento. Fiquem perto da luz do capacete.' },
-  porta: { name: 'A PORTA', fog: 0x151515, dens: 0.05, rock: 0x3b3b3b, floor: 0x33312e, say: 'Minerador: a Porta. O cartão do Velho Louco deve servir aqui.' },
+  porta: { name: 'A PORTA', fog: 0x151515, dens: 0.05, rock: 0x3b3b3b, floor: 0x33312e, say: 'Minerador: a Porta. Ninguém abre isso desde antes de eu nascer. O cartão do Velho Louco deve servir.' },
   subida: { fog: 0x0e0d11, dens: 0.055, rock: 0x2b2a2e, floor: 0x252428 },
   pretos: { name: 'OS CRISTAIS PRETOS', fog: 0x08070b, dens: 0.05, rock: 0x1f1d23, floor: 0x1a191d, light: 0x7a4ac8, say: 'Minerador: os cristais pretos. Quem chega na vila encosta num destes antes da Provação.' },
 };
@@ -82,12 +87,12 @@ const PACKS = {
   ] },
   vermelha: { waves: [
     { name: 'MORCEGOSAS NO CALOR · 1/2', foes: [['morcegosa', 34, 52], ['morcegosa', 42, 54], ['morcegosa', 50, 56]] },
-    { name: 'A LABRA · 2/2', foes: [['labra', 38, 56, 1, 'A LABRA']], say: 'Minerador: a Labra! Não deixem ela encurralar vocês, eu ajudo daqui.' },
+    { name: 'A LABRA · 2/2', foes: [['labra', 38, 56, 1, 'A LABRA']], say: 'Minerador: olha a Labra! Não deixem ela encurralar vocês. Eu cuido da boca dela daqui.' },
   ] },
   azul: { waves: [
     { name: 'MORCEGOSAS NO FRIO · 1/2', foes: [['morcegosa', 26, 78], ['morcegosa', 34, 72], ['morcegosa', 44, 79]] },
     // o SUCC é o MINI CHEFE da mina azul (dono, 2026-12-13): antes dele, a cena do Minerador avisando (santo_berco_minas_succ)
-    { name: 'NÃO PODE SER! É O SUCC!', boss: 'succ', foes: [['succ', 44, 78, 1, 'O SUCC']], say: 'Minerador: ali! Não deixem ele grudar no rosto!' },
+    { name: 'NÃO PODE SER! É O SUCC!', boss: 'succ', foes: [['succ', 44, 78, 1, 'O SUCC']], say: 'Minerador: ali, a Sugada Mortal! Saiam da frente do pescoço dele!' },
   ] },
 };
 
@@ -110,14 +115,9 @@ export const CRYSTAL_FX = {
 const BOSS = {
   hpMul: 1,
   backstab: 0.1, // o golpe pelas costas na abertura: 10% da vida
-  drag: { every: 9, reach: 2.2, time: 2.4, speed: 2.8, breakDmg: 0.05 }, // solta se levar 5% da vida dele
   porteiroHeal: { below: 0.35, heal: 0.4 },
 };
-// O SUCC gruda no rosto e suga o ar (D10/D16): o "sanduíche no sanduíche" encurta
-const SUCC_GRAB = { every: 7, reach: 1.7, time: 2.6, sandwich: 0.45, dps: 0.05, sanity: 0.06 };
-// a PEDRA VERMELHA (cânone, D10: o Succ morre engolindo pedra vermelha): abaixo de `below` da vida o Minerador joga um
-// caco de cristal vermelho na boca dele — queima por dentro (`burn` da vida em `time` s) e o deixa tonto. PROPOSTA
-const SUCC_STONE = { below: 0.35, burn: 0.18, time: 2.5, stun: 2.2 };
+// o SUCC e o MINERADOR em luta: pve/minasFights.js (SUCC, MINER)
 
 // os cristais grandes no meio das salas (local x, z, tamanho): têm colisão; os pequenos nascem das paredes
 const FLOOR_CRYSTALS = {
@@ -999,7 +999,7 @@ export class MinasAct {
     if (!T) return;
     // a lista recomeça na caverna: o que ficou por fazer na Fazenda e na vila (a Jennifer, os pratos) sai
     T.tasks = T.tasks.filter((q) => q.done && q.kind !== 'main' && q.kind !== 'past');
-    T.setMain('sb_minas_porta', 'Siga o Minerador pela caverna até a Porta');
+    T.setMain('sb_minas_porta', tm('Siga o Minerador pela caverna até a Porta'));
   }
 
   // a Porta só enquanto não foi vista; o Minerador conversa sozinho, nas paradas (TALKS)
@@ -1010,18 +1010,19 @@ export class MinasAct {
     if (this.truthDone && !this.doorOpen) return [this.door];
     return [];
   }
-  verb(n) { return n === this.porteiroT ? 'Falar com o Porteiro' : this.truthDone ? 'Abrir a Porta' : 'Examinar a Porta'; }
+  verb(n) { return tm(n === this.porteiroT ? 'Falar com o Porteiro' : this.truthDone ? 'Abrir a Porta' : 'Examinar a Porta'); }
   action(n) { return n === this.door ? () => (this.truthDone ? this.openDoorPuzzle() : this.examineDoor()) : null; }
   talkScene(n) {
     if (n === this.porteiroT) return this.truthDone ? null : 'santo_berco_minas_verdade';
     return n === this.guideT && this.pending ? `santo_berco_minas_${this.pending}` : null;
   }
 
-  // a conversa da parada: o Dungeon abre a cena (talkTo); sem cena (no coop em rede), segue sem parar
+  // a conversa da parada: o Dungeon abre a cena (talkTo; online também, pelos controles sincronizados). Se a cena não
+  // abrir, o que vinha depois dela (os mobs da sala, a traição) acontece do mesmo jeito
   startTalk(id) {
     this.pending = id;
-    if (!this.d.net) this.d.talkTo(this.guideT);
-    if (!this.d.dialogue && !this.d.sceneQ) { this.talked.add(id); this.pending = null; }
+    this.d.talkTo(this.guideT);
+    if (!this.d.dialogue && !this.d.sceneQ && this.pending === id) this.onTalked(id, this.guideT);
   }
 
   onTalked(id, n) {
@@ -1038,7 +1039,7 @@ export class MinasAct {
       this.ended = true;
       this.departing = true;
       this.betrayT = 1.8;
-      this.d.hud.callout('UM VULTO COM UMA FACA NO FUNDO DA SALA', '#c9c2d8');
+      this.callout('UM VULTO COM UMA FACA NO FUNDO DA SALA', '#c9c2d8');
       this.say('Tem alguém escondido entre os cristais pretos… é o Porteiro, com uma faca!', 4);
     }
   }
@@ -1062,7 +1063,7 @@ export class MinasAct {
       }
       return z;
     });
-    this.d.hud.callout(wave.name, '#ff6a3a');
+    this.callout(wave.name, '#ff6a3a');
     if (wave.say) this.say(wave.say, 6);
     this.d.waveObjective();
   }
@@ -1097,7 +1098,7 @@ export class MinasAct {
     if (boss.state === 'rise') boss.setState('chase'); // não "nasce do chão": já está ali
     this.boss = boss;
     this.bossMaxHp = boss.maxHp || boss.hp || 1;
-    this.dragT = BOSS.drag.every * 0.6;
+    this.fight = new MineradorFight(this, boss); // a fúria, o golpe do braço, as falas e as cenas (pve/minasFights.js)
     // o golpe pelas costas em quem está mais perto (a abertura do ep. 13)
     const near = this.nearestPlayer(G.pos);
     if (near.p) {
@@ -1111,16 +1112,24 @@ export class MinasAct {
       destroyed();
       this.boss = null;
       this.endDrag();
-      this.playGuide('ko');
-      this.helmet.intensity = 4;
-      this.d.hud.callout('O MINERADOR CAIU', '#ffd84a');
       this.departing = false; // as placas voltam: o Porteiro e a Porta
-      this.d.world.after(2.0, () => this.porteiroComes());
-      this.d.waveObjective();
+      // a CENA DA MORTE (as últimas palavras); depois o Porteiro chega
+      const end = () => {
+        this.playGuide('ko');
+        this.helmet.intensity = 4;
+        this.callout('O MINERADOR CAIU', '#ffd84a');
+        this.d.world.after(1.2, () => this.porteiroComes());
+        this.d.waveObjective();
+      };
+      if (this.fight && !this.d.dialogue) this.fight.deathScene(end);
+      else end();
+      this.fight = null;
     };
-    this.d.hud.callout('O MINERADOR ATACA PELAS COSTAS', '#ff4a3a');
-    this.say('Minerador: ninguém sai daqui sem tocar no cristal!', 5);
-    if (this.tasks) { this.tasks.complete('sb_minas_pretos'); this.tasks.setMain('sb_minas_boss', 'Derrote o Minerador'); }
+    this.callout('O MINERADOR ATACA PELAS COSTAS', '#ff4a3a');
+    // a abertura do ep. 13 (paráfrase): ele fala com o Porteiro; o Porteiro grita o aviso do cristal
+    this.say('Minerador: foi um erro feio vir até aqui, Porteiro. Agora eu resolvo todo mundo de uma vez!', 5);
+    this.d.world.after(3.2, () => { if (this.boss && !this.d.disposed) this.d.bark('porteiro', tm('Não deixem ele levar vocês até o cristal preto! Foi para isso que ele trouxe vocês!'), 5); });
+    if (this.tasks) { this.tasks.complete('sb_minas_pretos'); this.tasks.setMain('sb_minas_boss', tm('Derrote o Minerador')); }
     this.d.waveObjective();
   }
 
@@ -1140,10 +1149,11 @@ export class MinasAct {
     G.pos.set(B.pos.x, minasFloor(B.pos.x, B.pos.z), B.pos.z);
     G.yaw = B.yaw;
     let clip = moved > 0.01 ? 'walk' : 'idle';
-    if (this.drag) clip = 'walk';
+    if (this.fight?.strike) clip = null; // o golpe de fúria anima sozinho (charge → slash_finisher)
+    else if (this.drag) clip = 'walk';
     else if (B.state === 'attack' && B.atk) clip = B.atk.name === 'pounce' ? 'shoulder_bash' : 'slash_d';
-    else if (B.flash > 0) clip = 'stagger';
-    this.playGuide(clip);
+    else if (B.flash > 0 && !this.fight?.fury) clip = 'stagger'; // na fúria ele não se encolhe com os golpes
+    if (clip) this.playGuide(clip);
     if (G.anim) { G.anim.speed = 1; G.anim.update(dt); }
     G.rig.root.position.copy(G.pos);
     G.rig.root.rotation.y = G.yaw;
@@ -1153,7 +1163,7 @@ export class MinasAct {
   updateBossDrag(dt) {
     const B = this.boss;
     if (!B || !B.alive) return;
-    const X = BOSS.drag;
+    const X = { ...MINER.drag, speed: this.fight ? this.fight.dragSpeed : MINER.drag.speed };
     if (this.drag) {
       const D = this.drag;
       D.t -= dt;
@@ -1161,7 +1171,7 @@ export class MinasAct {
       const dx = c.x - B.pos.x, dz = c.z - B.pos.z, L = Math.hypot(dx, dz) || 1;
       const lost = D.hp0 - (B.hp ?? D.hp0);
       if (D.t <= 0 || D.p.state === 'ko' || lost >= this.bossMaxHp * X.breakDmg || L < c.r + 0.9) {
-        if (lost >= this.bossMaxHp * X.breakDmg) D.p.notify('SE SOLTOU');
+        if (lost >= this.bossMaxHp * X.breakDmg) D.p.notify(tm('SE SOLTOU'));
         this.endDrag();
         return;
       }
@@ -1175,19 +1185,19 @@ export class MinasAct {
       return;
     }
     this.dragT = (this.dragT || 0) - dt;
-    if (this.dragT > 0 || B.state !== 'chase') return;
+    if (this.dragT > 0 || B.state !== 'chase' || B.held || this.fight?.busy) return;
     const near = this.nearestPlayer(B.pos);
     if (!near.p || near.d > X.reach) return;
     const blacks = this.A.crystals.filter((c) => c.zone === 'pretos');
     if (!blacks.length) return;
     const c = blacks.reduce((a, b) => (Math.hypot(b.x - B.pos.x, b.z - B.pos.z) < Math.hypot(a.x - B.pos.x, a.z - B.pos.z) ? b : a));
     if (Math.hypot(c.x - B.pos.x, c.z - B.pos.z) > 16) return;
-    this.dragT = X.every;
+    this.dragT = this.fight ? this.fight.dragEvery : X.every;
     B.held = true; // a IA para enquanto ele arrasta
     const buff = { type: 'minasDragged', name: 'AGARRADO', time: X.time + 0.2, duration: X.time + 0.2, speedMult: 0.02 };
     near.p.addBuff(buff);
     this.drag = { p: near.p, c, t: X.time, hp0: B.hp ?? 0, buff };
-    near.p.notify('O MINERADOR TE ARRASTA');
+    near.p.notify(tm('O MINERADOR TE ARRASTA'));
     this.warn('drag', 'O Minerador te arrasta para o cristal preto! Bata nele para se soltar.');
   }
 
@@ -1199,75 +1209,126 @@ export class MinasAct {
     if (this.boss) { this.boss.held = false; this.boss.setState && this.boss.setState('chase'); }
   }
 
-  // O PORTEIRO CURA UMA VEZ (D19, cânone: salvou o Arthur no ep. 13), a 1ª pessoa com pouca vida. Ainda sem o modelo
-  // dele: só a pedra verde que chega voando (PROVISÓRIO)
+  // O PORTEIRO CURA UMA VEZ (D19, cânone: salvou o Arthur no ep. 13), a 1ª pessoa com pouca vida. Ele aparece no
+  // fundo da sala (do lado oposto ao Minerador), arremessa o cristal verde em arco e volta para as sombras; a cura vale
+  // quando o cristal chega (dono, TODO "o Porteiro curando à vista durante a luta")
   updatePorteiro() {
     if (!this.boss || this.porteiroUsed) return;
     const X = BOSS.porteiroHeal;
     const p = this.d.players.find((q) => q.state !== 'ko' && q.health < q.maxHealth * X.below);
     if (!p) return;
     this.porteiroUsed = true;
-    p.heal(p.maxHealth * X.heal);
-    p.notify('O PORTEIRO TE CUROU');
-    this.w.fx.burst(p.chestPos(), { count: 22, color: 0x2fd862, speed: 2, up: 1.5, life: 0.7, size: 0.24 });
-    this.say('O Porteiro joga um cristal verde: "Segura isso e não morre agora!"', 5);
-  }
-
-  // O SUCC gruda no rosto e suga o ar: lento, sem fôlego (vida e sanidade escorrem); bater nele ou o tempo soltam
-  updateSucc(dt) {
-    const X = SUCC_GRAB;
-    for (const z of this.d.copias) {
-      if (z.foe !== 'succ' || !z.alive || z.state === 'die') continue;
-      this.updateSuccStone(z, dt);
-      if (z.succGrab) {
-        const g = z.succGrab;
-        g.t -= dt;
-        if (g.t <= 0 || g.p.state === 'ko' || (z.hp ?? 0) < g.hp0 - z.maxHp * 0.06) { g.buff.time = 0; z.held = false; z.succGrab = null; if (z.setState) z.setState('chase'); continue; }
-        z.pos.x = g.p.pos.x + Math.sin(g.p.yaw || 0) * 0.5;
-        z.pos.z = g.p.pos.z + Math.cos(g.p.yaw || 0) * 0.5;
-        g.p.takeDamage(Math.max(0, g.p.maxHealth * X.dps * dt));
-        g.p.addEnergy(-g.p.maxEnergy * X.sanity * dt);
-        continue;
+    // o lugar dele: dentro da sala (nunca atrás da parede), longe do Minerador e à frente da câmera, para ser visto
+    const B = this.boss.pos;
+    const cam = this.w.camera;
+    const fwd = new THREE.Vector3();
+    if (cam) cam.getWorldDirection(fwd);
+    // um cristal grande no meio da linha (da câmera até ele, ou do arremesso até o ferido) esconde a cena
+    const blocked = (ax, az, bx, bz) => this.A.crystals.some((c) => {
+      const vx = bx - ax, vz = bz - az, L2 = vx * vx + vz * vz || 1;
+      const k = Math.max(0, Math.min(1, ((c.x - ax) * vx + (c.z - az) * vz) / L2));
+      return Math.hypot(ax + vx * k - c.x, az + vz * k - c.z) < c.r + 0.35;
+    });
+    const room = minasZoneAt(p.pos.x, p.pos.z);
+    let from = null, best = -Infinity;
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      for (const dist of [6.5, 5, 3.5]) {
+        const x = p.pos.x + Math.sin(ang) * dist, z = p.pos.z + Math.cos(ang) * dist;
+        const zn = minasZoneAt(x, z);
+        if (!zn) continue;
+        let score = Math.hypot(x - B.x, z - B.z) + dist * 0.3 + (zn === room ? 4 : 0);
+        if (blocked(x, z, p.pos.x, p.pos.z)) score -= 8;
+        if (cam && blocked(cam.position.x, cam.position.z, x, z)) score -= 8;
+        if (cam) { // o corpo do Minerador na frente dele também esconde
+          const vx = x - cam.position.x, vz = z - cam.position.z, L2 = vx * vx + vz * vz || 1;
+          const k = Math.max(0, Math.min(1, ((B.x - cam.position.x) * vx + (B.z - cam.position.z) * vz) / L2));
+          if (Math.hypot(cam.position.x + vx * k - B.x, cam.position.z + vz * k - B.z) < 1.3) score -= 6;
+        }
+        if (cam) {
+          const vx = x - cam.position.x, vz = z - cam.position.z;
+          score += 6 * ((vx * fwd.x + vz * fwd.z) / (Math.hypot(vx, vz) || 1)); // à frente da câmera vale mais
+        }
+        if (score > best) { best = score; from = new THREE.Vector3(x, minasFloor(x, z), z); }
       }
-      z.succT = (z.succT ?? X.every * 0.5) - dt;
-      if (z.succT > 0 || z.state !== 'chase') continue;
-      const near = this.nearestPlayer(z.pos);
-      if (!near.p || near.d > X.reach) continue;
-      z.succT = X.every;
-      const time = X.time * (this.food.has('sandwich') ? X.sandwich : 1);
-      const buff = { type: 'minasSucc', name: 'SEM AR', time, duration: time, speedMult: 0.35 };
-      near.p.addBuff(buff);
-      z.held = true;
-      z.succGrab = { p: near.p, t: time, hp0: z.hp ?? 0, buff };
-      near.p.notify('O SUCC SUGA O SEU AR');
-      this.warn('succ', this.food.has('sandwich') ? 'O Succ gruda no rosto, mas o sanduíche da Taverna te solta rápido.' : 'O Succ grudou no seu rosto: bata nele para se soltar!');
     }
+    if (!from) from = new THREE.Vector3(p.pos.x + 2.5, p.pos.y, p.pos.z);
+    this.showPorteiro(from, p.pos);
+    this.porteiroGlow(true);
+    this.w.fx.burst(from.clone().setY(from.y + 1), { count: 16, color: 0x2a2430, kind: 'smoke', speed: 1.4, life: 0.6, size: 0.5 });
+    if (this.porteiro.anim) { this.porteiro.anim.play('chain_throw', { restart: true }); this.d.world.after(0.6, () => this.porteiro?.anim?.play('idle')); }
+    this.hint('Do fundo da sala, o Porteiro joga um cristal verde.', 4);
+    this.d.bark('porteiro', tm('Pega! Ainda não é hora de você morrer aqui embaixo.'), 4);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), new THREE.MeshStandardMaterial({ color: 0x2fd862, emissive: 0x1d9a44, emissiveIntensity: 1.1, roughness: 0.25 }));
+    gem.position.set(from.x, from.y + 1.6, from.z);
+    this.group.add(gem);
+    this.healGem = { gem, from: gem.position.clone(), p, t: 0, dur: 0.8 };
+    this.porteiroHideT = 3.2; // depois do arremesso ele some de novo entre os cristais (volta após a luta)
   }
 
-  // a PEDRA VERMELHA: o Minerador lê o ponto fraco do Succ e joga o caco na boca dele (uma vez por Succ)
-  updateSuccStone(z, dt) {
-    const X = SUCC_STONE;
-    if (z.stone) {
-      const S = z.stone;
-      if (S.t <= 0) return;
-      const k = Math.min(dt, S.t);
-      S.t -= dt;
-      S.acc = (S.acc || 0) + k;
-      if (S.acc >= 0.5 || S.t <= 0) { z.hitBy(null, z.maxHp * X.burn * (S.acc / X.time)); S.acc = 0; } // em pulsos
-      if (Math.random() < 0.3) this.w.fx.burst(new THREE.Vector3(z.pos.x, z.pos.y + 1.6, z.pos.z), { count: 3, color: 0xff4a2a, speed: 1.2, up: 1.2, life: 0.4, size: 0.14, kind: 'smoke' });
-      if (S.t <= X.time - X.stun && z.held && !z.succGrab) { z.held = false; if (z.setState) z.setState('chase'); }
-      return;
-    }
-    if (!z.maxHp || z.hp > z.maxHp * X.below) return;
-    z.stone = { t: X.time };
-    if (z.succGrab) { z.succGrab.buff.time = 0; z.succGrab = null; } // engasga e solta quem estava preso
-    z.held = true;
-    if (z.state === 'attack' && z.setState) z.setState('chase');
-    this.w.fx.burst(new THREE.Vector3(z.pos.x, z.pos.y + 1.6, z.pos.z), { count: 26, color: 0xff3a1a, speed: 3, up: 1.5, life: 0.6, size: 0.24 });
-    this.w.audio?.play?.('bladeHit');
-    this.d.hud.callout('O MINERADOR JOGA UMA PEDRA VERMELHA NA BOCA DO SUCC', '#ff6a3a');
-    this.say('Minerador: engole isso, bicho! A pedra vermelha queima ele por dentro, agora!', 5);
+  // o Porteiro no lugar (o mesmo corpo serve para a cura e para a conversa depois da luta)
+  showPorteiro(pos, lookAt) {
+    if (!this.porteiro) this.porteiro = this.makePorteiro(pos);
+    const R = this.porteiro.rig;
+    if (R) { R.root.visible = true; R.root.position.copy(pos); R.root.rotation.y = Math.atan2(lookAt.x - pos.x, lookAt.z - pos.z); }
   }
+
+  // a luz verde do cristal na mão dele: a sala preta é a mais escura das Minas, e sem ela o Porteiro some na névoa
+  porteiroGlow(on) {
+    const R = this.porteiro?.rig;
+    if (!R) return;
+    if (on && !this.porteiroLight) {
+      this.porteiroLight = new THREE.PointLight(0x5dff8a, 2.6, 7, 1.6);
+      this.porteiroLight.position.set(0.25, 1.35, 0.35);
+      R.root.add(this.porteiroLight);
+    }
+    if (this.porteiroLight) this.porteiroLight.visible = on;
+  }
+
+  // o cristal verde em arco até o peito de quem está ferido; chegou = cura
+  updateHealGem(dt) {
+    if (this.porteiroHideT > 0 && !this.porteiroT) {
+      this.porteiroHideT -= dt;
+      if (this.porteiroHideT <= 0 && this.porteiro?.rig) {
+        this.porteiro.rig.root.visible = false;
+        this.porteiroGlow(false);
+        this.w.fx.burst(this.porteiro.rig.root.position.clone().setY(this.porteiro.rig.root.position.y + 1), { count: 14, color: 0x2a2430, kind: 'smoke', speed: 1.2, life: 0.6, size: 0.5 });
+      }
+    }
+    const H = this.healGem;
+    if (!H) return;
+    H.t += dt;
+    const k = Math.min(1, H.t / H.dur);
+    const to = H.p.chestPos();
+    H.gem.position.lerpVectors(H.from, to, k);
+    H.gem.position.y += Math.sin(Math.PI * k) * 1.6;
+    H.gem.rotation.x += dt * 9;
+    H.gem.rotation.y += dt * 13;
+    if (Math.random() < dt * 30) this.w.fx.burst(H.gem.position.clone(), { count: 2, color: 0x6dff9a, speed: 0.4, life: 0.35, size: 0.12 });
+    if (k < 1) return;
+    this.healGem = null;
+    this.group.remove(H.gem);
+    H.gem.geometry.dispose();
+    H.gem.material.dispose();
+    const p = H.p;
+    if (p.state === 'ko') return;
+    p.heal(p.maxHealth * BOSS.porteiroHeal.heal);
+    const arm = p.findBuff && p.findBuff('minasArm'); // o cristal verde fecha o braço também (cânone: salvou o Arthur)
+    if (arm) arm.time = 0;
+    p.notify(tm('O PORTEIRO TE CUROU'));
+    this.w.fx.burst(p.chestPos(), { count: 22, color: 0x2fd862, speed: 2, up: 1.5, life: 0.7, size: 0.24 });
+  }
+
+  // O SUCC (pve/minasFights.js SuccFight): a presa, o bote do pescoço, a sucção, a ventosa no rosto e a pedra vermelha
+  updateSucc(dt) {
+    this.succs = this.succs || [];
+    for (const z of this.d.copias) if (z.foe === 'succ' && z.alive && z.state !== 'die' && !z.succFight) this.succs.push((z.succFight = new SuccFight(this, z)));
+    this.succs = this.succs.filter((F) => F.update(dt));
+  }
+
+  // dentro da caverna (uma das salas) e a altura do chão: para os planos de câmera e os pulos do Succ
+  inside(x, z) { return !!minasZoneAt(x, z); }
+  floorAt(x, z) { return minasFloor(x, z); }
 
   // a mina ainda tem mob vivo?
   fighting(zone = null) {
@@ -1299,22 +1360,21 @@ export class MinasAct {
 
   // O CARTÃO PRETO na Porta: o painel acende o Símbolo Espiral e abre o ENIGMA (D20, pve/doorPuzzle.js): a sequência
   // dos sigilos que não são do Símbolo, apertados quando a luz passa. O mundo para como numa cena de fala. No coop em
-  // rede (sem painel compartilhado ainda) a Porta abre direto
+  // rede o painel é o MESMO nas duas telas (lockstep: a ordem sai do sorteio com semente, e o pulo de qualquer um aperta)
   // 1ª vez (antes dos cristais pretos): o cartão acende o Símbolo, mas falta a combinação (cânone, ep. 13)
   examineDoor() {
     if (this.doorSeen) return;
     this.doorSeen = true;
     if (this.A.lightPanel) this.A.lightPanel();
-    this.d.hud.callout('O CARTÃO ACENDE O SÍMBOLO ESPIRAL', '#6dff9a');
+    this.callout('O CARTÃO ACENDE O SÍMBOLO ESPIRAL', '#6dff9a');
     this.say('Falta a combinação. Minerador: antes de abrir isso, venham ver uma coisa. Os cristais pretos ficam logo ali.', 9);
-    if (this.tasks) { this.tasks.complete('sb_minas_porta'); this.tasks.setMain('sb_minas_pretos', 'Siga o Minerador até os cristais pretos'); }
+    if (this.tasks) { this.tasks.complete('sb_minas_porta'); this.tasks.setMain('sb_minas_pretos', tm('Siga o Minerador até os cristais pretos')); }
     this.d.waveObjective();
   }
 
   // 2ª vez (depois da verdade): o ENIGMA, com o Porteiro dando as dicas
   openDoorPuzzle() {
     if (this.doorOpen || this.d.dialogue || this.puzzleOpen) return;
-    if (this.d.net) { this.doorSolved(false); return; }
     const d = this.d;
     this.puzzleOpen = true;
     for (const q of d.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
@@ -1323,6 +1383,7 @@ export class MinasAct {
     for (const V of d.views || []) V.prompt?.hide();
     const P = new DoorPuzzle({
       hints: true, // o Porteiro está do lado e ajuda (D20)
+      noClick: !!this.d.net, // coop em rede: o mesmo painel nas duas telas, só pelos controles sincronizados
       onShock: () => { for (const q of d.players) q.addEnergy(-q.maxEnergy * DOOR_PUZZLE.shock); },
       onSound: (n) => this.w.audio?.play?.(n, { volume: 0.6 }),
     });
@@ -1334,8 +1395,8 @@ export class MinasAct {
   doorSolved(skipped) {
     if (this.doorOpen) return;
     this.doorOpen = true;
-    this.d.hud.callout(skipped ? 'A PORTA DESTRANCA' : '"BEM-VINDO, FERREIRO."', '#6dff9a');
-    this.d.bark('porteiro', 'Pronto. Lá dentro está tudo o que o Santo esconde de vocês.', 6);
+    this.callout(skipped ? 'A PORTA DESTRANCA' : '"BEM-VINDO, FERREIRO."', '#6dff9a');
+    this.d.bark('porteiro', tm('Pronto. Lá dentro está tudo o que o Santo esconde de vocês.'), 6);
     if (this.tasks) this.tasks.complete('sb_minas_abrir');
     this.d.waveObjective();
     this.d.world.after(2.4, () => this.d.finishMinas && this.d.finishMinas());
@@ -1347,9 +1408,10 @@ export class MinasAct {
     const B = this.guide.pos;
     const pos = new THREE.Vector3(B.x + 2.2, minasFloor(B.x + 2.2, B.z + 1.5), B.z + 1.5);
     this.porteiroT = { id: 'porteiro', name: 'o Porteiro', pos, host: this, reach: 2.6 };
-    this.porteiro = this.makePorteiro(pos);
-    this.d.bark('porteiro', 'Calma! Eu não vim matar ninguém. Precisamos conversar.', 5);
-    if (this.tasks) { this.tasks.complete('sb_minas_boss'); this.tasks.setMain('sb_minas_verdade', 'Fale com o Porteiro'); }
+    this.porteiroHideT = 0;
+    this.showPorteiro(pos, this.d.player.pos);
+    this.d.bark('porteiro', tm('Acabou. Ele não levanta mais. Venham falar comigo antes que alguém da vila desça.'), 5);
+    if (this.tasks) { this.tasks.complete('sb_minas_boss'); this.tasks.setMain('sb_minas_verdade', tm('Fale com o Porteiro')); }
     this.d.waveObjective();
   }
 
@@ -1376,12 +1438,14 @@ export class MinasAct {
     const to = new THREE.Vector3(D.x + 1.4, minasFloor(D.x + 1.4, D.z + 1.0), D.z + 1.0);
     this.porteiroT.pos.copy(to);
     if (this.porteiro?.rig) { this.porteiro.rig.root.position.copy(to); this.porteiro.rig.root.rotation.y = Math.atan2(D.x - to.x, D.z - to.z); }
-    this.d.hud.callout('VOLTEM À PORTA COM O PORTEIRO', '#6dff9a');
-    if (this.tasks) { this.tasks.complete('sb_minas_verdade'); this.tasks.setMain('sb_minas_abrir', 'Abra a Porta com o Porteiro'); }
+    this.callout('VOLTEM À PORTA COM O PORTEIRO', '#6dff9a');
+    if (this.tasks) { this.tasks.complete('sb_minas_verdade'); this.tasks.setMain('sb_minas_abrir', tm('Abra a Porta com o Porteiro')); }
     this.d.waveObjective();
   }
 
-  objectiveText() {
+  objectiveText() { return tm(this.objectivePt()); }
+
+  objectivePt() {
     if (this.boss && this.boss.alive) return 'Derrote o Minerador';
     if (this.doorOpen) return 'A Porta está aberta';
     if (this.truthDone) return 'Volte à Porta e abra com o Porteiro';
@@ -1404,15 +1468,17 @@ export class MinasAct {
     const m = /^(.*?)\s*Minerador:\s*(.+)$/.exec(text);
     if (m && this.d.bark) {
       if (m[1]) this.hint(m[1], t);
-      this.d.bark('minerador', m[2], t);
+      this.d.bark('minerador', tm(m[2]), t);
       return;
     }
     this.hint(text, t);
   }
 
+  callout(text, color) { this.d.hud.callout(tm(text), color); }
+
   hint(text, t = 7) {
     if (!this.d.pveHud) return;
-    this.d.pveHud.hint(text);
+    this.d.pveHud.hint(tm(text));
     this.d.hintT = t;
   }
 
@@ -1451,7 +1517,7 @@ export class MinasAct {
     if (moving) this.waitT = 0;
     else if (near.d > MINAS.lead && !this.ended && !this.fighting() && !this.pending && !this.d.dialogue && !this.d.sceneQ) {
       this.waitT = (this.waitT || 0) + dt;
-      if (this.waitT > 12) { this.waitT = 0; this.say(`Minerador: ${['Vai ficar por aí mesmo?', 'Temos que ir.', 'Vamos, não dá para ficar parado.'][Math.floor(Math.random() * 3)]}`, 4); }
+      if (this.waitT > 12) { this.waitT = 0; this.say(`Minerador: ${['Ô, turista! A caverna não se explora sozinha.', 'Vamos, que o almoço lá em cima esfria.', 'Não fiquem parados aí. Os bichos daqui gostam de quem fica parado.'][Math.floor(Math.random() * 3)]}`, 4); }
     } else this.waitT = 0;
     if (moving) {
       const step = Math.min(dist, MINAS.speed * dt);
@@ -1479,7 +1545,7 @@ export class MinasAct {
       const Z = ZONES[z];
       if (!this.seen.has(z)) {
         this.seen.add(z);
-        if (Z.name) this.d.hud.callout(Z.name, Z.light ? `#${Z.light.toString(16).padStart(6, '0')}` : '#ffd84a');
+        if (Z.name) this.callout(Z.name, Z.light ? `#${Z.light.toString(16).padStart(6, '0')}` : '#ffd84a');
         if (Z.say && !Object.values(TALKS).includes(z)) this.say(Z.say, 8); // nas minas quem explica é a conversa da parada
       }
       if (z === 'pretos' && !this.doorSeen) this.say('Minerador: a Porta primeiro. Ela fica no fim do túnel, para trás.', 6);
@@ -1498,11 +1564,12 @@ export class MinasAct {
     this.t += dt;
     // a traição: o tempo de se virar para o vulto com a faca, e o Minerador ataca
     if (this.betrayT > 0) { this.betrayT -= dt; if (this.betrayT <= 0) this.startMineradorBoss(); }
-    if (this.boss) { this.updateBossDrag(dt); this.updateBossBody(dt); this.updatePorteiro(); }
+    if (this.boss) { this.fight?.update(dt); this.updateBossDrag(dt); this.updateBossBody(dt); this.updatePorteiro(); }
     else if (!this.bossDown) this.updateGuide(dt);
     if (this.boss === null && this.ended && !this.bossDown && this.betrayT <= 0) this.bossDown = true;
     if (this.bossDown && this.guide.anim) this.guide.anim.update(dt);
     if (this.porteiro?.anim) this.porteiro.anim.update(dt);
+    this.updateHealGem(dt);
     this.updateRoomWaves();
     this.updateSucc(dt);
     this.applyFood();
@@ -1524,7 +1591,7 @@ export class MinasAct {
     this.updateSpiral();
     const fight = this.fighting();
     if (fight !== this.wasFighting) {
-      if (this.wasFighting && !fight && Object.values(this.roomRuns).every((run) => run.complete)) { this.d.hud.callout('A MINA ESTÁ LIMPA', '#7dffb0'); this.say('Minerador: por aqui. Fiquem perto.', 4); }
+      if (this.wasFighting && !fight && Object.values(this.roomRuns).every((run) => run.complete)) { this.callout('A MINA ESTÁ LIMPA', '#7dffb0'); this.say('Minerador: por aqui. Fiquem perto.', 4); }
       this.wasFighting = fight;
       this.d.waveObjective();
     }
@@ -1541,7 +1608,9 @@ export class MinasAct {
     const foe = enemies[0];
     if (Math.hypot(foe.pos.x - this.guide.pos.x, foe.pos.z - this.guide.pos.z) > 13) return;
     foe.hitBy(this.guideT, 7, { kind: 'assist', element: 'fisico', knockback: 0.3 });
-    this.w.fx.burst(foe.chestPos(), { count: 5, color: 0xff6844, speed: 1.3, life: 0.3, size: 0.16 });
+    // os mobs (combat/npcs.js) não têm chestPos como os lutadores: o peito é pos.y + 55% da altura
+    const chest = foe.chestPos ? foe.chestPos() : new THREE.Vector3(foe.pos.x, (foe.pos.y || 0) + (foe.height || 1.2) * 0.55, foe.pos.z);
+    this.w.fx.burst(chest, { count: 5, color: 0xff6844, speed: 1.3, life: 0.3, size: 0.16 });
   }
 
   // OS CRISTAIS em quem chega perto demais (o mais próximo de cada cor manda)
@@ -1563,7 +1632,7 @@ export class MinasAct {
         p.heal(p.maxHealth * X.green.heal);
         p.maxEnergy = Math.max(base * X.green.floor, p.maxEnergy - base * X.green.sanity);
         p.energy = Math.min(p.energy, p.maxEnergy);
-        p.notify('CURADO · −SANIDADE MÁXIMA');
+        p.notify(tm('CURADO · −SANIDADE MÁXIMA'));
         if (this.d.run) { const L = this.d.run.minasSanLost || (this.d.run.minasSanLost = []); L[idx] = 1 - p.maxEnergy / base; }
         this.warn('verde', 'O cristal verde fecha as feridas, mas leva um pouco da sua sanidade máxima.');
       }
@@ -1603,7 +1672,7 @@ export class MinasAct {
         if (p.minasCold >= 1 && !p.findBuff('minasFrozen')) {
           p.addBuff({ type: 'minasFrozen', name: 'CONGELADO', time: X.blue.freeze, duration: X.blue.freeze, speedMult: 0.03 });
           p.minasCold = 0.45;
-          p.notify('CONGELADO');
+          p.notify(tm('CONGELADO'));
           this.w.fx.burst(p.chestPos(), { count: 16, color: 0xbfe6ff, speed: 2.5, life: 0.6, size: 0.25 });
         }
         if (near.azul && Math.random() < dt * 6) this.w.fx.burst(p.chestPos(), { count: 2, color: 0xbfe6ff, speed: 0.6, up: 0.8, life: 0.5, size: 0.16 });
@@ -1619,10 +1688,10 @@ export class MinasAct {
           p.minasTranceAt = this.t + X.black.every;
           p.minasTrance = { t: X.black.trance, c };
           p.addBuff({ type: 'minasTrance', name: 'TRANSE', time: X.black.trance, duration: X.black.trance, speedMult: 0.4 });
-          p.notify('HIPNOSE ESPIRAL');
+          p.notify(tm('HIPNOSE ESPIRAL'));
           this.warn('transe', 'O cristal preto te hipnotiza: o corpo anda sozinho. Afaste-se assim que passar!');
         }
-        if (!p.minasConsumed) p.notify('O SANTO CHAMA A SUA MENTE');
+        if (!p.minasConsumed) p.notify(tm('O SANTO CHAMA A SUA MENTE'));
         p.minasConsumed = true;
         this.warn('pretos', 'Perto do cristal preto a sua mente escorre para o Santo. Encostar nele hipnotiza.');
       } else p.minasConsumed = false;
@@ -1636,7 +1705,7 @@ export class MinasAct {
             T.t = 0;
             const b = p.findBuff && p.findBuff('minasTrance');
             if (b) b.time = 0;
-            p.notify('PUXADO DE VOLTA');
+            p.notify(tm('PUXADO DE VOLTA'));
             this.w.fx.burst(p.chestPos(), { count: 16, color: 0x6dff9a, speed: 2, life: 0.4, size: 0.2 });
           }
         }
@@ -1675,11 +1744,16 @@ export class MinasAct {
   dispose() {
     const G = this.guide;
     if (G.rig && !G.rig.placeholder) { try { disposeClonedRig(G.rig.root); } catch { /* já liberado */ } }
+    const PR = this.porteiro?.rig;
+    if (PR && !PR.placeholder) { try { disposeClonedRig(PR.root); } catch { /* já liberado */ } }
+    if (this.healGem) { this.healGem.gem.geometry.dispose(); this.healGem.gem.material.dispose(); }
     this.door.mark.material.map.dispose();
     this.door.mark.material.dispose();
     this.door.glow.geometry.dispose();
     this.door.glow.material.dispose();
     this.w.scene.remove(this.group);
+    for (const F of this.succs || []) F.dispose();
+    this.fight?.cleanup();
     this.vignette?.remove();
     this.spiral?.remove();
     for (const p of this.d.players) { p.minasTrance = null; const b = p.findBuff && p.findBuff('minasButter'); if (b) b.time = 0; }

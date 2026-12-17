@@ -108,6 +108,21 @@ export function t(key, params = {}) {
 // longe demais…) viram a chave combat.* / alert.* de mesmo texto. Nomes de poderes e frases dos personagens não estão
 // na tabela e ficam como vieram.
 let alertIndex = null;
+// TEXTO FIXO DE UMA FASE escrito em pt-BR no código (as falas soltas das Minas de Santo Berço): acha a chave
+// `${prefix}*` de mesmo texto em pt-BR e devolve a tradução; o que não está na tabela fica como veio
+const phraseIndex = new Map();
+export function tPhrase(prefix, text) {
+  if (currentLang === DEFAULT_LANG || typeof text !== 'string') return text;
+  let idx = phraseIndex.get(prefix);
+  if (!idx) {
+    idx = new Map();
+    for (const [k, v] of Object.entries(LOCALES[DEFAULT_LANG])) if (k.startsWith(prefix)) idx.set(v, k);
+    phraseIndex.set(prefix, idx);
+  }
+  const key = idx.get(text);
+  return key ? t(key) : text;
+}
+
 export function tAlert(text) {
   if (currentLang === DEFAULT_LANG || typeof text !== 'string') return text;
   if (!alertIndex) {

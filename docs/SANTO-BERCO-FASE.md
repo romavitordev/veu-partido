@@ -151,7 +151,7 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   ~6 no Normal, escala de Treb Ciach); o **celeiro é refúgio** (as criaturas de névoa não entram, cânone ep. 11) mas
   dali não se defende a vaca; onda final na Fazenda com **Nidere e Cavalo de Lodo**; cena com o Ferreiro no fim.
 
-- **D13 (2026-12-13) — Ato 1: se a vaca Jennifer morrer, a tentativa ACABA** (fim de jogo, como todas as casas
+- **D13 (2026-12-13) — Ato 1: se a vaca Jennifer morrer, a tentativa ACABA** ⚠ *No código atual (v7.0.0) já não é assim: `Dungeon.onFarmLost` deixa a fase seguir e só BLOQUEIA os pratos da Taverna — e o texto da tela de carregamento diz o mesmo. Confirmar com o dono qual vale e atualizar esta decisão.* (fim de jogo, como todas as casas
   caídas em Treb Ciach). Consequência de design: a perseguição do Manancial (D12) não pode deixar a vaca morrer sem
   defesa. PROPOSTA para isso: quando o Manancial foge, a vaca é levada para dentro do CELEIRO (as criaturas de névoa
   não entram — cânone ep. 11; na série o Arthur fica cuidando dela) e só volta a ficar exposta na onda final, depois
@@ -186,8 +186,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   jogador até o cristal preto (cânone: fez isso com Cesar); encostar é muito perigoso.
 
 - **Estado no jogo (2026-12-13, depois da v7.0.0):** D17–D19 ligados em `pve/minas.js` — o guia vira o chefe, arrasta ao
-  cristal preto, o Porteiro (ainda sem modelo) cura uma vez; o cristal preto segue a wiki ("Cristais da Hipnose":
+  cristal preto, o Porteiro cura uma vez — desde 2026-12-17 À VISTA: sai das sombras no fundo da sala, iluminado de verde, e arremessa o cristal verde em arco até quem está abaixo de 35% (cura 40% na chegada), depois some até o fim da luta; o cristal preto segue a wiki ("Cristais da Hipnose":
   sanidade escorre perto, encostar = transe, sem dano na vida). A D20 virou sequência no tempo (pve/doorPuzzle.js, pedido do dono), na ordem do cânone: a Porta acende antes dos pretos, e o enigma só abre depois da luta, com a verdade e as dicas do Porteiro (modelo char_porteiro.py).
+  **Coop online (2026-12-17):** a fase inteira (Fazendeira → vila → Minas → Porta) roda online; o painel da Porta é o mesmo
+  nas duas telas (ordem pelo sorteio com semente do lockstep) e anda só pelos controles: o PULO de qualquer um dos dois
+  aperta o sigilo sob a luz, o erro dá choque nos dois. Sem clique online (o clique de uma tela separaria as simulações).
 - **D18 (2026-12-13) — Encostar no cristal preto = TRANSE HIPNÓTICO:** a "Hipnose Espiral" por alguns segundos — a
   espiral toma a tela, os controles ficam invertidos/lentos e o jogador anda sozinho em direção ao Minerador, que
   fica livre para bater. No coop, o parceiro pode puxá-lo de volta (cânone: todos tentaram soltar Cesar no ep. 13).

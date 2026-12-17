@@ -136,7 +136,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { mineradorChefe: 620, labra: 600, succ: 700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { mineradorChefe: 620, labra: 600, succ: 460, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -1017,6 +1017,7 @@ export class Dungeon {
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
       onLine: () => this.audio.play('select', { volume: 0.5 }),
+      noClick: !!this.net,
     });
   }
 
@@ -1034,7 +1035,7 @@ export class Dungeon {
   // FALAR com um NPC (o botão de interagir): a cena do que ele tem a dizer agora (pve/fazenda.js talkScene)
   talkTo(T) {
     const host = T.host || this.farm; // a Fazendeira (pve/fazenda.js) ou a gente da vila de dia (pve/vila.js)
-    if (this.dialogue || this.sceneQ || this.net || !host) return;
+    if (this.dialogue || this.sceneQ || !host) return;
     const act = host.action && host.action(T);
     if (act) { act(); return; } // PARTIR PARA AS MINAS: uma ação, não uma conversa
     const id = host.talkScene(T);
@@ -1242,7 +1243,7 @@ export class Dungeon {
     }
     // SANTO BERÇO, ATO 1: a vaca Jennifer, a Fazendeira e a névoa da mata (pve/fazenda.js); a conversa de abertura
     if (W.farm) {
-      if (!this.net) preloadPveArena(VILA.dayArena).catch(() => {}); // a vila de dia (pve/vila.js) usa o cenário do dia
+      preloadPveArena(VILA.dayArena).catch(() => {}); // online também: os dois computadores precisam do mesmo chão na vila // a vila de dia (pve/vila.js) usa o cenário do dia
       this.farm = new FarmAct(this, W);
       // as TAREFAS no canto (pve/tasks.js); cumpridas vão para o save da campanha (as conquistas leem dali)
       if (this.tasks) this.tasks.dispose();
@@ -1486,6 +1487,10 @@ export class Dungeon {
       this.world.after(0.8, () => { this.partSwap = false; });
     };
     // o cenário de dia é o mesmo .glb com outra luz: já veio no carregamento (setup); se não, espera chegar
+    // ONLINE (lockstep): nada de esperar a promessa — cada computador a resolveria num quadro diferente e as duas
+    // simulações se separariam. O .glb de dia já foi pedido no carregamento (setup) e o Ato 1 leva minutos: a troca
+    // entra no mesmo quadro nos dois
+    if (this.net) { this.world.after(0.9, go); return; }
     preloadPveArena(VILA.dayArena).then(() => this.world.after(resume ? 0 : 0.9, go), () => this.world.after(0.9, go));
   }
 
@@ -1869,7 +1874,7 @@ export class Dungeon {
     // a NÉVOA GROSSA vencida (Ato 1): a fase acaba e a Fazendeira fala (a cena entra por cima da tela de vitória)
     // (dono, 2026-12-13: "os diálogos não devem ser automáticos"): a fase só termina depois de FALAR com a Fazendeira
     if (enc.final) {
-      if (this.net) { this.finishStorm(); return; } // online não tem cena
+      // online também (2026-12-17): a conversa e a vila andam pelos controles sincronizados dos dois (lockstep)
       enc.done = true;
       this.hudRemove('pve-minor');
       this.revivePlayers();
@@ -2799,18 +2804,18 @@ export class Dungeon {
       const altar = this.village && this.mods?.fireHeart ? this.village.altar : null;
       if (altar && altar.ready()) { const dd = distXZ(altar.pos, p.pos); if (dd < altar.reach) consider(altar, Math.max(0, dd - 3), 5.4, 'Segure: Coração da Fogueira'); }
       const safe = calm || !this.copias.some((z) => z.alive && z.state !== 'die' && distXZ(z.pos, p.pos) < 5);
-      if (safe && this.farm && !this.net) {
+      if (safe && this.farm) {
         const T = this.farm.talker;
         const dd = distXZ(T.pos, p.pos);
         if (dd < 2.6) consider(T, dd, 2.5, `Falar com ${T.name}`);
       }
-      if (this.vila && !this.net && !this.vila.departing) {
+      if (this.vila && !this.vila.departing) {
         for (const T of this.vila.talkers()) {
           const dd = distXZ(T.pos, p.pos);
           if (dd < (T.reach || VILA.reach)) consider(T, dd, T.pos.y + 2.5, this.vila.verb(T));
         }
       }
-      if (this.minas && !this.net && !this.minas.departing) {
+      if (this.minas && !this.minas.departing) {
         for (const T of this.minas.talkers()) {
           const dd = distXZ(T.pos, p.pos);
           if (dd < (T.reach || MINAS.reach)) consider(T, dd, T.pos.y + 2.5, this.minas.verb(T));

@@ -32,8 +32,11 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 export class DoorPuzzle {
   // onShock(): o choque de quem errou (sanidade); onSound(nome)
   // hints: o Porteiro do lado dá dicas a cada erro (D20)
-  constructor({ onShock = null, onSound = null, hints = false } = {}) {
+  // noClick: no coop em rede o painel é o MESMO nas duas telas e só anda pelos controles sincronizados (o pulo de
+  // qualquer um dos dois aperta o sigilo sob a luz); clicar é de um computador só
+  constructor({ onShock = null, onSound = null, hints = false, noClick = false } = {}) {
     this.hints = hints;
+    this.noClick = noClick;
     this.porteiroLine = '';
     this.onShock = onShock;
     this.onSound = onSound;
@@ -46,7 +49,7 @@ export class DoorPuzzle {
     this.done = false;
     this.solved = false;
     this.skipped = false;
-    if (document.pointerLockElement) document.exitPointerLock(); // o mouse solto para clicar nos sigilos
+    if (!noClick && document.pointerLockElement) document.exitPointerLock(); // o mouse solto para clicar nos sigilos
     const el = document.createElement('div');
     el.className = 'door-puzzle';
     const R = 41.5; // % do mostrador
@@ -74,7 +77,8 @@ export class DoorPuzzle {
     this.sweep = el.querySelector('.dp-sweep');
     this.hintEl = el.querySelector('.dp-hint');
     this.sigs = [...el.querySelectorAll('.dp-sig')];
-    this.sigs.forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.press(+b.dataset.i); }));
+    if (noClick) el.classList.add('no-click');
+    else this.sigs.forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.press(+b.dataset.i); }));
     this.showOrder();
   }
 
@@ -172,7 +176,7 @@ export class DoorPuzzle {
       this.sigs.forEach((b, i) => b.classList.toggle('flash', on && this.ring[i] === this.order[k]));
       if (k >= this.order.length) {
         this.phase = 'play';
-        this.hint(t('door.go') + (this.porteiroLine ? '\n' + this.porteiroLine : ''));
+        this.hint(t(this.noClick ? 'door.go_net' : 'door.go') + (this.porteiroLine ? '\n' + this.porteiroLine : ''));
       }
     } else if (this.phase === 'play') {
       this.angle = (this.angle + (360 / this.turn) * dt) % 360;
