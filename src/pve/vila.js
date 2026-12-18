@@ -8,7 +8,7 @@
 //    Falando de novo com ele, "Partir para as Minas" leva o grupo à caverna e encerra a fase (o Ato 2 ainda não existe).
 //    O modelo do elenco `minerador` (tools/blender/char_minerador.py, pelas artes da graphic novel); o boneco provisório
 //    (vilaInteriors.buildMinerPlaceholder) só aparece se o .glb não carregar;
-//  - o DOUTOR, do lado de fora do consultório (opcional): cura todo mundo de graça uma vez (D29: aqui não se paga);
+//  - o DOUTOR (models/doutor.glb), na frente do consultório (opcional): cura todo mundo de graça uma vez (D29: aqui não se paga);
 //  - a Fazendeira e a Jennifer seguem na Fazenda (pve/fazenda.js), com uma fala de dia.
 // As posições vêm das fachadas reais (pve/santoBercoVillage.js, conferidas contra as superfícies do mapa).
 // PROPOSTA: as falas (pve/scenes.js, textos em src/i18n/locales) e a cura uma vez por visita.
@@ -114,7 +114,7 @@ export class VilaAct {
       { id: 'minerador', place: 'taverna', name: 'o Minerador', pos: flat(TV.spots.minerador), model: 'minerador', placeholder: 'minerador', face: TV.door },
       { id: 'taverna_saida', place: 'taverna', name: 'a porta', pos: flat(TV.door), passage: 'exit' },
       ...Object.keys(TAVERNA_FOOD).map((k) => ({ id: `prato_${k}`, place: 'taverna', name: TAVERNA_FOOD[k].name, pos: new THREE.Vector3(TV.spots[k].x, 0, TV.spots[k].z + 0.75), food: k, reach: 1.15 })),
-      { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), door: true, placeholder: 'doutor' },
+      { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), model: 'doutor', face: { x: P.doutor.x - Math.sin(P.doutor.yaw), z: P.doutor.z - Math.cos(P.doutor.yaw) } /* de costas para a casa */, placeholder: 'doutor' },
     ];
     for (const n of this.people) {
       n.isTalker = true;
@@ -208,7 +208,6 @@ export class VilaAct {
     if (n.passage === 'exit') return this.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
     if (n.food) return `Comprar: ${n.name}`;
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return 'Partir para as Minas';
-    if (n.door) return `Bater na porta: ${n.name.replace(/^o /, '')}`;
     return `Falar com ${n.name}`;
   }
 
@@ -347,7 +346,7 @@ export class VilaAct {
       }
       if (show) {
         n.mark.material.color.setHex(n.pos === main ? 0xffd84a : 0xffffff);
-        n.mark.position.set(n.pos.x, n.pos.y + (n.markY || (n.door || n.passage ? 2.9 : 2.75)) + Math.sin(this.t * 3 + n.pos.x) * 0.08, n.pos.z);
+        n.mark.position.set(n.pos.x, n.pos.y + (n.markY || (n.passage ? 2.9 : 2.75)) + Math.sin(this.t * 3 + n.pos.x) * 0.08, n.pos.z);
       }
     }
   }

@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.1.0 — As Minas de Santo Berço e o Símbolo
+
+- **MINAS COMPLETAS:** criaturas próprias em cada mina (Morcegosas, Toupeiras de Lodo, a Labra e o Succ), a luta contra o Minerador, o Porteiro contando a verdade e o enigma da Porta: aperte os sigilos na ordem e no tempo certo.
+- **MAIS ONDAS NA CAVERNA:** o número de ondas e de criaturas agora depende da dificuldade, de 2 ondas por mina no Fácil a 5 no Aniquilação. No Difícil ou acima, a Labra e o Succ vêm com escolta, e o dano da dificuldade vale na caverna inteira.
+- **QUEM LEVA O SÍMBOLO:** com a Porta aberta, escolha entre o Thiago, você ou o parceiro do coop. Se escolher você, o Thiago insiste e vira um duelo de botões: ganhe e o Símbolo é seu; perca e ele leva.
+- **THIAGO:** acompanha e ajuda o grupo em Santo Berço, com modelo refeito pelas artes oficiais e falas próprias nos diálogos da Fazenda, da vila e das Minas.
+- **DOUTOR:** agora tem modelo e atende na porta de casa, na vila.
+- **JENNIFER:** se a vaca morrer, a noite continua. A Fazendeira lamenta, e as ondas que faltam vêm ainda mais fortes.
+- **ARREMESSOS:** objetos arremessados vão na criatura que está na mira.
+- **EM DESENVOLVIMENTO:** o bunker, o Labirinto e o final de Santo Berço ainda não existem. Por enquanto a fase termina na Porta aberta, e a escolha do Símbolo fica registrada.
+
 ## v7.0.0 — Santo Berço: Vila e Minas
 
 - **EM DESENVOLVIMENTO — SANTO BERÇO (Ato 2):** depois da defesa da Fazenda, explore a vila durante o dia, sem combate ou cronômetro, e converse com o Ferreiro, o Minerador e o Doutor.

@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
+import { t } from '../i18n/index.js';
 
 export const THIAGO = {
   follow: 2.6,      // a distância que ele fica de quem joga
@@ -18,6 +19,8 @@ export const THIAGO = {
   every: 1.15,      // um golpe a cada (s)
   damage: 13,       // por golpe (antes da escala da dificuldade)
   knock: 0.6,
+  low: 0.3,         // alguém do grupo abaixo desta vida, numa luta: ele chama para trás dele…
+  lowEvery: 60,     // …no máximo uma vez a cada (s)
 };
 
 const SLASHES = ['slash_h', 'slash_d', 'slash_h_back'];
@@ -33,6 +36,7 @@ export class ThiagoAlly {
     this.cd = 0;
     this.slash = 0;
     this.moving = null;
+    this.lowCd = 0;
     // quem a criatura "vê" bater: um alvo mínimo (hitBy usa só notify/pos)
     this.who = { id: 'thiago', name: 'Thiago', pos: this.pos, notify: () => {} };
     this.rig = null;
@@ -97,6 +101,11 @@ export class ThiagoAlly {
     this.cd = Math.max(0, this.cd - dt);
     this.slash = Math.max(0, this.slash - dt);
     const foe = this.target(lead);
+    this.lowCd -= dt;
+    if (foe && this.lowCd <= 0 && d.players.some((p) => p && p.state !== 'ko' && p.health < p.maxHealth * THIAGO.low)) {
+      this.lowCd = THIAGO.lowEvery;
+      d.bark('thiago', t('thiago.low'), 3.5);
+    }
     let goal;
     let stopAt;
     let speed = THIAGO.walk;

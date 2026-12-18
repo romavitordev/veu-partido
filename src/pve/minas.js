@@ -9,7 +9,7 @@
 //  - o TÚNEL até A PORTA (de metal, arranhada, com o painel e a entrada do cartão embaixo, à esquerda);
 //  - a ÁREA DOS CRISTAIS PRETOS, no fundo, com a parede "reta demais para ser natural".
 // O MINERADOR vai na frente com a luz vermelha do capacete (D17) e espera o grupo em cada trecho. Nesta fatia não há
-// combate provisório: duas ondas de Toupeiras/Morcegosas e criaturas do Lodo por sala, um Succ de exemplo e a luta
+// combate provisório: ondas de Toupeiras/Morcegosas e criaturas do Lodo por sala, um Succ de exemplo e a luta
 // provisória contra o Minerador. A Labra, o enigma completo da Porta e o Porteiro ficam para implementação futura.
 // Tudo é montado aqui (three.js, sem .glb), longe dos outros mapas. PROPOSTA: as medidas das salas, as falas curtas
 // do Minerador (paráfrases do ep. 13, não citações) e as cores da névoa.
@@ -23,6 +23,7 @@ import { Animator } from '../anim/Animator.js';
 import { buildMinerPlaceholder } from './vilaInteriors.js';
 import { markSprite, doorGlow } from './vila.js';
 import { tPhrase } from '../i18n/index.js';
+import { SimboloAct } from './simbolo.js';
 import { SuccFight, MineradorFight, MINER } from './minasFights.js';
 
 // as falas e avisos daqui são escritos em pt-BR; os 13 idiomas ficam nas chaves minas.* (achadas pelo texto)
@@ -75,26 +76,57 @@ const DOOR_STOP = 16;
 const TALKS = { 5: 'verde', 8: 'vermelha', 12: 'azul', 19: 'pretos' };
 
 // OS MOBS de cada mina (dono, 2026-12-13: "coloque alguns mobs nessa caverna para serem derrotados"): saem depois da
-// explicação do Minerador, e ele só segue com as duas ondas da sala limpas. Pelo combinado (D3/D17, cânone do ep. 13):
+// explicação do Minerador, e ele só segue com todas as ondas da sala limpas. Pelo combinado (D3/D17, cânone do ep. 13):
 // VERDE = Toupeiras de Lodo + revoada de Morcegosas; VERMELHA = uma LABRA forte, que o Minerador ajuda a derrotar;
 // AZUL = o SUCC (o som de aspirador antes). Nada das criaturas da floresta do Ato 1 aqui dentro. Modelos pelas artes
 // oficiais (tools/blender/npc_morcegosa.py, npc_toupeira_lodo.py, npc_labra.py, npc_succ.py).
-// [tipo, x, z, multiplicador de vida, nome na barra]. Os pontos são locais, longe dos cristais grandes.
-const PACKS = {
-  verde: { waves: [
-    { name: 'REVOADA DE MORCEGOSAS · 1/2', foes: [['morcegosa', 38, 30], ['morcegosa', 46, 27], ['morcegosa', 44, 33]] },
-    { name: 'TOUPEIRAS DE LODO · 2/2', foes: [['toupeiraLodo', 42, 37], ['toupeiraLodo', 36, 35], ['toupeiraLodo', 50, 32]] },
-  ] },
-  vermelha: { waves: [
-    { name: 'MORCEGOSAS NO CALOR · 1/2', foes: [['morcegosa', 34, 52], ['morcegosa', 42, 54], ['morcegosa', 50, 56]] },
-    { name: 'A LABRA · 2/2', foes: [['labra', 38, 56, 1, 'A LABRA']], say: 'Minerador: olha a Labra! Não deixem ela encurralar vocês. Eu cuido da boca dela daqui.' },
-  ] },
-  azul: { waves: [
-    { name: 'MORCEGOSAS NO FRIO · 1/2', foes: [['morcegosa', 26, 78], ['morcegosa', 34, 72], ['morcegosa', 44, 79]] },
-    // o SUCC é o MINI CHEFE da mina azul (dono, 2026-12-13): antes dele, a cena do Minerador avisando (santo_berco_minas_succ)
-    { name: 'NÃO PODE SER! É O SUCC!', boss: 'succ', foes: [['succ', 44, 78, 1, 'O SUCC']], say: 'Minerador: ali, a Sugada Mortal! Saiam da frente do pescoço dele!' },
-  ] },
+// MAIS ONDAS (dono, 2026-12-18: "deveria vir mais ondas na caverna, está muito fácil até no muito dificil"): o número de
+// ondas e de criaturas de cada mina vem da DIFICULDADE (CAVE_WAVES; antes eram sempre 2 ondas de 3). A última onda da
+// vermelha é a Labra e a da azul o Succ; nas dificuldades altas os dois vêm com escolta.
+// Os pontos (`at`, locais) ficam longe dos cristais grandes; `end`: [tipo, x, z, multiplicador de vida, nome na barra].
+export const CAVE_WAVES = { // waves: ondas por mina (com a final); foes: criaturas por onda; escort: junto da Labra e do Succ. PROPOSTA
+  easy: { waves: 2, foes: 3, escort: 0 },
+  normal: { waves: 3, foes: 4, escort: 0 },
+  hard: { waves: 4, foes: 5, escort: 2 },
+  superhard: { waves: 4, foes: 6, escort: 3 },
+  annihilation: { waves: 5, foes: 7, escort: 4 },
 };
+const FOES_MAX = 9; // na sala ao mesmo tempo (o desempenho e o espaço)
+const MOLES = { name: 'TOUPEIRAS DE LODO', foes: ['toupeiraLodo', 'toupeiraLodo', 'morcegosa'] };
+export const PACKS = {
+  verde: {
+    at: [[38, 30], [46, 27], [44, 33], [42, 37], [36, 36], [49, 31], [40, 25], [47, 38], [42, 29]],
+    mobs: [{ name: 'REVOADA DE MORCEGOSAS', foes: ['morcegosa'] }, MOLES],
+  },
+  vermelha: {
+    at: [[34, 52], [42, 54], [36, 57], [32, 56], [44, 57], [38, 49], [43, 49], [33, 60], [38, 54]],
+    mobs: [{ name: 'MORCEGOSAS NO CALOR', foes: ['morcegosa'] }, MOLES],
+    end: { name: 'A LABRA', foe: ['labra', 38, 56, 1, 'A LABRA'], say: 'Minerador: olha a Labra! Não deixem ela encurralar vocês. Eu cuido da boca dela daqui.' },
+  },
+  azul: {
+    at: [[28, 78], [34, 72], [44, 76], [40, 73], [31, 75], [41, 79], [45, 73], [32, 79], [37, 75]],
+    mobs: [{ name: 'MORCEGOSAS NO FRIO', foes: ['morcegosa'] }, MOLES],
+    // o SUCC é o MINI CHEFE da mina azul (dono, 2026-12-13): antes dele, a cena do Minerador avisando (santo_berco_minas_succ)
+    end: { name: 'NÃO PODE SER! É O SUCC!', boss: 'succ', foe: ['succ', 44, 78, 1, 'O SUCC'], say: 'Minerador: ali, a Sugada Mortal! Saiam da frente do pescoço dele!' },
+  },
+};
+
+// as ondas de uma mina na dificuldade: [{ name, count, boss, say, foes: [[tipo, x, z, vida, nome]] }]. Cada onda depois da
+// 1ª traz uma criatura a mais, e cada jogador além do primeiro, mais uma
+export function caveWaves(zone, difficulty = 'normal', players = 1) {
+  const P = PACKS[zone];
+  const C = CAVE_WAVES[difficulty] || CAVE_WAVES.normal;
+  const out = [];
+  for (let w = 0; w < C.waves; w++) {
+    const last = w === C.waves - 1 && P.end;
+    const kind = last ? P.mobs[0] : P.mobs[w % P.mobs.length];
+    const n = Math.min(FOES_MAX - (last ? 1 : 0), last ? C.escort : C.foes + (w > 0 ? 1 : 0) + (players - 1));
+    const foes = Array.from({ length: n }, (_, k) => [kind.foes[k % kind.foes.length], ...P.at[(k + w * 2) % P.at.length]]);
+    out.push(last ? { name: P.end.name, boss: P.end.boss, say: P.end.say, foes: [P.end.foe, ...foes] } : { name: kind.name, foes });
+    if (!out[w].boss) out[w].count = `${w + 1}/${C.waves}`; // o Succ tem o aviso dele, sem contagem
+  }
+  return out;
+}
 
 // O QUE OS CRISTAIS FAZEM em quem chega perto demais (dono, 2026-12-13: "congelamento, queimadura, sensação de ser
 // consumido e cura em troca de remover pouca sanidade máxima"). PROPOSTA: todos os números
@@ -120,7 +152,7 @@ const BOSS = {
 // o SUCC e o MINERADOR em luta: pve/minasFights.js (SUCC, MINER)
 
 // os cristais grandes no meio das salas (local x, z, tamanho): têm colisão; os pequenos nascem das paredes
-const FLOOR_CRYSTALS = {
+export const FLOOR_CRYSTALS = {
   verde: [[36, 26, 1.3], [50, 25, 1.0], [52, 36, 1.1], [34, 31, 0.8]],
   vermelha: [[28, 50, 1.2], [48, 52, 1.4], [40, 60, 1.0], [26, 56, 0.9]],
   azul: [[24, 74, 1.2], [36, 79.5, 1.0], [48, 70.5, 1.3], [52, 79, 0.9]],
@@ -1046,9 +1078,8 @@ export class MinasAct {
 
   // os mobs da mina saem do chão e das sombras
   spawnPack(zone) {
-    const P = PACKS[zone];
-    const run = this.roomRuns[zone] || (this.roomRuns[zone] = { wave: 0, nextAt: 0, complete: false });
-    const wave = P.waves[run.wave];
+    const run = this.roomRuns[zone] || (this.roomRuns[zone] = { waves: caveWaves(zone, this.d.run?.difficulty, this.d.players.length), wave: 0, nextAt: 0, complete: false });
+    const wave = run.waves[run.wave];
     if (!wave) { run.complete = true; return; }
     run.wave++;
     this.packs[zone] = wave.foes.map(([type, lx, lz, hpMul, name]) => {
@@ -1063,7 +1094,7 @@ export class MinasAct {
       }
       return z;
     });
-    this.callout(wave.name, '#ff6a3a');
+    this.d.hud.callout(tm(wave.name) + (wave.count ? ` · ${wave.count}` : ''), '#ff6a3a');
     if (wave.say) this.say(wave.say, 6);
     this.d.waveObjective();
   }
@@ -1074,10 +1105,10 @@ export class MinasAct {
       if (!run.nextAt) { run.nextAt = this.t + 2.4; continue; }
       if (this.t < run.nextAt) continue;
       run.nextAt = 0;
-      const next = PACKS[zone].waves[run.wave];
+      const next = run.waves[run.wave];
       // antes do mini chefe, a conversa (o Minerador avisa do Succ, com o retrato); sem cena no coop em rede
       if (next && next.boss && !this.talked.has(next.boss)) { this.startTalk(next.boss); if (this.pending) continue; }
-      if (run.wave < PACKS[zone].waves.length) this.spawnPack(zone);
+      if (next) this.spawnPack(zone);
       else { run.complete = true; this.d.waveObjective(); }
     }
   }
@@ -1391,7 +1422,8 @@ export class MinasAct {
     d.afterScene = () => { this.puzzleOpen = false; this.doorSolved(P.skipped); };
   }
 
-  // a Porta destrancada: a voz robótica (cânone, ep. 13) — o fim das Minas (o bunker é o Ato seguinte)
+  // a Porta destrancada: a voz robótica (cânone, ep. 13). Ali mesmo se decide QUEM LEVA O SÍMBOLO (pve/simbolo.js), e
+  // as Minas acabam (o bunker é o Ato seguinte)
   doorSolved(skipped) {
     if (this.doorOpen) return;
     this.doorOpen = true;
@@ -1399,7 +1431,18 @@ export class MinasAct {
     this.d.bark('porteiro', tm('Pronto. Lá dentro está tudo o que o Santo esconde de vocês.'), 6);
     if (this.tasks) this.tasks.complete('sb_minas_abrir');
     this.d.waveObjective();
-    this.d.world.after(2.4, () => this.d.finishMinas && this.d.finishMinas());
+    const D = this.door.pos;
+    // em frente à Porta, no meio do túnel (ela fica na parede leste, +x)
+    const at = new THREE.Vector3(D.x - 1.6, minasFloor(D.x - 1.6, D.z), D.z);
+    this.simbolo = new SimboloAct(this.d, {
+      at,
+      dir: new THREE.Vector3(1, 0, 0),
+      floorAt: minasFloor,
+      blocked: (p, r) => !minasZoneAt(p.x, p.z) || !!(this.A.blocksPoint && this.A.blocksPoint(p, r)),
+      light: this.helmet, // a lanterna do Minerador vira para os dois
+      onDone: () => this.d.finishMinas && this.d.finishMinas(),
+    });
+    this.d.world.after(3.2, () => this.simbolo.start());
   }
 
   // O PORTEIRO sai do fundo da sala preta depois da luta (D19/D20): fica parado ali até a equipe falar com ele

@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.1.0 — As Minas de Santo Berço e o Símbolo
+
+- Lançada em 2026-12-18. Pedidos do dono: Jennifer, Símbolo, Thiago, Doutor e "deveria vir mais ondas na caverna".
+- `pve/minas.js`: `CAVE_WAVES` + `caveWaves(zona, dificuldade, jogadores)` no lugar das 2 ondas fixas de 3 (PROPOSTA: os números); até 9 criaturas na sala.
+- `pve/Dungeon.js` `startMinas`: define o dano da dificuldade (`cpuEdge`); quem retomava direto nas Minas lutava sem escala. O reforço do luto da Jennifer fica só na noite da Fazenda.
+- `pve/simbolo.js` (novo): cena, cartões de escolha e `ThiagoDuel`; resultado em `run.simbolo`. O sacrifício em si ainda não existe.
+- `pve/fazenda.js` `FARM.mourn`: vida e dano das ondas restantes; retomar a tentativa mantém a Jennifer morta.
+- `char_thiago.py` refeito, `char_doutor.py` novo (Blender MCP); 14 falas do Thiago nos 13 idiomas (no coop em rede as cenas omitem as falas dele).
+- Também entram os commits desde a 7.0.0: Succ, Labra, Toupeira e Morcegosa modeladas, enigma da Porta, luta do Minerador em duas fases e mira dos arremessos.
+- Testes novos: `tests/simbolo.test.js` e `tests/minasOndas.test.js`.
+
 ## v7.0.0 — Santo Berço: Vila e Minas
 
 - Versão estável `7.0.0` (2026-12-13); o aviso de desenvolvimento se refere somente ao conteúdo de Santo Berço/Ato 2.

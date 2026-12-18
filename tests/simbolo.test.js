@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { DuelRules, DUEL, DUEL_ACTIONS } from '../src/pve/simbolo.js';
+import { FARM } from '../src/pve/santoBercoFarmLayout.js';
+
+const run = (press, max = 500) => {
+  const R = new DuelRules();
+  let n = 0;
+  while (!R.result && n++ < max) press(R, n);
+  return { R, n };
+};
+
+test('duelo com o Thiago: acertar tudo vence, não apertar nada perde', () => {
+  const a = run((R) => R.step(0.1, { [R.want]: true }));
+  assert.equal(a.R.result, 'win');
+  assert.equal(a.n, DUEL.win / DUEL.hit);
+  const b = run((R) => R.step(0.1, {}));
+  assert.equal(b.R.result, 'lose');
+});
+
+test('duelo: o botão errado, ou vários de uma vez, conta como erro; o mesmo botão não vem duas vezes seguidas', () => {
+  const R = new DuelRules();
+  const wrong = DUEL_ACTIONS.find((x) => x !== R.want);
+  assert.equal(R.step(0.01, { [wrong]: true }), 'miss');
+  assert.equal(R.score, -DUEL.miss);
+  assert.equal(R.step(0.01, Object.fromEntries(DUEL_ACTIONS.map((x) => [x, true]))), 'miss', 'apertar tudo não vale');
+  const S = new DuelRules();
+  for (let i = 0; i < 8; i++) { const w = S.want; S.step(0.01, { [w]: true }); assert.notEqual(S.want, w); }
+  assert.ok(S.limit >= DUEL.min && S.limit < DUEL.time, 'o tempo encurta');
+});
+
+test('a Jennifer morta deixa as ondas mais fortes', () => {
+  assert.ok(FARM.mourn.hp > 1 && FARM.mourn.dealt > 1);
+  assert.equal(FARM.mourn.barks.length, 4); // três da Fazendeira e uma do Thiago
+});

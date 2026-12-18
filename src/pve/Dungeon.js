@@ -967,7 +967,11 @@ export class Dungeon {
 
   speakerOf(who) {
     // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
-    const def = who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
+    // 'bearer': quem se ofereceu para levar o Símbolo (pve/simbolo.js); 'bearer2': o 2º jogador
+    const p2 = this.coop ? this.cloneDefs[1 + this.teamDefs.length] : null;
+    if (who === 'bearer2' || (who === 'bearer' && this.bearer === 1)) who = 'team2';
+    if (who === 'bearer') who = 'player';
+    const def = who === 'team2' ? p2 : who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
     if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' };
     // quem não joga (a Fazendeira do Ato 1 de Santo Berço): pve/scenes.js SPEAKERS, o nome traduzido
     const N = SPEAKERS[who];
@@ -1003,7 +1007,7 @@ export class Dungeon {
 
   startScene(scene) {
     if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
-    const lines = scene.lines.map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
+    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !this.net).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
     for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
     this.scene = scene.id;
     // NADA MAIS NA TELA durante a fala (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na
@@ -1276,11 +1280,15 @@ export class Dungeon {
     this.pveHud.hint(null);
   }
 
-  // a Jennifer morreu: a fase continua, mas os bônus da Taverna ficam bloqueados
+  // a Jennifer morreu: a fase continua, os bônus da Taverna ficam bloqueados e as ondas que faltam vêm MAIS FORTES
+  // (dono, 2026-12-18; FARM.mourn): a vida em spawnFoe, o dano aqui (a onda em curso) e em startWave (as seguintes)
   onFarmLost() {
     this.farmLost = true;
     if (this.run) this.run.santoBercoJenniferAlive = false;
-    this.hud.callout('JENNIFER MORREU · BÔNUS DA TAVERNA BLOQUEADOS', '#ff4a3a');
+    this.hud.callout(t('farm.dead'), '#ff4a3a');
+    this.pveHud.hint(t('farm.dead_hint'));
+    this.hintT = 9;
+    if (this.enemy && this.enemy.cpuEdge) this.enemy.cpuEdge.dealt *= FARM.mourn.dealt;
     this.waveObjective();
   }
 
@@ -1623,6 +1631,9 @@ export class Dungeon {
       } catch (e) {
         console.warn('Minas: o cenário', e);
       }
+      // o dano da DIFICULDADE nas criaturas daqui: sem isto, quem retomava direto nas Minas lutava sem escala nenhuma (só as
+      // ondas da Fazenda a definiam), e quem perdeu a Jennifer trazia o reforço da noite para cá
+      if (this.enemy) this.enemy.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * WAVE_FOES.dealt, taken: 1 };
       this.minas = new MinasAct(this);
       this.minas.setupTasks(this.tasks);
       const S = MINAS.start;
@@ -1642,7 +1653,7 @@ export class Dungeon {
     if (this.tasks) this.tasks.complete('sb_minas_pretos');
     if (this.tasks) this.tasks.complete('sb_minas_boss');
     this.finishStorm();
-    this.hud.callout('OS CRISTAIS PRETOS', '#b48aff');
+    this.hud.callout(this.simboloName ? t('simb.done', { name: this.simboloName }) : 'OS CRISTAIS PRETOS', '#b48aff');
   }
 
   finishStorm() {
@@ -1809,7 +1820,7 @@ export class Dungeon {
     }
     // na ÁRVORE quem joga apanha um pouco mais (a porta não se cura mais; pve/arvore.js TREE.playerDmg)
     const waveDealt = this.tree || kind === 'beastBoss' ? 1 : WAVE_FOES.dealt;
-    e.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * waveDealt * (this.tree ? TREE.playerDmg : 1) * (kind === 'beastBoss' && this.run.difficulty === 'annihilation' ? QUIB_HARD.dealt : 1), taken: 1 };
+    e.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * waveDealt * (this.tree ? TREE.playerDmg : 1) * (kind === 'beastBoss' && this.run.difficulty === 'annihilation' ? QUIB_HARD.dealt : 1) * (this.mourning ? FARM.mourn.dealt : 1), taken: 1 };
     this.hudAdd('pve-noboss'); // a barra de cima é do chefe: o dono escondido dos zumbis não aparece (os zumbis têm a própria)
     this.waveObjective();
   }
@@ -1824,7 +1835,8 @@ export class Dungeon {
     // que a da parte 3" — a base é a mesma, mas na Árvore já se chega com todos os níveis). PROPOSTA.
     if (this.village && !this.tree && this.waves && this.waves.total > 2) hpMul *= 0.7 + 0.3 * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
     // as outras FASES DE ONDAS (Tipora, Sertão): a mesma ideia, mais suave (WAVE_FOES.hpFirst → 100%); o chefe fica inteiro
-    else if (this.waves && !this.tree && !this.village && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
+    else if (this.waves && !this.tree && !this.village && !this.minas && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
+    if (this.mourning) hpMul *= FARM.mourn.hp;
     const W = this.D.waves || {};
     const giant = type === 'gigante' || type === W.giant;
     const base = giant ? W.giantHp || 900 : FOE_HP[type] || (type === 'morcegosa' ? 78 : type === 'succ' ? 190 : FOE_HP.zumbi);
@@ -1866,6 +1878,9 @@ export class Dungeon {
     this.copias.push(z);
     return z;
   }
+
+  // a noite da Fazenda sem a Jennifer (não vale para a vila de dia nem para as Minas)
+  get mourning() { return !!(this.farmLost && this.farm && !this.farm.day); }
 
   onWaveCleared(enc) {
     const S = this.waves;
@@ -3019,6 +3034,8 @@ export class Dungeon {
     }
     // CENA CURTA (pve/scenes.js): o mundo para enquanto a caixa de fala está aberta
     if (this.dialogue) {
+      // o quadro que abriu a cena ainda redesenha as setas do chão depois de startScene: some com elas aqui também
+      for (const V of this.views || []) for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false;
       if (this.talkShot) { const cam = this.world.camera; cam.position.copy(this.talkShot.pos); cam.lookAt(this.talkShot.look); }
       if (this.dialogue.update(dt, this.views.map((V) => V.inp))) this.endScene();
       this.hud.update(this);
@@ -3416,7 +3433,7 @@ export class Dungeon {
     this.phase = 'over';
     this.fever && this.fever.stop();
     // onde a tentativa parou (a tela do fim mostra a rota até o chefe) e o nível alcançado
-    Object.assign(this.stats, { room: this.step, rooms: this.routeLen, boss: !!(this.mod && this.mod.kind === 'boss') || !!(this.waves && this.waves.n >= this.waves.total), waves: !!this.waves, villageLost: !!this.villageLost, treeLost: !!this.treeLost, farmLost: !!this.farmLost, tree: !!this.tree, treeWave: this.tree && this.waves ? this.waves.n : 0, level: this.run.level || 1 });
+    Object.assign(this.stats, { room: this.step, rooms: this.routeLen, boss: !!(this.mod && this.mod.kind === 'boss') || !!(this.waves && this.waves.n >= this.waves.total), waves: !!this.waves, villageLost: !!this.villageLost, treeLost: !!this.treeLost, farmLost: !!this.farmLost, simbolo: this.simboloName || null, tree: !!this.tree, treeWave: this.tree && this.waves ? this.waves.n : 0, level: this.run.level || 1 });
     // online: no próximo quadro da simulação (igual nos dois computadores); local: fora do quadro atual
     if (this.net) { this.endQueued = { result, stats: this.stats, run: this.run }; return; }
     setTimeout(() => { if (!this.disposed) this.onEnd && this.onEnd({ result, stats: this.stats, run: this.run }); }, 0);

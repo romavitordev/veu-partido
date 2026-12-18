@@ -20,6 +20,9 @@ export const FARM = {
   // de 10 a 16 m da vaca, nos caminhos abertos (cada ponto com 3 a 6 m livres, medido)
   spawns: [[42, 7], [54.1, -1.1], [45.7, -15.3], [42, -18], [51.2, -15.2], [38.3, 3.3], [26, -6], [46.9, -18.1]],
   spawnAway: 6,
+  // A JENNIFER MORREU (dono, 2026-12-18: "as ondas restantes vem ainda mais fortes"): quanto a vida e o dano das criaturas
+  // sobem dali até o fim da noite, inclusive os da onda em curso (só o dano). PROPOSTA: os números.
+  mourn: { hp: 1.35, dealt: 1.25, barks: [[0.6, 5], [6.2, 5.5], [12.4, 6.5], [19.6, 5, 'thiago']] }, // barks: [quando (s), quanto tempo na tela, quem fala (sem nada: a Fazendeira)]
   grumble: ['QUEM QUE IRRITOU A MINHA VACA?!', 'LARGA A PEQUENINA!', 'ELES ESTÃO NA JENNIFER!'],
 
   // Props, indicador de vida e câmera ficam neste mesmo layout para uma futura troca de pasto coerente.

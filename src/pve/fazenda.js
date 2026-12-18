@@ -14,6 +14,7 @@ import { Animator } from '../anim/Animator.js';
 import { resolveBody } from '../combat/positioning.js';
 import { distXZ, yawTo } from '../core/util.js';
 import { FARM } from './santoBercoFarmLayout.js';
+import { t } from '../i18n/index.js';
 
 export { FARM } from './santoBercoFarmLayout.js';
 
@@ -53,6 +54,13 @@ export class FarmAct {
     this.buildCow();
     this.buildRing();
     this.buildFazendeira();
+    // RETOMANDO depois que ela morreu: continua morta (antes a fase retomada trazia a vaca de volta)
+    if (d.run.santoBercoJenniferAlive === false) {
+      this.cow.hp = 0;
+      this.cow.state = 'ko';
+      this.dying = 1;
+      d.farmLost = true;
+    }
     this.warnAt = -99;
     this.calming = false;
     this.hayDropped = 0;
@@ -115,7 +123,11 @@ export class FarmAct {
   }
 
   // o que ela diz quando o jogador fala com ela (a cena de pve/scenes.js)
-  talkScene() { return this.say ? this.say.scene : this.day ? 'santo_berco_vila_fazendeira' : 'santo_berco_fazendeira'; }
+  // (com a Jennifer morta, as falas de sempre viram as do LUTO: antes ela dizia "a Pequenina tá viva" com a vaca no chão)
+  talkScene() {
+    if (this.say) return this.say.scene;
+    return (this.day ? 'santo_berco_vila_fazendeira' : 'santo_berco_fazendeira') + (this.cow.alive ? '' : '_luto');
+  }
 
   // a MANHÃ (pve/vila.js): a defesa acabou — o anel some (a vaca não é mais alvo) e ela ganha a fala de dia
   toDay() {
@@ -129,7 +141,7 @@ export class FarmAct {
     if (!this.say || this.say.scene !== scene) return;
     const main = this.say.main;
     this.say = null;
-    if (scene === 'santo_berco_fim' && this.tasks) this.tasks.complete('sb_fazendeira');
+    if (scene.startsWith('santo_berco_fim') && this.tasks) this.tasks.complete('sb_fazendeira');
     if (scene === 'santo_berco_cobras' && this.tasks) this.tasks.complete('sb_conselho', 'Ouvir o conselho da Fazendeira');
     if (main && this.onEndTalk) { const f = this.onEndTalk; this.onEndTalk = null; f(); }
   }
@@ -148,7 +160,7 @@ export class FarmAct {
 
   // a NÉVOA GROSSA vencida: a história só anda falando com ela
   awaitEnd(onDone) {
-    this.say = { scene: 'santo_berco_fim', main: true };
+    this.say = { scene: this.cow.alive ? 'santo_berco_fim' : 'santo_berco_fim_luto', main: true };
     this.onEndTalk = onDone;
     if (this.tasks) {
       // a Jennifer morreu (a fase segue, Dungeon.onFarmLost): a tarefa e a conquista de protegê-la não valem
@@ -314,6 +326,23 @@ export class FarmAct {
     const c = this.cow.chestPos();
     this.w.fx.burst(c, { count: 30, color: 0x1a1a1c, kind: 'smoke', speed: 2, up: 1.5, life: 1.2, size: 0.9, grow: 1 });
     this.d.onFarmLost();
+    this.mourn();
+  }
+
+  // O LAMENTO (dono, 2026-12-18: "deveria ter uma fala da fazendeira quando isso acontece, lamentando"): ela se vira para a
+  // vaca e fala por cima da luta, sem parar o jogo (Dungeon.bark); a última fala avisa que as ondas vêm piores
+  mourn() {
+    const d = this.d;
+    if (this.fazRig) {
+      const F = FARM.fazendeira;
+      this.fazRig.root.rotation.y = yawTo({ x: F.x, z: F.z }, this.cow.pos);
+    }
+    if (this.tasks) { this.tasks.fail('sb_metade'); this.tasks.setMain('sb_jennifer', t('farm.survive')); }
+    FARM.mourn.barks.forEach(([at, time, who = 'fazendeira'], i) => this.w.after(at, () => {
+      if (d.disposed || d.phase === 'dead' || d.dialogue || this.day) return;
+      if (who === 'thiago' && !(d.thiago && d.thiago.rig)) return; // coop em rede: ele não está
+      d.bark(who, t(`farm.mourn.${i + 1}`), time);
+    }));
   }
 
   dropHay(pos) {
@@ -341,6 +370,7 @@ export class FarmAct {
 
   label() {
     const C = this.cow;
+    if (!C.alive) return t('farm.survive');
     return `Proteja a Jennifer (${Math.ceil((C.hp / C.maxHp) * 100)}%)`;
   }
 

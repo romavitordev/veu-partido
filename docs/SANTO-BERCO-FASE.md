@@ -268,6 +268,10 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   MCP, a partir das artes oficiais: a vaca **Jennifer** e os mobs **Vulto**, **Cobra de Lodo**, **Nidere** e
   **Cavalo de Lodo** (o Manancial já existe). Depois do Ato 1 jogável é que se passa ao Ato 2.
 
+- **D31 (2026-12-18) — Jennifer, o Símbolo e as ondas das Minas** (revisa D13, D21 e D26): se a Jennifer morre, a
+  Fazendeira lamenta e as ondas que faltam vêm mais fortes. Quem usa o Símbolo é escolha do jogador (Thiago, ele ou o
+  parceiro do coop); escolhendo a si mesmo, o Thiago insiste e há um duelo de botões: perdeu, ele se sacrifica. As ondas
+  de cada mina crescem com a dificuldade (2 a 5). Por enquanto a escolha acontece na Porta aberta (`pve/simbolo.js`).
 - **Plano do Ato 1 (PROPOSTA, a confirmar item a item — D30):**
   - **Mapa:** `santo_berco_campo_noite`, recortado na Fazenda (norte do Campo: os dois celeiros, as plantações e a
     borda da mata atrás, onde já está o banco de névoa). A vaca fica no pasto entre os celeiros; o celeiro grande é o

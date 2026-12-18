@@ -18,12 +18,15 @@
 // quem fala nas cenas sem ser do elenco jogável: o nome é uma chave de tradução; o retrato, `portraits[id]` (pve/flow.js)
 export const SPEAKERS = {
   fazendeira: { name: 'npc.fazendeira', color: '#c8b070' },
-  // a VILA DE DIA (pve/vila.js): o Ferreiro (o retrato do elenco), o Doutor (sem modelo: sem retrato) e o Minerador (retrato do minerador.glb, pve/flow.js)
+  // a VILA DE DIA (pve/vila.js): o Ferreiro (o retrato do elenco), o Doutor (retrato do doutor.glb) e o Minerador (retrato do minerador.glb, pve/flow.js)
   ferreiro: { name: 'npc.ferreiro', color: '#8e9096' },
   doutor: { name: 'npc.doutor', color: '#9ad8b0' },
   minerador: { name: 'npc.minerador', color: '#e0a060' },
   // o PORTEIRO nas Minas (pve/minas.js): a verdade depois da luta e as dicas do enigma (retrato do porteiro.glb, pve/flow.js)
   porteiro: { name: 'npc.porteiro', color: '#9ad8b0' },
+  // o THIAGO, o companheiro da fase (pve/thiago.js): fala nas conversas da fase inteira (dono, 2026-12-18: "Thiago tem
+  // que ter fala nos dialogos tambem") e na escolha do Símbolo. No coop em rede ele não anda junto: Dungeon.startScene tira
+  thiago: { name: 'npc.thiago', color: '#e0b84a' },
 };
 
 export const SCENES = [
@@ -41,6 +44,7 @@ export const SCENES = [
       { who: 'fazendeira', key: 'scene.santo_berco_abertura.2' },
       { who: 'fazendeira', key: 'scene.santo_berco_abertura.3' },
       { who: 'player', key: 'scene.santo_berco_abertura.4' },
+      { who: 'thiago', key: 'scene.santo_berco_abertura.7' },
       { who: 'team', key: 'scene.santo_berco_abertura.5', if: 'team' },
       { who: 'fazendeira', key: 'scene.santo_berco_abertura.6' },
     ],
@@ -52,6 +56,7 @@ export const SCENES = [
     lines: [
       { who: 'fazendeira', key: 'scene.santo_berco_cobras.1' },
       { who: 'player', key: 'scene.santo_berco_cobras.2' },
+      { who: 'thiago', key: 'scene.santo_berco_cobras.3' },
     ],
   },
   {
@@ -61,6 +66,7 @@ export const SCENES = [
     lines: [
       { who: 'fazendeira', key: 'scene.santo_berco_fim.1' },
       { who: 'fazendeira', key: 'scene.santo_berco_fim.2' },
+      { who: 'thiago', key: 'scene.santo_berco_fim.4' },
       { who: 'player', key: 'scene.santo_berco_fim.3' },
     ],
   },
@@ -85,6 +91,7 @@ export const SCENES = [
     lines: [
       { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro.1' },
       { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro.2' },
+      { who: 'thiago', key: 'scene.santo_berco_vila_ferreiro.4' },
       { who: 'player', key: 'scene.santo_berco_vila_ferreiro.3' },
     ],
   },
@@ -101,6 +108,7 @@ export const SCENES = [
     lines: [
       { who: 'doutor', key: 'scene.santo_berco_vila_doutor.1' },
       { who: 'doutor', key: 'scene.santo_berco_vila_doutor.2' },
+      { who: 'thiago', key: 'scene.santo_berco_vila_doutor.3' },
     ],
   },
   {
@@ -118,6 +126,7 @@ export const SCENES = [
       { who: 'minerador', key: 'scene.santo_berco_vila_minerador.2' },
       { who: 'minerador', key: 'scene.santo_berco_vila_minerador.3' },
       { who: 'player', key: 'scene.santo_berco_vila_minerador.4' },
+      { who: 'thiago', key: 'scene.santo_berco_vila_minerador.5' },
     ],
   },
   // AS MINAS (pve/minas.js): o Minerador para na entrada de cada mina e explica o cristal dela (dono, 2026-12-13:
@@ -125,6 +134,7 @@ export const SCENES = [
   { id: 'santo_berco_minas_verde', dungeon: 'santo_berco', after: { kind: 'talk', count: 16 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.2' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_verde.5' },
     { who: 'minerador', key: 'scene.santo_berco_minas_verde.3' },
     { who: 'player', key: 'scene.santo_berco_minas_verde.4' },
   ] },
@@ -133,11 +143,13 @@ export const SCENES = [
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.2' },
     { who: 'player', key: 'scene.santo_berco_minas_vermelha.3' },
     { who: 'minerador', key: 'scene.santo_berco_minas_vermelha.4' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_vermelha.5' },
   ] },
   { id: 'santo_berco_minas_azul', dungeon: 'santo_berco', after: { kind: 'talk', count: 18 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_azul.2' },
     { who: 'player', key: 'scene.santo_berco_minas_azul.3' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_azul.4' },
   ] },
   // o aviso antes do MINI CHEFE da mina azul (dono, 2026-12-13: "precisa de dialogo do minerador falando para tomar
   // cuidado com ele"): o som de aspirador (ep. 13), o rosto e o ar (D10); a pedra vermelha fica de dica (D10, o fim dele)
@@ -146,6 +158,7 @@ export const SCENES = [
     { who: 'minerador', key: 'scene.santo_berco_minas_succ.2' },
     { who: 'player', key: 'scene.santo_berco_minas_succ.3' },
     { who: 'minerador', key: 'scene.santo_berco_minas_succ.4' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_succ.6' },
     { who: 'minerador', key: 'scene.santo_berco_minas_succ.5' },
   ] },
   // A VERDADE (cânone, ep. 13; D20; reescrita em 2026-12-17 pelo pedido do dono): depois da luta o Porteiro conta que foi Manancial, que libertou o Ajudante e o
@@ -155,14 +168,61 @@ export const SCENES = [
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.2' },
     { who: 'player', key: 'scene.santo_berco_minas_verdade.3' },
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.4' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_verdade.8' },
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.5' },
     { who: 'player', key: 'scene.santo_berco_minas_verdade.6' },
     { who: 'porteiro', key: 'scene.santo_berco_minas_verdade.7' },
   ] },
+  // A ESCOLHA DO SÍMBOLO (pve/simbolo.js, dono 2026-12-18). 'bearer' = o jogador que se ofereceu (Dungeon.speakerOf)
+  { id: 'santo_berco_simbolo', dungeon: 'santo_berco', after: { kind: 'talk', count: 22 }, lines: [
+    { who: 'porteiro', key: 'scene.santo_berco_simbolo.1' },
+    { who: 'porteiro', key: 'scene.santo_berco_simbolo.2' },
+    { who: 'player', key: 'scene.santo_berco_simbolo.3' },
+    { who: 'porteiro', key: 'scene.santo_berco_simbolo.4' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo.5' },
+  ] },
+  { id: 'santo_berco_simbolo_thiago', dungeon: 'santo_berco', after: { kind: 'talk', count: 23 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_simbolo_thiago.1' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_thiago.2' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_thiago.3' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_thiago.4' },
+  ] },
+  { id: 'santo_berco_simbolo_insiste', dungeon: 'santo_berco', after: { kind: 'talk', count: 24 }, lines: [
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_insiste.1' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_insiste.2' },
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_insiste.3' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_insiste.4' },
+  ] },
+  { id: 'santo_berco_simbolo_perdeu', dungeon: 'santo_berco', after: { kind: 'talk', count: 25 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_perdeu.1' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_perdeu.2' },
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_perdeu.3' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_perdeu.4' },
+  ] },
+  { id: 'santo_berco_simbolo_venceu', dungeon: 'santo_berco', after: { kind: 'talk', count: 26 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_venceu.1' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_venceu.2' },
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_venceu.3' },
+  ] },
+  { id: 'santo_berco_simbolo_dupla', dungeon: 'santo_berco', after: { kind: 'talk', count: 27 }, lines: [ // coop em rede, sem o Thiago
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_dupla.1' },
+    { who: 'porteiro', key: 'scene.santo_berco_simbolo_dupla.2' },
+  ] },
+  // A JENNIFER MORREU (pve/fazenda.js talkScene): as falas da Fazendeira de luto
+  { id: 'santo_berco_fim_luto', dungeon: 'santo_berco', after: { kind: 'talk', count: 28 }, lines: [
+    { who: 'fazendeira', key: 'scene.santo_berco_fim_luto.1' },
+    { who: 'thiago', key: 'scene.santo_berco_fim_luto.5' },
+    { who: 'fazendeira', key: 'scene.santo_berco_fim_luto.2' },
+    { who: 'player', key: 'scene.santo_berco_fim_luto.3' },
+    { who: 'fazendeira', key: 'scene.santo_berco_fim_luto.4' },
+  ] },
+  { id: 'santo_berco_fazendeira_luto', dungeon: 'santo_berco', after: { kind: 'talk', count: 29 }, lines: [{ who: 'fazendeira', key: 'scene.santo_berco_fazendeira_luto.1' }] },
+  { id: 'santo_berco_vila_fazendeira_luto', dungeon: 'santo_berco', after: { kind: 'talk', count: 30 }, lines: [{ who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira_luto.1' }] },
   { id: 'santo_berco_minas_pretos', dungeon: 'santo_berco', after: { kind: 'talk', count: 19 }, lines: [
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.1' },
     { who: 'minerador', key: 'scene.santo_berco_minas_pretos.2' },
     { who: 'player', key: 'scene.santo_berco_minas_pretos.3' },
+    { who: 'thiago', key: 'scene.santo_berco_minas_pretos.4' },
   ] },
   {
     id: 'espreitador_copias',

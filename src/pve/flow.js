@@ -487,6 +487,14 @@ export function createPveFlow(ctx) {
       try { Object.assign(portraits, renderPortraits([{ id: 'porteiro', name: 'O Porteiro', model: 'porteiro', color: '#9ad8b0' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Porteiro', e); }
     }
+    if ((D.models || []).includes('doutor') && !portraits.doutor && isModelLoaded('doutor')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'doutor', name: 'O Doutor', model: 'doutor', color: '#9ad8b0' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Doutor', e); }
+    }
+    if ((D.models || []).includes('thiago') && !portraits.thiago && isModelLoaded('thiago')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'thiago', name: 'Thiago', model: 'thiago', color: '#e0b84a' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Thiago', e); }
+    }
     // fase sem chefe único (o Samhain): três Assombrações juntas, cada uma com uma máscara
     if (!D.boss && D.waves && D.waves.foes === 'samhain' && !portraits._samhain) {
       try {
@@ -624,7 +632,7 @@ export function createPveFlow(ctx) {
     }
     const bossCls = won ? 'done' : s.boss ? 'here' : '';
     segs.push(`<i class="boss ${bossCls}" title="${esc(D.bossName || 'Chefe')}">☠</i>`);
-    const where = won ? (D.wonText ? esc(D.wonText) : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
+    const where = won ? (s.farmLost ? 'A noite passou, mas a Jennifer não' : D.wonText ? esc(D.wonText) : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
     let recTxt = 'sem recorde ainda';
     if (recordNew) recTxt = record ? `antes ${fmtTime(record)}` : 'primeira vitória';
     else if (record) recTxt = `recorde ${fmtTime(record)}`;
@@ -633,6 +641,7 @@ export function createPveFlow(ctx) {
       tile('TEMPO', fmtTime(s.time), `time ${recordNew ? 'rec' : ''}`, recTxt),
       tile(esc((D.killsLabel || 'Devorados').toUpperCase()), s.kills || 0),
       ...(D.killsLabel ? [] : [tile('CÓPIAS', s.copias || 0)]),
+      ...(s.simbolo ? [tile('LEVA O SÍMBOLO', esc(s.simbolo))] : []),
       tile('BAÚS', s.chests || 0),
       tile('MOEDAS', `+${s.coins || 0}`, 'coin'),
       tile('DANO', Math.round(s.damage || 0)),

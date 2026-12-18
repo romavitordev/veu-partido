@@ -2131,6 +2131,26 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 2, thick: 7, color: '#6a4a30' },
     mouth: { mouthW: 14, smile: 0.1 },
   }),
+  // ---------------- O DOUTOR (Luzidio, Santo Berço — a graphic novel Pt.2 e a miniatura): pele cinza, olhos todo pretos,
+  // os dois ARCOS pretos que saem de baixo dos olhos e a faixa da boca ao queixo (wiki); a boca caída de mal-humorado
+  face_doutor: face((g) => {
+    g.strokeStyle = 'rgba(12,12,14,0.94)';
+    g.lineCap = 'round';
+    g.lineWidth = 8;
+    for (const s of [-1, 1]) {
+      g.beginPath(); g.moveTo(CX + s * 40, EYE_Y + 12); g.quadraticCurveTo(CX + s * 74, EYE_Y + 34, CX + s * 60, EYE_Y + 84); g.stroke();
+    }
+    g.lineWidth = 7;
+    g.beginPath(); g.moveTo(CX, MOUTH_Y + 12); g.lineTo(CX, MOUTH_Y + 44); g.stroke();
+    g.strokeStyle = 'rgba(60,66,66,0.55)'; // ~50 anos: o sulco do nariz à boca
+    g.lineWidth = 2.5;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 17, MOUTH_Y - 18); g.quadraticCurveTo(CX + s * 25, MOUTH_Y - 6, CX + s * 23, MOUTH_Y + 6); g.stroke(); }
+  }, {
+    skin: '#9aa0a0',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.0 },
+    brow: { angry: 3, thick: 5, color: '#1c1a1a' },
+    mouth: { mouthW: 14, smile: -0.6 },
+  }),
   // ---------------- O PORTEIRO (Luzidio, Santo Berço — a arte do Livro de Regras e a graphic novel): pele cinza, olhos
   // todo pretos, uma faixa de cada olho descendo meio curva para a bochecha e uma terceira da boca até o queixo (wiki);
   // simpático: o sorriso de canto
