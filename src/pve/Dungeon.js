@@ -1399,6 +1399,7 @@ export class Dungeon {
     const r = { dungeon: this.D.id, part, wave, pendingUps: this.pendingUps || 0 };
     if (this.village) r.houses = this.village.houses.map((h) => [Math.round(h.hp), h.villagers, h.visitors, h.state === 'ko' ? 1 : 0]);
     if (this.villagersLeft !== undefined) r.villagersLeft = this.villagersLeft;
+    if (part === 'minas') r.minas = this.minas ? this.minas.saveState() : this.minasSaved || null; // onde na caverna (pve/minas.js)
     this.run.resume = r;
     if (this.onCheckpoint) this.onCheckpoint();
   }
@@ -1612,6 +1613,7 @@ export class Dungeon {
   // código; o grupo começa na boca com o Minerador na frente. Retomando (o jogo fechou lá dentro), entra direto aqui.
   startMinas({ resume = false } = {}) {
     if (this.minas || this.disposed) return;
+    this.minasSaved = resume ? this.run?.resume?.minas || null : null;
     this.checkpoint('minas');
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 0.8);
@@ -1636,10 +1638,13 @@ export class Dungeon {
       if (this.enemy) this.enemy.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * WAVE_FOES.dealt, taken: 1 };
       this.minas = new MinasAct(this);
       this.minas.setupTasks(this.tasks);
-      const S = MINAS.start;
+      const back = resume ? this.minas.restore(this.minasSaved) : null; // volta para onde parou na caverna
+      const S = back || MINAS.start;
       this.placePlayers(S.x, 0, S.z, S.yaw);
       for (const p of this.players) p.pos.y = w.arena.terrain ? w.arena.terrain.heightAt(p.pos.x, p.pos.z) : 0;
       this.revivePlayers();
+      if (resume) this.pveHud.hint(null); // o aviso das ondas da Fazenda não vale aqui
+      if (back) back.after();
       for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
       this.waveObjective();
       this.pveHud.fade(false, 1.0);

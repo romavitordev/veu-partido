@@ -1,5 +1,13 @@
 # Registro administrativo de alterações
 
+## v7.1.2 — Paredes de Pedra e o Save das Minas
+
+- Lançada em 2026-12-18. Pedidos do dono: o save voltava para a entrada da caverna, e dava para andar pelas salas sem o Minerador.
+- `pve/minasWalls.js` (novo): `GATES` (5 paredes), `openRects` (a área andável por trecho; é ela que segura o jogador, não as pedras), `RockWall` e `minasFromScenes` (recupera saves sem o ponto gravado, pelas cenas vistas).
+- `pve/minas.js`: `saveState`/`restore`, `breakWall` (3 picaretadas) e `checkpoint('minas')` a cada onda, parede, Porta, traição, queda do Minerador e verdade.
+- `pve/Dungeon.js`: `run.resume.minas` guarda o ponto; `startMinas` o devolve ao retomar.
+- 3 falas novas nos 13 idiomas. Não testado no coop. Teste novo: `tests/minasParedes.test.js`.
+
 ## v7.1.1 — O Porteiro e a Traição do Minerador
 
 - Lançada em 2026-12-18. Correção urgente: na 7.1.0 não dava para terminar as Minas.

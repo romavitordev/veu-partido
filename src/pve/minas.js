@@ -17,6 +17,7 @@ import * as THREE from 'three';
 import { DoorPuzzle, DOOR_PUZZLE } from './doorPuzzle.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PorteiroReveal } from './minasReveal.js';
+import { GATES, BREAK, RockWall, openRects, minasFromScenes } from './minasWalls.js';
 import { blocksPointGeneric } from '../combat/positioning.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
@@ -51,6 +52,7 @@ const ROOMS = [
   { zone: 'subida', x0: 62, x1: 70, z0: 42, z1: 68 }, // o corredor para o fundo
   { zone: 'pretos', x0: 58, x1: 86, z0: 22, z1: 44 },
 ];
+export { ROOMS as MINAS_ROOMS, ROUTE as MINAS_ROUTE }; // para os testes
 const DOOR = { x: 72, z: 71 }; // na parede leste do túnel, de frente para quem chega (−x)
 
 // o que cada sala muda: a névoa (cor e densidade), a cor da rocha e do chão, e o que o Minerador diz ao chegar
@@ -70,7 +72,7 @@ const ZONES = {
 // ser vista
 const ROUTE = [
   [10, 5], [19, 10], [19, 18.5], [19, 33], [22, 38], [34, 38], [42, 31], [45, 39], [45, 46], [38, 52], [31, 58],
-  [29, 65], [31, 72], [40, 76], [54, 72], [64, 71], [69, 71.8], [66, 62], [66, 48], [66, 38],
+  [29, 67.4], [31, 72], [40, 76], [54, 72], [64, 71], [69, 71.8], [66, 62], [66, 48], [66, 38],
 ];
 const DOOR_STOP = 16;
 // as PARADAS PARA CONVERSAR (o índice do ponto do caminho → a mina que ele explica): na entrada de cada uma
@@ -188,6 +190,7 @@ export const MINAS = {
 };
 
 const W = (x, z) => ({ x: O.x + x, z: O.z + z });
+const worldRects = (open) => openRects(ROOMS, open).map((r) => ({ minX: O.x + r.x0, maxX: O.x + r.x1, minZ: O.z + r.z0, maxZ: O.z + r.z1 }));
 const roomAt = (lx, lz) => ROOMS.find((r) => lx > r.x0 && lx < r.x1 && lz > r.z0 && lz < r.z1) || null;
 // a altura do chão (local): a entrada em cima, a escada em rampa e o resto embaixo
 function floorLocal(lx, lz) {
@@ -982,6 +985,11 @@ export class MinasAct {
     // a sanidade máxima que os cristais verdes já levaram nesta tentativa (volta no "continuar")
     const lost = (d.run && d.run.minasSanLost) || [];
     d.players.forEach((p, i) => { p.minasBaseSan = p.maxEnergy; if (lost[i]) { p.maxEnergy = Math.max(p.maxEnergy * CRYSTAL_FX.green.floor, p.maxEnergy * (1 - lost[i])); p.energy = Math.min(p.energy, p.maxEnergy); } });
+    // AS PAREDES DE PEDRA entre as salas (pve/minasWalls.js): o Minerador derruba uma de cada vez
+    this.open = 0;
+    this.wallTex = rockTexture();
+    this.walls = GATES.map((g) => new RockWall(g, { origin: O, map: this.wallTex, color: ZONES[g.zone].rock, group: this.group }));
+    this.A.bounds.rects = worldRects(0);
     // a Porta (o ponto de examinar)
     const Dp = this.A.door || { ...W(DOOR.x - 1.4, DOOR.z), y: 0 };
     this.door = { id: 'porta', name: 'a Porta', pos: new THREE.Vector3(Dp.x, 0, Dp.z), isTalker: true, host: this, reach: 2.6 };
@@ -1037,6 +1045,101 @@ export class MinasAct {
     T.setMain('sb_minas_porta', tm('Siga o Minerador pela caverna até a Porta'));
   }
 
+  // O PONTO DE RETOMADA (Dungeon.checkpoint): as paredes abertas, as minas limpas, a onda em curso, a Porta vista, o
+  // Minerador caído e a verdade contada. rooms: true = limpa; número = ondas já vencidas
+  saveState() {
+    const rooms = {};
+    for (const [z, run] of Object.entries(this.roomRuns)) rooms[z] = run.complete ? true : Math.max(0, run.wave - (this.fighting(z) ? 1 : 0));
+    return { open: this.open, wi: this.guide.wi, rooms, succ: this.talked.has('succ'), doorSeen: this.doorSeen, boss: !!this.bossDown, truth: !!this.truthDone };
+  }
+
+  // volta ao ponto salvo; devolve onde o grupo aparece ({ x, z, yaw }). Sem ponto (save antigo), vale o que as cenas vistas dizem
+  restore(saved) {
+    const R = saved || minasFromScenes(this.d.run?.scenes);
+    if (!R || (!R.open && !R.wi)) return null;
+    const G = this.guide;
+    this.open = Math.min(GATES.length, R.open || 0);
+    this.walls.slice(0, this.open).forEach((q) => q.settle());
+    this.A.bounds.rects = worldRects(this.open);
+    for (const [z, n] of Object.entries(R.rooms || {})) {
+      this.talked.add(z);
+      this.seen.add(z);
+      const waves = caveWaves(z, this.d.run?.difficulty, this.d.players.length);
+      this.roomRuns[z] = { waves, wave: n === true ? waves.length : Math.min(n, waves.length - 1), nextAt: 0, complete: n === true };
+    }
+    if (R.succ) this.talked.add('succ');
+    if (R.doorSeen) {
+      this.doorSeen = true;
+      this.A.lightPanel?.();
+      if (this.tasks) { this.tasks.complete('sb_minas_porta'); this.tasks.setMain('sb_minas_pretos', tm('Siga o Minerador até os cristais pretos')); }
+    }
+    // o Minerador no ponto dele do caminho (ou antes da parede que ainda está de pé)
+    const shut = GATES[this.open];
+    G.wi = Math.min(R.wi || 0, shut ? shut.to : ROUTE.length - 1);
+    const at = shut && G.wi === shut.to ? shut.stand : ROUTE[G.wi];
+    const from = ROUTE[Math.max(0, G.wi - 1)];
+    const g = W(at[0], at[1]);
+    G.pos.set(g.x, minasFloor(g.x, g.z), g.z);
+    G.rig.root.position.copy(G.pos);
+    const L = Math.hypot(from[0] - at[0], from[1] - at[1]) || 1;
+    let S = W(at[0] + ((from[0] - at[0]) / L) * 2.4, at[1] + ((from[1] - at[1]) / L) * 2.4);
+    let look = G.pos;
+    if (R.boss) {
+      this.talked.add('pretos');
+      this.ended = this.bossDown = true;
+      this.playGuide('ko');
+      this.helmet.intensity = 4;
+      if (this.tasks) { this.tasks.complete('sb_minas_pretos'); this.tasks.complete('sb_minas_boss'); }
+    }
+    if (R.truth) { look = this.door.pos; S = { x: look.x - 3.2, z: look.z }; }
+    const yaw = Math.atan2(look.x - S.x, look.z - S.z);
+    G.yaw = yaw + Math.PI;
+    G.rig.root.rotation.y = G.yaw;
+    return { x: S.x, z: S.z, yaw, after: () => { if (R.boss) this.porteiroComes(R.truth); if (R.truth) this.afterTruth(); } };
+  }
+
+  // o Minerador diante da parede: três picaretadas, e ela vem abaixo
+  breakWall(dt) {
+    const B = this.breaking;
+    const G = this.guide;
+    const q = this.walls[this.open];
+    const n = Math.floor(B.t / BREAK.every);
+    const was = B.t;
+    B.t += dt;
+    if (B.n !== n) { B.n = n; G.clip = null; this.playGuide(n === BREAK.hits - 1 ? 'slash_finisher' : 'slash_d'); }
+    const at = n * BREAK.every + BREAK.at;
+    if (was < at && B.t >= at) {
+      const last = n >= BREAK.hits - 1;
+      this.w.audio?.play?.('axeHit', { volume: 0.9 });
+      this.w.cameraRig?.shake?.(last ? 0.4 : 0.14, last ? 0.6 : 0.25);
+      this.w.fx.burst(q.hitAt.clone(), { count: 12, color: 0xffb060, speed: 3.2, life: 0.3, size: 0.12 });
+      this.w.fx.burst(q.hitAt.clone(), { count: last ? 46 : 14, color: 0x6a6056, kind: 'smoke', speed: last ? 3.4 : 1.6, up: 0.8, life: last ? 1.2 : 0.6, size: last ? 0.9 : 0.5 });
+      if (last) {
+        q.fall();
+        this.w.audio?.play?.('impact', { volume: 1, pitch: 0.55 });
+        this.open++;
+        this.A.bounds.rects = worldRects(this.open);
+        this.d.checkpoint('minas');
+      } else q.hit();
+    }
+    if (B.t >= BREAK.hits * BREAK.every) {
+      this.breaking = null;
+      G.clip = null;
+      G.moving = false;
+      G.anim?.play('idle', { blend: 0.2 });
+    }
+  }
+
+  updateWalls(dt) {
+    for (const q of this.walls) if (q.t < BREAK.fall) q.update(dt);
+    // encostou numa parede antes da hora: a explicação (uma vez)
+    const g = GATES[this.open];
+    if (!g || this.breaking || this.warned.has('parede')) return;
+    const c = this.walls[this.open].center;
+    const p = this.d.player;
+    if (p && Math.hypot(p.pos.x - c.x, p.pos.z - c.z) < 4.5 && Math.hypot(this.guide.pos.x - c.x, this.guide.pos.z - c.z) > 7) this.warn('parede', 'Pedras fecham a passagem. Só a picareta do Minerador abre caminho, depois que a mina estiver limpa.');
+  }
+
   // a Porta só enquanto não foi vista; o Minerador conversa sozinho, nas paradas (TALKS)
   // depois da luta: o PORTEIRO conta a verdade (cena) e a Porta volta a ser examinável, agora com o enigma (D20)
   talkers() {
@@ -1066,13 +1169,14 @@ export class MinasAct {
     const done = this.pending;
     this.talked.add(done);
     this.pending = null;
-    if (PACKS[done]) this.spawnPack(done);
+    if (PACKS[done] && !this.roomRuns[done]) this.spawnPack(done);
     if (done === 'succ') this.spawnPack('azul'); // o aviso foi dado: o Succ sai do fundo da sala
     // A TRAIÇÃO (D19, fiel ao ep. 13; pve/minasReveal.js): alguém risca a pedra preta, é o Porteiro gravando o Símbolo com
     // a faca; o grupo se vira para ele e o Minerador ataca pelas costas
     if (done === 'pretos' && !this.ended) {
       this.ended = true;
       this.departing = true;
+      this.d.checkpoint('minas'); // saiu no meio da luta: volta para a traição
       this.reveal = new PorteiroReveal(this, () => { this.reveal = null; this.startMineradorBoss(); });
     }
   }
@@ -1098,6 +1202,7 @@ export class MinasAct {
     this.d.hud.callout(tm(wave.name) + (wave.count ? ` · ${wave.count}` : ''), '#ff6a3a');
     if (wave.say) this.say(wave.say, 6);
     this.d.waveObjective();
+    this.d.checkpoint('minas'); // com a onda já na sala: ela é a que recomeça
   }
 
   updateRoomWaves() {
@@ -1110,7 +1215,7 @@ export class MinasAct {
       // antes do mini chefe, a conversa (o Minerador avisa do Succ, com o retrato); sem cena no coop em rede
       if (next && next.boss && !this.talked.has(next.boss)) { this.startTalk(next.boss); if (this.pending) continue; }
       if (next) this.spawnPack(zone);
-      else { run.complete = true; this.d.waveObjective(); }
+      else { run.complete = true; this.d.waveObjective(); this.d.checkpoint('minas'); }
     }
   }
 
@@ -1394,6 +1499,7 @@ export class MinasAct {
   examineDoor() {
     if (this.doorSeen) return;
     this.doorSeen = true;
+    this.d.checkpoint('minas');
     if (this.A.lightPanel) this.A.lightPanel();
     this.callout('O CARTÃO ACENDE O SÍMBOLO ESPIRAL', '#6dff9a');
     this.say('Falta a combinação. Minerador: antes de abrir isso, venham ver uma coisa. Os cristais pretos ficam logo ali.', 9);
@@ -1444,14 +1550,14 @@ export class MinasAct {
   }
 
   // O PORTEIRO sai do fundo da sala preta depois da luta (D19/D20): fica parado ali até a equipe falar com ele
-  porteiroComes() {
+  porteiroComes(quiet = false) {
     if (this.porteiroT || this.d.disposed) return;
     const B = this.guide.pos;
     const pos = this.freeSpot(B, 2.6);
     this.porteiroT = { id: 'porteiro', name: 'o Porteiro', pos, isTalker: true, host: this, reach: 2.6 }; // sem isTalker o Dungeon.interact ignora o botão
     this.porteiroHideT = 0;
     this.showPorteiro(pos, this.d.player.pos);
-    this.d.bark('porteiro', tm('Acabou. Ele não levanta mais. Venham falar comigo antes que alguém da vila desça.'), 5);
+    if (!quiet) this.d.bark('porteiro', tm('Acabou. Ele não levanta mais. Venham falar comigo antes que alguém da vila desça.'), 5);
     if (this.tasks) { this.tasks.complete('sb_minas_boss'); this.tasks.setMain('sb_minas_verdade', tm('Fale com o Porteiro')); }
     this.d.waveObjective();
   }
@@ -1488,6 +1594,7 @@ export class MinasAct {
   // a verdade contada: o Porteiro vai com a equipe até a Porta e sabe a combinação
   afterTruth() {
     this.truthDone = true;
+    this.d.checkpoint('minas');
     const D = this.door.pos;
     const to = new THREE.Vector3(D.x - 0.4, minasFloor(D.x - 0.4, D.z + 1.8), D.z + 1.8); // ao lado da Porta (D.x + 1,4 era dentro da parede)
     this.porteiroT.pos.copy(to);
@@ -1551,18 +1658,36 @@ export class MinasAct {
     const G = this.guide;
     const near = this.nearestPlayer(G.pos);
     const last = this.doorSeen ? ROUTE.length - 1 : DOOR_STOP;
-    const goal = W(ROUTE[G.wi][0], ROUTE[G.wi][1]);
+    if (this.breaking) { this.breakWall(dt); G.anim?.update(dt); return; }
+    // a próxima parede no caminho: ele para diante dela, espera o grupo e a derruba
+    const gate = GATES[this.open];
+    const blocked = !!gate && G.wi >= gate.to;
+    const to = blocked ? gate.stand : ROUTE[G.wi];
+    const goal = W(to[0], to[1]);
     let dx = goal.x - G.pos.x;
     let dz = goal.z - G.pos.z;
     let dist = Math.hypot(dx, dz);
     // chegou numa PARADA: espera o grupo e conversa antes de seguir
-    const stop = TALKS[G.wi];
+    if (blocked && dist < 0.25 && near.d < MINAS.lead && !this.d.dialogue && !this.d.sceneQ && !this.d.partSwap) {
+      const a = Math.atan2(-this.walls[this.open].out.x, -this.walls[this.open].out.z);
+      G.yaw = turn(G.yaw, a, dt * 7);
+      G.rig.root.rotation.y = G.yaw;
+      if (Math.cos(G.yaw - a) > 0.99) {
+        this.breaking = { t: 0, n: -1 };
+        this.say(this.open ? 'Minerador: Desabou de novo. Afastem-se, que essa é com a picareta.' : 'Minerador: Essa passagem vive desabando. Afastem-se, que eu abro.', 4);
+      }
+      if (G.moving) { G.moving = false; G.anim?.play('idle', { blend: 0.2 }); }
+      G.anim?.update(dt);
+      return;
+    }
+    const stop = blocked ? null : TALKS[G.wi];
     const waiting = dist < 0.25 && stop && (!this.talked.has(stop) || !this.roomRuns[stop]?.complete);
     if (waiting && !this.talked.has(stop) && near.d < 4.5 && !this.pending && !this.d.dialogue && !this.d.sceneQ && !this.d.partSwap) this.startTalk(stop);
     // chegou no ponto: segue para o próximo só com o grupo perto
-    if (dist < 0.25 && !waiting && G.wi < last && near.d < MINAS.lead) {
+    if (dist < 0.25 && !waiting && !blocked && G.wi < last && near.d < MINAS.lead) {
       G.wi++;
-      const nx = W(ROUTE[G.wi][0], ROUTE[G.wi][1]);
+      const on = GATES[this.open] && G.wi >= GATES[this.open].to ? GATES[this.open].stand : ROUTE[G.wi];
+      const nx = W(on[0], on[1]);
       dx = nx.x - G.pos.x;
       dz = nx.z - G.pos.z;
       dist = Math.hypot(dx, dz);
@@ -1600,7 +1725,7 @@ export class MinasAct {
       if (!this.seen.has(z)) {
         this.seen.add(z);
         if (Z.name) this.callout(Z.name, Z.light ? `#${Z.light.toString(16).padStart(6, '0')}` : '#ffd84a');
-        if (Z.say && !Object.values(TALKS).includes(z)) this.say(Z.say, 8); // nas minas quem explica é a conversa da parada
+        if (Z.say && !this.ended && !Object.values(TALKS).includes(z)) this.say(Z.say, 8); // nas minas quem explica é a conversa da parada
       }
       if (z === 'pretos' && !this.doorSeen) this.say('Minerador: a Porta primeiro. Ela fica no fim do túnel, para trás.', 6);
     }
@@ -1618,9 +1743,10 @@ export class MinasAct {
     this.t += dt;
     if (this.boss) { this.fight?.update(dt); this.updateBossDrag(dt); this.updateBossBody(dt); this.updatePorteiro(); }
     else if (!this.ended) this.updateGuide(dt); // depois da traição ele não guia mais (nem levanta de morto)
-    if (this.boss === null && this.ended && !this.bossDown && !this.reveal) this.bossDown = true;
+    if (this.boss === null && this.ended && !this.bossDown && !this.reveal) { this.bossDown = true; this.d.checkpoint('minas'); }
     if (this.bossDown && this.guide.anim) this.guide.anim.update(dt);
     if (this.porteiro?.anim) this.porteiro.anim.update(dt);
+    this.updateWalls(dt);
     this.updateHealGem(dt);
     this.updateRoomWaves();
     this.updateSucc(dt);
@@ -1799,6 +1925,8 @@ export class MinasAct {
     const PR = this.porteiro?.rig;
     if (PR && !PR.placeholder) { try { disposeClonedRig(PR.root); } catch { /* já liberado */ } }
     if (this.healGem) { this.healGem.gem.geometry.dispose(); this.healGem.gem.material.dispose(); }
+    for (const q of this.walls) q.dispose();
+    this.wallTex.dispose();
     this.door.mark.material.map.dispose();
     this.door.mark.material.dispose();
     this.door.glow.geometry.dispose();

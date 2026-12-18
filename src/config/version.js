@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.1.1';
+export const VERSION = '7.1.2';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.1.2',
+    date: '2026-12-18',
+    title: 'Paredes de Pedra e o Save das Minas',
+    items: [
+      "SAVE NAS MINAS: continuar a fase volta para onde você parou na caverna, e não mais para a entrada: minas já vencidas, onda em curso, Porta, Minerador derrotado e conversa com o Porteiro. Tentativas antigas paradas nas Minas também voltam para perto de onde estavam.",
+      "PAREDES DE PEDRA: desmoronamentos fecham a passagem de uma sala para a outra. Com a mina limpa, o Minerador vem e derruba a parede com a picareta.",
+      "CORREÇÕES: o aviso da névoa da Fazenda não aparece mais ao continuar direto nas Minas.",
+    ],
+  },
   {
     v: '7.1.1',
     date: '2026-12-18',

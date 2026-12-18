@@ -2,6 +2,12 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.1.2 — Paredes de Pedra e o Save das Minas
+
+- **SAVE NAS MINAS:** continuar a fase volta para onde você parou na caverna, e não mais para a entrada: minas já vencidas, onda em curso, Porta, Minerador derrotado e conversa com o Porteiro. Tentativas antigas paradas nas Minas também voltam para perto de onde estavam.
+- **PAREDES DE PEDRA:** desmoronamentos fecham a passagem de uma sala para a outra. Com a mina limpa, o Minerador vem e derruba a parede com a picareta.
+- **CORREÇÕES:** o aviso da névoa da Fazenda não aparece mais ao continuar direto nas Minas.
+
 ## v7.1.1 — O Porteiro e a Traição do Minerador
 
 - **PORTEIRO:** depois de vencer o Minerador, falar com o Porteiro volta a funcionar. Antes o botão não fazia nada, e não dava para chegar ao enigma da Porta.

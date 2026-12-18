@@ -201,6 +201,10 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   Refeita em 2026-12-18 (`pve/minasReveal.js`): o Minerador ouve alguém riscando a pedra, o Porteiro grava o Símbolo
   Espiral nela com a faca suja de sangue para impedir a hipnose, avisa o grupo, e aí o Minerador ataca.
 
+- **D32 (2026-12-18) — Paredes de pedra e retomada (pedido do dono):** cinco desmoronamentos fecham a verde, a vermelha,
+  a azul, o túnel da Porta e a subida dos cristais pretos. Com a mina limpa, o Minerador vai até a parede, espera o grupo
+  e a derruba em três picaretadas (`pve/minasWalls.js`). A caverna salva o ponto a cada onda, parede e cena.
+
 - **D20 (2026-12-13) — A Porta é um ENIGMA do jogador:** o cartão acende o Símbolo Espiral no painel com sigilos a
   mais; o jogador aponta os **4 sigilos que não são do Símbolo original** (cânone ep. 13 / wiki "Minas"); o Porteiro
   dá dicas se demorar; ao abrir, a voz robótica: "Bem-vindo, Ferreiro". No coop, os dois veem o mesmo painel.
