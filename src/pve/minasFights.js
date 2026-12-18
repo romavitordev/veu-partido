@@ -404,8 +404,11 @@ export class SuccFight {
 // sincronizados) e, por fala, um plano de câmera e o que acontece no corpo dele (beats). O Dungeon a trata como uma
 // conversa (dialogue): o mundo para, e daqui animamos o corpo, as partículas e a câmera.
 export class MinasCutscene {
-  constructor(m, { lines, shots, beats = {}, anim = null, onEnd = null }) {
+  // hush: { fala: segundos } de plano em SILÊNCIO antes daquela fala (a caixa some; avançar encurta, pular pula a cena toda)
+  constructor(m, { lines, shots, beats = {}, anim = null, hush = {}, onEnd = null }) {
     this.m = m;
+    this.hush = hush;
+    this.mute = 0;
     this.d = m.d;
     this.shots = shots;
     this.beats = beats;
@@ -432,12 +435,23 @@ export class MinasCutscene {
     if (S) this.cam = { from: this.cam ? this.cam.cur.clone() : null, to: S.pos.clone(), look: S.look.clone(), t: 0, cur: this.cam ? this.cam.cur.clone() : S.pos.clone() };
     const f = this.beats[i];
     if (f) f();
+    this.mute = this.hush[i] || 0;
+    if (this.mute) this.box.el.style.visibility = 'hidden';
   }
 
   update(dt, inputs) {
     this.t += dt;
-    const done = this.box.update(dt, inputs);
-    if (!done) this.beat(this.box.i);
+    let done = false;
+    const skip = (inputs || []).some((q) => q?.pressed?.physical);
+    if (skip && this.mute > 0) { this.mute = 0; this.box.el.style.visibility = ''; }
+    if (this.mute > 0) {
+      this.mute -= dt;
+      if (this.t > 0.6 && (inputs || []).some((q) => q?.pressed?.jump)) this.mute = 0;
+      if (this.mute <= 0) this.box.el.style.visibility = '';
+    } else {
+      done = this.box.update(dt, inputs);
+      if (!done) this.beat(this.box.i);
+    }
     // o corpo, a luz e as partículas andam mesmo com o mundo parado
     const G = this.m.guide;
     if (G.anim) { G.anim.speed = 1; G.anim.update(dt); }

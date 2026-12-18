@@ -1,5 +1,11 @@
 # Changelog
 
+## v7.1.1 — O Porteiro e a Traição do Minerador
+
+- **PORTEIRO:** depois de vencer o Minerador, falar com o Porteiro volta a funcionar. Antes o botão não fazia nada, e não dava para chegar ao enigma da Porta.
+- **A TRAIÇÃO NAS MINAS:** cena refeita. O Minerador ouve alguém riscando a pedra, e o grupo encontra o Porteiro entre os cristais pretos, gravando o Símbolo Espiral com a faca, antes do ataque pelas costas. Dá para avançar ou pular.
+- **MINERADOR E PORTEIRO:** os dois agora se mexem quando estão parados, em vez de ficarem congelados.
+
 ## v7.1.0 — As Minas de Santo Berço e o Símbolo
 
 - **MINAS COMPLETAS:** criaturas próprias em cada mina (Morcegosas, Toupeiras de Lodo, a Labra e o Succ), a luta contra o Minerador, o Porteiro contando a verdade e o enigma da Porta: aperte os sigilos na ordem e no tempo certo.

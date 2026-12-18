@@ -16,6 +16,7 @@
 import * as THREE from 'three';
 import { DoorPuzzle, DOOR_PUZZLE } from './doorPuzzle.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PorteiroReveal } from './minasReveal.js';
 import { blocksPointGeneric } from '../combat/positioning.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
@@ -177,6 +178,8 @@ const RAILS = [
   [[44, 36], [45, 46], [38, 52], [32, 58], [29.5, 65], [31, 72], [40, 76], [54, 72], [62, 71]],
 ];
 
+// 'idle' não é um clipe da biblioteca: sem o mapa, o Minerador e o Porteiro ficavam congelados na pose de repouso
+const NPC_ANIMS = { idle: 'idle_verissimo' };
 export const MINAS = {
   start: { x: O.x + 8, z: O.z + 3, yaw: 0.85 }, // na boca, olhando para a curva (sudeste), por onde se desce
   reach: 2.8,
@@ -993,7 +996,7 @@ export class MinasAct {
     try {
       if (isModelLoaded('minerador')) {
         G.rig = buildModel('minerador');
-        G.anim = new Animator(G.rig);
+        G.anim = new Animator(G.rig, NPC_ANIMS);
         G.anim.play('idle', { blend: 0 });
       }
     } catch (e) {
@@ -1065,14 +1068,12 @@ export class MinasAct {
     this.pending = null;
     if (PACKS[done]) this.spawnPack(done);
     if (done === 'succ') this.spawnPack('azul'); // o aviso foi dado: o Succ sai do fundo da sala
-    // A TRAIÇÃO (D19, fiel ao ep. 13): alguém com uma faca no fundo da sala — o grupo se vira e o Minerador ataca
-    // pelas costas
+    // A TRAIÇÃO (D19, fiel ao ep. 13; pve/minasReveal.js): alguém risca a pedra preta, é o Porteiro gravando o Símbolo com
+    // a faca; o grupo se vira para ele e o Minerador ataca pelas costas
     if (done === 'pretos' && !this.ended) {
       this.ended = true;
       this.departing = true;
-      this.betrayT = 1.8;
-      this.callout('UM VULTO COM UMA FACA NO FUNDO DA SALA', '#c9c2d8');
-      this.say('Tem alguém escondido entre os cristais pretos… é o Porteiro, com uma faca!', 4);
+      this.reveal = new PorteiroReveal(this, () => { this.reveal = null; this.startMineradorBoss(); });
     }
   }
 
@@ -1157,9 +1158,6 @@ export class MinasAct {
       this.fight = null;
     };
     this.callout('O MINERADOR ATACA PELAS COSTAS', '#ff4a3a');
-    // a abertura do ep. 13 (paráfrase): ele fala com o Porteiro; o Porteiro grita o aviso do cristal
-    this.say('Minerador: foi um erro feio vir até aqui, Porteiro. Agora eu resolvo todo mundo de uma vez!', 5);
-    this.d.world.after(3.2, () => { if (this.boss && !this.d.disposed) this.d.bark('porteiro', tm('Não deixem ele levar vocês até o cristal preto! Foi para isso que ele trouxe vocês!'), 5); });
     if (this.tasks) { this.tasks.complete('sb_minas_pretos'); this.tasks.setMain('sb_minas_boss', tm('Derrote o Minerador')); }
     this.d.waveObjective();
   }
@@ -1449,13 +1447,26 @@ export class MinasAct {
   porteiroComes() {
     if (this.porteiroT || this.d.disposed) return;
     const B = this.guide.pos;
-    const pos = new THREE.Vector3(B.x + 2.2, minasFloor(B.x + 2.2, B.z + 1.5), B.z + 1.5);
-    this.porteiroT = { id: 'porteiro', name: 'o Porteiro', pos, host: this, reach: 2.6 };
+    const pos = this.freeSpot(B, 2.6);
+    this.porteiroT = { id: 'porteiro', name: 'o Porteiro', pos, isTalker: true, host: this, reach: 2.6 }; // sem isTalker o Dungeon.interact ignora o botão
     this.porteiroHideT = 0;
     this.showPorteiro(pos, this.d.player.pos);
     this.d.bark('porteiro', tm('Acabou. Ele não levanta mais. Venham falar comigo antes que alguém da vila desça.'), 5);
     if (this.tasks) { this.tasks.complete('sb_minas_boss'); this.tasks.setMain('sb_minas_verdade', tm('Fale com o Porteiro')); }
     this.d.waveObjective();
+  }
+
+  // um lugar em pé perto de `c`: dentro da sala, fora da pedra e longe dos cristais pretos (senão a conversa vira transe)
+  freeSpot(c, dist) {
+    for (const k of [1, 1.5, 2.2, 3]) for (let i = 0; i < 12; i++) {
+      const a = 0.97 + i * Math.PI / 6;
+      const x = c.x + Math.sin(a) * dist * k, z = c.z + Math.cos(a) * dist * k;
+      const p = new THREE.Vector3(x, minasFloor(x, z), z);
+      if (!minasZoneAt(x, z) || this.A.crystals.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 2.4)) continue;
+      if (this.A.blocksPoint && this.A.blocksPoint(p.clone().setY(p.y + 1), 0.5)) continue;
+      return p;
+    }
+    return new THREE.Vector3(c.x, minasFloor(c.x, c.z), c.z);
   }
 
   // o corpo do Porteiro (models/porteiro.glb, tools/blender/char_porteiro.py); sem o modelo, só a fala e a placa
@@ -1464,7 +1475,7 @@ export class MinasAct {
     try {
       if (isModelLoaded('porteiro')) {
         P.rig = buildModel('porteiro');
-        P.anim = new Animator(P.rig);
+        P.anim = new Animator(P.rig, NPC_ANIMS);
         P.anim.play('idle', { blend: 0 });
         P.rig.root.position.copy(pos);
         P.rig.root.rotation.y = Math.atan2(this.d.player.pos.x - pos.x, this.d.player.pos.z - pos.z);
@@ -1478,7 +1489,7 @@ export class MinasAct {
   afterTruth() {
     this.truthDone = true;
     const D = this.door.pos;
-    const to = new THREE.Vector3(D.x + 1.4, minasFloor(D.x + 1.4, D.z + 1.0), D.z + 1.0);
+    const to = new THREE.Vector3(D.x - 0.4, minasFloor(D.x - 0.4, D.z + 1.8), D.z + 1.8); // ao lado da Porta (D.x + 1,4 era dentro da parede)
     this.porteiroT.pos.copy(to);
     if (this.porteiro?.rig) { this.porteiro.rig.root.position.copy(to); this.porteiro.rig.root.rotation.y = Math.atan2(D.x - to.x, D.z - to.z); }
     this.callout('VOLTEM À PORTA COM O PORTEIRO', '#6dff9a');
@@ -1573,7 +1584,7 @@ export class MinasAct {
     G.pos.y = minasFloor(G.pos.x, G.pos.z);
     if (moving !== G.moving && G.anim) G.anim.play(moving ? 'walk' : 'idle', { blend: 0.2 });
     G.moving = moving;
-    if (G.anim) { G.anim.speed = moving ? 1 : 0; G.anim.update(dt); }
+    if (G.anim) { G.anim.speed = 1; G.anim.update(dt); }
     G.rig.root.position.copy(G.pos);
     G.rig.root.rotation.y = G.yaw;
   }
@@ -1605,11 +1616,9 @@ export class MinasAct {
 
   update(dt) {
     this.t += dt;
-    // a traição: o tempo de se virar para o vulto com a faca, e o Minerador ataca
-    if (this.betrayT > 0) { this.betrayT -= dt; if (this.betrayT <= 0) this.startMineradorBoss(); }
     if (this.boss) { this.fight?.update(dt); this.updateBossDrag(dt); this.updateBossBody(dt); this.updatePorteiro(); }
-    else if (!this.bossDown) this.updateGuide(dt);
-    if (this.boss === null && this.ended && !this.bossDown && this.betrayT <= 0) this.bossDown = true;
+    else if (!this.ended) this.updateGuide(dt); // depois da traição ele não guia mais (nem levanta de morto)
+    if (this.boss === null && this.ended && !this.bossDown && !this.reveal) this.bossDown = true;
     if (this.bossDown && this.guide.anim) this.guide.anim.update(dt);
     if (this.porteiro?.anim) this.porteiro.anim.update(dt);
     this.updateHealGem(dt);

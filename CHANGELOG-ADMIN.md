@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.1.1 — O Porteiro e a Traição do Minerador
+
+- Lançada em 2026-12-18. Correção urgente: na 7.1.0 não dava para terminar as Minas.
+- `pve/minas.js`: `porteiroT` sem `isTalker`, e o `Dungeon.interact` ignorava o botão. `freeSpot` põe o Porteiro em chão livre; em `afterTruth` ele fica ao lado da Porta (antes, dentro da parede).
+- `pve/minasReveal.js` (novo): a cena da traição pelo ep. 13, no lugar do aviso de 1,8 s; 2 falas novas e 3 reescritas nos 13 idiomas.
+- `pve/minasFights.js` `MinasCutscene`: opção `hush` (plano em silêncio antes de uma fala; pular pula a cena toda).
+- `NPC_ANIMS`: `play('idle')` não existe na biblioteca de clipes; corrigido no Minerador e no Porteiro, falta Vila, Fazendeira e Thiago (TODO).
+- Não testado no coop. Teste novo: `tests/minasPorteiro.test.js`.
+
 ## v7.1.0 — As Minas de Santo Berço e o Símbolo
 
 - Lançada em 2026-12-18. Pedidos do dono: Jennifer, Símbolo, Thiago, Doutor e "deveria vir mais ondas na caverna".

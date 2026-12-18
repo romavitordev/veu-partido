@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.1.0';
+export const VERSION = '7.1.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.1.1',
+    date: '2026-12-18',
+    title: 'O Porteiro e a Traição do Minerador',
+    items: [
+      "PORTEIRO: depois de vencer o Minerador, falar com o Porteiro volta a funcionar. Antes o botão não fazia nada, e não dava para chegar ao enigma da Porta.",
+      "A TRAIÇÃO NAS MINAS: cena refeita. O Minerador ouve alguém riscando a pedra, e o grupo encontra o Porteiro entre os cristais pretos, gravando o Símbolo Espiral com a faca, antes do ataque pelas costas. Dá para avançar ou pular.",
+      "MINERADOR E PORTEIRO: os dois agora se mexem quando estão parados, em vez de ficarem congelados.",
+    ],
+  },
   {
     v: '7.1.0',
     date: '2026-12-18',

@@ -198,6 +198,8 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
 - **D19 (2026-12-13) — O Porteiro na luta do Minerador:** a abertura é fiel (cena: o Porteiro escondido com a faca
   na sala preta; o grupo se vira para ele e o Minerador ataca pelas costas). Durante a luta ele **cura uma vez**,
   com cristal verde, a primeira pessoa que ficar com pouca vida (cânone: salvou Arthur no ep. 13).
+  Refeita em 2026-12-18 (`pve/minasReveal.js`): o Minerador ouve alguém riscando a pedra, o Porteiro grava o Símbolo
+  Espiral nela com a faca suja de sangue para impedir a hipnose, avisa o grupo, e aí o Minerador ataca.
 
 - **D20 (2026-12-13) — A Porta é um ENIGMA do jogador:** o cartão acende o Símbolo Espiral no painel com sigilos a
   mais; o jogador aponta os **4 sigilos que não são do Símbolo original** (cânone ep. 13 / wiki "Minas"); o Porteiro
