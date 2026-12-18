@@ -97,6 +97,7 @@ import { CELESTINE_TYPES } from './celestinePowers.js';
 import { JOUI_TYPES } from './jouiPowers.js';
 import { AGHATA_TYPES, linkAghata } from './aghataPowers.js';
 import { CARNICAL_TYPES } from './carnicalPowers.js';
+import { SANTO_BERCO_TYPES } from './santoBercoPowers.js';
 import { CALISTO_TYPES } from './calistoPowers.js';
 import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
@@ -1972,6 +1973,7 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       f.anim.play('breath', { restart: true, duration: 0.6 });
+      if (a.showProp) { f.rig.showProp(a.showProp, true); world.after(0.9, () => f.rig.showProp(a.showProp, false)); } // o Cristal Verde na mão (Thiago, Porteiro)
       world.audio.play(style === 'comfort' ? 'ritual' : 'smoke', { volume: 0.7, pitch: style === 'comfort' ? 1.3 : 1 });
       tl.add(0.3, () => {
         // a.cleanse (Mateo do Joui com a Shi no Kage — cânone: o Envelhecimento Localizado ACELERA A CICATRIZAÇÃO da ferida):
@@ -2572,7 +2574,7 @@ Object.assign(ABILITY_TYPES, {
         world.fx.burst(c.clone().setY(0.5), { count: 30, color: a.color, speed: 4, up: 2, life: 0.5, size: 0.18 });
         if (!opp.isInvulnerable() && Math.hypot(opp.pos.x - c.x, opp.pos.z - c.z) <= a.radius + opp.radius) {
           const res = applyHit(world, f, opp, { damage: a.damage, kind: 'ability', knockback: 0, hitstun: 0.3, reaction: false, color: a.color, sound: 'clawHit' });
-          if (typeof res === 'number' && opp.state !== 'ko') { opp.stun(a.hold, 'stagger', { bind: true }); opp.vel.set(0, 0, 0); opp.notify('PRESO PELAS RAÍZES', true); }
+          if (typeof res === 'number' && opp.state !== 'ko') { opp.stun(a.hold, 'stagger', { bind: true }); opp.vel.set(0, 0, 0); opp.notify(a.label || 'PRESO PELAS RAÍZES', true); }
         }
       });
       tl.end(a.delay + 0.2);
@@ -2819,6 +2821,13 @@ Object.assign(ABILITY_TYPES, {
           if (a.noHeal && typeof res === 'number' && opp.state !== 'ko') {
             opp.blockHealing(a.noHeal);
             opp.notify('FERIDA ABERTA: SEM CURA', true);
+          }
+          // a.wound (Minerador, cânone: arrancou o braço do Arthur): o braço ferido bate mais fraco por um tempo
+          if (a.wound && typeof res === 'number' && res > 0 && opp.state !== 'ko') {
+            const old = opp.findBuff('bracoFerido');
+            if (old) old.time = a.wound.duration;
+            else opp.addBuff({ type: 'bracoFerido', name: 'BRAÇO FERIDO', time: a.wound.duration, duration: a.wound.duration, mult: a.wound.mult, affects: ['melee', 'ranged'] });
+            opp.notify('BRAÇO FERIDO', true);
           }
         }
         // a.embers (Mael — Machadada): a Chama de Proteção estoura em brasas amarelas onde a machadinha desce
@@ -3470,13 +3479,13 @@ Object.assign(ABILITY_TYPES, {
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
       if (opp) f.yaw = yawTo(f.pos, opp.pos);
-      f.anim.play('turn_look', { restart: true, duration: 0.5 });
+      f.anim.play(a.anim || 'turn_look', { restart: true, duration: 0.5 });
       tl.add(0.3, () => {
         if (!opp || opp.state === 'ko' || distXZ(f.pos, opp.pos) > a.range) { f.notify('LONGE DEMAIS', true); return; }
         const type = a.buffType || 'analyzed';
         const old = opp.findBuff(type);
         if (old) old.time = a.duration;
-        else opp.addBuff({ type, name: a.label || 'ANALISADO', time: a.duration, duration: a.duration, takenMult: a.takenMult, takenKinds: a.takenKinds });
+        else opp.addBuff({ type, name: a.label || 'ANALISADO', time: a.duration, duration: a.duration, takenMult: a.takenMult, takenKinds: a.takenKinds, noBlock: a.noBlock }); // a.noBlock (Thiago, Lábia Confiante): confiante demais, abaixa a guarda
         // ANÁLISE (Zuri): estudar o adversário também dá marcadores de Análise (passives.js → combatReading)
         if (a.analysisMarks) addMarks(f, 'analise', a.analysisMarks, 3, 'ANÁLISE');
         world.fx.ring(opp.chestPos(), { color: a.color ?? 0xe8c070, radius: 0.9, life: 0.5, vertical: true, yaw: f.yaw });
@@ -5300,6 +5309,7 @@ linkKemi(ABILITY_TYPES);
 Object.assign(ABILITY_TYPES, BALU_TYPES); // o Balu: a Fala Imponente vira zona (combat/baluPowers.js)
 Object.assign(ABILITY_TYPES, CELESTINE_TYPES); // a Celestine: o Código troca os botões (combat/celestinePowers.js)
 Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio (combat/jouiPowers.js)
+Object.assign(ABILITY_TYPES, SANTO_BERCO_TYPES); // Thiago, Minerador, Porteiro e Succ (combat/santoBercoPowers.js)
 Object.assign(ABILITY_TYPES, CARNICAL_TYPES); // o Carniçal: o bote que gruda e morde (combat/carnicalPowers.js)
 Object.assign(ABILITY_TYPES, CALISTO_TYPES); // o Calisto de Enigma do Medo: o ritual Explosão (combat/calistoPowers.js)
 Object.assign(ABILITY_TYPES, AGHATA_TYPES); // a Aghata: a Leitura de Rituais copia o ritual do adversário (combat/aghataPowers.js)

@@ -14,6 +14,7 @@ export const TEAM_COLORS = {
   // Amigo ImaginÃ¡rio) no verde-acinzentado do OUTRO LADO
   'RelÃ­quias': '#d63c8c',
   'Outro Lado': '#7fa89a',
+  'Santo Berço': '#b0664a', // os Luzidios da vila e das Minas (2026-12-18): o barro e a brasa do cristal vermelho (PROPOSTA)
   'A Vigília': '#7a8aa8', // A Vigília (Treb Ciach, 890): o cinza-azulado das penas do corvo e da noite do Samhain (PROPOSTA)
   // SACRIFÍCIOS (dono, 2026-12-12: "criar uma classe só para os Sacrifícios"): os estigmados do Hexatombe que o Diabo
   // escolheu, um por equipe (Caíto da PSIKOLERA, Damir dos Vampiros, Henri dos Mascarados). É a 2ª equipe deles

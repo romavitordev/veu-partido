@@ -1032,6 +1032,7 @@ export class Dungeon {
     const f = this.afterScene;
     this.afterScene = null;
     this.talkShot = null;
+    this.talkWide = false;
     if (this.talkFov) { this.world.camera.fov = this.talkFov; this.world.camera.updateProjectionMatrix(); this.talkFov = null; }
     if (f) f();
   }
@@ -3462,7 +3463,7 @@ export class Dungeon {
     const r = w.renderer;
     const size = r.getSize(v2);
     if (this.net) this.placeMate();
-    if (this.net && this.local === 1 && !(this.bossIntro || this.phase === 'exit' || this.phase === 'over')) {
+    if (this.net && this.local === 1 && !(this.talkWide || this.bossIntro || this.phase === 'exit' || this.phase === 'over')) {
       const cam = this.views[1].rig.camera;
       this.updateMazeDark(size, [this.views[1]], true);
       const asp = size.x / Math.max(1, size.y);
@@ -3480,7 +3481,7 @@ export class Dungeon {
     // cada metade segue o seu, com a câmera atrás olhando o caminho (chaseTarget)
     // as CARTAS de melhoria (e a recompensa) por cima da tela inteira: na tela dividida o menu ficava cortado
     const menu = !!this.choosing;
-    const full = !this.coop || this.net || this.bossIntro || cine || menu || this.phase === 'exit' || this.phase === 'over' || !!solo;
+    const full = !this.coop || this.net || this.talkWide || this.bossIntro || cine || menu || this.phase === 'exit' || this.phase === 'over' || !!solo;
     if (this.coop && !this.net && this.pveHud && this.pveHud.split === full) this.pveHud.setSplit(!full);
     if (this.coop && !this.net) this.hud.root.classList.toggle('pve-solo', full);
     this.updateMazeDark(size, full ? [solo && solo.i === 1 && !(this.bossIntro || cine) ? this.views[1] : this.views[0]] : this.views, full);
@@ -3656,7 +3657,7 @@ export class Dungeon {
   }
 
   dispose() {
-    document.body.classList.remove('pve-talking');
+    document.body.classList.remove('pve-talking', 'pve-blind');
     if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }
     clearTimeout(this.barkTimer);
     this.barkEl?.remove();

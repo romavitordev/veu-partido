@@ -567,6 +567,7 @@ export class World {
     if (this.cinematic) return MOOD.cinematic;
     const fs = this.fighters || [];
     if (fs.some((f) => f.findBuff && f.findBuff('awakened'))) return MOOD.awakened;
+    if (this.blind) return MOOD.blind;
     if (this.cameraFocus) return MOOD.outroLado;
     const me = fs[this.viewSlot ?? 0];
     if (me && me.maxHealth && me.health > 0 && me.health / me.maxHealth < 0.25) return MOOD.lowHealth;

@@ -18,6 +18,7 @@ export const TEAM_REF = {
   'Ordo Calamitas': { one: 'alguém da Ordo Calamitas', group: 'a Ordo Calamitas' },
   'A Vigília': { one: 'alguém da Vigília', group: 'a Vigília' },
   'Relíquias': { one: 'uma Relíquia', group: 'as Relíquias' },
+  'Santo Berço': { one: 'alguém de Santo Berço', group: 'Santo Berço' },
   'Outro Lado': { one: 'algo do Outro Lado', group: 'o Outro Lado' },
   'Sacrifícios': { one: 'um sacrifício do Hexatombe', group: 'os Sacrifícios' }, // a classe dos estigmados (2026-12-12)
 };
@@ -782,6 +783,71 @@ export const VOICES = {
       ally: (o) => `(abaixa a cabeça para ${o.name}) ...sim...`,
       rival: (o) => `(rosna para ${o.group}) ...AJOELHE...`,
       any: [(o) => `(o brilho vermelho dos ombros acende) ...${o.name}...`, (o) => `...PARE... ${o.name}...`],
+    },
+  },
+  // SANTO BERÇO (2026-12-18). Thiago: o jornalista gentil e seguro que vai na frente (Lábia Confiante)
+  thiago: {
+    open: {
+      ally: (o) => `${o.name}, você tá pronto pra isso. Eu sei reconhecer gente boa. Vamos?`,
+      rival: (o) => `${o.group}... eu já tinha uma pasta sobre vocês. Agora tenho você na minha frente, ${o.name}.`,
+      any: [(o) => `Thiago Fritz, jornalista. Posso fazer umas perguntas, ${o.name}? Prometo que o escudo é só por precaução.`, (o) => `Eu já andei por uma vila que não devia existir. Você não me assusta, ${o.name}.`],
+    },
+    reply: {
+      ally: (o) => `Fica atrás do escudo se apertar, ${o.name}. É pra isso que ele serve.`,
+      rival: (o) => `Eu escuto os dois lados antes de escrever. Mas ${o.group} não ajuda, ${o.name}.`,
+      any: [(o) => `Reparei na sua mão tremendo, ${o.name}. A minha também treme. Vamos assim mesmo.`, (o) => `Tudo bem, ${o.name}. Eu vou na frente.`],
+    },
+  },
+  // Minerador: piada primeiro; a fúria só quando falam do santo
+  minerador: {
+    open: {
+      ally: (o) => `Olha quem apareceu na mina! ${o.name}, conhece a da toupeira?`,
+      rival: (o) => `Gente de ${o.group} por aqui? Hahaha! Essa já começou engraçada!`,
+      any: [(o) => `${o.name}! Sabe por que a toupeira não usa lampião? Porque ela não VÊ graça! Hahaha!`, (o) => `Pode olhar a mina, ${o.name}. Só não chega perto daquela porta.`],
+    },
+    reply: {
+      ally: (o) => `Chega mais, ${o.name}, que o capacete esquenta! Só cuidado com a picareta.`,
+      rival: (o) => `${o.group} não tem graça nenhuma. Alguém precisa ensinar, ${o.name}.`,
+      any: [(o) => `Sério desse jeito, ${o.name}? Vai rachar feito pedra seca!`, (o) => `Tá bom, ${o.name}, chega de piada. Ninguém fala do meu santo.`],
+    },
+  },
+  // Doutor: acordado à toa, presunçoso, sempre procurando onde dói
+  doutor: {
+    open: {
+      ally: (o) => `${o.name}. Se for dor de cabeça, é o cristal. Se não for, sou eu que vou ter uma.`,
+      rival: (o) => `Me acordaram por causa de ${o.group}? Vamos rápido com isso, ${o.name}.`,
+      any: [(o) => `Onde foram os ferimentos, ${o.name}? Ah. Ainda não tem. Já resolvo.`, (o) => `(boceja) Próximo. ${o.name}, é isso? Fica parado.`],
+    },
+    reply: {
+      ally: (o) => `Cai no lado certo, ${o.name}, que depois eu conserto.`,
+      rival: (o) => `${o.group} não tem consulta marcada. Volta amanhã, ${o.name}.`,
+      any: [(o) => `Já curei coisa pior que você antes do café, ${o.name}.`, (o) => `Esse seu problema tem cura, ${o.name}. Não vai gostar.`],
+    },
+  },
+  // Porteiro: fala pouco e baixo, sempre de olho na hora do sino
+  porteiro: {
+    open: {
+      ally: (o) => `${o.name}. Fala baixo. Se o sino tocar, você corre comigo.`,
+      rival: (o) => `O portão não abre para ${o.group}. Volta, ${o.name}.`,
+      any: [(o) => `Já está escurecendo, ${o.name}. Você devia ter saído enquanto dava.`, (o) => `Não olha para a minha mão, ${o.name}. Olha para a faca.`],
+    },
+    reply: {
+      ally: (o) => `Eu fico por último, ${o.name}. Sempre fico.`,
+      rival: (o) => `Já fechei o portão na cara de coisa pior que ${o.group}, ${o.name}.`,
+      any: [(o) => `Eu não quero fazer isso, ${o.name}. Mas faço.`, (o) => `Escuta, ${o.name}... o sino. Ele avisa uma vez só.`],
+    },
+  },
+  // Succ: não tem olhos nem fala; o funil abre e puxa o ar
+  succ: {
+    open: {
+      ally: (o) => `(o funil gira para ${o.name}, cheira e se afasta)`,
+      rival: (o) => `(o pescoço se ergue devagar e escolhe um só: ${o.name})`,
+      any: [(o) => `(desce do teto de cabeça para baixo até a altura do rosto de ${o.name})`, (o) => `(o ar corre para dentro do funil; as patas batem na pedra, cada vez mais perto de ${o.name})`],
+    },
+    reply: {
+      ally: (o) => `(bate as patas da frente no chão, ao lado de ${o.name})`,
+      rival: (o) => `(os dentes giram em volta da garganta roxa, virada para ${o.name})`,
+      any: [(o) => `(recolhe o pescoço feito cobra, sem tirar o funil de ${o.name})`, (o) => `(puxa o ar com força; o cabelo de ${o.name} se mexe)`],
     },
   },
   // QUIBUNGO: sem olhos, quase não fala. Fareja, ruge, as mandíbulas estalam e a bocarra das costas abre

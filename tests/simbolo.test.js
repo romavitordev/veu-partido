@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { markStage } from '../src/pve/luzidio.js';
 import { DuelRules, DUEL, DUEL_ACTIONS } from '../src/pve/simbolo.js';
 import { FARM } from '../src/pve/santoBercoFarmLayout.js';
 
@@ -32,4 +33,10 @@ test('duelo: o botão errado, ou vários de uma vez, conta como erro; o mesmo bo
 test('a Jennifer morta deixa as ondas mais fortes', () => {
   assert.ok(FARM.mourn.hp > 1 && FARM.mourn.dealt > 1);
   assert.equal(FARM.mourn.barks.length, 4); // três da Fazendeira e uma do Thiago
+});
+
+test('a marca: riscar, acinzentar, branco e a vista de volta, nessa ordem', () => {
+  const seen = [];
+  for (let s = 0; s < 12; s += 0.05) { const id = markStage(s).id; if (seen.at(-1) !== id) seen.push(id); }
+  assert.deepEqual(seen, ['draw', 'gray', 'white', 'open', 'done']);
 });

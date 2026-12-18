@@ -278,6 +278,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   Fazendeira lamenta e as ondas que faltam vêm mais fortes. Quem usa o Símbolo é escolha do jogador (Thiago, ele ou o
   parceiro do coop); escolhendo a si mesmo, o Thiago insiste e há um duelo de botões: perdeu, ele se sacrifica. As ondas
   de cada mina crescem com a dificuldade (2 a 5). Por enquanto a escolha acontece na Porta aberta (`pve/simbolo.js`).
+- **D32 (2026-12-18) — Virar Luzidio** (dono: "o personagem que ele esta ficar acizentado e ficar com um fade na tela, com
+  ele ficando cego, por conta do simbolo. Que nem na série"): quando um JOGADOR leva o Símbolo, `pve/luzidio.js` mostra a
+  espiral riscada nas costas, a pele perdendo a cor e a tela clareando; a vista volta pelos olhos dele, com o mundo branco e
+  só os companheiros coloridos (cânone, O Segredo na Floresta, ep. 14). Sozinho, a vista branca dura até o fim da fase; no
+  coop, quem não levou a marca enxerga normalmente. O Thiago, quando é ele, vira o modelo Luzidio. PROPOSTA: tempos e falas.
 - **Plano do Ato 1 (PROPOSTA, a confirmar item a item — D30):**
   - **Mapa:** `santo_berco_campo_noite`, recortado na Fazenda (norte do Campo: os dois celeiros, as plantações e a
     borda da mata atrás, onde já está o banco de névoa). A vaca fica no pasto entre os celeiros; o celeiro grande é o

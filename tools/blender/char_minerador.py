@@ -387,7 +387,7 @@ b.add('beard_strands', merge(*strands), fur, region='head', subdiv=0)
 hR = sk['handR']
 top = hR + Vector((0.0, -0.01 * H, 0.1 * H))
 bot = hR + Vector((-0.04 * H, -0.07 * H, -0.62 * H))
-b.add('picaretaCabo', rod([top, hR, bot], [0.02 * H, 0.021 * H, 0.022 * H], 8), wood, region='handR', subdiv=0)
+b.add('prop_picaretaCabo', rod([top, hR, bot], [0.02 * H, 0.021 * H, 0.022 * H], 8), wood, region='handR', subdiv=0)
 ax = (bot - top).normalized()
 fwd = Vector((0, -1, 0))
 fwd = (fwd - ax * fwd.dot(ax)).normalized()
@@ -401,7 +401,7 @@ for s_ in (1, -1):  # as duas pontas curvas da cabeça de ferro: o arco fica par
         rad.append((0.04 - 0.036 * t) * H)
     pick.append(rod(pts, rad, 6, flat=(lambda p: Vector((1, 0, 0)), 0.55)))
 pick.append(ellipsoid(tuple(head_c), (0.042 * H, 0.05 * H, 0.05 * H), 10, 6))
-b.add('picaretaFerro', merge(*pick), iron, region='handR', subdiv=0)
+b.add('prop_picaretaFerro', merge(*pick), iron, region='handR', subdiv=0)
 
 # acabamento (sculpt_lib): as dobras da calça e da faixa, os fios da barba e do cabelo
 import sculpt_lib

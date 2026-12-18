@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { t } from '../i18n/index.js';
 import { actionLabel } from '../ui/labels.js';
 import { sceneById } from './scenes.js';
+import { MarkScene } from './luzidio.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -247,7 +248,7 @@ export class SimboloAct {
     // todo mundo em frente à Porta: os jogadores de um lado, o Thiago do outro
     const half = DUEL.gapMeters / 2;
     this.mid = this.at.clone();
-    const put = (pos, k, side) => { pos.x = this.mid.x + this.dir.x * k + this.dir.z * side; pos.z = this.mid.z + this.dir.z * k - this.dir.x * side; pos.y = this.floorAt(pos.x, pos.z); };
+    const put = (pos, k, side) => this.put(pos, k, side);
     const yaw = Math.atan2(this.dir.x, this.dir.z);
     d.players.forEach((p, i) => {
       put(p.pos, -half - i * 0.5, i ? -1.1 : 0);
@@ -270,6 +271,13 @@ export class SimboloAct {
     this.shot = this.sideShot();
     this.lightUp();
     this.scene('santo_berco_simbolo', () => this.choose());
+  }
+
+  // k metros ao longo do túnel (negativo: antes da Porta) e `side` para o lado, a partir do meio da cena
+  put(pos, k, side) {
+    pos.x = this.mid.x + this.dir.x * k + this.dir.z * side;
+    pos.z = this.mid.z + this.dir.z * k - this.dir.x * side;
+    pos.y = this.floorAt(pos.x, pos.z);
   }
 
   // os dois de perfil: a câmera sai para o lado do túnel que tiver espaço
@@ -322,6 +330,7 @@ export class SimboloAct {
     const d = this.d;
     const cam = d.world.camera;
     d.talkShot = this.shot;
+    d.talkWide = true; // coop: a cena é uma só, sem tela dividida
     for (const V of d.views || []) { V.prompt?.hide(); for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false; }
     if (!d.talkFov) d.talkFov = cam.fov;
     cam.fov = this.shot.fov;
@@ -382,7 +391,47 @@ export class SimboloAct {
     return P[who];
   }
 
+  // O JOGADOR levou a marca: ele vira Luzidio e perde a vista (pve/luzidio.js); as falas seguintes são pelos olhos dele
+  blind(id, next) {
+    const d = this.d;
+    const p = d.players[id === 'p2' ? 1 : 0];
+    const T = this.thiago;
+    // os companheiros na frente dele, lado a lado: são eles que continuam com cor
+    const friends = [...d.players.filter((q) => q !== p), ...(T ? [T] : [])];
+    const yaw = Math.atan2(this.dir.x, this.dir.z);
+    this.put(p.pos, -DUEL.gapMeters / 2, 0);
+    friends.forEach((q, i) => {
+      this.put(q.pos, DUEL.gapMeters / 2 + 0.35, (i - (friends.length - 1) / 2) * 1.1);
+      q.yaw = yaw + Math.PI;
+      q.rig.root.position.copy(q.pos);
+      q.rig.root.rotation.y = q.yaw;
+      q.anim.play('idle', { blend: 0 });
+      q.anim.update(0.4);
+    });
+    p.yaw = yaw;
+    p.rig.root.position.copy(p.pos);
+    p.rig.root.rotation.y = yaw;
+    const M = new MarkScene(d, { fighter: p, friends: friends.map((q) => q.rig.root), anims: friends.map((q) => q.anim), shot: this.shot, light: this.light });
+    this.hold(M, () => {
+      const lines = sceneById('santo_berco_simbolo_cego', true);
+      d.startScene(T ? lines : { ...lines, lines: lines.lines.filter((l) => l.who !== 'thiago') });
+      this.frame();
+      d.afterScene = () => {
+        p.rig.root.visible = true;
+        // o jogo volta: a vista dele continua branca; no coop, quem não levou a marca enxerga normalmente
+        const mine = !d.coop || (d.net && d.players[d.local === 1 ? 1 : 0] === p);
+        if (mine) { M.world.thin(); d.blind = true; } else M.world.restore();
+        next();
+      };
+    });
+  }
+
   finish(id) {
+    if (id !== 'thiago' && !this.marked) {
+      this.marked = true;
+      this.blind(id, () => this.finish(id));
+      return;
+    }
     const d = this.d;
     this.lightBack();
     if (d.run) d.run.simbolo = id;
@@ -398,6 +447,7 @@ export class SimboloAct {
     d.world.fx.burst(back, { count: 34, color: 0x2fd862, speed: 1.6, up: 1.2, life: 1.1, size: 0.2 });
     d.audio.play('confirm', { volume: 0.7 });
     d.hud.callout(t('simb.done', { name }), '#6dff9a');
-    d.world.after(2.6, () => this.onDone());
+    if (id === 'thiago' && T) d.world.after(0.9, () => T.becomeLuzidio()); // o Símbolo o transforma
+    d.world.after(id === 'thiago' ? 4.4 : 2.6, () => this.onDone());
   }
 }

@@ -20,6 +20,7 @@ import { addWeaponClips } from './weaponClips.js';
 import { addIdleClips } from './idleClips.js';
 import { addPowerClips } from './powerClips.js';
 import { addRazielClips } from './razielClips.js';
+import { addSuccClips } from './succClips.js';
 import { addKerberosClips } from './kerberosClips.js';
 import { UAL_CLIPS } from './ualClips.js';
 import { locomotionClips } from './locomotionClips.js';
@@ -710,6 +711,11 @@ CLIPS.walk_back = {
   keys: CLIPS.walk.keys.map((key) => ({ t: 1 - key.t, pose: { ...key.pose, ...GUARD_TOP } })).reverse(),
 };
 
+// em pé, respirando: quem NÃO luta (o Thiago, a Fazendeira, os moradores de Santo Berço) pede 'idle', que não existia —
+// eles ficavam duros, presos na última pose (2026-12-18). Os lutadores trocam 'idle' pela guarda deles (def.anims)
+const CALM = { h: -0.02, sp: [0.02, 0, 0], sL: [0.05, 0, 0.14], eL: [-0.22, 0, 0], sR: [0.05, 0, -0.14], eR: [-0.22, 0, 0], lL: [-0.06, 0, 0.08], kL: [0.1, 0, 0], lR: [0.06, 0, -0.08], kR: [0.1, 0, 0] };
+CLIPS.idle = { dur: 3.2, loop: true, keys: [k(0, CALM), k(0.5, { ...CALM, h: -0.03, sp: [0.055, 0, 0], hd: [-0.03, 0.05, 0], sL: [0.03, 0, 0.17], sR: [0.03, 0, -0.17] }), k(1, CALM)] };
+
 // animações próprias das formas (Deus da Morte e Diabo)
 addFormClips(CLIPS, k, mirrorPose);
 addVictoryClips(CLIPS, k);
@@ -720,6 +726,7 @@ addWeaponClips(CLIPS, k, GUARD);
 addIdleClips(CLIPS, k);
 addPowerClips(CLIPS, k);
 addRazielClips(CLIPS, k); // o Raziel (Vampiros)
+addSuccClips(CLIPS, k); // o Succ (Santo Berço)
 addKerberosClips(CLIPS, k); // o Kerberos (a forma do Quibungo)
 
 // melhoria geral das animações (anim/strikePolish.js): antecipação, passagem e peso nos golpes de combo, mais forte nos

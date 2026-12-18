@@ -818,6 +818,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## THIAGO FRITZ
+
+*O jornalista da Ordem que ficou para trás em Santo Berço para a equipe voltar* · arma: A espada longa da Ferraria, o escudo de ferro e os explosivos das Minas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte de abertura | 26 | 2.1 m |  |
+| ○ 2 | Corte de volta | 26 | 2.1 m |  |
+| ○ 3 | Corte diagonal | 29 | 2.1 m |  |
+| ○ 4 | Estocada | 30 | 2.3 m |  |
+| ○ 5 | Atrás de Mim | 56 | 2.3 m | finalizador: lança |
+| Frente + ○ | Ir na Frente | 33 | 2.2 m |  |
+| Trás + ○ | Recua e corta | 30 | 2.1 m | invulnerável no começo |
+| Lado + ○ | Corte de passagem | 28 | 2.1 m |  |
+| No ar + ○ | Corte do alto | 33 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte ascendente | 36 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espada no chão | 40 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Explosivo das Minas
+
+- Dano 0 · alcance 16 m · cooldown 3.4 s · custo 0
+
+### Habilidades
+
+- **Eu Vou na Frente** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 48 · alcance 2.1 m
+  Se joga na frente com a espada: atravessa a distância, quebra a defesa e empurra o adversário para longe da equipe.
+- **Olhar Afiado** — △ + □ / Y + X · custo 18 · cooldown 15 s · alcance 16 m
+  Repara no detalhe que ninguém viu: por 7 s o adversário recebe 18% a mais de dano.
+- **Escudo de Ferro** — △ + L2 / Y + LT · custo 20 · cooldown 17 s
+  Firma o corpo com o escudo de ferro nas costas: por 5 s recebe 35% menos dano e aguenta 2 golpes sem recuar, um pouco mais lento.
+- **Lábia Confiante** — R2 + × / RT + A · custo 20 · cooldown 18 s · alcance 9 m
+  Convence o adversário de que a luta já está ganha: por 4 s ele fica confiante demais e NÃO consegue defender.
+- **Cristal Verde** — R2 + △ / RT + Y · custo 25 · cooldown 22 s
+  Quebra um Cristal Verde da bolsa: recupera vida por 3 s (mais se ficar parado).
+- **Passiva — Resistência a Morte:** −10% de dano de Morte
+
+### Especial: Oitenta e Quatro Anos
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Símbolo nas Costas
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −10% de dano recebido, +8% de velocidade, recargas 25% mais rápidas, cura 10% na hora.
+
+---
+
 ## ARNALDO FRITZ
 
 *Aniquilador da Ordo Realitas: na Transformação, o relógio de bolso guarda a Relíquia e ele vira O Anfitrião* · arma: Espada da fita vermelha e o Emissor de Pulsos Paranormais
@@ -4444,6 +4492,150 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## MINERADOR
+
+*O Luzidio que guarda as Minas de Santo Berço e o segredo do santo* · arma: A enorme picareta e as pedras vermelhas das Minas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Picaretada lateral | 33 | 2.5 m |  |
+| ○ 2 | Picaretada cruzada | 36 | 2.5 m |  |
+| ○ 3 | Quebrar a rocha | 43 | 2.6 m |  |
+| ○ 4 | Fim do Veio | 64 | 2.6 m | finalizador: lança |
+| Frente + ○ | Ombrada do Mineiro | 38 | 2.1 m |  |
+| Trás + ○ | Recua e crava | 36 | 2.5 m |  |
+| Lado + ○ | Varrer a galeria | 34 | 2.5 m |  |
+| No ar + ○ | Desabamento | 40 | 2.5 m | desce com impacto |
+| ↑ + ○ (no combo) | Picareta de baixo | 42 | 2.5 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Cravar no chão | 48 | 2.5 m | finalizador: derruba |
+
+### Principal (□ / X): Pedra Vermelha
+
+- Dano 26 · alcance 18 m · cooldown 2.6 s · custo 0
+
+### Habilidades
+
+- **Arrancar o Braço** — △ + ○ / Y + B · custo 25 · cooldown 11 s · dano 82 · alcance 2.9 m
+  Ergue a picareta e desce no braço do adversário: dano pesado e BRAÇO FERIDO — por 6 s ele bate e atira 22% mais fraco. Aguenta um golpe na preparação; no vazio, a picareta fica cravada.
+- **Arrasto ao Cristal Negro** — △ + □ / Y + X · custo 22 · cooldown 16 s · alcance 1.5 m
+  Agarra pela roupa e ARRASTA o adversário; o Cristal Negro brota do chão e a espiral o deixa em TRANSE: parado e perdendo muita Sanidade. Não tira vida. Esquivar o agarrão evita tudo.
+- **Derrubar o Teto** — △ + L2 / Y + LT · custo 22 · cooldown 12 s · dano 48
+  Crava a picareta no chão: a rocha racha em volta e derruba quem estiver perto.
+- **Conhece a da Toupeira?** — R2 + × / RT + A · custo 16 · cooldown 10 s · dano 50 · alcance 2.6 m
+  Conta uma piada de braços abertos: um golpe físico ou habilidade que chegar de frente é segurado e ele devolve a risada com duas pancadas e um arremesso. Não segura projéteis nem especiais; no vazio, fica aberto.
+- **Capacete Quente** — R2 + △ / RT + Y · custo 25 · cooldown 24 s
+  O cristal vermelho do capacete acende e aquece o corpo: recupera vida por 4 s (mais se ficar parado).
+- **Passiva — Resistente:** −6% de dano físico recebido
+
+### Especial: O Segredo das Minas
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Fúria do Minerador
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +16% de dano (físico, habilidades), −10% de dano recebido, +12% de velocidade, cura 8% na hora.
+
+---
+
+## PORTEIRO
+
+*O Luzidio que foi Manancial e ajudou quem veio de fora* · arma: A faca, o sino da torre e os Cristais Verdes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte | 20 | 1.7 m |  |
+| ○ 2 | Corte de volta | 20 | 1.7 m |  |
+| ○ 3 | Corte fundo | 24 | 1.8 m |  |
+| ○ 4 | Estocada | 27 | 1.9 m |  |
+| ○ 5 | Descansa | 52 | 2 m | finalizador: lança |
+| Frente + ○ | Passo e faca | 29 | 2 m |  |
+| Trás + ○ | Recua e corta | 27 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Corte de lado | 25 | 1.9 m |  |
+| No ar + ○ | Do alto da torre | 29 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Faca para cima | 32 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 33 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Faca Arremessada
+
+- Dano 25 · alcance 22 m · cooldown 1.7 s · custo 0
+
+### Habilidades
+
+- **Libertar** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 42 · alcance 1.9 m
+  Avança com a faca, corta e rola para as costas do adversário, que fica desprevenido e sangrando.
+- **O Sino da Torre** — △ + □ / Y + X · custo 24 · cooldown 17 s · alcance 7 m
+  Toca o sino que avisa a noite: quem estiver perto trava por um instante e, por 6 s, anda mais devagar e bate 15% mais fraco. O Porteiro conhece o escuro e corre mais.
+- **Sigilo da Porta** — △ + L2 / Y + LT · custo 22 · cooldown 14 s · dano 22 · alcance 11 m
+  Risca o sigilo das portas no chão debaixo do adversário: se ele não sair de cima, as estacas sobem e o TRANCAM no lugar.
+- **Símbolo Espiral** — R2 + × / RT + A · custo 20 · cooldown 20 s
+  Entalha o Símbolo Espiral na palma da luva: por 5 s recebe 40% menos dano.
+- **Cristal Verde** — R2 + △ / RT + Y · custo 25 · cooldown 21 s
+  Aperta um Cristal Verde na mão: recupera vida por 3 s (mais se ficar parado).
+- **Passiva:** golpes físicos pelas costas causam +15%
+- **Passiva — Resistência a Morte:** −15% de dano de Morte
+
+### Especial: Silêncio no Cristal
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Sem as Luvas
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), +10% de velocidade, recargas 30% mais rápidas, regenera 3 de vida/s, cura 10% na hora.
+
+---
+
+## O DOUTOR
+
+*O médico mal-humorado de Santo Berço* · arma: As mãos pesadas e a bolsa de Cristais Verdes
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Exame | 21 | 1.7 m |  |
+| ○ 2 | Palpação | 23 | 1.75 m |  |
+| ○ 3 | Reflexo | 25 | 1.75 m |  |
+| ○ 4 | Osso no lugar | 29 | 1.8 m |  |
+| ○ 5 | Alta médica | 55 | 1.9 m | finalizador: lança |
+| Frente + ○ | Próximo! | 30 | 1.9 m |  |
+| Trás + ○ | Volta amanhã | 27 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Segunda opinião | 26 | 1.85 m |  |
+| No ar + ○ | Plantão noturno | 30 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Levanta daí | 33 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Teste do joelho | 33 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Estilhaço Verde
+
+- Dano 25 · alcance 20 m · cooldown 2 s · custo 0
+
+### Habilidades
+
+- **Sem Anestesia** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 74 · alcance 2.2 m
+  Arma o braço com toda a calma e põe o osso no lugar à força: dano pesado e BRAÇO FERIDO — por 5 s o adversário bate e atira 18% mais fraco. Aguenta um golpe na preparação.
+- **Dose Demais** — △ + □ / Y + X · custo 22 · cooldown 16 s · dano 18 · alcance 12 m
+  Arremessa um Cristal Verde que estoura em pó no adversário: a cabeça roda e, por 6 s, ele fica TONTO — anda 25% mais devagar e bate 15% mais fraco. Esquivar na hora do estouro evita.
+- **Onde Foram os Ferimentos?** — △ + L2 / Y + LT · custo 18 · cooldown 15 s · alcance 14 m
+  Examina o adversário por cima dos óculos e acha onde dói: por 7 s ele recebe 17% a mais de dano.
+- **Me Acordaram pra Isso?** — R2 + × / RT + A · custo 20 · cooldown 18 s
+  Boceja e nem se abala: por 5 s recebe 33% menos dano e aguenta 2 golpes sem recuar, um pouco mais lento.
+- **Procedimento** — R2 + △ / RT + Y · custo 26 · cooldown 22 s
+  Encosta um Cristal Verde da bolsa no próprio ferimento, com a calma de quem já fez mil vezes: recupera bastante vida por 3,5 s (mais se ficar parado).
+- **Passiva — Resistente:** −6% de dano físico recebido
+
+### Especial: Procedimento de Emergência
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Insanidade Momentânea
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +17% de dano (físico, habilidades), −5% de dano recebido, +14% de velocidade, cura 8% na hora.
+
+---
+
 ## O ESTRANGEIRO
 
 *A criatura de Transmissão: ninguém lembra de tê-lo visto — até ser tarde* · arma: Cinco garras enormes em cada mão
@@ -4733,3 +4925,51 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Nascimento do Kerberos
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## SUCC
+
+*A criatura que ronda as Minas de Santo Berço, sempre atrás de um só* · arma: O pescoço de serpente, a garganta em funil e as patas de aranha
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Mordida | 22 | 2.1 m |  |
+| ○ 2 | Mordida de volta | 22 | 2.1 m |  |
+| ○ 3 | Chicote do pescoço | 26 | 2.3 m |  |
+| ○ 4 | Mordida funda | 28 | 2.3 m |  |
+| ○ 5 | Cravar as patas | 54 | 2.2 m | finalizador: lança |
+| Frente + ○ | Bote rasteiro | 30 | 2.2 m |  |
+| Trás + ○ | Recua e morde | 28 | 2.4 m | invulnerável no começo |
+| Lado + ○ | Chicotada de lado | 27 | 2.3 m |  |
+| No ar + ○ | Cair de boca | 31 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Bocada para cima | 34 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Patas no chão | 37 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): Gosma de Lodo
+
+- Dano 25 · alcance 18 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **Grudar no Rosto** — △ + ○ / Y + B · custo 24 · cooldown 13 s · alcance 1.7 m
+  O bote: se alcança, GRUDA no rosto da vítima e suga o ar aos poucos. Ela se solta mais rápido apertando botões. No vazio, fica aberto.
+- **Sucção** — △ + □ / Y + X · custo 22 · cooldown 13 s · alcance 8.5 m
+  Finca as patas e puxa o ar pela garganta: arrasta quem estiver na frente até a boca, sugando Sanidade, e termina na mordida. Defender diminui o puxão; sair do cone escapa.
+- **Bote da Caverna** — △ + L2 / Y + LT · custo 22 · cooldown 11 s · dano 66 · alcance 2.4 m
+  Encolhe as patas e SALTA em cima da presa (até ~7 m), caindo com as quatro patas: derruba e faz sangrar. Quem esquiva ainda toma metade.
+- **Disparada de Aranha** — R2 + × / RT + A · custo 14 · cooldown 7 s
+  Dispara nas quatro patas na direção do analógico (ou em volta do adversário): passa pelos golpes e, por 2,5 s, morde 15% mais rápido e mais forte.
+- **Presa Escolhida** — R2 + △ / RT + Y · custo 20 · cooldown 17 s
+  Escolhe a presa e não larga: por 7 s corre 18% mais e os golpes ficam 15% mais fortes.
+- **Passiva — Afinidade com Morte:** rituais de Morte +10%; −15% de dano de rituais desse elemento
+
+### Especial: Sem Ar
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Fome de Ar
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), +15% de velocidade, regenera 3 de vida/s, cura 10% na hora.

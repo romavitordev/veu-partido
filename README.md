@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v7.1.2**.
+Versão atual do jogo: **v7.2.0**.
 
 > **Kits refeitos (v6.5.0):** nove personagens com kits que eram só buffs genéricos ganharam mecânicas próprias —
 > Veríssimo (ordens e flancos), Boris (carga segurada, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas
@@ -184,7 +184,7 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 
 **78 lutadores em 11 equipes:**
 
-- **Ordo Realitas (19):** Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (20):** **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.
@@ -212,7 +212,10 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 - **Ordo Calamitas (13):** Cascadia, Cornelius, Karise, Marcellus, Celestine, Amalia, Faustus, Marius, Remus, Veritus,
   Sacrifício do Rancor, Nero, Gaius.
 - **Relíquias (5):** Ferreiro, O Diabo, O Deus da Morte, A Magistrada, Amphitruo.
-- **Outro Lado (6):** O Estrangeiro, Amigo Imaginário, Carniçal, A Degolificada, O Espreitador, Quibungo.
+- **Santo Berço (3):** **O Doutor** (as mãos pesadas e os Cristais Verdes: a Dose Demais e o Procedimento), **Minerador** (a picareta nas duas mãos, o Arrasto ao Cristal Negro e a piada da toupeira) e
+  **Porteiro** (a faca, o Sino da Torre e o Sigilo da Porta). O Ferreiro também é da vila (2ª equipe).
+- **Outro Lado (7):** O Estrangeiro, Amigo Imaginário, Carniçal, A Degolificada, O Espreitador, Quibungo e o **Succ**
+  (gruda no rosto, puxa o ar e odeia fogo).
 
 A tabela abaixo detalha os primeiros lutadores; os golpes e números de **todos** estão em [HABILIDADES.md](HABILIDADES.md).
 

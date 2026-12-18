@@ -74,6 +74,7 @@ export const MOOD = {
   lowHealth: { vignette: 0.55, aberration: 0.002, tint: 0x9a0a0a, bloom: 0.32 },
   awakened: { vignette: 0.6, aberration: 0.0025, tint: 0x8a0c22, bloom: 0.5 },
   outroLado: { vignette: 0.5, aberration: 0.0015, tint: 0x40146a, bloom: 0.42 },
+  blind: { vignette: 0, aberration: 0, tint: 0x000000, bloom: 0.04 }, // quem leva o Símbolo (pve/luzidio.js): tudo branco
   cinematic: { vignette: 0.55, aberration: 0.004, tint: 0x000000, bloom: 0.55 },
 };
 

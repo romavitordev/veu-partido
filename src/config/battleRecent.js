@@ -9,6 +9,11 @@
 
 export const BATTLE_RECENT = {
   critical: {
+    thiago: 'Ainda não acabou a pauta. Eu fico de pé.',
+    minerador: 'Isso não teve graça. Não teve graça nenhuma.',
+    porteiro: 'Já fui mordido por coisa pior. Continua.',
+    doutor: 'Hm. Esse ferimento foi feio. Nada que eu não resolva.',
+    succ: '(o funil chia e as patas escorregam na pedra)',
     mosto: 'Não. Ainda não.',
     caito: 'Ninguém encosta em mim! Ninguém! Eu PUXO esse gatilho!',
     damir_hexatombe: '(apoia na bengala, sangrando do peito) ...Eu achava que era forte.',
@@ -67,6 +72,11 @@ export const BATTLE_RECENT = {
     tadg: 'Hm. De pé.',
   },
   special: {
+    thiago: 'Vão! Eu seguro ele!',
+    minerador: 'Ninguém sai daqui contando do meu santo!',
+    porteiro: 'O sino tocou. Corre.',
+    doutor: 'Onde dói? Ah, achei.',
+    succ: '(o ar da arena inteira corre para o funil)',
     mosto: 'COLOSSO... EU VIM TE BUSCAR.', // (cânone)
     caito: '...até que EU dite o final.', // (cânone, a citação)
     damir_hexatombe: 'Eu achava que era forte... que era poderoso.', // (cânone: a confissão)
@@ -125,6 +135,11 @@ export const BATTLE_RECENT = {
     tadg: 'Hm.',
   },
   transform: {
+    thiago: 'O símbolo tá queimando. Eu sei pra onde ir.',
+    minerador: 'Não... não... MEU SANTO!',
+    doutor: '(os óculos caem) Quem foi? QUEM FOI?',
+    porteiro: '(tira as luvas; a mordida pulsa, preta) Eu já fui um deles.',
+    succ: '(a garganta incha, roxa, e não para de puxar)',
     mosto_sem_mascara: '(arranca o saco de pão; o arame dourado sai do olho que não existe mais) ...Mão.',
     caito_odio: '(os braços abrem em cortes; ri com duas vozes) HAHAHAHA!',
     veritus_rancor: 'O Estigma acordou. O Trono lembra de mim.',
@@ -153,6 +168,11 @@ export const BATTLE_RECENT = {
 
 export const BATTLE_REPLIES_RECENT = {
   critical: {
+    thiago: 'Calma. Desiste agora e ninguém se machuca mais.',
+    minerador: 'Já cansou? Nem cheguei no final da piada!',
+    porteiro: 'Fica no chão. É mais seguro.',
+    doutor: 'Para de se mexer que eu examino.',
+    succ: '(escuta a respiração fraca e chega mais perto)',
     mosto: 'Hm.',
     caito: 'Chora. Chora mais.',
     damir_hexatombe: 'Senta. Acabou.',
@@ -211,6 +231,11 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: 'Arranhão.',
   },
   special: {
+    thiago: 'Todo mundo atrás do escudo!',
+    minerador: 'Opa! Segura o teto!',
+    porteiro: 'Isso vai acordar a vila inteira.',
+    doutor: 'E eu que estava quase dormindo.',
+    succ: '(encolhe o pescoço e gruda as quatro patas no chão)',
     mosto: 'Não.',
     caito: '(arregala os olhos e corre pro lado)',
     damir_hexatombe: '...Que o sino toque, então.',
@@ -269,6 +294,11 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: '(ergue a espada, calado)',
   },
   transform: {
+    thiago: 'Tá. Isso vai precisar de uma segunda página.',
+    minerador: 'Eita! Essa a toupeira nunca me contou!',
+    porteiro: 'Eu já vi alguém mudar assim. Não terminou bem.',
+    doutor: 'Isso não está em livro nenhum.',
+    succ: '(o funil se fecha; ele não reconhece mais o cheiro)',
     mosto: '...Monstro.',
     caito: 'Ei... EI! Isso não tava no combinado!',
     damir_hexatombe: 'Eu já vi coisa pior de dentro da dama.',

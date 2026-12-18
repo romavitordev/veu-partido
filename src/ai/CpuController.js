@@ -187,6 +187,12 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   // LEITURA DE RITUAIS (Aghata): com cópia guardada, conjura; sem cópia, só lê depois que o adversário usou um ritual
   if (a.type === 'ritualCopy') return f.copiedRitual ? (distance < 9 ? 1.2 : 0.3) : opp.lastAbilityId && !(f.cooldowns[a.id] > 0) ? 0.5 : 0;
   if (a.type === 'latchBite') return distance < (a.range ?? 1.9) + 3 && opp.state !== 'stun' && opp.onGround ? 1.3 : 0; // o bote do Carniçal: de perto
+  // SANTO BERÇO (combat/santoBercoPowers.js): cada poder só na distância em que pega — fora dela a CPU ficava aberta à toa
+  if (a.type === 'skitter') return threat ? 1.6 : distance > 5 ? 0.25 : 0; // Succ: passa por dentro do golpe que vem
+  if (a.type === 'succVacuum') return distance > 2.4 && distance < (a.range || 8) - 1 && !threat ? 1 : 0;
+  if (a.type === 'crystalDrag') return distance < (a.range || 1.5) + 1.6 ? (opp.state === 'block' ? 2 : 1.2) : 0;
+  if (a.type === 'nightBell') return opp.findBuff?.('noite') || distance > (a.range || 7) - 1 ? 0 : 1;
+  if (a.type === 'greenDose') return opp.findBuff?.('tonto') || distance < 2 || distance > (a.range || 12) ? 0 : 1;
   // CÓDIGO (Celestine): troca os botões do adversário — de meia distância, para emendar a traição logo depois
   if (a.type === 'codeWhisper') return opp.findBuff?.('codigo') || distance > (a.range || 10) - 1 ? 0 : distance < 5 ? 1.4 : 0.6;
   // FALA IMPONENTE (Balu): a zona nasce em volta dele — só com o adversário perto (dentro do círculo)

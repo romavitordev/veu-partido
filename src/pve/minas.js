@@ -1735,6 +1735,7 @@ export class MinasAct {
     this.fogCol.lerp(new THREE.Color(Z.fog), k);
     this.fogDens += (Z.dens - this.fogDens) * k;
     const sc = this.w.scene;
+    if (this.d.blind) return; // quem leva o Símbolo enxerga tudo branco (pve/luzidio.js)
     if (sc.fog && sc.fog.isFogExp2) { sc.fog.color.copy(this.fogCol); sc.fog.density = this.fogDens; }
     if (sc.background && sc.background.isColor) sc.background.copy(this.fogCol);
   }

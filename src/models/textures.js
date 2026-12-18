@@ -2131,6 +2131,23 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 2, thick: 7, color: '#6a4a30' },
     mouth: { mouthW: 14, smile: 0.1 },
   }),
+  // ---------------- THIAGO LUZIDIO (as duas artes da wiki): pele cinza-esverdeada, olhos todo pretos e a CRUZ escura — uma
+  // faixa da linha do cabelo até a ponta do nariz e outra atravessando a testa; a cicatriz da orelha continua
+  face_thiago_luzidio: face((g) => {
+    g.fillStyle = 'rgba(46,54,46,0.82)';
+    g.beginPath(); g.moveTo(CX - 7, 0); g.lineTo(CX + 7, 0); g.lineTo(CX + 5, NOSE_Y); g.lineTo(CX - 5, NOSE_Y); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(46,54,46,0.82)';
+    g.lineWidth = 12;
+    g.beginPath(); g.moveTo(CX - 120, EYE_Y - 34); g.quadraticCurveTo(CX, EYE_Y - 42, CX + 120, EYE_Y - 34); g.stroke();
+    g.strokeStyle = 'rgba(60,62,56,0.85)';
+    g.lineWidth = 4;
+    g.beginPath(); g.moveTo(CX + 112, EYE_Y + 6); g.quadraticCurveTo(CX + 84, EYE_Y + 22, CX + 58, EYE_Y + 44); g.stroke();
+  }, {
+    skin: '#8f988c',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.02 },
+    brow: { angry: 2, thick: 0.01, color: '#8f988c' },
+    mouth: { mouthW: 14, smile: 0 },
+  }),
   // ---------------- O DOUTOR (Luzidio, Santo Berço — a graphic novel Pt.2 e a miniatura): pele cinza, olhos todo pretos,
   // os dois ARCOS pretos que saem de baixo dos olhos e a faixa da boca ao queixo (wiki); a boca caída de mal-humorado
   face_doutor: face((g) => {

@@ -123,6 +123,14 @@ export function addVictoryClips(CLIPS, k) {
     vic_veritus: pose({ sp: [0.02, 0, 0], hd: [-0.08, 0, 0], sR: [-0.85, 0.45, -0.1], eR: [-1.0, 0, 0], sL: [-0.85, -0.45, 0.1], eL: [-1.0, 0, 0], lL: [-0.05, 0, 0.12], lR: [0.05, 0, -0.12] }),
     // o Sacrifício do Rancor: os braços abertos e a cabeça para trás — o único que saiu vivo do ritual
     vic_veritus_rancor: pose({ sp: [-0.15, 0, 0], hd: [-0.5, 0, 0], sR: [-0.5, 0, -1.15], eR: [-0.4, 0, 0], sL: [-0.5, 0, 1.15], eL: [-0.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),
+    // SANTO BERÇO (2026-12-18) — Thiago: a espada no ombro e a mão esquerda chamando a equipe — "podem vir"
+    vic_thiago: pose({ sp: [-0.04, 0.12, 0], hd: [-0.06, -0.2, 0], sR: [-1.1, 0.2, -0.3], eR: [-2.0, 0, 0], sL: [-1.3, 0.2, 0.45], eL: [-0.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.1] }),
+    // Minerador: a picareta no chão na mão direita, a outra na barriga e a cabeça para trás — a risada
+    vic_minerador: pose({ sp: [-0.16, 0, 0], hd: [-0.4, 0, 0.06], sR: [-0.5, 0.1, -0.45], eR: [-0.5, 0, 0], sL: [-0.5, -0.5, 0.35], eL: [-1.7, 0, 0], lL: [-0.06, 0, 0.18], lR: [0.06, 0, -0.18] }),
+    // Doutor: o bocejo — a luva na frente da boca, a outra mão nas costas, o queixo para cima
+    vic_doutor: pose({ sp: [-0.08, 0, 0], hd: [-0.2, -0.12, 0.05], sR: [-1.2, 0.72, -0.1], eR: [-2.1, 0, 0], sL: [0.42, 0, 0.28], eL: [-0.75, -0.5, 0], lL: [-0.04, 0, 0.1], lR: [0.04, 0, -0.1] }),
+    // Porteiro: a faca baixa, a cabeça de lado escutando o sino, a mão da mordida fechada no peito
+    vic_porteiro: pose({ sp: [0.1, 0.1, 0], hd: [0.1, -0.35, 0.16], sR: [0.1, 0, -0.2], eR: [-0.35, 0, 0], sL: [-0.75, -0.7, 0.15], eL: [-1.9, 0, 0], lL: [-0.04, 0, 0.06], lR: [0.05, 0, -0.06] }),
     // Nero: o queixo erguido, a espada apontada para o chão e a outra mão nas costas (o imperador)
     vic_nero: pose({ sp: [-0.06, 0, 0], hd: [-0.3, 0.15, 0], sR: [-0.35, 0.1, -0.25], eR: [-0.25, 0, 0], sL: [0.45, 0, 0.25], eL: [-1.5, 0, 0], lL: [-0.05, 0, 0.1], lR: [0.06, 0, -0.1] }),
     // Faustus: o gládio erguido para o céu e a outra mão no peito, segurando o colar — reza a Júpiter

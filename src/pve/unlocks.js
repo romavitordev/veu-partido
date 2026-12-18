@@ -18,8 +18,11 @@ export const UNLOCK_TIERS = [
 // A EQUIPE OUTRO LADO não entra no modo (pedido do dono, 2026-11-06): o Estrangeiro, o Amigo Imaginário, o Carniçal e
 // quem mais tiver a equipe 'Outro Lado' são as criaturas do outro lado — não exploram as dungeons com os agentes.
 export const PVE_BANNED_TEAM = 'Outro Lado';
+// SÓ NO MODO DE LUTA (2026-12-18): o Thiago, o Minerador, o Porteiro e o Doutor já são personagens da história de Santo Berço —
+// jogar com um deles lá dentro poria dois do mesmo na cena (o dono pediu "no modo de luta")
+const FIGHT_ONLY = new Set(['thiago', 'minerador', 'porteiro', 'doutor']);
 export function pveBanned(def) {
-  return !!def && [def.origin, ...(def.teams || [])].includes(PVE_BANNED_TEAM);
+  return !!def && (FIGHT_ONLY.has(def.id) || [def.origin, ...(def.teams || [])].includes(PVE_BANNED_TEAM));
 }
 
 // o PREÇO na loja (pedido do dono, 2026-11-12): pela RARIDADE (pve/economy.js) — comum, raro, épico e lendário. Os 4
@@ -50,7 +53,7 @@ export function buyChar(data, id) {
 // Map id → texto de como desbloquear, só dos bloqueados
 export function lockedMap(data, roster) {
   const out = new Map();
-  for (const c of roster) if (pveBanned(c)) out.set(c.id, 'é da equipe Outro Lado: não entra neste modo');
+  for (const c of roster) if (pveBanned(c)) out.set(c.id, FIGHT_ONLY.has(c.id) ? 'faz parte da história do Outro Lado: só no modo de luta' : 'é da equipe Outro Lado: não entra neste modo');
   for (const c of roster) if (!pveBanned(c) && !isUnlocked(data, c.id)) out.set(c.id, `custa ${priceOf(c.id)} moedas (você tem ${data.coins || 0}) · compre na LOJA ou tente a sorte no GACHA`);
   return out;
 }

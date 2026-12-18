@@ -40,18 +40,40 @@ export class ThiagoAlly {
     // quem a criatura "vê" bater: um alvo mínimo (hitBy usa só notify/pos)
     this.who = { id: 'thiago', name: 'Thiago', pos: this.pos, notify: () => {} };
     this.rig = null;
+    this.body(d.run?.simbolo === 'thiago' ? 'thiago_luzidio' : 'thiago');
+    this.ground();
+  }
+
+  // veste o modelo (se ele não carregou, fica o que já estava)
+  body(model) {
+    if (!isModelLoaded(model)) return false;
     try {
-      if (isModelLoaded('thiago')) {
-        this.rig = buildModel('thiago');
-        this.anim = new Animator(this.rig);
-        this.anim.play('idle', { blend: 0 });
-      }
+      const rig = buildModel(model);
+      const anim = new Animator(rig);
+      anim.play('idle', { blend: 0 });
+      if (this.rig) this.w.scene.remove(this.rig.root);
+      this.rig = rig;
+      this.anim = anim;
+      this.moving = null;
+      rig.root.position.copy(this.pos);
+      rig.root.rotation.y = this.yaw;
+      this.w.scene.add(rig.root);
+      return true;
     } catch (e) {
       console.warn('Thiago: o modelo', e);
-      this.rig = null;
+      return false;
     }
-    if (this.rig) this.w.scene.add(this.rig.root);
-    this.ground();
+  }
+
+  // O LUZIDIO: com o Símbolo nas costas ele se liga ao Santo (cânone, ep. 16; dono, 2026-12-18) — pele cinza, cabelo
+  // branco, orelhas pontudas; o retrato das falas muda junto
+  becomeLuzidio() {
+    if (!this.body('thiago_luzidio')) return;
+    const at = new THREE.Vector3(this.pos.x, this.pos.y + 1.1, this.pos.z);
+    this.w.fx.burst(at, { count: 40, color: 0x14121a, kind: 'smoke', speed: 1.5, life: 1.1, size: 0.6, grow: 1 });
+    this.w.fx.ring(at, { color: 0x2fd862, radius: 1.8, life: 0.7, vertical: true, yaw: this.yaw });
+    const face = this.d.portraits?.thiago_luzidio;
+    if (face) this.d.portraits = { ...this.d.portraits, thiago: face };
   }
 
   ground() {

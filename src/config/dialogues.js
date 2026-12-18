@@ -4,6 +4,9 @@ import { VICTORY_JASER } from './victoryJaser.js';
 import { VICTORY_CALISTO } from './victoryCalisto.js';
 import { VICTORY_MOSTO } from './victoryMosto.js';
 import { VICTORY_SACRIFICES } from './victorySacrifices.js';
+import { VICTORY_SANTO_BERCO } from './victorySantoBerco.js';
+import { VICTORY_SUCC } from './victorySucc.js';
+import { VICTORY_DOUTOR } from './victoryDoutor.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
 import { HOST_VICTORY, VICTORY_VS_HOST, BATTLE_EXTRA, BATTLE_REPLIES_EXTRA } from './hostLines.js';
 import { BATTLE_RECENT, BATTLE_REPLIES_RECENT } from './battleRecent.js';
@@ -59,6 +62,11 @@ export const CHARACTER_NAMES = {
   marcellus: 'Marcellus',
   carnical: 'Carniçal',
   quibungo: 'Quibungo',
+  thiago: 'Thiago',
+  minerador: 'Minerador',
+  porteiro: 'Porteiro',
+  doutor: 'Doutor',
+  succ: 'Succ',
   degolificada: 'A Degolificada',
   espreitador: 'O Espreitador',
   dara: 'Dara',
@@ -4673,6 +4681,7 @@ for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
+for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
 for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
@@ -5287,6 +5296,11 @@ const VICTORY_OUTRO_CHEFES = {
 for (const [w, m] of Object.entries(VICTORY_OUTRO_CHEFES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m };
 
 export const VICTORY_FALLBACKS = {
+  thiago: 'Todo mundo inteiro? Então valeu a pena.',
+  minerador: 'Eu avisei que a piada era boa! Hahaha!',
+  porteiro: 'Vai embora antes do sino. É sério.',
+  doutor: 'Pronto. Posso voltar a dormir?',
+  succ: '(o funil se fecha devagar, satisfeito)',
   damir: 'Saber tudo é ganhar tudo. Anota aí.',
   boris: 'Por Lucas. E pelo meu irmão.',
   artemis: 'Gostou do que a mamãe fez?',
@@ -5531,6 +5545,7 @@ export function battleLines(speakerId, opponentId, event) {
 // dita vira um GRUNHIDO dela. A escolha do grunhido é fixa por fala (o mesmo texto dá sempre o mesmo som).
 // O Estrangeiro e o Amigo Imaginário ficam de fora: eles falam no cânone.
 export const CREATURE_GRUNTS = {
+  succ: ['Fffhhhhh...', 'SSHHHHHLLLP!', 'Hhhfff... hhfff...', 'SKRRRIIIIII!'],
   quibungo: ['GRRRRHH...', 'HRRRAAAAGH!', 'Hhhrrr... hhrrr...', 'RRRRUUUAAARGH!'],
   quibungo_kerberos: ['GRRR-RRR-RRRAAAH!', 'Hrrr... hrrr... hrrr...', 'RRRAAAUUUUUH!'],
   carnical: ['Grrrrr...', 'Hhhsssss...', 'KRRRAAAH!'],

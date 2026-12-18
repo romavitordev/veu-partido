@@ -738,7 +738,7 @@ export const DUNGEONS = {
     thumb: { arena: 'santo_berco_campo_noite', pos: [39, 4.5, -15.5], look: [42, 1.4, -6], focus: [42, -6] }, // a vaca no pasto dela, a leste (o Hotel atrás)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
-    models: ['fazendeira', 'ferreiro', 'minerador', 'porteiro', 'thiago', 'doutor'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
+    models: ['fazendeira', 'ferreiro', 'minerador', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
     boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
     bossName: 'AS CRIATURAS DO LODO',
     restricted: [],

@@ -208,6 +208,12 @@ export const SCENES = [
     { who: 'bearer', key: 'scene.santo_berco_simbolo_dupla.1' },
     { who: 'porteiro', key: 'scene.santo_berco_simbolo_dupla.2' },
   ] },
+  // o jogador levou a marca: cego, pelos olhos dele (pve/luzidio.js; cânone, ep. 14: só os companheiros têm cor)
+  { id: 'santo_berco_simbolo_cego', dungeon: 'santo_berco', after: { kind: 'talk', count: 31 }, lines: [
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_cego.1' },
+    { who: 'bearer', key: 'scene.santo_berco_simbolo_cego.2' },
+    { who: 'thiago', key: 'scene.santo_berco_simbolo_cego.3' },
+  ] },
   // A JENNIFER MORREU (pve/fazenda.js talkScene): as falas da Fazendeira de luto
   { id: 'santo_berco_fim_luto', dungeon: 'santo_berco', after: { kind: 'talk', count: 28 }, lines: [
     { who: 'fazendeira', key: 'scene.santo_berco_fim_luto.1' },

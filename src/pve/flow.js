@@ -495,6 +495,10 @@ export function createPveFlow(ctx) {
       try { Object.assign(portraits, renderPortraits([{ id: 'thiago', name: 'Thiago', model: 'thiago', color: '#e0b84a' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Thiago', e); }
     }
+    if ((D.models || []).includes('thiago_luzidio') && !portraits.thiago_luzidio && isModelLoaded('thiago_luzidio')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'thiago_luzidio', name: 'Thiago', model: 'thiago_luzidio', color: '#e0b84a' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Thiago Luzidio', e); }
+    }
     // fase sem chefe único (o Samhain): três Assombrações juntas, cada uma com uma máscara
     if (!D.boss && D.waves && D.waves.foes === 'samhain' && !portraits._samhain) {
       try {

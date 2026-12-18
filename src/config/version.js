@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.1.2';
+export const VERSION = '7.2.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.2.0',
+    date: '2026-12-18',
+    title: 'Os Luzidios de Santo Berço',
+    items: [
+      "CINCO PERSONAGENS NOVOS: Minerador, Porteiro, Succ, Thiago e o Doutor entram no modo de luta, cada um com golpes, especial, despertar e poses de vitória próprios. As falas de introdução e de vitória mudam conforme o adversário; o Succ só grunhe.",
+      "VIRAR LUZIDIO: se você levar o Símbolo em Santo Berço, a espiral é riscada nas suas costas, a pele fica cinza e a visão some num branco onde só os companheiros continuam com cor.",
+      "THIAGO LUZIDIO: se for ele quem levar o Símbolo, o Thiago se transforma na sua frente: pele cinza, cabelo branco e a cruz escura no rosto.",
+      "SANTO BERÇO VIVO: o Thiago, a Fazendeira e os moradores respiram e se mexem quando estão parados, em vez de ficarem duros.",
+      "COOP: a conversa e a escolha do Símbolo ocupam a tela inteira, sem dividir a cena ao meio.",
+    ],
+  },
   {
     v: '7.1.2',
     date: '2026-12-18',

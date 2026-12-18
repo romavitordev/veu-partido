@@ -19,6 +19,8 @@ from mathutils import Vector
 from sculpt_lib import rod, shell_grid, hug, ridge, n3, cloth_pass, relief, _dense, outward
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'thiago.glb'
+# A VERSÃO LUZIDIA (char_thiago_luzidio.py): o mesmo corpo e a mesma roupa, com o que a arte do Luzidio muda
+LUZ = 'luzidio' in os.path.basename(OUT)
 random.seed(1616)
 b = Builder(width=0.98, bulk=0.9, height=0.96)  # 1,73 m, magro de ombro largo
 sk = b.sk
@@ -26,7 +28,7 @@ H = sk.h
 hz = sk['hips'].z
 D2R = math.pi / 180
 
-skin = material('skin_thiago', '#d6a482', 0.8)
+skin = material('skin_thiago_luzidio', '#8f988c', 0.85) if LUZ else material('skin_thiago', '#d6a482', 0.8)
 under = material('under_thiago', '#3a3c42', 0.9)          # a manga escura por baixo
 tunic = material('tunic_thiago', '#d8b03e', 0.75)         # o couro amarelo do Tecelão
 trim = material('trim_thiago', '#2a2826', 0.8)            # a borda escura das mangas, costuras e botões
@@ -41,11 +43,12 @@ gold = material('gold_thiago', '#c89a3a', 0.4, metal=0.7)
 shield_y = material('shield_yellow', '#d0a034', 0.5, metal=0.2)
 shield_k = material('shield_black', '#1c1c1e', 0.5, metal=0.2)
 crystal = material('crystal_verde', '#1a8a3a', 0.2, emission='#2fd862', strength=0.8)
-hair = material('hair_thiago', '#6e4a30', 0.75)
-beard = material('beard_thiago', '#5c3d28', 0.8)
+hair = material('hair_thiago_luzidio', '#dedccf', 0.8) if LUZ else material('hair_thiago', '#6e4a30', 0.75)
+beard = material('beard_thiago_luzidio', '#e6e4d8', 0.8) if LUZ else material('beard_thiago', '#5c3d28', 0.8)
 
-M = {'skin': skin, 'face': material('face_thiago', '#ffffff', 0.85), 'torso': under, 'arm': under,
-     'handR': leather, 'handL': bandage, 'legs': pants, 'feet': leather}
+M = {'skin': skin, 'face': material('face_thiago_luzidio' if LUZ else 'face_thiago', '#ffffff', 0.85), 'torso': under,
+     'arm': skin if LUZ else under,  # a Pt.2: o Luzidio de braços à mostra e as DUAS mãos enfaixadas
+     'handR': bandage if LUZ else leather, 'handL': bandage, 'legs': pants, 'feet': leather}
 TP = [(-0.11, 0.15), (0.0, 0.148), (0.17, 0.132), (0.36, 0.176), (0.47, 0.19), (0.57, 0.11), (0.63, 0.064)]
 hc = b.body(M, TP, arm_r=(0.062, 0.05, 0.041), leg_r=(0.072, 0.064, 0.052), head_r=(0.132, 0.144, 0.156))
 head = next(o for o in b.parts if o.name == 'head')
@@ -224,12 +227,14 @@ for side in ('L', 'R'):
         c0 = e.lerp(h, t)
         wraps.append(rod([c0 + Vector((math.cos(a) * 0.053 * H, math.sin(a) * 0.053 * H, math.sin(a + w) * 0.008 * H)) for a in [q / 16 * TAU for q in range(17)]], 0.0055 * H, 5, caps=False))
     b.add('bracer_wrap' + side, merge(*wraps), leather_dk, region='e' + side, subdiv=0)
-hL, eL = sk['handL'], sk['eL']
 turns = []
-for w in range(4):
-    c0 = hL + Vector((0, 0, (0.018 - 0.027 * w) * H))
+for hs, w in [(hs, w) for hs in (('L', 'R') if LUZ else ('L',)) for w in range(4)]:
+    c0 = sk['hand' + hs] + Vector((0, 0, (0.018 - 0.027 * w) * H))
     turns.append(rod([c0 + Vector((math.cos(a) * 0.027 * H, math.sin(a) * 0.036 * H, math.sin(a * 1 + w * 1.3) * 0.008 * H)) for a in [q / 16 * TAU for q in range(17)]], 0.006 * H, 5, caps=False))
-b.add('bandage_turns', merge(*turns), bandage, region='eL', subdiv=0)
+half = len(turns) // 2 if LUZ else len(turns)
+b.add('bandage_turns', merge(*turns[:half]), bandage, region='eL', subdiv=0)
+if LUZ:
+    b.add('bandage_turnsR', merge(*turns[half:]), bandage, region='eR', subdiv=0)
 
 # ---------------------------------------------------------------- CABEÇA: cabelo castanho curto e a barba aparada, as duas
 # peças coladas na superfície da cabeça (raio a partir do centro), com a linha recortada em fios
@@ -290,6 +295,16 @@ for s_ in (1, -1):
     must.append(rod([on_head(s_ * a, el, 0.006 * H) for a, el in ((1, -20.5), (9, -21.5), (18, -25), (24, -31), (26, -37))], [0.011 * H, 0.0115 * H, 0.0105 * H, 0.009 * H, 0.006 * H], 7))
 b.add('moustache', merge(*must), beard, region='head', subdiv=0)
 
+if LUZ:  # as orelhas pontudas e finas, para cima e para trás, e as sobrancelhas brancas grossas
+    ears, brows = [], []
+    for s_ in (1, -1):
+        base = Vector((s_ * 0.124 * H, 0.01 * H, hc.z - 0.012 * H))
+        pts = [base, base + Vector((s_ * 0.036 * H, 0.016 * H, 0.026 * H)), base + Vector((s_ * 0.07 * H, 0.032 * H, 0.052 * H)), base + Vector((s_ * 0.104 * H, 0.048 * H, 0.076 * H))]
+        ears.append(rod(pts, [0.03 * H, 0.036 * H, 0.026 * H, 0.002 * H], 8, flat=(lambda p, s_=s_: Vector((s_ * 0.5, -1, 0.2)), 0.3)))
+        brows.append(rod([on_head(s_ * a, el, 0.003 * H) for a, el in ((11, 12.0), (20, 16.0), (33, 15.0))], [0.006 * H, 0.0075 * H, 0.002 * H], 6))
+    b.add('ears_pointy', merge(*ears), skin, region='head', subdiv=0)
+    b.add('brows', merge(*brows), beard, region='head', subdiv=0)
+
 # ---------------------------------------------------------------- AS COSTAS: a bainha na diagonal e o escudo por cima
 top_s = Vector((-0.15 * H, 0.185 * H, hz + 0.52 * H))
 bot_s = Vector((0.2 * H, 0.17 * H, hz - 0.1 * H))
@@ -335,11 +350,11 @@ for i in range(len(prof) - 1):
     for j in range(4):
         q = i * 4
         faces.append((q + j, q + (j + 1) % 4, q + 4 + (j + 1) % 4, q + 4 + j))
-blade = b.add('espada_lamina', (verts, faces, None), iron, region='handR', subdiv=0)
+blade = b.add('prop_espadaLamina', (verts, faces, None), iron, region='handR', subdiv=0)
 blade.data.polygons.foreach_set('use_smooth', [False] * len(blade.data.polygons))
-b.add('espada_punho', rod([hR - ax * 0.085 * H, hR, g0], [0.013 * H, 0.016 * H, 0.015 * H], 8), belt_m, region='handR', subdiv=0)
+b.add('prop_espadaPunho', rod([hR - ax * 0.085 * H, hR, g0], [0.013 * H, 0.016 * H, 0.015 * H], 8), belt_m, region='handR', subdiv=0)
 gd = g0 + ax * 0.004 * H
-b.add('espada_ouro', merge(rod([gd - side_ * 0.085 * H + ax * 0.014 * H, gd - side_ * 0.04 * H, gd, gd + side_ * 0.04 * H, gd + side_ * 0.085 * H + ax * 0.014 * H],
+b.add('prop_espadaOuro', merge(rod([gd - side_ * 0.085 * H + ax * 0.014 * H, gd - side_ * 0.04 * H, gd, gd + side_ * 0.04 * H, gd + side_ * 0.085 * H + ax * 0.014 * H],
                                 [0.009 * H, 0.011 * H, 0.015 * H, 0.011 * H, 0.009 * H], 7),
                            ellipsoid(tuple(hR - ax * 0.1 * H), (0.021 * H, 0.021 * H, 0.025 * H), 10, 7)), gold, region='handR', subdiv=0)
 

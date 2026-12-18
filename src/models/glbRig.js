@@ -26,12 +26,16 @@ const SKIN_CODE = `{
   vec3 litK = outgoingLight - totalEmissiveRadiance;
   float lumO = dot(litK, vec3(0.299, 0.587, 0.114));
   float lumA = max(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), 1e-4);
-  outgoingLight = mix(litK, diffuseColor.rgb * (lumO / lumA), ${SKIN_KEEP.toFixed(2)}) + totalEmissiveRadiance;
+  vec3 skinC = mix(litK, diffuseColor.rgb * (lumO / lumA), ${SKIN_KEEP.toFixed(2)});
+  // LUZIDIO (pve/luzidio.js): a pele perde a cor e fica cinza-esverdeada, com a luz e o desenho do rosto no lugar
+  outgoingLight = mix(skinC, vec3(0.92, 1.03, 0.90) * lumO * 0.62, uLuzidio) + totalEmissiveRadiance;
 }
 `;
 function keepSkinHue(m) {
+  m.userData.luzidio = { value: 0 };
   m.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', SKIN_CODE + '#include <opaque_fragment>');
+    sh.uniforms.uLuzidio = m.userData.luzidio;
+    sh.fragmentShader = 'uniform float uLuzidio;\n' + sh.fragmentShader.replace('#include <opaque_fragment>', SKIN_CODE + '#include <opaque_fragment>');
   };
   m.customProgramCacheKey = () => 'skinKeep';
 }
@@ -392,6 +396,17 @@ export function rigFromGLB(gltf, { scale = 1, outline = 0.012 } = {}) {
       root.traverse((m) => { if (m.isMesh && m.material && m.material.isMeshToonMaterial && !m.material.userData.glow) mats.add(m.material); });
       rig._mats = [...mats];
       return rig;
+    },
+    // a pele cinza de quem leva o Símbolo (k 0..1); as criaturas, que não têm material de pele, escurecem por inteiro
+    setLuzidio(k) {
+      const skins = (rig._mats || []).filter((m) => m.userData.luzidio);
+      for (const m of skins) m.userData.luzidio.value = k;
+      if (skins.length) return;
+      for (const m of rig._mats || []) {
+        if (!m.color) continue;
+        if (!m.userData.baseColor) m.userData.baseColor = m.color.clone();
+        m.color.copy(m.userData.baseColor).lerp(new THREE.Color(0x8f988c), k * 0.7);
+      }
     },
     setTint(color, amount) {
       for (const m of rig._mats || []) {

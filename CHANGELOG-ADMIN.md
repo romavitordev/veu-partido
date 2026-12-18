@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.2.0 — Os Luzidios de Santo Berço
+
+- Lançada em 2026-12-18. Pedidos do dono: os personagens de Santo Berço no modo de luta, o modelo Luzidio do Thiago e o jogador virar Luzidio ao levar o Símbolo.
+- Lutadores: `characters/{minerador,porteiro,succ,thiago,doutor}.js`, poderes em `combat/santoBercoPowers.js`, falas em `config/victory{SantoBerco,Succ,Doutor}.js`. Só no modo de luta (`FIGHT_ONLY` em `pve/unlocks.js`).
+- `pve/luzidio.js` (novo): `MarkScene` (a cena) e `WhiteWorld` (névoa branca, companheiros sem névoa). `rig.setLuzidio(k)` acinzenta a pele; `MOOD.blind` tira a vinheta. Sozinho, a vista branca dura até o fim da fase; no coop local, só durante a cena.
+- Modelos novos: `succ.glb` e `thiago_luzidio.glb`; `doutor.glb` comprimido (2,43 → 0,86 MB).
+- Animação `idle` criada em `anim/clips.js`: os NPCs a pediam e ela não existia.
+- Vitórias contra a CPU: Thiago 48%, Porteiro 46%, Minerador e Succ 41%; Doutor 65%, reduzido depois sem medir de novo.
+- Não testado no coop em rede. Teste novo em `tests/simbolo.test.js`.
+
 ## v7.1.2 — Paredes de Pedra e o Save das Minas
 
 - Lançada em 2026-12-18. Pedidos do dono: o save voltava para a entrada da caverna, e dava para andar pelas salas sem o Minerador.

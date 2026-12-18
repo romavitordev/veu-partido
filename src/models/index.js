@@ -4,6 +4,7 @@ import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroPro
 import { addMiaProps, addMiaOutroProps, addCalistoEnigmaProps } from './miaProps.js';
 import { addMostoProps, addMostoSemMascaraProps } from './mostoProps.js';
 import { addCaitoProps, addCaitoOdioProps, addDamirHexProps } from './sacrificeProps.js';
+import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
 import { preloadNpcModels } from './npcRig.js';
@@ -43,6 +44,7 @@ const BLENDER_MODELS = {
   deus_morte: { url: 'models/deus_morte.glb', props: null }, // forma de chefe (sem armas)
   thiago: { url: 'models/thiago.glb', props: null }, // Thiago Fritz (Equipe E): acompanha o grupo em Santo Berço (pve/thiago.js)
   porteiro: { url: 'models/porteiro.glb', props: null }, // o Luzidio que foi Manancial: aparece nas Minas depois da luta (pve/minas.js)
+  thiago_luzidio: { url: 'models/thiago_luzidio.glb', props: null }, // o Thiago depois que leva o Símbolo (pve/thiago.js becomeLuzidio)
   doutor: { url: 'models/doutor.glb', props: null }, // NPC de conversa da vila de Santo Berço: na porta do consultório (pve/vila.js)
   minerador: { url: 'models/minerador.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: espera na Taverna (a picareta vem no modelo)
   fazendeira: { url: 'models/fazendeira.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: a dona da vaca Jennifer (o forcado vem no modelo)
@@ -71,6 +73,12 @@ const BLENDER_MODELS = {
   degolificada: { url: 'models/degolificada.glb', props: addDegolificadaProps }, // OUTRO LADO: a chefe da Escola Nostradamus (jogável no modo de luta desde 2026-11-06)
   espreitador: { url: 'models/espreitador.glb', props: addEspreitadorProps }, // OUTRO LADO: o chefe da Mansão (jogável no modo de luta desde 2026-11-06) // Força D: a florista (o canivete na mão, a balestra no □, o Orpheu no ombro)
   dara: { url: 'models/dara.glb', props: addDaraProps }, // Os Cinco: a médica de campo (lanterna, bolsa e walkie-talkie no modelo)
+  // Santo Berço no modo de luta (2026-12-18): o mesmo .glb da história, com a arma no punho (models/santoBercoProps.js)
+  thiago_luta: { url: 'models/thiago.glb', props: addThiagoProps },
+  minerador_luta: { url: 'models/minerador.glb', props: addMineradorProps },
+  porteiro_luta: { url: 'models/porteiro.glb', props: addPorteiroProps },
+  doutor_luta: { url: 'models/doutor.glb', props: addDoutorProps },
+  succ: { url: 'models/succ.glb', props: null }, // a escultura do mini chefe no esqueleto de lutador: tools/blender/char_succ.py
   quibungo: { url: 'models/quibungo.glb', props: null }, // o Quibungo jogável (a escultura do chefe no esqueleto de lutador: tools/blender/char_quibungo.py)
   kerberos: { url: 'models/kerberos.glb', props: null }, // a TRANSFORMAÇÃO do Quibungo (tools/blender/char_kerberos.py; deitado: as patas da frente nos braços)
   carnical: { url: 'models/carnical.glb', props: null }, // o Carniçal jogável (garras no modelo); o NPC é public/npcs/carnical.glb

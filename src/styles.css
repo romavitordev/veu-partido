@@ -2845,6 +2845,10 @@ body.touch-capable #update-hint { max-width: min(64vw, 560px); }
 .door-puzzle .dp-sig.hinted { border-style: dashed; border-color: #ffd84a; }
 .door-puzzle .dp-hint { white-space: pre-line; }
 
+/* quem levou o Símbolo perde a vista (pve/luzidio.js): o branco toma a tela */
+.luz-white { position: fixed; inset: 0; z-index: 55; background: #f1f2ef; opacity: 0; pointer-events: none; }
+body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blind #hud .dread { display: none !important; }
+
 /* ===== SANTO BERÇO: quem leva o Símbolo (pve/simbolo.js) — os cartões da escolha e o duelo com o Thiago ===== */
 .simbolo { position: fixed; inset: 0; z-index: 60; pointer-events: none; font-family: inherit; }
 .simbolo .sb-panel { position: absolute; left: 50%; bottom: 5%; transform: translateX(-50%); width: min(860px, 94vw); padding: 16px 20px 12px; background: rgba(8, 10, 9, .92); border-top: 3px solid #6dff9a; text-align: center; pointer-events: auto; }

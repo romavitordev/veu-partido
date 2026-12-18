@@ -329,4 +329,14 @@ GRAB_SCENES.degolificada = scene({ ...S('ai_claw_r', 0.34), fx: { kind: 'claw' }
 GRAB_SCENES.espreitador = scene({ ...S('db_claw_r'), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('db_claw_l'), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'db_rend', fx: 'mind', sound: 'fearGaze' });
 // QUIBUNGO: as garras de cima rasgam, as de baixo seguram, e a bocarra morde (o banquete do chefe do Sertão)
 GRAB_SCENES.quibungo = scene({ ...S('db_claw_r'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('db_claw_l'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'raziel_feast', fx: 'crush', sound: 'heavyPunch' });
+// SUCC: duas mordidas e, com a vítima presa, GRUDA no rosto e suga o ar (cânone)
+GRAB_SCENES.succ = scene({ ...S('succ_bite_l'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('succ_bite_r'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'succ_latch', fx: 'mind', sound: 'drain' });
+// MINERADOR: ombrada, o cabo da picareta e a picareta desce no chão com a vítima debaixo
+GRAB_SCENES.minerador = scene({ ...S('shoulder_bash', 0.34), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hammer_h', 0.36), fx: { kind: 'smash', flip: true }, sound: 'axeHit' }, { anim: 'hammer_ground', fx: 'slam', sound: 'heavyPunch' });
+// PORTEIRO: dois cortes curtos e a faca entra — "descansa"
+GRAB_SCENES.porteiro = scene({ ...S('knife_1'), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('knife_2'), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'throat', sound: 'bladeHit' });
+// DOUTOR: apalpa as costelas, acha onde dói e a cabeçada
+GRAB_SCENES.doutor = scene({ ...S('jab', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('hook_r', 0.34), fx: { kind: 'punch', flip: true }, sound: 'heavyPunch' }, { anim: 'headbutt', fx: 'slam', sound: 'heavyPunch' });
+// THIAGO: corte, corte de volta e a ombrada que abre caminho
+GRAB_SCENES.thiago = scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('slash_h_back', 0.3), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'shoulder_bash', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.carnical = scene({ ...S('db_claw_r'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('db_claw_l'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'db_rend', fx: 'mind', sound: 'clawHit' });

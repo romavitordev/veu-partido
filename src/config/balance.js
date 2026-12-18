@@ -105,6 +105,11 @@ export const BALANCE = {
   fergus: { dealt: 1.18, taken: 0.89 }, // 17% (sem ajuste) → ?
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
   marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → ?
+  // SANTO BERÇO (2026-12-18): 1ª medição sem ajuste (40 lutas cada) e a CPU sem saber usar os poderes novos
+  minerador: { dealt: 1.12, taken: 0.92 }, // 29% → 41%
+  porteiro: { dealt: 1.04, taken: 0.97 }, // 36% → 46%
+  succ: { dealt: 1.12, taken: 0.94 }, // 3% (a CPU errava os golpes dele) → 41%
+  doutor: { dealt: 1.08, taken: 0.88 }, // 26% → 65% com 1.1 e 0.86; um pouco menos, sem medir de novo
 };
 
 // o coeficiente de um lutador (transformado: o do personagem de origem). As formas selecionáveis (o Portador, o Anfitrião

@@ -81,6 +81,11 @@ import jaser from './jaser.js';
 import fergus from './fergus.js';
 import marban from './marban.js';
 import aed from './aed.js';
+import thiago from './thiago.js';
+import minerador from './minerador.js';
+import porteiro from './porteiro.js';
+import doutor from './doutor.js';
+import succ from './succ.js';
 import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
 
 // Elenco jogável, na ordem da tela de seleção — AGRUPADO POR EQUIPE/TEMPORADA (a grade tem 3 colunas × 5 linhas por
@@ -94,7 +99,7 @@ import { juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVers
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
@@ -114,7 +119,8 @@ export const ROSTER = [
   cascadia, cornelius, karise, marcellus,
   celestine, amalia, faustus, marius, remus, veritus, veritus_rancor, nero, gaius,
   ferreiro, oDiabo, deusMorteReliquia, magistrada, anfitriaoReliquia, // Relíquias (o Ferreiro desde 2026-11-20; Sangue, Morte, Conhecimento, Energia)
-  estrangeiro, amigo, carnical, degolificada, espreitador, quibungo, // Outro Lado (o Quibungo, o chefe do Sertão, jogável desde 2026-11-20; os Sinos de Tenebris: Transmissão e Tinta; o Carniçal, a criatura de Morte; a Degolificada e o Espreitador, os chefes do modo Outro Lado — jogáveis desde 2026-11-06)
+  minerador, porteiro, doutor, // Santo Berço (O Segredo na Floresta; dono, 2026-12-18) — o Ferreiro é a outra ponta da equipe (teams)
+  estrangeiro, amigo, carnical, degolificada, espreitador, quibungo, succ, // Outro Lado (o Quibungo, o chefe do Sertão, jogável desde 2026-11-20; os Sinos de Tenebris: Transmissão e Tinta; o Carniçal, a criatura de Morte; a Degolificada e o Espreitador, os chefes do modo Outro Lado — jogáveis desde 2026-11-06)
 ];
 
 // VERSÕES do mesmo personagem (seleção: RB/LB trocam a versão sem sair do cartão). As da Vigília são SKINS (o mesmo kit;
