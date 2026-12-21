@@ -38,7 +38,7 @@ import { resolveBody } from '../combat/positioning.js';
 import { distXZ } from '../core/util.js';
 import { applyHit } from '../combat/damage.js';
 import { RelicFx } from './relicFx.js';
-import { DUNGEONS, PVE_DIFFICULTIES, depthScale, heatScale, diffXp, rollHeal, rollRouteLength, rollExits, rollLock, chestChance, charTune, wavePlan, treePlan, treeWeaken } from './dungeons.js';
+import { DUNGEONS, PVE_DIFFICULTIES, BOSS_DIFF, depthScale, heatScale, diffXp, rollHeal, rollRouteLength, rollExits, rollLock, chestChance, charTune, wavePlan, treePlan, treeWeaken } from './dungeons.js';
 import { RoomDoor, Drawer, InteractPrompt, makeArrow, aimArrow } from './roomDoors.js';
 import { computeMods, gainXp, rollChoices, chestUpgrades, chestCount, countOf, getUpgrade, rewardChoices, kitUpgrades, slotsOf, FUSIONS, evolutionReady, RARITY, rarityOf } from './upgrades.js';
 import { igniteFighter } from '../combat/burn.js';
@@ -149,6 +149,7 @@ const MINION_DEALT = 1; // (antes 0,8; dono, 2026-12-18: "os personagens quase n
 // o QUIBUNGO no Aniquilação (por cima da escala da dificuldade): +40% de vida e +25% de dano (vale para o Kerberos que
 // nasce dele, na mesma onda). PROPOSTA.
 const QUIB_HARD = { hp: 1.4, dealt: 1.25 };
+const BOSS_FOES = new Set(['succ', 'labra', 'mineradorChefe', 'quibungo']); // os chefes que são bichos (BOSS_DIFF.hp)
 // AS ONDAS (dono, 2026-11-21: "as criaturas das ondas estão meio fracas, bastante vida e pouco dano" e "não precisa
 // baixar [a vida], mantenha, ou ajuste por ondas, as primeiras com um pouco menos de vida do que as proximas"): os bichos
 // das ondas batem mais (dealt) e a vida SOBE ao longo da fase — da 1ª onda (hpFirst) até a de antes da última (100%).
@@ -191,6 +192,7 @@ export class Dungeon {
     this.coopProfile = coopProfile || profile;
     this.D = DUNGEONS[dungeonId];
     this.diff = PVE_DIFFICULTIES[run.difficulty] || PVE_DIFFICULTIES.normal;
+    this.bossDiff = BOSS_DIFF[run.difficulty] || BOSS_DIFF.normal; // a vida a mais e a sobrevida dos chefes (dungeons.js)
     const depth = depthScale(run.depth) * heatScale(run);
     this.scale = { hp: this.diff.hp * depth, dealt: this.diff.dealt * depth };
     this.playerDef = playerDef;
@@ -1707,6 +1709,7 @@ export class Dungeon {
     if (this.items && this.phase !== 'dead') this.items.update(dt);
     if (this.vila) this.vila.update(dt);
     if (this.minas) this.minas.update(dt);
+    this.updateBossLife(dt);
     // THIAGO acompanha o grupo em Santo Berço (pve/thiago.js; dono, 2026-12-14). No coop em rede ainda não (o convidado
     // não teria o corpo dele sincronizado)
     if (this.D.id === 'santo_berco' && !this.net && this.phase !== 'dead') {
@@ -1845,6 +1848,7 @@ export class Dungeon {
     if (this.mourning) hpMul *= FARM.mourn.hp;
     const W = this.D.waves || {};
     const giant = type === 'gigante' || type === W.giant;
+    if (BOSS_FOES.has(type)) hpMul *= this.bossDiff.hp; // os chefes ganham mais vida que os mobs (BOSS_DIFF)
     const base = giant ? W.giantHp || 900 : FOE_HP[type] || (type === 'morcegosa' ? 78 : type === 'succ' ? 190 : FOE_HP.zumbi);
     const opts = { duration: Infinity, hp: Math.round(base * hpMul), strong: type === 'forte' || type === 'assombracaoForte' || type === 'broen' };
     let z;
@@ -1875,6 +1879,7 @@ export class Dungeon {
     else if (type === 'kerberos') z = new Kerberos(e, this.world, pos, opts);
     else z = new BloodZombie(e, this.world, pos, opts);
     z.foe = type;
+    if (this.bossDiff.life > 0 && (type === 'mineradorChefe' || type === 'quibungo')) this.bossLife(z, type);
     // CAMPO COM ALTURA (Santo Berço): as criaturas batem nas casas, celeiros, sebes do Labirinto e rochedos (sem isso
     // os mobs atravessavam tudo — o `bounds` das invocações só tem o limite do mapa)
     if (this.world.arena.terrain && z.bounds) z.bounds = { ...z.bounds, terrain: this.world.arena.terrain, colliders: this.world.arena.colliders || [] };
@@ -2108,6 +2113,70 @@ export class Dungeon {
     p2.cpu.attach(this.enemy);
   }
 
+  // A SOBREVIDA dos chefes no Super Difícil e na Aniquilação (BOSS_DIFF.life), cada uma pelo cânone do chefe:
+  // - o MINERADOR: a ARMADURA que cobre os ombros (wiki "O Minerador") — uma barra cinza por cima da vida, que se
+  //   quebra antes (HUD #npcbar .armor);
+  // - o QUIBUNGO: a REGENERAÇÃO ACELERADA (wiki "Quibungo": "mesmo gravemente ferido, o corpo se recompõe") — uma vez,
+  //   ao cair para 30%, ele se recompõe aos poucos; um golpe de quem é de MORTE no meio corta a regeneração (a wiki: ela
+  //   "ignora ferimentos causados pelo Elemento de Morte").
+  bossLife(z, type) {
+    const amount = Math.round(z.maxHp * this.bossDiff.life);
+    const hit = z.hitBy.bind(z);
+    if (type === 'mineradorChefe') {
+      z.armor = z.armorMax = amount;
+      z.hitBy = (attacker, dmg, info) => {
+        if (z.armor > 0 && dmg > 0 && z.alive) {
+          const a = Math.min(z.armor, dmg);
+          z.armor -= a;
+          dmg -= a;
+          z.flash = 0.1;
+          this.world.fx.burst(new THREE.Vector3(z.pos.x, z.pos.y + z.height * 0.7, z.pos.z), { count: 8, color: 0xb8bcc4, speed: 3.5, life: 0.25, size: 0.12 });
+          this.audio.play('blockHit', { volume: 0.55, pitch: 0.8 });
+          if (z.armor <= 0) {
+            this.hud.callout('ARMADURA ROMPIDA', '#c8ccd4');
+            this.audio.play('metalPunch', { volume: 0.9, pitch: 0.7 });
+          }
+          if (dmg <= 0) return;
+        }
+        return hit(attacker, dmg, info);
+      };
+      return;
+    }
+    const R = (this.bossRegen = { z, amount, left: 0, used: false });
+    z.hitBy = (attacker, dmg, info) => {
+      if (R.left > 0 && (info?.element || attacker?.def?.element) === 'morte') { R.left = 0; this.hud.callout('A MORTE NÃO CICATRIZA', '#b8a0ff'); }
+      if (!R.used && z.alive && dmg > 0 && z.hp - dmg <= z.maxHp * 0.3) {
+        dmg = Math.min(dmg, Math.max(0, z.hp - 1)); // não cai de uma vez: primeiro se recompõe
+        R.used = true;
+        R.left = 4;
+        this.hud.callout('REGENERAÇÃO ACELERADA', '#ff6a5a');
+        this.audio.play('fearGaze', { volume: 0.7, pitch: 0.5 });
+      }
+      return hit(attacker, dmg, info);
+    };
+  }
+
+  updateBossLife(dt) {
+    const R = this.bossRegen;
+    if (R && R.left > 0) {
+      if (!R.z.alive || R.z.hp <= 0) R.left = 0;
+      else {
+        const k = Math.min(dt, R.left);
+        R.left -= k;
+        R.z.hp = Math.min(R.z.maxHp, R.z.hp + (R.amount / 4) * k);
+        if (Math.random() < dt * 8) this.world.fx.burst(new THREE.Vector3(R.z.pos.x, R.z.pos.y + R.z.height * 0.5, R.z.pos.z), { count: 4, color: 0xc83a2a, speed: 1.2, up: 1.5, life: 0.5, size: 0.2 });
+      }
+    }
+    const e = this.enemy;
+    if (this.frenzyPending && e && e.pveBoss && e.state !== 'ko' && e.health > 0 && e.health <= e.maxHealth * 0.5) {
+      this.frenzyPending = false;
+      const taken = 1 - this.bossDiff.life * 0.75;
+      e.addBuff({ type: 'bloodFrenzy', name: 'FRENESI DE SANGUE', time: Infinity, duration: Infinity, takenMult: taken });
+      this.hud.callout('FRENESI DE SANGUE', '#ff3a4a');
+      this.world.fx.burst(e.chestPos(), { count: 30, color: 0xc81a2a, speed: 4, life: 0.6, size: 0.2 });
+    }
+  }
+
   startBoss(r) {
     const w = this.world;
     const e = this.enemy;
@@ -2119,9 +2188,12 @@ export class Dungeon {
     e.applyDef(def, buildModel(isModelLoaded(def.model) ? def.model : 'carnical'));
     disposeRigResources(previousRig.root);
     e.lurking = false;
-    e.maxHealth = Math.round(def.stats.maxHealth * this.scale.hp * (this.D.bossTune?.hp ?? 1));
+    e.maxHealth = Math.round(def.stats.maxHealth * this.scale.hp * (this.D.bossTune?.hp ?? 1) * this.bossDiff.hp);
     e.reset();
     e.pveBoss = true; // o chefe (Olho da Fresta: damage.js)
+    // FRENESI DE SANGUE (cânone, wiki "Amigo Imaginário": "conforme é ferido… mais rápido, agressivo e RESISTENTE"): no
+    // Super Difícil e na Aniquilação, a partir da metade da vida ele toma menos dano (updateBossLife)
+    this.frenzyPending = this.D.boss === 'amigo' && this.bossDiff.life > 0;
     this.hudAdd('pve-noboss');
     this.pveHud.hint(null);
     if (this.D.boss === 'degolificada') {

@@ -39,7 +39,7 @@ export class HUD {
       <div class="panel p2"></div>
       <div id="center"><div id="timer">99</div><div class="rounds"></div></div>
       <div id="vignette"></div>
-      <div id="npcbar"><b></b><div class="bar"><div class="fill"></div></div></div>
+      <div id="npcbar"><b></b><div class="bar"><div class="fill"></div><div class="armor"></div></div></div>
       <div id="riddle"><div class="rq"><small></small><p></p><i class="rt"><u></u></i></div><div class="ropts"></div></div>
       <div class="dmg p1"><small>DANO</small><b></b><i></i></div>
       <div class="dmg p2"><small>DANO</small><b></b><i></i></div>
@@ -347,6 +347,11 @@ export class HUD {
         k = this.lostK;
       }
       this.npcBar.querySelector('.fill').style.width = `${k * 100}%`;
+      // a ARMADURA do chefe (Dungeon.bossLife: o Minerador no Super Difícil e na Aniquilação), cinza por cima da vida
+      const arm = this.npcBar.querySelector('.armor');
+      const ak = mar.armorMax ? Math.max(0, mar.armor) / mar.armorMax : 0;
+      arm.style.width = `${ak * 100}%`;
+      arm.style.display = ak > 0 ? '' : 'none';
       // as MARCAS do enigma (Carniçal da Esfinge): um traço em cada uma; apagam depois de usadas
       const marks = mar.cfg && mar.cfg.marks ? mar.cfg.marks : [];
       const key = marks.map((m) => `${m}:${mar.marksLeft && mar.marksLeft.includes(m) ? 1 : 0}`).join(',');

@@ -1202,6 +1202,18 @@ export const PVE_DIFFICULTIES = {
   superhard: { label: 'Super Difícil', cpu: 'superhard', minion: 'veryhard', hp: 1.9, dealt: 2.05, drop: 0.7, warnMult: 0.55, coin: 1.9, xp: 1.45, counter: 5, rage: true },
   annihilation: { label: 'Aniquilação', cpu: 'superhard', minion: 'superhard', hp: 2.4, dealt: 2.6, drop: 0.55, warnMult: 0.45, coin: 2.6, xp: 1.75, counter: 4, rage: true, annihilation: true },
 };
+// OS CHEFES POR DIFICULDADE (dono, 2026-12-21: "conforme aumenta a dificuldade os bosses não mudam muito… poderiam ter mais
+// vida, às vezes até uma sobrevida como uma armadura… sempre fiéis ao cânone e sem deixar impossível"). hp: por cima da
+// vida que todo inimigo já ganha (PVE_DIFFICULTIES.hp); life: a SOBREVIDA, em fração da vida, só de quem tem uma no
+// cânone (Dungeon.bossLife): a armadura dos ombros do Minerador, a Regeneração Acelerada do Quibungo, o Frenesi de Sangue
+// do Amigo Imaginário. PROPOSTA: os números.
+export const BOSS_DIFF = {
+  easy: { hp: 1, life: 0 },
+  normal: { hp: 1, life: 0 },
+  hard: { hp: 1.05, life: 0 },
+  superhard: { hp: 1.12, life: 0.2 },
+  annihilation: { hp: 1.22, life: 0.3 }, // o Minerador: 2600 × 2,4 × 1,24 × 1,22 ≈ 9440 de vida + 2830 de armadura
+};
 // a experiência da dificuldade; o "calor" depois da Aniquilação soma +10% a cada degrau
 export function diffXp(run) {
   return ((PVE_DIFFICULTIES[run.difficulty] || PVE_DIFFICULTIES.normal).xp || 1) * (1 + 0.1 * (run.heat || 0));

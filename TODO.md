@@ -4,6 +4,17 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## Chefes por dificuldade (pedido do dono, 2026-12-21 — feito, ainda sem versão)
+
+- [x] Mais vida para os chefes (`BOSS_DIFF` em `pve/dungeons.js`): +5% no Difícil, +12% no Super Difícil, +22% na Aniquilação,
+  por cima da vida que todo inimigo já ganha. Vale para os chefes-lutadores e para Succ, Labra, Minerador e Quibungo.
+- [x] Sobrevida pelo cânone, só no Super Difícil (20%) e na Aniquilação (30%), em `Dungeon.bossLife`: a ARMADURA dos ombros do
+  Minerador (barra cinza listrada por cima da vida), a REGENERAÇÃO ACELERADA do Quibungo (uma vez, aos 30%; golpe de quem
+  é de Morte corta) e o FRENESI DE SANGUE do Amigo Imaginário (abaixo da metade, toma menos dano). A Degolificada já tinha
+  o Escudo de Medo; Espreitador, Estrangeiro, Succ ("pouco resistente") e Labra não têm sobrevida no cânone: só a vida.
+- [ ] Conferir jogando os chefes no Super Difícil e na Aniquilação (testado só com golpes simulados).
+- [x] Sobre: novidades das versões 7.0 a 7.2 e o cartão de dificuldade com a sobrevida dos chefes.
+
 ## Dificuldade do Outro Lado (pedido do dono, 2026-12-18 — lançado na v7.2.1)
 
 - [x] Thiago, Minerador, Porteiro e Doutor jogáveis no Outro Lado (500 moedas; o Thiago 900).

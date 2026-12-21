@@ -433,6 +433,7 @@ body.pve-talking #npcbark { display: none; }
 #npcbar .mk::after { content: '?'; position: absolute; top: -17px; left: 50%; transform: translateX(-50%); font: 400 14px/1 'Bebas Neue', sans-serif; color: #c9a640; text-shadow: 1px 1px 0 #000; }
 #npcbar .mk.used { background: #3a3040; box-shadow: none; }
 #npcbar .mk.used::after { color: #4a4050; }
+#npcbar .armor { position: absolute; left: 0; top: -1px; bottom: -1px; width: 0; background: repeating-linear-gradient(135deg, #d8dce4 0 6px, #9aa0aa 6px 12px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.6); transition: width .15s; }
 #npcbar .fill { height: 100%; width: 100%; background: linear-gradient(180deg, #2a2a2e, #050506); box-shadow: inset 0 0 6px rgba(138,216,192,.5); transition: width .15s; }
 /* TRANSMISSÃO (a Torre: Alheios, Bilu, Rastropoda): verde de tubo, linhas de varredura, chiado correndo e o nome que
    falha; .lost = SINAL PERDIDO — a largura é ruído (HUD.js) e a barra pisca de neve */
