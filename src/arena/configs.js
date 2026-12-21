@@ -129,6 +129,7 @@ export const SUVACO = {
 // (a ilusão de conforto), com a névoa girando sobre o labirinto e esporos brilhando no ar
 export const SANTO_BERCO = {
   id: 'santo_berco',
+  splitStatics: true, // as estátuas e os pedestais juntados pelo Blender somem um a um na frente da câmera (glbArena)
   name: 'Santo Berço',
   glb: 'arenas/santo_berco.glb',
   bounds: { radius: 19.5 },

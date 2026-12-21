@@ -319,8 +319,10 @@ export function createGLBArena(cfg) {
         if (bb.max.x - bb.min.x > 12 || bb.max.z - bb.min.z > 12) {
           // …a não ser que o bloco seja um material só com peças soltas (no Campo de Santo Berço o Blender junta as cinco
           // estátuas dos Guardiões numa malha e os pedestais de tijolo com as peças do Kenney em outra; a câmera ficava
-          // presa atrás delas — TODO "Câmera do Campo atrás das estátuas"): aí ele é separado por peça e cada uma some
-          if (/^static_/.test(n) && o.geometry.index && o.geometry.attributes.position.count < 20000) { toSplit.push(o); return; }
+          // presa atrás delas — TODO "Câmera do Campo atrás das estátuas"): aí ele é separado por peça e cada uma some.
+          // Só nos cenários que pedem (cfg.splitStatics): no Palco do Anfitrião o muro e a arquibancada viravam pedaços de
+          // 10 m que sumiam na frente da câmera e o coliseu ficava escuro e cortado (dono, 2026-12-21: "mapa meio corrompido")
+          if (cfg.splitStatics && /^static_/.test(n) && o.geometry.index && o.geometry.attributes.position.count < 20000) { toSplit.push(o); return; }
           if (bb.max.y - bb.min.y > 2.5) solids.push(o);
           return;
         }

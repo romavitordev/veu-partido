@@ -2888,3 +2888,67 @@ body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blin
   .simbolo .sb-card em { font-size: 13px; }
   .simbolo .sd-key { width: 104px; height: 104px; }
 }
+/* O LABIRINTO INFINITO (pve/labirinto.js): quem se afasta do portador do Símbolo vai ficando BRANCO (D22); perto da
+   caverna as bordas escurecem (D23). Sem piscar: só a opacidade muda, devagar */
+.sb-lab-white { position: absolute; inset: 0; pointer-events: none; background: #f4f6f8; opacity: 0; transition: opacity .3s; z-index: 18; }
+.sb-lab-fear { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.85) 100%); opacity: 0; transition: opacity .6s; z-index: 17; }
+body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
+/* A TAVERNA (pveHud.openTavern): o Taverneiro numa moldura de madeira à esquerda; a fala num balão e os pratos num
+   quadro-negro de cardápio, a giz, à direita */
+#pvehud .pv-tavern { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 12px; background: radial-gradient(ellipse at 40% 55%, rgba(60,32,10,.5), rgba(0,0,0,.82)); pointer-events: auto; }
+#pvehud .pv-tavern[hidden] { display: none; }
+#pvehud .pv-tv { width: min(820px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; color: #f3e6d0; animation: pvPop .22s ease-out; }
+#pvehud .pv-tv-who { margin: 0; display: flex; flex-direction: column; align-items: stretch; }
+#pvehud .pv-tv-frame { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; background: radial-gradient(ellipse at 50% 30%, #f0b866 0, #a8602a 45%, #3a1e0c 100%); border: 7px solid #5a3519; box-shadow: inset 0 0 0 2px #2a170a, inset 0 0 40px rgba(0,0,0,.55), 0 18px 40px rgba(0,0,0,.6); }
+#pvehud .pv-tv-img { position: absolute; inset: -6% -18% auto; width: 136%; height: auto; display: block; }
+#pvehud .pv-tv-img[hidden] { display: none; }
+#pvehud .pv-tv-face { position: absolute; inset: 22% 22% auto; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #7f8a84 0 34%, transparent 35%), radial-gradient(ellipse at 50% 100%, #d8c9a6 0 46%, transparent 47%); }
+#pvehud .pv-tv-face[hidden] { display: none; }
+#pvehud .pv-tv-who figcaption { position: relative; margin: -16px 14px 0; padding: 7px 10px 8px; text-align: center; background: linear-gradient(180deg, #7a4a22, #55311a); border: 1px solid #2a170a; border-radius: 4px; box-shadow: 0 6px 14px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,214,150,.25); }
+#pvehud .pv-tv-who small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .26em; color: #ffd08a; text-transform: uppercase; }
+#pvehud .pv-tv-who b { display: block; font-size: 18px; font-weight: 700; color: #fff3df; text-shadow: 0 1px 0 #2a170a; }
+#pvehud .pv-tv-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+#pvehud .pv-tv-say { position: relative; margin: 0; padding: 12px 16px; font-size: 15px; line-height: 1.45; color: #2e1d0e; background: #f6ead2; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,.45); min-height: 4.4em; }
+#pvehud .pv-tv-say::before { content: ''; position: absolute; left: -10px; top: 22px; border: 10px solid transparent; border-left: 0; border-right-color: #f6ead2; }
+/* A FORJA do Ferreiro (pveHud.openForge): a mesma moldura da Taverna; à direita a bigorna com o ferro esquentando, o botão
+   da vez num anel que esvazia (--left) e a barra do calor (--heat). Brilho com mistura normal (chão claro: sem aditivo) */
+#pvehud .pv-fg-anvil { --heat: 0; position: relative; display: grid; justify-items: center; gap: 14px; padding: 22px 16px 18px; border-radius: 8px; background: linear-gradient(180deg, #2b2624, #171312); border: 6px solid #4a3a30; box-shadow: inset 0 -30px 50px rgba(255, 110, 30, calc(var(--heat) * .45)), 0 18px 40px rgba(0,0,0,.55); }
+#pvehud .pv-fg-key { --left: 1; position: relative; width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; background: conic-gradient(#ffb46a calc(var(--left) * 360deg), rgba(255,255,255,.08) 0); transition: transform .08s; }
+#pvehud .pv-fg-key i { position: absolute; inset: 7px; border-radius: 50%; background: #1d1716; }
+#pvehud .pv-fg-key b { position: relative; font-size: 22px; font-weight: 800; color: #ffe2bf; letter-spacing: .04em; }
+#pvehud .pv-fg-key.wait { opacity: .45; }
+#pvehud .pv-fg-key.hit { transform: scale(1.12); background: #7dffb0; }
+#pvehud .pv-fg-key.miss { transform: translateX(4px); background: #ff5a4a; }
+#pvehud .pv-fg-bar { width: 100%; height: 12px; border-radius: 6px; background: #0e0b0a; border: 1px solid #5a4636; overflow: hidden; }
+#pvehud .pv-fg-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a8321a, #ff7a2a, #ffd36a); transition: width .15s; }
+#pvehud .pv-forge .pv-tv-hint { letter-spacing: .25em; }
+#pvehud .pv-tv-board { padding: 14px 16px 12px; border-radius: 6px; background: radial-gradient(ellipse at 30% 20%, rgba(255,255,255,.06), transparent 60%), #1f2622; border: 8px solid #5a3519; box-shadow: inset 0 0 0 2px #2a170a, inset 0 0 30px rgba(0,0,0,.6), 0 18px 40px rgba(0,0,0,.55); }
+#pvehud .pv-tv-menu { margin: 0 0 8px; text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .4em; color: #efeadf; opacity: .9; }
+#pvehud .pv-tv-items { display: flex; flex-direction: column; gap: 2px; }
+#pvehud .pv-tv-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px 10px; text-align: left; font: inherit; color: #efeadf; background: transparent; border: 1px dashed transparent; border-radius: 6px; cursor: pointer; transition: border-color .12s, background .12s, opacity .12s; }
+#pvehud .pv-tv-item > i { flex: none; width: 38px; height: 38px; display: grid; place-items: center; font-style: normal; font-size: 21px; border: 2px solid rgba(239,234,223,.55); border-radius: 50%; }
+#pvehud .pv-tv-item > div { flex: 1; min-width: 0; }
+#pvehud .pv-tv-item span { display: flex; align-items: baseline; gap: 8px; }
+#pvehud .pv-tv-item b { flex: none; font-size: 16px; font-weight: 600; color: #fffaf0; }
+#pvehud .pv-tv-item u { flex: 1; min-width: 12px; border-bottom: 2px dotted rgba(239,234,223,.35); transform: translateY(-4px); }
+#pvehud .pv-tv-item em { flex: none; font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #ffd08a; }
+#pvehud .pv-tv-item p { margin: 2px 0 0; font-size: 11.5px; color: #b9c2b8; }
+#pvehud .pv-tv-item.on { border-color: rgba(255,208,138,.7); background: rgba(255,208,138,.08); }
+#pvehud .pv-tv-item.on em::before { content: '▸ '; }
+#pvehud .pv-tv-item.taken b { text-decoration: line-through; text-decoration-color: #7dffb0; opacity: .7; }
+#pvehud .pv-tv-item.taken em { color: #7dffb0; }
+#pvehud .pv-tv-item.taken > i { opacity: .5; }
+#pvehud .pv-tv-item.off { opacity: .42; cursor: default; }
+#pvehud .pv-tv-item.off em { color: #efeadf; }
+#pvehud .pv-tv-item.bye { justify-content: center; margin-top: 8px; padding: 8px; border: 1px solid rgba(239,234,223,.25); }
+#pvehud .pv-tv-item.bye.on { border-color: rgba(255,208,138,.7); }
+#pvehud .pv-tv-item.bye b { font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: #ffd08a; }
+#pvehud .pv-tv-hint { text-align: center; font-size: 10px; letter-spacing: .04em; color: #b6a184; opacity: .85; }
+@media (max-width: 620px) {
+  #pvehud .pv-tv { grid-template-columns: 1fr; gap: 10px; }
+  #pvehud .pv-tv-who { flex-direction: row; align-items: center; gap: 10px; }
+  #pvehud .pv-tv-frame { width: 84px; flex: none; border-width: 4px; }
+  #pvehud .pv-tv-who figcaption { margin: 0; flex: 1; text-align: left; }
+  #pvehud .pv-tv-say { font-size: 14px; min-height: 0; }
+  #pvehud .pv-tv-say::before { display: none; }
+}

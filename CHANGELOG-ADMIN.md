@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.3.0 — O Bunker e o Labirinto
+
+- Lançada em 2026-12-21. Pedidos do dono: continuar Santo Berço (bunker e Labirinto), Labirinto sem mobs (o obstáculo ainda a decidir), Taverneiro modelado pelas skills com tela própria, Doutor dando o item do cânone só em troca de uma tarefa, e a melhoria de arma pelo ferreiro.
+- `pve/bunker.js` e `pve/labirinto.js` (novos, `Dungeon.js` encadeia farm → vila → minas → bunker → labirinto); `tests/labirinto.test.js`. Labirinto sem `LAB.waves`/`LAB.foes`.
+- Taverneiro: `tools/blender/char_taverneiro.py` (Blender MCP, gates com `bx_review`/`bx_audit`, ~51k tris), `public/models/taverneiro.glb`, `face_taverneiro`; `pveHud.openTavern` refeito (retrato de `renderPortraits`, cardápio de lousa).
+- Doutor (`vila.js DOUTOR`): cura grátis abaixo de 60% de vida; cristal verde (`run.santoBercoCurativo`) só após 4 ervas (`buildHerbs`/`updateHerbs`, `run.santoBercoErvas`). Ervas = PROPOSTA.
+- Forja (`pve/forja.js ForgeRules`, `pveHud.openForge`, `tests/forja.test.js`): 8 acertos antes de 3 erros → `run.santoBercoForja`, buff `minasForja` ×1,1 corpo a corpo (`minas.js applyForge`). Cânone: o Ajudante morre no ep. 9, então quem pede é o Ferreiro.
+- Palco do Anfitrião: `splitStatics` só no Campo de Santo Berço (`configs.js`, `glbArena.js`).
+- Não testado jogando de ponta a ponta: forja e ervas conferidas no jogo com passos forçados por script.
+
 ## v7.2.2 — Chefes com Sobrevida
 
 - Lançada em 2026-12-21. Pedido do dono: chefes mudam pouco com a dificuldade; mais vida e uma sobrevida (armadura) no Super Difícil e na Aniquilação, fiel ao cânone e sem ficar impossível.

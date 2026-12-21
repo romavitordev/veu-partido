@@ -26,6 +26,7 @@ const TV = INTERIORS.taverna;
 F.spots = { ferreiro: { x: F.origin.x + 1.6, z: F.origin.z - 1.2 } }; // entre a bigorna e a forja
 TV.spots = {
   minerador: { x: TV.origin.x + 4.2, z: TV.origin.z - 1.6 }, // na mesa do canto leste, perto da lareira apagada
+  taverneiro: { x: TV.origin.x - 0.4, z: TV.origin.z - 3.95 }, // atrás do balcão, entre o balcão e a prateleira
   // os pratos no balcão (fundo): de frente para quem chega
   butter: { x: TV.origin.x - 2.2, z: TV.origin.z - 3.2 },
   water: { x: TV.origin.x - 0.4, z: TV.origin.z - 3.2 },

@@ -2188,6 +2188,25 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 0, thick: 5, color: '#141416' },
     mouth: { mouthW: 13, smile: 0.5 },
   }),
+  // ---------------- O TAVERNEIRO (Luzidio, Santo Berço — o busto colorido da graphic novel Parte 2): pele cinza-esverdeada,
+  // olhos todo pretos e uma faixa saindo de cada olho, descendo para fora até a bochecha (a faixa em arco da testa e o
+  // bigodão são peças do modelo); sobrancelhas brancas
+  face_taverneiro: face((g) => {
+    g.fillStyle = 'rgba(10,10,12,0.94)';
+    for (const s of [-1, 1]) {
+      g.beginPath();
+      g.moveTo(CX + s * 22, EYE_Y + 4);
+      g.quadraticCurveTo(CX + s * 34, EYE_Y + 34, CX + s * 56, EYE_Y + 60);
+      g.lineTo(CX + s * 63, EYE_Y + 52);
+      g.quadraticCurveTo(CX + s * 46, EYE_Y + 30, CX + s * 40, EYE_Y + 2);
+      g.closePath(); g.fill();
+    }
+  }, {
+    skin: '#7f8a84',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: -0.02 },
+    brow: { angry: 0, thick: 1, color: '#7f8a84' }, // as sobrancelhas brancas são peças do modelo
+    mouth: { mouthW: 12, smile: 0.3 },
+  }),
   // ---------------- O MINERADOR (Luzidio, Santo Berço — a arte colorida da graphic novel Parte 2): pele cinza, olhos todo
   // pretos e as DUAS FAIXAS PRETAS que descem retas de baixo de cada olho até a barba; sobrancelhas ruivas
   face_minerador: face((g) => {

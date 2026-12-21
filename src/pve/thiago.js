@@ -135,6 +135,9 @@ export class ThiagoAlly {
       goal = foe.pos;
       stopAt = THIAGO.reach * 0.8 + (foe.radius || 0.5);
       speed = THIAGO.run;
+    } else if (d.thiagoGuide && (goal = d.thiagoGuide(this))) {
+      // o LABIRINTO com ele de portador do Símbolo (pve/labirinto.js): vai na frente, pelo caminho que só ele sente
+      stopAt = 0.25;
     } else {
       // atrás e um pouco ao lado de quem joga
       const side = (lead.yaw || 0) + Math.PI * 0.8;

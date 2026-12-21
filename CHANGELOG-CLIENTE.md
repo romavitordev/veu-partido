@@ -2,6 +2,14 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.3.0 — O Bunker e o Labirinto
+
+- **BUNKER E LABIRINTO:** Depois das Minas, Santo Berço continua: o bunker com os documentos e o Porteiro, e o Labirinto, guiado pelo Thiago, até a boca da caverna. No Labirinto não há mobs: o desafio é chegar ao fim.
+- **TAVERNEIRO:** O Taverneiro, com modelo próprio, fica atrás do balcão da Taverna. Fale com ele para abrir o cardápio, com o retrato dele, e escolher os pratos (manteiga na manteiga, água na água e sanduíche no sanduíche).
+- **DOUTOR:** O Doutor cura de graça quem estiver ferido. O cristal verde, que fecha uma ferida grave uma vez nas Minas, ele só entrega se o grupo achar 4 ervas de folha azul pelo vilarejo.
+- **FORJA:** O Ferreiro, sem o Ajudante, pede ajuda no fole: aperte o botão pedido a tempo e as armas saem afiadas, com +10% de dano físico nas Minas.
+- **CORREÇÕES:** O Palco do Anfitrião não fica mais escuro.
+
 ## v7.2.2 — Chefes com Sobrevida
 
 - **CHEFES MAIS FORTES:** Nas dificuldades altas os chefes têm mais vida: um pouco mais no Difícil, mais no Super Difícil e bem mais na Aniquilação.

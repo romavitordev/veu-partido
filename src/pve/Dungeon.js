@@ -25,6 +25,9 @@ import { FarmAct, FARM } from './fazenda.js';
 import { VilaAct, VILA } from './vila.js';
 import { createInterior, INTERIORS } from './vilaInteriors.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
+import { createBunker, BunkerAct, BUNKER } from './bunker.js';
+import { createLabirinto, LabirintoAct, labMaze } from './labirinto.js';
+const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
 import { ARENAS, preloadPveArena } from '../arena/index.js';
 import { SANTO_BERCO_CAMPO_SURFACES } from '../arena/santoBercoCampo.js';
 import { accelerate } from '../render/bvh.js';
@@ -80,7 +83,7 @@ import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
 import { pickScene, sceneById, SPEAKERS } from './scenes.js';
 import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
-import { t } from '../i18n/index.js';
+import { t, tPhrase } from '../i18n/index.js';
 import { ThiagoAlly } from './thiago.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
@@ -1020,6 +1023,8 @@ export class Dungeon {
     if (this.farm?.mark) this.farm.mark.visible = false;
     this.vila?.hideMarks();
     this.minas?.hideMarks();
+    this.bunker?.hideMarks();
+    this.labirinto?.hideMarks();
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
       onLine: () => this.audio.play('select', { volume: 0.5 }),
@@ -1058,6 +1063,8 @@ export class Dungeon {
     if (this.farm?.mark) this.farm.mark.visible = false; // o farm.update para junto com o mundo
     this.vila?.hideMarks();
     this.minas?.hideMarks();
+    this.bunker?.hideMarks();
+    this.labirinto?.hideMarks();
     if (shot) {
       const cam = this.world.camera;
       this.talkShot = shot; // aplicado a cada quadro enquanto a caixa está aberta (o update da luta deste quadro ainda mexe nela)
@@ -1403,6 +1410,7 @@ export class Dungeon {
     if (this.village) r.houses = this.village.houses.map((h) => [Math.round(h.hp), h.villagers, h.visitors, h.state === 'ko' ? 1 : 0]);
     if (this.villagersLeft !== undefined) r.villagersLeft = this.villagersLeft;
     if (part === 'minas') r.minas = this.minas ? this.minas.saveState() : this.minasSaved || null; // onde na caverna (pve/minas.js)
+    if (part === 'bunker') r.bunker = this.bunker ? this.bunker.saveState() : this.bunkerSaved || null; // o que já foi lido (pve/bunker.js)
     this.run.resume = r;
     if (this.onCheckpoint) this.onCheckpoint();
   }
@@ -1434,11 +1442,17 @@ export class Dungeon {
     } else if (R.part === 'minas') {
       S.n = S.total;
       this.resumeLater = () => this.startMinas({ resume: true });
+    } else if (R.part === 'bunker') {
+      S.n = S.total;
+      this.resumeLater = () => this.startBunker({ resume: true });
+    } else if (R.part === 'labirinto') {
+      S.n = S.total;
+      this.resumeLater = () => this.startLabirinto({ resume: true });
     } else if (R.part === 'arvore') {
       S.n = S.total;
       this.resumeLater = () => { this.startTree(this.run.samhainLamps || 0); this.waves.n = Math.min(R.wave, this.waves.total - 1); this.waveObjective(); };
     } else return;
-    const where = R.part === 'vila' ? 'A VILA DE SANTO BERÇO' : R.part === 'minas' ? 'AS MINAS' : R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
+    const where = R.part === 'vila' ? 'A VILA DE SANTO BERÇO' : R.part === 'minas' ? 'AS MINAS' : R.part === 'bunker' ? 'O BUNKER' : R.part === 'labirinto' ? 'O LABIRINTO INFINITO' : R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
     this.resumeNote = `RETOMANDO: ${where}`;
   }
 
@@ -1656,12 +1670,106 @@ export class Dungeon {
   }
 
   // o fim do que existe das Minas (os cristais pretos): a vitória de sempre. A luta do Minerador (D19) entra aqui depois
+  // (com a Porta aberta e o Símbolo escolhido: o grupo desce ao BUNKER — pve/bunker.js)
   finishMinas() {
     if (this.disposed || this.phase === 'dead' || this.phase === 'bossDown') return;
     if (this.tasks) this.tasks.complete('sb_minas_pretos');
     if (this.tasks) this.tasks.complete('sb_minas_boss');
+    if (this.simboloName) this.hud.callout(t('simb.done', { name: this.simboloName }), '#b48aff');
+    this.world.after(this.simboloName ? 1.6 : 0, () => this.startBunker());
+  }
+
+  // ---------------------------------------------------------------- SANTO BERÇO: O BUNKER E O LABIRINTO (pve/bunker.js,
+  // pve/labirinto.js). Mesma troca de mapa das Minas: a tela escurece, o cenário anterior sai e entra o novo, feito em código.
+  swapArena(make, label) {
+    const w = this.world;
+    for (const z of this.copias || []) if (z.alive && z.kill) z.kill(); // nada das Minas vem junto
+    try {
+      const A = make();
+      A.build(w.scene);
+      w.arena.dispose(w.scene);
+      w.arena = A;
+      accelerate(A.group);
+      w.grade = gradeFor(A.id);
+    } catch (e) {
+      console.warn(`${label}: o cenário`, e);
+    }
+  }
+
+  startBunker({ resume = false } = {}) {
+    if (this.bunker || this.disposed) return;
+    this.bunkerSaved = resume ? this.run?.resume?.bunker || null : null;
+    this.checkpoint('bunker');
+    this.partSwap = true;
+    this.pveHud.fade(true, resume ? 0 : 1.0);
+    this.world.after(resume ? 0 : 1.2, () => {
+      if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
+      if (this.minas) { this.minas.dispose(); this.minas = null; }
+      if (this.vila) { this.vila.dispose(); this.vila = null; }
+      if (this.farm) { this.farm.dispose(); this.farm = null; }
+      this.swapArena(createBunker, 'Bunker');
+      this.bunker = new BunkerAct(this);
+      this.bunker.setupTasks(this.tasks);
+      this.bunker.restore(this.bunkerSaved);
+      const S = BUNKER.start;
+      this.placePlayers(S.x, 0, S.z, S.yaw);
+      for (const p of this.players) p.pos.y = 0;
+      this.revivePlayers();
+      if (resume) this.pveHud.hint(null);
+      for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
+      this.waveObjective();
+      this.pveHud.fade(false, 1.0);
+      this.world.after(0.8, () => {
+        this.partSwap = false;
+        if (!resume && !this.bunker.read.size) this.playSceneById('santo_berco_bunker_entrada');
+      });
+    });
+  }
+
+  startLabirinto({ resume = false } = {}) {
+    if (this.labirinto || this.disposed) return;
+    this.checkpoint('labirinto');
+    this.partSwap = true;
+    this.pveHud.fade(true, resume ? 0 : 1.2);
+    // a passagem (cânone, ep. 14): do quarto do Ferreiro, a equipe espera os Luzidios irem ao Bosque e entra no Labirinto
+    if (!resume) this.hud.callout(tm3('ENQUANTO OS LUZIDIOS VÃO AO BOSQUE…'), '#e6e9ec');
+    this.world.after(resume ? 0 : 2.4, () => {
+      if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
+      if (this.bunker) { this.bunker.dispose(); this.bunker = null; }
+      if (this.minas) { this.minas.dispose(); this.minas = null; }
+      const M = labMaze();
+      this.swapArena(() => createLabirinto(M), 'Labirinto');
+      this.labirinto = new LabirintoAct(this, M);
+      this.labirinto.setupTasks(this.tasks);
+      const sp = this.world.arena.spawns[0];
+      this.placePlayers(sp.x, 0, sp.z, Math.PI);
+      for (const p of this.players) p.pos.y = 0;
+      this.revivePlayers();
+      if (resume) this.pveHud.hint(null);
+      for (const v of this.views) v.rig && v.rig.update(0, [v.p], true);
+      this.waveObjective();
+      this.pveHud.fade(false, 1.4);
+      this.world.after(1.0, () => {
+        this.partSwap = false;
+        if (!resume) this.playSceneById('santo_berco_labirinto_entrada');
+      });
+    });
+  }
+
+  // a boca da caverna central: o que existe da fase acaba aqui (o Ato 4 — Kenan, os Mananciais, o Ferreiro e o Deus da
+  // Morte — é o próximo)
+  finishLabirinto() {
+    if (this.disposed || this.phase === 'dead' || this.phase === 'bossDown') return;
     this.finishStorm();
-    this.hud.callout(this.simboloName ? t('simb.done', { name: this.simboloName }) : 'OS CRISTAIS PRETOS', '#b48aff');
+    this.hud.callout(tm3('A CAVERNA CENTRAL'), '#b48aff');
+  }
+
+  // uma cena pelo id (sem NPC: a chegada do bunker, a entrada e o fim do Labirinto), e o que vem depois dela
+  playSceneById(id, then = null) {
+    const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
+    if (!scene || this.dialogue) { if (then) then(); return; }
+    this.startScene(scene);
+    this.afterScene = () => { if (then) then(); };
   }
 
   finishStorm() {
@@ -1692,6 +1800,8 @@ export class Dungeon {
     const k = this.waveKind(n);
     if (this.vila) { this.pveHud.setObjective(this.vila.objectiveText()); return; }
     if (this.minas) { this.pveHud.setObjective(this.minas.objectiveText()); return; }
+    if (this.bunker) { this.pveHud.setObjective(this.bunker.objectiveText()); return; }
+    if (this.labirinto) { this.pveHud.setObjective(this.labirinto.objectiveText()); return; }
     if (this.farm && this.farm.say && this.farm.say.main) { this.pveHud.setObjective('Fale com a Fazendeira'); return; }
     if (S.tree && this.tree) {
       // as ondas da Árvore têm fim, mas o total não aparece (TODO: "o jogador não sabe quantas faltam")
@@ -1709,6 +1819,8 @@ export class Dungeon {
     if (this.items && this.phase !== 'dead') this.items.update(dt);
     if (this.vila) this.vila.update(dt);
     if (this.minas) this.minas.update(dt);
+    if (this.bunker) this.bunker.update(dt);
+    if (this.labirinto) this.labirinto.update(dt);
     this.updateBossLife(dt);
     // THIAGO acompanha o grupo em Santo Berço (pve/thiago.js; dono, 2026-12-14). No coop em rede ainda não (o convidado
     // não teria o corpo dele sincronizado)
@@ -1844,7 +1956,7 @@ export class Dungeon {
     // que a da parte 3" — a base é a mesma, mas na Árvore já se chega com todos os níveis). PROPOSTA.
     if (this.village && !this.tree && this.waves && this.waves.total > 2) hpMul *= 0.7 + 0.3 * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
     // as outras FASES DE ONDAS (Tipora, Sertão): a mesma ideia, mais suave (WAVE_FOES.hpFirst → 100%); o chefe fica inteiro
-    else if (this.waves && !this.tree && !this.village && !this.minas && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
+    else if (this.waves && !this.tree && !this.village && !this.minas && !this.labirinto && this.waves.total > 2 && type !== 'quibungo' && type !== 'kerberos') hpMul *= WAVE_FOES.hpFirst + (1 - WAVE_FOES.hpFirst) * Math.min(1, Math.max(0, (this.waves.n - 1) / (this.waves.total - 2)));
     if (this.mourning) hpMul *= FARM.mourn.hp;
     const W = this.D.waves || {};
     const giant = type === 'gigante' || type === W.giant;
@@ -2634,6 +2746,8 @@ export class Dungeon {
       }
       if (this.vila) { const tg = this.vila.target(); if (tg && !this.vila.departing) yellow.push(tg); } // a VILA: quem a história quer agora
       else if (this.minas) { if (!this.minas.departing) yellow.push(this.minas.target()); } // as MINAS: o Minerador (ou a Porta)
+      else if (this.bunker) { if (!this.bunker.departing) yellow.push(this.bunker.target()); } // o BUNKER: o próximo documento
+      else if (this.labirinto) { const tg = this.labirinto.target(); if (tg) yellow.push(tg); } // o LABIRINTO: o Thiago portador
       else if (this.reward && this.reward.alive) yellow.push(this.reward.pos);
       else if (this.exitDoor.unlocked) yellow.push(v3.set(this.D.exit.door.x, 0, this.D.exit.door.z));
       else if (!this.maze) for (const d of this.doors) if (d.exit && !d.locked) yellow.push(d.target(new THREE.Vector3())); // no labirinto, achar a saída é o desafio
@@ -2915,6 +3029,12 @@ export class Dungeon {
         for (const T of this.minas.talkers()) {
           const dd = distXZ(T.pos, p.pos);
           if (dd < (T.reach || MINAS.reach)) consider(T, dd, T.pos.y + 2.5, this.minas.verb(T));
+        }
+      }
+      if (this.bunker && !this.bunker.departing) {
+        for (const T of this.bunker.talkers()) {
+          const dd = distXZ(T.pos, p.pos);
+          if (dd < (T.reach || BUNKER.reach)) consider(T, dd, 1.9, this.bunker.verb(T));
         }
       }
     }
@@ -3791,6 +3911,8 @@ export class Dungeon {
     if (this.village) { this.village.dispose(); this.village = null; }
     if (this.vila) { this.vila.dispose(); this.vila = null; }
     if (this.minas) { this.minas.dispose(); this.minas = null; }
+    if (this.bunker) { this.bunker.dispose(); this.bunker = null; }
+    if (this.labirinto) { this.labirinto.dispose(); this.labirinto = null; }
     if (this.thiago) { this.thiago.dispose(); this.thiago = null; }
     if (this.outside) { try { this.outside.arena.dispose(this.world.scene); } catch { /* já fora de cena */ } this.outside = null; } // saiu da fase dentro da Ferraria
     if (this.farm) { this.farm.dispose(); this.farm = null; }

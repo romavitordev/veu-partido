@@ -46,6 +46,7 @@ const BLENDER_MODELS = {
   porteiro: { url: 'models/porteiro.glb', props: null }, // o Luzidio que foi Manancial: aparece nas Minas depois da luta (pve/minas.js)
   thiago_luzidio: { url: 'models/thiago_luzidio.glb', props: null }, // o Thiago depois que leva o Símbolo (pve/thiago.js becomeLuzidio)
   doutor: { url: 'models/doutor.glb', props: null }, // NPC de conversa da vila de Santo Berço: na porta do consultório (pve/vila.js)
+  taverneiro: { url: 'models/taverneiro.glb', props: null }, // NPC da Taverna de Santo Berço: atrás do balcão, serve os pratos (pve/vila.js)
   minerador: { url: 'models/minerador.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: espera na Taverna (a picareta vem no modelo)
   fazendeira: { url: 'models/fazendeira.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: a dona da vaca Jennifer (o forcado vem no modelo)
   morato: { url: 'models/morato.glb', props: addMoratoProps }, // Os Cinco: o líder (faixa vermelha, jaqueta azul, colar militar)

@@ -491,6 +491,15 @@ export function createPveFlow(ctx) {
       try { Object.assign(portraits, renderPortraits([{ id: 'doutor', name: 'O Doutor', model: 'doutor', color: '#9ad8b0' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Doutor', e); }
     }
+    // o TAVERNEIRO: o rosto da tela da Taverna (pveHud.openTavern)
+    if ((D.models || []).includes('ferreiro') && !portraits.ferreiro && isModelLoaded('ferreiro')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'ferreiro', name: 'O Ferreiro', model: 'ferreiro', color: '#ff9a4a' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('retrato do Ferreiro', e); }
+    }
+    if ((D.models || []).includes('taverneiro') && !portraits.taverneiro && isModelLoaded('taverneiro')) {
+      try { Object.assign(portraits, renderPortraits([{ id: 'taverneiro', name: 'O Taverneiro', model: 'taverneiro', color: '#e0a060' }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato do Taverneiro', e); }
+    }
     if ((D.models || []).includes('thiago') && !portraits.thiago && isModelLoaded('thiago')) {
       try { Object.assign(portraits, renderPortraits([{ id: 'thiago', name: 'Thiago', model: 'thiago', color: '#e0b84a' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Thiago', e); }

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.2.2';
+export const VERSION = '7.3.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.3.0',
+    date: '2026-12-21',
+    title: "O Bunker e o Labirinto",
+    items: [
+      "BUNKER E LABIRINTO: Depois das Minas, Santo Berço continua: o bunker com os documentos e o Porteiro, e o Labirinto, guiado pelo Thiago, até a boca da caverna. No Labirinto não há mobs: o desafio é chegar ao fim.",
+      "TAVERNEIRO: O Taverneiro, com modelo próprio, fica atrás do balcão da Taverna. Fale com ele para abrir o cardápio, com o retrato dele, e escolher os pratos (manteiga na manteiga, água na água e sanduíche no sanduíche).",
+      "DOUTOR: O Doutor cura de graça quem estiver ferido. O cristal verde, que fecha uma ferida grave uma vez nas Minas, ele só entrega se o grupo achar 4 ervas de folha azul pelo vilarejo.",
+      "FORJA: O Ferreiro, sem o Ajudante, pede ajuda no fole: aperte o botão pedido a tempo e as armas saem afiadas, com +10% de dano físico nas Minas.",
+      "CORREÇÕES: O Palco do Anfitrião não fica mais escuro.",
+    ],
+  },
   {
     v: '7.2.2',
     date: '2026-12-21',

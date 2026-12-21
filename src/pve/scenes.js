@@ -27,6 +27,9 @@ export const SPEAKERS = {
   // o THIAGO, o companheiro da fase (pve/thiago.js): fala nas conversas da fase inteira (dono, 2026-12-18: "Thiago tem
   // que ter fala nos dialogos tambem") e na escolha do Símbolo. No coop em rede ele não anda junto: Dungeon.startScene tira
   thiago: { name: 'npc.thiago', color: '#e0b84a' },
+  // o BUNKER (pve/bunker.js): a voz da Eva van Gloss nas fitas e o documento do Eric Jour (sem retrato: só o nome)
+  eva: { name: 'npc.eva', color: '#e0c040' },
+  diario: { name: 'npc.diario', color: '#c8b890' },
 };
 
 export const SCENES = [
@@ -102,15 +105,19 @@ export const SCENES = [
     lines: [{ who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro_de_novo.1' }],
   },
   {
-    id: 'santo_berco_vila_doutor', // a cura de graça (uma vez)
+    id: 'santo_berco_vila_doutor', // a cura de graça (uma vez) e o Curativo para as Minas
     dungeon: 'santo_berco',
     after: { kind: 'talk', count: 13 },
     lines: [
-      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.1' },
-      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.2' },
+      // dono, 2026-12-21: cura de graça só quem está ferido; o CRISTAL VERDE (o item do cânone) em troca das ervas (pve/vila.js)
+      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.5' },
+      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.6' },
       { who: 'thiago', key: 'scene.santo_berco_vila_doutor.3' },
     ],
   },
+  { id: 'santo_berco_vila_doutor_ervas', dungeon: 'santo_berco', after: { kind: 'talk', count: 51 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_ervas.1' }] },
+  { id: 'santo_berco_vila_doutor_cura', dungeon: 'santo_berco', after: { kind: 'talk', count: 52 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_cura.1' }] },
+  { id: 'santo_berco_vila_doutor_lembra', dungeon: 'santo_berco', after: { kind: 'talk', count: 53 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_lembra.1' }] },
   {
     id: 'santo_berco_vila_doutor_de_novo',
     dungeon: 'santo_berco',
@@ -241,6 +248,62 @@ export const SCENES = [
       { who: 'player', key: 'scene.espreitador_copias.4' },
     ],
   },
+  // O BUNKER E O LABIRINTO (Santo Berço, ep. 14; pve/bunker.js e pve/labirinto.js): abertas pelo próprio andamento
+  // (Dungeon.playSceneById / a conversa com cada documento), não pela contagem de salas
+  { id: 'santo_berco_bunker_entrada', dungeon: 'santo_berco', after: { kind: 'sb3', count: 40 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_bunker_entrada.1' },
+    { who: 'thiago', key: 'scene.santo_berco_bunker_entrada.2' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_entrada.3' },
+  ] },
+  { id: 'santo_berco_bunker_maquete', dungeon: 'santo_berco', after: { kind: 'sb3', count: 41 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_bunker_maquete.1' },
+    { who: 'thiago', key: 'scene.santo_berco_bunker_maquete.2' },
+  ] },
+  { id: 'santo_berco_bunker_fita_amarela', dungeon: 'santo_berco', after: { kind: 'sb3', count: 42 }, lines: [
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.1' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.2' },
+  ] },
+  { id: 'santo_berco_bunker_fita_vermelha', dungeon: 'santo_berco', after: { kind: 'sb3', count: 43 }, lines: [
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.1' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.2' },
+  ] },
+  { id: 'santo_berco_bunker_fita_azul', dungeon: 'santo_berco', after: { kind: 'sb3', count: 44 }, lines: [
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.1' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.2' },
+    { who: 'player', key: 'scene.santo_berco_bunker_fita_azul.3' },
+  ] },
+  { id: 'santo_berco_bunker_diario', dungeon: 'santo_berco', after: { kind: 'sb3', count: 45 }, lines: [
+    { who: 'diario', key: 'scene.santo_berco_bunker_diario.1' },
+    { who: 'diario', key: 'scene.santo_berco_bunker_diario.2' },
+    { who: 'thiago', key: 'scene.santo_berco_bunker_diario.3' },
+  ] },
+  { id: 'santo_berco_bunker_cobaia', dungeon: 'santo_berco', after: { kind: 'sb3', count: 46 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_bunker_cobaia.1' },
+    { who: 'player', key: 'scene.santo_berco_bunker_cobaia.2' },
+  ] },
+  { id: 'santo_berco_bunker_folha', dungeon: 'santo_berco', after: { kind: 'sb3', count: 47 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_bunker_folha.1' },
+  ] },
+  { id: 'santo_berco_bunker_porteiro', dungeon: 'santo_berco', after: { kind: 'sb3', count: 48 }, lines: [
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.1' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.2' },
+    { who: 'thiago', key: 'scene.santo_berco_bunker_porteiro.3' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.4' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.5' },
+    { who: 'player', key: 'scene.santo_berco_bunker_porteiro.6' },
+    { who: 'player', key: 'scene.santo_berco_bunker_porteiro.7' }, // CÂNONE (ep. 14): quem dá o nome é a Liz; fica com ela quando a Equipe E estiver completa (TODO)
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.8' },
+  ] },
+  { id: 'santo_berco_labirinto_entrada', dungeon: 'santo_berco', after: { kind: 'sb3', count: 49 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_labirinto_entrada.1' },
+    { who: 'player', key: 'scene.santo_berco_labirinto_entrada.2' },
+    { who: 'thiago', key: 'scene.santo_berco_labirinto_entrada.3' },
+  ] },
+  { id: 'santo_berco_labirinto_caverna', dungeon: 'santo_berco', after: { kind: 'sb3', count: 50 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.1' },
+    { who: 'player', key: 'scene.santo_berco_labirinto_caverna.2' },
+    { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.3' },
+  ] },
 ];
 
 // A cena deste momento (ou null). ctx: { dungeon, kind, count, hasTeam, seen: [ids que já rodaram] }.

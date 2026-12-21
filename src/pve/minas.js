@@ -23,7 +23,8 @@ import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 import { buildMinerPlaceholder } from './vilaInteriors.js';
-import { markSprite, doorGlow } from './vila.js';
+import { markSprite, doorGlow, CURATIVO } from './vila.js';
+import { FORJA } from './forja.js';
 import { tPhrase } from '../i18n/index.js';
 import { SimboloAct } from './simbolo.js';
 import { SuccFight, MineradorFight, MINER } from './minasFights.js';
@@ -1018,6 +1019,7 @@ export class MinasAct {
     this.roomRuns = {};
     this.food = this.foodSet();
     this.applyFood();
+    this.applyForge();
     // a sanidade máxima que os cristais verdes já levaram nesta tentativa (volta no "continuar")
     const lost = (d.run && d.run.minasSanLost) || [];
     d.players.forEach((p, i) => { p.minasBaseSan = p.maxEnergy; if (lost[i]) { p.maxEnergy = Math.max(p.maxEnergy * CRYSTAL_FX.green.floor, p.maxEnergy * (1 - lost[i])); p.energy = Math.min(p.energy, p.maxEnergy); } });
@@ -1062,6 +1064,30 @@ export class MinasAct {
     const run = this.d.run || {};
     if (run.santoBercoJenniferAlive === false) return new Set();
     return new Set(run.santoBercoFood || []);
+  }
+
+  // O CRISTAL VERDE DO DOUTOR (pve/vila.js CURATIVO; dono, 2026-12-21): a primeira pessoa do grupo que cair abaixo de
+  // 30% de vida é curada uma vez (+45% da vida), e o cristal se gasta (guardado na tentativa: o "continuar" respeita).
+  // Na mão do Doutor ele só cura: a tontura dos cristais verdes das Minas é de encostar nos brutos (D17)
+  updateCurativo() {
+    const run = this.d.run;
+    if (!run || !run.santoBercoCurativo || this.d.dialogue) return;
+    const p = this.d.players.find((q) => q.state !== 'ko' && q.health > 0 && q.health < q.maxHealth * CURATIVO.below);
+    if (!p) return;
+    run.santoBercoCurativo = false;
+    p.heal(p.maxHealth * CURATIVO.heal);
+    if (this.d.audio) this.d.audio.play('pickup');
+    this.d.hud.callout(tPhrase('sb3.', 'O CRISTAL VERDE DO DOUTOR'), '#7dffb0');
+    if (this.d.onCheckpoint) this.d.onCheckpoint();
+  }
+
+  // A FORJA DO FERREIRO (vila, pve/forja.js): armas afiadas, um pouco mais de dano físico (corpo a corpo) nas Minas
+  applyForge() {
+    if (!this.d.run?.santoBercoForja) return;
+    for (const p of this.d.players) {
+      if (p.findBuff('minasForja')) continue;
+      p.addBuff({ type: 'minasForja', name: tPhrase('sb3.', 'ARMAS AFIADAS'), time: Infinity, duration: Infinity, mult: FORJA.mult, affects: ['melee'] });
+    }
   }
 
   // MANTEIGA NA MANTEIGA: esquiva mais longa e recarga mais rápida (contra as Toupeiras e as Morcegosas)
@@ -1791,6 +1817,8 @@ export class MinasAct {
     this.updateRoomWaves();
     this.updateSucc(dt);
     this.applyFood();
+    this.applyForge();
+    this.updateCurativo();
     this.updateMineradorAssist(dt);
     this.updateZone(dt);
     const D = this.door;

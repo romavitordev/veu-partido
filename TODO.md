@@ -271,7 +271,24 @@
     Comparando com um clone limpo apareceram mais dois estragados em silêncio: `tools/blender/fonte/eileen.blend` e
     `gwayne.blend` (restaurados). **Sinal de problema no disco E:** — cópia saudável do projeto em
     `C:\Users\Vitor\arena-paranormal` (clone do GitHub + as mudanças locais).
-- [ ] **Atos 2 em diante** (depois das Minas: a caverna central, o Labirinto…).
+- [x] (v7.3.0) **Bunker e Labirinto** (2026-12-21; `pve/bunker.js`, `pve/labirinto.js`): o bunker do ep. 14
+  (maquete, fitas da Eva, pasta da Ingrid, folha do pentagrama, documento do Eric Jour, o Porteiro e o alçapão) e o Labirinto
+  com o Thiago guiando pelas queimaduras até a boca da caverna. Corrigido o Labirinto que não terminava (limite antes da boca).
+- [ ] **Ato 4: a caverna central** (Kenan, Mananciais, Ferreiro, Deus da Morte e os finais).
+- [ ] D23 "corredores atrás se fecham" no Labirinto: não feito.
+- [x] Labirinto SEM mobs (dono, 2026-12-21: "é outro tipo de desafio, chegar ao final do labirinto"): ondas tiradas.
+- [ ] **O que atrapalha o jogador no Labirinto**: o dono ainda vai decidir (hoje só a névoa, o branco/puxão de quem se afasta e o medo perto da caverna).
+- [ ] Quando a Equipe E estiver completa, a fala que dá o nome "Equipe E" volta para a Liz (`scenes.js` bunker_porteiro, hoje do jogador).
+- [x] (v7.3.0) **Doutor dá o CRISTAL VERDE** (2026-12-21): cura 45% uma vez nas Minas quando alguém cai abaixo de 30% (`vila.js CURATIVO`, `minas.js updateCurativo`).
+- [x] (v7.3.0) **Doutor: cura grátis só para ferido, cristal por um favor** (2026-12-21): abaixo de 60% de vida ele cura de graça; o cristal
+  verde (item do cânone) só depois de achar 4 ervas de folha azul pelo vilarejo (`vila.js DOUTOR`, `buildHerbs`). PROPOSTA: as ervas.
+- [x] (v7.3.0) **Forja do Ferreiro** (2026-12-21, `pve/forja.js`, `pveHud.openForge`): depois da 1ª conversa ele pede ajuda no fole; um
+  botão por vez no tempo (8 acertos antes de 3 erros) dá +10% de dano físico nas Minas (`minas.js applyForge`). O dono pediu o
+  Ajudante, mas no cânone ele já morreu nesta parte (ep. 9, o Porteiro): quem pede é o próprio Ferreiro. PROPOSTA: a tarefa.
+- [x] (v7.3.0) **Taverneiro com tela dos pratos** (2026-12-21, `pveHud.openTavern`): fala com ele no balcão e escolhe manteiga na manteiga,
+  água na água e sanduíche no sanduíche; falas revistas pelo cânone (o prato do Ajudante, a especialidade da casa, o luto pela Jennifer).
+- [x] 🐞 (v7.3.0) **Palco do Anfitrião "corrompido"** (2026-12-21): a separação de malhas da v7.2.1 escurecia a parede; agora só vale no
+  Campo de Santo Berço (`splitStatics`).
 - [x] (v7.2.1) **Câmera do Campo atrás das estátuas/sebes** (2026-12-21): o Blender juntava as cinco estátuas numa malha só (e os
   pedestais com as peças do Kenney em outra), grande demais para sumir — virava paredão. `glbArena.splitPieces` separa
   esses blocos por peça e a câmera também testa o ponto entre os dois lutadores. Conferido no Campo: a estátua some.
@@ -296,6 +313,10 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
 - [ ] **Cavalo de Lodo** (`npc_cavalo_lodo.py`): a cabeça ainda pequena e lisa — na miniatura cabeça e crina são uma
   massa só de Lodo enrolado em ganchos grossos; os fios do Lodo leem como listras; o flanco aberto precisa das rachaduras
   mais marcadas e de borda de Lodo grossa em volta.
+- [ ] **Taverneiro** (`char_taverneiro.py`, remodelado 2026-12-21 pelas skills de modelagem, ~51k tris, busto da HQ Pt.2):
+  conferir de perto no jogo; talvez o bigode mais cheio e a mancha do avental maior.
+- [ ] 🔧 Pipeline: o `hand_part` padrão do `lib` tem 1 face de pele presa entre os dedos (x 0,255, z 0,84) que o
+  `bx_audit.deliverable` acusa em todos os personagens.
 - [ ] **Vulto** (`npc_vulto.py`): no jogo lê mais como um homem pálido sólido do que fumaça — mais transparência nas
   bordas, os fios saindo do corpo inteiro e o rosto vazio mais escuro.
 - [ ] **Cobra de Lodo** (`npc_cobra_lodo.py`): as costelas quase não aparecem; o crânio pode ganhar dentes maiores e o
