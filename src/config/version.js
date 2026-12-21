@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.2.1';
+export const VERSION = '7.2.2';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.2.2',
+    date: '2026-12-21',
+    title: 'Chefes com Sobrevida',
+    items: [
+      "CHEFES MAIS FORTES: Nas dificuldades altas os chefes têm mais vida: um pouco mais no Difícil, mais no Super Difícil e bem mais na Aniquilação.",
+      "SOBREVIDA DA SÉRIE: No Super Difícil e na Aniquilação, os chefes que têm sobrevida na série ganham ela: o Minerador entra com a armadura dos ombros, que precisa ser quebrada antes da vida; o Quibungo se regenera uma vez quando está quase caindo, e um golpe de quem é de Morte corta a regeneração; o Amigo Imaginário entra em Frenesi de Sangue abaixo da metade da vida e passa a tomar menos dano.",
+      "SOBRE: A página Sobre ganhou as novidades das versões 7.0 a 7.2 e explica a sobrevida dos chefes no cartão de dificuldade.",
+    ],
+  },
   {
     v: '7.2.1',
     date: '2026-12-21',

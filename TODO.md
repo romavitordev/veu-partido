@@ -4,7 +4,7 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
-## Chefes por dificuldade (pedido do dono, 2026-12-21 — feito, ainda sem versão)
+## Chefes por dificuldade (pedido do dono, 2026-12-21 — lançado na v7.2.2)
 
 - [x] Mais vida para os chefes (`BOSS_DIFF` em `pve/dungeons.js`): +5% no Difícil, +12% no Super Difícil, +22% na Aniquilação,
   por cima da vida que todo inimigo já ganha. Vale para os chefes-lutadores e para Succ, Labra, Minerador e Quibungo.

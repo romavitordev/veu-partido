@@ -2,6 +2,12 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.2.2 — Chefes com Sobrevida
+
+- **CHEFES MAIS FORTES:** Nas dificuldades altas os chefes têm mais vida: um pouco mais no Difícil, mais no Super Difícil e bem mais na Aniquilação.
+- **SOBREVIDA DA SÉRIE:** No Super Difícil e na Aniquilação, os chefes que têm sobrevida na série ganham ela: o Minerador entra com a armadura dos ombros, que precisa ser quebrada antes da vida; o Quibungo se regenera uma vez quando está quase caindo, e um golpe de quem é de Morte corta a regeneração; o Amigo Imaginário entra em Frenesi de Sangue abaixo da metade da vida e passa a tomar menos dano.
+- **SOBRE:** A página Sobre ganhou as novidades das versões 7.0 a 7.2 e explica a sobrevida dos chefes no cartão de dificuldade.
+
 ## v7.2.1 — O Outro Lado Mais Difícil
 
 - **OUTRO LADO MAIS DIFÍCIL:** As criaturas da caverna atacam mais rápido, preparam menos o golpe e batem mais forte, e isso cresce a cada dificuldade: do Normal para a Aniquilação a diferença agora aparece. O Minerador e o Succ têm bem mais vida, e a poção de vida cai bem menos.

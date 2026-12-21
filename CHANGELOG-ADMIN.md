@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.2.2 — Chefes com Sobrevida
+
+- Lançada em 2026-12-21. Pedido do dono: chefes mudam pouco com a dificuldade; mais vida e uma sobrevida (armadura) no Super Difícil e na Aniquilação, fiel ao cânone e sem ficar impossível.
+- `BOSS_DIFF` em `pve/dungeons.js` (PROPOSTA): hp ×1 / ×1 / ×1,05 / ×1,12 / ×1,22 e sobrevida 0 / 0 / 0 / 20% / 30%. Aplicado em `startBoss` (chefes-lutadores) e em `spawnFoe` para `BOSS_FOES` (succ, labra, mineradorChefe, quibungo).
+- `Dungeon.bossLife`: armadura do Minerador (envolve `hitBy`, barra `#npcbar .armor` no HUD), Regeneração Acelerada do Quibungo (uma vez aos 30%, 4 s; golpe de Morte corta). `updateBossLife`: Frenesi de Sangue do Amigo (buff `takenMult` 1 − 0,75×sobrevida abaixo de 50%).
+- Primeiros números (×1,35 e 40%) davam ao Minerador da Aniquilação mais de 14 mil de vida+armadura; reduzidos para cerca de 12 mil.
+- Sobre: novidades v7.0–v7.2 e o cartão de dificuldade.
+- Não testado: as lutas jogando de verdade (só golpes simulados).
+
 ## v7.2.1 — O Outro Lado Mais Difícil
 
 - Lançada em 2026-12-21. Pedidos do dono: Thiago, Porteiro, Doutor e Minerador no Outro Lado; Minerador e Succ mais fortes; poção mais rara; criaturas mais agressivas por dificuldade; duelo do Thiago mais rápido; kits fiéis ao cânone.
