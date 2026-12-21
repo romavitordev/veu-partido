@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toon, part } from './rig.js';
 import { knife } from './weapons.js';
+import { miaPistol } from './miaProps.js';
 
 // AS ARMAS DE SANTO BERÇO nos lutadores (2026-12-18): o Thiago, o Minerador, o Porteiro e o Succ no modo de luta.
 // A espada do Thiago e a picareta do Minerador já vêm no modelo (prop_espada*, prop_picareta*), penduradas ao lado do
@@ -81,10 +82,22 @@ function crystal(color) {
   return g;
 }
 
-// THIAGO: a espada longa da Ferraria no punho; o escudo de ferro e a bainha ficam nas costas (no modelo)
+// a DESERT EAGLE do Thiago (cânone: duas, .50 AE): a pistola da Mia maior e de aço escovado
+function desertEagle() {
+  const g = miaPistol();
+  g.scale.setScalar(1.25);
+  g.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.material?.color) o.material = toon(0x8c8f96); });
+  g.visible = false;
+  return g;
+}
+
+// THIAGO: a espada longa da Ferraria no punho; o escudo de ferro e a bainha ficam nas costas (no modelo); a Desert Eagle
+// só aparece na mão no tiro (□)
 export function addThiagoProps(rig) {
   const sword = heldFromModel(rig, ['espadaLamina', 'espadaPunho', 'espadaOuro'], 'espadaLamina');
   if (sword) rig.props.sword = sword;
+  rig.props.pistol = desertEagle();
+  rig.sockets.handR.add(rig.props.pistol);
   rig.props.crystal = crystal(0x4ae07a);
   rig.sockets.handL.add(rig.props.crystal);
 }

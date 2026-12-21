@@ -838,9 +838,9 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 | ↑ + ○ (no combo) | Corte ascendente | 36 | 2.1 m | finalizador: lança alto (combo aéreo) |
 | ↓ + ○ (no combo) | Espada no chão | 40 | 2.2 m | finalizador: derruba |
 
-### Principal (□ / X): Explosivo das Minas
+### Principal (□ / X): Desert Eagle
 
-- Dano 0 · alcance 16 m · cooldown 3.4 s · custo 0
+- Dano 19 × 2 · alcance 30 m · cooldown 2.2 s · custo 0
 
 ### Habilidades
 
@@ -4525,8 +4525,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Crava a picareta no chão: a rocha racha em volta e derruba quem estiver perto.
 - **Conhece a da Toupeira?** — R2 + × / RT + A · custo 16 · cooldown 10 s · dano 50 · alcance 2.6 m
   Conta uma piada de braços abertos: um golpe físico ou habilidade que chegar de frente é segurado e ele devolve a risada com duas pancadas e um arremesso. Não segura projéteis nem especiais; no vazio, fica aberto.
-- **Capacete Quente** — R2 + △ / RT + Y · custo 25 · cooldown 24 s
-  O cristal vermelho do capacete acende e aquece o corpo: recupera vida por 4 s (mais se ficar parado).
+- **Luz do Capacete** — R2 + △ / RT + Y · custo 20 · cooldown 15 s · alcance 7 m
+  Abaixa a cabeça e acende o Cristal Vermelho do capacete na cara do adversário: quem estiver à frente e olhando fica CEGO por 1,6 s e ATORDOADO por um instante. De costas ou esquivando na hora, escapa.
 - **Passiva — Resistente:** −6% de dano físico recebido
 
 ### Especial: O Segredo das Minas
@@ -4569,10 +4569,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Avança com a faca, corta e rola para as costas do adversário, que fica desprevenido e sangrando.
 - **O Sino da Torre** — △ + □ / Y + X · custo 24 · cooldown 17 s · alcance 7 m
   Toca o sino que avisa a noite: quem estiver perto trava por um instante e, por 6 s, anda mais devagar e bate 15% mais fraco. O Porteiro conhece o escuro e corre mais.
-- **Sigilo da Porta** — △ + L2 / Y + LT · custo 22 · cooldown 14 s · dano 22 · alcance 11 m
-  Risca o sigilo das portas no chão debaixo do adversário: se ele não sair de cima, as estacas sobem e o TRANCAM no lugar.
+- **Espiral na Pedra** — △ + L2 / Y + LT · custo 22 · cooldown 14 s · dano 22 · alcance 11 m
+  Risca com a faca a espiral na pedra debaixo do adversário: se ele não sair de cima a tempo, fica PRESO olhando a espiral.
 - **Símbolo Espiral** — R2 + × / RT + A · custo 20 · cooldown 20 s
-  Entalha o Símbolo Espiral na palma da luva: por 5 s recebe 40% menos dano.
+  Desenha o Símbolo Espiral na palma da luva até se acalmar: por 5 s recebe 40% menos dano.
 - **Cristal Verde** — R2 + △ / RT + Y · custo 25 · cooldown 21 s
   Aperta um Cristal Verde na mão: recupera vida por 3 s (mais se ficar parado).
 - **Passiva:** golpes físicos pelas costas causam +15%
@@ -4616,8 +4616,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Sem Anestesia** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 74 · alcance 2.2 m
   Arma o braço com toda a calma e põe o osso no lugar à força: dano pesado e BRAÇO FERIDO — por 5 s o adversário bate e atira 18% mais fraco. Aguenta um golpe na preparação.
-- **Dose Demais** — △ + □ / Y + X · custo 22 · cooldown 16 s · dano 18 · alcance 12 m
-  Arremessa um Cristal Verde que estoura em pó no adversário: a cabeça roda e, por 6 s, ele fica TONTO — anda 25% mais devagar e bate 15% mais fraco. Esquivar na hora do estouro evita.
+- **Anestesia de Cristal** — △ + □ / Y + X · custo 22 · cooldown 16 s · dano 18 · alcance 12 m
+  Arremessa um Cristal Verde que estoura em pó no rosto do adversário: o corpo adormece e, por 6 s, ele fica DORMENTE — anda 25% mais devagar e bate 15% mais fraco. Esquivar na hora do estouro evita.
 - **Onde Foram os Ferimentos?** — △ + L2 / Y + LT · custo 18 · cooldown 15 s · alcance 14 m
   Examina o adversário por cima dos óculos e acha onde dói: por 7 s ele recebe 17% a mais de dano.
 - **Me Acordaram pra Isso?** — R2 + × / RT + A · custo 20 · cooldown 18 s
@@ -4948,9 +4948,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 | ↑ + ○ (no combo) | Bocada para cima | 34 | 2.1 m | finalizador: lança alto (combo aéreo) |
 | ↓ + ○ (no combo) | Patas no chão | 37 | 2.1 m | finalizador: derruba |
 
-### Principal (□ / X): Gosma de Lodo
+### Principal (□ / X): Mordida Projetada
 
-- Dano 25 · alcance 18 m · cooldown 2.1 s · custo 0
+- Dano 22 · alcance 9 m · cooldown 2.3 s · custo 0
+- Prende e puxa o inimigo para 1.7 m, abrindo 0.55 s para combar
 
 ### Habilidades
 

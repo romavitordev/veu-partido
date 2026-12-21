@@ -101,12 +101,15 @@ export default {
       color: MOSS,
     },
     {
-      // △ + □ DOSE DEMAIS (cânone: o cristal verde cura, mas perto dele a cabeça roda): estoura o cristal no adversário
-      id: 'doseDemais',
-      name: 'Dose Demais',
+      // △ + □ ANESTESIA DE CRISTAL (cânone, wiki "O Porteiro": os fragmentos de Cristal Verde na boca fazem a pessoa "não
+      // sentir nenhuma dor"; o Doutor é quem maneja os Verdes). Estoura o cristal em pó no adversário e o corpo dele
+      // adormece. Antes (até 2026-12-21) era a "Dose Demais", que deixava TONTO — um efeito inventado.
+      id: 'anestesiaCristal',
+      name: 'Anestesia de Cristal',
       input: 'carga+ranged',
       type: 'greenDose',
-      description: 'Arremessa um Cristal Verde que estoura em pó no adversário: a cabeça roda e, por 6 s, ele fica TONTO — anda 25% mais devagar e bate 15% mais fraco. Esquivar na hora do estouro evita.',
+      label: 'DORMENTE',
+      description: 'Arremessa um Cristal Verde que estoura em pó no rosto do adversário: o corpo adormece e, por 6 s, ele fica DORMENTE — anda 25% mais devagar e bate 15% mais fraco. Esquivar na hora do estouro evita.',
       energyCost: 22,
       cooldown: 16,
       windup: 0.26,

@@ -1,5 +1,13 @@
 # Changelog
 
+## v7.2.1 — O Outro Lado Mais Difícil
+
+- **OUTRO LADO MAIS DIFÍCIL:** As criaturas da caverna atacam mais rápido, preparam menos o golpe e batem mais forte, e isso cresce a cada dificuldade: do Normal para a Aniquilação a diferença agora aparece. O Minerador e o Succ têm bem mais vida, e a poção de vida cai bem menos.
+- **NOVOS NO OUTRO LADO:** Thiago, Porteiro, Doutor e Minerador agora podem ser escolhidos no modo Outro Lado. Jogando com o Thiago, ele não aparece como aliado e as falas dele saem da história.
+- **KITS FIÉIS AO CÂNONE:** O Thiago atira com a Desert Eagle; o Minerador ofusca com a luz do capacete; o Succ projeta a segunda boca e puxa a vítima; o Porteiro risca a espiral na pedra e prende quem pisa; o Doutor estoura um cristal verde que deixa o adversário dormente.
+- **DUELO DO SÍMBOLO:** O duelo de botões contra o Thiago ficou mais rápido: menos tempo para apertar cada botão.
+- **CORREÇÕES:** A tela não fica mais preta depois de vencer as Minas; no Campo de Santo Berço a câmera não fica presa atrás das estátuas; as barras e os efeitos das Minas aparecem traduzidos em todos os idiomas.
+
 ## v7.2.0 — Os Luzidios de Santo Berço
 
 - **CINCO PERSONAGENS NOVOS:** Minerador, Porteiro, Succ, Thiago e o Doutor entram no modo de luta, cada um com golpes, especial, despertar e poses de vitória próprios. As falas de introdução e de vitória mudam conforme o adversário; o Succ só grunhe.

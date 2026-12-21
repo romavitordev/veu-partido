@@ -121,8 +121,8 @@ export const SANTO_BERCO_TYPES = {
     },
   },
 
-  // DOSE DEMAIS (Doutor): o Cristal Verde voa em arco e estoura em pó — quem respira fica TONTO (cânone: o cristal que cura
-  // também faz a cabeça rodar). Esquivar ou estar longe na hora do estouro evita
+  // ANESTESIA DE CRISTAL (Doutor): o Cristal Verde voa em arco e estoura em pó — quem respira fica DORMENTE (cânone: os
+  // fragmentos de Cristal Verde tiram a dor). Esquivar ou estar longe na hora do estouro evita
   greenDose: {
     start(f, a, world) {
       const opp = f.opponent;
@@ -162,8 +162,8 @@ export const SANTO_BERCO_TYPES = {
             if (!got || opp.state === 'ko') return true; // desviou (furtivo, percepção…): não respirou o pó
             const old = opp.findBuff('tonto');
             if (old) old.time = a.duration;
-            else opp.addBuff({ type: 'tonto', name: 'TONTO (DOSE DEMAIS)', time: a.duration, duration: a.duration, mult: a.mult, affects: ['melee', 'ranged', 'ability'], speedMult: a.speedMult });
-            opp.notify('TONTO', true);
+            else opp.addBuff({ type: 'tonto', name: a.label || 'DORMENTE', time: a.duration, duration: a.duration, mult: a.mult, affects: ['melee', 'ranged', 'ability'], speedMult: a.speedMult });
+            opp.notify(a.label || 'DORMENTE', true);
             return true;
           },
           dispose: drop,

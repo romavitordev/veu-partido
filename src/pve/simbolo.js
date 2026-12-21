@@ -18,10 +18,10 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 
 export const DUEL = {
   intro: 2.4,        // a regra na tela antes do primeiro botão (s)
-  time: 1.35,        // segundos para apertar o 1º botão
-  faster: 0.965,     // cada botão dá um pouco menos de tempo…
-  min: 0.72,         // …até aqui
-  gap: 0.28,         // entre um botão e o próximo
+  time: 0.9,         // segundos para apertar o 1º botão (antes 1,35; dono, 2026-12-21: "está muito fácil o tempo… deve ser mais rápido")
+  faster: 0.95,      // cada botão dá um pouco menos de tempo…
+  min: 0.45,         // …até aqui (antes 0,72)
+  gap: 0.18,         // entre um botão e o próximo (antes 0,28)
   hit: 1,            // acertou: a balança vem para você
   miss: 2,           // errou ou demorou: vai para ele, o dobro
   win: 9,            // chegou aqui: o Thiago cede
@@ -414,7 +414,7 @@ export class SimboloAct {
     const M = new MarkScene(d, { fighter: p, friends: friends.map((q) => q.rig.root), anims: friends.map((q) => q.anim), shot: this.shot, light: this.light });
     this.hold(M, () => {
       const lines = sceneById('santo_berco_simbolo_cego', true);
-      d.startScene(T ? lines : { ...lines, lines: lines.lines.filter((l) => l.who !== 'thiago') });
+      d.startScene(T ? lines : { ...lines, lines: lines.lines.filter((l, i) => l.who !== 'thiago' && (friends.length || !i)) }); // sozinho: sem o "vocês ainda têm cor"
       this.frame();
       d.afterScene = () => {
         p.rig.root.visible = true;

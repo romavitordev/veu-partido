@@ -4,6 +4,14 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## Dificuldade do Outro Lado (pedido do dono, 2026-12-18 — lançado na v7.2.1)
+
+- [x] Thiago, Minerador, Porteiro e Doutor jogáveis no Outro Lado (500 moedas; o Thiago 900).
+- [x] Minerador e Succ com bem mais vida (`FOE_HP`).
+- [x] Poção de vida mais rara em todas as fontes; inimigos comuns batem 25% mais em todas as fases.
+- [x] Criaturas das Minas mais agressivas por dificuldade, sem aumentar a quantidade (`CAVE_RAGE`).
+- [ ] Conferir jogando de verdade (o ajuste foi medido com a CPU no nível 1, sem melhorias).
+
 ## Outro Lado: travas de Treb Ciach, conquistas e habilidades lendárias (pedido do dono, 2026-12-13)
 
 ### URGENTE
@@ -72,7 +80,7 @@
 - [x] Minerador: fúria em 55% com cutscene (capacete vermelho, urro que empurra), golpe de picareta "BRAÇO FERIDO", arrasto mais frequente, cena de morte ("Não... não... Meu Santo...")
 - [x] Falas do Minerador e do Porteiro reescritas e traduzidas nos 13 idiomas
 - [x] Picareta do Minerador: a cabeça de ferro estava de ponta-cabeça (pontas agora voltam para o cabo)
-- [ ] Nome da barra "O MINERADOR · FÚRIA" e do buff "SEM AR" ainda só em PT
+- [x] (v7.2.1) Nome da barra "O MINERADOR · FÚRIA" e do buff "SEM AR" ainda só em PT (2026-12-21: barras do Minerador, do Succ e da Labra e os efeitos MANTEIGA, AGARRADO, QUEIMANDO, FRIO, CONGELADO, TRANSE, SEM AR e BRAÇO FERIDO nos 13 idiomas, chaves `minas.l121`–`l130`)
 - [x] Mais ondas na caverna pela dificuldade (v7.1.0, `CAVE_WAVES` em `pve/minas.js`; números a ajustar jogando)
 - [x] Jennifer morta: lamento da Fazendeira e ondas restantes mais fortes (v7.1.0)
 - [x] Quem leva o Símbolo: Thiago, você ou o parceiro, com o duelo de botões (v7.1.0, `pve/simbolo.js`)
@@ -81,9 +89,18 @@
 - [x] Cena da revelação refeita: o Porteiro grava o Símbolo na pedra preta com a faca, e o Minerador trai pelas costas (2026-12-18, `pve/minasReveal.js`; v7.1.1)
 - [x] Retomar nas Minas volta ao ponto (paredes abertas, minas limpas, onda em curso, Porta, Minerador morto, Porteiro); saves antigos são recuperados pelas cenas vistas (2026-12-18, `MinasAct.saveState/restore`; v7.1.2)
 - [x] Paredes de pedra antes de cada mina, derrubadas pelo Minerador com a picareta (2026-12-18, `pve/minasWalls.js`; v7.1.2)
-- [ ] Moradores da Vila, Fazendeira e Thiago parados: `play('idle')` não existe na biblioteca de clipes, ficam congelados (no Minerador e no Porteiro já corrigido com `NPC_ANIMS`)
+- [x] (v7.2.0, `CLIPS.idle`) Moradores da Vila, Fazendeira e Thiago parados: `play('idle')` não existe na biblioteca de clipes, ficam congelados (no Minerador e no Porteiro já corrigido com `NPC_ANIMS`)
 - [ ] O sacrifício com o Símbolo (bunker, Labirinto e final): hoje a escolha só fica registrada em `run.simbolo`
-- [ ] Conferir jogando: câmera preta depois de "Fase vencida" nas Minas; escolha do Símbolo no coop; morte da Jennifer
+- [x] (v7.2.1) Câmera preta depois de "Fase vencida" nas Minas (2026-12-21): a saída das fases de ondas usava o corredor das dungeons
+  (câmera em z/2, personagem puxado para z = 0) e nas Minas os dois iam parar na rocha. Agora anda para a frente, com a câmera
+  atrás (`Dungeon.exitAlong`). Conferido no jogo até a tela de Fase concluída.
+- [ ] Conferir jogando: escolha do Símbolo no coop; morte da Jennifer
+- [x] (v7.2.1) Duelo de botões contra o Thiago mais rápido (2026-12-21, dono: "está muito fácil o tempo"): 1º botão em 0,9 s
+  (era 1,35), mínimo 0,45 s (era 0,72), 0,18 s entre botões (era 0,28) — `simbolo.js DUEL`.
+- [x] (v7.2.1) Kits dos personagens de Santo Berço revistos pela wiki (2026-12-21, dono: "ainda não estão fiéis ao cânone"):
+  Thiago atira com a Desert Eagle (era explosivo); Minerador ganhou a Luz do Capacete, que ofusca (o cristal vermelho
+  ilumina, não cura); Succ ganhou a Mordida Projetada, que puxa (era gosma de Lodo; elemento Morte + Energia); Porteiro
+  risca a Espiral na Pedra (era o Sigilo da Porta, sem base); Doutor usa a Anestesia de Cristal (era a Dose Demais).
 - [x] Minerador, Porteiro, Succ, Thiago e o **Doutor** jogáveis no modo de luta (kits pelo cânone) (2026-12-18, `characters/{thiago,minerador,porteiro,succ,doutor}.js`, `combat/santoBercoPowers.js`; v7.2.0). Só no modo de luta: no Outro Lado eles já são da história
 - [x] **Thiago Luzidio** em Santo Berço (2026-12-18, `char_thiago_luzidio.py`, `pve/thiago.js` becomeLuzidio): ele se transforma quando leva o Símbolo; v7.2.0
 - [x] **O jogador vira Luzidio** quando leva o Símbolo (2026-12-18, `pve/luzidio.js`): a espiral nas costas, a pele fica cinza e a vista some num branco onde só os companheiros têm cor (cânone, ep. 14); sozinho e no coop; v7.2.0
@@ -227,7 +244,7 @@
   diferente). Testado no navegador com o modo em rede ligado: clique ignorado, pulo do P2 abre e resolve a Porta,
   mesma semente = mesmo painel, vila em 54 quadros. ⚠ Falta jogar em DOIS computadores de verdade (sala online).
   Continua fora do online: o Thiago, a retomada salva no meio da fase e as cenas automáticas de abertura.
-- [ ] **Minas, o que falta**: o Minerador de combate na forma de fúria do Ep. 13 (hoje o modelo do guia); ainda em português: o nome nas barras de vida
+- [ ] **Minas, o que falta**: o Minerador de combate na forma de fúria do Ep. 13 (hoje o modelo do guia); ~~ainda em português: o nome nas barras de vida~~ (traduzido em 2026-12-21)
   ("O MINERADOR", "A LABRA", "O SUCC") e os nomes dos efeitos sobre o personagem (MANTEIGA, AGARRADO, SEM AR, TRANSE…),
   que usam o sistema geral de barras/efeitos do jogo.
 - [x] 🐞 **Teste da fase inteira (2026-12-17)**: Ato 1 → vila (Doutor, Ferraria, Taverna, Minerador) → Minas (verde,
@@ -244,7 +261,9 @@
     `gwayne.blend` (restaurados). **Sinal de problema no disco E:** — cópia saudável do projeto em
     `C:\Users\Vitor\arena-paranormal` (clone do GitHub + as mudanças locais).
 - [ ] **Atos 2 em diante** (depois das Minas: a caverna central, o Labirinto…).
-- [ ] **Câmera do Campo atrás das estátuas/sebes**: no Ato 1 a câmera às vezes fica atrás da estátua do Labirinto.
+- [x] (v7.2.1) **Câmera do Campo atrás das estátuas/sebes** (2026-12-21): o Blender juntava as cinco estátuas numa malha só (e os
+  pedestais com as peças do Kenney em outra), grande demais para sumir — virava paredão. `glbArena.splitPieces` separa
+  esses blocos por peça e a câmera também testa o ponto entre os dois lutadores. Conferido no Campo: a estátua some.
 
 ## Modelos a melhorar no futuro (pedido do dono, 2026-12-13)
 

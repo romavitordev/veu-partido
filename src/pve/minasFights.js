@@ -32,19 +32,22 @@ import { tPhrase } from '../i18n/index.js';
 
 const tm = (text) => tPhrase('minas.', text);
 
-// o tempo de aviso pela dificuldade: Normal = 1 (warnMult 0,9); Fácil ~1,4; Aniquilação ~0,67
-export const warnK = (d) => Math.max(0.6, Math.min(1.3, d?.diff?.warnMult ?? 0.9)) / 0.9;
+// o tempo de aviso pela dificuldade: Normal = 1 (warnMult 0,9); Fácil ~1,4; Aniquilação 0,5 (antes 0,67: "não estou vendo
+// muita diferença na dificuldade", dono, 2026-12-18)
+export const warnK = (d) => Math.max(0.45, Math.min(1.3, d?.diff?.warnMult ?? 0.9)) / 0.9;
 
+// a vida dos dois triplicou (Dungeon.js FOE_HP): as frações da vida deles abaixo (soltar, pular de lado) caíram na mesma medida
+const CALM = { pct: 1, every: 1 };
 export const SUCC = {
   lunge: { every: 5.5, first: 2.5, min: 2, max: 5.4, windup: 0.75, lock: 0.28, width: 1.1, recover: 1.0 },
   vacuum: { every: 13, first: 7.5, windup: 1.3, time: 2.6, radius: 8.5, pull: 2.8, sanity: 0.035 },
-  grab: { time: 3.4, sandwich: 0.55, dps: 0.045, sanity: 0.06, freeDmg: 0.04, struggle: 0.15, faint: 1.3, stunOnFree: 1.1 },
-  skitter: { cd: 4.5, window: 1.4, hurt: 0.07, dist: 2.8, time: 0.22 },
+  grab: { time: 3.4, sandwich: 0.55, dps: 0.045, sanity: 0.06, freeDmg: 0.018, struggle: 0.15, faint: 1.3, stunOnFree: 1.1 },
+  skitter: { cd: 4.5, window: 1.4, hurt: 0.03, dist: 2.8, time: 0.22 },
   stone: { below: 0.35, burn: 0.18, time: 2.5, stun: 2.2 },
 };
 
 export const MINER = {
-  drag: { every: 9, first: 5.4, reach: 2.2, time: 2.4, speed: 2.8, breakDmg: 0.05 },
+  drag: { every: 9, first: 5.4, reach: 2.2, time: 2.4, speed: 2.8, breakDmg: 0.018 },
   fury: { at: 0.55, speed: 1.25, cd: 0.7, dmg: 1.15, dragEvery: 6.5, dragSpeed: 3.6, shove: { radius: 6.5, push: 9, dmg: 0.05 } },
   strike: { every: 8, first: 2.5, near: 6, windup: 1.15, ahead: 1.9, radius: 2.3, dmg: 0.26, arm: { time: 9, mult: 0.7 }, recover: 0.9 },
   barkEvery: 10,
@@ -95,6 +98,7 @@ export class SuccFight {
     this.w = m.w;
     this.z = z;
     this.k = warnK(this.d);
+    this.R = z.rage || CALM; // a agressividade da dificuldade (pve/minas.js CAVE_RAGE)
     this.mode = 'hunt'; // hunt | lunge | vacuum | grab | recover | stone
     this.t = 0;
     this.lungeT = SUCC.lunge.first;
@@ -260,7 +264,7 @@ export class SuccFight {
     // errou: fica exposto um instante (a janela para bater)
     this.mode = 'recover';
     this.modeT = X.recover;
-    this.lungeT = X.every;
+    this.lungeT = X.every * this.R.every;
   }
 
   // ------------------------------------------------------------------ a SUCÇÃO
@@ -297,12 +301,12 @@ export class SuccFight {
         p.pos.z += (dz / dd) * Math.min(f, dd);
         p.addEnergy(-p.maxEnergy * X.sanity * dt);
         if (Math.random() < dt * 10) this.w.fx.burst(new THREE.Vector3(p.pos.x + (dx / dd) * 0.6, (p.pos.y || 0) + 1.2, p.pos.z + (dz / dd) * 0.6), { count: 2, color: 0xcfe8ff, kind: 'smoke', speed: 0.6, up: 0.1, life: 0.35, size: 0.22 });
-        if (dd < SUCC.lunge.min * 0.8 && !p.isInvulnerable?.()) { this.vacuumT = X.every; this.pullSound = false; this.grab(p); return; }
+        if (dd < SUCC.lunge.min * 0.8 && !p.isInvulnerable?.()) { this.vacuumT = X.every * this.R.every; this.pullSound = false; this.grab(p); return; }
       }
     }
     if (this.modeT > 0) return;
     this.pullSound = false;
-    this.vacuumT = X.every;
+    this.vacuumT = X.every * this.R.every;
     this.release();
   }
 
@@ -311,7 +315,7 @@ export class SuccFight {
     const X = SUCC.grab;
     this.clearMarks();
     const time = X.time * (this.m.food.has('sandwich') ? X.sandwich : 1);
-    const buff = { type: 'minasSucc', name: 'SEM AR', time: time + 0.1, duration: time + 0.1, speedMult: 0.3 };
+    const buff = { type: 'minasSucc', name: tm('SEM AR'), time: time + 0.1, duration: time + 0.1, speedMult: 0.3 };
     p.addBuff(buff);
     this.mode = 'grab';
     this.g = { p, t: time, hp0: this.z.hp, buff };
@@ -347,13 +351,13 @@ export class SuccFight {
         this.mode = 'recover';
         this.modeT = 0.6;
       }
-      this.lungeT = SUCC.lunge.every;
+      this.lungeT = SUCC.lunge.every * this.R.every;
       return;
     }
     z.pos.x = p.pos.x + Math.sin(p.yaw || 0) * 0.5;
     z.pos.z = p.pos.z + Math.cos(p.yaw || 0) * 0.5;
     z.yaw = (p.yaw || 0) + Math.PI;
-    p.takeDamage(Math.max(0, p.maxHealth * X.dps * dt));
+    p.takeDamage(Math.max(0, p.maxHealth * X.dps * this.R.pct * dt));
     p.addEnergy(-p.maxEnergy * X.sanity * dt);
     if (Math.random() < dt * 8) this.w.fx.burst(p.chestPos(), { count: 2, color: 0xcfe8ff, kind: 'smoke', speed: 0.5, up: 0.8, life: 0.4, size: 0.16 });
   }
@@ -502,6 +506,7 @@ export class MineradorFight {
     this.w = m.w;
     this.B = B;
     this.k = warnK(this.d);
+    this.R = B.rage || CALM;
     this.fury = false;
     this.furyStarted = false;
     this.strikeT = MINER.strike.first;
@@ -511,7 +516,7 @@ export class MineradorFight {
     m.dragT = MINER.drag.first;
   }
 
-  get dragEvery() { return this.fury ? MINER.fury.dragEvery : MINER.drag.every; }
+  get dragEvery() { return (this.fury ? MINER.fury.dragEvery : MINER.drag.every) * this.R.every; }
   get dragSpeed() { return this.fury ? MINER.fury.dragSpeed : MINER.drag.speed; }
   get busy() { return !!this.strike; }
 
@@ -615,7 +620,7 @@ export class MineradorFight {
     this.w.fx.burst(new THREE.Vector3(G.pos.x, G.pos.y + 0.3, G.pos.z), { count: 50, color: 0xff3a1a, speed: 6, up: 0.4, life: 0.6, size: 0.3 });
     for (const p of this.d.players) {
       if (!alive(p) || dist2(p.pos, G.pos) > X.shove.radius) continue;
-      p.takeDamage(Math.round(p.maxHealth * X.shove.dmg));
+      p.takeDamage(Math.round(p.maxHealth * X.shove.dmg * this.R.pct));
       if (p.stun) p.stun(0.45, 'stagger');
     }
     this.shoveT = 0.32; // o empurrão anda pela posição (a velocidade do lutador é zerada pelo atordoamento)
@@ -623,7 +628,7 @@ export class MineradorFight {
     const C = B.cfg;
     C.speed *= X.speed;
     for (const a of Object.values(C.attacks)) { a.cd *= X.cd; a.damage = Math.round(a.damage * X.dmg); }
-    B.barName = 'O MINERADOR · FÚRIA';
+    B.barName = tm('O MINERADOR · FÚRIA');
     B.held = false;
     if (B.setState) B.setState('chase');
     m.dragT = Math.min(m.dragT || 0, 3);
@@ -693,11 +698,11 @@ export class MineradorFight {
       this.w.fx.burst(S.c.clone().setY(S.c.y + 0.2), { count: 36, color: 0x5a4636, kind: 'smoke', speed: 3.5, up: 1, life: 0.7, size: 0.55 });
       for (const p of this.d.players) {
         if (!alive(p) || p.isInvulnerable?.() || dist2(p.pos, S.c) > X.radius + 0.3) continue;
-        p.takeDamage(Math.round(p.maxHealth * X.dmg));
+        p.takeDamage(Math.round(p.maxHealth * X.dmg * this.R.pct));
         if (p.stun) p.stun(0.7, 'stagger');
         const old = p.findBuff && p.findBuff('minasArm');
         if (old) old.time = 0;
-        p.addBuff({ type: 'minasArm', name: 'BRAÇO FERIDO', time: X.arm.time, duration: X.arm.time, mult: X.arm.mult, affects: ['physical', 'ranged', 'ability'] });
+        p.addBuff({ type: 'minasArm', name: tm('BRAÇO FERIDO'), time: X.arm.time, duration: X.arm.time, mult: X.arm.mult, affects: ['physical', 'ranged', 'ability'] });
         p.notify(tm('BRAÇO FERIDO: SEUS GOLPES ENFRAQUECEM'));
         this.w.fx.burst(p.chestPos(), { count: 22, color: 0x9a0a0a, speed: 2.6, up: 1, life: 0.6, size: 0.22 });
       }
@@ -710,7 +715,7 @@ export class MineradorFight {
     freeMesh(this.m.group, S.D);
     freeMesh(this.m.group, S.R);
     this.strike = null;
-    this.strikeT = MINER.strike.every;
+    this.strikeT = MINER.strike.every * this.R.every;
     B.held = false;
     if (B.setState) B.setState('chase');
   }

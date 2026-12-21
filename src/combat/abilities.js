@@ -3039,7 +3039,7 @@ Object.assign(ABILITY_TYPES, {
         }
       };
       swap(true);
-      f.anim.play(cam ? 'film_cam' : 'point', { restart: true, duration: a.windup + 0.35 });
+      f.anim.play(cam ? 'film_cam' : a.anim || 'point', { restart: true, duration: a.windup + 0.35 });
       world.audio.play('ready', { volume: 0.5, pitch: 1.6 });
       tl.each((t) => {
         // o passo para trás enquanto ergue a câmera
@@ -3054,7 +3054,7 @@ Object.assign(ABILITY_TYPES, {
           ? cam.userData.flash.getWorldPosition(new THREE.Vector3())
           : lantern && lantern.userData && lantern.userData.lens
             ? lantern.userData.lens.getWorldPosition(new THREE.Vector3())
-            : f.chestPos();
+            : a.from === 'head' ? f.chestPos().add(new THREE.Vector3(0, 0.55, 0)) : f.chestPos(); // o Minerador: o cristal do capacete
         world.fx.flash(at, { color: flashColor, size: 5, life: 0.18 });
         world.fx.burst(at, { count: 22, color: flashColor === 0xffffff ? 0xfff8e0 : flashColor, speed: 6, life: 0.25, size: 0.1 });
         world.audio.play('blink', { volume: 0.9, pitch: 1.8 });

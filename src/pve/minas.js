@@ -94,6 +94,42 @@ export const CAVE_WAVES = { // waves: ondas por mina (com a final); foes: criatu
   superhard: { waves: 4, foes: 6, escort: 3 },
   annihilation: { waves: 5, foes: 7, escort: 4 },
 };
+// A AGRESSIVIDADE das criaturas das Minas (dono, 2026-12-18: "devem ser mais agressivas, não se trata de quantidade e sim
+// dificuldade… não estou vendo muita diferença na dificuldade normal para aniquilação"). Por cima da vida e do dano da
+// dificuldade: dmg: o dano dos golpes; cd: a espera entre eles; windup: o aviso antes de bater; speed: o passo; chain: a
+// chance de emendar outro golpe logo depois. Nos golpes próprios do Succ
+// e do Minerador (pve/minasFights.js): pct = o dano deles (fração da vida), every = o intervalo. PROPOSTA: os números.
+// Medido com a CPU Difícil no nível 1, a 1ª onda da sala verde (vida perdida): Fácil 4%, Normal 16% (antes 9%), Difícil 33%,
+// Super Difícil ~110%, Aniquilação ~170% (antes 37%)
+export const CAVE_RAGE = {
+  easy: { dmg: 1.2, cd: 1, windup: 1.1, speed: 1, chain: 0, pct: 0.8, every: 1.15 },
+  normal: { dmg: 1.6, cd: 0.8, windup: 0.95, speed: 1.08, chain: 0.1, pct: 1, every: 1 },
+  hard: { dmg: 1.7, cd: 0.7, windup: 0.85, speed: 1.16, chain: 0.18, pct: 1.2, every: 0.85 },
+  superhard: { dmg: 1.8, cd: 0.6, windup: 0.75, speed: 1.25, chain: 0.26, pct: 1.35, every: 0.74 },
+  annihilation: { dmg: 1.9, cd: 0.5, windup: 0.65, speed: 1.35, chain: 0.35, pct: 1.5, every: 0.62 },
+};
+export const caveRage = (d) => CAVE_RAGE[d?.run?.difficulty] || CAVE_RAGE.normal;
+
+// os dois CHEFES já têm muita vida e golpes próprios: nos golpes comuns a agressividade entra mais leve
+export const bossRage = (R) => ({ ...R, dmg: 1 + (R.dmg - 1) * 0.35, cd: 1 - (1 - R.cd) * 0.6, chain: R.chain * 0.5 });
+
+// deixa uma criatura no ponto da dificuldade (os números são só dela: combat/lodoBeasts.js copia os golpes em cada uma)
+export function enrage(z, R) {
+  const C = { ...z.cfg, speed: z.cfg.speed * R.speed, attacks: {} };
+  for (const [k, a] of Object.entries(z.cfg.attacks)) {
+    const cut = a.windup * (1 - R.windup); // tudo o que vem depois do aviso adianta junto
+    C.attacks[k] = { ...a, damage: Math.round(a.damage * R.dmg), cd: a.cd * R.cd, windup: a.windup - cut, recovery: a.recovery * (0.5 + R.cd * 0.5) };
+    if (a.hits) C.attacks[k].hits = a.hits.map((h) => h - cut);
+    if (a.grabAt) C.attacks[k].grabAt = a.grabAt - cut;
+    if (a.squeeze) C.attacks[k].squeeze = Math.round(a.squeeze * R.dmg);
+    if (a.release) C.attacks[k].release = Math.round(a.release * R.dmg);
+  }
+  z.cfg = C;
+  z.rage = R; // os golpes próprios do Succ e do Minerador leem daqui
+  const end = z.endAttack.bind(z);
+  z.endAttack = () => { end(); if (Math.random() < R.chain) for (const k in z.cds) z.cds[k] = Math.min(z.cds[k], 0.12); };
+  return z;
+}
 const FOES_MAX = 9; // na sala ao mesmo tempo (o desempenho e o espaço)
 const MOLES = { name: 'TOUPEIRAS DE LODO', foes: ['toupeiraLodo', 'toupeiraLodo', 'morcegosa'] };
 export const PACKS = {
@@ -1033,7 +1069,7 @@ export class MinasAct {
     if (!this.food.has('butter')) return;
     for (const p of this.d.players) {
       if (p.findBuff('minasButter')) continue;
-      p.addBuff({ type: 'minasButter', name: 'MANTEIGA', time: Infinity, duration: Infinity, dodge: { distanceMult: 1.3, cooldownMult: 0.6, iframesMult: 1.25 } });
+      p.addBuff({ type: 'minasButter', name: tm('MANTEIGA'), time: Infinity, duration: Infinity, dodge: { distanceMult: 1.3, cooldownMult: 0.6, iframesMult: 1.25 } });
     }
   }
 
@@ -1190,7 +1226,9 @@ export class MinasAct {
     this.packs[zone] = wave.foes.map(([type, lx, lz, hpMul, name]) => {
       const p = W(lx, lz);
       const z = this.d.spawnFoe(type, new THREE.Vector3(p.x, minasFloor(p.x, p.z), p.z), hpMul ? { hpMul } : {});
-      if (name) { z.name = name; if (z.cfg) z.cfg = { ...z.cfg, name }; }
+      const R = caveRage(this.d);
+      enrage(z, type === 'succ' ? bossRage(R) : R);
+      if (name) { name = tm(name); z.name = name; if (z.cfg) z.cfg = { ...z.cfg, name }; }
       if (wave.boss && type === wave.boss) { // a barra de chefe no topo (ui/HUD.js)
         z.bossBar = true;
         z.barOwner = '';
@@ -1224,10 +1262,11 @@ export class MinasAct {
   startMineradorBoss() {
     const G = this.guide;
     const boss = this.d.spawnFoe('mineradorChefe', new THREE.Vector3(G.pos.x, G.pos.y, G.pos.z), { hpMul: BOSS.hpMul });
-    boss.name = 'O MINERADOR';
+    enrage(boss, bossRage(caveRage(this.d)));
+    boss.name = tm('O MINERADOR');
     boss.bossBar = true; // a barra de chefe no topo (ui/HUD.js)
     boss.barOwner = '';
-    boss.barName = 'O MINERADOR';
+    boss.barName = tm('O MINERADOR');
     boss.barStyle = 'blood';
     boss.yaw = G.yaw;
     boss.model.root.traverse((o) => { if (o.isMesh || o.isSprite || o.isLight) o.visible = false; });
@@ -1328,7 +1367,7 @@ export class MinasAct {
     if (Math.hypot(c.x - B.pos.x, c.z - B.pos.z) > 16) return;
     this.dragT = this.fight ? this.fight.dragEvery : X.every;
     B.held = true; // a IA para enquanto ele arrasta
-    const buff = { type: 'minasDragged', name: 'AGARRADO', time: X.time + 0.2, duration: X.time + 0.2, speedMult: 0.02 };
+    const buff = { type: 'minasDragged', name: tm('AGARRADO'), time: X.time + 0.2, duration: X.time + 0.2, speedMult: 0.02 };
     near.p.addBuff(buff);
     this.drag = { p: near.p, c, t: X.time, hp0: B.hp ?? 0, buff };
     near.p.notify(tm('O MINERADOR TE ARRASTA'));
@@ -1819,7 +1858,7 @@ export class MinasAct {
       if (near.vermelha) {
         let b = p.findBuff('minasBurn');
         if (!b) {
-          b = { type: 'minasBurn', name: 'QUEIMANDO', time: X.red.time, duration: X.red.time, acc: 0 };
+          b = { type: 'minasBurn', name: tm('QUEIMANDO'), time: X.red.time, duration: X.red.time, acc: 0 };
           b.onTick = (t) => {
             if (p.state === 'ko') return;
             b.acc += p.maxHealth * X.red.dps * (food.has('water') ? X.red.water : 1) * t;
@@ -1845,11 +1884,11 @@ export class MinasAct {
       p.minasCold = Math.max(0, Math.min(1, (p.minasCold || 0) + (near.azul && !warm ? X.blue.rise : -X.blue.fall * (warm ? 3 : 1)) * dt));
       let cold = p.findBuff('minasCold');
       if (p.minasCold > 0.02) {
-        if (!cold) { cold = { type: 'minasCold', name: 'FRIO', time: 0.3, duration: 0.3 }; p.addBuff(cold); }
+        if (!cold) { cold = { type: 'minasCold', name: tm('FRIO'), time: 0.3, duration: 0.3 }; p.addBuff(cold); }
         cold.time = 0.3;
         cold.speedMult = 1 - X.blue.slow * p.minasCold;
         if (p.minasCold >= 1 && !p.findBuff('minasFrozen')) {
-          p.addBuff({ type: 'minasFrozen', name: 'CONGELADO', time: X.blue.freeze, duration: X.blue.freeze, speedMult: 0.03 });
+          p.addBuff({ type: 'minasFrozen', name: tm('CONGELADO'), time: X.blue.freeze, duration: X.blue.freeze, speedMult: 0.03 });
           p.minasCold = 0.45;
           p.notify(tm('CONGELADO'));
           this.w.fx.burst(p.chestPos(), { count: 16, color: 0xbfe6ff, speed: 2.5, life: 0.6, size: 0.25 });
@@ -1866,7 +1905,7 @@ export class MinasAct {
         if (near.pretos.dd < 0.4 && this.t >= (p.minasTranceAt || 0)) {
           p.minasTranceAt = this.t + X.black.every;
           p.minasTrance = { t: X.black.trance, c };
-          p.addBuff({ type: 'minasTrance', name: 'TRANSE', time: X.black.trance, duration: X.black.trance, speedMult: 0.4 });
+          p.addBuff({ type: 'minasTrance', name: tm('TRANSE'), time: X.black.trance, duration: X.black.trance, speedMult: 0.4 });
           p.notify(tm('HIPNOSE ESPIRAL'));
           this.warn('transe', 'O cristal preto te hipnotiza: o corpo anda sozinho. Afaste-se assim que passar!');
         }

@@ -558,6 +558,18 @@ export class CameraRig {
         for (const hit of ray.intersectObjects(occ, false)) hits.add(hit.object);
       }
     }
+    // e o meio entre os dois: a estátua bem no centro da tela, entre eles, também some (Campo de Santo Berço)
+    const vis = fighters.filter((f) => f.visible);
+    if (vis.length >= 2) {
+      const mid = vis[0].chestPos(new THREE.Vector3()).add(vis[1].chestPos(new THREE.Vector3())).multiplyScalar(0.5);
+      const dir = mid.sub(cam);
+      const len = dir.length();
+      if (len > 0.5) {
+        ray.set(cam, dir.divideScalar(len));
+        ray.far = len - 0.4;
+        for (const hit of ray.intersectObjects(occ, false)) hits.add(hit.object);
+      }
+    }
     for (const o of occ) {
       if (!o.userData.occBox) o.userData.occBox = new THREE.Box3().setFromObject(o).expandByScalar(0.3);
       if (o.userData.occBox.containsPoint(cam)) hits.add(o);

@@ -59,6 +59,87 @@ export function fixMetal(mat) {
   }
 }
 
+// Separa um bloco juntado pelo Blender (um material, várias peças soltas) em uma malha por peça: as ilhas de triângulos
+// ligados e, depois, as ilhas que se tocam no chão (a estátua e o pedestal, a cabeça e o corpo) viram uma peça só.
+// Devolve as malhas novas (já no lugar da antiga) ou null se não valeu a pena (uma peça só, ou peças demais).
+function splitPieces(o) {
+  const geo = o.geometry;
+  const idx = geo.index.array;
+  const pos = geo.attributes.position;
+  const n = pos.count;
+  // ilhas: vértices ligados por triângulo (as costuras de UV de uma peça viram ilhas à parte, mas se encostam e o
+  // agrupamento abaixo as junta de novo; juntar por posição igual grudava peças vizinhas, o pedestal no anel de pedra)
+  const parent = new Int32Array(n).map((_, i) => i);
+  const find = (i) => { while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
+  const join = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[a] = b; };
+  for (let t = 0; t < idx.length; t += 3) { join(idx[t], idx[t + 1]); join(idx[t], idx[t + 2]); }
+  // a caixa (no chão, x/z) de cada ilha; ilhas que se encostam viram um grupo
+  const box = new Map();
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    let b = box.get(r);
+    if (!b) box.set(r, (b = [Infinity, Infinity, -Infinity, -Infinity]));
+    b[0] = Math.min(b[0], pos.getX(i)); b[1] = Math.min(b[1], pos.getZ(i)); b[2] = Math.max(b[2], pos.getX(i)); b[3] = Math.max(b[3], pos.getZ(i));
+  }
+  const roots = [...box.keys()];
+  if (roots.length < 2 || roots.length > 3000) return null;
+  // grupos: ilhas que se encostam, até o grupo ter 10 m (sem o limite, os pedaços encostados em cadeia — o anel de
+  // pedra em volta do Labirinto, peça a peça — juntavam o mapa todo de novo)
+  const gp = new Map(roots.map((r) => [r, r]));
+  const gbox = new Map(roots.map((r) => [r, box.get(r).slice()]));
+  const gfind = (r) => { while (gp.get(r) !== r) r = gp.get(r); return r; };
+  const PAD = 0.3;
+  const MAXG = 10;
+  const huge = (b) => b[2] - b[0] > MAXG || b[3] - b[1] > MAXG;
+  for (let i = 0; i < roots.length; i++) {
+    const a = box.get(roots[i]);
+    if (huge(a)) continue;
+    for (let j = i + 1; j < roots.length; j++) {
+      const b = box.get(roots[j]);
+      if (!(a[0] - PAD <= b[2] && b[0] - PAD <= a[2] && a[1] - PAD <= b[3] && b[1] - PAD <= a[3])) continue;
+      const ga = gfind(roots[i]); const gb = gfind(roots[j]);
+      if (ga === gb) continue;
+      const A = gbox.get(ga); const B = gbox.get(gb);
+      const U = [Math.min(A[0], B[0]), Math.min(A[1], B[1]), Math.max(A[2], B[2]), Math.max(A[3], B[3])];
+      if (huge(U)) continue;
+      gp.set(ga, gb);
+      gbox.set(gb, U);
+    }
+  }
+  const tris = new Map();
+  for (let t = 0; t < idx.length; t += 3) {
+    const g = gfind(find(idx[t]));
+    if (!tris.has(g)) tris.set(g, []);
+    tris.get(g).push(idx[t], idx[t + 1], idx[t + 2]);
+  }
+  if (tris.size < 2) return null;
+  const out = [];
+  for (const list of tris.values()) {
+    const remap = new Map();
+    for (const v of list) if (!remap.has(v)) remap.set(v, remap.size);
+    const g2 = new THREE.BufferGeometry();
+    for (const [name, attr] of Object.entries(geo.attributes)) {
+      const arr = new attr.array.constructor(remap.size * attr.itemSize);
+      for (const [from, to] of remap) for (let c = 0; c < attr.itemSize; c++) arr[to * attr.itemSize + c] = attr.array[from * attr.itemSize + c];
+      g2.setAttribute(name, new THREE.BufferAttribute(arr, attr.itemSize, attr.normalized));
+    }
+    g2.setIndex(list.map((v) => remap.get(v)));
+    g2.computeBoundingBox();
+    g2.computeBoundingSphere();
+    const m = new THREE.Mesh(g2, o.material);
+    m.name = o.name;
+    m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale);
+    m.castShadow = o.castShadow; m.receiveShadow = o.receiveShadow;
+    m.userData = { ...o.userData };
+    out.push(m);
+  }
+  const parentObj = o.parent;
+  for (const m of out) parentObj.add(m);
+  parentObj.remove(o);
+  for (const m of out) m.updateMatrixWorld(true);
+  return out;
+}
+
 export function createGLBArena(cfg) {
   // colisores redondos extras da config (cfg.colliders: [{x, z, r}]), além dos que saem das peças do .glb
   const colliders = (cfg.colliders || []).map((c) => ({ ...c }));
@@ -225,6 +306,7 @@ export function createGLBArena(cfg) {
       // além das peças OCC_, qualquer objeto ALTO do cenário (árvores, pedras, casas, colunas) fica transparente
       // quando fica entre a câmera e os lutadores (o material só é copiado na primeira vez que precisar sumir)
       const occSet = new Set(occluders);
+      const toSplit = [];
       group.updateMatrixWorld(true);
       group.traverse((o) => {
         if (!o.isMesh || occSet.has(o)) return;
@@ -235,12 +317,27 @@ export function createGLBArena(cfg) {
         // peças juntadas num bloco só (a cidade inteira, o cemitério): não dá para sumir uma casa sozinha — a câmera
         // é que chega para a frente do obstáculo (CameraRig)
         if (bb.max.x - bb.min.x > 12 || bb.max.z - bb.min.z > 12) {
+          // …a não ser que o bloco seja um material só com peças soltas (no Campo de Santo Berço o Blender junta as cinco
+          // estátuas dos Guardiões numa malha e os pedestais de tijolo com as peças do Kenney em outra; a câmera ficava
+          // presa atrás delas — TODO "Câmera do Campo atrás das estátuas"): aí ele é separado por peça e cada uma some
+          if (/^static_/.test(n) && o.geometry.index && o.geometry.attributes.position.count < 20000) { toSplit.push(o); return; }
           if (bb.max.y - bb.min.y > 2.5) solids.push(o);
           return;
         }
         o.userData.autoOcc = true;
         occluders.push(o);
       });
+      for (const o of toSplit) {
+        const parts = splitPieces(o);
+        if (!parts) { solids.push(o); continue; }
+        for (const p of parts) {
+          const bb = new THREE.Box3().setFromObject(p);
+          if (bb.max.y - bb.min.y < 1.2) continue;
+          if (bb.max.x - bb.min.x > 12 || bb.max.z - bb.min.z > 12) { if (bb.max.y - bb.min.y > 2.5) solids.push(p); continue; }
+          p.userData.autoOcc = true;
+          occluders.push(p);
+        }
+      }
 
       // céu, névoa e luzes definidos no cenário
       scene.background = cfg.sky.isTexture ? cfg.sky : new THREE.Color(cfg.sky);

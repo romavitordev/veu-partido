@@ -283,6 +283,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   espiral riscada nas costas, a pele perdendo a cor e a tela clareando; a vista volta pelos olhos dele, com o mundo branco e
   só os companheiros coloridos (cânone, O Segredo na Floresta, ep. 14). Sozinho, a vista branca dura até o fim da fase; no
   coop, quem não levou a marca enxerga normalmente. O Thiago, quando é ele, vira o modelo Luzidio. PROPOSTA: tempos e falas.
+- **D33 (2026-12-18) — Dificuldade das Minas** (dono: "não se trata de quantidade e sim dificuldade"): `CAVE_RAGE` em
+  `pve/minas.js` muda dano, espera entre golpes, aviso, passo e golpes emendados das criaturas por dificuldade, sem mexer
+  na quantidade. Vida base: Minerador 620 → 2600, Succ 460 → 1700, Labra 600 → 900. Poção mais rara em todas as fases e
+  dano dos inimigos comuns +25% em todo o Outro Lado (a Árvore e o Quibungo ficam como estavam). O Thiago, o Minerador, o
+  Porteiro e o Doutor são jogáveis no modo; jogando com o Thiago, o companheiro Thiago não aparece. PROPOSTA: os números.
 - **Plano do Ato 1 (PROPOSTA, a confirmar item a item — D30):**
   - **Mapa:** `santo_berco_campo_noite`, recortado na Fazenda (norte do Campo: os dois celeiros, as plantações e a
     borda da mata atrás, onde já está o banco de névoa). A vaca fica no pasto entre os celeiros; o celeiro grande é o

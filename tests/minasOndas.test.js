@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { caveWaves, CAVE_WAVES, PACKS, FLOOR_CRYSTALS } from '../src/pve/minas.js';
+import { caveWaves, CAVE_WAVES, PACKS, FLOOR_CRYSTALS, CAVE_RAGE, enrage } from '../src/pve/minas.js';
+import { LODO_BEAST } from '../src/combat/lodoBeasts.js';
 
 const total = (d, n = 1) => Object.keys(PACKS).flatMap((z) => caveWaves(z, d, n)).reduce((s, w) => s + w.foes.length, 0);
 
@@ -24,4 +25,21 @@ test('Minas: nenhuma criatura nasce dentro de um cristal grande', () => {
   for (const [z, P] of Object.entries(PACKS)) for (const [x, y] of P.at) for (const [cx, cy, s] of FLOOR_CRYSTALS[z]) {
     assert.ok(Math.hypot(x - cx, y - cy) > s + 0.8, `${z} ${x},${y} no cristal ${cx},${cy}`);
   }
+});
+
+// dono, 2026-12-18: "as criaturas da caverna devem ser mais agressivas, não se trata de quantidade e sim dificuldade"
+test('Minas: a agressividade sobe a cada dificuldade e não mexe nos números dos outros', () => {
+  const list = ['easy', 'normal', 'hard', 'superhard', 'annihilation'].map((d) => CAVE_RAGE[d]);
+  for (let i = 1; i < list.length; i++) {
+    for (const k of ['dmg', 'speed', 'chain', 'pct']) assert.ok(list[i][k] > list[i - 1][k], k);
+    for (const k of ['cd', 'windup', 'every']) assert.ok(list[i][k] < list[i - 1][k], k);
+  }
+  const attacks = LODO_BEAST.toupeira.attacks;
+  const mob = () => ({ cfg: { speed: 5, attacks }, cds: {}, endAttack() {} });
+  const before = JSON.stringify(attacks);
+  const a = enrage(mob(), CAVE_RAGE.normal).cfg.attacks.burrow;
+  const b = enrage(mob(), CAVE_RAGE.annihilation).cfg.attacks.burrow;
+  assert.ok(b.damage > a.damage && b.cd < a.cd && b.windup < a.windup);
+  assert.ok(b.hits[0] > b.windup && b.hits[0] < b.windup + b.active, 'o golpe cai dentro do bote');
+  assert.equal(JSON.stringify(attacks), before);
 });

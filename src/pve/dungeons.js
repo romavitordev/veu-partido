@@ -20,7 +20,7 @@ export const DUNGEONS = {
     bossName: 'O ESPREITADOR',
     restricted: ['espreitador'],
     minDepth: 2,
-    drops: { heal: { chance: 0.55, amount: 0.2 } }, // mais drops (pedido do dono, 2026-11-06)
+    drops: { heal: { chance: 0.2, amount: 0.2 } }, // mais drops (pedido do dono, 2026-11-06)
     xp: { devorado: 35, copia: 15, boss: 120 },
     // ROTAS (pedido do dono, 2026-11-05): cada sala é um MÓDULO; ao limpar a sala, as portas da esquerda, da frente e da
     // direita (e a escada do hall) se abrem, e cada uma leva a uma sala sorteada — com 2, 3 ou 4 monstros (o número
@@ -187,7 +187,7 @@ export const DUNGEONS = {
     mist: { from: { color: 0x0b0e11, density: 0.045 }, to: { color: 0x4a5456, density: 0.085 }, boss: { color: 0x5a6466, density: 0.09 }, wisps: 7 },
     minDepth: 1,
     minions: 'zumbi', // as salas de luta: Zumbis de Sangue (pve/Dungeon.js startZombieEncounter)
-    drops: { heal: { chance: 0.5, amount: 0.2 } },
+    drops: { heal: { chance: 0.18, amount: 0.2 } },
     xp: { zumbi: 18, zumbiForte: 42, boss: 140 },
     exploreHint: 'Explore a escola →',
     deathText: 'VOCÊ CAIU',
@@ -400,7 +400,7 @@ export const DUNGEONS = {
     ],
     minDepth: 2, // a força dos inimigos de uma fase do meio da história (a Mansão)
     minions: 'zumbi',
-    drops: { heal: { chance: 0.45, amount: 0.18 } },
+    drops: { heal: { chance: 0.16, amount: 0.18 } },
     xp: { zumbi: 16, zumbiForte: 38, tinta: 22, javali: 26, cao: 14, cobra: 18, gigante: 90, boss: 160 },
     exploreHint: 'Prepare-se: a 1ª onda já vem',
     deathText: 'VOCÊ CAIU',
@@ -477,7 +477,7 @@ export const DUNGEONS = {
     ],
     minDepth: 3,
     minions: 'zumbi',
-    drops: { heal: { chance: 0.45, amount: 0.18 } },
+    drops: { heal: { chance: 0.16, amount: 0.18 } },
     xp: { assombracao: 24, assombracaoForte: 55, gigante: 130, boss: 160 }, // só na vila: na Árvore abate não dá XP
     exploreHint: 'Prepare-se: as Assombrações vêm da névoa',
     deathText: 'VOCÊ CAIU',
@@ -541,7 +541,7 @@ export const DUNGEONS = {
     ],
     minDepth: 3,
     minions: 'zumbi',
-    drops: { heal: { chance: 0.45, amount: 0.18 } },
+    drops: { heal: { chance: 0.16, amount: 0.18 } },
     xp: { araraDevorada: 20, felinoDevorado: 24, araraInfernal: 40, felinoInfernal: 48, gigante: 90, kerberos: 200, boss: 180 },
     exploreHint: 'Prepare-se: o mato se mexe',
     deathText: 'VOCÊ CAIU',
@@ -587,7 +587,7 @@ export const DUNGEONS = {
     minDepth: 3, // a 3ª da história: só depois da Escola e da Mansão
     minions: 'alheios', // pve/Dungeon.js startAlheioEncounter
     models: ['doppel', 'interflorado'],
-    drops: { heal: { chance: 0.5, amount: 0.2 } },
+    drops: { heal: { chance: 0.18, amount: 0.2 } },
     xp: { zumbi: 18, zumbiForte: 42, boss: 160 },
     exploreHint: 'Suba a torre →',
     deathText: 'VOCÊ CAIU',
@@ -761,7 +761,7 @@ export const DUNGEONS = {
     ],
     minDepth: 3,
     minions: 'zumbi',
-    drops: { heal: { chance: 0.45, amount: 0.18 } },
+    drops: { heal: { chance: 0.16, amount: 0.18 } },
     xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
@@ -1296,6 +1296,7 @@ export function isAllowed(dungeonId, charId) {
 }
 
 // cura de um inimigo menor: sorteia se cai e quanto (fração da vida máxima)
+// (dono, 2026-12-18: "o drop de poção de vida tem que ser mais raro": as chances caíram de 45–55% para 16–20%. PROPOSTA)
 export function rollHeal(dungeonId, rng = Math.random, mult = 1) {
   const h = DUNGEONS[dungeonId]?.drops?.heal;
   if (!h) return 0;

@@ -136,7 +136,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { mineradorChefe: 620, labra: 600, succ: 460, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -145,7 +145,7 @@ const FOE_HP = { mineradorChefe: 620, labra: 600, succ: 460, vulto: 110, cobraLo
   kerberos: 11000 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
 // feedback do dono (2026-11-05): as salas acabavam rápido demais; os Devorados ficaram mais fortes para durar mais
 const DEVORADO_HP = 820;
-const MINION_DEALT = 0.8; // os Devorados batem 20% mais fraco que o lutador copiado
+const MINION_DEALT = 1; // (antes 0,8; dono, 2026-12-18: "os personagens quase não tomam dano no modo outro lado"). PROPOSTA
 // o QUIBUNGO no Aniquilação (por cima da escala da dificuldade): +40% de vida e +25% de dano (vale para o Kerberos que
 // nasce dele, na mesma onda). PROPOSTA.
 const QUIB_HARD = { hp: 1.4, dealt: 1.25 };
@@ -1007,7 +1007,7 @@ export class Dungeon {
 
   startScene(scene) {
     if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
-    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !this.net).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
+    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !(this.net || this.thiagoPlays)).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
     for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
     this.scene = scene.id;
     // NADA MAIS NA TELA durante a fala (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na
@@ -1710,8 +1710,8 @@ export class Dungeon {
     // THIAGO acompanha o grupo em Santo Berço (pve/thiago.js; dono, 2026-12-14). No coop em rede ainda não (o convidado
     // não teria o corpo dele sincronizado)
     if (this.D.id === 'santo_berco' && !this.net && this.phase !== 'dead') {
-      if (!this.thiago && this.player) this.thiago = new ThiagoAlly(this);
-      this.thiago.update(dt);
+      if (!this.thiago && this.player && !this.thiagoPlays) this.thiago = new ThiagoAlly(this);
+      this.thiago?.update(dt);
     }
     if (this.farm && this.phase !== 'dead') {
       this.farm.update(dt);
@@ -1825,7 +1825,7 @@ export class Dungeon {
       this.audio.play('fearGaze', { volume: 0.5, pitch: 0.6 });
     }
     // na ÁRVORE quem joga apanha um pouco mais (a porta não se cura mais; pve/arvore.js TREE.playerDmg)
-    const waveDealt = this.tree || kind === 'beastBoss' ? 1 : WAVE_FOES.dealt;
+    const waveDealt = this.tree || kind === 'beastBoss' ? 0.8 : WAVE_FOES.dealt; // a Árvore e o Quibungo/Kerberos já tinham o dano acertado
     e.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * waveDealt * (this.tree ? TREE.playerDmg : 1) * (kind === 'beastBoss' && this.run.difficulty === 'annihilation' ? QUIB_HARD.dealt : 1) * (this.mourning ? FARM.mourn.dealt : 1), taken: 1 };
     this.hudAdd('pve-noboss'); // a barra de cima é do chefe: o dono escondido dos zumbis não aparece (os zumbis têm a própria)
     this.waveObjective();
@@ -1884,6 +1884,9 @@ export class Dungeon {
     this.copias.push(z);
     return z;
   }
+
+  // alguém JOGA com o Thiago: o companheiro não entra (seriam dois dele na cena)
+  get thiagoPlays() { return this.players.some((p) => p?.def?.id === 'thiago'); }
 
   // a noite da Fazenda sem a Jennifer (não vale para a vila de dia nem para as Minas)
   get mourning() { return !!(this.farmLost && this.farm && !this.farm.day); }
@@ -2409,9 +2412,9 @@ export class Dungeon {
 
   // o que cai de um monstro: a cura (chance da dungeon) e, à parte, moedas ou experiência (pve/unlocks.js LOOT_ODDS)
   tryHeal(pos, mult) {
-    // no máximo 4 curas esperando no chão (v6.1.0: com a sorte alta o chão virava um tapete de poções)
+    // no máximo 2 curas esperando no chão (v6.1.0: com a sorte alta o chão virava um tapete de poções)
     const waiting = this.pickups.filter((k) => k.alive && k.kind === 'heal').length;
-    const amount = waiting < 4 ? rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1)) : 0;
+    const amount = waiting < 2 ? rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1)) : 0;
     if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', pos: { x: pos.x, z: pos.z }, amount }));
     this.dropLoot({ x: pos.x + 0.7, z: pos.z }, 'monster', mult * this.diff.drop);
   }
@@ -3287,10 +3290,25 @@ export class Dungeon {
     this.pveHud.hint(null);
     p.cancelAction && p.cancelAction();
     p.setState('intro');
-    p.yaw = Math.PI / 2;
     p.anim.play('walk', { restart: true });
     const cam = w.cameraRig;
     const from = cam.pos.clone();
+    // as FASES DE ONDAS não têm o corredor de saída (z = 0, para +x): a câmera puxava para z/2 e o personagem para z = 0,
+    // e nas Minas de Santo Berço (z ≈ −330, chão em outra altura) os dois iam parar dentro da rocha — a TELA PRETA depois de
+    // "Fase vencida" (TODO). Ali ele anda para onde já olha, e a câmera vem atrás dele, na altura do chão
+    this.exitAlong = !!this.D.waves;
+    if (this.exitAlong) {
+      const yaw = p.yaw;
+      const fx = Math.sin(yaw), fz = Math.cos(yaw);
+      cam.playShots([{
+        dur: 4,
+        fov: 50,
+        pos: (k) => v1.set(p.pos.x - fx * 3.4, p.pos.y + 1.9 + 0.2 * k, p.pos.z - fz * 3.4).lerp(from, Math.max(0, 1 - k * 4)),
+        look: () => new THREE.Vector3(p.pos.x + fx * 4, p.pos.y + 1.3, p.pos.z + fz * 4),
+      }]);
+      return;
+    }
+    p.yaw = Math.PI / 2;
     cam.playShots([{
       dur: 4,
       fov: 50,
@@ -3424,11 +3442,24 @@ export class Dungeon {
     if (this.capsuleExit) { this.updateCapsuleExit(dt); return; }
     const p = this.player;
     const p2 = this.player2;
+    if (this.exitAlong) {
+      // fase de ondas: anda devagar para a frente, sem sair do chão do mapa (o mesmo resolveBody da luta)
+      const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
+      for (const [q, side] of [[p, 0], [p2, 1]]) {
+        if (!q) continue;
+        q.setState('intro');
+        q.yaw = p.yaw;
+        if (side) { q.pos.x = p.pos.x - fx * 1.2 + fz * 0.8; q.pos.z = p.pos.z - fz * 1.2 - fx * 0.8; } else { q.pos.x += fx * 1.4 * dt; q.pos.z += fz * 1.4 * dt; }
+        resolveBody(this.world.arena, q.pos, q.radius || 0.5);
+        if (q.anim.currentName !== q.anim.resolve('walk')) q.anim.play('walk');
+      }
+    } else {
     if (p2) { p2.setState('intro'); p2.pos.x = p.pos.x - 1.2; p2.pos.z = p.pos.z + 0.6; p2.yaw = Math.PI / 2; if (p2.anim.currentName !== p2.anim.resolve('walk')) p2.anim.play('walk'); }
     p.pos.x += 2.1 * dt;
     p.pos.z += (0 - p.pos.z) * Math.min(1, dt * 2);
     p.yaw = Math.PI / 2;
     if (p.anim.currentName !== p.anim.resolve('walk')) p.anim.play('walk');
+    }
     if (this.phaseTime > 2.2 && !this.fading) { this.fading = true; this.pveHud.fade(true, 1.2); }
     if (this.phaseTime > 3.6 && !this.ended) { this.ended = true; this.finish('clear'); }
   }

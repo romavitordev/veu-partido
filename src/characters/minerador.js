@@ -178,20 +178,25 @@ export default {
       },
     },
     {
-      // R2 + △ CAPACETE QUENTE (cânone: o cristal vermelho do capacete aquece quem está perto)
-      id: 'capaceteQuente',
-      name: 'Capacete Quente',
+      // R2 + △ LUZ DO CAPACETE (cânone, wiki "O Minerador": o capacete com o Cristal Vermelho "usado para iluminar o
+      // caminho" nas Minas escuras). Antes (até 2026-12-21) era uma cura, o "Capacete Quente" — o cristal não cura no
+      // cânone (quem cura são os Verdes). Agora ele vira o capacete para o adversário e o clarão vermelho ofusca.
+      id: 'luzCapacete',
+      name: 'Luz do Capacete',
       input: 'block+carga',
-      type: 'healOverTime',
-      description: 'O cristal vermelho do capacete acende e aquece o corpo: recupera vida por 4 s (mais se ficar parado).',
-      energyCost: 25,
-      cooldown: 24,
-      heal: 120,
-      duration: 4,
-      stillBonus: 1.3,
-      style: 'mist',
+      type: 'photoFlash',
+      description: 'Abaixa a cabeça e acende o Cristal Vermelho do capacete na cara do adversário: quem estiver à frente e olhando fica CEGO por 1,6 s e ATORDOADO por um instante. De costas ou esquivando na hora, escapa.',
+      energyCost: 20,
+      cooldown: 15,
+      windup: 0.36,
+      step: 0,
+      range: 7,
+      arc: 70,
+      lookArc: 110,
+      blind: 1.6,
+      from: 'head',
       color: RED,
-      ai: { when: 'hurt' },
+      ai: { when: 'mid' },
     },
   ],
 

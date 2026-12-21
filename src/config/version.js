@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.2.0';
+export const VERSION = '7.2.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.2.1',
+    date: '2026-12-21',
+    title: 'O Outro Lado Mais Difícil',
+    items: [
+      "OUTRO LADO MAIS DIFÍCIL: As criaturas da caverna atacam mais rápido, preparam menos o golpe e batem mais forte, e isso cresce a cada dificuldade: do Normal para a Aniquilação a diferença agora aparece. O Minerador e o Succ têm bem mais vida, e a poção de vida cai bem menos.",
+      "NOVOS NO OUTRO LADO: Thiago, Porteiro, Doutor e Minerador agora podem ser escolhidos no modo Outro Lado. Jogando com o Thiago, ele não aparece como aliado e as falas dele saem da história.",
+      "KITS FIÉIS AO CÂNONE: O Thiago atira com a Desert Eagle; o Minerador ofusca com a luz do capacete; o Succ projeta a segunda boca e puxa a vítima; o Porteiro risca a espiral na pedra e prende quem pisa; o Doutor estoura um cristal verde que deixa o adversário dormente.",
+      "DUELO DO SÍMBOLO: O duelo de botões contra o Thiago ficou mais rápido: menos tempo para apertar cada botão.",
+      "CORREÇÕES: A tela não fica mais preta depois de vencer as Minas; no Campo de Santo Berço a câmera não fica presa atrás das estátuas; as barras e os efeitos das Minas aparecem traduzidos em todos os idiomas.",
+    ],
+  },
   {
     v: '7.2.0',
     date: '2026-12-18',

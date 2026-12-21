@@ -1,8 +1,8 @@
 // O SUCC (id: succ) — OUTRO LADO, JOGÁVEL. Pedido do dono (2026-12-18: "pode adicionar os personagens que falei, no modo
 // de luta"; o mini chefe das Minas de Santo Berço já estava na lista dele).
-// Wiki "Succ" / Livro de Regras: a criatura de Morte das Minas, "ágil e pouco resistente": quatro patas de aranha, o pescoço
+// Wiki "Succ" / Livro de Regras: a criatura de Morte (com Energia) das Minas, "ágil e pouco resistente": quatro patas de aranha, o pescoço
 // de serpente e a garganta em funil. Escolhe UM alvo, morde (Mordida), puxa o ar feito um aspirador (Sucção), GRUDA no
-// rosto e suga o fôlego até alguém tirar ele dali; morreu engolindo a pedra vermelha (o calor o mata).
+// rosto e suga o fôlego até alguém tirar ele dali; morreu com um disparo de Cristal Vermelho do Cesar (o calor o mata).
 // O kit é o da luta dele no modo Outro Lado (pve/minasFights.js SUCC). Ele não fala: só grunhidos (CREATURE_GRUNTS).
 // PROPOSTA: os botões, os nomes dos golpes e todos os números.
 // Modelo: tools/blender/char_succ.py → public/models/succ.glb (a MESMA escultura do mini chefe no esqueleto de lutador).
@@ -34,7 +34,7 @@ export default {
   portrait: { anim: 'idle_succ', turn: 0.2 },
   chargeFx: { style: 'aura', color: THROAT, smoke: LODO },
   dodge: { style: 'default', distance: 5.6 },
-  // o CALOR o mata (cânone: a pedra vermelha engolida)
+  // o CALOR o mata (cânone, wiki "Succ": morto por um disparo de Cristal Vermelho do Cesar)
   weakTo: { fire: 1.5 },
 
   melee: {
@@ -54,30 +54,33 @@ export default {
     air: bite({ name: 'Cair de boca', anim: 'succ_air', dur: 0.42, active: [0.15, 0.3], damage: 31, range: 2.1, arc: 110, knockback: 3, slam: 15, vertical: 2.2 }),
   },
 
-  // □ GOSMA (PROPOSTA; a saliva de Lodo que pinga do funil, na arte)
+  // □ MORDIDA PROJETADA (cânone, wiki "Succ" › Habilidades › Mordida: ele "projeta sua estrutura serpentina" na vítima,
+  // a boca de seis partes se abre e a SEGUNDA MANDÍBULA, circular, sai na ponta de uma extensão e crava os dentes). A boca
+  // interna voa até o alvo, morde e PUXA de volta. Antes (até 2026-12-21) era uma gosma de Lodo, que não é do Succ.
+  // Elemento: o Succ é de Morte com complemento de ENERGIA (wiki) — a mordida de longe é a parte de Energia.
   ranged: {
-    name: 'Gosma de Lodo',
-    description: 'Cospe a gosma que pinga da garganta: acerta de longe e tira um pouco de Sanidade.',
+    name: 'Mordida Projetada',
+    description: 'Abre a boca de seis partes e projeta a segunda mandíbula: a boca interna crava os dentes de longe e PUXA a vítima para perto.',
     type: 'projectile',
     anim: 'succ_spit',
     origin: 'chest',
-    windup: 0.2,
-    recovery: 0.24,
+    windup: 0.22,
+    recovery: 0.3,
     count: 1,
     interval: 0,
-    damage: 25,
-    range: 18,
-    speed: 27,
+    damage: 22,
+    range: 9,
+    speed: 34,
     radius: 0.42,
     spread: 0,
-    knockback: 0.8,
+    knockback: 0,
     hitstun: 0.34,
-    cooldown: 2.1,
+    cooldown: 2.3,
     energyCost: 0,
     visual: 'decay',
-    color: LODO,
-    element: 'morte',
-    onHit: { drainSanity: 8 },
+    color: THROAT,
+    element: 'energia',
+    onHit: { pull: { distance: 1.7, time: 0.3, after: 0.55 } },
     sound: 'drain',
     hitSound: 'impact',
   },

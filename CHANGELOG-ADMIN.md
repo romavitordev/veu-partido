@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.2.1 — O Outro Lado Mais Difícil
+
+- Lançada em 2026-12-21. Pedidos do dono: Thiago, Porteiro, Doutor e Minerador no Outro Lado; Minerador e Succ mais fortes; poção mais rara; criaturas mais agressivas por dificuldade; duelo do Thiago mais rápido; kits fiéis ao cânone.
+- Dificuldade: `CAVE_RAGE`/`enrage` em `pve/minas.js` (PROPOSTA, números medidos no comentário); chefes com `bossRage` mais brando. `FOE_HP` (Minerador 2600, Succ 1700, Labra 900), `MINION_DEALT` 1, cura no chão no máx. 2, `drops.heal` cortado em `pve/dungeons.js`, `CHEST_ODDS.heal` 0,12. Doc D33 em `docs/SANTO-BERCO-FASE.md`.
+- `FIGHT_ONLY` saiu de `pve/unlocks.js`; `Dungeon.thiagoPlays` tira o aliado e as falas do Thiago.
+- Kits revistos pela wiki: Desert Eagle (prop em `models/santoBercoProps.js`), `luzCapacete` (photoFlash com `from: 'head'`), Mordida Projetada (onHit pull, elemento energia), `espiralPedra`, `anestesiaCristal` (buff DORMENTE). `HABILIDADES.md` regenerado.
+- Tela preta: `Dungeon.startExit/updateExit` com `exitAlong` nas fases de ondas (anda para a frente, câmera atrás). Afeta também Tipora, Sertão e Treb Ciach (não conferidas no jogo).
+- Câmera: `glbArena.splitPieces` separa blocos `static_*` juntados pelo Blender (grupos até 10 m) e `CameraRig.updateOcclusion` testa também o meio entre os lutadores. Todas as arenas carregaram.
+- i18n: `minas.l121`–`l130` (barras e efeitos) nos 13 idiomas. Duelo: `DUEL` 0,9 s / mín. 0,45 s / intervalo 0,18 s.
+- Não testado: coop em rede, dificuldade nova jogando de verdade.
+
 ## v7.2.0 — Os Luzidios de Santo Berço
 
 - Lançada em 2026-12-18. Pedidos do dono: os personagens de Santo Berço no modo de luta, o modelo Luzidio do Thiago e o jogador virar Luzidio ao levar o Símbolo.

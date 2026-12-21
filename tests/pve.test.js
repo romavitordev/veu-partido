@@ -275,6 +275,8 @@ test('a equipe Outro Lado fica de fora do modo Outro Lado', async () => {
   const banned = ROSTER.filter(pveBanned).map((c) => c.id).sort();
   for (const id of ['amigo', 'carnical', 'estrangeiro']) assert.ok(banned.includes(id), id);
   assert.ok(!banned.includes('dante'));
+  for (const id of ['thiago', 'minerador', 'porteiro', 'doutor']) assert.ok(!banned.includes(id), id); // dono, 2026-12-18
+  assert.ok(banned.includes('succ'));
   const locked = lockedMap(emptyData(), ROSTER);
   for (const id of banned) assert.match(locked.get(id), /Outro Lado/);
 });

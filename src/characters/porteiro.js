@@ -115,12 +115,14 @@ export default {
       color: NIGHT,
     },
     {
-      // △ + L2 SIGILO DA PORTA (cânone: ele conhece os sigilos das portas): tranca o chão debaixo do adversário
-      id: 'sigiloPorta',
-      name: 'Sigilo da Porta',
+      // △ + L2 ESPIRAL NA PEDRA (cânone, wiki "O Porteiro": nas Minas ele foi achado "desenhando na pedra com uma faca
+      // manchada de sangue o Símbolo Espiral" — a espiral do Cristal Preto é a que hipnotiza os Luzidios). Antes (até
+      // 2026-12-21) era o "Sigilo da Porta", sem base no cânone. A mecânica (prender quem não sai de cima) ficou.
+      id: 'espiralPedra',
+      name: 'Espiral na Pedra',
       input: 'carga+dodge',
       type: 'rootTrap',
-      description: 'Risca o sigilo das portas no chão debaixo do adversário: se ele não sair de cima, as estacas sobem e o TRANCAM no lugar.',
+      description: 'Risca com a faca a espiral na pedra debaixo do adversário: se ele não sair de cima a tempo, fica PRESO olhando a espiral.',
       energyCost: 22,
       cooldown: 14,
       delay: 0.55,
@@ -130,12 +132,13 @@ export default {
       damage: 22,
       rootColor: 0x2a2632,
       flower: false,
-      label: 'TRANCADO',
+      label: 'HIPNOTIZADO',
       color: SIGIL,
       ai: { when: 'mid' },
     },
     {
-      // R2 + × SÍMBOLO ESPIRAL (cânone: o símbolo entalhado que acabou com a hipnose): protege contra o paranormal
+      // R2 + × SÍMBOLO ESPIRAL (cânone: "O Símbolo era tudo pra mim" — longe dele, desenhava o Símbolo até se sentir
+      // aliviado; o mesmo símbolo que ele entalhou no Cristal Preto para acabar com a hipnose)
       id: 'simboloEspiral',
       name: 'Símbolo Espiral',
       input: 'block+jump',
@@ -143,7 +146,7 @@ export default {
       buffType: 'simboloEspiral',
       label: 'SÍMBOLO ESPIRAL',
       anim: 'concentrate',
-      description: 'Entalha o Símbolo Espiral na palma da luva: por 5 s recebe 40% menos dano.',
+      description: 'Desenha o Símbolo Espiral na palma da luva até se acalmar: por 5 s recebe 40% menos dano.',
       energyCost: 20,
       cooldown: 20,
       duration: 5,

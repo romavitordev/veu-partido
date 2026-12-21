@@ -11,7 +11,6 @@
 const GOLD = 0xe8b830; // o couro amarelo e o escudo
 const STEEL = 0xd8dce2;
 const GREEN = 0x4ae07a; // os Cristais Verdes
-const BLAST = 0xff6a30;
 
 export default {
   id: 'thiago',
@@ -49,34 +48,35 @@ export default {
     air: { name: 'Corte do alto', anim: 'air_slash', dur: 0.43, active: [0.15, 0.3], damage: 33, range: 2.1, arc: 105, knockback: 3, slam: 15, vertical: 2.2, sound: 'blade', hitSound: 'bladeHit', trail: { color: STEEL, tilt: 1.3 } },
   },
 
-  // □ EXPLOSIVO DAS MINAS (o mesmo que ele detonou no fim — cânone; arremessar um de cada vez é PROPOSTA)
+  // □ DESERT EAGLE (cânone, wiki "Thiago Fritz" › Arsenal de O Segredo na Floresta: duas Desert Eagle .50 AE de 7 tiros; a
+  // espada era "a alternativa às armas de fogo" em Santo Berço). A espada desce, ele saca e dá dois tiros pesados.
+  // Antes (até 2026-12-21) era um explosivo arremessado, que não é do cânone — o dono: "o kit… ainda não está fiel".
   ranged: {
-    name: 'Explosivo das Minas',
-    description: 'Arremessa uma banana de explosivo das Minas: cai no pé do adversário e estoura numa área pequena.',
+    name: 'Desert Eagle',
+    description: 'Guarda a espada, saca a Desert Eagle e dá dois tiros de calibre .50: lentos de sacar, mas pesados e longe.',
     type: 'projectile',
-    anim: 'throw_l',
-    origin: 'handL',
-    windup: 0.24,
-    recovery: 0.28,
-    count: 1,
-    interval: 0,
-    damage: 0,
-    range: 16,
-    speed: 17,
-    gravity: 18,
-    lobTo: 'feet',
-    radius: 0.4,
-    spread: 0,
-    knockback: 1,
+    anim: 'point',
+    showProp: 'pistol',
+    hideProp: 'sword',
+    origin: 'chest',
+    windup: 0.2,
+    recovery: 0.3,
+    count: 2,
+    interval: 0.22,
+    damage: 19,
+    range: 30,
+    speed: 95,
+    radius: 0.26,
+    spread: 0.015,
+    knockback: 1.1,
     hitstun: 0.3,
-    cooldown: 3.4,
+    cooldown: 2.2,
     energyCost: 0,
-    visual: 'grenade',
-    color: BLAST,
-    trail: 0x6a6460,
-    explode: { radius: 2.0, damage: 34, knockback: 3, color: BLAST },
-    sound: 'swing',
-    hitSound: 'explosion',
+    visual: 'bullet',
+    color: 0xffe08a,
+    impactScale: 1.2,
+    sound: 'rifleShot',
+    hitSound: 'impact',
   },
 
   abilities: [

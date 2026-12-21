@@ -212,8 +212,8 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 - **Ordo Calamitas (13):** Cascadia, Cornelius, Karise, Marcellus, Celestine, Amalia, Faustus, Marius, Remus, Veritus,
   Sacrifício do Rancor, Nero, Gaius.
 - **Relíquias (5):** Ferreiro, O Diabo, O Deus da Morte, A Magistrada, Amphitruo.
-- **Santo Berço (3):** **O Doutor** (as mãos pesadas e os Cristais Verdes: a Dose Demais e o Procedimento), **Minerador** (a picareta nas duas mãos, o Arrasto ao Cristal Negro e a piada da toupeira) e
-  **Porteiro** (a faca, o Sino da Torre e o Sigilo da Porta). O Ferreiro também é da vila (2ª equipe).
+- **Santo Berço (3):** **O Doutor** (as mãos pesadas e os Cristais Verdes: a Anestesia de Cristal e o Procedimento), **Minerador** (a picareta nas duas mãos, o Arrasto ao Cristal Negro e a piada da toupeira) e
+  **Porteiro** (a faca, o Sino da Torre e a Espiral na Pedra). O Ferreiro também é da vila (2ª equipe).
 - **Outro Lado (7):** O Estrangeiro, Amigo Imaginário, Carniçal, A Degolificada, O Espreitador, Quibungo e o **Succ**
   (gruda no rosto, puxa o ar e odeia fogo).
 
