@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.3.1 — Correções da Vila
+
+- Lançada em 2026-12-21. Retorno do dono depois da v7.3.0: pretidão nos objetos, forja atropelando as falas, Taverneiro "sem diálogo" com a Jennifer morta, personagens sobrepostos nas conversas, ervas iguais em toda dificuldade.
+- `glbArena.splitPieces`: copiava `attr.array` de atributos intercalados/quantizados (meshopt) e embaralhava normais; agora `getComponent` em Float32.
+- Forja: cena `santo_berco_vila_ferreiro_pede` (2ª conversa, `run.santoBercoForjaPedida`), ponto `forja` (`F.spots.forja`, station com brilho), `santo_berco_vila_ferreiro_lembra`; `FORJA.intro` 3 s com contagem visível (`pveHud.updateForge` `c.count`).
+- Taverneiro: com `santoBercoJenniferAlive === false`, `action` não abre a tela; cena `santo_berco_vila_taverneiro_luto` (SPEAKERS.taverneiro), `takeDish` em todos os pratos, sem a tarefa dos pratos. Antes a tela abria com tudo riscado.
+- `Dungeon.stageTalk` (TALK_STAGE near 1,7 / far 3,2 / gap 1,1), chamado em `talkTo`.
+- Ervas: `DOUTOR.byDiff` 4/4/6/8/8, `herbSpots` (ao lado das casas; atrás e longe acima do Normal), espalhadas a 9 m.
+- Não testado jogando de ponta a ponta: fluxos conferidos no jogo com passos forçados por script.
+
 ## v7.3.0 — O Bunker e o Labirinto
 
 - Lançada em 2026-12-21. Pedidos do dono: continuar Santo Berço (bunker e Labirinto), Labirinto sem mobs (o obstáculo ainda a decidir), Taverneiro modelado pelas skills com tela própria, Doutor dando o item do cânone só em troca de uma tarefa, e a melhoria de arma pelo ferreiro.

@@ -3,7 +3,7 @@
 // no tempo esquenta o ferro, errar ou demorar esfria. Esquentou até o fim: ele afia as armas do grupo — DANO FÍSICO um
 // pouco maior nas Minas (o buff entra em minas.js applyForge). PROPOSTA: a tarefa e os números não são do cânone.
 export const FORJA = {
-  intro: 1.6,      // a regra na tela antes do primeiro botão (s)
+  intro: 3,        // a CONTAGEM 3-2-1 antes do primeiro botão (dono, 2026-12-21: "com um timer antes de começar")
   time: 1.25,      // segundos para o 1º botão…
   faster: 0.93,    // …cada um dá um pouco menos…
   min: 0.62,       // …até aqui

@@ -2,6 +2,14 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.3.1 — Correções da Vila
+
+- **SOMBRAS PRETAS:** Fardos de feno, postes, sebes e pedras do Campo de Santo Berço não ficam mais pretos de um lado.
+- **FORJA:** A tarefa do Ferreiro agora vem de uma conversa: fale com ele de novo, ele pede ajuda para consertar as armas e você vai até a forja, onde uma contagem 3-2-1 antecede o primeiro botão.
+- **TAVERNEIRO DE LUTO:** Se a Jennifer morrer, o Taverneiro só fala que a Taverna está de luto e não vende nada; o balcão fica sem os pratos.
+- **CONVERSAS:** No começo de cada conversa, o grupo se afasta um pouco de quem fala e fica lado a lado, sem ninguém enfiado no NPC.
+- **ERVAS DO DOUTOR:** O Doutor pede 4 ervas no Fácil e no Normal, 6 no Difícil e 8 no Super Difícil e na Aniquilação; nas dificuldades altas elas ficam atrás das casas e mais longe.
+
 ## v7.3.0 — O Bunker e o Labirinto
 
 - **BUNKER E LABIRINTO:** Depois das Minas, Santo Berço continua: o bunker com os documentos e o Porteiro, e o Labirinto, guiado pelo Thiago, até a boca da caverna. No Labirinto não há mobs: o desafio é chegar ao fim.

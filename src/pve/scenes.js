@@ -22,6 +22,7 @@ export const SPEAKERS = {
   ferreiro: { name: 'npc.ferreiro', color: '#8e9096' },
   doutor: { name: 'npc.doutor', color: '#9ad8b0' },
   minerador: { name: 'npc.minerador', color: '#e0a060' },
+  taverneiro: { name: 'npc.taverneiro', color: '#e0a060' }, // retrato do taverneiro.glb (pve/flow.js)
   // o PORTEIRO nas Minas (pve/minas.js): a verdade depois da luta e as dicas do enigma (retrato do porteiro.glb, pve/flow.js)
   porteiro: { name: 'npc.porteiro', color: '#9ad8b0' },
   // o THIAGO, o companheiro da fase (pve/thiago.js): fala nas conversas da fase inteira (dono, 2026-12-18: "Thiago tem
@@ -111,13 +112,24 @@ export const SCENES = [
     lines: [
       // dono, 2026-12-21: cura de graça só quem está ferido; o CRISTAL VERDE (o item do cânone) em troca das ervas (pve/vila.js)
       { who: 'doutor', key: 'scene.santo_berco_vila_doutor.5' },
-      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.6' },
+      { who: 'doutor', key: 'scene.santo_berco_vila_doutor.7' }, // a quantidade vem da dificuldade (vila.js herbCount)
       { who: 'thiago', key: 'scene.santo_berco_vila_doutor.3' },
     ],
   },
   { id: 'santo_berco_vila_doutor_ervas', dungeon: 'santo_berco', after: { kind: 'talk', count: 51 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_ervas.1' }] },
   { id: 'santo_berco_vila_doutor_cura', dungeon: 'santo_berco', after: { kind: 'talk', count: 52 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_cura.1' }] },
-  { id: 'santo_berco_vila_doutor_lembra', dungeon: 'santo_berco', after: { kind: 'talk', count: 53 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_lembra.1' }] },
+  { id: 'santo_berco_vila_doutor_lembra', dungeon: 'santo_berco', after: { kind: 'talk', count: 53 }, lines: [{ who: 'doutor', key: 'scene.santo_berco_vila_doutor_lembra.2' }] },
+  // a FORJA (dono, 2026-12-21): a 2ª conversa com o Ferreiro é o pedido; a tarefa é feita na forja (pve/vila.js). PROPOSTA
+  { id: 'santo_berco_vila_ferreiro_pede', dungeon: 'santo_berco', after: { kind: 'talk', count: 54 }, lines: [
+    { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro_pede.1' },
+    { who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro_pede.2' },
+  ] },
+  { id: 'santo_berco_vila_ferreiro_lembra', dungeon: 'santo_berco', after: { kind: 'talk', count: 55 }, lines: [{ who: 'ferreiro', key: 'scene.santo_berco_vila_ferreiro_lembra.1' }] },
+  // o TAVERNEIRO DE LUTO pela Jennifer (dono, 2026-12-21): sem cardápio, só a fala
+  { id: 'santo_berco_vila_taverneiro_luto', dungeon: 'santo_berco', after: { kind: 'talk', count: 56 }, lines: [
+    { who: 'taverneiro', key: 'scene.santo_berco_vila_taverneiro_luto.1' },
+    { who: 'taverneiro', key: 'scene.santo_berco_vila_taverneiro_luto.2' },
+  ] },
   {
     id: 'santo_berco_vila_doutor_de_novo',
     dungeon: 'santo_berco',

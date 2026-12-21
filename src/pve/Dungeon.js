@@ -38,6 +38,8 @@ import { SamhainItems } from './itensSamhain.js';
 import { SertaoLanterns } from './lamparinas.js';
 import { Assist } from '../combat/assists.js';
 import { resolveBody } from '../combat/positioning.js';
+// a marcação das conversas (stageTalk): distância mínima e máxima de quem fala até o NPC, e o espaço entre os do grupo
+const TALK_STAGE = { near: 1.7, far: 3.2, gap: 1.1 };
 import { distXZ } from '../core/util.js';
 import { applyHit } from '../combat/damage.js';
 import { RelicFx } from './relicFx.js';
@@ -1045,6 +1047,37 @@ export class Dungeon {
   }
 
   // FALAR com um NPC (o botão de interagir): a cena do que ele tem a dizer agora (pve/fazenda.js talkScene)
+  // A MARCAÇÃO DA CONVERSA (dono, 2026-12-21: "nos diálogos precisa de uma reposição de personagens… a fala começa de onde
+  // o player estava", e ele ficava enfiado no Minerador): quem fala fica a pelo menos TALK_STAGE.near do NPC, do lado em
+  // que já estava (longe demais não puxa: o Taverneiro atrás do balcão), o parceiro e o Thiago lado a lado, sem atravessar
+  // parede (resolveBody)
+  stageTalk(T) {
+    const S = TALK_STAGE;
+    const p = this.player;
+    if (!p || !T?.pos) return;
+    let dx = p.pos.x - T.pos.x;
+    let dz = p.pos.z - T.pos.z;
+    let L = Math.hypot(dx, dz);
+    if (L < 0.05 && T.face) { dx = T.face.x - T.pos.x; dz = T.face.z - T.pos.z; L = Math.hypot(dx, dz); }
+    if (L < 0.05) { dx = 0; dz = 1; L = 1; }
+    dx /= L; dz /= L;
+    const D = Math.max(S.near, Math.min(L, S.far));
+    const px = -dz; const pz = dx; // de lado
+    const who = [...this.players.filter((q) => q.state !== 'ko'), ...(this.thiago && !this.net ? [this.thiago] : [])];
+    who.forEach((q, i) => {
+      const side = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2) * S.gap;
+      const back = i === 0 ? 0 : 0.35;
+      const x = T.pos.x + dx * (D + back) + px * side;
+      const z = T.pos.z + dz * (D + back) + pz * side;
+      if (i === 0 && L >= S.near && L <= S.far) return; // já está num bom lugar: não mexe em quem fala
+      if (i > 0 && Math.hypot(q.pos.x - x, q.pos.z - z) < 0.6) return;
+      q.pos.x = x;
+      q.pos.z = z;
+      if (this.world.arena) resolveBody(this.world.arena, q.pos, q.radius || 0.5);
+      if (q.vel) q.vel.set(0, 0, 0);
+    });
+  }
+
   talkTo(T) {
     const host = T.host || this.farm; // a Fazendeira (pve/fazenda.js) ou a gente da vila de dia (pve/vila.js)
     if (this.dialogue || this.sceneQ || !host) return;
@@ -1053,6 +1086,7 @@ export class Dungeon {
     const id = host.talkScene(T);
     const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
     if (!scene) return;
+    this.stageTalk(T);
     for (const q of this.players) if (q.state !== 'ko') q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
     this.startScene(scene);
     // a câmera de CONVERSA: de frente para quem fala (o mundo para com a caixa aberta, então o plano fica parado; ao

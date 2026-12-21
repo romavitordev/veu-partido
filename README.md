@@ -13,7 +13,7 @@ Jogo de luta 3D em arena com temática paranormal. Combate rápido e acessível,
 movimentação livre, ataques direcionais, defesa, esquiva, habilidades por combinação de
 botões e especiais cinematográficos. Feito com **Three.js + Vite**, roda no navegador.
 
-Versão atual do jogo: **v7.3.0**.
+Versão atual do jogo: **v7.3.1**.
 
 > **Kits refeitos (v6.5.0):** nove personagens com kits que eram só buffs genéricos ganharam mecânicas próprias —
 > Veríssimo (ordens e flancos), Boris (carga segurada, Elmo Sangrento, Salto do Trapezista), Erin (cinto de granadas

@@ -10,10 +10,13 @@
 //    (vilaInteriors.buildMinerPlaceholder) só aparece se o .glb não carregar;
 //  - o DOUTOR (models/doutor.glb), na frente do consultório (opcional). Dono, 2026-12-21: cura DE GRAÇA quando alguém
 //    está com pouca vida (DOUTOR.low; D29: aqui não se paga), mas o item do cânone — o CRISTAL VERDE, que ele cuida na
-//    wiki — só depois de um favor: achar 4 ERVAS de folha azul pelo vilarejo (PROPOSTA: as ervas não são do cânone).
+//    wiki — só depois de um favor: achar ERVAS de folha azul pelo vilarejo — 4 / 6 / 8 conforme a dificuldade, e nas
+//    difíceis atrás das casas e mais longe (DOUTOR.byDiff, herbSpots; PROPOSTA: as ervas não são do cânone).
+//  - o TAVERNEIRO sem a Jennifer (dono, 2026-12-21): de luto, não vende — só a fala, sem cardápio, e o balcão vazio.
 //    Nas Minas o cristal remenda uma vez quem cair abaixo de 30% de vida (pve/minas.js);
-//  - o FERREIRO, sem o Ajudante (cânone, ep. 9: o Porteiro o matou na noite em que a Noite caiu), pede ajuda no fole e no
-//    martelo depois da primeira conversa: a tela da forja (pveHud.openForge, pve/forja.js); deu certo, as armas saem
+//  - o FERREIRO, sem o Ajudante (cânone, ep. 9: o Porteiro o matou na noite em que a Noite caiu). Dono, 2026-12-21: a
+//    tarefa vem de uma CONVERSA (a 2ª: ele pede ajuda para consertar as armas) e é feita NA FORJA (o ponto 'forja', diante
+//    do braseiro), com uma contagem antes do 1º botão: a tela da forja (pveHud.openForge, pve/forja.js); deu certo, as armas saem
 //    afiadas (+10% de dano físico nas Minas, minas.js applyForge). O dono pediu o "ajudante do ferreiro", mas no cânone
 //    ele já morreu nesta parte: quem pede é o próprio Ferreiro;
 //  - o TAVERNEIRO atrás do balcão (dono, 2026-12-21): falar com ele abre a tela da Taverna (pveHud.openTavern), com a
@@ -29,6 +32,7 @@ import { yawTo } from '../core/util.js';
 import { tPhrase } from '../i18n/index.js';
 import { resolveBody } from '../combat/positioning.js';
 import { INTERIORS, buildMinerPlaceholder } from './vilaInteriors.js';
+import { SANTO_BERCO_CAMPO_SURFACES } from '../arena/santoBercoCampo.js';
 import { resolveSantoBercoVillagePoints, createSantoBercoVillageProgress, recordSantoBercoVillageTalk } from './santoBercoVillage.js';
 
 export const VILA = {
@@ -59,13 +63,34 @@ const TAVERN = {
 // o CRISTAL VERDE DO DOUTOR (dono, 2026-12-21: o Doutor "poderia dar algum item"; cânone: ele cura com os cristais verdes
 // que leva na bolsa): vale uma vez nas Minas (pve/minas.js)
 export const CURATIVO = { below: 0.3, heal: 0.45 };
-// O DOUTOR: cura de graça abaixo desta fração da vida; as ervas do favor (onde: ao lado das casas, ERVA_SPOTS)
-export const DOUTOR = { low: 0.6, herbs: 4, reach: 1.5 };
-const ERVA_SPOTS = ['taverna', 'ferraria', 'doutor', 'hotel', 'tecelao', 'casa1', 'casa2', 'casa3'];
+// O DOUTOR: cura de graça abaixo desta fração da vida; quantas ervas o favor pede por dificuldade (onde: herbSpots)
+export const DOUTOR = { low: 0.6, reach: 1.5, byDiff: { easy: 4, normal: 4, hard: 6, superhard: 8, annihilation: 8 } };
+export const herbCount = (difficulty) => DOUTOR.byDiff[difficulty] || 4;
+
+// ONDE AS ERVAS NASCEM: ao lado das casas da vila (fácil/normal) ou ATRÁS delas e longe do centro (difícil para cima)
+export function herbSpots(surfaces, difficulty, n = herbCount(difficulty)) {
+  const hardSpots = n > 4;
+  const houses = surfaces.filter((b) => /_corpo$/.test(b.name) && !/celeiro/.test(b.name) && Math.hypot(b.cx, b.cz) > 14);
+  const spots = houses.map((b) => {
+    const r = b.rot || 0;
+    const fx = Math.sin(r); const fz = Math.cos(r); // a frente (a porta)
+    const side = (b.hw || 1) + 1.1;
+    const back = (b.hd || 1) + 1.2;
+    return hardSpots
+      ? { x: b.cx - fx * back + fz * 0.6, z: b.cz - fz * back - fx * 0.6, far: Math.hypot(b.cx, b.cz) } // atrás da casa
+      : { x: b.cx + fz * side, z: b.cz - fx * side, far: -Math.hypot(b.cx, b.cz) }; // ao lado, perto do centro
+  });
+  spots.sort((a, b) => b.far - a.far);
+  // espalhadas: pula as que ficam a menos de 9 m de uma já escolhida
+  const out = [];
+  for (const q of spots) { if (out.length >= n) break; if (out.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 9)) out.push(q); }
+  for (const q of spots) { if (out.length >= n) break; if (!out.includes(q)) out.push(q); }
+  return out.slice(0, n);
+}
 
 // a FORJA (pt-BR; as traduções em sb3.* das locales). PROPOSTA
 const FORGE_TEXT = {
-  intro: 'Desde que perdemos o Ajudante, o fole fica parado. Mantenham o fogo vivo comigo: apertem o que eu pedir, na hora certa.',
+  intro: 'Mantenham o fogo vivo comigo: apertem o que eu pedir, na hora certa. Preparem-se…',
   win: 'Isso! Ferro no ponto. Deixem as armas aqui… pronto, afiadas. Nas Minas elas vão cortar melhor.',
   lose: 'O fogo apagou. Respirem e tentem de novo quando quiserem.',
 };
@@ -147,10 +172,14 @@ export class VilaAct {
     this.ervasDone = !!(d.run && d.run.santoBercoErvasDone);
     this.ervasOn = this.ervas > 0 || this.ervasDone;
     this.forja = !!(d.run && d.run.santoBercoForja);
+    this.forgeAsked = this.forja || !!(d.run && d.run.santoBercoForjaPedida); // a 2ª conversa com o Ferreiro (o pedido)
+    this.closed = d.run?.santoBercoJenniferAlive === false; // a Taverna de luto pela Jennifer
+    this.herbN = herbCount(d.run?.difficulty);
     this.people = [
       { id: 'ferraria_porta', place: 'vila', name: 'a Ferraria', pos: at(P.ferraria), passage: 'enter', to: 'ferraria' },
       { id: 'ferreiro', place: 'ferraria', name: 'o Ferreiro', pos: flat(FE.spots.ferreiro), model: 'ferreiro', face: FE.door },
       { id: 'ferraria_saida', place: 'ferraria', name: 'a porta', pos: flat(FE.door), passage: 'exit' },
+      { id: 'forja', place: 'ferraria', name: 'a forja', pos: flat(FE.spots.forja), station: true }, // a tarefa (só depois do pedido)
       { id: 'taverna_porta', place: 'vila', name: 'a Taverna', pos: at(P.taverna), passage: 'enter', to: 'taverna' },
       { id: 'minerador', place: 'taverna', name: 'o Minerador', pos: flat(TV.spots.minerador), model: 'minerador', placeholder: 'minerador', face: TV.door },
       { id: 'taverna_saida', place: 'taverna', name: 'a porta', pos: flat(TV.door), passage: 'exit' },
@@ -163,26 +192,23 @@ export class VilaAct {
       n.host = this;
       n.mark = markSprite();
       this.group.add(n.mark);
-      if (n.passage) { n.glow = doorGlow(); this.group.add(n.glow); this.layGlow(n); }
+      if (n.passage || n.station) { n.glow = doorGlow(); this.group.add(n.glow); this.layGlow(n); }
       if (n.model) this.buildNpc(n);
       if (n.placeholder && !n.rig) this.buildPlaceholder(n); // o boneco provisório só se o modelo não carregou
     }
-    this.buildHerbs(P);
+    this.buildHerbs();
     this.setPlace('vila');
   }
 
   // AS ERVAS DO DOUTOR: tufos de folha azul (a vegetação colorida de Santo Berço, cânone) ao lado das casas, longe da porta
-  buildHerbs(P) {
+  buildHerbs() {
     this.herbs = [];
     if (this.ervasDone) return;
-    const ids = ERVA_SPOTS.filter((k) => P[k]).concat(Object.keys(P).filter((k) => !ERVA_SPOTS.includes(k)));
     const leaf = new THREE.MeshStandardMaterial({ color: 0x4ab8f0, emissive: 0x1a6a9a, roughness: 0.6 });
     const stem = new THREE.MeshStandardMaterial({ color: 0x2c5a3a, roughness: 0.9 });
     const glowM = new THREE.MeshBasicMaterial({ color: 0x8fe0ff, transparent: true, opacity: 0.5, depthWrite: false }); // sem aditivo (chão claro)
-    for (const k of ids.slice(0, DOUTOR.herbs)) {
-      const p = P[k];
-      const side = Math.cos(p.yaw || 0) >= 0 ? 1 : -1;
-      const pos = new THREE.Vector3(p.x + Math.cos(p.yaw || 0) * 2.6 * side, 0, p.z - Math.sin(p.yaw || 0) * 2.6 * side);
+    for (const q of herbSpots(SANTO_BERCO_CAMPO_SURFACES, this.d.run?.difficulty, this.herbN)) {
+      const pos = new THREE.Vector3(q.x, 0, q.z);
       if (this.w.arena) resolveBody(this.w.arena, pos, 0.6);
       pos.y = this.groundAt(pos.x, pos.z);
       const g = new THREE.Group();
@@ -224,7 +250,7 @@ export class VilaAct {
       const run = this.d.run;
       if (run) { run.santoBercoErvas = this.ervas; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
       if (this.d.audio) this.d.audio.play('pickup');
-      this.d.hud.callout(`${tv('ERVA DE FOLHA AZUL')} ${this.ervas}/${DOUTOR.herbs}`, '#8fe0ff');
+      this.d.hud.callout(`${tv('ERVA DE FOLHA AZUL')} ${this.ervas}/${this.herbN}`, '#8fe0ff');
       this.herbTask();
     }
   }
@@ -232,7 +258,8 @@ export class VilaAct {
   herbTask() {
     const T = this.tasks;
     if (!T || !this.ervasOn) return;
-    const text = this.ervasDone ? tv('Ache 4 ervas de folha azul para o Doutor') : this.ervas >= DOUTOR.herbs ? tv('Leve as ervas ao Doutor') : `${tv('Ache 4 ervas de folha azul para o Doutor')} (${this.ervas}/${DOUTOR.herbs})`;
+    const find = tv('Ache as ervas de folha azul para o Doutor');
+    const text = this.ervasDone ? find : this.ervas >= this.herbN ? tv('Leve as ervas ao Doutor') : `${find} (${this.ervas}/${this.herbN})`;
     const q = T.tasks.find((x) => x.id === 'sb_vila_ervas');
     if (q) q.text = text;
     else T.add({ id: 'sb_vila_ervas', text, kind: 'optional' });
@@ -244,13 +271,15 @@ export class VilaAct {
   hurt() { return this.d.players.some((p) => p.state !== 'ko' && p.health < p.maxHealth * DOUTOR.low); }
 
   // o "!" em cima do Doutor: primeira visita, ervas prontas para entregar, ou alguém ferido
-  doctorWants() { return !this.progress.talked.includes('doutor') || (this.ervas >= DOUTOR.herbs && !this.ervasDone) || this.hurt(); }
+  doctorWants() { return !this.progress.talked.includes('doutor') || (this.ervas >= this.herbN && !this.ervasDone) || this.hurt(); }
 
   // A FORJA: a tela do fole e do martelo (pveHud.openForge). O mundo para enquanto ela está aberta
   openForge() {
     const d = this.d;
     if (!d.pveHud || d.choosing || this.forja) return;
     d.choosing = true;
+    this.hideMarks(); // a placa "Trabalhar na forja" e o "!" não ficam atrás da tela
+    for (const v of d.views || []) v.prompt?.hide();
     d.pveHud.openForge({
       title: tv('A FERRARIA'),
       speaker: tv('O Ferreiro'),
@@ -354,17 +383,27 @@ export class VilaAct {
     this.tasks = T;
     if (T) {
       if (this.ervasOn) this.herbTask();
-      if (this.progress.talked.includes('ferreiro') && !this.forja) T.add({ id: 'sb_vila_forja', text: tv('Ajude o Ferreiro na forja (armas afiadas)'), kind: 'optional' });
+      if (this.progress.talked.includes('ferreiro') && !this.forja) this.forgeTask();
       T.setMain('sb_vila_ferreiro', TEXT.ferreiro);
       T.add({ id: 'sb_vila_doutor', text: 'Passe na casa do Doutor', kind: 'optional' });
-      T.add({ id: 'sb_vila_comida', text: tv('Peça os pratos ao Taverneiro (valem nas Minas)'), kind: 'optional' });
+      if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Peça os pratos ao Taverneiro (valem nas Minas)'), kind: 'optional' });
       if (this.food.size === Object.keys(TAVERNA_FOOD).length) T.complete('sb_vila_comida');
     }
+  }
+
+  // a tarefa da forja na lista: primeiro "fale de novo com ele", depois do pedido "conserte as armas na forja"
+  forgeTask() {
+    const T = this.tasks;
+    if (!T || this.forja) return;
+    const text = this.forgeAsked ? tv('Conserte as armas na forja do Ferreiro (armas afiadas)') : tv('Fale de novo com o Ferreiro: ele precisa de ajuda');
+    const q = T.tasks.find((x) => x.id === 'sb_vila_forja');
+    if (q) { q.text = text; if (T.render) T.render('sb_vila_forja'); } else T.add({ id: 'sb_vila_forja', text, kind: 'optional' });
   }
 
   // quem dá para chamar agora (o Minerador só depois do Ferreiro: é ele quem manda procurar)
   available(n) {
     if (n.place !== this.place) return false;
+    if (n.id === 'forja') return this.forgeAsked && !this.forja;
     if (n.id === 'minerador') return this.progress.talked.includes('ferreiro');
     return true;
   }
@@ -376,7 +415,7 @@ export class VilaAct {
     if (n.passage === 'enter') return `Entrar n${n.name.slice(0, 1)} ${n.name.slice(2)}`;
     if (n.passage === 'exit') return this.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
     if (n.id === 'taverneiro') return 'Falar com o Taverneiro';
-    if (n.id === 'ferreiro' && this.progress.talked.includes('ferreiro') && !this.forja) return tv('Ajudar o Ferreiro na forja');
+    if (n.id === 'forja') return tv('Trabalhar na forja');
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return 'Partir para as Minas';
     return `Falar com ${n.name}`;
   }
@@ -385,8 +424,8 @@ export class VilaAct {
   action(n) {
     if (n.passage === 'enter') return () => this.d.enterPlace(n.to);
     if (n.passage === 'exit') return () => this.d.leavePlace();
-    if (n.id === 'taverneiro') return () => this.openTavern();
-    if (n.id === 'ferreiro' && this.progress.talked.includes('ferreiro') && !this.forja) return () => this.openForge();
+    if (n.id === 'taverneiro' && !this.closed) return () => this.openTavern();
+    if (n.id === 'forja') return () => this.openForge();
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return () => this.depart();
     return null;
   }
@@ -430,10 +469,15 @@ export class VilaAct {
 
   talkScene(n) {
     const first = !this.progress.talked.includes(n.id);
-    if (n.id === 'ferreiro') return first ? 'santo_berco_vila_ferreiro' : 'santo_berco_vila_ferreiro_de_novo';
+    if (n.id === 'ferreiro') {
+      if (first) return 'santo_berco_vila_ferreiro';
+      if (this.forja) return 'santo_berco_vila_ferreiro_de_novo';
+      return this.forgeAsked ? 'santo_berco_vila_ferreiro_lembra' : 'santo_berco_vila_ferreiro_pede';
+    }
+    if (n.id === 'taverneiro') return 'santo_berco_vila_taverneiro_luto'; // só chega aqui de luto (action abre a tela)
     if (n.id === 'doutor') {
       if (first) return 'santo_berco_vila_doutor';
-      if (this.ervas >= DOUTOR.herbs && !this.ervasDone) return 'santo_berco_vila_doutor_ervas';
+      if (this.ervas >= this.herbN && !this.ervasDone) return 'santo_berco_vila_doutor_ervas';
       if (this.hurt()) return 'santo_berco_vila_doutor_cura';
       return this.ervasDone ? 'santo_berco_vila_doutor_de_novo' : 'santo_berco_vila_doutor_lembra';
     }
@@ -470,11 +514,18 @@ export class VilaAct {
   onTalked(id, n) {
     if (!n) return;
     if (!this.progress.talked.includes(n.id)) this.progress = recordSantoBercoVillageTalk(this.progress, n.id);
-    if (n.id === 'ferreiro' && this.tasks) {
-      this.tasks.complete('sb_vila_ferreiro');
-      this.tasks.setMain('sb_vila_minerador', TEXT.minerador);
-      if (!this.forja && !this.tasks.tasks.some((q) => q.id === 'sb_vila_forja')) this.tasks.add({ id: 'sb_vila_forja', text: tv('Ajude o Ferreiro na forja (armas afiadas)'), kind: 'optional' });
+    if (n.id === 'ferreiro') {
+      if (id === 'santo_berco_vila_ferreiro' && this.tasks) {
+        this.tasks.complete('sb_vila_ferreiro');
+        this.tasks.setMain('sb_vila_minerador', TEXT.minerador);
+      }
+      if (id === 'santo_berco_vila_ferreiro_pede') {
+        this.forgeAsked = true;
+        if (this.d.run) { this.d.run.santoBercoForjaPedida = true; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
+      }
+      this.forgeTask();
     }
+    if (n.id === 'taverneiro') this.tavernSeen = true;
     if (n.id === 'minerador' && this.tasks) {
       this.tasks.complete('sb_vila_minerador');
       this.tasks.setMain('sb_vila_partir', TEXT.partir);
@@ -485,7 +536,7 @@ export class VilaAct {
         this.d.healAll && this.d.healAll();
         this.d.hud.callout(tv('O DOUTOR CUIDOU DOS FERIMENTOS'), '#7dffb0');
       }
-      if (this.ervas >= DOUTOR.herbs && !this.ervasDone) {
+      if (this.ervas >= this.herbN && !this.ervasDone) {
         // o favor feito: o CRISTAL VERDE para as Minas (uma vez por tentativa)
         this.ervasDone = true;
         if (this.d.run) { this.d.run.santoBercoErvasDone = true; this.d.run.santoBercoCurativo = true; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
@@ -518,11 +569,13 @@ export class VilaAct {
   setPlace(place) {
     this.place = place;
     // o AVISO da Taverna (dono, 2026-12-13: "deixe um aviso que a pessoa pode comprar as coisas da taverna")
-    if (place === 'taverna' && this.food.size < Object.keys(TAVERNA_FOOD).length && this.d.pveHud) {
+    if (place === 'taverna' && !this.closed && this.food.size < Object.keys(TAVERNA_FOOD).length && this.d.pveHud) {
       this.d.pveHud.hint(tv('Fale com o Taverneiro no balcão: ele serve pratos que ajudam contra os perigos das Minas'));
       this.d.hintT = 7;
     }
     for (const n of this.people) if (n.rig) n.rig.root.visible = n.place === place;
+    // de luto, o balcão fica sem os pratos
+    if (place === 'taverna' && this.closed && this.w.arena?.takeDish) for (const k of Object.keys(TAVERNA_FOOD)) this.w.arena.takeDish(k);
   }
 
   depart() {
@@ -542,7 +595,7 @@ export class VilaAct {
       if (n.anim) n.anim.update(dt);
       // (a placa de luz no chão das portas fica em update)
   // as passagens só ganham "!" quando são o caminho da história (portas comuns não poluem a vila)
-      const show = !talking && !this.departing && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forja) && (n.id !== 'taverneiro' || !this.tavernSeen) && (!n.passage || n.pos === main);
+      const show = !talking && !this.departing && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen) && (!n.passage || n.pos === main);
       n.mark.visible = show;
       if (n.glow) {
         const on = !this.departing && this.available(n);

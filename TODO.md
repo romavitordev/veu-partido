@@ -277,6 +277,13 @@
 - [ ] **Ato 4: a caverna central** (Kenan, Mananciais, Ferreiro, Deus da Morte e os finais).
 - [ ] D23 "corredores atrás se fecham" no Labirinto: não feito.
 - [x] Labirinto SEM mobs (dono, 2026-12-21: "é outro tipo de desafio, chegar ao final do labirinto"): ondas tiradas.
+- [x] 🐞 (v7.3.1) **Pretidão nos objetos do Campo** (2026-12-21): `glbArena.splitPieces` lia `attr.array` dos atributos intercalados/quantizados
+  do .glb (meshopt) e embaralhava as normais; agora copia por `getComponent`.
+- [x] (v7.3.1) **Forja em duas etapas** (2026-12-21): 2ª conversa com o Ferreiro = o pedido (`santo_berco_vila_ferreiro_pede`), tarefa no ponto
+  `forja` (diante do braseiro, `vilaInteriors F.spots.forja`), contagem 3-2-1 (`FORJA.intro`).
+- [x] (v7.3.1) **Taverneiro de luto** (2026-12-21): sem a Jennifer, cena `santo_berco_vila_taverneiro_luto` no lugar do cardápio; balcão sem pratos.
+- [x] (v7.3.1) **Marcação das conversas** (2026-12-21, `Dungeon.stageTalk`): quem fala fica a 1,7–3,2 m do NPC, o parceiro e o Thiago ao lado.
+- [x] (v7.3.1) **Ervas por dificuldade** (2026-12-21, `vila.js herbSpots`): 4 / 6 / 8, atrás das casas e longe nas difíceis.
 - [ ] **O que atrapalha o jogador no Labirinto**: o dono ainda vai decidir (hoje só a névoa, o branco/puxão de quem se afasta e o medo perto da caverna).
 - [ ] Quando a Equipe E estiver completa, a fala que dá o nome "Equipe E" volta para a Liz (`scenes.js` bunker_porteiro, hoje do jogador).
 - [x] (v7.3.0) **Doutor dá o CRISTAL VERDE** (2026-12-21): cura 45% uma vez nas Minas quando alguém cai abaixo de 30% (`vila.js CURATIVO`, `minas.js updateCurativo`).

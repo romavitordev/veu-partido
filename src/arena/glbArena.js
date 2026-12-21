@@ -118,10 +118,14 @@ function splitPieces(o) {
     const remap = new Map();
     for (const v of list) if (!remap.has(v)) remap.set(v, remap.size);
     const g2 = new THREE.BufferGeometry();
+    // pelo getComponent, não por attr.array: o .glb otimizado (meshopt) traz os atributos INTERCALADOS e as normais/UVs
+    // quantizadas; ler o array direto embaralhava as normais e as peças separadas ficavam pretas (dono, 2026-12-21:
+    // "bugs de pretidão nos objetos" — fardos, poste e sebes do Campo). Sai em Float32, já sem a normalização
     for (const [name, attr] of Object.entries(geo.attributes)) {
-      const arr = new attr.array.constructor(remap.size * attr.itemSize);
-      for (const [from, to] of remap) for (let c = 0; c < attr.itemSize; c++) arr[to * attr.itemSize + c] = attr.array[from * attr.itemSize + c];
-      g2.setAttribute(name, new THREE.BufferAttribute(arr, attr.itemSize, attr.normalized));
+      const k = attr.itemSize;
+      const arr = new Float32Array(remap.size * k);
+      for (const [from, to] of remap) for (let c = 0; c < k; c++) arr[to * k + c] = attr.getComponent(from, c);
+      g2.setAttribute(name, new THREE.BufferAttribute(arr, k));
     }
     g2.setIndex(list.map((v) => remap.get(v)));
     g2.computeBoundingBox();

@@ -23,7 +23,10 @@ export const INTERIORS = {
 const F = INTERIORS.ferraria;
 const TV = INTERIORS.taverna;
 // quem fica onde (mundo)
-F.spots = { ferreiro: { x: F.origin.x + 1.6, z: F.origin.z - 1.2 } }; // entre a bigorna e a forja
+F.spots = {
+  ferreiro: { x: F.origin.x + 1.6, z: F.origin.z - 1.2 }, // entre a bigorna e a forja
+  forja: { x: F.origin.x - 2.4, z: F.origin.z - F.d / 2 + 2.6 }, // diante do braseiro, ao lado do fole (a tarefa da forja, pve/vila.js)
+};
 TV.spots = {
   minerador: { x: TV.origin.x + 4.2, z: TV.origin.z - 1.6 }, // na mesa do canto leste, perto da lareira apagada
   taverneiro: { x: TV.origin.x - 0.4, z: TV.origin.z - 3.95 }, // atrás do balcão, entre o balcão e a prateleira

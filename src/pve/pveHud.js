@@ -465,7 +465,7 @@ export class PveHud {
     img.hidden = !portrait;
     if (portrait) img.src = portrait;
     box.querySelector('.pv-tv-face').hidden = !!portrait;
-    this.choice = { forge: true, choices: [0], index: 0, who, onDone, rules: new ForgeRules(), wait: FORJA.intro, last: performance.now(), say: intro, texts: { win, lose, again }, source, end: 0, flash: '' };
+    this.choice = { forge: true, choices: [0], index: 0, who, onDone, rules: new ForgeRules(), count: FORJA.intro, wait: 0, last: performance.now(), say: intro, texts: { win, lose, again }, source, end: 0, flash: '' };
     box.hidden = false;
     this.renderForge();
   }
@@ -476,12 +476,14 @@ export class PveHud {
     if (!c || !c.forge || !box) return;
     const R = c.rules;
     const key = box.querySelector('.pv-fg-key');
-    const waiting = c.wait > 0 || R.result;
-    key.classList.toggle('wait', !!waiting);
+    const counting = c.count > 0;
+    const waiting = counting || c.wait > 0 || R.result;
+    key.classList.toggle('wait', !!waiting && !counting);
+    key.classList.toggle('count', counting);
     key.classList.toggle('hit', c.flash === 'hit');
     key.classList.toggle('miss', c.flash === 'miss');
-    key.querySelector('b').textContent = waiting ? '' : actionLabel(c.who, R.want, c.source);
-    key.style.setProperty('--left', waiting ? 1 : Math.max(0, R.left / R.limit));
+    key.querySelector('b').textContent = counting ? String(Math.ceil(c.count)) : waiting ? '' : actionLabel(c.who, R.want, c.source);
+    key.style.setProperty('--left', counting ? c.count % 1 || 1 : waiting ? 1 : Math.max(0, R.left / R.limit));
     const heat = R.hits / FORJA.heat;
     box.querySelector('.pv-fg-bar span').style.width = `${Math.round(heat * 100)}%`;
     box.querySelector('.pv-fg-anvil').style.setProperty('--heat', heat.toFixed(2));
@@ -499,6 +501,13 @@ export class PveHud {
     if (c.end) { // o resultado na tela um instante, e fecha
       if ((c.end -= dt) <= 0) this.closeForge();
       return !!this.choice;
+    }
+    if (c.count > 0) { // a contagem 3-2-1: os botões apertados agora não contam
+      const before = Math.ceil(c.count);
+      c.count -= dt;
+      if (Math.ceil(c.count) !== before) audio.play(c.count > 0 ? 'select' : 'confirm');
+      this.renderForge();
+      return true;
     }
     if (c.wait > 0) { c.wait -= dt; this.renderForge(); return true; }
     const r = c.rules.step(dt, p.pressed || {});
