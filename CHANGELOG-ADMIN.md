@@ -8,6 +8,7 @@
 - Taverneiro: com `santoBercoJenniferAlive === false`, `action` não abre a tela; cena `santo_berco_vila_taverneiro_luto` (SPEAKERS.taverneiro), `takeDish` em todos os pratos, sem a tarefa dos pratos. Antes a tela abria com tudo riscado.
 - `Dungeon.stageTalk` (TALK_STAGE near 1,7 / far 3,2 / gap 1,1), chamado em `talkTo`.
 - Ervas: `DOUTOR.byDiff` 4/4/6/8/8, `herbSpots` (ao lado das casas; atrás e longe acima do Normal), espalhadas a 9 m.
+- `DialogueBox`: o avanço sozinho (HOLD 4,5 s) só com `{ auto: true }`; por padrão a fala espera botão/clique (pedido do dono depois do lançamento; incluído na mesma 7.3.1).
 - Não testado jogando de ponta a ponta: fluxos conferidos no jogo com passos forçados por script.
 
 ## v7.3.0 — O Bunker e o Labirinto

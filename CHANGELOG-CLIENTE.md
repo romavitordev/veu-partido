@@ -9,6 +9,7 @@ Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 - **TAVERNEIRO DE LUTO:** Se a Jennifer morrer, o Taverneiro só fala que a Taverna está de luto e não vende nada; o balcão fica sem os pratos.
 - **CONVERSAS:** No começo de cada conversa, o grupo se afasta um pouco de quem fala e fica lado a lado, sem ninguém enfiado no NPC.
 - **ERVAS DO DOUTOR:** O Doutor pede 4 ervas no Fácil e no Normal, 6 no Difícil e 8 no Super Difícil e na Aniquilação; nas dificuldades altas elas ficam atrás das casas e mais longe.
+- **FALAS SÓ NO CLIQUE:** As conversas não avançam mais sozinhas: cada fala espera o botão ou o clique.
 
 ## v7.3.0 — O Bunker e o Labirinto
 
