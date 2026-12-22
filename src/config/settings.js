@@ -20,6 +20,11 @@ const DEFAULTS = {
   blood: true, // SANGUE NOS FERIMENTOS (respingo, gotas e manchas no chão — fx/woundBlood.js); os efeitos antigos ficam
   rumble: true, // VIBRAÇÃO DO CONTROLE (só controle; o celular não vibra)
   graphics: 'auto', // QUALIDADE GRÁFICA: auto (baixa no celular, alta no PC) | high | medium | low
+  fps: 60, // LIMITE DE QUADROS: 30 (economia) | 60 | 120 | 0 (sem limite)
+  touchSize: 100, // BOTÕES NA TELA (celular): tamanho em %
+  touchAlpha: 100, // e a opacidade em %
+  touchMirror: false, // canhoto: ataque à esquerda, joystick à direita
+  touchLook: 100, // velocidade da câmera ao arrastar (Outro Lado), em %
   controls: null, // TECLAS E BOTÕES trocados nas Opções (só o que mudou): { kb: [{…}, {…}], pad: [{…}, {…}] } — config/controls.js
 };
 
@@ -37,15 +42,19 @@ export const FX_OPTIONS = [false, true];
 export const BLOOD_OPTIONS = [true, false];
 export const RUMBLE_OPTIONS = [true, false];
 export const LINES_OPTIONS = [true, false];
+export const FPS_OPTIONS = [60, 30, 120, 0];
+export const TOUCH_SIZES = [85, 100, 115];
+export const TOUCH_ALPHAS = [40, 70, 100];
+export const TOUCH_LOOKS = [60, 100, 150, 200];
 export const GFX_OPTIONS = ['auto', 'high', 'medium', 'low'];
 
 // QUALIDADE GRÁFICA: o que cada nível liga. Só mexe no DESENHO (resolução, antialias, sombras, luzes pontuais) — nada
 // que mude a luta ou o sorteio dos efeitos (o online depende de os dois lados sortearem igual).
 const GFX_PROFILES = {
-  // maxFps: celular de 90/120 Hz desenhava o dobro de quadros, esquentava e o sistema derrubava o desempenho
-  high: { post: 'full', ao: true, pixelRatio: 2, antialias: true, shadows: true, softShadows: true, shadowSize: 2048, pointLights: 8, maxFps: 0, rimLights: 8 },
-  medium: { post: 'light', pixelRatio: 1.5, antialias: false, shadows: true, softShadows: false, shadowSize: 1024, pointLights: 2, maxFps: 60, rimLights: 2 },
-  low: { post: 'off', pixelRatio: 1, antialias: false, shadows: false, softShadows: false, shadowSize: 512, pointLights: 1, maxFps: 60, rimLights: 0 },
+  // maxPixels: teto de pontos da imagem; lite: modelos simplificados (models/lite.js). O limite de quadros é SETTINGS.fps
+  high: { post: 'full', ao: true, pixelRatio: 2, maxPixels: 3.7e6, antialias: true, shadows: true, softShadows: true, shadowSize: 2048, pointLights: 8, rimLights: 8 },
+  medium: { post: 'light', pixelRatio: 1.5, maxPixels: 2.1e6, antialias: false, shadows: true, softShadows: false, shadowSize: 1024, pointLights: 2, rimLights: 2 },
+  low: { post: 'off', pixelRatio: 1.3, maxPixels: 1.1e6, antialias: false, shadows: false, softShadows: false, shadowSize: 512, pointLights: 1, rimLights: 0, lite: true },
 };
 // celular / tablet (toque como ponteiro principal) ou pouca memória → baixa; o resto → alta
 let _auto = null; // o aparelho não muda durante a sessão: decide uma vez (o laço de quadros pergunta sempre)
@@ -76,6 +85,11 @@ function load() {
     s.rumble = s.rumble !== false;
     s.blood = s.blood !== false;
     s.fightLines = s.fightLines !== false;
+    if (!FPS_OPTIONS.includes(s.fps)) s.fps = DEFAULTS.fps;
+    if (!TOUCH_SIZES.includes(s.touchSize)) s.touchSize = DEFAULTS.touchSize;
+    if (!TOUCH_ALPHAS.includes(s.touchAlpha)) s.touchAlpha = DEFAULTS.touchAlpha;
+    if (!TOUCH_LOOKS.includes(s.touchLook)) s.touchLook = DEFAULTS.touchLook;
+    s.touchMirror = !!s.touchMirror;
     if (!GFX_OPTIONS.includes(s.graphics)) s.graphics = DEFAULTS.graphics;
     if (!s.controls || typeof s.controls !== 'object') s.controls = null;
     if (!LANGUAGE_OPTIONS.some((l) => l.id === s.language)) s.language = initLanguage();
@@ -89,6 +103,7 @@ function load() {
 }
 
 export const gfxLabel = (v = SETTINGS.graphics) => (v === 'auto' ? `${t('opt.gfx.auto')} (${t('opt.gfx.' + autoGraphics())})` : t('opt.gfx.' + v));
+export const fpsLabel = (v = SETTINGS.fps) => (v ? `${v} FPS` : t('opt.fps.free'));
 export const timerLabel = (v = SETTINGS.timer) => (v ? `${v}s` : t('settings.timer.infinite'));
 export const cpuLabel = (id = SETTINGS.cpuLevel) => t('cpu.' + (CPU_LEVELS.find((l) => l.id === id) || CPU_LEVELS[1]).id);
 export const languageLabel = (id = SETTINGS.language) => {

@@ -1,6 +1,6 @@
 import { Color, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, Mesh, DoubleSide } from 'three';
 import { MATERIAL_TEXTURES } from './textures.js';
-import { SPEAR_REST } from '../anim/spearClips.js';
+import { SPEAR_REST } from '../config/shared.js';
 import { energyFlames } from './weapons.js';
 import { gladius, gauntlet, claws, khopesh, straightSword, spear, corneliusShield, doubleDagger, mascarilha, rapier, neroSword, neroShield, laurelCrown, veritusSword } from './ordoWeapons.js';
 

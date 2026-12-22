@@ -7,7 +7,8 @@ import { addCaitoProps, addCaitoOdioProps, addDamirHexProps } from './sacrificeP
 import { addLizProps } from './lizProps.js';
 import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
-import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
+import { loadGLBRetry as loadWithRetry, rigFromGLB, forgetGLB } from './glbRig.js';
+import { gfxProfile } from '../config/settings.js';
 import { preloadNpcModels } from './npcRig.js';
 
 // Registro de MODELOS, separado das habilidades.
@@ -170,35 +171,68 @@ const MODEL_VARIANTS = {
 export const MODEL_IDS = [...Object.keys(BLENDER_MODELS), ...Object.keys(MODEL_VARIANTS)];
 
 const loaded = {};
+const loading = new Map(); // id → promessa do que está baixando
+const used = new Map(); // id → quando foi pedido por último (trimModels)
+let useClock = 0;
+const baseOf = (id) => (MODEL_VARIANTS[id] ? MODEL_VARIANTS[id].base : id);
 
-// Carrega todos os .glb (chamado uma vez no início do jogo). Falhou mesmo tentando de novo → erro (o jogo avisa)
-export async function preloadModels(onProgress) {
-  const ids = Object.keys(BLENDER_MODELS).filter((id) => !BLENDER_MODELS[id].lazy);
-  let done = 0;
-  const npcs = preloadNpcModels(); // invocações (Marionete, Zumbis de Sangue)
-  const failed = [];
-  await Promise.all(ids.map(async (id) => {
-    if (loaded[id]) { done++; return; }
-    try {
-      loaded[id] = await loadWithRetry(import.meta.env.BASE_URL + BLENDER_MODELS[id].url);
-    } catch (e) {
-      console.error(`Modelo ${id} não carregou`, e);
-      failed.push(id);
-    }
-    done++;
-    onProgress && onProgress(done / ids.length);
-  }));
-  await npcs;
-  if (failed.length) throw new Error(`Modelos que não carregaram: ${failed.join(', ')}`);
+function loadModel(id, opts) {
+  if (loaded[id] || !BLENDER_MODELS[id]) return Promise.resolve();
+  if (!loading.has(id)) {
+    const p = (async () => {
+      const gltf = await loadWithRetry(import.meta.env.BASE_URL + BLENDER_MODELS[id].url, opts);
+      if (gfxProfile().lite && !gltf.userData.lite) {
+        gltf.userData.lite = true;
+        try { const { simplifyScene } = await import('./lite.js'); await simplifyScene(gltf.scene); } catch (e) { console.warn(`Modelo ${id}: sem a versão simplificada`, e); }
+      }
+      loaded[id] = gltf;
+    })().finally(() => loading.delete(id));
+    loading.set(id, p);
+  }
+  return loading.get(id);
 }
 
-// modelos `lazy` (os chefes do OUTRO LADO): baixados só quando o modo precisa deles
-export async function ensureModels(ids) {
-  await Promise.all(ids.map(async (id) => {
-    const base = MODEL_VARIANTS[id] ? MODEL_VARIANTS[id].base : id;
-    if (loaded[base] || !BLENDER_MODELS[base]) return;
-    loaded[base] = await loadWithRetry(import.meta.env.BASE_URL + BLENDER_MODELS[base].url);
+// ABRIR O JOGO (2026-12-22): só as invocações e armas (9 MB). Os lutadores vêm com a luta (ensureModels) — antes eram os 105 de
+// uma vez, 100 MB na abertura e na memória.
+export async function preloadModels() {
+  await preloadNpcModels();
+}
+
+// os modelos destes ids (formas inclusive: a base delas), baixando os que faltam na frente da fila
+export async function ensureModels(ids, onProgress) {
+  const need = [...new Set(ids.map(baseOf))].filter((id) => BLENDER_MODELS[id]);
+  let done = 0;
+  await Promise.all(need.map(async (id) => {
+    used.set(id, ++useClock);
+    await loadModel(id);
+    if (onProgress) onProgress(++done / need.length);
   }));
+}
+
+// PC: depois de aberto, o resto do elenco vai chegando no fim da fila, dois por vez (a primeira luta de cada um sai na hora).
+// No celular não: gastaria os dados e a memória de quem vai usar dois.
+export async function preloadRest() {
+  const ids = Object.keys(BLENDER_MODELS).filter((id) => !BLENDER_MODELS[id].lazy && !loaded[id]);
+  const worker = async () => {
+    for (let id = ids.shift(); id; id = ids.shift()) {
+      try { await loadModel(id, { later: true }); } catch (e) { console.warn(`Modelo ${id} adiado`, e); }
+      await new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: 500 }) : setTimeout(r, 60)));
+    }
+  };
+  await Promise.all([worker(), worker()]);
+}
+
+// CELULAR: solta os modelos parados há mais tempo, para a memória não crescer luta após luta. Só entre lutas.
+export function trimModels(keep = [], max = 8) {
+  const hold = new Set(keep.map(baseOf));
+  const free = Object.keys(loaded).filter((id) => !hold.has(id)).sort((a, b) => (used.get(a) || 0) - (used.get(b) || 0));
+  const out = free.slice(0, Math.max(0, free.length - Math.max(0, max - hold.size)));
+  for (const id of out) {
+    loaded[id].scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    delete loaded[id];
+    forgetGLB(import.meta.env.BASE_URL + BLENDER_MODELS[id].url);
+  }
+  return out;
 }
 
 export function isModelLoaded(id) {
@@ -209,7 +243,14 @@ export function buildModel(id) {
   const variant = MODEL_VARIANTS[id];
   const base = variant ? variant.base : id;
   const gltf = loaded[base];
-  if (!gltf) throw new Error(`Modelo não carregado: ${id}`);
+  if (!gltf) {
+    // faltou na lista da luta (models/needs.js): a luta segue com um corpo emprestado e o de verdade chega para a próxima
+    const spare = Object.keys(loaded).find((k) => !BLENDER_MODELS[k].lazy);
+    if (!spare) throw new Error(`Modelo não carregado: ${id}`);
+    console.error(`Modelo ${id} pedido sem estar carregado; usando ${spare}`);
+    ensureModels([id]).catch(() => {});
+    return buildModel(spare);
+  }
   const rig = rigFromGLB(gltf);
   const props = variant ? variant.props : BLENDER_MODELS[id] && BLENDER_MODELS[id].props;
   if (props) props(rig);

@@ -74,7 +74,7 @@ import { InkScreen } from './inkScreen.js';
 import { DreadScreen, DREAD } from './dread.js';
 import { TvStatic } from './tvStatic.js';
 import { SertaoHush, HUSH } from './sertaoHush.js';
-import { actionLabel } from '../ui/labels.js';
+import { actionLabel, deviceOf } from '../ui/labels.js';
 import { EstrangeiroIntro, RastropodaIntro, BiluIntro } from './torreIntros.js';
 import { AmigoInkIntro } from './amigoInkIntro.js';
 import { GoldFever, rollFever } from './goldFever.js';
@@ -1033,7 +1033,7 @@ export class Dungeon {
     this.labirinto?.hideMarks();
     this.audio.preloadVoices(lines);
     this.dialogue = new DialogueBox(this.hud.root, lines, {
-      source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
+      source: deviceOf(this.player.input?.source),
       onLine: (l) => { this.audio.play('select', { volume: 0.5 }); this.audio.sayLine(l); },
       noClick: !!this.net,
     });
@@ -1117,7 +1117,7 @@ export class Dungeon {
     for (const d of this.doors) if (d.exit) d.setLocked(false);
     if (!this.pveHud) return;
     this.pveHud.setObjective(this.mod && this.mod.kind === 'maze' ? this.mod.objective || 'Ache a saída' : 'Escolha uma porta');
-    this.pveHud.hint(hint || actionLabel(0, 'interact', this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard') + ' abre portas, baús e gavetas · setas AMARELAS: as portas · seta AZUL: um baú (opcional)');
+    this.pveHud.hint(hint || actionLabel(0, 'interact', deviceOf(this.player.input?.source)) + ' abre portas, baús e gavetas · setas AMARELAS: as portas · seta AZUL: um baú (opcional)');
     this.hintT = 4;
   }
 
@@ -3123,7 +3123,7 @@ export class Dungeon {
       V.chestHoldT = 0;
       V.chestHoldTarget = null;
     }
-    const btn = actionLabel(V.i, 'interact', inp.source === 'gamepad' ? 'gamepad' : 'keyboard'); // a tecla/botão de INTERAGIR de cada um (pode ter sido trocado nas Opções)
+    const btn = actionLabel(V.i, 'interact', deviceOf(inp.source)); // a tecla/botão de INTERAGIR de cada um (pode ter sido trocado nas Opções)
     const at = best.o instanceof RoomDoor ? best.o.target(v3) : best.o.pos;
     // o botão de BATER também abre (dono, 2026-11-14: "fico apertando o botão de bater e ele fica batendo no ar"): só
     // com a sala calma (sem luta) e com algo ao alcance — não rouba golpe de ninguém
@@ -3416,7 +3416,7 @@ export class Dungeon {
           this.phase = 'explore';
           this.hud.banner(this.D.name.toUpperCase(), this.D.color);
           if (this.D.waves) { this.pveHud.hint(this.D.exploreHint || this.D.aboutShort); this.hintT = 6; this.waveObjective(); break; }
-          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : 'Clique esq. golpe · clique dir. tiro · 1–5 habilidades · Z especial · G agarrão · E defesa · Shift esquiva · C (segure) sanidade · Q/R assistências · F liga/desliga a trava de mira');
+          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : this.player.input?.source === 'touch' || (typeof document !== 'undefined' && document.body.classList.contains('touch-ui')) ? 'Arraste a metade direita para olhar · ▤ mapa e build · ◎ trava a mira · perto de porta ou baú aparece o botão de interagir' : 'Clique esq. golpe · clique dir. tiro · 1–5 habilidades · Z especial · G agarrão · E defesa · Shift esquiva · C (segure) sanidade · Q/R assistências · F liga/desliga a trava de mira');
           this.hintT = 8;
         }
         break;

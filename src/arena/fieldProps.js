@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { woodBarrel } from '../models/weapons.js';
-import { actionLabel } from '../ui/labels.js';
+import { actionLabel, deviceOf } from '../ui/labels.js';
 
 // OBJETOS DO MAPA PARA ARREMESSAR (Santo Berço — Campo; pedido do dono, 2026-12-11: "quando se aproximar do adversário
 // ou usar um objeto do mapa pra arremessar a mira fixa no adversário"). Barris, caixotes e pedras soltos pelo campo:
@@ -150,7 +150,7 @@ export class FieldProps {
       m.sprite.visible = m.ring.visible = false;
       if (!e || this.world.cinematic) return;
       const { f, i } = e;
-      const src = f.input.source === 'gamepad' ? 'gamepad' : 'keyboard';
+      const src = deviceOf(f.input.source);
       const it = f.carryingProp;
       if (it) {
         this.setMarkText(m, `${actionLabel(i, 'physical', src)} · Arremessar`);

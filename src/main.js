@@ -11,10 +11,11 @@ import { TowerStage } from './ui/towerStage.js';
 import { getForm } from './characters/forms/index.js';
 import { NetSession, Lobby, packInput, unpackInput, seededRandom } from './net/NetSession.js';
 import { setLabelNetplay } from './ui/labels.js';
-import { renderPortraits, renderPortraitsAsync } from './ui/portraits.js';
-import { renderArenaThumbs } from './ui/arenaThumbs.js';
+import { renderPortraits } from './ui/portraits.js';
 import { victoryLine } from './config/dialogues.js';
-import { preloadModels } from './models/index.js';
+import { preloadModels, ensureModels, preloadRest, trimModels } from './models/index.js';
+import { modelsFor } from './models/needs.js';
+import { trimArenas } from './arena/glbArena.js';
 import { createBootScreen } from './ui/bootScreen.js';
 import { loadLearned } from './ai/learner.js';
 import { ROSTER } from './characters/index.js';
@@ -22,8 +23,8 @@ import { validatePassives } from './combat/passives.js';
 import { Match } from './game/Match.js';
 import { Explorer } from './game/Explorer.js';
 import { CpuController } from './ai/CpuController.js';
-import { ARENAS, ARENA_ORDER, DEFAULT_ARENA, preloadArenas } from './arena/index.js';
-import { SETTINGS, cycleSetting, saveSettings, TIMER_OPTIONS, timerLabel, cpuLabel, LANGUAGE_OPTIONS, languageLabel, FX_OPTIONS, BLOOD_OPTIONS, RUMBLE_OPTIONS, LINES_OPTIONS, GFX_OPTIONS, gfxLabel, gfxProfile, autoGraphics } from './config/settings.js';
+import { ARENAS, ARENA_ORDER, DEFAULT_ARENA, ensureArena, arenaCfg } from './arena/index.js';
+import { SETTINGS, cycleSetting, saveSettings, TIMER_OPTIONS, timerLabel, cpuLabel, LANGUAGE_OPTIONS, languageLabel, FX_OPTIONS, BLOOD_OPTIONS, RUMBLE_OPTIONS, LINES_OPTIONS, GFX_OPTIONS, FPS_OPTIONS, TOUCH_SIZES, TOUCH_ALPHAS, TOUCH_LOOKS, fpsLabel, gfxLabel, gfxProfile, autoGraphics } from './config/settings.js';
 import { TutorialMode } from './ui/Tutorial.js';
 import { VERSION } from './config/version.js';
 import { t, tAlert, setLanguage } from './i18n/index.js';
@@ -36,6 +37,8 @@ import { PveRunMenu } from './pve/runMenu.js';
 import { registerPWA, InstallHint } from './ui/installHint.js';
 import { UpdateHint } from './ui/updateHint.js';
 import { pinPrograms } from './core/programPin.js';
+import { createPacer } from './core/pacer.js';
+import { createAdaptive, pixelRatioFor } from './render/adaptive.js';
 
 const touchDevice = isTouchDevice();
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
@@ -52,10 +55,20 @@ const canvas = document.getElementById('game');
 // jogo de novo (o WebGL não troca depois de criado); o resto muda na hora
 const GFX0 = gfxProfile();
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: GFX0.antialias, powerPreference: 'high-performance' });
+const pacer = createPacer();
+const adaptive = createAdaptive({ store: window.localStorage });
+// a resolução: o nível, o aparelho, o teto de pontos e o degrau da qualidade automática (render/adaptive.js)
+function applyResolution() {
+  const { w, h } = viewSize();
+  const A = SETTINGS.graphics === 'auto' ? adaptive.now : { scale: 1, ao: true };
+  renderer.setPixelRatio(pixelRatioFor(gfxProfile(), w, h, window.devicePixelRatio, A.scale));
+  renderer.setSize(w, h);
+  postFX(renderer).aoAllowed = A.ao;
+  postFX(renderer).setSize(w, h);
+}
 function applyGraphics() {
   const G = gfxProfile();
-  renderer.setPixelRatio(Math.min(G.pixelRatio, window.devicePixelRatio));
-  renderer.setSize(viewSize().w, viewSize().h);
+  applyResolution();
   renderer.shadowMap.enabled = G.shadows;
   renderer.shadowMap.type = THREE.PCFShadowMap; // desde a r182 o PCF já é suave (o PCFSoftShadowMap foi descontinuado)
   renderer.shadowMap.needsUpdate = true;
@@ -81,9 +94,13 @@ hud.onRiddleTap = (key, victim) => {
 };
 const screens = document.getElementById('screens');
 // modelos do Blender carregam no início; os retratos são gerados depois
-const portraits = {};
+// RETRATOS E PRÉVIAS PRONTOS (2026-12-22): antes o jogo montava os 105 lutadores e os 25 cenários em 3D só para fotografar cada
+// um ao abrir. Agora são imagens (public/retratos e public/previas), refeitas com `src/dev/bakeImages.js` quando um modelo muda
+// (tests/retratos.test.js avisa). Os chefes do Outro Lado continuam fotografados na hora (pve/flow.js).
+const IMG = import.meta.env.BASE_URL;
+const portraits = Object.fromEntries([...VILLAINS, ...ROSTER.map((c) => c.id)].map((id) => [id, `${IMG}retratos/${id}.webp`]));
 hud.portraits = portraits; // a cinemática da transformação em equipe usa os retratos (preenchidos depois do carregamento)
-const arenaThumbs = {}; // previews dos cenários (gerados depois dos retratos)
+const arenaThumbs = Object.fromEntries(ARENA_ORDER.map((id) => [id, `${IMG}previas/${id}.webp`]));
 let booted = false;
 // aprendizado da CPU (Super Difícil): o que vem com o jogo + o que este navegador já aprendeu
 loadLearned(import.meta.env.BASE_URL).catch(() => {});
@@ -100,25 +117,13 @@ requestAnimationFrame(() => setTimeout(() => {
   boot.menuReady();
 }, 300));
 boot.onCancel(() => { game.cancelPending = true; });
-Promise.all([preloadModels(), preloadArenas()])
+preloadModels()
   .then(async () => {
-    boot.setStage('boot.portraits', 0);
-    // deixa a tela mostrar a etapa antes do trabalho pesado (os retratos travam a página por um instante)
-    await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 30)));
-    // + os vilões das TORRES — ANTES do elenco: o Anfitrião e o Deus da Morte são vilão (forma, sem equipe) e também
-    // lutadores da seleção (Relíquias) com o mesmo id; o retrato do elenco (com a cor da equipe) tem que ficar por último
-    Object.assign(portraits, await renderPortraitsAsync([...VILLAINS.map(getForm), ...ROSTER], renderer, {}, { onProgress: (k) => boot.setStage('boot.portraits', k) }));
     booted = true;
     document.body.classList.remove('booting'); // o "pressione start" volta no lugar do aviso de carregamento
     boot.done();
-    // não trava a tela inicial: gera os previews no quadro seguinte
-    // as prévias também saem uma por vez (juntas eram ~3 s de tela parada logo depois do carregamento)
-    (async () => {
-      for (const id of ARENA_ORDER) {
-        await new Promise((r) => setTimeout(r, 0));
-        try { Object.assign(arenaThumbs, renderArenaThumbs(renderer, { only: [id] })); } catch (e) { console.error('Previews dos cenários:', id, e); }
-      }
-    })();
+    // o resto do elenco adiantado (só no PC, sem economia de dados): a luta não espera o download
+    if (!gfxProfile().lite && !(navigator.connection && navigator.connection.saveData)) setTimeout(preloadRest, 1500);
   })
   .catch((e) => boot.fail(e));
 
@@ -181,10 +186,17 @@ function toOptions(index = 0) {
   const rows = [
     vol('volume', 'master'), vol('volSfx', 'sfx'), vol('volUi', 'ui'), vol('volHum', 'hum'), vol('volMusic', 'music'), vol('volVoice', 'voice'),
     { ...pick('graphics', 'opt.gfx.label', GFX_OPTIONS, (v) => t('opt.gfx.' + v)), section: t('opt.sec.video'), desc: t('opt.desc.gfx', { auto: t('opt.gfx.' + autoGraphics()) }) },
+    { ...pick('fps', 'opt.fps.label', FPS_OPTIONS, (v) => fpsLabel(v)), desc: t('opt.desc.fps') },
     { ...pick('reduceFx', 'opt.fx.label', FX_OPTIONS, (v) => t(v ? 'opt.fx.reduced' : 'opt.fx.normal')), section: t('opt.sec.video'), desc: t('opt.desc.fx') },
     { ...pick('blood', 'opt.blood.label', BLOOD_OPTIONS, (v) => t(v ? 'opt.blood.on' : 'opt.blood.off')), section: t('opt.sec.video'), desc: t('opt.desc.blood') },
     { ...pick('rumble', 'opt.rumble.label', RUMBLE_OPTIONS, (v) => t(v ? 'opt.rumble.on' : 'opt.rumble.off')), section: t('opt.sec.video'), desc: t('opt.desc.rumble') },
     { section: t('opt.sec.controls'), id: 'controls', kind: 'open', label: t('opt.controls.label'), button: t('opt.controls.open'), desc: t('opt.desc.controls'), get: () => null, set: () => {} },
+    ...(touchDevice ? [
+      { ...pick('touchSize', 'opt.tsize.label', TOUCH_SIZES, (v) => t('opt.tsize.' + v)), section: t('opt.sec.touch'), desc: t('opt.desc.tsize') },
+      { ...pick('touchAlpha', 'opt.talpha.label', TOUCH_ALPHAS, (v) => `${v}%`), section: t('opt.sec.touch'), desc: t('opt.desc.talpha') },
+      { ...pick('touchMirror', 'opt.tmirror.label', [false, true], (v) => t(v ? 'opt.tmirror.on' : 'opt.tmirror.off')), section: t('opt.sec.touch'), desc: t('opt.desc.tmirror') },
+      { ...pick('touchLook', 'opt.tlook.label', TOUCH_LOOKS, (v) => `${v}%`), section: t('opt.sec.touch'), desc: t('opt.desc.tlook') },
+    ] : []),
     { ...pick('timer', 'opt.time.label', TIMER_OPTIONS, (v) => timerLabel(v)), section: t('opt.sec.match'), desc: t('opt.desc.time') },
     { ...pick('fightLines', 'opt.lines.label', LINES_OPTIONS, (v) => t(v ? 'opt.lines.on' : 'opt.lines.off')), section: t('opt.sec.match'), desc: t('opt.desc.lines') },
     { ...pick('language', 'opt.lang.label', LANGUAGE_OPTIONS.map((l) => l.id), (v) => languageLabel(v)), section: t('opt.sec.lang'), desc: t('opt.desc.lang') },
@@ -197,6 +209,7 @@ function toOptions(index = 0) {
       saveSettings();
       if (VOL_KEYS[id]) audio.setChannel(VOL_KEYS[id], v / 100);
       if (id === 'graphics') applyGraphics();
+      if (id.startsWith('touch') && game.touch) game.touch.layout();
       if (id === 'language') { setLanguage(v); return 'relabel'; }
       return null;
     },
@@ -220,10 +233,17 @@ function toExploreStage() {
   setScreen('explorestage', new StageSelectScreen(screens, { audio, prev: game.exploreArena, thumbs: arenaThumbs, title: 'EXPLORAR UM CENÁRIO', confirmLabel: 'EXPLORAR' }));
 }
 
-function startExplore(id) {
+async function startExplore(id) {
   const avail = ARENA_ORDER.filter((a) => ARENAS[a].available);
   if (!ARENAS[id] || !ARENAS[id].available) id = avail[Math.floor(Math.random() * avail.length)]; // aleatório
   game.exploreArena = id;
+  const loading = new LoadingScreen(screens, { p1: null, p2: null, arena: ARENAS[id], mode: 'explore', portraits, thumb: arenaThumbs[id] });
+  setScreen('loading', loading);
+  loading.progress(0.2);
+  if (gfxProfile().lite) { trimModels(); trimArenas((arenaCfg(id) || {}).glb); }
+  const ok = await ensureArena(id);
+  if (game.screen !== loading) return;
+  if (!ok) { netToast(t('load.net_error')); toExploreStage(); return; }
   setScreen('explore', null);
   game.explorer = new Explorer({ renderer, audio, input, root: screens, arenaId: id });
 }
@@ -254,6 +274,21 @@ async function startMatch() {
   loading.progress(0.1);
   await frame();
   await frame();
+  // os lutadores desta luta (com as formas e quem eles chamam) e o cenário
+  const defs = [p1, p2, ...(game.mode.team && game.pick.teams ? game.pick.teams.flat() : [])];
+  const need = modelsFor(defs);
+  const arenaId = ARENAS[game.arenaId] ? game.arenaId : DEFAULT_ARENA;
+  if (gfxProfile().lite) { trimModels(need); trimArenas((arenaCfg(arenaId) || {}).glb); }
+  try {
+    const [, ok] = await Promise.all([ensureModels(need, (k) => loading.progress(0.1 + k * 0.45)), ensureArena(arenaId)]);
+    if (!ok) throw new Error(`cenário ${arenaId}`);
+  } catch (e) {
+    // sem rede no meio do caminho: volta para a seleção em vez de travar no carregamento
+    console.error('Luta: download', e);
+    if (game.state === 'loading' && game.screen === loading) { if (game.net) endNet(t('load.net_error'), true); else { netToast(t('load.net_error')); toMainMenu(); } }
+    return;
+  }
+  if (game.state !== 'loading' || game.screen !== loading) return;
   // batalha em equipe: retratos SEM FUNDO dos integrantes para a cinemática da transformação em equipe (HUD.teamCut);
   // os do menu têm o fundo colorido do time, que cobria o painel
   hud.cutPortraits = game.mode.team && game.pick.teams ? renderPortraits(game.pick.teams.flat().filter(Boolean), renderer, { background: false }) : {};
@@ -300,7 +335,7 @@ async function startMatch() {
     },
   });
   if (game.net) { match.world.netplay = true; match.world.viewSlot = game.net.slot; } // lado deste computador (o que a tela mostra de verdade)
-  if (match.ready) await match.ready((k) => loading.progress(0.1 + k * 0.8));
+  if (match.ready) await match.ready((k) => loading.progress(0.55 + k * 0.35));
   loading.progress(0.95);
   // compila os shaders antes de mostrar, para não travar no primeiro frame
   renderer.compile(match.world.scene, match.world.camera);
@@ -699,7 +734,8 @@ game.toSelect = (kind = 'cpu', team = false) => { game.mode = { kind, cpu: kind 
 
 // Teste do online sem a internet: __game.devNet(sessão já conectada) — ver tests/ (dois navegadores via BroadcastChannel)
 game.devNet = (session) => startNet(session);
-// Atalho de desenvolvimento: __game.quick('joui', 'gal_sal', true)
+// Atalho de desenvolvimento: await __game.load(['joui', 'gal_sal']); __game.quick('joui', 'gal_sal', true)
+game.load = (ids, arenaId = DEFAULT_ARENA) => Promise.all([ensureModels(modelsFor(ids.map((id) => ROSTER.find((c) => c.id === id)))), ensureArena(arenaId)]);
 game.quick = (a, b, cpu = false, arenaId = DEFAULT_ARENA, dialogue = false) => {
   setOverlay(null, null);
   if (game.screen) { game.screen.dispose(); game.screen = null; }
@@ -716,7 +752,7 @@ game.quick = (a, b, cpu = false, arenaId = DEFAULT_ARENA, dialogue = false) => {
 };
 
 // OUTRO LADO (modo PvE): hub, escolha, dungeon e resultado (pve/flow.js)
-const pve = createPveFlow({ game, screens, audio, input, hud, renderer, portraits, setScreen, setOverlay, endMatch, toMainMenu, toSelect, openOnline, startNetPve: (s) => startNet(s, { pve: true }), leaveOnlinePve: () => { if (game.pveNet) { game.pveNet.leave(); game.pveNet = null; } } });
+const pve = createPveFlow({ game, screens, audio, input, hud, renderer, portraits, setScreen, setOverlay, endMatch, toMainMenu, toSelect, openOnline, notify: (s) => netToast(s), startNetPve: (s) => startNet(s, { pve: true }), leaveOnlinePve: () => { if (game.pveNet) { game.pveNet.leave(); game.pveNet = null; } } });
 game.pve = pve;
 
 window.addEventListener('pointerdown', () => audio.unlock());
@@ -724,8 +760,7 @@ window.addEventListener('keydown', () => audio.unlock());
 // girar / redimensionar (no iPhone com o jogo instalado, o tamanho de verdade vem de core/viewport.js)
 watchViewport(() => {
   const { w, h } = viewSize();
-  renderer.setSize(w, h);
-  postFX(renderer).setSize(w, h);
+  applyResolution();
   for (const cam of [game.match && game.match.world.camera]) {
     if (!cam) continue;
     cam.aspect = w / h;
@@ -752,7 +787,6 @@ function placeVictoryLabels() {
 
 const clock = new THREE.Timer(); // THREE.Clock foi descontinuado na r183
 clock.connect(document); // a aba em segundo plano não acumula um dt gigante ao voltar
-let lastFrame = 0;
 
 // contador de desempenho de dev (dev/perf.js): ?perf na URL ou F8 no `npm run dev` — carregado só quando pedido
 let perf = null;
@@ -761,10 +795,9 @@ const loadPerf = () => import('./dev/perf.js').then((mod) => { perf = perf || mo
 if (new URLSearchParams(location.search).has('perf')) loadPerf();
 if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.code === 'F8') { if (perf) perf.toggle(); else loadPerf(); } });
 function frame(now) {
-  // limite de quadros da QUALIDADE GRÁFICA (60 no médio/baixo): tela de 120 Hz não desenha o dobro à toa
-  const cap = gfxProfile().maxFps;
-  if (cap && now && now - lastFrame < 1000 / cap - 2) { requestAnimationFrame(frame); return; }
-  lastFrame = now || performance.now();
+  // LIMITE DE QUADROS (OPÇÕES; 60 de fábrica): antes o PC desenhava tudo o que o monitor pedia — num de 144 Hz, mais que o
+  // dobro do trabalho, com a placa de vídeo no máximo num jogo que não ganha nada com isso
+  if (now && !pacer.due(now, SETTINGS.fps)) { requestAnimationFrame(frame); return; }
   clock.update(now);
   const dt = clock.getDelta();
   // um erro num quadro não pode parar o laço: antes, uma exceção no tick() pulava o requestAnimationFrame e o jogo
@@ -784,9 +817,14 @@ function frame(now) {
     reportFrameError(e);
   }
   if (perf) perf.update(dt);
+  if (SETTINGS.graphics === 'auto' && game.state === 'fight' && game.match) {
+    if (game.match !== adaptedMatch) { adaptedMatch = game.match; const s = adaptive.step; adaptive.begin(); if (adaptive.step !== s) applyResolution(); }
+    if (!document.hidden && adaptive.frame(dt, Math.max(1 / (SETTINGS.fps || 60), 1 / Math.max(30, pacer.best)))) applyResolution();
+  }
   requestAnimationFrame(frame);
 }
 
+let adaptedMatch = null; // a luta que a qualidade automática está medindo
 const frameErrors = new Set();
 function reportFrameError(e) {
   const key = String(e && e.message || e);
@@ -1060,7 +1098,7 @@ const updateHint = new UpdateHint(); // os apps (PC/Android) avisam quando há v
 const MENU_ONLY = new Set(['start', 'back', 'move', 'news', 'options', 'about']);
 
 function tick(dt) {
-  if (touch) touch.sync(game.state, !!input.teamMode, game.state === 'mainmenu' && game.screen.menu, game.state === 'fight' && !!game.match && ['entrance', 'dialogue'].includes(game.match.phase), game.match && game.match.fighters ? game.match.fighters[input.netSlot || 0] : null);
+  if (touch) touch.sync(game.state, !!input.teamMode, game.state === 'mainmenu' && game.screen.menu, game.state === 'fight' && !!game.match && ['entrance', 'dialogue'].includes(game.match.phase), game.match && game.match.fighters ? game.match.fighters[input.netSlot || 0] : null, game.match && game.match.isDungeon ? game.match : null);
   installHint.sync(game.state);
   updateHint.sync(game.state);
   if (game.tutorial) game.tutorial.el.style.display = game.state === 'fight' ? '' : 'none';
@@ -1365,7 +1403,20 @@ function tick(dt) {
 // celular deitado: a seleção não tem espaço para os lutadores em 3D no meio (eles apareciam atrás das grades)
 const PHONE_LANDSCAPE = window.matchMedia('(max-height: 520px) and (max-width: 760px)');
 
+// SOMBRAS A 30 POR SEGUNDO (2026-12-22): o mapa de sombra redesenha tudo o que faz sombra (2.100 chamadas em Santo Berço);
+// a cada dois quadros ninguém vê a diferença. Cena nova: na hora. Na tela dividida as duas metades usam o mesmo mapa.
+let shadowAt = 0;
+let shadowScene = null;
+function paceShadows() {
+  const sm = renderer.shadowMap;
+  sm.autoUpdate = false;
+  const w = game.match ? game.match.world : game.explorer;
+  const now = performance.now();
+  if (w !== shadowScene || now - shadowAt > 28) { sm.needsUpdate = true; shadowAt = now; shadowScene = w; }
+}
+
 function render() {
+  paceShadows();
   if (game.match && (game.state === 'fight' || game.state === 'pause' || game.state === 'result' || game.state === 'commands')) {
     setStaticBg(false);
     game.match.render();

@@ -7,14 +7,22 @@ import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO,
 const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo_berco: SANTO_BERCO, acampamento: ACAMPAMENTO, igreja: IGREJA, palco: PALCO, tipora: TIPORA, mansao_luta: MANSAO_LUTA, escola_luta: ESCOLA_LUTA, ferro_velho: FERRO_VELHO, circo: CIRCO, treb_ciach: TREB_CIACH, passaros: PASSAROS, sertao: SERTAO };
 // variantes de horário (mesmo .glb, outra luz): não carregam de novo, só seguem a disponibilidade do original
 const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], santo_berco_campo: ['santo_berco_campo_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
-export async function preloadArenas() {
-  // o Campo de Batalha: sem o .glb, o mapa continua jogável em blocos (arena/battlefield.js)
-  preloadArena(SANTO_BERCO_CAMPO).catch(() => console.warn('Santo Berço — Campo de Batalha: .glb ausente, usando os blocos'));
-  await Promise.all(Object.values(GLB_ARENAS).map((cfg) => preloadArena(cfg).catch((e) => {
-    console.warn('Cenário indisponível:', cfg.id, e);
-    // a variante de horário usa o mesmo .glb: some junto
-    for (const id of [cfg.id, ...(VARIANTS[cfg.id] || [])]) if (ARENAS[id]) ARENAS[id].available = false;
-  })));
+// a ficha do .glb de um cenário (as variantes de horário dividem o arquivo do mapa)
+export function arenaCfg(id) {
+  if (SANTO_BERCO_CAMPO.id === id || (VARIANTS.santo_berco_campo || []).includes(id)) return SANTO_BERCO_CAMPO;
+  return PVE_ARENAS[id] || GLB_ARENAS[id] || Object.values(GLB_ARENAS).find((c) => (VARIANTS[c.id] || []).includes(id)) || null;
+}
+
+// o cenário desta luta (2026-12-22: antes os 15 vinham na abertura, 41 MB). Devolve se dá para lutar nele
+export async function ensureArena(id) {
+  if (SANTO_BERCO_CAMPO.id === id || (VARIANTS.santo_berco_campo || []).includes(id)) {
+    // o Campo de Batalha: sem o .glb, o mapa continua jogável em blocos (arena/battlefield.js)
+    await preloadArena(SANTO_BERCO_CAMPO).catch(() => console.warn('Santo Berço — Campo de Batalha: .glb ausente, usando os blocos'));
+    return true;
+  }
+  const cfg = arenaCfg(id);
+  if (!cfg) return !!ARENAS[id];
+  try { await preloadArena(cfg); return true; } catch (e) { console.warn('Cenário indisponível:', id, e); return false; }
 }
 
 // Registro de cenários. Para adicionar um: monte o cenário no Blender (tools/blender/arena_<id>.py, com peças

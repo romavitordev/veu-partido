@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
+import { LANTERN_GREEN, RADIO_BLUE } from '../config/shared.js';
+export { LANTERN_GREEN, RADIO_BLUE };
 
 // AS PEÇAS EM CÓDIGO DA MIA (Enigma do Medo; wiki "Mia", "Arsenal"). O corpo, a blusa e o cabelo vêm do Blender
 // (tools/blender/char_mia.py); aqui os três itens do cânone:
@@ -12,8 +14,6 @@ import { part, toon, glowMat } from './rig.js';
 // Mesma empunhadura de models/ordoProps.js (o cabo atravessa o punho fechado; a lâmina vai para −Y).
 const GRIP = -1.35;
 const FIST = -0.06;
-export const LANTERN_GREEN = 0x6aff9a;
-export const RADIO_BLUE = 0x5ab4ff;
 export const SHADOW = 0x1a0e2a;
 
 function inFist(obj, tilt = GRIP) {

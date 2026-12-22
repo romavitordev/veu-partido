@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
-import { SPEAR_REST } from '../anim/spearClips.js';
+import { SPEAR_REST } from '../config/shared.js';
 import { spear } from './ordoWeapons.js';
 import { woodAxe, maedbHatchet } from './weapons.js';
 import { MATERIAL_TEXTURES } from './textures.js';

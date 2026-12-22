@@ -122,7 +122,7 @@ export const BUTTON_LABELS = {
   },
   // botões da tela (celular/tablet) — os mesmos rótulos de ui/touchControls.js
   touch: {
-    physical: '○', ranged: '□', carga: '△', jump: '×', block: 'DEF', dodge: 'ESQ', assist1: 'AS1', assist2: 'AS2', switch1: '⇄1', switch2: '⇄2',
+    physical: '○', ranged: '□', carga: '△', jump: '×', block: 'DEF', dodge: 'ESQ', assist1: 'AS1', assist2: 'AS2', switch1: '⇄1', switch2: '⇄2', interact: '☟', lock: '◎', select: '▤',
   },
 };
 

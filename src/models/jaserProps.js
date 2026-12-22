@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
 import { energyFlames } from './weapons.js';
+import { JASER_GREEN } from '../config/shared.js';
+export { JASER_GREEN };
 
 // AS PEÇAS EM CÓDIGO DO JASER (Enigma do Medo; wiki "Jaser Strach"). O corpo, o sobretudo, o lenço e o cabelo vêm do
 // Blender (tools/blender/char_jaser.py); aqui:
@@ -13,7 +15,6 @@ import { energyFlames } from './weapons.js';
 // Mesma empunhadura de models/miaProps.js (o cabo atravessa o punho fechado; a lâmina vai para −Y).
 const GRIP = -1.35;
 const FIST = -0.06;
-export const JASER_GREEN = 0x3ad8a0;
 export const FEAR_DARK = 0x1a0a14;
 
 function inFist(obj, tilt = GRIP) {

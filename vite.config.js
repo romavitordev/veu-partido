@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'node:path';
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 
 // APRENDIZADO DA CPU (Super Difícil): no servidor de desenvolvimento o jogo envia o que a IA aprendeu jogando
@@ -29,6 +29,29 @@ function aiLearnedPlugin() {
           } catch (e) {
             res.statusCode = 400;
           }
+          res.end();
+        });
+      });
+    },
+  };
+}
+
+// RETRATOS E PRÉVIAS (src/dev/bakeImages.js): o navegador desenha, o servidor de desenvolvimento grava em public/
+function bakePlugin() {
+  return {
+    name: 'bake-images',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__bake/', (req, res) => {
+        const m = /^\/?(retratos|previas)\/([a-z0-9_]+)\.webp$/.exec(req.url || '');
+        if (req.method !== 'POST' || !m) { res.statusCode = 400; res.end(); return; }
+        const parts = [];
+        req.on('data', (c) => parts.push(c));
+        req.on('end', () => {
+          const dir = resolve(import.meta.dirname, 'public', m[1]);
+          mkdirSync(dir, { recursive: true });
+          writeFileSync(resolve(dir, `${m[2]}.webp`), Buffer.concat(parts));
+          res.statusCode = 204;
           res.end();
         });
       });
@@ -72,6 +95,25 @@ function pwaPlugin() {
   };
 }
 
+// PEDAÇOS EM CÍRCULO (2026-12-22): se A importa B e B importa A, o jogo publicado pode morrer ao abrir ("Cannot access … before
+// initialization") sem nada disso aparecer no servidor de desenvolvimento. O build para e mostra o caminho.
+function noChunkCycles() {
+  return {
+    name: 'sem-circulo',
+    apply: 'build',
+    generateBundle(_, bundle) {
+      const done = new Set();
+      const walk = (f, path) => {
+        if (path.includes(f)) this.error(`pedaços em círculo: ${[...path.slice(path.indexOf(f)), f].join(' → ')} (ver manualChunks)`);
+        if (done.has(f) || !bundle[f]) return;
+        for (const i of bundle[f].imports || []) walk(i, [...path, f]);
+        done.add(f);
+      };
+      for (const f of Object.keys(bundle)) walk(f, []);
+    },
+  };
+}
+
 export default defineConfig({
   root: resolve(import.meta.dirname),
   // a versão do jogo para páginas leves (sobre.html) sem carregar o changelog inteiro de config/version.js
@@ -79,7 +121,7 @@ export default defineConfig({
   // APP_BASE: os apps instalados (PC/Electron e Android/Capacitor) servem o jogo na raiz, mesmo quando o build roda no
   // GitHub Actions (o workflow de release passa APP_BASE=/)
   base: process.env.APP_BASE || (process.env.GITHUB_ACTIONS ? '/veu-partido/' : '/'),
-  plugins: [aiLearnedPlugin(), pwaPlugin()],
+  plugins: [bakePlugin(), aiLearnedPlugin(), noChunkCycles(), pwaPlugin()],
   // gravar o aprendizado não pode recarregar a página no meio da luta
   server: { watch: { ignored: ['**/public/ai/**', '**/assets_src/**'] } },
   build: {
@@ -98,10 +140,14 @@ export default defineConfig({
           if (id.includes('node_modules/three')) return 'three';
           if (/[\/]src[\/](characters|anim)[\/]/.test(id)) return 'personagens';
           // modelos feitos em código (rig, armas, acessórios) e os especiais: crescem a cada personagem novo
-          if (/[\/]src[\/]models[\/]/.test(id)) return 'modelos';
+          // (needs.js liga personagens e modelos: fica com o motor, senão um pedaço importa o outro em círculo)
+          if (/[\/]src[\/]models[\/]/.test(id) && !/needs\.js/.test(id)) return 'modelos';
           if (/[\/]src[\/]combat[\/]specials[\/]/.test(id)) return 'especiais';
           // textos (falas de introdução/vitória/batalha e traduções): dados que crescem a cada personagem, fora do motor
-          if (/[\/]src[\/](config[\/]dialogues\.js|i18n[\/])/.test(id)) return 'textos';
+          if (/[\/]src[\/]config[\/]dialogues\.js/.test(id)) return 'textos';
+          if (/[\/]src[\/]i18n[\/]/.test(id)) return 'idiomas';
+          // a base que todos usam (constantes, opções): sem lugar fixo ela caía dentro de um dos grupos e fechava um círculo
+          if (/[\/]src[\/]config[\/](shared|settings|controls)\.js/.test(id)) return 'base';
           return undefined;
         },
       },

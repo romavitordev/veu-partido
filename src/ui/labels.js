@@ -32,6 +32,9 @@ export function actionLabel(playerIndex, action, source = 'keyboard') {
   return codes && codes.length ? keyName(codes[0]) : '?';
 }
 
+// o aparelho de quem joga, para escolher o rótulo (CPU e rede contam como teclado)
+export const deviceOf = (source) => (source === 'gamepad' || source === 'touch' ? source : 'keyboard');
+
 export function moveLabel(playerIndex) {
   const l = KEYBOARD_LAYOUTS[PLAYER_DEVICES[netplay ? 0 : playerIndex].keyboard];
   return [l.up, l.left, l.down, l.right].map((c) => keyName(c[0])).join('');

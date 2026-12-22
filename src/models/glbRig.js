@@ -41,10 +41,10 @@ function keepSkinHue(m) {
 }
 
 // baixa pela fila com tempo limite e progresso (models/netLoad.js) e monta o .glb
-export function loadGLB(url) {
+export function loadGLB(url, opts) {
   if (!cache.has(url)) {
     const dir = url.slice(0, url.lastIndexOf('/') + 1);
-    const p = fetchBuffer(url).then((buf) => new Promise((resolve, reject) => loader.parse(buf, dir, resolve, reject)));
+    const p = fetchBuffer(url, opts).then((buf) => new Promise((resolve, reject) => loader.parse(buf, dir, resolve, reject)));
     // falhou: sai do cache para a próxima tentativa baixar de novo
     p.catch(() => cache.delete(url));
     cache.set(url, p);
@@ -54,11 +54,12 @@ export function loadGLB(url) {
 
 // tenta de novo (servidor ocupado, rede instável, download parado): só desiste depois de RETRIES vezes
 const RETRIES = 4;
-export async function loadGLBRetry(url) {
+export const forgetGLB = (url) => { for (const k of [...cache.keys()]) if (k.split('?')[0] === url) cache.delete(k); };
+export async function loadGLBRetry(url, opts) {
   let last;
   for (let i = 0; i < RETRIES; i++) {
     try {
-      return await loadGLB(i ? `${url}?r=${i}` : url);
+      return await loadGLB(i ? `${url}?r=${i}` : url, opts);
     } catch (e) {
       last = e;
       console.warn(`Download falhou (tentativa ${i + 1} de ${RETRIES}):`, url, e && e.message);
@@ -218,7 +219,7 @@ export function rigFromGLB(gltf, { scale = 1, outline = 0.012 } = {}) {
       }
       // o glTF usa UV com origem no topo: texturas de canvas não podem ser invertidas
       for (const t of [tex, emissiveMap]) {
-        if (t) { t.flipY = false; t.needsUpdate = true; }
+        if (t && t.flipY) { t.flipY = false; t.needsUpdate = true; } // só na 1ª vez: antes cada cópia mandava as texturas de novo para a placa
       }
       const emissive = src.emissive && (src.emissive.r + src.emissive.g + src.emissive.b) > 0.01;
       const m = toon(tex ? 0xffffff : src.color, {

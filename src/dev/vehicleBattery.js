@@ -31,6 +31,7 @@ function bigNew(scene, before) {
 async function one(arenaId, C, place) {
   const g = window.__game;
   await preloadPveArena(arenaId);
+  await g.load([C.char, 'joui'], arenaId);
   const m = g.quick(C.char, 'joui', false, arenaId);
   const tgt = () => m.fighters[1];
   for (let i = 0; i < 4; i++) { g.step(48); await pause(0); } // ROUND → LUTE

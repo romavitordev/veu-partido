@@ -1,3 +1,5 @@
+import { abilityLabel } from './touchControls.js';
+import { t } from '../i18n/index.js';
 import { actionLabel } from './labels.js';
 
 // MODO TUTORIAL: ensina, passo a passo, os comandos do personagem escolhido contra um alvo parado (vida infinita,
@@ -106,7 +108,8 @@ export class TutorialMode {
       this.el.innerHTML = `<div class="t-card fin"><div class="t-top">TUTORIAL — ${this.f.def.name}</div><h3>TUTORIAL CONCLUÍDO!</h3><p>Você já conhece todos os golpes. Abra a pausa para repetir ou trocar de personagem.</p></div>`;
       return;
     }
-    const cmd = st.cmd.map((part) => (typeof part === 'string' && part.startsWith('@') ? `<kbd>${keyText(part.slice(1), src)}</kbd>` : part)).join(' ');
+    // no toque cada habilidade tem o próprio botão: mostra o nome dele em vez do comando do controle
+    const cmd = src === 'touch' && st.button ? `<kbd>${st.button}</kbd>` : st.cmd.map((part) => (typeof part === 'string' && part.startsWith('@') ? `<kbd>${keyText(part.slice(1), src)}</kbd>` : part)).join(' ');
     this.el.innerHTML = `<div class="t-card${done ? ' ok' : ''}">
       <div class="t-top">TUTORIAL — ${this.f.def.name}<span>${this.i + 1} / ${this.steps.length}</span></div>
       <div class="t-bar"><i style="width:${(this.i / this.steps.length) * 100}%"></i></div>
@@ -166,9 +169,9 @@ function buildSteps(def) {
   const tele = (def.abilities || []).find((a) => a.input === 'carga+jump');
   if (!tele) steps.push({ title: 'DASH LONGO', cmd: ['@carga', '+', '@jump'], text: 'Persegue o adversário de longe (gasta 10 de sanidade).', needs: ['dash:long'] });
   for (const a of def.abilities || []) {
-    steps.push({ title: a.name.toUpperCase(), cmd: comboCmd(a.input), text: a.description || '', needs: ['ability:' + a.id], heal: a.type === 'healOverTime' });
+    steps.push({ title: a.name.toUpperCase(), cmd: comboCmd(a.input), text: a.description || '', needs: ['ability:' + a.id], button: abilityLabel(a.name), heal: a.type === 'healOverTime' });
   }
-  steps.push({ title: `ESPECIAL: ${def.special.name.toUpperCase()}`, cmd: ['@carga', '→', '@carga', '→', '@physical'], text: 'Toque seguido, sem parar entre os botões (como no Storm). Custa 50 de sanidade (aqui a sanidade é infinita).', needs: ['special'] });
+  steps.push({ title: `ESPECIAL: ${def.special.name.toUpperCase()}`, cmd: ['@carga', '→', '@carga', '→', '@physical'], text: 'Toque seguido, sem parar entre os botões (como no Storm). Custa 50 de sanidade (aqui a sanidade é infinita).', needs: ['special'], button: t('hud.special') });
   return steps;
 }
 

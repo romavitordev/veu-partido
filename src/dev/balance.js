@@ -20,6 +20,7 @@ export async function runBalance({ fights = 4, maxTime = 150, ids = ROSTER.map((
   const total = ids.filter((a) => !attackers || attackers.includes(a)).reduce((n, a) => n + ids.filter((b) => b !== a && (!focus || a === focus || b === focus)).length, 0) * fights;
   const progress = { done: 0, total, last: '', stats, matrix, started: performance.now() };
   window.__balanceProgress = progress;
+  await g.load(ids, arena); // os modelos agora vêm sob demanda (models/needs.js)
   for (const a of ids) {
     if (attackers && !attackers.includes(a)) continue;
     for (const b of ids) {

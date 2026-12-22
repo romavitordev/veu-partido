@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.7.0';
+export const VERSION = '7.8.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,21 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.8.0',
+    date: '2026-12-22',
+    title: "Mais Leve e no Seu Bolso",
+    items: [
+      "CELULAR: A TELA NÃO CONGELA MAIS: Girar o celular durante a luta podia travar o jogo de vez. Resolvido.",
+      "CELULAR: O OUTRO LADO JOGÁVEL: Arraste o dedo na metade direita para girar a câmera, e agora há botões para interagir, travar a mira, abrir o mapa e pular as falas.",
+      "CELULAR: BOTÕES DO SEU JEITO: Em Opções, Botões na tela: tamanho, opacidade, lado (para canhotos) e velocidade da câmera. O joystick ficou mais preciso.",
+      "CELULAR: AS TELAS CABEM: Baú, cartas de nível, Taverna, Ferraria, fases, Torres, lojas, torneio, configurações e tutorial foram ajustados para a tela deitada, e os dois lutadores ficam livres dos botões.",
+      "CELULAR: TELA CHEIA: No primeiro toque o jogo pede tela cheia e deita a tela, e ela não apaga no meio da luta.",
+      "MAIS LEVE NO PC: Cada quadro custa menos à placa de vídeo: na vila de Santo Berço, menos da metade do tempo de antes.",
+      "ABRE MAIS RÁPIDO: O menu abre depois de baixar cerca de 9 MB, em vez de 165 MB. No celular, cada lutador só é baixado quando entra na luta; no PC, o resto chega em segundo plano.",
+      "LIMITE DE QUADROS: Nova opção em Gráficos, em 60 por padrão, para o computador não trabalhar à toa num monitor rápido. Se a máquina não der conta, a resolução baixa sozinha.",
+    ],
+  },
   {
     v: '7.7.0',
     date: '2026-12-22',

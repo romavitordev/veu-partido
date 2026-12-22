@@ -7,7 +7,7 @@
 // primeira vez ("ISSO NUNCA ACONTECE!") e o Deus do Medo traz o Outro Final: livre, ele pode ESCOLHER.
 // PROPOSTA de jogo (marcada): o elemento Medo, os números, as habilidades em cima da Visão e das correntes, o contra-ataque
 // "Eu Já Sabia", o especial e a Transformação em O DESASSOMBRADO (forms/jaser_desassombrado.js).
-import { JASER_GREEN } from '../models/jaserProps.js';
+import { JASER_GREEN } from '../config/shared.js';
 
 const GREEN = JASER_GREEN; // os olhos todos verdes
 const DARK = 0x2a1a24; // o rastro escuro da espada

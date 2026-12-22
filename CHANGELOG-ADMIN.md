@@ -1,5 +1,20 @@
 # Registro administrativo de alterações
 
+## v7.8.0 — Mais Leve e no Seu Bolso
+
+- Lançamento preparado em 2026-12-22. Pedido do dono: "o pc se esforça muito pra um jogo web" e "é quase impossível jogar num celular" (HUD, controles, desempenho e mecânicas).
+- Medido na GTX 1660 Super, 1920×1080, qualidade alta, tempo por quadro antes → depois (chamadas de desenho): Escola 8,3 → 5,1 ms (316 → 277); Santo Berço 12,5 → 5,2 ms (2629 → 212); Mansão de luta 8,3 → 4,8 ms (855 → 258); Acampamento 8,4 → 5,1 ms (1252 → 320); Mansão do Espreitador 6,4 → 5,5 ms (346 → 205). Em pixel ratio 1,5 a Escola foi de 16,0 para 5,9 ms.
+- Sombra de contato: o GTAOPass saiu; `render/contactAO.js` lê a profundidade já escrita, em meia resolução, 8 amostras.
+- Ritmo: `core/pacer.js` (limite de 60 por padrão, opção Limite de quadros) e `render/adaptive.js` (resolução automática, só quando não dá conta).
+- Abertura: de 158 arquivos / 165 MB para 37 arquivos / 8,8 MB. Os lutadores vêm com a luta (`models/needs.js`, `ensureModels`); no PC o resto chega depois, no celular não. Retratos e prévias agora são imagens prontas (`public/retratos`, `public/previas`): **rodar `src/dev/bakeImages.js` quando um modelo mudar**.
+- Celular: malhas simplificadas (`models/lite.js`) e modelos soltos entre lutas (`trimModels`).
+- Bug grave: `fitLabel` entrava em laço infinito quando a letra máxima nascia abaixo de 7,5 px (tela em pé ou estreita): a página congelava ao girar o celular na luta. Já existia na v7.7.0. Agora em `ui/fitLabel.js`, com teste.
+- Outro Lado no toque: antes não havia como girar a câmera, interagir, travar a mira nem abrir o mapa.
+- `CameraRig.frameForThumbs` só mexe na janela da projeção; a simulação e a partida online não mudam. Celular segue SEM vibração (decisão do dono, 2026-11-15).
+- Verificado: 204 testes, roteiro de fumaça (7 fases e uma luta) sem erro, telas em 640×320, 667×375, 760×350, 844×390 e em pé. Não testado: celular de verdade, online entre dois aparelhos.
+- Build: `modelos` e `personagens` se importavam em círculo (já antes, sem quebrar); com `needs.js` o jogo publicado não abria. As constantes comuns foram para `config/shared.js`, os pedaços `base` e `idiomas` são novos, e o plugin `sem-circulo` (vite.config.js) para o build se voltar a acontecer. **Abrir sempre a build (`arena-dist`) antes de lançar.**
+- `npm run smoke` não abre nesta máquina: `node_modules/playwright-core/lib/coreBundle.js` está com 0 bytes. O roteiro foi rodado dentro da página.
+
 ## v7.7.0 — A Mansão Endiabrada
 
 - Lançada em 2026-12-22. Pedido do dono: legendas das fitas, falas mudas, itens do TODO, melhorar as fases do Outro Lado, o Estrangeiro e os mobs ruins, e o bug dos mobs que rastejam. Lançada com o dono ausente, a pedido dele.

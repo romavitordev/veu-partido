@@ -32,6 +32,7 @@ export const T = {
     const b = f.moveBasis();
     return [wx * b.right.x + wz * b.right.z, wx * b.forward.x + wz * b.forward.z];
   },
+  // antes: await __game.load([p1, p2]) (os modelos vêm sob demanda)
   setup(p1, p2, dist = 1.5) {
     const m = window.__game.quick(p1, p2);
     T.set(0);

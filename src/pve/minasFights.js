@@ -26,6 +26,7 @@
 // A DIFICULDADE: os avisos (bote, sucção, golpe de fúria) duram mais no Fácil e menos no Difícil em diante (warnMult de
 // pve/dungeons.js PVE_DIFFICULTIES). Tudo roda dentro da simulação (lockstep: o mesmo nos dois computadores online).
 // PROPOSTA: todos os números e as falas (paráfrases do ep. 13, não citações).
+import { deviceOf } from '../ui/labels.js';
 import * as THREE from 'three';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { tPhrase } from '../i18n/index.js';
@@ -428,7 +429,7 @@ export class MinasCutscene {
     const said = lines.map((l) => ({ ...this.d.speakerOf(l.who), text: tm(l.text) }));
     this.d.audio.preloadVoices(said);
     this.box = new DialogueBox(this.d.hud.root, said, {
-      source: this.d.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
+      source: deviceOf(this.d.player.input?.source),
       onLine: (l) => { this.d.audio.play('select', { volume: 0.5 }); this.d.audio.sayLine(l); },
       noClick: !!this.d.net,
     });

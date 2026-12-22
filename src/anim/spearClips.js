@@ -15,7 +15,8 @@
 // para a FRENTE (a ponta um pouco para cima, na altura do peito do adversário) e o braço do escudo cruzado na frente
 // do peito. A torção do ombro e o giro da pegada foram achados numericamente (eixo X da mão de lado; ponta ≈ (0,08,
 // 0,17, 1)) e conferidos renderizados de frente, de lado e de três-quartos.
-export const SPEAR_REST = 0.48; // a guarda: a haste deitada para a frente, a ponta um pouco para cima
+import { SPEAR_REST } from '../config/shared.js';
+export { SPEAR_REST };
 
 export function addSpearClips(CLIPS, k, GUARD) {
   const G = { ...GUARD, h: -0.1, hip: [0, -0.45, 0], sp: [0.12, 0.3, 0], hd: [0, -0.25, 0], sL: [-0.7, -0.3, 0], eL: [-0.9, 0, 0], sR: [-0.2, 0.2, -0.1], eR: [-1.0, 0, 0], lL: [-0.35, 0, 0.14], kL: [0.45, 0, 0], lR: [0.3, 0, -0.14], kR: [0.4, 0, 0] };

@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
-import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { ContactAO } from './contactAO.js';
 import { gfxProfile, SETTINGS } from '../config/settings.js';
 import { NEUTRAL } from './grade.js';
 
@@ -15,9 +15,8 @@ import { NEUTRAL } from './grade.js';
 // tom e do sRGB no desenho direto) passava a ser misturada antes deles — o Santo Berço e os mapas de névoa densa
 // ficavam lavados (+35% de brilho médio). O alvo é marcado como `isXRRenderTarget` com `colorSpace` sRGB, o único
 // jeito do WebGLRenderer aplicar tom e sRGB nos materiais fora da tela; os passes depois só leem e escrevem os valores.
-// 1b) SOMBRA DE CONTATO (GTAO, só na qualidade alta; pedido do dono 2026-11-15 "gráficos primeiro"): escurece os cantos
-//     e onde as coisas se encostam (pés no chão, caixas na parede), o que dá volume aos modelos low-poly. Roda em meia
-//     resolução; efeitos transparentes, céu e partículas ficam fora (senão ganhavam um halo escuro).
+// 1b) SOMBRA DE CONTATO (render/contactAO.js, só na qualidade alta; dono 2026-11-15 "gráficos primeiro"): escurece os cantos e
+//     onde as coisas se encostam, o que dá volume aos modelos. Lê a profundidade da própria cena; o passe 3 a multiplica.
 // Qualidade (OPÇÕES › gráficos): alta = tudo; média = bloom em meia resolução; baixa = desligado (desenha direto).
 // EFEITOS DE TELA REDUZIDOS (SETTINGS.reduceFx) corta a aberração e os pulsos.
 
@@ -32,6 +31,8 @@ const ScreenShader = {
     contrast: { value: 1 },
     gain: { value: new THREE.Vector3(1, 1, 1) },
     lift: { value: new THREE.Vector3(0, 0, 0) },
+    tAO: { value: null }, // a sombra de contato (render/contactAO.js)
+    aoOn: { value: 0 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -45,6 +46,8 @@ const ScreenShader = {
     uniform float contrast;
     uniform vec3 gain;
     uniform vec3 lift;
+    uniform sampler2D tAO;
+    uniform float aoOn;
     varying vec2 vUv;
     void main() {
       vec2 d = vUv - 0.5;
@@ -56,6 +59,7 @@ const ScreenShader = {
         c.r = texture2D(tDiffuse, vUv + off).r;
         c.b = texture2D(tDiffuse, vUv - off).b;
       }
+      if (aoOn > 0.0) c.rgb *= mix(1.0, texture2D(tAO, vUv).r, aoOn);
       // a gradação do mapa: o calor da luz, a cor do escuro, o contraste e a saturação
       c.rgb = c.rgb * gain + lift * (1.0 - c.rgb);
       c.rgb = (c.rgb - 0.5) * contrast + 0.5;
@@ -81,33 +85,16 @@ export const MOOD = {
 const TMP = new THREE.Color();
 const TMPV = new THREE.Vector3();
 
-// parâmetros da sombra de contato (metros do mundo; a escala do jogo é 1 = 1 m)
-export const AO = { radius: 0.6, thickness: 1.2, distanceExponent: 1.4, distanceFallOff: 1, scale: 1, samples: 12, intensity: 0.9, resolution: 0.5 };
-
-// o GTAO só olha o que é sólido: some com o transparente que não escreve profundidade (efeitos), o céu (lado de dentro)
-// e os sprites, além dos pontos e linhas que ele já tira
-class ContactAO extends GTAOPass {
-  _overrideVisibility() {
-    const cache = this._visibilityCache;
-    this.scene.traverse((o) => {
-      if (!o.visible) return;
-      let hide = o.isPoints || o.isLine || o.isLine2 || o.isSprite;
-      if (!hide && o.isMesh && o.material) {
-        const m = Array.isArray(o.material) ? o.material[0] : o.material;
-        hide = !!m && ((m.transparent && (m.depthWrite === false || m.opacity < 0.6)) || m.side === THREE.BackSide || o.userData.noAO);
-      }
-      if (hide) { o.visible = false; cache.push(o); }
-    });
-  }
-}
-
 export class PostFX {
   constructor(renderer) {
     this.renderer = renderer;
     this.composer = null;
     this.level = null;
+    this.aoAllowed = true; // render/adaptive.js desliga quando o aparelho não dá conta
     this.cur = { vignette: MOOD.base.vignette, aberration: 0, bloom: MOOD.base.bloom, tint: new THREE.Color(0), sat: 1, contrast: 1, gain: new THREE.Vector3(1, 1, 1), lift: new THREE.Vector3() };
   }
+
+  profile() { return gfxProfile(); } // para o medidor (dev/bench.js)
 
   // liga/desliga e ajusta à qualidade atual; devolve se está ativo
   sync() {
@@ -120,6 +107,7 @@ export class PostFX {
     const r = this.renderer;
     const size = r.getSize(new THREE.Vector2());
     const rt = new THREE.WebGLRenderTarget(size.x, size.y, { type: THREE.HalfFloatType, samples: G.antialias ? 4 : 0 });
+    if (G.ao) rt.depthTexture = new THREE.DepthTexture(size.x, size.y); // lida pela sombra de contato (ContactAO)
     this.composer = new EffectComposer(r, rt);
     // a cena sai com tom e sRGB como na tela (ver o topo do arquivo)
     for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) {
@@ -130,11 +118,20 @@ export class PostFX {
     const res = level === 'full' ? size.clone() : size.clone().multiplyScalar(0.5);
     this.bloom = new UnrealBloomPass(res, MOOD.base.bloom, 0.45, 0.82);
     this.screen = new ShaderPass(ScreenShader);
+    this.screen.uniforms.aoOn.value = 0;
     this.composer.addPass(this.renderPass);
-    this.ao = null;
-    this.wantAO = !!G.ao; // o GTAO precisa da câmera para nascer: é criado no primeiro render (ensureAO)
+    this.ao = G.ao ? new ContactAO() : null;
+    if (this.ao) this.composer.addPass({
+      enabled: true, needsSwap: false, renderToScreen: false, setSize() {}, dispose() {},
+      render: (rr, writeBuffer, readBuffer) => {
+        const on = this.aoAllowed && readBuffer.depthTexture;
+        this.screen.uniforms.aoOn.value = on ? 1 : 0;
+        if (on) this.ao.render(rr, this.renderPass.camera, readBuffer.depthTexture);
+      },
+    });
     this.composer.addPass(this.bloom);
     this.composer.addPass(this.screen); // o último: escreve na tela
+    if (this.ao) this.screen.uniforms.tAO.value = this.ao.texture;
     this.setSize(size.x, size.y);
     return true;
   }
@@ -143,20 +140,9 @@ export class PostFX {
     if (!this.composer) return;
     this.composer.setPixelRatio(this.renderer.getPixelRatio());
     this.composer.setSize(w, h);
-    if (this.level === 'light') this.bloom.setSize(w * 0.5, h * 0.5);
-    if (this.ao) { const pr = this.renderer.getPixelRatio(); this.ao.setSize(Math.round(w * pr * AO.resolution), Math.round(h * pr * AO.resolution)); }
-  }
-
-  // cria a sombra de contato com a cena e a câmera de agora (e refaz quando a câmera muda: luta nova, modo Explorar)
-  ensureAO(scene, camera) {
-    if (this.ao && this.ao.camera === camera) { this.ao.scene = scene; return; }
-    if (this.ao) { this.composer.removePass(this.ao); this.ao.dispose(); }
-    const size = this.renderer.getDrawingBufferSize(new THREE.Vector2());
-    this.ao = new ContactAO(scene, camera, Math.round(size.x * AO.resolution), Math.round(size.y * AO.resolution), undefined, {
-      radius: AO.radius, thickness: AO.thickness, distanceExponent: AO.distanceExponent, distanceFallOff: AO.distanceFallOff, scale: AO.scale, samples: AO.samples, screenSpaceRadius: false,
-    }, { lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 8 });
-    this.ao.blendIntensity = AO.intensity;
-    this.composer.insertPass(this.ao, 1); // logo depois da cena, antes do bloom
+    // o brilho é um borrão: na resolução da página (não na do aparelho), igual em qualquer tela
+    this.bloom.setSize(...(this.level === 'light' ? [w * 0.5, h * 0.5] : [w, h]));
+    if (this.ao) { const pr = this.renderer.getPixelRatio(); this.ao.setSize(w * pr, h * pr); }
   }
 
   // mood: um dos MOOD (ou mistura já calculada); kick: 0..1 de pulso de impacto (o tremor da câmera)
@@ -176,7 +162,6 @@ export class PostFX {
     c.lift.lerp(TMPV.fromArray(grade.lift), k);
     this.renderPass.scene = scene;
     this.renderPass.camera = camera;
-    if (this.wantAO) this.ensureAO(scene, camera);
     this.bloom.strength = c.bloom;
     const u = this.screen.uniforms;
     u.vignette.value = c.vignette;

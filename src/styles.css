@@ -1063,7 +1063,7 @@ body.touch-ui .dmg small, body.touch-ui .dmg i { font-size: 13px; }
 #touch .c-sp.used .s { font: 800 calc(8px * var(--k)) Inter, sans-serif; }
 #touch .c-sp.team { border-color: #fff2c8; background: rgba(110, 70, 10, .75); box-shadow: 0 0 16px #ffd84a; animation: tAwake .7s ease-in-out infinite alternate; }
 /* pausa: pequena, no alto, ao lado do relógio (entre ele e a barra do P2) */
-#touch .b-pause { width: 34px; height: 30px; top: max(8px, env(safe-area-inset-top)); left: calc(50% + 28px); font-size: 12px; border-radius: 8px; opacity: .8; }
+#touch .b-pause { width: 34px; height: 30px; top: max(8px, env(safe-area-inset-top)); left: calc(50% + 42px); font-size: 12px; border-radius: 8px; opacity: .8; }
 /* equipe (2 contra 2): assistência (nome de quem vem) + troca, à esquerda, abaixo da HUD */
 #touch .t-team { display: none; position: absolute; left: max(12px, env(safe-area-inset-left)); top: 30%; gap: 6px; pointer-events: none; }
 #touch.team .t-zone { top: calc(30% + 46px); } /* a zona do joystick começa abaixo das assistências */
@@ -2972,4 +2972,141 @@ body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
   #pvehud .pv-tv-who figcaption { margin: 0; flex: 1; text-align: left; }
   #pvehud .pv-tv-say { font-size: 14px; min-height: 0; }
   #pvehud .pv-tv-say::before { display: none; }
+}
+
+/* ---------------- CELULAR (v7.8.0): botões do Outro Lado, falas e telas baixas ---------------- */
+#touch .tb { opacity: var(--ta, 1); }
+#touch .t-back, #touch .t-fullscreen, #touch .t-skip { opacity: 1; }
+#touch .tb small { font-size: max(9px, calc(8.5px * var(--k))); }
+#touch .abil.nocost, #touch .ring.nocost, #touch .team-sw.nocost { opacity: calc(.45 * var(--ta, 1)); }
+/* a metade livre gira a câmera (só com câmera livre) */
+#touch .t-look { display: none; position: absolute; left: 44%; right: 0; top: 0; bottom: 0; pointer-events: auto; touch-action: none; }
+#touch.pve .t-look { display: block; }
+#touch .b-pve, #touch .b-use { display: none; }
+#touch.pve .b-pve { display: flex; width: 42px; height: 38px; top: max(6px, env(safe-area-inset-top)); border-radius: 10px; font-size: 19px; }
+#touch.pve .b-pause { width: 42px; height: 38px; top: max(6px, env(safe-area-inset-top)); left: calc(50% - 21px); border-radius: 10px; }
+#touch .b-map { left: calc(50% - 71px); }
+#touch .b-lock { left: calc(50% + 29px); }
+#touch .b-lock.ready { color: #f2c230; border-color: #f2c230; background: rgba(60,44,6,.7); }
+#touch.pve .b-use.show { display: flex; left: 50%; bottom: max(34px, calc(env(safe-area-inset-bottom) + 28px)); transform: translateX(-50%); min-width: 104px; max-width: 24vw; min-height: 48px; padding: 6px 14px; border-radius: 24px;
+  border-color: #f2c230; background: rgba(50,36,6,.86); color: #ffe39a; font-size: 13px; line-height: 1.15; text-align: center; animation: tAwake .8s ease-in-out infinite alternate; }
+#touch .t-skip { display: none; top: max(12px, env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); min-width: 84px; height: 44px; padding: 0 14px; border-radius: 12px; font-size: 13px; letter-spacing: .08em; background: rgba(14,10,20,.8); }
+#touch.talking .t-skip { display: flex; }
+#touch.picking .t-fight { display: none; }
+body.touch-ui #dialoguebox .dl-keys { display: none; }
+body.touch-ui #dialoguebox { bottom: max(14px, env(safe-area-inset-bottom)); width: min(700px, 90vw); }
+@media (max-height: 520px) {
+  #dialoguebox .dl-face { width: 66px; height: 84px; }
+  #dialoguebox .dl-name { font-size: 22px; }
+  #dialoguebox .dl-text { font-size: 16px; }
+}
+/* canhoto: tudo espelhado */
+#touch.mirror .t-zone { left: auto; right: 0; }
+#touch.mirror .stick { left: auto; right: max(20px, env(safe-area-inset-right)); }
+#touch.mirror .t-look { left: 0; right: 44%; }
+#touch.mirror .t-right { right: auto; left: env(safe-area-inset-left, 0px); }
+#touch.mirror .t-team { left: auto; right: max(12px, env(safe-area-inset-right)); }
+body.touch-ui.touch-mirror #pvehud .pv-top { left: auto; right: max(12px, env(safe-area-inset-right)); top: calc(max(6px, env(safe-area-inset-top)) + 92px); text-align: right; }
+/* o estado da mira já está no botão ◎; as tarefas saem de baixo das habilidades e vão para a coluna do objetivo */
+body.touch-ui #pvehud .pv-lock { display: none; }
+body.touch-ui #pvetasks { right: auto; left: max(10px, env(safe-area-inset-left)); top: calc(max(6px, env(safe-area-inset-top)) + 136px); width: min(200px, 30vw); max-height: min(78px, 22vh); }
+body.touch-ui.touch-mirror #pvetasks { left: auto; right: max(10px, env(safe-area-inset-right)); }
+body.touch-ui #pvehud .pv-hint { top: 52px; padding: 6px 12px; max-width: min(44vw, 520px); }
+
+/* TELAS BAIXAS: a seta e a tela cheia ficam nos cantos de cima — os títulos começam depois delas */
+@media (max-height: 520px) {
+  .screen > .menu:not(.lan) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  #config .opt.cfg { min-width: 0; gap: 10px; justify-content: space-between; }
+  body.touch-capable #stage .stitle { left: max(74px, calc(env(safe-area-inset-left) + 66px)); font-size: 32px; }
+  body.touch-capable .pve-hub { padding: 8px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left)); }
+  body.touch-capable .pve-hub .ph-top { padding: 4px 58px 0 58px; align-items: center; min-height: 48px; }
+  .pve-hub .ph-wrap { gap: 8px; }
+  .pve-hub h1, .pve-choice h1, .pve-choice:has(.pc-grid button.pic) h1 { font-size: 34px; }
+  .pve-hub .ph-top small { font-size: 9px; }
+  .pve-hub .ph-coins { padding: 5px 10px; } .pve-hub .ph-coins b { font-size: 20px; } .pve-hub .ph-coins small { font-size: 10px; } .pve-hub .ph-coins i { font-size: 15px; }
+  .pve-hub .ph-card { padding: 10px 14px; } .pve-hub .ph-card img { width: 64px; height: 64px; }
+  .pve-hub .ph-run b { font-size: 16px; } .pve-hub .ph-main { padding: 10px 18px; font-size: 22px !important; }
+  .pve-hub .ph-grid button { padding: 9px 12px; }
+  .pve-hub .ph-sm button { min-height: 36px; padding: 6px 14px; }
+  .pve-choice .pc-sub { font-size: 12px; line-height: 1.3; margin: 0; }
+  .pve-choice:has(.pc-grid button.pic) .pc-sub { display: none; }
+  .pve-choice .pc-grid button { min-height: 58px; padding: 9px 12px; }
+  .pve-choice .pc-grid i { min-width: 40px; height: 40px; } .pve-choice .pc-grid b { font-size: 21px; } .pve-choice .pc-grid small { font-size: 12px; line-height: 1.25; }
+  .screen.pve-choice .pc-grid button.pic figure { aspect-ratio: 3 / 1; }
+  /* o menu da tentativa: a coluna do agente vira uma linha e o resto da altura é da lista */
+  body.touch-capable .pve-runmenu { padding: 6px max(8px, env(safe-area-inset-right)) 6px max(8px, env(safe-area-inset-left)); }
+  body.touch-capable .pve-runmenu .rm-panel { display: flex; flex-direction: column; height: 100%; }
+  body.touch-capable .pve-runmenu .rm-agent { flex: none; flex-direction: row; align-items: center; gap: 14px; padding: 6px 60px; border-right: 0; min-height: 46px; }
+  body.touch-capable .pve-runmenu .rm-who small, body.touch-capable .pve-runmenu .rm-stats, body.touch-capable .pve-runmenu .rm-facts { display: none; }
+  body.touch-capable .pve-runmenu .rm-who b { font-size: 24px; white-space: nowrap; }
+  body.touch-capable .pve-runmenu .rm-lv { flex: 1; }
+  body.touch-capable .pve-runmenu .rm-main { flex: 1 1 auto; }
+  body.touch-capable .pve-runmenu header { padding: 4px 12px 0; } body.touch-capable .pve-runmenu nav button { font-size: 18px; padding: 7px 14px 5px; }
+  body.touch-capable .pve-runmenu .rm-body { padding: 8px 12px; gap: 8px; }
+  body.touch-capable .pve-runmenu .rm-detail { min-height: 0; padding: 8px 10px; order: 9; }
+  body.touch-capable .pve-runmenu .rm-detail .big { width: 40px; height: 40px; font-size: 26px; }
+  body.touch-capable .pve-runmenu .rm-detail p { font-size: 12px; line-height: 1.3; }
+  body.touch-capable .pve-runmenu .rm-keys { display: none; }
+  body.touch-capable .pve-runmenu footer { padding: 4px 12px; }
+}
+
+/* a Ferraria no toque: só ATAQUE e o anel, e a bigorna sai de baixo deles */
+#touch.forging .t-zone, #touch.forging .t-look, #touch.forging .t-abils, #touch.forging .c-sp, #touch.forging .b-pve, #touch.forging .b-use, #touch.forging .t-team, #touch.forging .b-pause { display: none !important; }
+body.touch-ui #pvehud .pv-forge { padding-right: calc(230px + env(safe-area-inset-right, 0px)); }
+body.touch-ui.touch-mirror #pvehud .pv-forge { padding-right: 12px; padding-left: calc(230px + env(safe-area-inset-left, 0px)); }
+body.touch-ui #pvehud .pv-tavern:not(.pv-forge) .pv-tv-hint { display: none; }
+body.touch-ui .dmg.p2 { right: 37vw; }
+body.touch-ui.touch-mirror .dmg.p1 { left: 37vw; } body.touch-ui.touch-mirror .dmg.p2 { right: 21vw; }
+@media (max-height: 520px) {
+  /* o baú: os itens à esquerda, a descrição e o OK à direita — sem rolar */
+  #pvehud .pv-cs { width: min(620px, 92vw); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto; gap: 8px 16px; padding: 14px 16px; align-items: center; }
+  #pvehud .pv-cs-title { grid-column: 1 / -1; text-align: center; }
+  #pvehud .pv-cs-items { grid-column: 1; grid-row: 2 / 4; height: 176px; }
+  #pvehud .pv-cs-chest { grid-column: 1; grid-row: 3; justify-self: center; align-self: end; margin: 0; }
+  #pvehud .pv-cs-info { grid-column: 2; grid-row: 2; } #pvehud .pv-cs-ok { grid-column: 2; grid-row: 3; justify-self: stretch; min-height: 46px; }
+  #pvehud .pv-cs-hint { display: none; }
+  /* subiu de nível: as cartas lado a lado */
+  #pvehud .pv-choose .pv-panel { width: min(860px, calc(100% - 20px)); max-height: calc(100% - 12px); padding: 10px 14px; gap: 6px; }
+  #pvehud .pv-choose .pv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
+  #pvehud .pv-choose .pv-card { flex-direction: column; align-items: flex-start; gap: 6px; padding: 10px; }
+  #pvehud .pv-choose .pv-card > i { width: 34px; height: 34px; font-size: 17px; }
+  #pvehud .pv-choose .pv-card > div > b { flex-wrap: wrap; gap: 3px 6px; font-size: 14px; }
+  #pvehud .pv-choose .pv-card b u { margin-right: 0; }
+  /* a Taverna e a Ferraria: moldura menor, tudo na altura da tela */
+  #pvehud .pv-tv { grid-template-columns: 128px minmax(0, 1fr); gap: 12px; }
+  #pvehud .pv-tv-frame { border-width: 4px; } #pvehud .pv-tv-who b { font-size: 14px; } #pvehud .pv-tv-who small { font-size: 8px; letter-spacing: .12em; }
+  #pvehud .pv-tv-side { gap: 7px; } #pvehud .pv-tv-say { padding: 8px 12px; font-size: 13px; line-height: 1.35; min-height: 0; }
+  #pvehud .pv-tv-board { padding: 8px 10px 6px; border-width: 5px; } #pvehud .pv-tv-menu { margin-bottom: 3px; font-size: 11px; }
+  #pvehud .pv-tv-item { padding: 5px 8px; min-height: 40px; } #pvehud .pv-tv-item > i { width: 30px; height: 30px; font-size: 16px; } #pvehud .pv-tv-item b { font-size: 14px; } #pvehud .pv-tv-item.bye { margin-top: 3px; }
+  #pvehud .pv-fg-anvil { padding: 24px 12px 12px; border-width: 4px; gap: 10px; } #pvehud .pv-fg-key { width: 78px; height: 78px; }
+  /* carrossel das fases: o cartão cabe inteiro entre o título e os pontos */
+  .pve-choice .pc-stage { height: calc(100dvh - 118px); min-height: 190px; }
+  .screen.pve-choice .pc-grid.pc-carousel button.pic { width: min(440px, 58vw, calc((100dvh - 196px) * 2.35)); padding: 0 14px 8px; }
+  .screen.pve-choice .pc-grid.pc-carousel button.pic figure { aspect-ratio: 21 / 9; flex-basis: calc(100% + 28px); margin: 0 -14px 2px; }
+  .pve-choice .pc-carousel .pc-chains { aspect-ratio: 21 / 9; }
+  .pve-choice .pc-grid.pc-carousel button.pic i { min-width: 32px; height: 32px; font-size: 16px; }
+  .pve-choice .pc-dots { margin-top: 0; }
+}
+/* no carrossel e nas cartas, a seta de cima já volta: as dicas de teclado e o botão repetido saem */
+body.touch-ui #pvehud .pv-choose .pv-panel > small:last-child { display: none; }
+@media (max-height: 520px) { body.touch-capable .pve-choice:has(.pc-carousel) .ph-foot { display: none; } }
+
+/* TUTORIAL no toque: uma faixa fina sob o placar — a luta fica à vista */
+body.touch-ui #tutorial-panel { top: 74px; width: min(46vw, 400px); }
+body.touch-ui #tutorial-panel .t-card { padding: 5px 12px 6px; background: rgba(12, 8, 20, .8); }
+body.touch-ui #tutorial-panel .t-top { font-size: 9px; } body.touch-ui #tutorial-panel .t-bar { height: 3px; margin: 3px 0; }
+body.touch-ui #tutorial-panel h3 { display: inline; font-size: 15px; margin: 0 8px 0 0; } body.touch-ui #tutorial-panel .t-cmd { display: inline; font-size: 13px; }
+body.touch-ui #tutorial-panel p { margin-top: 3px; font-size: 11px; line-height: 1.25; } body.touch-ui #tutorial-panel .t-hint { display: none; }
+body.touch-ui #tsetup .ts-hint { display: none; }
+@media (max-height: 520px) {
+  body.touch-capable #tsetup { padding: 10px 66px 16px; }
+  body.touch-capable #towers { justify-content: flex-start; overflow-y: auto; gap: 8px; padding: 12px 66px; }
+  body.touch-capable #towers h2 { font-size: 30px; }
+  body.touch-capable #towers .tws-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  body.touch-capable #towers .tws-card { padding: 6px 4px 7px; gap: 2px; text-align: center; } body.touch-capable #towers .tws-art { width: 54px; } body.touch-capable #towers .tws-card small, body.touch-capable #towers .tws-card em { font-size: 9.5px; line-height: 1.2; }
+  body.touch-capable .pve-unlock .pt-wrap { width: min(820px, calc(100% - 132px)); }
+  body.touch-capable .pve-tree .pt-head h2 { font-size: 24px; line-height: 1; }
+  body.touch-capable .pve-shop .pt-head { padding-right: 52px; }
+  body.touch-capable .pve-shop .ps-sign { display: none; }
+  body.touch-capable .pve-shop .ps-clerk .pt-say { position: fixed; left: 68px; top: 8px; width: calc(100vw - min(560px, 100vw - var(--clerk) - var(--cx) - 40px) - 100px); padding: 6px 9px; font-size: 11.5px; line-height: 1.25; }
 }

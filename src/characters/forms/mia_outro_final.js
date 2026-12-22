@@ -3,7 +3,7 @@
 // fim do round. Depois de apagada da Realidade e trazida de volta pelo Lupi na Imersão, volta com as duas MECHAS
 // BRANCAS no cabelo e o INTERVENTUS — a espada preta de sombras do Calisto que aparece e some em pleno ar (models/miaProps.js).
 import base from '../mia.js';
-import { LANTERN_GREEN } from '../../models/miaProps.js';
+import { LANTERN_GREEN } from '../../config/shared.js';
 
 const SHADOW = 0x6a3a9a;
 const CROW = 0xb82a20;

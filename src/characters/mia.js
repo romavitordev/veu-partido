@@ -20,7 +20,7 @@
 // Wiki "Lupi": husky siberiano cruzado com vira-lata, branco e marrom, orelhas pontudas; MEDROSO com o paranormal.
 // PROPOSTA de jogo (marcada): o elemento, os números, o que cada luz faz NA LUTA (envelhecer = lento e frágil), o
 // Déjà Vu devolvendo parte da vida e a coreografia dos especiais.
-import { LANTERN_GREEN, RADIO_BLUE } from '../models/miaProps.js';
+import { LANTERN_GREEN, RADIO_BLUE } from '../config/shared.js';
 
 const CROW = 0xb82a20; // o vermelho do pé de cabra (o rastro do golpe)
 const UV = 0x8a4dff; // a luz UV

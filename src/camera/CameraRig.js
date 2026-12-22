@@ -74,6 +74,8 @@ function follow(from, to, dt) {
   if (d > max) to.lerpVectors(from, to, Math.max(max / d, Math.min(1, dt * 12)));
 }
 
+const THUMB_SHIFT = { duel: 0.09, chase: 0.05, margin: 0.9 }; // fração da largura que a cena desliza; margem em metros
+
 export class CameraRig {
   constructor(camera, world) {
     this.camera = camera;
@@ -170,11 +172,29 @@ export class CameraRig {
     // viravam NaN — os lutadores sumiam da arena (posição NaN) para sempre. Usa 16:9 enquanto não houver tamanho.
     const asp = Number.isFinite(this.camera.aspect) && this.camera.aspect > 0 ? this.camera.aspect : 16 / 9;
     const hfov = 2 * Math.atan(Math.tan(vfov / 2) * asp);
-    const fitW = (sep / 2 + CAMERA_CFG.margin) / Math.tan(hfov / 2);
+    // no celular os dedos cobrem a borda: um pouco mais de folga dos lados (não na partida online, onde a distância
+    // entra na conta da câmera dos dois aparelhos)
+    const thumbs = !this.world.netplay && typeof document !== 'undefined' && document.body.classList.contains('touch-ui') ? THUMB_SHIFT.margin : 0;
+    const fitW = (sep / 2 + CAMERA_CFG.margin + thumbs) / Math.tan(hfov / 2);
     const vert = Math.abs(a.pos.y - b.pos.y);
     const big = Math.max(a.size || 1, b.size || 1);
     const fitH = (vert / 2 + 1.6 * big) / Math.tan(vfov / 2);
     return clamp(Math.max(fitW, fitH), CAMERA_CFG.minDistance, CAMERA_CFG.maxDistance);
+  }
+
+  // CELULAR: os botões cobrem um lado da tela, então a imagem desliza para o lado do joystick e os dois lutadores ficam
+  // no pedaço livre. É só a janela da projeção (setViewOffset): posição, giro e a direção do controle não mudam, e a
+  // partida online continua igual nos dois aparelhos. Em cinemática e menu volta ao centro.
+  frameForThumbs(dt, snap) {
+    const cam = this.camera;
+    const cls = typeof document !== 'undefined' ? document.body.classList : null;
+    const on = cls && cls.contains('touch-ui') && !this.shots && !cls.contains('pve-talking');
+    const want = on ? (this.chase ? THUMB_SHIFT.chase : THUMB_SHIFT.duel) * (cls.contains('touch-mirror') ? -1 : 1) : 0;
+    const cur = this.thumb || 0;
+    this.thumb = snap ? want : cur + (want - cur) * Math.min(1, dt * 4);
+    if (Math.abs(this.thumb) < 0.001) { if (cam.view && cam.view.enabled) cam.clearViewOffset(); return; }
+    const a = Number.isFinite(cam.aspect) && cam.aspect > 0 ? cam.aspect : 16 / 9;
+    cam.setViewOffset(a, 1, this.thumb * a, 0, a, 1);
   }
 
   // o chão de referência da câmera (v6.5.0, dono: "a câmera bate no teto e fica tudo preto quando pula de uma plataforma
@@ -300,6 +320,7 @@ export class CameraRig {
     // cortada e dava para ver através dela (pedido do dono, 2026-11-06). Fora dela, 0,7 (os móveis colados não tapam a luta)
     const wantNear = this.chase ? CHASE_CFG.near : 0.7;
     if (cam.near !== wantNear) cam.near = wantNear;
+    this.frameForThumbs(dt, snap);
     cam.updateProjectionMatrix();
     if (!this.noOcclusion) this.updateOcclusion(fighters, dt); // a 2ª câmera do coop não mexe nas paredes (a 1ª cuida)
 

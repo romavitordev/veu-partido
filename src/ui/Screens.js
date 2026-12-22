@@ -1177,6 +1177,9 @@ const TIP_COUNT = 6; // tip.1 … tip.6 nos arquivos de idioma
 
 export class LoadingScreen {
   constructor(root, { p1, p2, pvePlayers = null, arena, cpu, portraits, thumb = null, mode = cpu ? 'cpu' : 'pvp', tips = [] }) {
+    const solo = !p1; // EXPLORAR: só o cenário baixando, ninguém a apresentar
+    p1 = p1 || { id: '', name: '', color: '#a46bff' };
+    p2 = p2 || p1;
     const slots = (MODES[mode] || MODES.pvp).slots;
     const playerPortrait = (def) => portraits[def.id] || `${import.meta.env.BASE_URL}sobre/elenco/${encodeURIComponent(def.id)}.webp`;
     const opponentPortrait = portraits[p2.id];
@@ -1194,11 +1197,11 @@ export class LoadingScreen {
     this.el = el(root, 'screen', 'loading', `
       <div class="ld-bg"${thumb ? ` style="background-image:url('${thumb}')"` : ''}></div>
       <div class="ld-tint" style="--c1:${p1.color};--c2:${p2.color}"></div>
-      <div class="vs ${pvePlayers && pvePlayers.length > 1 ? 'pve-coop-vs' : ''}">
+      ${solo ? '' : `<div class="vs ${pvePlayers && pvePlayers.length > 1 ? 'pve-coop-vs' : ''}">
         ${leftSide}
         <div class="vstext">VS</div>
         <div class="side r" style="--c:${p2.color}"><img${opponentPortrait ? ` src="${opponentPortrait}"` : ''} class="${opponentPortrait ? '' : 'portrait-placeholder'}" alt="${esc(p2.name)}"><b>${p2.name}</b><small>${slots[1]}</small></div>
-      </div>
+      </div>`}
       <div class="arena-name">${arena.name}</div>
       <div class="bar"><div class="fill"></div></div>
       <div class="ld-pct">0%</div>

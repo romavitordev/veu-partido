@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { loadGLBRetry } from '../models/glbRig.js';
+import { loadGLBRetry, forgetGLB } from '../models/glbRig.js';
 import { ARENA_TEXTURES } from './arenaTextures.js';
 import { gfxProfile } from '../config/settings.js';
 import { blocksPointGeneric } from '../combat/positioning.js';
@@ -23,8 +23,25 @@ const cache = {};
 export const isArenaLoaded = (cfg) => !!(cfg.glb && cache[cfg.glb]);
 
 export async function preloadArena(cfg) {
-  if (!cache[cfg.glb]) cache[cfg.glb] = await loadGLBRetry(import.meta.env.BASE_URL + cfg.glb);
+  if (!cache[cfg.glb]) {
+    const gltf = await loadGLBRetry(import.meta.env.BASE_URL + cfg.glb);
+    if (gfxProfile().lite && !gltf.userData.lite) {
+      gltf.userData.lite = true;
+      try { const { simplifyScene, LITE } = await import('../models/lite.js'); await simplifyScene(gltf.scene, LITE.arena); } catch (e) { console.warn('Cenário sem a versão simplificada', cfg.glb, e); }
+    }
+    cache[cfg.glb] = gltf;
+  }
   return cache[cfg.glb];
+}
+
+// CELULAR: um cenário por vez na memória (o próximo baixa do próprio aparelho, já guardado). Só entre lutas.
+export function trimArenas(keepGlb = null) {
+  for (const k of Object.keys(cache)) {
+    if (k === keepGlb) continue;
+    cache[k].scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    delete cache[k];
+    forgetGLB(import.meta.env.BASE_URL + k);
+  }
 }
 
 // METAL FALSO (vistoria de gráficos, 2026-11-15): as peças do Kenney chegam com metalness 0,4 em madeira, pedra,

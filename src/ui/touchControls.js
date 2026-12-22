@@ -4,13 +4,20 @@
 //    lutador em campo + o ESPECIAL. Cada botão de habilidade aperta sozinho o comando dela (△ + ○, DEF + △, ← + □...) no
 //    mesmo quadro — vale igual ao controle, inclusive na partida online — e mostra a recarga e se falta sanidade.
 //    PAUSA no alto, no meio. Na batalha em equipe aparecem as assistências e a troca, à esquerda.
+//  - OUTRO LADO (câmera livre): arrastar a metade direita gira a câmera (também a partir do ATAQUE e dos outros botões,
+//    sem soltar o golpe); no alto, MAPA e MIRA ao lado da pausa; perto de porta, baú ou alguém aparece o botão de
+//    INTERAGIR com o verbo da cena. Nas falas os botões somem: tocar avança, e PULAR encerra a cena.
+//  - Opções: tamanho, transparência, lado (canhoto) e velocidade da câmera (SETTINGS.touch*).
 //  - Menus: opções e cartões clicáveis; a seta no alto volta para a tela anterior.
 // As posições são calculadas aqui (layout), na escala da tela. Aparece sozinho em aparelhos com tela de toque (ou com
 // ?touch=1 na URL para testar no PC).
 
 import { viewSize } from '../core/viewport.js';
+import { fitLabel } from './fitLabel.js';
 import { t, onLanguageChange } from '../i18n/index.js';
 import { hasPassive } from '../combat/passives.js';
+import { SETTINGS } from '../config/settings.js';
+import { stickVector } from '../input/stick.js';
 
 export function isTouchDevice() {
   const q = new URLSearchParams(location.search);
@@ -63,25 +70,21 @@ export function abilityLabels(names) {
   return labels.map((l, i) => (labels.indexOf(l) !== labels.lastIndexOf(l) ? String(names[i]).replace(/["“”«»]/g, '') : l));
 }
 
-// tamanho da letra para o nome caber no botão (mede o texto; abaixo de 7,5 px abrevia a palavra comprida: "Cicatriz.")
 const measureCtx = document.createElement('canvas').getContext('2d');
-function fitLabel(text, width, maxPx) {
-  const longest = (s) => s.split(' ').reduce((m, w) => {
-    measureCtx.font = `800 10px Inter, sans-serif`;
-    return Math.max(m, measureCtx.measureText(w).width / 10);
-  }, 0);
-  let s = text;
-  let px = Math.min(maxPx, width / longest(s));
-  while (px < 7.5 && s.replace(/\.$/, '').length > 4) {
-    s = s.split(' ').map((w) => (w.length > 6 && measureCtx.measureText(w).width / 10 * 7.5 > width ? `${w.replace(/\.$/, '').slice(0, -1)}.` : w)).join(' ');
-    px = Math.min(maxPx, width / longest(s));
-  }
-  return { text: s, px: Math.max(7, Math.floor(px * 10) / 10) };
-}
+const wordWidth = (w) => { measureCtx.font = '800 10px Inter, sans-serif'; return measureCtx.measureText(w).width / 10; };
 
 // Escala sem piso exagerado: em telas compactas o layout também reduz os raios dos anéis.
 // Os botões de ação mantêm área tocável mínima mesmo em aparelhos estreitos.
-const scaleFor = () => { const { w, h } = viewSize(); return Math.max(0.68, Math.min(1.18, Math.min(h / 390, w / 844))); };
+const scaleFor = () => { const { w, h } = viewSize(); return Math.max(0.68, Math.min(1.18, Math.min(h / 390, w / 844))) * (SETTINGS.touchSize / 100); };
+const LOOK_GAIN = 2.4; // arrastar o dedo → pixels de mouse da câmera livre (meia tela ≈ 170°)
+
+// CELULAR DE VERDADE (dedo como ponteiro principal): no primeiro toque o jogo pede tela cheia e deita a tela
+const phone = () => typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+const installed = () => typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+async function goFullscreen() {
+  await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  try { await screen.orientation.lock('landscape'); } catch { /* o navegador não deixa travar: fica o aviso de girar */ }
+}
 
 export class TouchControls {
   constructor(input) {
@@ -98,6 +101,7 @@ export class TouchControls {
     this.root.innerHTML = `
       <div class="t-fight">
         <div class="t-zone"><div class="stick"><div class="knob"></div></div></div>
+        <div class="t-look"></div>
         <div class="t-right">
           <button class="tb c-atk" data-a="physical"><b>○</b><small data-t="touch.attack">${t('touch.attack')}</small></button>
           ${RING.map(([a, sym, lbl, , c]) => `<button class="tb ring ${c}" data-a="${a}">${sym ? `<b>${sym}</b>` : ''}<small data-t="${lbl}">${t(lbl)}</small><i class="cd"></i><em class="s"></em></button>`).join('')}
@@ -106,7 +110,11 @@ export class TouchControls {
         </div>
         <div class="t-team"></div>
         <button class="tb b-pause" data-a="start" aria-label="Pausa">II</button>
+        <button class="tb b-pve b-map" data-a="select" aria-label="Mapa e build">▤</button>
+        <button class="tb b-pve b-lock" data-a="lock" aria-label="Travar a mira">◎</button>
+        <button class="tb b-use" data-a="interact"><span></span></button>
       </div>
+      <button class="tb t-skip" type="button" data-a="physical" data-t="dialogue.skip">${t('dialogue.skip')}</button>
       <button class="tb t-back" type="button" aria-label="Voltar" title="Voltar">←</button>
       <button class="tb t-fullscreen" type="button" aria-label="Entrar em tela cheia" title="Tela cheia">⛶</button>
       <div class="t-status" role="status" aria-live="polite"></div>
@@ -130,8 +138,11 @@ export class TouchControls {
     });
     // notebook com tela de toque: os botões somem quando o jogador usa teclado/controle e voltam ao tocar na tela
     window.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') this.setHidden(false); }, true);
-    for (const b of this.root.querySelectorAll('.t-fight .tb')) this.bindButton(b);
+    for (const b of this.root.querySelectorAll('.t-fight .tb, .t-skip')) this.bindButton(b);
+    this.useBtn = this.root.querySelector('.b-use');
+    this.lockBtn = this.root.querySelector('.b-lock');
     this.bindStick();
+    this.bindLook();
     this.bindNavigation();
     this.bindFullscreen();
     this.layout(); // ao girar, o main.js chama layout() de novo (com o tamanho certo de core/viewport.js)
@@ -155,6 +166,9 @@ export class TouchControls {
       T.held[a] = true;
       T.taps.add(a);
     };
+    // câmera livre: o dedo que segura um botão também gira a câmera ao arrastar (mira sem soltar o golpe)
+    b.addEventListener('pointerdown', (e) => { b._look = [e.clientX, e.clientY]; });
+    b.addEventListener('pointermove', (e) => { if (b._look && b.classList.contains('on')) b._look = this.lookBy(e, b._look); });
     const up = (e) => {
       e.preventDefault();
       b.classList.remove('on');
@@ -171,6 +185,8 @@ export class TouchControls {
     const ab = this.abilities[k];
     const f = this.fighter;
     if (!ab || !f) return;
+    // Outro Lado: a habilidade sai direto pela posição na ficha (a direção do □ depende do adversário, e lá são vários)
+    if (this.input.freeLook) { this.T.queue.push([`quick${f.def.abilities.indexOf(ab) + 1}`]); return; }
     const keys = CHORDS[ab.input];
     const step = [...keys];
     if (ab.input.startsWith('ranged+')) {
@@ -198,13 +214,19 @@ export class TouchControls {
     const compact = w < 700;
     const cx = (compact ? 68 : 80) * k; // centro do ATAQUE, medido da direita
     const cy = (compact ? 72 : 84) * k; // e de baixo
+    const mirror = !!SETTINGS.touchMirror; // canhoto: ataque à esquerda, joystick à direita
+    const side = mirror ? 'left' : 'right';
+    this.root.classList.toggle('mirror', mirror);
+    document.body.classList.toggle('touch-mirror', mirror);
+    this.root.style.setProperty('--ta', SETTINGS.touchAlpha / 100);
     const put = (el, ang, r, size) => {
       const rad = (ang * Math.PI) / 180;
       const x = cx - Math.cos(rad) * r;
       const y = cy + Math.sin(rad) * r;
       const diameter = Math.max(compact ? 42 : 44, size);
       el.style.width = el.style.height = `${diameter}px`;
-      el.style.right = `${x - diameter / 2}px`;
+      el.style.left = el.style.right = '';
+      el.style[side] = `${x - diameter / 2}px`;
       el.style.bottom = `${y - diameter / 2}px`;
     };
     const attackSize = Math.max(compact ? 62 : 68, 88 * k);
@@ -227,7 +249,7 @@ export class TouchControls {
     for (const b of [this.spBtn, ...this.abilBtns]) {
       const span = b.querySelector('span');
       const label = b.dataset.label || t(span.dataset.t);
-      const { text, px } = fitLabel(label, size * 0.8, 10.5 * k);
+      const { text, px } = fitLabel(label, size * 0.8, 10.5 * k, wordWidth);
       span.textContent = text;
       span.style.fontSize = `${px}px`;
     }
@@ -326,6 +348,19 @@ export class TouchControls {
     }
   }
 
+  // o botão de INTERAGIR só existe com algo ao alcance (o mesmo aviso que flutua no cenário) e diz o que vai fazer
+  syncDungeon(d) {
+    const V = d.views && d.views[d.local ?? 0];
+    const key = V && V.prompt && V.prompt.sprite ? V.prompt.key : '';
+    if (key !== this.useKey) {
+      this.useKey = key;
+      this.useBtn.querySelector('span').textContent = key.split('|')[1] || '';
+      this.useBtn.classList.toggle('show', !!key);
+      if (!key) { this.T.held.interact = false; this.useBtn.classList.remove('on'); }
+    }
+    this.lockBtn.classList.toggle('ready', !!(V && V.lockOn));
+  }
+
   bindNavigation() {
     this.root.querySelector('.t-back').addEventListener('click', (e) => {
       e.preventDefault();
@@ -353,7 +388,7 @@ export class TouchControls {
           return;
         }
         if (document.fullscreenElement) await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen();
+        else await goFullscreen();
       } catch (error) {
         status.textContent = `Não foi possível alterar a tela cheia: ${error.message || error}`;
         status.classList.add('on');
@@ -363,6 +398,47 @@ export class TouchControls {
     });
     document.addEventListener('fullscreenchange', update);
     update();
+    // só no celular e só uma vez: quem sair da tela cheia não é puxado de volta (o botão ⛶ continua nos menus)
+    if (phone() && !installed() && document.fullscreenEnabled) {
+      window.addEventListener('pointerup', () => { if (!document.fullscreenElement) goFullscreen().catch(() => {}); }, { once: true });
+    }
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && this.mode === 'fight') this.keepAwake(true); });
+  }
+
+  // a tela não apaga no meio da luta (o joystick parado conta como "sem uso" para o celular)
+  async keepAwake(on) {
+    if (!navigator.wakeLock) return;
+    try {
+      if (on && (!this.wake || this.wake.released)) this.wake = await navigator.wakeLock.request('screen');
+      else if (!on && this.wake) { const w = this.wake; this.wake = null; await w.release(); }
+    } catch { /* bateria fraca ou navegador sem permissão */ }
+  }
+
+  // CÂMERA LIVRE: soma o arrasto (em pixels) ao mouse da câmera; devolve o ponto novo
+  lookBy(e, last) {
+    if (this.input.freeLook) {
+      const g = LOOK_GAIN * (SETTINGS.touchLook / 100);
+      this.input.mouseDX += (e.clientX - last[0]) * g;
+      this.input.mouseDY += (e.clientY - last[1]) * g * 0.7;
+    }
+    return [e.clientX, e.clientY];
+  }
+
+  bindLook() {
+    const zone = this.root.querySelector('.t-look');
+    let id = null;
+    let last = null;
+    zone.addEventListener('pointerdown', (e) => {
+      if (id !== null) return;
+      e.preventDefault();
+      id = e.pointerId;
+      last = [e.clientX, e.clientY];
+      try { zone.setPointerCapture(id); } catch (err) { /* evento sintético sem ponteiro real */ }
+    });
+    zone.addEventListener('pointermove', (e) => { if (e.pointerId === id) last = this.lookBy(e, last); });
+    const end = (e) => { if (e.pointerId === id) id = null; };
+    zone.addEventListener('pointerup', end);
+    zone.addEventListener('pointercancel', end);
   }
 
   // joystick analógico FLUTUANTE: encostar em qualquer lugar da metade esquerda põe o joystick ali; arrastar move
@@ -382,11 +458,7 @@ export class TouchControls {
       const d = Math.hypot(dx, dy);
       if (d > R) { dx = (dx / d) * R; dy = (dy / d) * R; }
       knob.style.transform = `translate(${dx}px, ${dy}px)`;
-      const mx = dx / R;
-      const my = -dy / R;
-      const mag = Math.hypot(mx, my);
-      T.moveX = mag < 0.15 ? 0 : mx;
-      T.moveY = mag < 0.15 ? 0 : my;
+      [T.moveX, T.moveY] = stickVector(dx / R, -dy / R);
     };
     zone.addEventListener('pointerdown', (e) => {
       if (id !== null) return;
@@ -428,14 +500,26 @@ export class TouchControls {
   // scene: apresentação antes da luta / fim da luta — os botões de combate somem (cobriam as falas) e um toque
   // em qualquer lugar vale como × (pula a apresentação)
   // fighter: o lutador deste aparelho (P1, ou o lado deste computador na partida online)
-  sync(state, teamMode = false, mainMenuOpen = false, scene = false, fighter = null) {
+  // dungeon: a fase do Outro Lado em andamento (Dungeon), para os botões de interagir / mira e as telas por cima
+  sync(state, teamMode = false, mainMenuOpen = false, scene = false, fighter = null, dungeon = null) {
     const fight = state === 'fight';
+    const talking = fight && !!dungeon && document.body.classList.contains('pve-talking');
+    this.root.classList.toggle('talking', talking);
+    this.root.classList.toggle('pve', fight && !!dungeon);
+    // cartas, baú, taverna, forja e a oferta de voltar são tocadas direto: os botões da luta saem de cima
+    // (menos a Ferraria: lá se joga COM eles — ficam só o ATAQUE e o anel)
+    const forge = fight && !!(dungeon && dungeon.pveHud && dungeon.pveHud.choice && dungeon.pveHud.choice.forge);
+    this.root.classList.toggle('forging', forge);
+    this.root.classList.toggle('picking', fight && !!dungeon && !forge && (!!dungeon.choosing || (!!fighter && fighter.state === 'ko')));
+    if (talking) scene = true;
+    if (fight && dungeon) this.syncDungeon(dungeon);
     this.root.classList.toggle('scene', !!scene);
     this.scene = !!scene;
     const showBack = state === 'mainmenu' ? mainMenuOpen : !fight && state !== 'title' && state !== 'loading';
     const mode = fight ? 'fight' : 'other';
     if (mode !== this.mode) {
       this.mode = mode;
+      this.keepAwake(fight);
       this.root.classList.toggle('fighting', fight);
       // trocar de modo solta tudo (nada fica "preso" apertado)
       this.T.held = {};

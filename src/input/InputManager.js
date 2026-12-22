@@ -176,7 +176,7 @@ export class InputManager {
           L.mx = this.mouseDX;
           L.my = this.mouseDY;
           // TRAVA NO INIMIGO (Outro Lado, pedido do dono 2026-11-06): F, botão do meio do mouse ou R3 liga/desliga
-          L.lockBtn = this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed);
+          L.lockBtn = !!held.lock || this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed);
         } else L.lockBtn = false;
         this.mouseDX = 0;
         this.mouseDY = 0;
@@ -302,7 +302,7 @@ export class InputManager {
       const pad = pads[PLAYER_DEVICES[0].gamepadSlot];
       const rx = pad ? pad.axes[2] || 0 : 0;
       const ry = pad ? pad.axes[3] || 0 : 0;
-      d.look = { x: cameraStickAxis(rx), y: cameraStickAxis(ry), mx: this.mouseDX, my: this.mouseDY, lockBtn: this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
+      d.look = { x: cameraStickAxis(rx), y: cameraStickAxis(ry), mx: this.mouseDX, my: this.mouseDY, lockBtn: !!d.held.lock || this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
     }
     this.mouseDX = 0;
     this.mouseDY = 0;

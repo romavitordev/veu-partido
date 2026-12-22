@@ -11,7 +11,7 @@
 //    sangue no chão anunciam (cânone). PROPOSTA: volta 2 vezes (3 vidas) e o prêmio ao sumir de vez.
 import * as THREE from 'three';
 import { Rastropoda, Bilu, BILU } from '../combat/alheios.js';
-import { actionLabel } from '../ui/labels.js';
+import { actionLabel, deviceOf } from '../ui/labels.js';
 import { BiluIntro } from './torreIntros.js';
 
 const GREEN = 0x7aff4a;
@@ -125,7 +125,7 @@ export class RastropodaRoom {
     const p = V.p;
     if (!this.boss || !this.boss.alive || p.state === 'ko') return;
     const pr = V.inp.pressed || {};
-    const btn = actionLabel(V.i, 'interact', V.inp.source === 'gamepad' ? 'gamepad' : 'keyboard'); // a tecla/botão de INTERAGIR de cada um (pode ter sido trocado nas Opções)
+    const btn = actionLabel(V.i, 'interact', deviceOf(V.inp.source)); // a tecla/botão de INTERAGIR de cada um (pode ter sido trocado nas Opções)
     const held = this.sacks.find((k) => k.holder === p);
     const busy = ['hitstun', 'stun', 'grabbed', 'downed', 'launched'].includes(p.state);
     if (held) {

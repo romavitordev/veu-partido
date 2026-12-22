@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildModel } from '../models/index.js';
+import { buildModel, ensureModels, isModelLoaded } from '../models/index.js';
 import { disposeSkeletons } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 
@@ -110,9 +110,26 @@ export class SelectStage {
     return e;
   }
 
+  // o lutador ainda não baixou: pede depois de o cursor parar nele um instante (passar por cima não baixa o elenco todo)
+  waiting(key, id) {
+    const def = this.roster.find((d) => d.id === id);
+    const ids = [def.model, ...(id === 'aed' ? ['cathal', 'tadg'] : [])];
+    if (ids.every(isModelLoaded)) return false;
+    this.want = this.want || {};
+    if (this.want[key] === id) return true;
+    this.want[key] = id;
+    clearTimeout(this[`wait_${key}`]);
+    this[`wait_${key}`] = setTimeout(() => {
+      if (this.want[key] === id && !this.dead) ensureModels(ids).catch(() => {}).finally(() => { if (this.want[key] === id) this.want[key] = null; });
+    }, 220);
+    return true;
+  }
+
   // mostra o personagem `id` do lado `side`; `locked` = escolha confirmada (pose de vitória)
   show(side, id, locked = false) {
     const S = this.sides[side];
+    if (this.waiting(side, id)) { this.pend = this.pend || []; this.pend[side] = { id, locked }; return; }
+    if (this.pend) this.pend[side] = null;
     if (S.cur && S.cur.id === id) {
       if (locked && !S.cur.locked) this.lock(side);
       if (!locked && S.cur.locked) {
@@ -171,6 +188,9 @@ export class SelectStage {
     const S = this.sides[side];
     const key = ids.join(',');
     if (S.backKey === key) return;
+    const miss = ids.filter((id) => this.waiting(`b${side}${id}`, id));
+    if (miss.length) { this.backPend = this.backPend || []; this.backPend[side] = ids; return; }
+    if (this.backPend) this.backPend[side] = null;
     S.backKey = key;
     for (const b of S.back) this.scene.remove(b.rig.root);
     S.back = ids.map((id, k) => {
@@ -195,6 +215,11 @@ export class SelectStage {
     const now = performance.now();
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
+    // os que estavam baixando entram assim que chegam
+    for (const s of [0, 1]) {
+      if (this.pend && this.pend[s]) this.show(s, this.pend[s].id, this.pend[s].locked);
+      if (this.backPend && this.backPend[s]) this.setBack(s, this.backPend[s]);
+    }
     const size = renderer.getSize(new THREE.Vector2());
     this.cam.aspect = size.x / Math.max(1, size.y);
     // tela estreita: afasta a câmera para os dois caberem

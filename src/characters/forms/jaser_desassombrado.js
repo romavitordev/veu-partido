@@ -6,7 +6,7 @@
 // corta mais fundo, as habilidades voltam mais cedo e a Visão chega mais vezes; mas agora ele SENTE medo (perde o "Não
 // Existe Medo"). O especial vira A ESCOLHA IMPOSSÍVEL.
 import base from '../jaser.js';
-import { JASER_GREEN } from '../../models/jaserProps.js';
+import { JASER_GREEN } from '../../config/shared.js';
 
 const WHITE = 0xe8fff4;
 const sharpen = (s) => ({ ...s, damage: Math.round(s.damage * 1.12), trail: s.trail ? { ...s.trail, color: JASER_GREEN } : s.trail });

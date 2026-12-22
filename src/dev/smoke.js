@@ -79,6 +79,7 @@ async function phase(dungeon) {
 
 async function fight() {
   const g = game();
+  await g.load(['arthur', 'joui']);
   const m = g.quick('arthur', 'joui', true);
   for (let i = 0; i < 30 && m.phase === 'intro'; i++) g.step(60);
   driveCpu(m.input.players[0], m.fighters ? m.fighters[0] : m.world.fighters[0]);

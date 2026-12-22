@@ -10,7 +10,7 @@
 // PROPOSTA: as falas e os números de DUEL.
 import * as THREE from 'three';
 import { t } from '../i18n/index.js';
-import { actionLabel } from '../ui/labels.js';
+import { actionLabel, deviceOf } from '../ui/labels.js';
 import { sceneById } from './scenes.js';
 import { MarkScene } from './luzidio.js';
 
@@ -358,7 +358,7 @@ export class SimboloAct {
   choose() {
     const d = this.d;
     const P = new ChoicePanel(this.options(), {
-      source: d.player.input?.source === 'gamepad' ? 'gamepad' : d.player.input?.source === 'touch' ? 'touch' : 'keyboard',
+      source: deviceOf(d.player.input?.source),
       noClick: !!d.net,
       onSound: (n) => d.audio.play(n, { volume: 0.6 }),
     });

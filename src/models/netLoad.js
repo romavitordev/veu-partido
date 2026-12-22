@@ -85,17 +85,21 @@ async function download(url, id) {
 
 // baixa um arquivo pela fila; devolve um ArrayBuffer. Cada chamada conta como 1 arquivo no progresso (a nova
 // tentativa de um que falhou entra de novo na conta e a falha sai).
-export function fetchBuffer(url) {
+// later: o que não tem pressa (o elenco adiantado no PC) espera no fim da fila; o que uma luta pede passa na frente
+export function fetchBuffer(url, { later = false } = {}) {
   const id = nextId++;
   stats.files++;
   emit();
   return new Promise((resolve, reject) => {
-    queue.push({
+    const job = {
+      later,
       run: () => download(url, id).then(
         (buf) => { partial.delete(id); stats.done++; emit(); resolve(buf); },
         (e) => { partial.delete(id); stats.files--; stats.failed++; emit(); reject(e); },
       ),
-    });
+    };
+    const at = later ? -1 : queue.findIndex((q) => q.later);
+    if (at < 0) queue.push(job); else queue.splice(at, 0, job);
     pump();
   });
 }

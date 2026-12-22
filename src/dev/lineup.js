@@ -1,10 +1,10 @@
 // Depuração: mostra retratos lado a lado num painel por cima do jogo (para comparar modelos).
 // uso no console: await (await import('/src/dev/lineup.js')).lineup(['jae', 'aguiar'], { full: true, turns: [0.35, 3.5] })
 import { renderPortraits } from '../ui/portraits.js';
-import { preloadModels } from '../models/index.js';
+import { ensureModels, preloadModels } from '../models/index.js';
 
 export async function lineup(models, { full = true, turns = [0.35], w = 260, h = 420, anim = 'idle', animTime = 0.3, zoom = null, size = 1 } = {}) {
-  await preloadModels();
+  await Promise.all([preloadModels(), ensureModels(models)]);
   const renderer = window.__game.renderer;
   let box = document.getElementById('__lineup');
   if (!box) {

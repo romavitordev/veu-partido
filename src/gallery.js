@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { buildModel, MODEL_IDS, preloadModels } from './models/index.js';
+import { buildModel, MODEL_IDS, ensureModels, preloadModels } from './models/index.js';
 import { Animator } from './anim/Animator.js';
 import { CLIPS } from './anim/clips.js';
 import { ROSTER } from './characters/index.js';
@@ -37,7 +37,7 @@ scene.add(floor);
 const ids = MODEL_IDS;
 const only = new URLSearchParams(location.search).get('only');
 const shown = only ? ids.filter((id) => only.split(',').includes(id)) : ids;
-await preloadModels();
+await Promise.all([preloadModels(), ensureModels(shown)]);
 const entries = shown.map((id, i) => {
   const rig = buildModel(id);
   rig.root.position.x = (i - (shown.length - 1) / 2) * 1.35;

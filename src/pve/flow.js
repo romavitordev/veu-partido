@@ -9,8 +9,12 @@ import espreitadorDef from '../characters/bosses/espreitador.js';
 import degolificadaDef from '../characters/bosses/degolificada.js';
 import estrangeiroDef from '../characters/bosses/estrangeiro.js';
 import amigoBossDef from '../characters/bosses/amigo.js';
-import { ARENAS, preloadPveArena } from '../arena/index.js';
-import { ensureModels, isModelLoaded } from '../models/index.js';
+import { ARENAS, preloadPveArena, arenaCfg } from '../arena/index.js';
+import { trimArenas } from '../arena/glbArena.js';
+import { ensureModels, isModelLoaded, trimModels } from '../models/index.js';
+import { modelsFor } from '../models/needs.js';
+import { gfxProfile } from '../config/settings.js';
+import { t } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
 import { buildAssombracao } from '../models/assombracao.js';
 import { renderArenaThumbs } from '../ui/arenaThumbs.js';
@@ -39,7 +43,7 @@ const byId = (id) => ROSTER.find((c) => c.id === id);
 const BOSS_DEFS = { espreitador: espreitadorDef, degolificada: degolificadaDef, estrangeiro: estrangeiroDef, amigo: amigoBossDef };
 
 export function createPveFlow(ctx) {
-  const { game, screens, audio, input, hud, renderer, portraits, setScreen, setOverlay, endMatch, toMainMenu, toSelect } = ctx;
+  const { game, screens, audio, input, hud, renderer, portraits, setScreen, setOverlay, endMatch, toMainMenu, toSelect, notify } = ctx;
   let data = loadPve();
   const save = () => savePve(data);
   // EXPEDIÇÃO ONLINE (pedido do dono, 2026-11-06): os dados que cada computador mandou na sala ([anfitrião, convidado]:
@@ -454,9 +458,20 @@ export function createPveFlow(ctx) {
     loading.el.classList.add('pve-loading');
     setScreen('loading', loading);
     loading.progress(0.1);
-    try { await preloadPveArena(D.arena); } catch (e) { console.warn('Outro Lado: cenário', e); }
+    // quem joga (com as formas e as invocações), a equipe das assistências, de quem saem os Devorados e as cópias, o chefe, e em
+    // Samhain quem traz a caixa de suprimentos (pve/itensSamhain.js)
+    const cast = [def, coopDef, ...(a.team || []).map(byId), ...((a.coop && a.coop.team) || []).map(byId), BOSS_DEFS[D.boss]];
+    const need = [...modelsFor(cast), D.boss, ...(D.models || []), ...(D.waves && D.waves.foes === 'samhain' ? ['gwayne', 'eileen'] : [])].filter(Boolean);
+    if (gfxProfile().lite) { trimModels(need); trimArenas((arenaCfg(D.arena) || {}).glb); }
+    try {
+      await Promise.all([preloadPveArena(D.arena), ensureModels(need, (k) => loading.progress(0.1 + k * 0.4))]);
+    } catch (e) {
+      // sem rede: a fase não abre pela metade (a tentativa fica guardada para CONTINUAR)
+      console.error('Outro Lado: download', e);
+      if (game.state === 'loading' && game.screen === loading) { notify(t('load.net_error')); if (net0) toFormat(); else toHub(); }
+      return;
+    }
     loading.progress(0.5);
-    try { await ensureModels([D.boss, ...(D.models || [])]); } catch (e) { console.warn('Outro Lado: modelo do chefe', e); }
     if (!portraits[D.boss]) {
       try {
         const bossDef = BOSS_DEFS[D.boss];
