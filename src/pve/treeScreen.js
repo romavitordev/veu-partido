@@ -103,6 +103,7 @@ export class PveTreeScreen {
   say(text) {
     const p = this.el.querySelector('.pt-say');
     p.textContent = text;
+    this.audio?.voice('aghata', text);
     p.classList.remove('pop');
     void p.offsetWidth; // reinicia a animação
     p.classList.add('pop');
@@ -146,5 +147,5 @@ export class PveTreeScreen {
     return null;
   }
 
-  dispose() { this.el.remove(); }
+  dispose() { this.audio?.stopVoice(); this.el.remove(); }
 }

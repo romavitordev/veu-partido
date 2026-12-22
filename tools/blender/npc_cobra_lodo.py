@@ -39,7 +39,7 @@ C = {k: Vector(hex_rgb(v)) for k, v in {
 N = 10
 SEG = 0.33
 R = [0.13, 0.17, 0.2, 0.21, 0.21, 0.2, 0.17, 0.13, 0.09, 0.05, 0.012]  # mais grossa que a da Ilha (a miniatura)
-RIBS = (1, 2)  # os segmentos do peito com as costelas dos dois lados
+RIBS = (1, 2, 3)  # os segmentos do peito com as costelas dos dois lados
 
 
 def lines(p):
@@ -76,9 +76,9 @@ for i in range(N):
     if i in RIBS:
         # as COSTELAS claras saltando dos lados do peito (a miniatura: três ou quatro arcos de cada lado)
         for sd in (1, -1):
-            for k in range(3):
-                z = -SEG * (0.15 + k * 0.3)
-                S.chain([(sd * r0 * 0.75, r0 * 0.45, z), (sd * r0 * 1.18, -r0 * 0.1, z + 0.01), (sd * r0 * 0.8, -r0 * 0.75, z)], 0.024, 'rib', step=0.5)
+            for k in range(4):  # arcos soltos do corpo no meio, mais grossos e mais para fora (de longe tinham sumido)
+                z = -SEG * (0.1 + k * 0.25)
+                S.chain([(sd * r0 * 0.7, r0 * 0.6, z), (sd * r0 * 1.3, r0 * 0.05, z + 0.02), (sd * r0 * 1.12, -r0 * 0.6, z + 0.03), (sd * r0 * 0.7, -r0 * 0.95, z + 0.05)], [0.03, 0.032, 0.026, 0.014], 'rib', step=0.5)
     S.build(jnt, M['lodo'], 1000 if i < 8 else 500, res=0.01, smooth=3, disp=lines, color=lodo_color)
     prev = jnt
 
@@ -123,10 +123,12 @@ Js = Sculpt('mandibula_cobra_lodo')
 Js.chain([(0, -0.01, 0.0), (0, -0.03, HL * 0.5), (0, -0.03, HL * 0.85)], [0.12, 0.085, 0.055], 'bone', step=0.5)
 Js.build(jaw, M['bone'], 700, res=0.008, smooth=2, disp=lambda p: 0.005 * n3(p, 12), color=bone_color)
 for s in (1, -1):
-    for k in range(6):  # os dentes do crânio, saindo pela borda
-        z = HL * (0.35 + k * 0.09)
-        x = s * (0.07 - k * 0.005)
-        add(jaw, f'dente{s}{k}', rod([(x, 0.0, z), (x, 0.055, z + 0.005)], [0.013, 0.002], seg=5), M['claw'])
+    for k in range(7):  # os dentes do crânio: compridos e tortos, em cima e embaixo
+        z = HL * (0.3 + k * 0.095)
+        x = s * (0.085 - k * 0.006)
+        ln = 0.1 if k in (1, 5) else 0.07
+        add(jaw, f'dente{s}{k}', rod([(x, 0.0, z), (x * 1.05, ln * 0.6, z + 0.008), (x * 0.95, ln, z + 0.002)], [0.017, 0.012, 0.002], seg=6), M['claw'])
+        add(head, f'denteC{s}{k}', rod([(x * 1.05, -0.02, z + 0.025), (x * 1.1, -0.02 - ln * 0.7, z + 0.03), (x, -0.02 - ln * 1.15, z + 0.02)], [0.018, 0.012, 0.002], seg=6), M['claw'])
 
 white_vcols()
 finish()

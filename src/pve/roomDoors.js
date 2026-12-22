@@ -5,6 +5,7 @@
 // As setas no chão em volta do jogador: AMARELAS para as portas (e a recompensa / a saída), AZUL para o baú (opcional).
 import * as THREE from 'three';
 import { makeCable } from './cables.js';
+import { panelLeaf, woodBlocks, woodGrainMap } from './marcenaria.js';
 
 const WOOD = 0x8a5e3a;
 const FRAME = 0x5a3a22;
@@ -150,15 +151,17 @@ export class RoomDoor {
       g.add(ring);
       this.ring = ring;
     } else {
-      const fm = new THREE.MeshToonMaterial({ color: FRAME, emissive: 0x1e1008 }); // um brilho próprio: a casa é escura demais para a madeira aparecer
-      for (const s of [-1, 1]) {
-        const j = new THREE.Mesh(new THREE.BoxGeometry(0.14, H + 0.12, 0.16), fm);
-        j.position.set(s * (W / 2 + 0.07), (H + 0.12) / 2, 0.04);
-        g.add(j);
-      }
-      const lin = new THREE.Mesh(new THREE.BoxGeometry(W + 0.28, 0.16, 0.18), fm);
-      lin.position.set(0, H + 0.08, 0.04);
-      g.add(lin);
+      const map = woodGrainMap();
+      // um brilho próprio, com o mesmo veio: a casa é escura demais para a madeira aparecer
+      const fm = new THREE.MeshToonMaterial({ color: FRAME, map, emissive: 0x1e1008, emissiveMap: map });
+      const jw = W / 2 + 0.09;
+      const frame = new THREE.Mesh(woodBlocks([
+        [0.18, H + 0.1, 0.14, -jw, (H + 0.1) / 2, 0.04], [0.18, H + 0.1, 0.14, jw, (H + 0.1) / 2, 0.04], // batentes
+        [0.24, 0.24, 0.18, -jw, 0.12, 0.05], [0.24, 0.24, 0.18, jw, 0.12, 0.05], // os socos
+        [0.05, H, 0.17, -jw + 0.02, H / 2, 0.05], [0.05, H, 0.17, jw - 0.02, H / 2, 0.05], // o filete
+        [W + 0.36, 0.18, 0.16, 0, H + 0.09, 0.04, true], [W + 0.46, 0.06, 0.24, 0, H + 0.21, 0.06, true], [W + 0.4, 0.04, 0.2, 0, H + 0.02, 0.05, true], // a verga
+      ]), fm);
+      g.add(frame);
       // o escuro do outro lado (aparece quando ela abre)
       const dark = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshBasicMaterial({ color: 0x020102 }));
       dark.position.set(0, H / 2, 0.006);
@@ -168,7 +171,7 @@ export class RoomDoor {
       glow.position.set(0, (H + 0.5) / 2 - 0.1, 0.12);
       g.add(glow);
       this.glow = glow;
-      const lm = new THREE.MeshToonMaterial({ color: WOOD, emissive: 0x3a2412 });
+      const lm = new THREE.MeshToonMaterial({ color: WOOD, map, emissive: 0x2c1a0c, emissiveMap: map });
       const km = new THREE.MeshStandardMaterial({ color: 0x9a7a3a, metalness: 0.7, roughness: 0.35 });
       const n = W > 2 ? 2 : 1;
       const lw = W / n;
@@ -176,15 +179,14 @@ export class RoomDoor {
         const side = n === 1 ? -1 : i === 0 ? -1 : 1; // a dobradiça: esquerda (−1) ou direita (+1)
         const pivot = new THREE.Group();
         pivot.position.set(side === -1 ? -W / 2 : W / 2, 0, 0.05);
-        const leaf = new THREE.Mesh(new THREE.BoxGeometry(lw - 0.03, H - 0.03, 0.06), lm);
+        const leaf = new THREE.Mesh(panelLeaf(lw - 0.03, H - 0.03, { rows: [0.9, 0.5, 1.5] }), lm);
         leaf.position.set(-side * lw / 2, H / 2, 0);
-        const panel = new THREE.Mesh(new THREE.BoxGeometry(lw * 0.6, H * 0.34, 0.02), fm);
-        panel.position.set(-side * lw / 2, H * 0.68, 0.035);
-        const panel2 = panel.clone();
-        panel2.position.y = H * 0.3;
+        // o espelho da maçaneta
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.014), km);
+        plate.position.set(-side * (lw - 0.085), 1.05, 0.056);
         const knob = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), km);
-        knob.position.set(-side * (lw - 0.14), 1.05, 0.06);
-        pivot.add(leaf, panel, panel2, knob);
+        knob.position.set(-side * (lw - 0.085), 1.05, 0.085);
+        pivot.add(leaf, plate, knob);
         pivot.userData.side = side;
         g.add(pivot);
         this.leaves.push(pivot);
@@ -304,14 +306,15 @@ export class Drawer {
     g.rotation.y = spot.face || 0;
     if (spot.locker) { this.buildLocker(g, content); return; }
     if (spot.pod) { this.buildPod(g, content); return; }
-    const wood = new THREE.MeshToonMaterial({ color: 0x6a4428, emissive: 0x24140a });
+    const map = woodGrainMap();
+    const wood = new THREE.MeshToonMaterial({ color: 0x6a4428, map, emissive: 0x24140a, emissiveMap: map });
     const slide = new THREE.Group();
-    const front = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.17, 0.03), wood);
+    const front = new THREE.Mesh(woodBlocks([[0.46, 0.17, 0.03, 0, 0, 0, true], [0.38, 0.1, 0.02, 0, 0, 0.016, true]]), wood);
     front.position.z = 0.015;
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.12, 0.34), new THREE.MeshToonMaterial({ color: 0x2a1a10 }));
     box.position.set(0, -0.01, -0.17);
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 6), new THREE.MeshStandardMaterial({ color: 0x9a7a3a, metalness: 0.7, roughness: 0.35 }));
-    knob.position.set(0, 0, 0.045);
+    knob.position.set(0, 0, 0.055);
     slide.add(front, box, knob);
     if (content && content.kind === 'key') {
       const key = new THREE.Group();

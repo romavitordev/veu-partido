@@ -169,6 +169,10 @@ export class Fighter {
     resetCompanion(this); // o Gambá da Artemis volta para o ombro
     this.trail = null; // o rastro do Déjà Vu (Mia) recomeça a cada round
     this.extraTurnReady = 0; // Turno Extra (Raziel): recarga interna da janela
+    this.wishUsed = false; // Desejo Diabólico (Henri): o crítico garantido, uma vez por round
+    this.regenAt = 0; // Regeneração Acelerada (Quibungo)
+    this.clawAt = null; // Dilacerar (Quibungo)
+    this.lacerateReady = 0;
     this.curse = null; // Amaldiçoar Arma (O Diabo): os estágios das garras são por round
     this.surgeUsed = false; // Surto Temporal (Rubens) / Mercenária (Carina): uma vez por round
     this.watchUsed = false; // Relógio de Arnaldo (Rubens): uma vez por round

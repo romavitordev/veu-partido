@@ -7,6 +7,7 @@
 //     dano e mostra o olho da boca — os tiros nele valem ainda mais (o tiro do Kaiser no olho).
 // DRENAR ENERGIA: avisa (os olhos acendem e o som do Medo), depois drena a Sanidade de quem está no campo de visão dele
 // e olhando para ele. Escapa quem se DEFENDE (cobre os olhos), esquiva, sai do cone ou se esconde atrás de algo.
+import { panelLeaf, woodBlocks, woodGrainMap } from './marcenaria.js';
 import * as THREE from 'three';
 import { yawTo, distXZ, angleDiff, forwardFromYaw, turnTowards } from '../core/util.js';
 import { applyHit } from '../combat/damage.js';
@@ -71,21 +72,25 @@ export class Closet {
 
   build(spot) {
     const g = new THREE.Group();
-    const wood = new THREE.MeshToonMaterial({ color: 0x4a3020 });
-    const woodLt = new THREE.MeshToonMaterial({ color: 0x6a4a30 });
+    const map = woodGrainMap();
+    const wood = new THREE.MeshToonMaterial({ color: 0x6a4630, map });
+    const woodLt = new THREE.MeshToonMaterial({ color: 0x8a6040, map });
     const dark = new THREE.MeshBasicMaterial({ color: 0x030203 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.4, 0.7), wood);
-    body.position.y = 1.25;
-    const cornice = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.12, 0.78), wood);
-    cornice.position.y = 2.5;
+    // o corpo oco: fundo, lados, teto e chão (a porta aberta mostra o escuro de dentro), a base, as colunas e a cornija
+    const body = new THREE.Mesh(woodBlocks([
+      [1.3, 2.4, 0.04, 0, 1.25, -0.33], [0.06, 2.4, 0.68, -0.62, 1.25, 0], [0.06, 2.4, 0.68, 0.62, 1.25, 0],
+      [1.38, 0.16, 0.76, 0, 0.08, 0, true], [1.3, 0.1, 0.68, 0, 2.42, 0, true],
+      [0.09, 2.2, 0.06, -0.615, 1.27, 0.36], [0.09, 2.2, 0.06, 0.615, 1.27, 0.36],
+      [1.4, 0.08, 0.76, 0, 2.48, 0, true], [1.5, 0.07, 0.84, 0, 2.555, 0, true], [0.9, 0.12, 0.05, 0, 2.64, 0.34, true], [0.5, 0.1, 0.05, 0, 2.74, 0.34, true],
+    ]), wood);
     const inner = new THREE.Mesh(new THREE.PlaneGeometry(1.16, 2.2), dark);
-    inner.position.set(0, 1.25, 0.352);
-    g.add(body, cornice, inner);
+    inner.position.set(0, 1.25, 0.335);
+    g.add(body, inner);
     // as duas portas (giram nas dobradiças dos lados)
     this.doors = [-1, 1].map((s) => {
       const pivot = new THREE.Group();
       pivot.position.set(s * 0.6, 0, 0.37);
-      const door = new THREE.Mesh(new THREE.BoxGeometry(0.6, 2.24, 0.05), woodLt);
+      const door = new THREE.Mesh(panelLeaf(0.57, 2.2, { rows: [1, 0.6, 1.4], depth: 0.04 }), woodLt);
       door.position.set(-s * 0.3, 1.25, 0);
       const knob = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshToonMaterial({ color: 0x9a7a3a }));
       knob.position.set(-s * 0.52, 1.2, 0.04);

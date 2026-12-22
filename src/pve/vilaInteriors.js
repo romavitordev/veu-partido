@@ -9,6 +9,7 @@
 // O Dungeon troca world.arena pelo interior e volta para o da vila ao sair (Dungeon.enterPlace/leavePlace).
 import * as THREE from 'three';
 import { blocksPointGeneric } from '../combat/positioning.js';
+import { metricBox, mergeStatic, woodGrainMap, stoneMap, brickMap, metalMap, clothMap } from './marcenaria.js';
 
 // as salas, em coordenadas do mundo; a porta fica sempre na parede sul (z+), quem entra olha para dentro (−z)
 const room = (ox, oz, w, d, h) => ({
@@ -37,6 +38,11 @@ TV.spots = {
 };
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...o });
+// as superfícies com textura (v7.7.0): o desenho é claro e a cor tinge, por isso a cor sobe um pouco
+const lit = (color, k) => new THREE.Color(color).multiplyScalar(k);
+const wood = (color, o) => mat(lit(color, 1.35), { map: woodGrainMap(), roughness: 0.75, ...o });
+const stone = (color, o) => mat(lit(color, 1.4), { map: stoneMap(), ...o });
+const metal = (color, o) => mat(lit(color, 1.3), { map: metalMap(), ...o });
 
 export function createInterior(id) {
   const R = INTERIORS[id];
@@ -73,7 +79,7 @@ export function createInterior(id) {
       scene.add(g);
       arena.group = g;
       const box = (w, h, d, m, x, y, z, ry = 0) => {
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+        const b = new THREE.Mesh(metricBox(w, h, d, Math.min(w, h, d) > 0.05 ? 0.018 : 0), m);
         b.position.set(x, y, z);
         b.rotation.y = ry;
         b.castShadow = b.receiveShadow = true;
@@ -87,9 +93,25 @@ export function createInterior(id) {
         g.add(c);
         return c;
       };
-      const ctx = { g, box, cyl, solid, flicker, HW, HD, R };
+      // peça torneada: pts = [raio, altura]…
+      const lathe = (pts, m, x, y, z, seg = 12) => {
+        const c = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), seg), m);
+        c.position.set(x, y, z);
+        c.castShadow = c.receiveShadow = true;
+        g.add(c);
+        return c;
+      };
+      // o barril: aduelas abauladas, aros de ferro e a tampa
+      const barrel = (x, z, r, h, m, hoop, lid = m) => {
+        lathe([[0, 0], [r * 0.84, 0], [r * 0.96, h * 0.25], [r, h * 0.5], [r * 0.96, h * 0.75], [r * 0.84, h], [r * 0.76, h], [r * 0.76, h - 0.05]], m, x, 0, z, 14);
+        cyl(r * 0.77, r * 0.77, 0.02, lid, x, h - 0.05, z, 14);
+        for (const [y, k] of [[0.08, 0.89], [0.3, 0.985], [0.7, 0.985], [0.92, 0.89]]) lathe([[r * k + 0.004, -0.025], [r * k + 0.016, -0.02], [r * k + 0.016, 0.02], [r * k + 0.004, 0.025]], hoop, x, h * y, z, 14);
+      };
+      const ctx = { g, box, cyl, lathe, barrel, solid, flicker, HW, HD, R };
       if (id === 'ferraria') buildFerraria(ctx);
       else buildTaverna(ctx);
+      // uma malha por material: as centenas de caixas viram poucas chamadas de desenho (as paredes ficam: somem sozinhas)
+      mergeStatic(g, (o) => o.userData.solo || o.userData.autoOcc);
       scene.background = new THREE.Color(0x0e0a08);
       scene.fog = new THREE.Fog(0x1a120c, 16, 34);
     },
@@ -131,7 +153,8 @@ export function createInterior(id) {
         if (b - a < 0.05) continue;
         const mid = (a + b) / 2;
         if (skip && skip(mid, r * rh)) continue;
-        const s = new THREE.Mesh(new THREE.BoxGeometry(b - a - 0.04, rh - 0.04, course.depth), (r * 7 + Math.round(u * 3)) % 3 ? M.a : M.b);
+        const k = Math.abs(Math.round(Math.sin(u * 12.9 + r * 78.2) * 1000)); // cada pedra avança e varia um pouco
+        const s = new THREE.Mesh(metricBox(b - a - 0.03, rh - 0.03, course.depth + (k % 5) * 0.012, 0.03), k % 3 ? M.a : M.b);
         s.position.set(x + Math.cos(ry) * mid, r * rh + rh / 2, z - Math.sin(ry) * mid);
         s.rotation.y = ry;
         s.receiveShadow = true;
@@ -146,7 +169,7 @@ export function createInterior(id) {
       wg.add(back);
     }
     ctx.g.add(wg);
-    wg.traverse((o) => { if (o.isMesh) { o.userData.autoOcc = true; occluders.push(o); } });
+    for (const o of mergeStatic(wg)) { o.userData.autoOcc = true; occluders.push(o); }
   };
   // a porta da parede sul (aberta para fora), a luz do dia que entra e a placa do teto
   arena.doorway = (ctx, M) => {
@@ -179,16 +202,16 @@ export function createInterior(id) {
 
 // ---------------------------------------------------------------- A FERRARIA
 function buildFerrariaRoom(ctx, arena) {
-  const { g, box, cyl, solid, flicker, HW, HD, R } = ctx;
+  const { g, box, cyl, lathe, barrel, solid, flicker, HW, HD, R } = ctx;
   const W = R.w;
   const D = R.d;
   const H = R.h;
   const M = {
-    stone: mat(0x6d6a66), stone2: mat(0x5a5753), mortar: mat(0x3b3936), floor: mat(0x4a3f36), plank: mat(0x5b4636),
-    beam: mat(0x3a2818), wood: mat(0x7a5634), iron: mat(0x2f3134, { metalness: 0.6, roughness: 0.45 }),
-    steel: mat(0x9aa0a6, { metalness: 0.8, roughness: 0.3 }), brick: mat(0x7c3b26),
+    stone: stone(0x6d6a66), stone2: stone(0x5a5753), mortar: mat(0x3b3936), floor: wood(0x4a3f36), plank: wood(0x5b4636),
+    beam: wood(0x3a2818), wood: wood(0x7a5634), iron: metal(0x2f3134, { metalness: 0.6, roughness: 0.45 }),
+    steel: metal(0x9aa0a6, { metalness: 0.8, roughness: 0.3 }), brick: mat(0xa8543a, { map: brickMap() }),
     coal: new THREE.MeshStandardMaterial({ color: 0x2a0c02, emissive: 0xff5a12, emissiveIntensity: 1.6, roughness: 1 }),
-    leather: mat(0x6b3a1e), water: mat(0x1d2a2c, { roughness: 0.15, metalness: 0.2 }), door: mat(0x4e3420),
+    leather: mat(0x8a4e2a, { map: clothMap(), roughness: 0.7 }), water: mat(0x1d2a2c, { roughness: 0.15, metalness: 0.2 }), door: wood(0x4e3420),
   };
   // chão de tábuas largas (com lajes de pedra na frente da forja, onde cai a fagulha)
   box(W, 0.1, D, M.floor, 0, -0.05, 0);
@@ -222,9 +245,15 @@ function buildFerrariaRoom(ctx, arena) {
   hood.scale.set(1.15, 1, 0.75);
   g.add(hood);
   box(0.9, H - 3.2, 0.7, M.brick, fx, 3.25 + (H - 3.2) / 2, fz);
-  const bel = box(0.9, 0.25, 0.6, M.leather, fx + 2.0, 0.9, fz + 0.1); // o fole
-  bel.rotation.z = 0.25;
-  box(0.06, 0.06, 0.9, M.beam, fx + 2.45, 1.1, fz + 0.1);
+  // o FOLE: duas tábuas em gota, o couro sanfonado no meio, o bico na forja e a alavanca
+  for (const [y, k] of [[0.72, 1], [1.12, 1]]) { box(0.95, 0.05, 0.62 * k, M.wood, fx + 2.05, y, fz + 0.1).rotation.z = y > 1 ? 0.2 : 0; }
+  for (let i = 0; i < 5; i++) box(0.86 - (i % 2) * 0.08, 0.06, 0.56 - (i % 2) * 0.08, M.leather, fx + 2.07, 0.77 + i * 0.07, fz + 0.1).rotation.z = i * 0.04;
+  { const n = cyl(0.045, 0.09, 0.5, M.iron, fx + 1.45, 0.85, fz + 0.1, 8); n.rotation.z = Math.PI / 2; }
+  box(0.06, 0.06, 1.3, M.beam, fx + 2.45, 1.32, fz + 0.45);
+  for (const dz of [-0.2, 0.4]) box(0.08, 0.7, 0.08, M.beam, fx + 2.35, 0.35, fz + dz);
+  // o arco de pedra da boca da forja, as tenazes no beiral e o monte de cinza
+  for (let i = 0; i < 9; i++) { const q = (i / 8) * Math.PI; box(0.26, 0.2, 0.2, M.stone2, fx - Math.cos(q) * 0.62, 0.18 + Math.sin(q) * 0.55, fz + 0.76).rotation.z = Math.PI / 2 - q; }
+  for (const o of [-0.06, 0.06]) box(0.03, 0.03, 0.9, M.iron, fx + 1.1 + o, 1.15, fz + 0.45, o * 1.5);
   solid(fx, fz, 1.6, 0.9, 3);
   const fire = new THREE.PointLight(0xff7a2a, 14, 11, 1.6);
   fire.position.set(fx, 1.8, fz + 0.6);
@@ -239,19 +268,25 @@ function buildFerrariaRoom(ctx, arena) {
   // a BIGORNA no toco, no meio da sala (onde o Ferreiro trabalha)
   const ax = 0.2;
   const az = -1.0;
-  cyl(0.45, 0.5, 0.6, M.wood, ax, 0.3, az, 12);
-  box(0.32, 0.28, 0.42, M.iron, ax, 0.74, az);
-  box(0.45, 0.16, 0.95, M.iron, ax, 0.96, az);
-  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.45, 8), M.iron);
-  horn.rotation.x = Math.PI / 2;
-  horn.position.set(ax, 0.98, az - 0.7);
+  lathe([[0, 0], [0.54, 0], [0.5, 0.08], [0.46, 0.3], [0.47, 0.58], [0.44, 0.6], [0, 0.6]], M.wood, ax, 0, az, 14); // o toco, com os aros
+  for (const y of [0.16, 0.48]) lathe([[0.49, -0.03], [0.51, -0.02], [0.51, 0.02], [0.49, 0.03]], M.iron, ax, y, az, 14);
+  // a bigorna: pé aberto, cintura, mesa e o chifre
+  box(0.42, 0.08, 0.6, M.iron, ax, 0.64, az);
+  box(0.3, 0.08, 0.46, M.iron, ax, 0.71, az);
+  box(0.18, 0.14, 0.3, M.iron, ax, 0.81, az);
+  box(0.26, 0.08, 0.56, M.iron, ax, 0.9, az + 0.03);
+  box(0.3, 0.12, 0.72, M.steel, ax, 0.98, az + 0.06);
+  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.5, 10), M.iron);
+  horn.scale.set(1, 1, 0.8);
+  horn.rotation.x = -Math.PI / 2;
+  horn.position.set(ax, 0.97, az - 0.54);
   g.add(horn);
+  box(0.05, 0.03, 0.5, M.coal, ax - 0.02, 1.055, az + 0.05, 0.12); // a lâmina em brasa que ele está batendo
   box(0.06, 0.05, 0.35, M.beam, ax + 0.1, 1.07, az + 0.15, 0.4); // o martelo
   box(0.16, 0.12, 0.1, M.iron, ax + 0.16, 1.09, az + 0.3, 0.4);
   solid(ax, az, 0.55, 0.75, 1.1);
   // o barril de têmpera
-  cyl(0.42, 0.38, 0.85, M.wood, -0.6, 0.43, -HD + 1.2, 14);
-  cyl(0.38, 0.38, 0.02, M.water, -0.6, 0.86, -HD + 1.2, 14);
+  barrel(-0.6, -HD + 1.2, 0.44, 0.88, M.wood, M.iron, M.water);
   solid(-0.6, -HD + 1.2, 0.45, 0.45, 0.9);
   // a parede de ferramentas (oeste): pinças, martelos e espadas penduradas, e a bancada com o torno
   box(0.08, 1.6, 4.2, M.wood, -HW + 0.3, 1.9, 0.3);
@@ -269,22 +304,34 @@ function buildFerrariaRoom(ctx, arena) {
   for (let i = 0; i < 5; i++) box(0.05, 1.1, 0.06, M.steel, HW - 0.62, 1.0, 1.5 + i * 0.45, 0.06);
   solid(HW - 0.55, 2.4, 0.35, 1.2, 1.4);
   for (let i = 0; i < 6; i++) box(1.6, 0.06, 0.06, M.iron, HW - 1.5, 0.05 + (i > 3 ? 0.06 : 0), -3.2 + (i % 4) * 0.1);
-  for (const [x, z] of [[-HW + 0.8, -HD + 0.8], [-HW + 1.5, -HD + 0.7]]) cyl(0.32, 0.38, 0.7, M.leather, x, 0.35, z, 8);
+  for (const [x, z] of [[-HW + 0.8, -HD + 0.8], [-HW + 1.5, -HD + 0.7]]) lathe([[0, 0], [0.34, 0.02], [0.4, 0.2], [0.36, 0.46], [0.2, 0.6], [0.12, 0.64], [0.2, 0.74], [0.16, 0.76], [0, 0.68]], M.leather, x, 0, z, 10); // sacas de carvão amarradas
   solid(-HW + 1.0, -HD + 0.6, 0.95, 0.6, 0.8);
   box(0.9, 0.7, 0.9, M.wood, HW - 0.9, 0.35, -HD + 0.9, 0.2);
   solid(HW - 0.9, -HD + 0.9, 0.55, 0.55, 0.8);
+  // as correntes com ganchos nas vigas, as ferraduras no portal e os escudos na parede leste
+  for (const [x, z, n] of [[-2.2, 1.2, 9], [2.2, -1.6, 7], [2.2, 2.2, 11]]) {
+    for (let i = 0; i < n; i++) box(0.05, 0.09, 0.02, M.iron, x, H - 0.66 - i * 0.08, z, (i % 2) * 1.57);
+    box(0.03, 0.14, 0.03, M.iron, x + 0.03, H - 0.7 - n * 0.08, z);
+  }
+  for (let i = 0; i < 4; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.02, 5, 10, Math.PI * 1.35), M.steel); t.rotation.z = Math.PI * 1.32; t.position.set(-1.7 - (i % 2) * 0.3, 1.7 + (i >> 1) * 0.35, HD - 0.3); g.add(t); }
+  for (const [z, col] of [[-3.1, M.brick], [1.7, M.leather]]) {
+    const sh = cyl(0.42, 0.42, 0.06, M.wood, HW - 0.32, 2.35, z, 18); sh.rotation.z = Math.PI / 2;
+    const c2 = cyl(0.3, 0.3, 0.07, col, HW - 0.325, 2.35, z, 18); c2.rotation.z = Math.PI / 2;
+    const bo = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 6), M.steel); bo.position.set(HW - 0.36, 2.35, z); g.add(bo);
+    const rm = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.025, 6, 20), M.iron); rm.rotation.y = Math.PI / 2; rm.position.set(HW - 0.35, 2.35, z); g.add(rm);
+  }
 }
 
 // ---------------------------------------------------------------- A TAVERNA
 function buildTavernaRoom(ctx, arena) {
-  const { g, box, cyl, solid, flicker, HW, HD, R } = ctx;
+  const { g, box, cyl, lathe, barrel, solid, flicker, HW, HD, R } = ctx;
   const W = R.w;
   const D = R.d;
   const H = R.h;
   const M = {
-    plank: mat(0x7b5232), plank2: mat(0x6a4529), backing: mat(0x3a2617), floor: mat(0x5a3b24), floor2: mat(0x4c321f),
-    beam: mat(0x2e1d10), wood: mat(0x8a5c36), top: mat(0x9b6a40), door: mat(0x4e3420), stone: mat(0x6d6a66), stone2: mat(0x55524e),
-    iron: mat(0x2f3134, { metalness: 0.6, roughness: 0.45 }), cloth: mat(0x7a2e22), plaster: mat(0xc9b48e),
+    plank: wood(0x7b5232), plank2: wood(0x6a4529), backing: wood(0x3a2617), floor: wood(0x5a3b24), floor2: wood(0x4c321f),
+    beam: wood(0x2e1d10), wood: wood(0x8a5c36), top: wood(0x9b6a40), door: wood(0x4e3420), stone: stone(0x6d6a66), stone2: stone(0x55524e),
+    iron: metal(0x2f3134, { metalness: 0.6, roughness: 0.45 }), cloth: mat(0xa04030, { map: clothMap() }), copper: metal(0xb06a3a, { metalness: 0.5, roughness: 0.4 }), green: mat(0x2f6a48, { roughness: 0.15, transparent: true, opacity: 0.8 }), amber: mat(0xa8641c, { roughness: 0.15, transparent: true, opacity: 0.85 }), wax: mat(0xe8dcc0), plaster: mat(0xc9b48e),
     ember: new THREE.MeshStandardMaterial({ color: 0x2a0c02, emissive: 0xff6a1a, emissiveIntensity: 1.4, roughness: 1 }),
     lamp: new THREE.MeshStandardMaterial({ color: 0xffd48a, emissive: 0xffb84a, emissiveIntensity: 1.8 }),
     butter: mat(0xf2d36b, { roughness: 0.5 }), plate: mat(0xe8e2d2, { roughness: 0.4 }), water: mat(0x6fb6d6, { roughness: 0.1, transparent: true, opacity: 0.8 }),
@@ -322,12 +369,25 @@ function buildTavernaRoom(ctx, arena) {
   solid(-0.4, bz, 3.7, 0.45, 1.2);
   box(7.0, 0.06, 0.4, M.beam, -0.4, 1.9, -HD + 0.35);
   box(7.0, 0.06, 0.4, M.beam, -0.4, 2.6, -HD + 0.35);
-  for (let i = 0; i < 16; i++) {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.32, 8), i % 3 ? M.glass : M.cloth);
-    c.position.set(-3.6 + i * 0.42, 1.93 + (i % 2) * 0.7 + 0.16, -HD + 0.35);
-    g.add(c);
+  for (let i = 0; i < 30; i++) { // garrafas, jarros de barro e canecas nas duas prateleiras
+    const x = -3.7 + (i % 15) * 0.46 + (i % 3) * 0.05;
+    const y = i < 15 ? 1.93 : 2.63;
+    const k = (i * 7) % 5;
+    if (k < 3) lathe([[0, 0], [0.055, 0], [0.06, 0.02], [0.058, 0.17], [0.022, 0.24], [0.02, 0.3], [0.026, 0.31], [0, 0.32]], [M.green, M.amber, M.glass][k], x, y, -HD + 0.35, 8);
+    else if (k === 3) lathe([[0, 0], [0.06, 0], [0.095, 0.09], [0.08, 0.17], [0.045, 0.21], [0.06, 0.25]], M.copper, x, y, -HD + 0.35, 10);
+    else lathe([[0, 0], [0.055, 0], [0.05, 0.14], [0.042, 0.14], [0.042, 0.03]], M.wood, x, y, -HD + 0.35, 8);
   }
-  for (const x of [3.8, 4.8]) { const b = cyl(0.42, 0.42, 0.9, M.wood, x, 0.45, -HD + 0.7, 14); b.rotation.z = Math.PI / 2; b.position.y = 0.45; }
+  // as almofadas da frente do balcão, o apoio de latão para os pés e as torneiras dos barris
+  for (let i = 0; i < 6; i++) { box(1.02, 0.7, 0.05, M.plank, -3.4 + i * 1.2, 0.55, bz + 0.37); box(0.82, 0.5, 0.05, M.top, -3.4 + i * 1.2, 0.55, bz + 0.4); }
+  { const t = cyl(0.03, 0.03, 7.0, M.copper, -0.4, 0.2, bz + 0.55, 8); t.rotation.z = Math.PI / 2; }
+  for (let i = 0; i < 4; i++) box(0.05, 0.2, 0.18, M.copper, -3.6 + i * 2.13, 0.16, bz + 0.47);
+  for (const x of [3.8, 4.8]) { // os dois tonéis deitados no cavalete, com a torneira
+    const t = lathe([[0, -0.45], [0.35, -0.45], [0.41, -0.2], [0.43, 0], [0.41, 0.2], [0.35, 0.45], [0, 0.45]], M.wood, x, 0.6, -HD + 0.75, 16);
+    t.rotation.x = Math.PI / 2;
+    for (const dz of [-0.32, -0.15, 0.15, 0.32]) { const h = new THREE.Mesh(new THREE.TorusGeometry(dz * dz > 0.05 ? 0.395 : 0.425, 0.014, 5, 18), M.iron); h.position.set(x, 0.6, -HD + 0.75 + dz); g.add(h); }
+    for (const s of [-0.3, 0.3]) box(0.12, 0.3, 0.8, M.beam, x + s, 0.15, -HD + 0.75);
+    box(0.05, 0.05, 0.16, M.copper, x, 0.38, -HD + 1.25); box(0.03, 0.1, 0.03, M.copper, x, 0.43, -HD + 1.28);
+  }
   solid(4.3, -HD + 0.7, 1.0, 0.5, 1);
   // OS TRÊS PRATOS da D16 no balcão (cada um some quando é pego: arena.takeDish)
   const dish = {};
@@ -356,8 +416,16 @@ function buildTavernaRoom(ctx, arena) {
   const lz = 0.6;
   box(0.8, 1.4, 2.2, M.stone, -HW + 0.4, 0.7, lz);
   box(0.6, H - 1.4, 1.4, M.stone2, -HW + 0.3, 1.4 + (H - 1.4) / 2, lz);
-  const ember = box(0.3, 0.12, 1.1, M.ember, -HW + 0.75, 0.3, lz);
-  box(0.25, 0.7, 1.3, M.beam, -HW + 0.95, 0.35, lz);
+  const ember = box(0.3, 0.12, 1.1, M.ember, -HW + 0.88, 0.2, lz);
+  const soot = mat(0x0c0908);
+  box(0.06, 0.86, 1.36, soot, -HW + 0.8, 0.55, lz);
+  for (let i = 0; i < 11; i++) { const q = (i / 10) * Math.PI; box(0.14, 0.24, 0.22, M.stone2, -HW + 0.86, 0.5 + Math.sin(q) * 0.62, lz - Math.cos(q) * 0.8).rotation.x = Math.PI / 2 - q; } // o arco
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(0.14, 0.18, 0.24, i % 2 ? M.stone : M.stone2, -HW + 0.86, 0.1 + i * 0.19, lz + s * 0.8);
+  box(1.05, 0.12, 2.5, M.beam, -HW + 0.5, 1.46, lz); // a prateleira, com velas, um prato e o relógio de bolso
+  for (const [dz, h] of [[-1, 0.2], [-0.85, 0.12], [0.95, 0.16]]) lathe([[0, 0], [0.05, 0], [0.05, 0.015], [0.026, 0.02], [0.024, h], [0, h]], M.wax, -HW + 0.75, 1.52, lz + dz, 8);
+  for (let i = 0; i < 4; i++) { const t = cyl(0.07, 0.07, 1.0, M.wood, -HW + 0.98, 0.16 + (i > 1 ? 0.12 : 0), lz + (i % 2) * 0.03, 8); t.rotation.x = Math.PI / 2; t.rotation.z = (i - 1.5) * 0.12; t.position.x += (i % 2) * 0.13; }
+  lathe([[0, 0], [0.12, 0], [0.19, 0.08], [0.2, 0.2], [0.16, 0.26], [0.18, 0.28], [0.15, 0.28], [0.14, 0.24]], M.iron, -HW + 1.02, 0.5, lz, 12); // o caldeirão no gancho
+  box(0.02, 0.5, 0.02, M.iron, -HW + 1.02, 1.0, lz);
   solid(-HW + 0.45, lz, 0.6, 1.15, 1.6);
   const fire = new THREE.PointLight(0xff8a3a, 10, 10, 1.6);
   fire.position.set(-HW + 1.3, 1.0, lz);
@@ -366,7 +434,10 @@ function buildTavernaRoom(ctx, arena) {
   const lamps = [];
   for (const [x, z] of [[-3, 0], [2.5, 0], [-0.4, -2.6], [4.2, 2.4]]) {
     box(0.02, 0.6, 0.02, M.iron, x, H - 0.4, z);
-    box(0.22, 0.26, 0.22, M.lamp, x, H - 0.85, z);
+    lathe([[0, 0.3], [0.05, 0.28], [0.16, 0.2], [0.17, 0.18], [0, 0.18]], M.iron, x, H - 0.98, z, 8); // o lampião: chapéu, vidro, grade e base
+    lathe([[0, 0], [0.08, 0.01], [0.1, 0.09], [0.08, 0.18], [0, 0.18]], M.lamp, x, H - 0.98, z, 8);
+    lathe([[0, -0.06], [0.1, -0.05], [0.12, 0], [0, 0.01]], M.iron, x, H - 0.98, z, 8);
+    for (let k = 0; k < 4; k++) { const a = k * 1.571; box(0.012, 0.2, 0.012, M.iron, x + Math.sin(a) * 0.115, H - 0.88, z + Math.cos(a) * 0.115); }
     const L = new THREE.PointLight(0xffc070, 3.2, 7, 1.6);
     L.position.set(x, H - 1.0, z);
     g.add(L);
@@ -381,14 +452,22 @@ function buildTavernaRoom(ctx, arena) {
 
   // as MESAS redondas com bancos (a do canto leste é a do Minerador: caneca, capacete na mesa não — ele usa)
   const table = (x, z, mug) => {
-    cyl(0.75, 0.75, 0.08, M.top, x, 0.8, z, 16);
-    cyl(0.1, 0.14, 0.78, M.beam, x, 0.39, z, 8);
+    lathe([[0, 0], [0.7, 0], [0.75, 0.02], [0.75, 0.06], [0.73, 0.075], [0, 0.075]], M.top, x, 0.765, z, 20);
+    for (let k = -2; k <= 2; k++) box(0.012, 0.004, 1.44 * Math.cos(Math.asin(k * 0.28 / 0.75)), M.beam, x + k * 0.28, 0.842, z); // as juntas das tábuas
+    lathe([[0.3, 0], [0.32, 0.03], [0.12, 0.1], [0.09, 0.2], [0.13, 0.36], [0.08, 0.5], [0.1, 0.62], [0.28, 0.76]], M.beam, x, 0, z, 10);
     for (let k = 0; k < 3; k++) {
       const a = (k / 3) * Math.PI * 2 + 0.4;
-      cyl(0.22, 0.22, 0.06, M.wood, x + Math.sin(a) * 1.05, 0.46, z + Math.cos(a) * 1.05, 10);
-      cyl(0.05, 0.05, 0.44, M.beam, x + Math.sin(a) * 1.05, 0.22, z + Math.cos(a) * 1.05, 6);
+      const sx = x + Math.sin(a) * 1.05;
+      const sz = z + Math.cos(a) * 1.05;
+      lathe([[0, 0], [0.2, 0], [0.23, 0.02], [0.22, 0.05], [0, 0.04]], M.wood, sx, 0.44, sz, 12); // o banco de três pernas
+      for (let q = 0; q < 3; q++) { const b = q * 2.094 + k; const l = cyl(0.022, 0.028, 0.46, M.beam, sx + Math.sin(b) * 0.15, 0.22, sz + Math.cos(b) * 0.15, 6); l.rotation.set(-Math.cos(b) * 0.2, 0, Math.sin(b) * 0.2); }
     }
-    if (mug) { cyl(0.07, 0.07, 0.16, M.wood, x + 0.2, 0.92, z - 0.1, 10); cyl(0.07, 0.07, 0.16, M.wood, x - 0.25, 0.92, z + 0.15, 10); }
+    lathe([[0, 0], [0.06, 0], [0.06, 0.012], [0.025, 0.02], [0.022, 0.1], [0, 0.1]], M.wax, x + 0.02, 0.842, z + 0.02, 8);
+    if (mug) for (const [dx, dz] of [[0.2, -0.1], [-0.25, 0.15]]) { // canecas de aduela com aro e asa
+      lathe([[0, 0], [0.075, 0], [0.066, 0.17], [0.056, 0.17], [0.056, 0.13], [0, 0.13]], M.wood, x + dx, 0.842, z + dz, 10);
+      for (const y of [0.035, 0.13]) lathe([[0.072, -0.01], [0.077, 0], [0.072, 0.01]], M.iron, x + dx, 0.842 + y, z + dz, 10);
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 5, 8), M.wood); h.position.set(x + dx + 0.09, 0.93, z + dz); g.add(h);
+    }
     solid(x, z, 0.75, 0.75, 0.9);
   };
   table(-3.2, 1.0, true);
@@ -397,11 +476,23 @@ function buildTavernaRoom(ctx, arena) {
   const mn = INTERIORS.taverna.spots.minerador;
   table(mn.x - tvO.x, mn.z - tvO.z + 1.45, true); // a mesa do Minerador, na frente dele (ele olha a porta, z+), com folga para o corpo em pé
   // barris e caixotes nos cantos
-  for (const [x, z] of [[-HW + 0.7, HD - 0.8], [-HW + 1.5, HD - 0.7], [HW - 0.7, HD - 0.8]]) cyl(0.38, 0.38, 0.9, M.wood, x, 0.45, z, 12);
+  for (const [x, z] of [[-HW + 0.7, HD - 0.8], [-HW + 1.5, HD - 0.7], [HW - 0.7, HD - 0.8]]) barrel(x, z, 0.4, 0.92, M.wood, M.iron);
   solid(-HW + 1.1, HD - 0.75, 0.8, 0.45, 1);
   solid(HW - 0.7, HD - 0.8, 0.4, 0.4, 1);
   // o tapete na frente da lareira
   box(2.0, 0.015, 3.0, M.cloth, -HW + 2.2, 0.02, lz);
+  for (const s of [-1, 1]) for (let i = 0; i < 16; i++) box(0.04, 0.01, 0.1, M.wax, -HW + 1.25 + i * 0.127, 0.02, lz + s * 1.54); // a franja do tapete
+  // o que se pendura numa taverna: réstias de alho e salames na viga do balcão, os chifres e o quadro de avisos
+  for (let i = 0; i < 7; i++) {
+    const x = -3.4 + i * 1.0;
+    if (i % 2) for (let k = 0; k < 6; k++) { const a = new THREE.Mesh(new THREE.SphereGeometry(0.045, 7, 5), M.wax); a.position.set(x + (k % 2) * 0.05, H - 0.5 - k * 0.06, bz + 0.1); g.add(a); }
+    else for (const d of [0, 0.12]) { const a = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.24, 3, 8), M.cloth); a.position.set(x + d, H - 0.6 - d, bz + 0.1); g.add(a); box(0.008, 0.2, 0.008, M.beam, x + d, H - 0.36 - d, bz + 0.1); }
+  }
+  box(0.05, 1.0, 1.4, M.beam, HW - 0.32, 1.75, 0.3);
+  box(0.05, 0.86, 1.26, M.backing, HW - 0.34, 1.75, 0.3);
+  for (const [y, z, w, h, r] of [[1.95, 0.0, 0.3, 0.36, 0.05], [1.62, 0.05, 0.34, 0.26, -0.08], [1.85, 0.55, 0.36, 0.44, 0.03]]) { const n = box(0.008, h, w, M.wax, HW - 0.375, y, z); n.rotation.x = r; }
+  // quem some é a comida (takeDish) e quem brilha a brasa: ficam fora da fusão
+  for (const k of Object.keys(dish)) for (const o of dish[k]) o.userData.solo = true;
 }
 
 // O MINERADOR, provisório (dono, 2026-12-13: o personagem ainda não tem modelo — "Modelos a melhorar" no TODO): um

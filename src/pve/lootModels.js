@@ -6,6 +6,7 @@
 // moedas e cristais caem às dezenas, e material novo a cada um seria compilação e memória à toa.
 import * as THREE from 'three';
 import { drawLoot } from '../ui/lootIcons.js';
+import { woodGrainMap } from './marcenaria.js';
 
 const cache = new Map();
 const once = (key, make) => { if (!cache.has(key)) cache.set(key, make()); return cache.get(key); };
@@ -28,16 +29,61 @@ function coinFace() {
 }
 
 // os itens pequenos: centrados na origem (o Pickup faz flutuar e girar)
-export function pickupModel(kind) {
+const POTIONS = {
+  padrao: {
+    glass: [[0, 0], [0.09, 0.005], [0.15, 0.05], [0.172, 0.13], [0.15, 0.21], [0.095, 0.255], [0.052, 0.28], [0.048, 0.37], [0.064, 0.385], [0.064, 0.4], [0.0, 0.4]],
+    liquid: [[0, 0.012], [0.085, 0.016], [0.14, 0.055], [0.158, 0.12], [0.148, 0.17], [0, 0.17]],
+  },
+  // o licor da cristaleira da Mansão: garrafa facetada de cristal
+  mansao: {
+    seg: 6, tint: 0xf0e2ff, opacity: 0.4,
+    glass: [[0, 0], [0.13, 0], [0.14, 0.03], [0.14, 0.19], [0.1, 0.25], [0.05, 0.28], [0.05, 0.36], [0.08, 0.38], [0.08, 0.4], [0, 0.4]],
+    liquid: [[0, 0.02], [0.12, 0.02], [0.125, 0.17], [0, 0.17]],
+  },
+  // o erlenmeyer do laboratório da Escola
+  escola: {
+    glass: [[0, 0], [0.17, 0], [0.18, 0.015], [0.17, 0.04], [0.055, 0.28], [0.05, 0.38], [0.065, 0.39], [0.065, 0.4], [0, 0.4]],
+    liquid: [[0, 0.01], [0.16, 0.012], [0.158, 0.035], [0.105, 0.15], [0, 0.15]],
+  },
+  // a garrafada de feira do interior (Tipora e o sertão): garrafa comprida
+  tipora: {
+    tint: 0xe8d0a0, opacity: 0.36,
+    glass: [[0, 0], [0.1, 0], [0.11, 0.02], [0.11, 0.22], [0.09, 0.27], [0.045, 0.31], [0.042, 0.38], [0.055, 0.385], [0.055, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.095, 0.018], [0.098, 0.2], [0, 0.2]],
+  },
+  // a moringa de barro do sertão: a barriga aberta deixa ver o verde
+  sertao: {
+    tint: 0xb8623a, opacity: 0.55,
+    glass: [[0, 0], [0.1, 0.005], [0.165, 0.07], [0.175, 0.13], [0.14, 0.21], [0.06, 0.26], [0.055, 0.35], [0.085, 0.39], [0.08, 0.4], [0, 0.4]],
+    liquid: [[0, 0.012], [0.09, 0.016], [0.15, 0.075], [0.158, 0.13], [0.145, 0.17], [0, 0.17]],
+  },
+  // o cantil de vidro de campanha da Vigília: baixo e reto
+  vigilia: {
+    seg: 10, tint: 0xc8e0c0,
+    glass: [[0, 0], [0.14, 0], [0.155, 0.02], [0.155, 0.24], [0.13, 0.28], [0.06, 0.3], [0.055, 0.37], [0.07, 0.38], [0.07, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.135, 0.018], [0.14, 0.18], [0, 0.18]],
+  },
+  // a ampola da Torre: um losango de vidro escuro
+  torre: {
+    seg: 4, tint: 0xc0d0ff, opacity: 0.42,
+    glass: [[0, 0], [0.06, 0.02], [0.19, 0.16], [0.06, 0.3], [0.045, 0.37], [0.065, 0.385], [0.065, 0.4], [0, 0.4]],
+    liquid: [[0, 0.02], [0.05, 0.035], [0.16, 0.155], [0.12, 0.2], [0, 0.2]],
+  },
+};
+export function pickupModel(kind, skin = null) {
   const g = new THREE.Group();
   if (kind === 'heal') {
-    // a POÇÃO: frasco redondo de vidro, o líquido verde da cura brilhando por dentro, gargalo, cordão e rolha
-    const glass = sharedMesh(lathe('flask', [[0, 0], [0.09, 0.005], [0.15, 0.05], [0.172, 0.13], [0.15, 0.21], [0.095, 0.255], [0.052, 0.28], [0.048, 0.37], [0.064, 0.385], [0.064, 0.4], [0.0, 0.4]]),
-      toon('glass', { color: 0xd8fff0, transparent: true, opacity: 0.32, depthWrite: false }));
-    const liquid = sharedMesh(lathe('liquid', [[0, 0.012], [0.085, 0.016], [0.14, 0.055], [0.158, 0.12], [0.148, 0.17], [0, 0.17]]),
+    // a POÇÃO: o frasco, o líquido da cura brilhando por dentro, gargalo, cordão e rolha. Cada fase tem o SEU frasco
+    // (v7.7.0, PROPOSTA; `skin` = o mesmo chestSkin da dungeon); a luz verde em volta é igual em todas: cura se lê pela cor
+    const P = POTIONS[skin] || POTIONS.padrao;
+    const k = POTIONS[skin] ? skin : 'padrao';
+    const glass = sharedMesh(lathe(`flask:${k}`, P.glass, P.seg || 18),
+      toon(`glass:${k}`, { color: P.tint || 0xd8fff0, transparent: true, opacity: P.opacity ?? 0.32, depthWrite: false }));
+    const liquid = sharedMesh(lathe(`liquid:${k}`, P.liquid, P.seg || 18),
       toon('healLiquid', { color: 0x3ee88a, emissive: 0x1a9a5a, emissiveIntensity: 0.9 }));
-    const surface = sharedMesh(once('g:surf', () => new THREE.CircleGeometry(0.148, 18).rotateX(-Math.PI / 2)), toon('healTop', { color: 0x9affc8, emissive: 0x2ac07a }));
-    surface.position.y = 0.17;
+    const [topR, topY] = P.liquid[P.liquid.length - 2];
+    const surface = sharedMesh(once(`g:surf:${k}`, () => new THREE.CircleGeometry(topR, 18).rotateX(-Math.PI / 2)), toon('healTop', { color: 0x9affc8, emissive: 0x2ac07a }));
+    surface.position.y = topY;
     const cord = sharedMesh(once('g:cord', () => new THREE.TorusGeometry(0.056, 0.012, 6, 14).rotateX(Math.PI / 2)), toon('cord', { color: 0x7a4a22 }));
     cord.position.y = 0.3;
     const cork = sharedMesh(once('g:cork', () => new THREE.CylinderGeometry(0.05, 0.044, 0.07, 10)), toon('cork', { color: 0xb07842 }));
@@ -118,8 +164,10 @@ export function chestModel(skin) {
   const S = SKINS[skin] || SKINS.mansao;
   const g = new THREE.Group();
   const T = (o) => new THREE.MeshToonMaterial(o);
-  const body = T({ color: S.body });
-  const lidMat = T({ color: S.lid });
+  const map = S.caseEdges || S.studs ? null : woodGrainMap(); // o case da Torre e o baú de couro não são de madeira
+  const tint = (c) => (map ? new THREE.Color(c).multiplyScalar(1.35) : c); // o veio escurece um pouco
+  const body = T({ color: tint(S.body), map });
+  const lidMat = T({ color: tint(S.lid), map });
   const metal = T({ color: S.metal, emissive: S.metalE || 0x000000 });
   const dark = new THREE.MeshBasicMaterial({ color: 0x140c08 });
   const add = (parent, geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };

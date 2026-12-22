@@ -66,14 +66,16 @@ def build(kind):
         legR, legX = (0.052, 0.034), 0.12
     elif nid:
         # maior que o cão da Tinta: o lobo de Lodo da miniatura (pernas compridas, a cabeça grande de crânio)
-        legH, halfL, bodyR, humpH, headL = 0.86, 0.58, (0.2, 0.25), 0.16, 0.5
-        legR, legX = (0.058, 0.04), 0.14
+        # (2026-12-22, dono: "alguns mobs que estão ruins") CURVADO: os ombros altos, a cabeça de crânio pendendo abaixo deles,
+        # a cintura seca e as pernas finas e compridas (era um cachorro liso de costas retas)
+        legH, halfL, bodyR, humpH, headL = 0.9, 0.6, (0.17, 0.22), 0.34, 0.56
+        legR, legX = (0.055, 0.036), 0.15
     else:
         # (2026-11-19) de LOBO magro, como na arte: pernas altas, os ombros acima da anca, o pescoço erguido
         legH, halfL, bodyR, humpH, headL = 0.68, 0.45, (0.16, 0.2), 0.12, 0.4
         legR, legX = (0.045, 0.032), 0.11
     upper, lower = legH * 0.52, legH * 0.5
-    FUR = 0.02 if boar else 0.006 if cat else 0.013  # comprimento das mechas (deslocamento)
+    FUR = 0.02 if boar else 0.006 if cat else 0.02 if nid else 0.013  # comprimento das mechas (deslocamento)
 
     def fur_disp(axis_dir=(0, 0, -1)):
         """mechas de pelo: sulcos finos correndo para trás (e para baixo nos flancos), quebrados por ruído"""
@@ -96,6 +98,8 @@ def build(kind):
                 return C['flesh'].lerp(C['dark'], max(0.0, n3(p, 9)) * 0.6)
             if fld.get('snout', 0) > 0.5:
                 return C['snout']
+            if nid and p.z < -halfL * 0.45 and p.x > 0.02 and p.y > -0.3 and n3(p, 6) > -0.18:  # a anca sem pelo, cinza de osso (a miniatura)
+                return Vector(hex_rgb('#77776f')).lerp(Vector(hex_rgb('#33332f')), max(0.0, min(1.0, 0.35 + n3(p, 16) * 1.6)))
             if cat:  # a pelagem de jaguatirica: as ROSETAS escuras (anéis) sobre o vermelho
                 r = abs(n3(p, 15) + n3(p, 31) * 0.35)
                 if 0.16 < r < 0.27:
@@ -124,6 +128,8 @@ def build(kind):
     S.ell((0, bodyR[1] * 0.1 + humpH * 0.6, halfL * 0.85), (bodyR[0] * 0.8, bodyR[1] * 0.8, halfL * 0.35))  # o pescoço grosso
     if cat:  # o pescoço ALTO do felino, subindo quase reto até a cabeça
         S.chain([(0, bodyR[1] * 0.2 + humpH * 0.6, halfL * 0.85), (0, bodyR[1] * 0.4 + humpH * 0.6 + 0.16, halfL * 1.0), (0, bodyR[1] * 0.4 + humpH * 0.6 + 0.3, halfL * 1.08)], [bodyR[0] * 0.85, bodyR[0] * 0.62, bodyR[0] * 0.5], step=0.5)
+    elif nid:  # o pescoço grosso DESCENDO dos ombros até a nuca (a cabeça pende à frente)
+        S.chain([(0, bodyR[1] * 0.2 + humpH * 0.62, halfL * 0.8), (0, bodyR[1] * 0.3 + humpH * 0.55, halfL * 1.08), (0, bodyR[1] * 0.3 + humpH * 0.45, halfL * 1.3)], [bodyR[0] * 1.0, bodyR[0] * 0.8, bodyR[0] * 0.62], step=0.5)
     elif not boar:  # o pescoço erguido do lobo, subindo até a nuca
         S.chain([(0, bodyR[1] * 0.2 + humpH * 0.6, halfL * 0.9), (0, bodyR[1] * 0.3 + humpH * 0.6 + 0.12, halfL * 1.05)], [bodyR[0] * 0.75, bodyR[0] * 0.6], step=0.5)
     for s in (1, -1):  # ombros e ancas (onde as pernas encaixam)
@@ -198,19 +204,19 @@ def build(kind):
         z = -halfL * 0.85 + t * halfL * 1.9
         for s in (-1, 0, 1):
             p, d = surf(midY(z), z, s * 0.15)
-            ln = (0.16 if boar else 0.1) * (1.25 if t > 0.55 else 0.9) * random.uniform(0.7, 1.2)
-            add(torso, f'mane{i}{s}', spike(tuple(p - d * 0.02), (p.x + s * 0.04 + random.uniform(-0.02, 0.02), p.y + ln, p.z - ln * 0.7), 0.028 if boar else 0.018, seg=4), M['mane'])
-    for i in range(0 if cat else 70 if boar else 55):  # o pelo DESGRENHADO pelos flancos, barriga e pescoço (pontas para trás e para baixo)
+            ln = (0.16 if boar else 0.24 if nid else 0.1) * (1.25 if t > 0.55 else 0.9) * random.uniform(0.7, 1.2)
+            add(torso, f'mane{i}{s}', spike(tuple(p - d * 0.02), (p.x + s * 0.04 + random.uniform(-0.02, 0.02), p.y + ln, p.z - ln * 0.7), 0.028 if boar else 0.036 if nid else 0.018, seg=4), M['mane'])
+    for i in range(0 if cat else 70 if boar else 150 if nid else 55):  # o pelo DESGRENHADO pelos flancos, barriga e pescoço (pontas para trás e para baixo)
         z = random.uniform(-halfL * 0.85, halfL * 1.0)
         a = random.uniform(0.5, 2.9)
         s = random.choice((1, -1))
         if not nid and s == side and abs(z - fz) < halfL * 0.35 and a < 2.4:
             continue  # o flanco aberto fica sem pelo
         p, d = surf(midY(z), z, a, s)
-        ln = random.uniform(0.07, 0.14) if boar else random.uniform(0.05, 0.1)
+        ln = random.uniform(0.07, 0.14) if boar else random.uniform(0.1, 0.22) if nid else random.uniform(0.05, 0.1)
         base = p - d * 0.015
         tip = (base.x + d.x * ln * 0.35, base.y - ln * 0.75, base.z - ln * 0.6)
-        add(torso, f'shag{i}', spike(tuple(base), tip, 0.03 if boar else 0.02, seg=4), M['mane'])
+        add(torso, f'shag{i}', spike(tuple(base), tip, 0.03 if boar else 0.032 if nid else 0.02, seg=4), M['mane'])
     for i in range(0 if nid else 4):  # a gosma pingando do flanco aberto
         z = fz + random.uniform(-halfL * 0.3, halfL * 0.3)
         p, d = surf(midY(z), z, 2.3, side)
@@ -218,7 +224,7 @@ def build(kind):
         add(torso, f'goo{i}', rod([tuple(p), (p.x, p.y - ln * 0.6, p.z), (p.x, p.y - ln, p.z)], [0.018, 0.012, 0.003], seg=5), M['goo'])
 
     # ================================================================ CABEÇA
-    head = joint('J_head', (0, (bodyR[1] * -0.05 + humpH * 0.35) if boar else (bodyR[1] * 0.4 + humpH * 0.6 + 0.36) if cat else (bodyR[1] * 0.3 + humpH * 0.6 + 0.2), halfL * (1.0 if boar else 1.12)), torso)
+    head = joint('J_head', (0, (bodyR[1] * -0.05 + humpH * 0.35) if boar else (bodyR[1] * 0.4 + humpH * 0.6 + 0.36) if cat else (bodyR[1] * 0.3 + humpH * 0.45) if nid else (bodyR[1] * 0.3 + humpH * 0.6 + 0.2), halfL * (1.0 if boar else 1.34 if nid else 1.12)), torso)
     Hs = Sculpt('cabeca_' + kind)
     if boar:
         Hs.ell((0, 0.06, 0.02), (0.2, 0.2, 0.2))  # a nuca larga
@@ -313,10 +319,10 @@ def build(kind):
     if nid:
         # os ESPETOS atrás das orelhas (a miniatura: três de cada lado, curvos para trás e para cima, pretos)
         for s in (1, -1):
-            for k, (ln, ang) in enumerate(((0.3, 0.35), (0.24, 0.75), (0.18, 1.1))):
+            for k, (ln, ang) in enumerate(((0.5, 0.35), (0.42, 0.85), (0.32, 1.3))):
                 b = (s * 0.07, 0.16 - k * 0.03, -0.06 - k * 0.04)
                 pts = curve(b, (s * (0.1 + ln * 0.3 * math.sin(ang)), 0.16 + ln * 0.7, -0.12 - ln * 0.3), (s * (0.12 + ln * 0.4 * math.sin(ang)), 0.16 + ln * 0.9, -0.2 - ln * 0.5), 6)
-                add(head, f'espeto{s}{k}', rod(pts, [0.03, 0.026, 0.02, 0.014, 0.007, 0.0015], seg=6), M['horn'])
+                add(head, f'espeto{s}{k}', rod(pts, [0.055, 0.05, 0.04, 0.028, 0.014, 0.002], seg=7), M['horn'])
     jaw = joint('J_jaw', (0, -0.08, jawZ), head)
     Js = Sculpt('mandibula_' + kind)
     Js.chain([(0, -0.02, -0.04), (0, -0.04, headL * 0.25), (0, -0.04, headL * (0.5 if boar else 0.62))], [0.09 if boar else 0.05, 0.075 if boar else 0.04, 0.05 if boar else 0.028], step=0.5)
@@ -353,7 +359,16 @@ def build(kind):
         Ks.ell((0, -lower + 0.025, 0.05), (legR[1] * 1.5, 0.03, legR[1] * 1.9))  # a pata larga
         kd = fur_disp()
         Ks.build(knee, M['fur'], 500, res=0.008 if boar else 0.0055, smooth=2, disp=kd, color=color_fn(kd))
-        for i in range(4):
+        if nid:  # DEDOS compridos e abertos com garras em gancho (a miniatura: quase mãos)
+            for i in range(4):
+                a = (i - 1.5) * 0.5
+                b0 = (math.sin(a) * 0.04, -lower + 0.03, 0.06)
+                b1 = (math.sin(a) * 0.12, -lower + 0.055, 0.06 + math.cos(a) * 0.1)
+                b2 = (math.sin(a) * 0.17, -lower + 0.02, 0.06 + math.cos(a) * 0.17)
+                b3 = (math.sin(a) * 0.19, -lower - 0.005, 0.06 + math.cos(a) * 0.27)
+                add(knee, f'dedo{i}', rod([b0, b1, b2], [0.026, 0.022, 0.016], seg=6), M['horn'])
+                add(knee, f'nail{i}', rod(curve(b2, (b3[0], b2[1] + 0.03, (b2[2] + b3[2]) / 2 + 0.02), b3, 5), [0.016, 0.014, 0.01, 0.006, 0.001], seg=6), M['claw'])
+        for i in range(0 if nid else 4):
             a = (i - 1.5) * 0.4
             base = (math.sin(a) * legR[1] * 1.2, -lower + 0.015, 0.05 + legR[1] * 1.5)
             add(knee, f'nail{i}', rod([base, (base[0] * 1.2, -lower + 0.005, base[2] + (0.06 if boar else 0.045)), (base[0] * 1.25, -lower - 0.008, base[2] + (0.1 if boar else 0.075))], [0.014 if boar else 0.009, 0.009 if boar else 0.006, 0.0015], seg=5), M['claw'])
@@ -371,7 +386,7 @@ def build(kind):
         add(tail, 'blade', rod(bl, [0.035, 0.04, 0.038, 0.03, 0.02, 0.01, 0.002], seg=8, flat=0.35), M['blade'])
     else:
         # o rabo peludo e cheio, curvando para cima como na miniatura
-        Ts.chain(curve((0, 0, 0), (0, 0.02, -0.25), (0, 0.22, -0.42), 8), [0.035, 0.05, 0.06, 0.062, 0.058, 0.05, 0.038, 0.02], step=0.5)
+        Ts.chain(curve((0, 0, 0), (0, 0.15, -0.3), (0, 0.5, -0.4), 8) if nid else curve((0, 0, 0), (0, 0.02, -0.25), (0, 0.22, -0.42), 8), [0.05, 0.085, 0.11, 0.12, 0.115, 0.1, 0.075, 0.035] if nid else [0.035, 0.05, 0.06, 0.062, 0.058, 0.05, 0.038, 0.02], step=0.5)
     td = fur_disp()
     Ts.build(tail, M['fur'], 400 if boar else 900 if cat else 700, res=0.007, smooth=2, disp=td, color=color_fn(td))
 

@@ -164,6 +164,14 @@ Object.assign(ABILITY_TYPES, {
         }
         world.fx.burst(opp.chestPos(), { count: 24, color: 0x4a0010, kind: 'smoke', speed: 1.5, life: 0.9, size: 0.45 });
         applyHit(world, f, opp, { damage: a.damage, kind: 'ability', element: 'sangue', knockback: 0.2, hitstun: 0.2, reaction: false, sound: 'clawHit', color: BLOOD, scale: 1 });
+        if (a.drawOut) { // FAZER SANGRAR: o sangue sai do corpo e corre pelo ar até a mão dele
+          opp.applyBleed({ ...a.bleed, duration: time }, f);
+          const from = opp.chestPos();
+          const to = f.chestPos();
+          for (let i = 1; i <= 6; i++) world.after(i * 0.05, () => world.fx.burst(from.clone().lerp(to, i / 7), { count: 7, color: BLOOD, speed: 0.8, life: 0.4, size: 0.13, gravity: 3 }));
+          opp.notify(resisted ? 'SANGRANDO (RESISTIU)' : 'FAZER SANGRAR', true);
+          return;
+        }
         // renova o tempo sem acumular; o sangue podre pinga do alvo enquanto durar (some no fim ou no fim do round)
         const old = opp.findBuff('shaken');
         if (old) old.time = Math.max(old.time, time);

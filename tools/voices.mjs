@@ -29,6 +29,10 @@ export const CAST = {
   eva: { original: true },
   // o documento do Eric Jour, "ouvido" na cabeça de quem lê: baixo, abafado e com eco
   diario: { voice: ANTONIO, rate: '-14%', size: 0.9, fx: 'lowpass=f=2600,aecho=0.8:0.6:90|170:0.28|0.16' },
+  // QUEM JOGA: uma voz feminina e uma masculina; o tom de cada personagem vem do jogo (audio/voices.js playerVoice)
+  voz_f: { voice: 'en-US-AvaMultilingualNeural', rate: '+4%', size: 1 },
+  voz_m: { voice: 'en-US-AndrewMultilingualNeural', rate: '+6%', size: 0.97 },
+  aghata: { voice: 'en-US-EmmaMultilingualNeural', rate: '+0%', size: 0.95 }, // a loja
   // o painel da Porta: máquina
   porta: { voice: ANTONIO, rate: '-10%', size: 0.94, fx: 'highpass=f=260,lowpass=f=3400,aecho=0.8:0.8:11|19:0.7|0.5,tremolo=f=44:d=0.55' },
 };
@@ -45,8 +49,11 @@ export async function collect() {
   const { SCENES } = await imp('src/pve/scenes.js');
   const pt = (await imp('src/i18n/locales/pt-BR.js')).default;
   const out = new Map();
-  const add = (who, text, key) => { if (CAST[who] && text && !text.includes('${') && !/\{\w+\}/.test(text)) out.set(voiceKey(who, text), { who, text, key }); };
-  for (const s of SCENES) if (s.dungeon === 'santo_berco') for (const l of s.lines) add(l.who, pt[l.key], l.key);
+  const add = (who, text, key) => {
+    if (/^(player|team|bearer)2?$/.test(who)) { add('voz_f', text, key); add('voz_m', text, key); return; }
+    if (CAST[who] && text && !text.includes('${') && !/\{\w+\}/.test(text)) out.set(voiceKey(who, text), { who, text, key });
+  };
+  for (const s of SCENES) for (const l of s.lines) add(l.who, pt[l.key], l.key);
   const str = /'((?:[^'\\]|\\.)*)'/g;
   const un = (s) => s.replace(/\\(['"\\])/g, '$1');
   const dir = join(root, 'src/pve');
@@ -62,7 +69,10 @@ export async function collect() {
   const L = /const L = \[([\s\S]*?)\];[\s\S]{0,300}?'Minerador: ' \+ L\[/.exec(fights);
   if (L) for (const s of L[1].matchAll(str)) add('minerador', un(s[1]));
   const lab = /export const LAB_WHISPER = \{([\s\S]*?)\n\};/.exec(readFileSync(join(dir, 'labirinto.js'), 'utf8'));
-  if (lab) for (const s of lab[1].matchAll(str)) add('thiago', un(s[1]));
+  if (lab) for (const s of lab[1].matchAll(str)) { add('thiago', un(s[1])); add('bearer', un(s[1])); } // quem leva o Símbolo
+  const { AGHATA_LINES } = await imp('src/pve/aghataShop.js');
+  const all = (v) => (Array.isArray(v) ? v : Object.values(v).flatMap(all));
+  for (const s of all(AGHATA_LINES)) add('aghata', s);
   for (const k of [1, 2, 3]) add('fazendeira', pt[`farm.mourn.${k}`]);
   add('thiago', pt['farm.mourn.4']);
   add('thiago', pt['thiago.low']);

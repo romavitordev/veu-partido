@@ -8,7 +8,7 @@
 //  · O BILU (o quarto escuro): o barulho de bicho, dois olhos verdes no escuro, a câmera chega perto… o clarão mostra o
 //    chapéu de cogumelo por um instante e ele some (volta já na luta). Cânone: no ep. 7 ele é só OUVIDO.
 // O jogador pula a cena com PULO/START depois de 1 s. Enquanto ela corre, o Dungeon não atualiza as salas nem os
-// minibosses (Dungeon.update → bossIntro), e o NPC da cena fica preso (held) para não atacar ninguém.
+// minibosses (Dungeon.update → bossIntro), e o NPC da cena fica parado (frozen) para não atacar ninguém.
 import * as THREE from 'three';
 import { SETTINGS } from '../config/settings.js';
 
@@ -151,7 +151,7 @@ export class RastropodaIntro extends TorreIntro {
     this.room = room;
     const b = room.boss;
     this.b = b;
-    b.held = true;
+    b.frozen = true;
     const C = room.cam;
     const lens = new THREE.Vector3(C.x, 1.5, C.z);
     this.lensX = C.x;
@@ -191,7 +191,7 @@ export class RastropodaIntro extends TorreIntro {
   }
 
   end() {
-    this.b.held = false;
+    this.b.frozen = false;
     this.b.reveal = 0;
     if (this.light) { this.w.scene.remove(this.light); this.light.dispose(); this.light = null; }
   }
@@ -208,7 +208,7 @@ export class BiluIntro extends TorreIntro {
     super(dungeon);
     this.length = 4.8;
     this.b = bilu;
-    bilu.held = true;
+    bilu.frozen = true;
     bilu.model.root.visible = false;
     const at = bilu.pos.clone();
     this.at = at;
@@ -257,7 +257,7 @@ export class BiluIntro extends TorreIntro {
   }
 
   end() {
-    this.b.held = false;
+    this.b.frozen = false;
     this.b.model.root.visible = true;
     this.w.scene.remove(this.eyes);
     this.eyes.children.forEach((m) => m.geometry.dispose());

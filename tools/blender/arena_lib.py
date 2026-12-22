@@ -367,8 +367,10 @@ def _apply_and_unwrap(o):
             uv[li].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
 
 
-def finalize(path, merge=True):
-    """UV em cubo (1 unidade = 1 metro), junta por material e exporta."""
+def finalize(path, merge=True, cell=None):
+    """UV em cubo (1 unidade = 1 metro), junta por material e exporta. cell(obj) → nome da zona: junta por material DENTRO
+    de cada zona, para a câmera descartar as que não vê."""
+    bpy.context.view_layer.update()
     # remove os modelos-base das peças prontas (kenney.py), se houver
     for o in [o for o in bpy.context.scene.objects if o.name.startswith('LIB_')]:
         bpy.data.objects.remove(o, do_unlink=True)
@@ -396,7 +398,7 @@ def finalize(path, merge=True):
                 continue
             if len(o.data.materials) != 1:
                 continue
-            groups.setdefault(o.data.materials[0].name, []).append(o)
+            groups.setdefault(o.data.materials[0].name + (f'_{cell(o)}' if cell else ''), []).append(o)
         for mname, objs in groups.items():
             if len(objs) > 1:
                 for s in bpy.context.selected_objects:

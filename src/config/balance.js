@@ -16,6 +16,7 @@
 // linha do personagem de origem (o Anfitrião pegou o reforço do Gaius) — corrigido no balanceOf. Rodada 3: 31 dos 39,
 // os de fora na beirada (32–34% e 67–70%, dentro do ruído; a Nubi oscila 30 → 62 → 28%). Ajuste fino pela média das 3.
 // Rodada 4: 34 dos 39 na faixa (Morato, Arnaldo, Cristino e Cristopher em 32–34%, no ruído; O Diabo caiu para 22%).
+// v7.7.0 (poderes da wiki; ~56 lutas focadas contra 14): Raziel 59%, Magistrada 55%, Quibungo 45%, Henri 39% — sem ajuste.
 export const BALANCE = {
   // rodada 1 → 2 → 3 → 4 (o ruído de uma rodada é de uns ±7%: para quem não mudou, vale a média das rodadas 3 e 4)
   o_diabo: { dealt: 0.66, taken: 1.3 }, // v7.6 (kit novo pelo cânone): 83–88% com 0.76/1.14 → 33% com 0.62/1.36 (51 lutas) → 41% (103 lutas somando as duas skins) | 100 → 94 → 93 → 74 → 51% (focada) (o kit também perdeu vida, regeneração e roubo de vida) | v4.13: 42 → 39 → 37 → 22% → 41% (focada)

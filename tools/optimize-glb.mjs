@@ -36,15 +36,29 @@ async function getIO() {
   return io;
 }
 
+// CENÁRIOS: posição e UV arredondadas a 1/1024 m (1 mm; erro de até 0,5 mm). Continuam em float (ver acima), mas com os bits
+// baixos em zero o meshopt comprime muito mais. Os personagens não: neles 0,5 mm aparece no rosto.
+const GRID = 1024;
+function snap(doc) {
+  const seen = new Set();
+  for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) for (const k of ['POSITION', 'TEXCOORD_0']) {
+    const a = p.getAttribute(k);
+    if (!a || seen.has(a) || !(a.getArray() instanceof Float32Array)) continue;
+    seen.add(a);
+    a.setArray(a.getArray().map((v) => Math.round(v * GRID) / GRID));
+  }
+}
+
 /** Comprime um .glb. Devolve { antes, depois, pulado }. */
-export async function otimizar(file, out = file) {
+export async function otimizar(file, out = file, { force = false } = {}) {
   const io = await getIO();
   const antes = statSync(file).size;
   const doc = await io.read(file);
-  if (doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'EXT_meshopt_compression')) {
+  if (doc.getRoot().listExtensionsUsed().some((e) => e.extensionName === 'EXT_meshopt_compression') && !force) {
     if (out !== file) await io.write(out, doc);
     return { antes, depois: antes, pulado: true };
   }
+  if (/[\\/]arenas[\\/]/.test(file)) snap(doc);
   await doc.transform(
     dedup({ propertyTypes: [PropertyType.ACCESSOR] }),
     reorder({ encoder: MeshoptEncoder, target: 'size' }),

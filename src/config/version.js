@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.6.0';
+export const VERSION = '7.7.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,23 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.7.0',
+    date: '2026-12-22',
+    title: "A Mansão Endiabrada",
+    items: [
+      "A MANSÃO ENDIABRADA: A fase do Espreitador foi remodelada inteira: paredes de lambri, tapetes persas, lareira, piano, relógio parado às 2h11, cama com dossel, estantes cheias, a sala dos gatos e a mesa de jantar posta. O quarto refeito também é a arena de luta.",
+      "FERRARIA E TAVERNA: Os dois interiores de Santo Berço ganharam pedra, tijolo e madeira de verdade: o fole e a bigorna na forja, o balcão almofadado, a prateleira de garrafas, os tonéis e a lareira na Taverna.",
+      "PORTAS, ARMÁRIOS E POÇÕES: As portas e os armários de todas as fases agora têm almofadas e veio de madeira, os baús de madeira também, e cada fase tem o seu frasco de poção.",
+      "O ESTRANGEIRO: Modelo refeito pelas artes oficiais.",
+      "MOBS REFEITOS: Vulto, Cobra de Lodo, Cobra de Tinta, Cavalo de Lodo, Morcegosa e Nidere têm modelos novos.",
+      "PODERES QUE FALTAVAM: Henri: Desejo Diabólico, um crítico garantido por round. Quibungo: Regeneração Acelerada, que não fecha ferida de Morte, e Dilacerar. Raziel: Fazer Sangrar. Magistrada: Portal das Sombras.",
+      "FITAS COM LEGENDA: As três fitas da Eva mostram na tela, no tempo certo, o que ela está dizendo.",
+      "FALAS QUE ESTAVAM MUDAS: Os diálogos de Santo Berço que estavam sem voz agora têm áudio.",
+      "MOBS QUE TRAVAVAM: Os mobs que rastejam ficavam parados no chão depois de agarrar alguém e não atacavam mais. Eles voltam a atacar.",
+      "MINAS: A seta não aponta mais para o Minerador depois que ele cai, e a cena do combate toca também quando quem leva o Símbolo é você, não o Thiago.",
+    ],
+  },
   {
     v: '7.6.0',
     date: '2026-12-22',

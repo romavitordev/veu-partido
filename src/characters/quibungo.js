@@ -257,6 +257,9 @@ export default {
     { type: 'thickSkin', knockback: 0.7, chip: 0.75, guard: 0.8 },
     // a fome de Sangue: cada garra devolve um pouco de vida
     { type: 'lifesteal', ratio: 0.04 },
+    // REGENERAÇÃO ACELERADA e DILACERAR (wiki "Quibungo"; v7.7.0): os números são PROPOSTA
+    { type: 'fastRegen', delay: 4, deathDelay: 9, perSecond: 5 },
+    { type: 'lacerate', window: 1.6, cooldown: 5, bleed: { dps: 5, duration: 3 } },
     { type: 'elementalAffinity', element: 'sangue', mult: 1.1, resist: 0.85 },
   ],
 };

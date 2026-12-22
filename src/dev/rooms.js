@@ -81,3 +81,80 @@ export async function reach(dungeon) {
   }
   return out;
 }
+
+// OS INTERIORES DA VILA de Santo Berço (Ferraria e Taverna) em vários ângulos, com a luz do jogo.
+//   await R.interiors()  → { ferraria: [chamadas, triângulos], … }
+export async function interiors({ w = 540, h = 400, exposure = 1 } = {}) {
+  const { createInterior, INTERIORS } = await import('../pve/vilaInteriors.js');
+  const THREE = await import('three');
+  const g = window.__game;
+  const box = document.getElementById('__lineup') || document.body.appendChild(Object.assign(document.createElement('div'), { id: '__lineup' }));
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#111;display:flex;flex-wrap:wrap;gap:2px;overflow:auto;align-content:flex-start';
+  box.innerHTML = '';
+  const info = {};
+  const shots = { ferraria: [[0.5, 2.3, 3.6, -1.2, 1, -3], [5, 2.6, 3.4, -4, 0.8, -1.5]], taverna: [[0.5, 2.3, 4, -0.5, 1, -4], [5.5, 2.6, 4, -5, 0.8, 0]] };
+  for (const id of Object.keys(shots)) {
+    const S = new THREE.Scene();
+    const A = createInterior(id);
+    A.build(S);
+    const O = INTERIORS[id].origin;
+    for (const [x, y, z, tx, ty, tz] of shots[id]) {
+      const cam = new THREE.PerspectiveCamera(62, w / h, 0.1, 80);
+      cam.position.set(O.x + x, y, O.z + z);
+      cam.lookAt(O.x + tx, ty, O.z + tz);
+      const old = g.renderer.toneMappingExposure;
+      g.renderer.toneMappingExposure = old * exposure;
+      g.renderer.info.autoReset = true;
+      g.renderer.render(S, cam);
+      g.renderer.toneMappingExposure = old;
+      info[id] = [g.renderer.info.render.calls, g.renderer.info.render.triangles];
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      c.getContext('2d').drawImage(g.renderer.domElement, 0, 0, w, h);
+      box.append(c);
+    }
+  }
+  return info;
+}
+
+// PEÇAS SOLTAS (portas, armário, baús e poções de cada fase) numa prateleira só: await R.pieces()
+export async function pieces({ w = 1060, h = 620 } = {}) {
+  const THREE = await import('three');
+  const { chestModel, pickupModel } = await import('../pve/lootModels.js');
+  const { RoomDoor } = await import('../pve/roomDoors.js');
+  const { Closet } = await import('../pve/espreitador.js');
+  const g = window.__game;
+  const S = new THREE.Scene();
+  S.background = new THREE.Color(0x2a2830);
+  S.add(new THREE.HemisphereLight(0xfff0e0, 0x40383a, 1.6));
+  const sun = new THREE.DirectionalLight(0xffe0b0, 2.2);
+  sun.position.set(-3, 5, 4);
+  S.add(sun);
+  const skins = [null, 'mansao', 'escola', 'tipora', 'sertao', 'vigilia', 'torre'];
+  skins.forEach((k, i) => {
+    const p = pickupModel('heal', k);
+    p.scale.setScalar(1.6);
+    p.position.set(-3 + i, 0.5, 2.2);
+    S.add(p);
+    const c = chestModel(k || 'mansao');
+    const o = c.isObject3D ? c : c.group;
+    o.position.set(-3.6 + i * 1.2, 0, 1);
+    S.add(o);
+  });
+  const world = { scene: S, audio: { play() {} }, fx: new Proxy({}, { get: () => () => {} }), after() {}, arena: { colliders: [] }, time: 0 };
+  const err = [];
+  const tryAdd = (fn) => { try { fn(); } catch (e) { err.push(e.message); } };
+  tryAdd(() => new RoomDoor(world, { x: -2.4, z: -1.2, face: 0, w: 1.3 }, {}));
+  tryAdd(() => new RoomDoor(world, { x: 0, z: -1.2, face: 0, w: 1.3 }, { open: 1 }));
+  if (Closet) tryAdd(() => { const c = new Closet(world, {}, { x: 2.6, z: -1.2, yaw: 0, face: 0 }, 0); if (c.group && !c.group.parent) S.add(c.group); });
+  const cam = new THREE.PerspectiveCamera(42, w / h, 0.1, 80);
+  cam.position.set(0, 2.4, 7);
+  cam.lookAt(0, 0.8, 0);
+  g.renderer.render(S, cam);
+  const box = document.getElementById('__lineup') || document.body.appendChild(Object.assign(document.createElement('div'), { id: '__lineup' }));
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#111';
+  box.innerHTML = '';
+  const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+  c.getContext('2d').drawImage(g.renderer.domElement, 0, 0, w, h);
+  box.append(c);
+  return err;
+}

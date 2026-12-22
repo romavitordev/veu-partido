@@ -14,7 +14,7 @@ const small = (k) => k === 'heal' || k === 'coins' || k === 'xp' || k === 'ingr'
 const canHeal = (p) => p.health < p.maxHealth - 0.5 && !(p.findBuff && p.findBuff('noHeal'));
 
 export class Pickup {
-  constructor(world, { kind = 'heal', pos, amount = 0.2, onTake, radius = 0.9 }) {
+  constructor(world, { kind = 'heal', pos, amount = 0.2, onTake, radius = 0.9, skin = null }) {
     this.world = world;
     this.kind = kind;
     this.amount = amount;
@@ -27,7 +27,7 @@ export class Pickup {
     if (kind === 'heal' || kind === 'ingr' || kind === 'coins' || kind === 'xp') {
       // v6.3.0 (pedido do dono: "os modelos podem ser melhorados"): poção, bolsinha, moeda e cristais de verdade, com
       // luz toon e as peças compartilhadas entre as cópias (pve/lootModels.js)
-      g.add(pickupModel(kind));
+      g.add(pickupModel(kind, skin));
     } else if (kind === 'proof' || kind === 'ink') {
       // a PROVA da Degolificada (o papel com o brilho do Medo) e a tinta
       const col = PICK_COLORS[kind];

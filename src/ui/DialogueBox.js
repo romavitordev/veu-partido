@@ -11,7 +11,7 @@ const HOLD = 4.5; // segundos com a frase inteira antes de passar sozinha (só c
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export class DialogueBox {
-  // lines: [{ name, color, portrait, text }] (o texto já traduzido); parent: onde a caixa entra (o #hud)
+  // lines: [{ name, color, portrait, text, time }] (o texto já traduzido); parent: onde a caixa entra (o #hud)
   // noClick: no coop em rede a fala só anda pelos controles dos dois (o clique é de um computador só e tiraria os dois
   // da mesma simulação)
   constructor(parent, lines, { source = 'keyboard', onLine = null, noClick = false, auto = false } = {}) {
@@ -81,7 +81,8 @@ export class DialogueBox {
     }
     if (adv) { this.next(); return this.done; }
     if (!this.full) {
-      this.shown = Math.min(this.lines[this.i].text.length, this.shown + CPS * dt);
+      const L = this.lines[this.i]; // `time`: a gravação dura isso (as fitas), e a legenda anda junto com a voz
+      this.shown = Math.min(L.text.length, this.shown + (L.time ? L.text.length / (L.time * 0.94) : CPS) * dt);
       this.paint();
     } else if (this.auto && (this.hold -= dt) <= 0) this.next();
     return this.done;

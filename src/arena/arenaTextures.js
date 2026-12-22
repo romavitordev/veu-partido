@@ -859,6 +859,36 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(c, c, 8, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(40,30,20,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(c - 60, 40); g.lineTo(c + 10, c + 30); g.stroke(); // o vidro trincado
   }),
+  // a marcenaria da Mansão (v7.7.0): mogno com veio e verniz gasto — deitado (tampos, molduras) e em pé (portas, pernas)
+  wood_mansao: () => tex(256, 0.9, (g, s) => mahogany(g, s, [84, 50, 30]), { roughness: 0.5 }),
+  wood_v_mansao: () => tex(256, 0.9, (g, s) => { g.translate(s, 0); g.rotate(Math.PI / 2); mahogany(g, s, [74, 43, 26]); }, { roughness: 0.55 }),
+  wood_light_mansao: () => tex(256, 0.9, (g, s) => mahogany(g, s, [122, 86, 54]), { roughness: 0.6 }),
+  wood_panel_mansao: () => tex(256, 1.1, (g, s) => mahogany(g, s, [60, 38, 24]), { roughness: 0.6 }),
+  velvet_mansao: () => tex(256, 0.8, (g, s) => velvet(g, s, [92, 26, 36])),
+  velvet_green_mansao: () => tex(256, 0.8, (g, s) => velvet(g, s, [40, 72, 54])),
+  curtain_mansao: () => tex(256, 0.9, (g, s) => velvet(g, s, [84, 20, 30], true)),
+  linen_mansao: () => tex(256, 0.8, (g, s) => { weave(g, s, [168, 160, 144]); stains(g, s, 5, 'rgba(92,70,40,0.16)'); }),
+  dust_sheet_mansao: () => tex(256, 1.2, (g, s) => { weave(g, s, [152, 147, 136]); stains(g, s, 6, 'rgba(60,54,44,0.18)'); }),
+  marble_mansao: () => tex(512, 1.6, (g, s) => {
+    g.fillStyle = '#8b867c'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#6e6a62', '#a39d92'], 1400, [3, 12], 0.22);
+    for (let i = 0; i < 16; i++) { // veios que se bifurcam
+      let x = rnd(0, s); let y = rnd(0, s); let a = rnd(0.3, 1.2);
+      g.strokeStyle = i % 3 ? 'rgba(52,46,42,0.5)' : 'rgba(206,198,182,0.5)'; g.lineWidth = rnd(0.6, 2.2);
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 14; k++) { a += rnd(-0.45, 0.45); x += Math.cos(a) * 22; y += Math.sin(a) * 22; g.lineTo(x, y); }
+      g.stroke();
+    }
+  }, { roughness: 0.4 }),
+  carpet_persa_mansao: () => tex(512, 1, (g, s) => persian(g, s, '#561519', '#1c2836', '#a3783c'), { roughness: 1 }),
+  carpet_verde_mansao: () => tex(512, 1, (g, s) => persian(g, s, '#26402f', '#3c1a1c', '#a08a52'), { roughness: 1 }),
+  globe_mansao: () => tex(256, 0.6, (g, s) => {
+    g.fillStyle = '#4c5a4c'; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#a08450';
+    for (let i = 0; i < 9; i++) { const x = rnd(0, s); const y = rnd(0, s); g.beginPath(); for (let k = 0; k < 11; k++) { const a = (k / 11) * Math.PI * 2; const r = rnd(16, 46); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8); } g.fill(); }
+    g.strokeStyle = 'rgba(30,24,14,0.45)'; g.lineWidth = 1;
+    for (let i = 0; i < s; i += 32) { g.strokeRect(i, -2, 32, s + 4); g.strokeRect(-2, i, s + 4, 32); }
+  }),
   // retrato a óleo escurecido (o rosto apagado)
   portrait_mansao: () => tex(256, 1, (g, s) => {
     const grd = g.createRadialGradient(s / 2, s * 0.42, 10, s / 2, s / 2, s * 0.7);
@@ -1376,6 +1406,56 @@ function cardboard(lines, ink, shaky = false) {
       g.restore();
     });
   });
+}
+
+// mogno: faixas de tom, veio ondulado que se abre em volta dos nós, brilho do verniz e riscos
+function mahogany(g, s, [R, G, B]) {
+  g.fillStyle = `rgb(${R},${G},${B})`; g.fillRect(0, 0, s, s);
+  const ks = [[rnd(0, s), rnd(0, s)], [rnd(0, s), rnd(0, s)]];
+  for (let y = -10; y < s + 10; y += 2.5) {
+    const k = rnd(0.62, 1.3);
+    g.strokeStyle = `rgba(${R * k | 0},${G * k | 0},${B * k | 0},0.7)`; g.lineWidth = rnd(1, 3);
+    g.beginPath();
+    for (let x = 0; x <= s; x += 12) {
+      let q = y + Math.sin((x / s) * Math.PI * 2 + y * 0.03) * 3;
+      for (const [kx, ky] of ks) q += Math.sign(q - ky || 1) * 13 * Math.exp(-((x - kx) ** 2) / 900 - ((q - ky) ** 2) / 500);
+      g.lineTo(x, q);
+    }
+    g.stroke();
+  }
+  for (let i = 0; i < 26; i++) { g.strokeStyle = i % 4 ? 'rgba(14,7,3,0.4)' : 'rgba(220,170,120,0.16)'; g.lineWidth = 0.7; const x = rnd(0, s); const y = rnd(0, s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(10, 60), y + rnd(-3, 3)); g.stroke(); }
+}
+// veludo puído: o pelo penteado em manchas; cortina = pregas mais escuras
+function velvet(g, s, [R, G, B], folds = false) {
+  g.fillStyle = `rgb(${R},${G},${B})`; g.fillRect(0, 0, s, s);
+  noise(g, s, [`rgb(${R * 0.6 | 0},${G * 0.6 | 0},${B * 0.6 | 0})`, `rgb(${R * 1.4 | 0},${G * 1.4 | 0},${B * 1.4 | 0})`], 5000, [1, 3], 0.35);
+  for (let i = 0; i < 9; i++) { const x = rnd(0, s); const y = rnd(0, s); const r = rnd(20, 60); const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, i % 2 ? 'rgba(255,220,200,0.08)' : 'rgba(0,0,0,0.2)'); q.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  if (folds) for (let x = 0; x < s; x += 32) { g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(x, 0, 12, s); }
+}
+function weave(g, s, [R, G, B]) {
+  g.fillStyle = `rgb(${R},${G},${B})`; g.fillRect(0, 0, s, s);
+  for (let i = 0; i < s; i += 3) { g.fillStyle = `rgba(40,34,26,${rnd(0.03, 0.12)})`; g.fillRect(0, i, s, 1); g.fillRect(i, 0, 1, s); }
+}
+function stains(g, s, n, color) {
+  g.fillStyle = color;
+  for (let i = 0; i < n; i++) { g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(12, 46), rnd(8, 30), rnd(0, 3), 0, Math.PI * 2); g.fill(); }
+}
+// tapete persa INTEIRO: três barras, cantoneiras, o medalhão em estrela e o miolo de flores; puído onde se pisa
+function persian(g, s, field, dark, gold) {
+  g.fillStyle = dark; g.fillRect(0, 0, s, s);
+  const frame = (m, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.strokeRect(m, m, s - 2 * m, s - 2 * m); };
+  const flower = (x, y, r, c1, c2) => { g.fillStyle = c1; for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6, r * 0.42, r * 0.2, a, 0, Math.PI * 2); g.fill(); } g.fillStyle = c2; g.beginPath(); g.arc(x, y, r * 0.26, 0, Math.PI * 2); g.fill(); };
+  frame(6, gold, 3); frame(16, field, 10); frame(64, gold, 3);
+  for (let i = 0; i < 12; i++) { const t = 42 + (i * (s - 84)) / 11; for (const [x, y] of [[t, 42], [t, s - 42], [42, t], [s - 42, t]]) flower(x, y, 13, i % 2 ? gold : '#8a5a4a', field); }
+  g.fillStyle = field; g.fillRect(72, 72, s - 144, s - 144);
+  frame(84, gold, 1.5);
+  for (let y = 108; y < s - 90; y += 34) for (let x = 108; x < s - 90; x += 34) flower(x + ((y / 34 | 0) % 2 ? 9 : 0), y, 6, 'rgba(163,130,80,0.42)', dark);
+  for (const [cx, cy] of [[72, 72], [s - 72, 72], [72, s - 72], [s - 72, s - 72]]) { g.fillStyle = dark; g.beginPath(); g.moveTo(cx, cy); const sx = cx < s / 2 ? 1 : -1; const sy = cy < s / 2 ? 1 : -1; g.lineTo(cx + sx * 84, cy); g.quadraticCurveTo(cx + sx * 40, cy + sy * 40, cx, cy + sy * 84); g.fill(); g.strokeStyle = gold; g.lineWidth = 2; g.stroke(); flower(cx + sx * 26, cy + sy * 26, 15, gold, field); }
+  const star = (r, c) => { g.fillStyle = c; g.beginPath(); for (let k = 0; k < 32; k++) { const a = (k / 32) * Math.PI * 2; const q = r * (k % 2 ? 0.86 : k % 4 ? 0.98 : 1.1); g.lineTo(s / 2 + Math.cos(a) * q, s / 2 + Math.sin(a) * q); } g.fill(); };
+  star(92, gold); star(86, dark); star(58, field); star(52, dark); flower(s / 2, s / 2, 42, gold, field);
+  for (let k = 0; k < 8; k++) flower(s / 2 + Math.cos(k * 0.785) * 71, s / 2 + Math.sin(k * 0.785) * 71, 10, '#9a6a52', gold);
+  noise(g, s, ['#000', '#b09070'], 7000, [1, 3], 0.3);
+  for (let i = 0; i < 9; i++) { const x = rnd(80, s - 80); const y = rnd(80, s - 80); const r = rnd(26, 70); const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(120,100,80,0.22)'); q.addColorStop(1, 'rgba(120,100,80,0)'); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); }
 }
 
 // veio de madeira (carteiras e mesas da Escola): tábuas no sentido do comprimento

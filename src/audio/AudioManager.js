@@ -159,9 +159,12 @@ export class AudioManager {
 
   canVoice(who, text) { return !!this.ctx && getLanguage() === 'pt-BR' && this.levels.voice > 0 && hasVoice(who, text); }
 
-  preloadVoices(lines) { for (const l of lines) if (this.canVoice(l.who, l.text)) this._voiceBuffer(voiceKey(l.who, l.text)); }
+  // a fala de quem joga vem com `voice` ({ who, rate }, audio/voices.js playerVoice); a dos outros usa o próprio `who`
+  preloadVoices(lines) { for (const l of lines) { const who = l.voice?.who || l.who; if (this.canVoice(who, l.text)) this._voiceBuffer(voiceKey(who, l.text)); } }
 
-  voice(who, text) {
+  sayLine(l) { this.voice(l.voice?.who || l.who, l.text, l.voice?.rate); }
+
+  voice(who, text, rate = 1) {
     this.stopVoice();
     if (!this.canVoice(who, text)) return;
     const turn = this.voiceTurn;
@@ -169,6 +172,7 @@ export class AudioManager {
       if (!buf || turn !== this.voiceTurn) return; // a fala já passou enquanto baixava
       const src = this.ctx.createBufferSource();
       src.buffer = buf;
+      src.playbackRate.value = rate;
       const g = this.ctx.createGain();
       src.connect(g).connect(this.buses.voice);
       this._duck(0.4);

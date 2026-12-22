@@ -145,6 +145,23 @@ export const RAZIEL_KIT = {
       damage: 18,
       color: BLOOD,
     },
+    {
+      // FAZER SANGRAR (wiki "Raziel": obriga o sangue a sair do corpo do alvo; v7.7.0 — os números são PROPOSTA)
+      id: 'fazerSangrar',
+      name: 'Fazer Sangrar',
+      input: 'ranged+back', // ← + □
+      type: 'bloodCurse',
+      drawOut: true,
+      description: 'Fecha a mão e OBRIGA o sangue a sair do corpo do adversário, de longe: dano de Sangue e um sangramento forte. Quem estiver defendendo sangra só metade do tempo.',
+      energyCost: 22,
+      cooldown: 12,
+      windup: 0.5,
+      range: 11,
+      duration: 4,
+      damage: 30,
+      bleed: { dps: 7, duration: 4 },
+      color: BLOOD,
+    },
   ],
 
   // BANQUETE DE SANGUE (a Ceia dos Vampiros: "Eu espero que vocês aproveitem esse banquete tanto quanto a gente!"):

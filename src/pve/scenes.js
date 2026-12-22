@@ -12,6 +12,7 @@
 //     who  'player' (quem joga), 'team' (o primeiro do time; a fala some se não houver), o id de um personagem ou
 //          alguém de SPEAKERS (quem não é jogável: a Fazendeira)
 //     key  chave em src/i18n/locales
+//     time (opcional) segundos da gravação: com a voz ligada, a legenda anda junto com ela (as fitas da Eva)
 //     if   'team' / 'solo': a fala só entra com time / sozinho
 //
 // O texto das falas é PROPOSTA (não é fala do cânone): situação da sala, sem inventar história de personagem.
@@ -287,19 +288,19 @@ export const SCENES = [
     { who: 'thiago', key: 'scene.santo_berco_bunker_maquete.2' },
   ] },
   { id: 'santo_berco_bunker_fita_amarela', dungeon: 'santo_berco', after: { kind: 'sb3', count: 42 }, lines: [
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.1' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.2' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.3' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.1', time: 13.3 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.2', time: 15.1 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.3', time: 37.5 },
   ] },
   { id: 'santo_berco_bunker_fita_vermelha', dungeon: 'santo_berco', after: { kind: 'sb3', count: 43 }, lines: [
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.1' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.2' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.1', time: 19.6 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.2', time: 27.8 },
   ] },
   { id: 'santo_berco_bunker_fita_azul', dungeon: 'santo_berco', after: { kind: 'sb3', count: 44 }, lines: [
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.1' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.2' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.3' },
-    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.4' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.1', time: 20.5 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.2', time: 18.4 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.3', time: 20.9 },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.4', time: 24.5 },
     { who: 'player', key: 'scene.santo_berco_bunker_fita_azul.5' },
   ] },
   { id: 'santo_berco_bunker_diario', dungeon: 'santo_berco', after: { kind: 'sb3', count: 45 }, lines: [

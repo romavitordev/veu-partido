@@ -152,7 +152,7 @@ export function succArrival(m, z, done) {
   const p = m.nearestPlayer(z.pos).p || d.player;
   const yaw = Math.atan2(p.pos.x - z.pos.x, p.pos.z - z.pos.z);
   z.yaw = yaw;
-  z.held = true;
+  z.frozen = true;
   const TOP = floor + 4.3; // agarrado no teto, de cabeça para baixo
   const L = m.helmet;
   const lit = L.intensity;
@@ -196,7 +196,7 @@ export function succArrival(m, z, done) {
       J.head.rotation.x = base.h;
       J.jaw.rotation.x = base.j;
       L.intensity = lit;
-      z.held = false;
+      z.frozen = false;
       if (z.setState) z.setState('chase');
       done();
     },

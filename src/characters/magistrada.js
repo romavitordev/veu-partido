@@ -179,6 +179,25 @@ export default {
       damage: 16,
       color: GOLD,
     },
+    {
+      // PORTAL DAS SOMBRAS (wiki "Magistrada": puxa um objeto até a mão por um portal; é dela que o Joui mascarado o
+      // recebeu). v7.7.0 — a bengala atravessa e volta; os números são PROPOSTA
+      id: 'portalSombrasMagistrada',
+      name: 'Portal das Sombras',
+      input: 'ranged+back', // ← + □
+      type: 'shadowPortal',
+      anim: 'point',
+      prop: 'cane',
+      description: 'A bengala some na sombra dela e SOBE de um portal debaixo do adversário, batendo e lançando para o alto (não dá para defender: saia de cima do portal). Depois volta para a mão por outro portal.',
+      energyCost: 24,
+      cooldown: 14,
+      range: 12,
+      radius: 1.2,
+      warn: 0.6,
+      damage: 54,
+      element: 'conhecimento',
+      color: GOLD,
+    },
   ],
 
   // PRISÃO DAS SOMBRAS: as sombras consomem o alvo e os dois ficam presos na esfera de Conhecimento — a bengala bate

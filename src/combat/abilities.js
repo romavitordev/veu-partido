@@ -1701,13 +1701,14 @@ Object.assign(ABILITY_TYPES, {
       f.yaw = yawTo(f.pos, opp.pos);
       f.anim.play(a.anim || 'shadow_plunge', { restart: true, duration: 0.45 });
       world.audio.play('teleport', { volume: 0.7, pitch: 0.8 });
-      const katana = f.rig.props.katana;
+      const prop = a.prop || 'katana'; // o objeto que atravessa (a Magistrada manda a bengala)
+      const katana = f.rig.props[prop];
       const mine = new THREE.Vector3(f.pos.x, 0, f.pos.z);
       const spot = new THREE.Vector3(opp.pos.x, 0, opp.pos.z);
       // 1) a lâmina afunda na sombra dele
       tl.add(0.2, () => {
         world.fx.shadowDisc(mine.clone().add(forwardFromYaw(f.yaw).multiplyScalar(0.7)), { radius: 0.8, life: 0.5, rim: a.color });
-        if (katana) f.rig.showProp('katana', false);
+        if (katana) f.rig.showProp(prop, false);
         world.fx.burst(new THREE.Vector3(mine.x, 0.3, mine.z), { count: 18, color: 0x0a0608, kind: 'smoke', speed: 1.2, up: 0.6, life: 0.6, size: 0.5 });
       });
       // 2) o portal abre debaixo do adversário (onde ele ESTAVA) — dá para sair de cima
@@ -1724,11 +1725,11 @@ Object.assign(ABILITY_TYPES, {
       });
       // 4) a katana volta para a mão pelo portal
       tl.add(0.6 + a.warn, () => {
-        if (katana) f.rig.showProp('katana', true);
+        if (katana) f.rig.showProp(prop, true);
         world.fx.burst(f.rig.sockets.handR.getWorldPosition(new THREE.Vector3()), { count: 14, color: 0x0a0608, kind: 'smoke', speed: 1, life: 0.4, size: 0.3 });
       });
       tl.end(0.7 + a.warn);
-      return seqFrom(tl, { cancel: () => { if (katana) f.rig.showProp('katana', true); } });
+      return seqFrom(tl, { cancel: () => { if (katana) f.rig.showProp(prop, true); } });
     },
   },
 

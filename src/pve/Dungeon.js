@@ -83,6 +83,7 @@ import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
 import { pickScene, sceneById, SPEAKERS } from './scenes.js';
+import { playerVoice } from '../audio/voices.js';
 import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { t, tPhrase } from '../i18n/index.js';
@@ -698,7 +699,7 @@ export class Dungeon {
     let r = lucky ? { kind: 'ingr', amount: 1 } : rollLoot(source, Math.random, this.run.depth, mult * (this.mods?.dropMult || 1));
     if (!r || (this.tree && r.kind === 'xp')) return null; // na Árvore Anciã não cai XP
     const at = { x: pos.x + (Math.random() - 0.5) * 0.6, z: pos.z + (Math.random() - 0.5) * 0.6 };
-    const k = new Pickup(this.world, { kind: r.kind, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
+    const k = new Pickup(this.world, { kind: r.kind, skin: this.D.chestSkin, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
     this.pickups.push(k);
     return k;
   }
@@ -980,7 +981,8 @@ export class Dungeon {
     if (who === 'bearer2' || (who === 'bearer' && (this.bearer === 1 || this.run?.simbolo === 'p2'))) who = 'team2';
     if (who === 'bearer') who = 'player';
     const def = who === 'team2' ? p2 : who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
-    if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' };
+    if (def && who !== 'thiago') return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '', voice: playerVoice(def.id) };
+    if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' }; // o Thiago tem a voz dele
     // quem não joga (a Fazendeira do Ato 1 de Santo Berço): pve/scenes.js SPEAKERS, o nome traduzido
     const N = SPEAKERS[who];
     return N ? { name: t(N.name), color: N.color, portrait: this.portraits[who] || '' } : { name: who, color: '#fff', portrait: '' };
@@ -989,8 +991,8 @@ export class Dungeon {
   // A FALA SOLTA de um NPC (o Minerador chamando pelo caminho nas Minas): a mesma caixa da cena, com retrato e nome,
   // mas sem parar o jogo nem pedir botão — some sozinha depois de `time` segundos (a próxima substitui)
   bark(who, text, time = 4) {
-    if (!this.dialogue) this.audio.voice(who, text);
     const S = this.speakerOf(who);
+    if (!this.dialogue) this.audio.sayLine({ ...S, text });
     let el = this.barkEl;
     if (!el) {
       el = document.createElement('div');
@@ -1016,7 +1018,7 @@ export class Dungeon {
 
   startScene(scene) {
     if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
-    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !(this.net || this.thiagoPlays)).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key) }));
+    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !(this.net || this.thiagoPlays)).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key), time: l.time && this.audio.canVoice(l.who, t(l.key)) ? l.time : 0 }));
     for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
     this.scene = scene.id;
     // NADA MAIS NA TELA durante a fala (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na
@@ -1032,7 +1034,7 @@ export class Dungeon {
     this.audio.preloadVoices(lines);
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
-      onLine: (l) => { this.audio.play('select', { volume: 0.5 }); this.audio.voice(l.who, l.text); },
+      onLine: (l) => { this.audio.play('select', { volume: 0.5 }); this.audio.sayLine(l); },
       noClick: !!this.net,
     });
   }
@@ -2664,7 +2666,7 @@ export class Dungeon {
     // no máximo 2 curas esperando no chão (v6.1.0: com a sorte alta o chão virava um tapete de poções)
     const waiting = this.pickups.filter((k) => k.alive && k.kind === 'heal').length;
     const amount = waiting < 2 ? rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1)) : 0;
-    if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', pos: { x: pos.x, z: pos.z }, amount }));
+    if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.D.chestSkin, pos: { x: pos.x, z: pos.z }, amount }));
     this.dropLoot({ x: pos.x + 0.7, z: pos.z }, 'monster', mult * this.diff.drop);
   }
 
@@ -3191,7 +3193,7 @@ export class Dungeon {
         this.world.fx.burst(new THREE.Vector3(o.spot.x, (o.spot.y ?? 0.6) + 0.2, o.spot.z), { count: 12, color: 0x6ad1ff, speed: 2, life: 0.5, size: 0.1, up: 1.4 });
         this.giveXp(c.amount);
       } else if (c.kind === 'heal') {
-        this.pickups.push(new Pickup(this.world, { kind: 'heal', pos: { x: p.pos.x, z: p.pos.z }, amount: c.amount }));
+        this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.D.chestSkin, pos: { x: p.pos.x, z: p.pos.z }, amount: c.amount }));
       }
     }
   }
@@ -3305,7 +3307,7 @@ export class Dungeon {
     // CENA CURTA (pve/scenes.js): o mundo para enquanto a caixa de fala está aberta
     if (this.dialogue) {
       // o quadro que abriu a cena ainda redesenha as setas do chão depois de startScene: some com elas aqui também
-      for (const V of this.views || []) for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false;
+      for (const V of this.views || []) for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) { m.visible = false; m.userData.k = 0; } // (k = 0: na volta ela não reaparece apontando para o alvo velho)
       if (this.talkShot) { const cam = this.world.camera; cam.position.copy(this.talkShot.pos); cam.lookAt(this.talkShot.look); }
       this.bunker?.talkTick(dt);
       if (this.dialogue.update(dt, this.views.map((V) => V.inp))) this.endScene();

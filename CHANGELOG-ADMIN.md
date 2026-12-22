@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.7.0 — A Mansão Endiabrada
+
+- Lançada em 2026-12-22. Pedido do dono: legendas das fitas, falas mudas, itens do TODO, melhorar as fases do Outro Lado, o Estrangeiro e os mobs ruins, e o bug dos mobs que rastejam. Lançada com o dono ausente, a pedido dele.
+- Mobs que travavam: `Marionette.held` guardava a vítima do agarrão e também dizia "pausado em cena"; agora a pausa é `frozen`. `tests/agarrao-mobs.test.js` falha no código antigo. `src/dev/mobSheet.js`: 48 s com agarrões forçados, cobra 7, Cobra de Lodo 7, Labra 6, marionete 2, todos seguindo no ataque. Bilu e Rastropoda não foram medidos. Efeito colateral: a Marionete do Dante e a Esfinge da Nubi agem depois do agarrão (um pouco mais fortes).
+- Fitas: legendas condensadas, em palavras nossas, com tempo próprio por linha (`DialogueBox` `time`), nos 13 idiomas. 303 de 303 falas com voz.
+- Mansão: `mansao_lib.py` + `arena_mansao.py`, mesmo mapa, portas e colisões, com malhas fundidas por cômodo (`arena_lib.finalize(cell=)`); 2,9 MB. `optimize-glb.mjs` arredonda posições a 1/1024 m e aceita `force`.
+- Ferraria e Taverna: `vilaInteriors.js` com texturas em canvas, chanfro e peças torneadas; `marcenaria.mergeStatic` funde tudo por material (28 e 49 chamadas de desenho).
+- Poderes (números PROPOSTA): passivas `devilWish`, `fastRegen`, `lacerate`; `bloodCurse` com `drawOut`; `shadowPortal` com `prop`. `tests/canone-poderes.test.js`.
+- Balanço em CPU × CPU contra 14 adversários (cerca de 56 lutas cada, margem de uns ±13 pontos): Raziel 59%, Magistrada 55%, Quibungo 45%, Henri 39%. Dentro da faixa, sem ajuste.
+- Não testado: dois controles de verdade, online entre dois computadores e celular de verdade. A licença das vozes do edge-tts continua em aberto (docs/VOZES.md).
+
 ## v7.6.0 — A Voz do Bunker
 
 - Lançada em 2026-12-22. Pedidos do dono depois da v7.5.0: a pedra multiplicada, Liz jogável, cenas e vozes de Santo Berço, porão refeito, O Diabo/Portador como duas skins, Espreitador e Carniçal, especiais próprios, melhorias em outras fases. Lançada com o dono ausente, a pedido dele.

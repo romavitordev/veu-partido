@@ -111,6 +111,7 @@ for i in range(N):
 
 # ================================================================ CABEÇA (a da cobra: larga atrás, focinho chato)
 head = joint('J_head', (0, 0.0, 0.05), segs[0])
+head.scale = (1.5, 1.5, 1.5)  # (2026-12-22) a cabeça era do tamanho do pescoço; na miniatura ela domina, com as presas de fora
 HL = 0.26
 Hs = Sculpt('cabeca_cobra')
 Hs.ell((0, 0.01, 0.06), (0.1, 0.07, 0.1))  # a parte de trás, larga (as glândulas)
@@ -130,7 +131,7 @@ for s in (1, -1):
 # o céu da boca e as PRESAS compridas (curvas para trás), mais a fileira de dentes
 add(head, 'mawU', rod([(0, -0.02, 0.0), (0, -0.025, HL * 0.55), (0, -0.015, HL * 0.95)], [0.07, 0.055, 0.03], seg=10, flat=0.5), M['maw'])
 for s in (1, -1):
-    add(head, f'fang{s}', rod(curve((s * 0.035, -0.03, HL * 0.9), (s * 0.04, -0.1, HL * 0.92), (s * 0.03, -0.15, HL * 0.82), 6), [0.013, 0.011, 0.009, 0.006, 0.003, 0.001], seg=6), M['tooth'])
+    add(head, f'fang{s}', rod(curve((s * 0.035, -0.03, HL * 0.9), (s * 0.045, -0.13, HL * 1.08), (s * 0.03, -0.2, HL * 0.84), 6), [0.016, 0.015, 0.012, 0.009, 0.005, 0.001], seg=6), M['tooth'])
     for k in range(5):
         z = HL * (0.25 + k * 0.12)
         x = s * (0.06 - k * 0.005)

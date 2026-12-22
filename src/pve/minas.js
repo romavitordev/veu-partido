@@ -1492,7 +1492,7 @@ export class MinasAct {
       return;
     }
     this.dragT = (this.dragT || 0) - dt;
-    if (this.dragT > 0 || B.state !== 'chase' || B.held || this.fight?.busy) return;
+    if (this.dragT > 0 || B.state !== 'chase' || B.held || B.frozen || this.fight?.busy) return;
     const near = this.nearestPlayer(B.pos);
     if (!near.p || near.d > X.reach) return;
     const blacks = this.A.crystals.filter((c) => c.zone === 'pretos');
@@ -1500,7 +1500,7 @@ export class MinasAct {
     const c = blacks.reduce((a, b) => (Math.hypot(b.x - B.pos.x, b.z - B.pos.z) < Math.hypot(a.x - B.pos.x, a.z - B.pos.z) ? b : a));
     if (Math.hypot(c.x - B.pos.x, c.z - B.pos.z) > 16) return;
     this.dragT = this.fight ? this.fight.dragEvery : X.every;
-    B.held = true; // a IA para enquanto ele arrasta
+    B.frozen = true; // a IA para enquanto ele arrasta
     const buff = { type: 'minasDragged', name: tm('AGARRADO'), time: X.time + 0.2, duration: X.time + 0.2, speedMult: 0.02 };
     near.p.addBuff(buff);
     this.drag = { p: near.p, c, t: X.time, hp0: B.hp ?? 0, buff };
@@ -1513,7 +1513,7 @@ export class MinasAct {
     if (!D) return;
     this.drag = null;
     D.buff.time = 0;
-    if (this.boss) { this.boss.held = false; this.boss.setState && this.boss.setState('chase'); }
+    if (this.boss) { this.boss.frozen = false; this.boss.setState && this.boss.setState('chase'); }
   }
 
   // O PORTEIRO CURA UMA VEZ (D19, cânone: salvou o Arthur no ep. 13), a 1ª pessoa com pouca vida. Ele aparece no
@@ -1787,12 +1787,12 @@ export class MinasAct {
     return this.doorSeen ? 'Siga o Minerador até os cristais pretos' : 'Siga o Minerador pela caverna até a Porta';
   }
 
-  // a seta amarela: o Minerador (ou a Porta, quando ele está esperando nela)
+  // a seta amarela: o Minerador (ou a Porta, quando ele está esperando nela); null = nada a seguir
   target() {
     if (this.truthDone && !this.doorOpen) return this.door.pos;
     if (this.bossDown && this.porteiroT && !this.doorOpen) return this.porteiroT.pos;
     if (!this.doorSeen && this.guide.wi >= DOOR_STOP) return this.door.pos;
-    return this.guide.pos;
+    return this.ended ? null : this.guide.pos; // depois da traição ele não guia mais (a seta ia para o corpo dele)
   }
 
   // o que o Minerador diz pelo caminho: a caixa de fala com o retrato dele, sem parar o jogo (Dungeon.bark). Uma

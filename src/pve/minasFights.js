@@ -150,7 +150,7 @@ export class SuccFight {
 
   hold(on) {
     const z = this.z;
-    z.held = on;
+    z.frozen = on;
     if (!on && z.setState && z.state !== 'die') z.setState('chase');
   }
 
@@ -429,7 +429,7 @@ export class MinasCutscene {
     this.d.audio.preloadVoices(said);
     this.box = new DialogueBox(this.d.hud.root, said, {
       source: this.d.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
-      onLine: (l) => { this.d.audio.play('select', { volume: 0.5 }); this.d.audio.voice(l.who, l.text); },
+      onLine: (l) => { this.d.audio.play('select', { volume: 0.5 }); this.d.audio.sayLine(l); },
       noClick: !!this.d.net,
     });
     document.body.classList.add('pve-talking');
@@ -572,7 +572,7 @@ export class MineradorFight {
     const G = m.guide;
     const B = this.B;
     m.endDrag();
-    B.held = true;
+    B.frozen = true;
     const p = m.nearestPlayer(G.pos).p || this.d.player;
     const yaw = Math.atan2(p.pos.x - G.pos.x, p.pos.z - G.pos.z);
     G.yaw = yaw;
@@ -650,7 +650,7 @@ export class MineradorFight {
     C.speed *= X.speed;
     for (const a of Object.values(C.attacks)) { a.cd *= X.cd; a.damage = Math.round(a.damage * X.dmg); }
     B.barName = tm('O MINERADOR · FÚRIA');
-    B.held = false;
+    B.frozen = false;
     if (B.setState) B.setState('chase');
     m.dragT = Math.min(m.dragT || 0, 3);
     this.strikeT = MINER.strike.first;
@@ -686,7 +686,7 @@ export class MineradorFight {
     const X = MINER.strike;
     const B = this.B;
     const a = Math.atan2(p.pos.x - B.pos.x, p.pos.z - B.pos.z);
-    B.held = true;
+    B.frozen = true;
     B.yaw = a;
     const c = new THREE.Vector3(B.pos.x + Math.sin(a) * X.ahead, 0, B.pos.z + Math.cos(a) * X.ahead);
     c.y = this.m.floorAt(c.x, c.z) + 0.07;
@@ -737,7 +737,7 @@ export class MineradorFight {
     freeMesh(this.m.group, S.R);
     this.strike = null;
     this.strikeT = MINER.strike.every * this.R.every;
-    B.held = false;
+    B.frozen = false;
     if (B.setState) B.setState('chase');
   }
 

@@ -346,9 +346,10 @@ export class SimboloAct {
 
   options() {
     const d = this.d;
-    const person = (i) => ({ id: i ? 'p2' : 'p1', who: i, ...d.speakerOf(i ? 'bearer2' : 'player'), tag: t(this.thiago ? 'simb.stubborn' : 'simb.carry') });
+    // `who` depois do speakerOf: lá ele é o nome da voz; aqui é o NÚMERO do jogador que vai ao duelo
+    const person = (i) => ({ ...d.speakerOf(i ? 'bearer2' : 'player'), id: i ? 'p2' : 'p1', who: i, tag: t(this.thiago ? 'simb.stubborn' : 'simb.carry') });
     const out = [];
-    if (this.thiago) out.push({ id: 'thiago', ...d.speakerOf('thiago'), tag: t('simb.thiago') });
+    if (this.thiago) out.push({ ...d.speakerOf('thiago'), id: 'thiago', who: 0, tag: t('simb.thiago') });
     out.push(person(0));
     if (d.coop) out.push(person(1));
     return out;

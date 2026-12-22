@@ -261,7 +261,8 @@ export class Marionette {
     this.retarget = 2;
     this.confusionLeft = 0;
     this.flash = 0;
-    this.held = null;
+    this.held = null; // quem ela está SEGURANDO (o agarrão)
+    this.frozen = false; // parada numa cena (outra coisa: com um campo só para os dois, a cobra que enrolava alguém congelava para sempre)
     this.forceRanged = !!o.ranged; // invocada com o Dante transformado: já nasce com os Fios do Luto
     this.wasRanged = this.ranged;
     this.gait = 0;
@@ -379,7 +380,7 @@ export class Marionette {
 
   update(dt) {
     if (!this.alive) return;
-    if (this.held && this.state !== 'rise') { this.pose(dt); return; } // numa cena de entrada (pve/torreIntros.js): parado (mas termina de surgir)
+    if (this.frozen && !['rise', 'die', 'leave'].includes(this.state)) { this.pose(dt); return; } // numa cena de entrada (pve/torreIntros.js): parado (mas termina de surgir)
     const w = this.world;
     this.t += dt;
     this.stateT += dt;

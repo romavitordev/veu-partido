@@ -446,7 +446,7 @@ export class Bilu extends Marionette {
   update(dt) {
     if (this.alive && tickDaze(this, dt)) return;
     const tg = this.target;
-    if (tg && this.alive && !this.held) {
+    if (tg && this.alive && !this.held && !this.frozen) {
       const d = Math.hypot(this.pos.x - tg.pos.x, this.pos.z - tg.pos.z);
       if (this.state === 'lurk') {
         this.lurkT -= dt;

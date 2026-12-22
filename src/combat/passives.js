@@ -341,6 +341,48 @@ export const PASSIVES = {
       if (heal > 0 && Math.random() < 0.5) world.fx.burst(attacker.chestPos(), { count: 4, color: 0xc01828, speed: 1, life: 0.4, size: 0.12 });
     },
   },
+  // Henri — DESEJO DIABÓLICO (cânone, Poder de Intenção do Hexatombe: escolhe um teste da cena que vira sucesso ou crítico):
+  // uma vez por round, a primeira habilidade ou especial que ACERTA é crítico (v7.7.0; o multiplicador é PROPOSTA)
+  devilWish: {
+    damageMod({ attacker, victim, kind, passive, o }) {
+      if (kind !== 'ability' && kind !== 'special') return 1;
+      if (attacker.wishUsed || !(o && o.damage > 0) || o.reflected || victim.state === 'ko' || (victim.isGuarding && victim.isGuarding())) return 1;
+      attacker.wishUsed = true;
+      attacker.notify('DESEJO DIABÓLICO: CRÍTICO!', true);
+      return passive.mult ?? 1.5;
+    },
+  },
+  // Quibungo — REGENERAÇÃO ACELERADA (cânone: fecha as feridas rápido, mas não cura dano de Morte): alguns segundos sem
+  // apanhar e a carne se fecha; um golpe de Morte segura a regeneração por mais tempo
+  fastRegen: {
+    onHitTaken({ victim, attacker, dealt, passive, world, o }) {
+      if (!(dealt > 0)) return;
+      const element = (o && o.element) || (o && (o.kind === 'ability' || o.kind === 'special') && attacker && attacker.def.element);
+      victim.regenAt = Math.max(victim.regenAt || 0, world.time + (element === 'morte' ? passive.deathDelay ?? 9 : passive.delay ?? 4));
+    },
+    tick(f, passive, dt) {
+      if (f.state === 'ko' || f.health <= 0 || f.health >= f.maxHealth || f.world.time < (f.regenAt || 0)) return;
+      if (f.findBuff('noHeal') || f.findBuff('bleed') || f.findBuff('burn')) return;
+      f.health = Math.min(f.maxHealth, f.health + (passive.perSecond ?? 5) * dt);
+      f.regenFx = (f.regenFx || 0) - dt;
+      if (f.regenFx <= 0) { f.regenFx = 0.6; f.world.fx.burst(f.chestPos(), { count: 5, color: 0xb01020, speed: 0.6, up: 0.4, life: 0.7, size: 0.12 }); }
+    },
+  },
+  // Quibungo — DILACERAR (cânone): a segunda garrada seguida no mesmo alvo abre o corte fundo (sangra mais)
+  lacerate: {
+    onMeleeHit({ attacker, victim, dealt, passive, world }) {
+      if (!(dealt > 0) || victim.state === 'ko') return;
+      const again = attacker.clawAt != null && world.time - attacker.clawAt <= (passive.window ?? 1.6) && world.time >= (attacker.lacerateReady || 0);
+      attacker.clawAt = world.time;
+      if (!again) return;
+      attacker.clawAt = null;
+      attacker.lacerateReady = world.time + (passive.cooldown ?? 5);
+      victim.applyBleed(passive.bleed, attacker);
+      const j = victim.rig && victim.rig.joints && victim.rig.joints.sp;
+      if (j) world.fx.cutMark(j, { color: 0x8a0010, life: passive.bleed.duration, size: 0.4 });
+      victim.notify('DILACERADO', true);
+    },
+  },
   // Juan — Masoquista: gosta da dor; cada golpe recebido devolve sanidade
   masochist: {
     onHitTaken({ victim, dealt, passive }) {

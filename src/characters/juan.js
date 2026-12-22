@@ -181,6 +181,7 @@ export default {
     { type: 'lifesteal', ratio: 0.1 }, // Faca Predadora: cura 10% do dano dos cortes (era 15%)
     { type: 'masochist', ratio: 0.08 }, // Masoquista: apanhar devolve sanidade (0,12 → 0,08: chegava rápido demais à transformação)
     { type: 'bloodHardens', threshold: 400, ability: 'armaduraSangueDiabolica' }, // a cada 400 de dano recebido, a armadura nasce sozinha (60% do tempo, gasta a recarga)
+    { type: 'devilWish', mult: 1.5 }, // DESEJO DIABÓLICO (Poder de Intenção do Hexatombe): a 1ª habilidade/especial do round que acerta é crítico
     { type: 'stigma', below: 0.35, mult: 1.15 }, // O ESTIGMA (classe Sacrifícios, 2026-12-12): o sacrifício dos Mascarados
   ],
 };
