@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.4.0 — Desafios de Santo Berço
+
+- Lançada em 2026-12-21. Retorno do dono depois da v7.3.1: tela do Taverneiro sem abrir, forja e porta sem coop, "O Santo Berço sobreviveu" no fim do Labirinto, Labirinto fácil demais ("veja o cânone"); depois, pratos por favores, tarefas sem spoiler e mobs das Minas espaçados.
+- Taverna: `pveHud` pegava `.pv-tavern` e achava a caixa da forja (`pv-tavern pv-forge`) depois de usada; seletor `.pv-tavern:not(.pv-forge)`.
+- Favores (PROPOSTA): `TAVERNA_FOOD[].favor/need`, `favorDone`/`favorPaid` (aviso "NA TAVERNA"), lenha `LENHA.byDiff` 3/3/4/5/5 (`woodSpots`, `run.santoBercoLenha*`, tarefa `sb_vila_lenha`).
+- Coop: `ForgeRules(rand, players)` com `who` (no máx. 2 seguidos), `pveHud.updateForge` com o dt da simulação (antes `performance.now()`, dessincronizava no online) e Esc/Enter fora no net; `DoorPuzzle({coop})` com `owner(step)` e `door.go_coop`.
+- Labirinto (PROPOSTA pelo cânone do ep. 14): `LAB_DIFF` por dificuldade (normal 7×10, prazo 85 s; travessia ideal medida em 38 s), sebes vivas (`planShift`, `arena.hedges`, broto antes de fechar, a que abre não encurta o caminho), prazo `sb_lab_tempo` e estado `late` (névoa ×1,45, sebes mais rápidas, puxão mais cedo). `exitCallout: null` + `finishStorm('A CAVERNA CENTRAL')`, `wonText` antes do texto da Fazenda.
+- Minas: `TRICKLE` (40% na frente, depois 1 a 1 com 2 vivos ou a cada 3,2 s até 4 vivos), `spawnQueued`.
+- Testes: `labirinto.test.js` (sebes nunca desconectam), `forja.test.js` (coop). Não testado com dois controles nem online: conferido no jogo com passos forçados por script.
+
 ## v7.3.1 — Correções da Vila
 
 - Lançada em 2026-12-21. Retorno do dono depois da v7.3.0: pretidão nos objetos, forja atropelando as falas, Taverneiro "sem diálogo" com a Jennifer morta, personagens sobrepostos nas conversas, ervas iguais em toda dificuldade.

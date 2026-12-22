@@ -311,7 +311,7 @@ export class BunkerAct {
     this.tasks = T;
     if (!T) return;
     T.tasks = T.tasks.filter((q) => q.done && q.kind !== 'main' && q.kind !== 'past');
-    T.setMain('sb_bunker_ler', tb('Investigue o bunker: as três fitas e o documento do Eric Jour'));
+    T.setMain('sb_bunker_ler', tb('Investigue o bunker'));
     T.add({ id: 'sb_bunker_tudo', text: tb('Leia tudo o que há no bunker') });
   }
 
@@ -385,7 +385,7 @@ export class BunkerAct {
   objectiveText() {
     if (this.farewell) return tb('Suba pela escotilha');
     if (this.requiredDone()) return tb('Fale com o Porteiro');
-    return tb('Investigue o bunker: as três fitas e o documento do Eric Jour');
+    return tb('Investigue o bunker');
   }
 
   // a seta amarela: o próximo obrigatório, o Porteiro ou a escotilha

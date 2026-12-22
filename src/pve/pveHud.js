@@ -367,7 +367,7 @@ export class PveHud {
   // Usa o mesmo `this.choice` das cartas (o mundo para). items: { id, icon, name, effect, line, taken, blocked };
   // onTake(id) → a nova fala (ou null: não serviu); onDone() ao sair
   openTavern({ title = 'A Taverna', speaker = 'O Taverneiro', menu = 'Cardápio', portrait = '', intro = '', closed = '', bye = 'Até mais', items = [], onTake, onDone, who = 0, noClick = false } = {}) {
-    let box = this.q('.pv-tavern');
+    let box = this.q('.pv-tavern:not(.pv-forge)');
     if (!box) {
       box = document.createElement('div');
       box.className = 'pv-tavern';
@@ -384,7 +384,7 @@ export class PveHud {
     if (portrait) img.src = portrait;
     box.querySelector('.pv-tv-face').hidden = !!portrait; // sem o retrato (modelo não carregou): o rosto desenhado
     const rows = [...items, { id: '__bye', bye: true, name: bye }];
-    this.choice = { tavern: true, rows, choices: rows, index: 0, who, onTake, onDone, intro, closed, t: 0, say: closed || intro, justSaid: true }; // abre com a saudação (ou o aviso da cozinha fechada)
+    this.choice = { tavern: true, rows, choices: rows, index: 0, who, onTake, onDone, intro, closed, t: 0, say: closed || intro, justSaid: true, net: noClick }; // abre com a saudação (ou o aviso da cozinha fechada)
     const first = rows.findIndex((r) => !r.bye && !r.taken && !r.blocked);
     this.choice.index = first < 0 ? rows.length - 1 : first;
     box.hidden = false;
@@ -400,7 +400,7 @@ export class PveHud {
 
   renderTavern(build = false) {
     const c = this.choice;
-    const box = this.q('.pv-tavern');
+    const box = this.q('.pv-tavern:not(.pv-forge)');
     if (!c || !c.tavern || !box) return;
     const list = box.querySelector('.pv-tv-items');
     if (build) {
@@ -415,11 +415,12 @@ export class PveHud {
       el.classList.toggle('off', !!r.blocked);
       el.setAttribute('aria-selected', String(i === c.index));
       const tag = el.querySelector('em');
-      if (tag) tag.textContent = r.taken ? 'SERVIDO' : r.blocked ? 'SEM' : 'PEDIR';
+      if (tag) tag.textContent = r.taken ? 'SERVIDO' : r.blocked ? (r.need ? 'FAVOR' : 'SEM') : 'PEDIR';
     });
     // a fala: a do prato em foco (ainda não servido); senão a última coisa que ele disse
     const r = c.rows[c.index];
-    const say = r && !r.bye && !r.taken && !r.blocked && !c.justSaid ? r.line : c.say;
+    // num prato que ainda pede favor, ele diz qual (r.need)
+    const say = r && !r.bye && !r.taken && (!r.blocked || r.need) && !c.justSaid ? (r.blocked ? r.need : r.line) : c.say;
     box.querySelector('.pv-tv-say').textContent = say ? `“${say}”` : '';
   }
 
@@ -444,19 +445,21 @@ export class PveHud {
     const c = this.choice;
     if (!c || !c.tavern) return;
     this.choice = null;
-    const box = this.q('.pv-tavern');
+    const box = this.q('.pv-tavern:not(.pv-forge)');
     if (box) box.hidden = true;
     if (c.onDone) c.onDone();
   }
 
   // A FORJA (pve/forja.js): o Ferreiro numa moldura à esquerda; à direita o ferro na bigorna esquentando, o botão da vez
   // dentro de um anel que esvazia com o tempo e a fala dele. O mundo fica parado (Dungeon.choosing)
-  openForge({ title = 'A Ferraria', speaker = 'O Ferreiro', portrait = '', intro = '', win = '', lose = '', again = '', source, who = 0, onDone } = {}) {
+  // players: 2 no coop (cada botão é de um, com a cor e o P1/P2 dele); sources: o aparelho de cada um (a tecla certa);
+  // net: no coop em rede o Esc não fecha (a tecla não viaja na sincronia)
+  openForge({ title = 'A Ferraria', speaker = 'O Ferreiro', portrait = '', intro = '', win = '', lose = '', again = '', source, sources = null, players = 1, net = false, who = 0, onDone } = {}) {
     let box = this.q('.pv-forge');
     if (!box) {
       box = document.createElement('div');
       box.className = 'pv-tavern pv-forge';
-      box.innerHTML = '<div class="pv-tv"><figure class="pv-tv-who"><div class="pv-tv-frame"><img class="pv-tv-img" alt=""><i class="pv-tv-face" aria-hidden="true"></i></div><figcaption><small class="pv-tv-title"></small><b class="pv-tv-name"></b></figcaption></figure><div class="pv-tv-side"><p class="pv-tv-say" aria-live="polite"></p><div class="pv-fg-anvil"><div class="pv-fg-key"><i></i><b></b></div><div class="pv-fg-bar"><span></span></div><div class="pv-fg-sparks" aria-hidden="true"></div></div><small class="pv-tv-hint"></small></div></div>';
+      box.innerHTML = '<div class="pv-tv"><figure class="pv-tv-who"><div class="pv-tv-frame"><img class="pv-tv-img" alt=""><i class="pv-tv-face" aria-hidden="true"></i></div><figcaption><small class="pv-tv-title"></small><b class="pv-tv-name"></b></figcaption></figure><div class="pv-tv-side"><p class="pv-tv-say" aria-live="polite"></p><div class="pv-fg-anvil"><div class="pv-fg-key"><i></i><b></b><em class="pv-fg-who"></em></div><div class="pv-fg-bar"><span></span></div><div class="pv-fg-sparks" aria-hidden="true"></div></div><small class="pv-tv-hint"></small></div></div>';
       this.el.appendChild(box);
     }
     box.querySelector('.pv-tv-title').textContent = title;
@@ -465,7 +468,7 @@ export class PveHud {
     img.hidden = !portrait;
     if (portrait) img.src = portrait;
     box.querySelector('.pv-tv-face').hidden = !!portrait;
-    this.choice = { forge: true, choices: [0], index: 0, who, onDone, rules: new ForgeRules(), count: FORJA.intro, wait: 0, last: performance.now(), say: intro, texts: { win, lose, again }, source, end: 0, flash: '' };
+    this.choice = { forge: true, choices: [0], index: 0, who, onDone, rules: new ForgeRules(Math.random, players), count: FORJA.intro, wait: 0, say: intro, texts: { win, lose, again }, source, sources: sources || [source, source], net, end: 0, flash: '' };
     box.hidden = false;
     this.renderForge();
   }
@@ -482,7 +485,13 @@ export class PveHud {
     key.classList.toggle('count', counting);
     key.classList.toggle('hit', c.flash === 'hit');
     key.classList.toggle('miss', c.flash === 'miss');
-    key.querySelector('b').textContent = counting ? String(Math.ceil(c.count)) : waiting ? '' : actionLabel(c.who, R.want, c.source);
+    const coop = R.players > 1;
+    const mine = coop ? R.who : c.who;
+    key.querySelector('b').textContent = counting ? String(Math.ceil(c.count)) : waiting ? '' : actionLabel(mine, R.want, c.sources[mine] || c.source);
+    // no coop o anel tem a cor de quem aperta (P1 azul, P2 vermelho) e o nome dele embaixo
+    key.classList.toggle('p1', coop && !counting && !waiting && R.who === 0);
+    key.classList.toggle('p2', coop && !counting && !waiting && R.who === 1);
+    key.querySelector('.pv-fg-who').textContent = coop && !counting && !waiting ? `P${R.who + 1}` : '';
     key.style.setProperty('--left', counting ? c.count % 1 || 1 : waiting ? 1 : Math.max(0, R.left / R.limit));
     const heat = R.hits / FORJA.heat;
     box.querySelector('.pv-fg-bar span').style.width = `${Math.round(heat * 100)}%`;
@@ -492,12 +501,11 @@ export class PveHud {
     box.querySelector('.pv-tv-hint').textContent = R.result ? '' : `${R.hits}/${FORJA.heat} · ${'✕'.repeat(R.misses)}${'·'.repeat(FORJA.cool - R.misses)}`;
   }
 
-  updateForge(input, audio) {
+  // dt: o passo da simulação (não o relógio da tela: no coop em rede os dois computadores contam igual)
+  updateForge(input, audio, dt = 1 / 60) {
     const c = this.choice;
-    const now = performance.now();
-    const dt = Math.min(0.1, (now - c.last) / 1000);
-    c.last = now;
-    const p = input.players[c.who || 0] || {};
+    dt = Math.min(0.1, dt);
+    const p = input.players[c.rules.players > 1 ? c.rules.who : c.who || 0] || {};
     if (c.end) { // o resultado na tela um instante, e fecha
       if ((c.end -= dt) <= 0) this.closeForge();
       return !!this.choice;
@@ -560,7 +568,7 @@ export class PveHud {
   }
 
   // menu das cartas: devolve true enquanto estiver aberto
-  updateChoice(input, audio) {
+  updateChoice(input, audio, dt = 1 / 60) {
     if (!this.choice) return false;
     const p = input.players[this.choice.who || 0];
     const n = this.choice.choices.length;
@@ -573,8 +581,8 @@ export class PveHud {
       return !!this.choice;
     }
     if (this.choice.forge) {
-      if (!this.choice.who && input.keyPressedOnce('Escape')) { audio.play('select'); this.closeForge(); return false; }
-      return this.updateForge(input, audio);
+      if (!this.choice.who && !this.choice.net && input.keyPressedOnce('Escape')) { audio.play('select'); this.closeForge(); return false; }
+      return this.updateForge(input, audio, dt);
     }
     // a Taverna: ▲ ▼ troca, confirmar pede (ou sai), Esc sai (o primeiro instante ignora o botão que abriu a tela)
     if (this.choice.tavern) {
@@ -583,8 +591,9 @@ export class PveHud {
       const move = (k) => { c.index = (c.index + n + k) % n; c.justSaid = false; audio.play('select'); this.renderTavern(); };
       if (p.menu.up || p.menu.left) move(-1);
       if (p.menu.down || p.menu.right) move(1);
-      if (c.t > 12 && (p.pressed.jump || p.pressed.interact || (!c.who && input.keyPressedOnce('Enter')))) { audio.play('confirm'); this.tavernConfirm(); }
-      else if (c.t > 12 && !c.who && input.keyPressedOnce('Escape')) { audio.play('select'); this.closeTavern(); }
+      if (c.t > 12 && (p.pressed.jump || p.pressed.interact || (!c.who && !c.net && input.keyPressedOnce('Enter')))) { audio.play('confirm'); this.tavernConfirm(); }
+      else if (c.t > 12 && !c.who && !c.net && input.keyPressedOnce('Escape')) { audio.play('select'); this.closeTavern(); }
+      else if (c.t > 12 && c.net && p.pressed.physical) { audio.play('select'); this.closeTavern(); } // em rede o Esc vira o físico
       return !!this.choice;
     }
     if (p.menu.up || p.menu.left) { this.choice.index = (this.choice.index + n - 1) % n; audio.play('select'); this.renderChoice(); }

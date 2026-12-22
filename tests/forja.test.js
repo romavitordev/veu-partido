@@ -27,3 +27,16 @@ test('forja: botão errado ou vários juntos contam erro; o tempo encurta até o
   for (let i = 0; i < 30 && !S.result; i++) { const prev = S.want; S.step(0.01, { [S.want]: true }); if (!S.result) assert.notEqual(S.want, prev); }
   assert.ok(S.limit >= FORJA.min);
 });
+
+test('forja no coop: cada botão é de um jogador, nunca 3 seguidos do mesmo, e os dois aparecem', async () => {
+  const { ForgeRules } = await import('../src/pve/forja.js');
+  let s = 7;
+  const rand = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+  const R = new ForgeRules(rand, 2);
+  const seen = [R.who];
+  for (let i = 0; i < 40; i++) { R.next(); seen.push(R.who); }
+  assert.ok(seen.includes(0) && seen.includes(1));
+  for (let i = 2; i < seen.length; i++) assert.ok(!(seen[i] === seen[i - 1] && seen[i] === seen[i - 2]), 'três seguidos do mesmo');
+  const solo = new ForgeRules(rand);
+  for (let i = 0; i < 10; i++) { solo.next(); assert.equal(solo.who, 0); }
+});

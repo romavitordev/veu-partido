@@ -196,7 +196,9 @@
   fase (o Ato 2 ainda não existe). Falas nos 13 idiomas. Online segue como antes; no coop o grupo entra e sai junto.
 - [x] 🐞 **Relevo do Campo sem colisão no Outro Lado** (dono, 2026-12-13: "personagem está entrando dentro dos
   relevos"): o `world.groundAt` do PvE devolvia sempre 0 e escondia o do terreno; agora lê o terreno do cenário atual.
-- [ ] **Pratos da Taverna valendo nas Minas** (D16) e o custo em favores (D29), quando o Ato 2 existir.
+- [x] (v7.4.0) **Pratos da Taverna valendo nas Minas** (D16) e o custo em favores (D29): feito (2026-12-21) —
+  água ← favor do Doutor (ervas), manteiga ← favor do Ferreiro (forja), sanduíche ← favor do Taverneiro (lenha). Falta o
+  dono testar.
 - [x] **Minas, 1ª etapa** (v7.0.0, `pve/minas.js`): caverna pelo mapa de mesa (boca, curva, escada na névoa, minas
   verde/vermelha/azul, túnel da Porta, sala dos cristais pretos), o Minerador como guia que PARA e explica cada cristal
   (falas nos 13 idiomas), duas ondas de mobs por mina, os cristais agindo em quem chega perto (verde cura e tira um pouco
@@ -275,7 +277,8 @@
   (maquete, fitas da Eva, pasta da Ingrid, folha do pentagrama, documento do Eric Jour, o Porteiro e o alçapão) e o Labirinto
   com o Thiago guiando pelas queimaduras até a boca da caverna. Corrigido o Labirinto que não terminava (limite antes da boca).
 - [ ] **Ato 4: a caverna central** (Kenan, Mananciais, Ferreiro, Deus da Morte e os finais).
-- [ ] D23 "corredores atrás se fecham" no Labirinto: não feito.
+- [x] (v7.4.0) D23 "corredores atrás se fecham" no Labirinto: as SEBES VIVAS (2026-12-21) — de tempos em
+  tempos uma sebe brota e fecha um corredor (de preferência o caminho à frente) e outra se abre; nunca separa ninguém da saída.
 - [x] Labirinto SEM mobs (dono, 2026-12-21: "é outro tipo de desafio, chegar ao final do labirinto"): ondas tiradas.
 - [x] 🐞 (v7.3.1) **Pretidão nos objetos do Campo** (2026-12-21): `glbArena.splitPieces` lia `attr.array` dos atributos intercalados/quantizados
   do .glb (meshopt) e embaralhava as normais; agora copia por `getComponent`.
@@ -284,7 +287,13 @@
 - [x] (v7.3.1) **Taverneiro de luto** (2026-12-21): sem a Jennifer, cena `santo_berco_vila_taverneiro_luto` no lugar do cardápio; balcão sem pratos.
 - [x] (v7.3.1) **Marcação das conversas** (2026-12-21, `Dungeon.stageTalk`): quem fala fica a 1,7–3,2 m do NPC, o parceiro e o Thiago ao lado.
 - [x] (v7.3.1) **Ervas por dificuldade** (2026-12-21, `vila.js herbSpots`): 4 / 6 / 8, atrás das casas e longe nas difíceis.
-- [ ] **O que atrapalha o jogador no Labirinto**: o dono ainda vai decidir (hoje só a névoa, o branco/puxão de quem se afasta e o medo perto da caverna).
+- [x] (v7.4.0) **O que atrapalha o jogador no Labirinto** (PROPOSTA pelo cânone, 2026-12-21): as sebes vivas
+  (plantas que constroem os caminhos), o prazo da execução do Porteiro (acabou: névoa mais grossa, sebes mais rápidas,
+  puxão mais cedo) e o tamanho por dificuldade (LAB_DIFF). Falta o dono testar e aprovar.
+- [x] (v7.4.0) **Desafios em dupla no coop** (2026-12-21): forja (cada botão é do P1 ou do P2) e o enigma da
+  Porta (1º/3º intruso do P1, 2º/4º do P2). Testado só por script, não com dois controles de verdade.
+- [x] (v7.4.0) **Mobs das Minas aos poucos** (2026-12-21): cada onda entra com uma leva pequena e o resto vem
+  um de cada vez (até 4 vivos pelo tempo; mais só quando alguém cai).
 - [ ] Quando a Equipe E estiver completa, a fala que dá o nome "Equipe E" volta para a Liz (`scenes.js` bunker_porteiro, hoje do jogador).
 - [x] (v7.3.0) **Doutor dá o CRISTAL VERDE** (2026-12-21): cura 45% uma vez nas Minas quando alguém cai abaixo de 30% (`vila.js CURATIVO`, `minas.js updateCurativo`).
 - [x] (v7.3.0) **Doutor: cura grátis só para ferido, cristal por um favor** (2026-12-21): abaixo de 60% de vida ele cura de graça; o cristal

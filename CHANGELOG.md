@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.4.0 — Desafios de Santo Berço
+
+- **TAVERNA CONSERTADA:** A tela do Taverneiro voltou a abrir depois de você ajudar na forja.
+- **PRATOS POR FAVORES:** Com a Jennifer salva, cada prato da Taverna sai depois de um favor: a água na água depois de ajudar o Doutor, a manteiga na manteiga depois de ajudar o Ferreiro na forja, e o sanduíche no sanduíche depois de levar lenha para o fogão do Taverneiro (3 feixes no Fácil e no Normal, 4 no Difícil, 5 no Super Difícil e na Aniquilação).
+- **TAREFAS SEM SPOILER:** As tarefas da vila ficaram menos explícitas: "Veja o que o Doutor precisa", "O Ferreiro parece precisar de algo", "Investigue o bunker".
+- **LABIRINTO VIVO:** As sebes do Labirinto se mexem: um broto claro avisa, uma passagem se fecha e outra se abre, sem nunca prender ninguém. Há um prazo até os Luzidios voltarem da execução do Porteiro; se acabar, a névoa engrossa, as sebes mudam mais rápido e quem se afasta é puxado mais cedo. O tamanho cresce com a dificuldade.
+- **DESAFIOS EM DUPLA:** No coop, a forja e o enigma da porta valem para os dois: cada botão da forja e cada intruso da porta é de um jogador, marcado com P1 ou P2 na cor dele.
+- **MINAS AOS POUCOS:** Os mobs das Minas não chegam mais todos juntos: cada onda começa com poucos e o resto vai saindo do chão enquanto os primeiros caem.
+- **FIM DO LABIRINTO:** No fim do Labirinto aparece "A CAVERNA CENTRAL", não mais "O Santo Berço sobreviveu".
+
+
 ## v7.3.1 — Correções da Vila
 
 - **SOMBRAS PRETAS:** Fardos de feno, postes, sebes e pedras do Campo de Santo Berço não ficam mais pretos de um lado.

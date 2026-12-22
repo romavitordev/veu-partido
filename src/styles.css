@@ -2844,6 +2844,16 @@ body.touch-capable #update-hint { max-width: min(64vw, 560px); }
 .door-puzzle.won .dp-dial { box-shadow: 0 0 60px rgba(109, 255, 154, 0.5); border-color: #6dff9a; }
 .door-puzzle.won .dp-hint { color: #6dff9a; font-size: 18px; letter-spacing: 0.06em; }
 .door-puzzle .dp-sig.hinted { border-style: dashed; border-color: #ffd84a; }
+/* coop: cada intruso da ordem é de um jogador — pisca na cor dele (P1 azul, P2 vermelho) e o tracinho da etapa também */
+.door-puzzle .dp-sig.flash.p1 { background: #4ea3ff; border-color: #4ea3ff; box-shadow: 0 0 22px rgba(78, 163, 255, 0.8); }
+.door-puzzle .dp-sig.flash.p2 { background: #ff4e5e; border-color: #ff4e5e; box-shadow: 0 0 22px rgba(255, 78, 94, 0.8); }
+.door-puzzle .dp-steps i { position: relative; }
+.door-puzzle .dp-steps i[data-p]::after { content: attr(data-p); position: absolute; top: 8px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; color: #7a9a84; }
+.door-puzzle .dp-steps i[data-p="P1"] { box-shadow: inset 0 0 0 1px #4ea3ff; }
+.door-puzzle .dp-steps i[data-p="P2"] { box-shadow: inset 0 0 0 1px #ff4e5e; }
+.door-puzzle .dp-steps i.cur[data-p="P1"]::after { color: #7dbcff; }
+.door-puzzle .dp-steps i.cur[data-p="P2"]::after { color: #ff8a94; }
+.door-puzzle .dp-steps { margin-bottom: 20px; }
 .door-puzzle .dp-hint { white-space: pre-line; }
 
 /* quem levou o Símbolo perde a vista (pve/luzidio.js): o branco toma a tela */
@@ -2920,6 +2930,12 @@ body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
 #pvehud .pv-fg-key.count b { font-size: 44px; color: #ffd36a; }
 #pvehud .pv-fg-key.hit { transform: scale(1.12); background: #7dffb0; }
 #pvehud .pv-fg-key.miss { transform: translateX(4px); background: #ff5a4a; }
+/* coop: o botão da vez é de um jogador (P1 azul, P2 vermelho), com o nome embaixo do anel */
+#pvehud .pv-fg-key.p1 { background: conic-gradient(#4ea3ff calc(var(--left) * 360deg), rgba(255,255,255,.08) 0); }
+#pvehud .pv-fg-key.p2 { background: conic-gradient(#ff4e5e calc(var(--left) * 360deg), rgba(255,255,255,.08) 0); }
+#pvehud .pv-fg-who { position: absolute; top: -21px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 13px; font-weight: 800; letter-spacing: .08em; }
+#pvehud .pv-fg-key.p1 .pv-fg-who { color: #7dbcff; }
+#pvehud .pv-fg-key.p2 .pv-fg-who { color: #ff8a94; }
 #pvehud .pv-fg-bar { width: 100%; height: 12px; border-radius: 6px; background: #0e0b0a; border: 1px solid #5a4636; overflow: hidden; }
 #pvehud .pv-fg-bar span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #a8321a, #ff7a2a, #ffd36a); transition: width .15s; }
 #pvehud .pv-forge .pv-tv-hint { letter-spacing: .25em; }

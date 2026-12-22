@@ -7,8 +7,18 @@
 // acende no chão na direção certa e pulsa (som) quando ele se vira para ela; no SOLO com o Thiago portador (D26), ele vai
 // na frente e o grupo segue; quem se afasta demais do portador vai ficando branco e é PUXADO de volta perdendo um pouco
 // de vida (D22); o medo cresce perto da caverna (o coração bate mais rápido, as bordas escurecem). SEM MOBS (dono,
-// 2026-12-21: "dentro do labirinto não tem mobs, é outro tipo de desafio, chegar ao final"); o que vai atrapalhar o
-// jogador ainda está para decidir (TODO). Termina na boca da caverna central (Ato 4, ainda por fazer).
+// 2026-12-21: "dentro do labirinto não tem mobs, é outro tipo de desafio, chegar ao final"). Termina na boca da
+// caverna central (Ato 4, ainda por fazer).
+// OS DESAFIOS (dono, 2026-12-21: "o labirinto precisa de desafios, está muito fácil. Veja o cânone"). Cânone (wiki,
+// Santo Berço): o Labirinto é feito de PLANTAS VIVAS QUE CONSTROEM OS CAMINHOS e tem uma estrutura ilusória que
+// redireciona quem entra; a equipe só entra porque os Luzidios foram ao Bosque ver a execução do Porteiro. No jogo
+// (PROPOSTA ancorada nisso):
+//  1) AS SEBES VIVAS: de tempos em tempos as sebes brotam (aviso: um broto claro sobe do chão) e crescem fechando um
+//     corredor — de preferência o caminho à frente —, enquanto outra se abre noutro lugar. Sempre sobra caminho; a
+//     espiral refaz o rumo. Uma sebe pode fechar entre você e o portador: aí é dar a volta antes de ser puxado.
+//  2) A EXECUÇÃO DO PORTEIRO: um prazo. Acabou o tempo, os Luzidios voltam do Bosque — a névoa engrossa, as sebes se
+//     mexem com o dobro da pressa e quem se afasta é puxado mais cedo (a tarefa opcional falha; a fase segue).
+//  3) O TAMANHO e o ritmo crescem com a dificuldade (LAB_DIFF).
 // Sorteado a cada entrada (um labirinto perfeito com alguns atalhos, pve/maze.js). PROPOSTA: tamanho e números de LAB.
 import * as THREE from 'three';
 import { generateMaze, mazeDistances } from './maze.js';
@@ -31,20 +41,109 @@ export const LAB = {
   mouth: 4.2,        // chegou a esta distância da boca da caverna: fim
 };
 
-const O = { x: 320, z: -700 };
-const cellPos = (c, r) => new THREE.Vector3(O.x + (c - (LAB.cols - 1) / 2) * LAB.cell, 0, O.z + (r - (LAB.rows - 1) / 2) * LAB.cell);
-const cellAt = (x, z) => [
-  Math.max(0, Math.min(LAB.cols - 1, Math.round((x - O.x) / LAB.cell + (LAB.cols - 1) / 2))),
-  Math.max(0, Math.min(LAB.rows - 1, Math.round((z - O.z) / LAB.cell + (LAB.rows - 1) / 2))),
-];
-export const LAB_ENTRY = { c: 2, r: LAB.rows - 1 };
-export const LAB_EXIT = { c: 3, r: 0 };
+// por dificuldade: o tamanho (células), de quantos em quantos segundos as sebes se mexem, quantas trocas por vez e o
+// prazo até os Luzidios voltarem (s). PROPOSTA
+export const LAB_DIFF = {
+  // medido (normal, o portador andando sem parar e ninguém se perdendo): ~38 s; o prazo dá folga para as voltas
+  easy: { cols: 6, rows: 9, every: 15, swaps: 1, time: 100 },
+  normal: { cols: 7, rows: 10, every: 11, swaps: 2, time: 85 },
+  hard: { cols: 8, rows: 11, every: 9, swaps: 2, time: 90 },
+  superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 90 },
+  annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 95 },
+};
+export const HEDGE = { warn: 1.8, grow: 0.8, late: 0.5, lateFog: 1.45, latePull: 0.75 };
 
-// o labirinto e o caminho (sem tela; tests/labirinto.test.js)
-export function labMaze(rng = Math.random) {
-  const m = generateMaze(LAB.cols, LAB.rows, { loops: LAB.loops, rng });
-  const dist = mazeDistances(m, LAB_EXIT.c, LAB_EXIT.r);
-  return { m, dist, total: dist[LAB_ENTRY.r][LAB_ENTRY.c] };
+const O = { x: 320, z: -700 };
+const dims = (M) => (M ? M.m : LAB);
+export const cellPos = (c, r, M) => { const D = dims(M); return new THREE.Vector3(O.x + (c - (D.cols - 1) / 2) * LAB.cell, 0, O.z + (r - (D.rows - 1) / 2) * LAB.cell); };
+export const cellAt = (x, z, M) => {
+  const D = dims(M);
+  return [
+    Math.max(0, Math.min(D.cols - 1, Math.round((x - O.x) / LAB.cell + (D.cols - 1) / 2))),
+    Math.max(0, Math.min(D.rows - 1, Math.round((z - O.z) / LAB.cell + (D.rows - 1) / 2))),
+  ];
+};
+const entryOf = (cols, rows) => ({ c: Math.floor((cols - 1) / 2), r: rows - 1 });
+const exitOf = (cols) => ({ c: Math.ceil((cols - 1) / 2), r: 0 });
+export const LAB_ENTRY = entryOf(LAB.cols, LAB.rows);
+export const LAB_EXIT = exitOf(LAB.cols);
+
+// o labirinto e o caminho (sem tela; tests/labirinto.test.js). Sem dificuldade: o tamanho de LAB
+export function labMaze(rng = Math.random, difficulty = null) {
+  const cfg = LAB_DIFF[difficulty] || null;
+  const cols = cfg ? cfg.cols : LAB.cols;
+  const rows = cfg ? cfg.rows : LAB.rows;
+  const m = generateMaze(cols, rows, { loops: LAB.loops, rng });
+  const entry = entryOf(cols, rows);
+  const exit = exitOf(cols);
+  const dist = mazeDistances(m, exit.c, exit.r);
+  return { m, dist, total: dist[entry.r][entry.c], entry, exit, cfg: cfg || LAB_DIFF.easy };
+}
+
+// todas as células alcançam a saída?
+function connected(m, exit) {
+  const d = mazeDistances(m, exit.c, exit.r);
+  return d.every((row) => row.every(Number.isFinite));
+}
+const setWall = (m, w, on) => { if (w.k === 'v') m.v[w.r][w.c] = on; else m.h[w.r][w.c] = on; };
+const wallOn = (m, w) => (w.k === 'v' ? m.v[w.r][w.c] : m.h[w.r][w.c]);
+const wallCells = (w) => (w.k === 'v' ? [[w.c, w.r], [w.c + 1, w.r]] : [[w.c, w.r], [w.c, w.r + 1]]);
+const wallBetween = (a, b) => (a[1] === b[1] ? { k: 'v', r: a[1], c: Math.min(a[0], b[0]) } : { k: 'h', r: Math.min(a[1], b[1]), c: a[0] });
+
+// AS SEBES VIVAS (sem tela; tests/labirinto.test.js): `swaps` trocas — abre uma sebe fechada e fecha um corredor
+// aberto, de preferência no caminho de `from` até a saída (o rumo muda), nunca encostado numa célula de `avoid`
+// (onde há gente: ninguém fica preso dentro da sebe) e sem nunca separar uma célula da saída. Não mexe em M: devolve
+// a lista { open: [...], close: [...] } para animar
+export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = null } = {}) {
+  const m = { ...M.m, v: M.m.v.map((r) => r.slice()), h: M.m.h.map((r) => r.slice()) };
+  const bad = new Set(avoid.map(([c, r]) => `${c},${r}`));
+  const touches = (w) => wallCells(w).some(([c, r]) => bad.has(`${c},${r}`));
+  const all = [];
+  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols - 1; c++) all.push({ k: 'v', r, c });
+  for (let r = 0; r < m.rows - 1; r++) for (let c = 0; c < m.cols; c++) all.push({ k: 'h', r, c });
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const out = { open: [], close: [] };
+  const same = (a, b) => a.k === b.k && a.r === b.r && a.c === b.c;
+  for (let s = 0; s < swaps; s++) {
+    // o caminho de agora, do portador à saída (as passagens dele são as preferidas para fechar)
+    const route = [];
+    if (from) {
+      const dist = mazeDistances(m, M.exit.c, M.exit.r);
+      let [c, r] = from;
+      for (let k = 0; k < 60 && Number.isFinite(dist[r][c]) && dist[r][c] > 0; k++) {
+        const n = nextCell({ m, dist }, c, r);
+        if (!n) break;
+        if (k >= 1) route.push(wallBetween([c, r], n)); // não a passagem colada no portador
+        [c, r] = n;
+      }
+    }
+    const shut = shuffle(all.filter((w) => wallOn(m, w) && !out.close.some((q) => same(q, w))));
+    // a que abre não pode virar atalho: entre as primeiras sorteadas, uma que não encurte o caminho do portador
+    const far = (mm) => (from ? mazeDistances(mm, M.exit.c, M.exit.r)[from[1]][from[0]] : 0);
+    const now = far(m);
+    let opened = null;
+    for (const w of shut.slice(0, 14)) {
+      setWall(m, w, false);
+      const ok = far(m) >= now;
+      setWall(m, w, true);
+      if (ok) { opened = w; break; }
+    }
+    opened = opened || shut[0];
+    if (!opened) break;
+    setWall(m, opened, false);
+    const free = (w) => !wallOn(m, w) && !touches(w) && !same(w, opened) && !out.open.some((q) => same(q, w));
+    const cands = [...shuffle(route.filter(free)), ...shuffle(all.filter(free))];
+    let closed = null;
+    for (const w of cands) {
+      setWall(m, w, true);
+      if (connected(m, M.exit)) { closed = w; break; }
+      setWall(m, w, false);
+    }
+    if (!closed) { setWall(m, opened, true); continue; }
+    out.open.push(opened);
+    out.close.push(closed);
+  }
+  return out;
 }
 
 // a próxima célula no rumo da saída (a vizinha aberta com a distância menor)
@@ -63,12 +162,14 @@ export function createLabirinto(M) {
   const boxes = [];
   const flicker = [];
   let time = 0;
-  const S = cellPos(LAB_ENTRY.c, LAB_ENTRY.r);
+  const S = cellPos(M.entry.c, M.entry.r, M);
+  const Wd = M.m.cols * LAB.cell;
+  const Dd = M.m.rows * LAB.cell;
   const arena = {
     id: 'santo_berco_labirinto',
     name: 'O Labirinto Infinito',
     radius: 40,
-    bounds: { rects: [{ minX: O.x - (LAB.cols * LAB.cell) / 2 + 0.6, maxX: O.x + (LAB.cols * LAB.cell) / 2 - 0.6, minZ: O.z - (LAB.rows * LAB.cell) / 2 - 5.2, maxZ: O.z + (LAB.rows * LAB.cell) / 2 - 0.6 }] }, // minZ: até a boca da caverna (fora da última sebe)
+    bounds: { rects: [{ minX: O.x - Wd / 2 + 0.6, maxX: O.x + Wd / 2 - 0.6, minZ: O.z - Dd / 2 - 5.2, maxZ: O.z + Dd / 2 - 0.6 }] }, // minZ: até a boca da caverna (fora da última sebe)
     colliders: [],
     boxes,
     occluders: [],
@@ -80,6 +181,7 @@ export function createLabirinto(M) {
     fireZones: [],
     dressing: null,
     mouth: null,
+    hedges: null, // as sebes de dentro, uma por parede possível (LabirintoAct.shift as faz crescer e abrir)
 
     build(scene) {
       const g = new THREE.Group();
@@ -93,6 +195,7 @@ export function createLabirinto(M) {
     update(dt) {
       time += dt;
       for (const f of flicker) f(time);
+      if (arena.hedges) arena.hedges.update(dt);
     },
     cheer() {},
     crowdPoint() { return null; },
@@ -139,8 +242,8 @@ function buildMaze(g, M, boxes, flicker, arena) {
   const { m } = M;
   const C = LAB.cell;
   const T = LAB.wallT;
-  const Wd = LAB.cols * C;
-  const Dd = LAB.rows * C;
+  const Wd = m.cols * C;
+  const Dd = m.rows * C;
   // o chão: grama clara e pisada (a névoa apaga o resto)
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(Wd + 20, Dd + 30), new THREE.MeshStandardMaterial({ color: 0xaab4a2, roughness: 1 }));
   floor.rotation.x = -Math.PI / 2;
@@ -154,29 +257,72 @@ function buildMaze(g, M, boxes, flicker, arena) {
   const z0 = O.z - Dd / 2;
   // a borda (com a entrada ao sul e a saída ao norte abertas)
   for (let c = 0; c < m.cols; c++) {
-    if (c !== LAB_EXIT.c) seg(x0 + c * C + C / 2, z0, C + T, T);
-    if (c !== LAB_ENTRY.c) seg(x0 + c * C + C / 2, z0 + Dd, C + T, T);
+    if (c !== M.exit.c) seg(x0 + c * C + C / 2, z0, C + T, T);
+    if (c !== M.entry.c) seg(x0 + c * C + C / 2, z0 + Dd, C + T, T);
   }
   for (let r = 0; r < m.rows; r++) {
     seg(x0, z0 + r * C + C / 2, T, C + T);
     seg(x0 + Wd, z0 + r * C + C / 2, T, C + T);
   }
-  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols - 1; c++) if (m.v[r][c]) seg(x0 + (c + 1) * C, z0 + r * C + C / 2, T, C + T);
-  for (let r = 0; r < m.rows - 1; r++) for (let c = 0; c < m.cols; c++) if (m.h[r][c]) seg(x0 + c * C + C / 2, z0 + (r + 1) * C, C + T, T);
-  const hedge = new THREE.MeshStandardMaterial({ color: 0x7e9a78, roughness: 1 });
-  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), hedge, segs.length);
+  // as de dentro: TODA parede possível tem a sua sebe (as abertas ficam no chão), para crescer e abrir (as sebes vivas)
+  const inner = [];
+  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols - 1; c++) inner.push({ k: 'v', r, c, x: x0 + (c + 1) * C, z: z0 + r * C + C / 2, w: T, d: C + T });
+  for (let r = 0; r < m.rows - 1; r++) for (let c = 0; c < m.cols; c++) inner.push({ k: 'h', r, c, x: x0 + c * C + C / 2, z: z0 + (r + 1) * C, w: C + T, d: T });
+  const hedge = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 });
+  const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), hedge, segs.length + inner.length);
   const mtx = new THREE.Matrix4();
+  const q0 = new THREE.Quaternion();
+  const GREEN = new THREE.Color(0x7e9a78);
+  const SPROUT = new THREE.Color(0xc2d98a); // o broto novo, claro: o aviso de que ali vai fechar
+  const put = (i, x, z, w, d, h) => {
+    mtx.compose(new THREE.Vector3(x, Math.max(0.001, h) / 2, z), q0, new THREE.Vector3(h > 0.01 ? w : 0.001, Math.max(0.001, h), h > 0.01 ? d : 0.001));
+    inst.setMatrixAt(i, mtx);
+  };
   segs.forEach(([x, z, w, d], i) => {
     const h = LAB.wallH * (0.92 + ((i * 37) % 10) / 60);
-    mtx.compose(new THREE.Vector3(x, h / 2, z), new THREE.Quaternion(), new THREE.Vector3(w, h, d));
-    inst.setMatrixAt(i, mtx);
+    put(i, x, z, w, d, h);
+    inst.setColorAt(i, GREEN);
     boxes.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, h: 10 });
+  });
+  inner.forEach((W, k) => {
+    W.i = segs.length + k;
+    W.full = LAB.wallH * (0.92 + ((W.i * 37) % 10) / 60);
+    W.box = { minX: W.x - W.w / 2, maxX: W.x + W.w / 2, minZ: W.z - W.d / 2, maxZ: W.z + W.d / 2, h: 10 };
+    const on = W.k === 'v' ? m.v[W.r][W.c] : m.h[W.r][W.c];
+    W.cur = W.goal = on ? 1 : 0;
+    W.sprout = false;
+    if (on) boxes.push(W.box);
+    put(W.i, W.x, W.z, W.w, W.d, W.full * W.cur);
+    inst.setColorAt(W.i, GREEN);
   });
   inst.castShadow = inst.receiveShadow = true;
   g.add(inst);
+  const col = new THREE.Color();
+  arena.hedges = {
+    list: inner,
+    find: (w) => inner.find((W) => W.k === w.k && W.r === w.r && W.c === w.c),
+    // o aviso: o broto claro sobe até ~1/4 da altura (sem colisão ainda)
+    sprout(W) { W.sprout = true; W.goal = 0.24; },
+    // fecha de vez: a colisão entra agora (quem estiver em cima é empurrado pelo LabirintoAct)
+    close(W) { W.sprout = false; W.goal = 1; if (!boxes.includes(W.box)) boxes.push(W.box); },
+    open(W) { W.goal = 0; const i = boxes.indexOf(W.box); if (i >= 0) boxes.splice(i, 1); },
+    update(dt) {
+      let dirty = false;
+      for (const W of inner) {
+        if (W.cur === W.goal) continue;
+        const step = dt / HEDGE.grow;
+        W.cur = W.cur < W.goal ? Math.min(W.goal, W.cur + step) : Math.max(W.goal, W.cur - step);
+        put(W.i, W.x, W.z, W.w, W.d, W.full * W.cur);
+        col.copy(GREEN).lerp(SPROUT, W.sprout ? 1 : Math.max(0, 1 - W.cur) * 0.6);
+        inst.setColorAt(W.i, col);
+        dirty = true;
+      }
+      if (dirty) { inst.instanceMatrix.needsUpdate = true; if (inst.instanceColor) inst.instanceColor.needsUpdate = true; inst.computeBoundingSphere(); }
+    },
+  };
   // as entradas: dois pilares de pedra na entrada (as estátuas ficam lá fora, no Campo)
   const stone = new THREE.MeshStandardMaterial({ color: 0x9a9890, roughness: 0.9 });
-  const E = cellPos(LAB_ENTRY.c, LAB_ENTRY.r);
+  const E = cellPos(M.entry.c, M.entry.r, M);
   for (const sx of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.BoxGeometry(1.2, 5, 1.2), stone);
     p.position.set(E.x + sx * (C / 2), 2.5, E.z + C / 2);
@@ -186,7 +332,7 @@ function buildMaze(g, M, boxes, flicker, arena) {
 
   // A BOCA DA CAVERNA no fim do corredor norte: rochas escuras em arco, o breu lá dentro, o lodo preto escorrendo e
   // o vento que sai (partículas claras puxadas para fora)
-  const X = cellPos(LAB_EXIT.c, LAB_EXIT.r);
+  const X = cellPos(M.exit.c, M.exit.r, M);
   const mz = z0 - 6;
   const rock = new THREE.MeshStandardMaterial({ color: 0x3a3632, roughness: 0.95 });
   for (let k = 0; k <= 10; k++) {
@@ -255,6 +401,12 @@ export class LabirintoAct {
     this.ended = false;
     this.far = new Map(); // quem está longe do portador há quanto tempo
     this.pulls = 0;
+    this.cfg = M.cfg || LAB_DIFF.normal;
+    this.shiftT = Math.min(this.cfg.every, 6); // a 1ª troca das sebes logo no começo (ensina o que vai acontecer)
+    this.pending = null; // a troca anunciada (os brotos subindo): { open, close, t }
+    this.timeLeft = this.cfg.time; // a execução do Porteiro: o prazo até os Luzidios voltarem
+    this.late = false;
+    this.shownSec = -1;
     this.beat = 0;
     this.pulse = 0;
     this.lastRight = false;
@@ -290,6 +442,7 @@ export class LabirintoAct {
     T.tasks = T.tasks.filter((q) => q.done && q.kind !== 'main' && q.kind !== 'past');
     T.setMain('sb_lab_atravessar', this.carrierIsThiago() ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto'));
     T.add({ id: 'sb_lab_junto', text: tb('Atravesse sem ninguém se perder') });
+    T.add({ id: 'sb_lab_tempo', text: tb('Chegue antes de os Luzidios voltarem do Bosque') });
   }
 
   saveState() { return {}; }
@@ -298,20 +451,21 @@ export class LabirintoAct {
   progress() {
     const c = this.carrier();
     if (!c) return 0;
-    const [cc, cr] = cellAt(c.pos.x, c.pos.z);
+    const [cc, cr] = cellAt(c.pos.x, c.pos.z, this.M);
     const d = this.M.dist[cr][cc];
     return Number.isFinite(d) ? 1 - d / Math.max(1, this.M.total) : 0;
   }
 
   // o próximo ponto do caminho a partir de `pos` (o centro da próxima célula; no fim, a boca da caverna)
   nextPoint(pos) {
-    const [c, r] = cellAt(pos.x, pos.z);
-    if (c === LAB_EXIT.c && r === LAB_EXIT.r) return this.w.arena.mouth.clone();
-    const n = nextCell(this.M, c, r);
-    if (!n) return cellPos(c, r);
-    const here = cellPos(c, r);
+    const M = this.M;
+    const [c, r] = cellAt(pos.x, pos.z, M);
+    if (c === M.exit.c && r === M.exit.r) return this.w.arena.mouth.clone();
+    const n = nextCell(M, c, r);
+    if (!n) return cellPos(c, r, M);
+    const here = cellPos(c, r, M);
     // ainda longe do centro da célula atual numa curva: primeiro vai para o centro (não corta a quina da sebe)
-    const to = cellPos(n[0], n[1]);
+    const to = cellPos(n[0], n[1], M);
     const side = Math.abs(to.x - here.x) > 0.1 ? Math.abs(pos.z - here.z) : Math.abs(pos.x - here.x);
     return side > 1.2 ? here : to;
   }
@@ -332,7 +486,10 @@ export class LabirintoAct {
   hideMarks() { this.trail.visible = false; }
 
   objectiveText() {
-    return this.carrierIsThiago() ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto');
+    const base = this.carrierIsThiago() ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto');
+    if (this.late) return `${base} · ${tb('os Luzidios voltaram')}`;
+    const s = Math.max(0, Math.ceil(this.timeLeft));
+    return `${base} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }
 
   // a seta amarela: o Thiago portador (ou nada: o caminho é a espiral, só de quem tem o Símbolo)
@@ -380,15 +537,19 @@ export class LabirintoAct {
       this.w.audio.play('heartbeat', { volume: 0.25 + fear * 0.45 });
     }
 
+    this.updateClock(dt);
+    this.updateHedges(dt, C);
+
     // QUEM SE AFASTA do portador vai ficando branco e é puxado de volta (D22)
     let worst = 0;
+    const pull = LAB.pull * (this.late ? HEDGE.latePull : 1);
     for (const p of d.players) {
       if (p === C || p.state === 'ko') continue;
       const dd = Math.hypot(p.pos.x - C.pos.x, p.pos.z - C.pos.z);
       let t = this.far.get(p) || 0;
-      t = dd > LAB.pull ? t + dt : Math.max(0, t - dt * 2);
+      t = dd > pull ? t + dt : Math.max(0, t - dt * 2);
       this.far.set(p, t);
-      worst = Math.max(worst, Math.min(1, dd / LAB.pull - 0.55) * 1.6, t / LAB.pullAfter);
+      worst = Math.max(worst, Math.min(1, dd / pull - 0.55) * 1.6, t / LAB.pullAfter);
       if (t >= LAB.pullAfter) this.pullBack(p, C);
     }
     this.white.style.opacity = Math.max(0, Math.min(0.85, worst * 0.85)).toFixed(3);
@@ -398,6 +559,56 @@ export class LabirintoAct {
     const alive = (d.copias || []).some((z) => z.alive && z.state !== 'die');
     const near = (q) => q && Math.hypot(q.pos.x - mouth.x, q.pos.z - mouth.z) < LAB.mouth;
     if (mouth && !alive && (near(C) || d.players.some((p) => p.state !== 'ko' && near(p)))) this.reachCave();
+  }
+
+  // A EXECUÇÃO DO PORTEIRO: o prazo (o relógio no objetivo, um toque por segundo nos últimos 10)
+  updateClock(dt) {
+    if (this.late) return;
+    this.timeLeft -= dt;
+    const s = Math.max(0, Math.ceil(this.timeLeft));
+    if (s !== this.shownSec) {
+      this.shownSec = s;
+      this.d.waveObjective();
+      if (s <= 10 && s > 0) this.w.audio.play('select', { volume: 0.4, pitch: 0.7 });
+    }
+    if (this.timeLeft > 0) return;
+    this.late = true;
+    if (this.tasks) this.tasks.fail('sb_lab_tempo');
+    this.d.hud.callout(tb('OS LUZIDIOS VOLTARAM DO BOSQUE'), '#ffffff');
+    this.w.audio.play('creak', { volume: 1, pitch: 0.45 });
+    const fog = this.w.scene.fog;
+    if (fog && fog.density) fog.density *= HEDGE.lateFog;
+    this.shiftT = Math.min(this.shiftT, 2);
+    this.d.waveObjective();
+  }
+
+  // AS SEBES VIVAS: anuncia (brotos claros + o farfalhar), e depois fecha e abre de verdade
+  updateHedges(dt, C) {
+    const H = this.w.arena.hedges;
+    if (!H) return;
+    const d = this.d;
+    if (this.pending) {
+      if ((this.pending.t -= dt) > 0) return;
+      const P = this.pending;
+      this.pending = null;
+      for (const w of P.open) { const W = H.find(w); if (W) H.open(W); if (w.k === 'v') this.M.m.v[w.r][w.c] = false; else this.M.m.h[w.r][w.c] = false; }
+      for (const w of P.close) { const W = H.find(w); if (W) H.close(W); if (w.k === 'v') this.M.m.v[w.r][w.c] = true; else this.M.m.h[w.r][w.c] = true; }
+      this.M.dist = mazeDistances(this.M.m, this.M.exit.c, this.M.exit.r);
+      // ninguém fica dentro da sebe nova
+      for (const q of [...d.players, ...(d.thiago ? [d.thiago] : [])]) if (q?.pos) resolveBody(this.w.arena, q.pos, 0.5);
+      this.w.audio.play('creak', { volume: 0.55, pitch: 0.55 });
+      return;
+    }
+    if ((this.shiftT -= dt) > 0) return;
+    this.shiftT = this.cfg.every * (this.late ? HEDGE.late : 1);
+    const bodies = [...d.players.filter((q) => q.state !== 'ko'), ...(d.thiago ? [d.thiago] : [])];
+    const avoid = bodies.map((q) => cellAt(q.pos.x, q.pos.z, this.M));
+    const plan = planShift(this.M, { swaps: this.cfg.swaps, avoid, from: cellAt(C.pos.x, C.pos.z, this.M) });
+    if (!plan.close.length) return;
+    for (const w of plan.close) { const W = H.find(w); if (W) H.sprout(W); }
+    this.pending = { ...plan, t: HEDGE.warn };
+    if (!this.warned) { this.warned = true; d.hud.callout(tb('AS SEBES ESTÃO SE MEXENDO'), '#c2d98a'); }
+    this.w.audio.play('wind', { volume: 0.35, pitch: 1.4 });
   }
 
   pullBack(p, C) {
@@ -421,6 +632,7 @@ export class LabirintoAct {
     if (this.tasks) {
       this.tasks.complete('sb_lab_atravessar');
       if (!this.pulls) this.tasks.complete('sb_lab_junto');
+      if (!this.late) this.tasks.complete('sb_lab_tempo');
     }
     this.w.audio.play('wind', { volume: 0.8 });
     const scene = 'santo_berco_labirinto_caverna';

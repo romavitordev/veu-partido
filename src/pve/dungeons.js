@@ -768,7 +768,8 @@ export const DUNGEONS = {
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],
     killsLabel: 'Criaturas do Lodo',
     bossDownText: 'A NÉVOA RECUOU',
-    wonText: 'A Jennifer sobreviveu à noite',
+    wonText: 'A Equipe E chegou à Caverna Central', // a fase acaba na boca da caverna, depois do Labirinto
+    exitCallout: null, // sem o "SANTO BERÇO SOBREVIVEU" (Dungeon.unlockExit)
     route: { rooms: [0, 0], monsters: [0, 0] },
     start: 'fazenda',
     bossModule: 'fazenda',

@@ -21,6 +21,11 @@
 //    ele já morreu nesta parte: quem pede é o próprio Ferreiro;
 //  - o TAVERNEIRO atrás do balcão (dono, 2026-12-21): falar com ele abre a tela da Taverna (pveHud.openTavern), com a
 //    fala dele explicando cada prato e a escolha de quais levar. Boneco provisório até o modelo pelo Blender MCP;
+//  - O PREÇO DOS PRATOS (D29; dono, 2026-12-21: "cada uma das coisas compráveis deve precisar de um favor"): em Santo
+//    Berço se paga em favores (cânone). Com a Jennifer salva, cada prato sai depois de um favor — ÁGUA NA ÁGUA depois
+//    do favor do Doutor (as ervas), MANTEIGA NA MANTEIGA (a do Ajudante) depois do favor do Ferreiro (a forja) e
+//    SANDUÍCHE NO SANDUÍCHE depois do favor do próprio Taverneiro: o fogão está apagando, tragam LENHA (os feixes pelo
+//    vilarejo, 3/3/4/5/5 por dificuldade). PROPOSTA: o par prato–favor e a lenha não são do cânone;
 //  - a Fazendeira e a Jennifer seguem na Fazenda (pve/fazenda.js), com uma fala de dia.
 // As posições vêm das fachadas reais (pve/santoBercoVillage.js, conferidas contra as superfícies do mapa).
 // PROPOSTA: as falas (pve/scenes.js, textos em src/i18n/locales) e a cura uma vez por visita.
@@ -49,9 +54,9 @@ export const VILA = {
 // "Água na água" não aparece na wiki: é o cardápio aprovado da D15/D16, aqui como a bebida da casa. As falas são PROPOSTA
 const tv = (text) => tPhrase('sb3.', text);
 export const TAVERNA_FOOD = {
-  butter: { icon: '🧈', name: 'Manteiga na manteiga', effect: 'ESQUIVA MAIS LONGA E RECARGA MAIS RÁPIDA NAS MINAS', line: 'Manteiga na manteiga, o prato preferido do Ajudante… que descanse. Deixa as pernas leves: lá embaixo vocês vão se esquivar mais longe e mais vezes.' },
-  water: { icon: '💧', name: 'Água na água', effect: 'OS CRISTAIS VERMELHOS FEREM BEM MENOS', line: 'Água na água, a bebida da casa. Quem prova diz que é a melhor coisa que já bebeu, e o corpo aguenta bem melhor a queimadura dos cristais vermelhos.' },
-  sandwich: { icon: '🥪', name: 'Sanduíche no sanduíche', effect: 'O SUCC SUGA POR MENOS TEMPO', line: 'Sanduíche no sanduíche, a especialidade da casa: um sanduíche dentro do outro. De barriga cheia, quem leva um Succ na cara se solta bem mais rápido.' },
+  butter: { favor: 'ferreiro', need: 'A manteiga na manteiga era a do Ajudante do Ferreiro. Essa eu sirvo quando alguém der uma mão a ele na forja.', icon: '🧈', name: 'Manteiga na manteiga', effect: 'ESQUIVA MAIS LONGA E RECARGA MAIS RÁPIDA NAS MINAS', line: 'Manteiga na manteiga, o prato preferido do Ajudante… que descanse. Deixa as pernas leves: lá embaixo vocês vão se esquivar mais longe e mais vezes.' },
+  water: { favor: 'doutor', need: 'Água na água? O Doutor anda precisando de alguém que o ajude. Façam isso por ele e eu sirvo.', icon: '💧', name: 'Água na água', effect: 'OS CRISTAIS VERMELHOS FEREM BEM MENOS', line: 'Água na água, a bebida da casa. Quem prova diz que é a melhor coisa que já bebeu, e o corpo aguenta bem melhor a queimadura dos cristais vermelhos.' },
+  sandwich: { favor: 'taverneiro', need: 'Sanduíche precisa de fogo, e o meu fogão está apagando. Sem lenha, sem sanduíche.', icon: '🥪', name: 'Sanduíche no sanduíche', effect: 'O SUCC SUGA POR MENOS TEMPO', line: 'Sanduíche no sanduíche, a especialidade da casa: um sanduíche dentro do outro. De barriga cheia, quem leva um Succ na cara se solta bem mais rápido.' },
 };
 const TAVERN = {
   intro: 'Sentem, sentem! Aqui em Santo Berço ninguém passa fome. Moeda eu não aceito: a gente se paga em favores. O que vão querer?',
@@ -59,7 +64,28 @@ const TAVERN = {
   took: 'Bom proveito. Isso sustenta vocês até saírem das Minas.',
   all: 'Pronto, estão bem servidos. Agora cuidem para voltar inteiros.',
   bye: 'Até mais',
+  ask: 'Sentem, sentem! Moeda eu não aceito: aqui a gente se paga em favores. E eu preciso de um: o fogão está apagando. Me tragam uns feixes de lenha do vilarejo. O Doutor e o Ferreiro também andam precisando de ajuda… favor feito aqui vira prato.',
+  wood: 'Lenha seca, que beleza! O fogão já pegou. Agora sim, o sanduíche sai.',
+  favor: 'Favor feito aqui vira prato. Vejam quem anda precisando de ajuda.',
 };
+// a LENHA do Taverneiro: quantos feixes por dificuldade
+export const LENHA = { reach: 1.5, byDiff: { easy: 3, normal: 3, hard: 4, superhard: 5, annihilation: 5 } };
+export const woodCount = (difficulty) => LENHA.byDiff[difficulty] || 3;
+// ONDE ESTÁ A LENHA: encostada nas casas do lado oposto ao das ervas, longe delas (sem dividir o mesmo canto)
+export function woodSpots(surfaces, n, avoid = []) {
+  const houses = surfaces.filter((b) => /_corpo$/.test(b.name) && !/celeiro/.test(b.name) && Math.hypot(b.cx, b.cz) > 14);
+  const spots = houses.map((b) => {
+    const r = b.rot || 0;
+    const fx = Math.sin(r); const fz = Math.cos(r);
+    const side = (b.hw || 1) + 1.1;
+    return { x: b.cx - fz * side, z: b.cz + fx * side, far: Math.hypot(b.cx, b.cz) };
+  }).filter((q) => avoid.every((a) => Math.hypot(a.x - q.x, a.z - q.z) > 6));
+  spots.sort((a, b) => a.far - b.far); // perto do centro primeiro
+  const out = [];
+  for (const q of spots) { if (out.length >= n) break; if (out.every((o) => Math.hypot(o.x - q.x, o.z - q.z) > 9)) out.push(q); }
+  for (const q of spots) { if (out.length >= n) break; if (!out.includes(q)) out.push(q); }
+  return out.slice(0, n);
+}
 // o CRISTAL VERDE DO DOUTOR (dono, 2026-12-21: o Doutor "poderia dar algum item"; cânone: ele cura com os cristais verdes
 // que leva na bolsa): vale uma vez nas Minas (pve/minas.js)
 export const CURATIVO = { below: 0.3, heal: 0.45 };
@@ -95,6 +121,7 @@ const FORGE_TEXT = {
   lose: 'O fogo apagou. Respirem e tentem de novo quando quiserem.',
 };
 
+// as tarefas dizem o rumo, não o que vai acontecer (dono, 2026-12-21: "a barra de tasks não pode ser muito explícita")
 const TEXT = {
   ferreiro: 'Fale com o Ferreiro na Ferraria',
   minerador: 'Encontre o Minerador na Taverna',
@@ -175,6 +202,11 @@ export class VilaAct {
     this.forgeAsked = this.forja || !!(d.run && d.run.santoBercoForjaPedida); // a 2ª conversa com o Ferreiro (o pedido)
     this.closed = d.run?.santoBercoJenniferAlive === false; // a Taverna de luto pela Jennifer
     this.herbN = herbCount(d.run?.difficulty);
+    // o favor do Taverneiro (a lenha)
+    this.lenha = (d.run && d.run.santoBercoLenha) || 0;
+    this.lenhaDone = !!(d.run && d.run.santoBercoLenhaDone);
+    this.lenhaOn = this.lenhaDone || this.lenha > 0 || !!(d.run && d.run.santoBercoLenhaPedida);
+    this.lenhaN = woodCount(d.run?.difficulty);
     this.people = [
       { id: 'ferraria_porta', place: 'vila', name: 'a Ferraria', pos: at(P.ferraria), passage: 'enter', to: 'ferraria' },
       { id: 'ferreiro', place: 'ferraria', name: 'o Ferreiro', pos: flat(FE.spots.ferreiro), model: 'ferreiro', face: FE.door },
@@ -197,7 +229,92 @@ export class VilaAct {
       if (n.placeholder && !n.rig) this.buildPlaceholder(n); // o boneco provisório só se o modelo não carregou
     }
     this.buildHerbs();
+    this.buildWood();
     this.setPlace('vila');
+  }
+
+  // o favor de cada prato está feito?
+  favorDone(k) {
+    const f = TAVERNA_FOOD[k]?.favor;
+    if (f === 'doutor') return this.ervasDone;
+    if (f === 'ferreiro') return this.forja;
+    if (f === 'taverneiro') return this.lenhaDone;
+    return true;
+  }
+
+  // um favor acabou de ser feito: o prato dele fica pronto no balcão (aviso)
+  favorPaid(favor) {
+    if (this.closed) return;
+    const k = Object.keys(TAVERNA_FOOD).find((id) => TAVERNA_FOOD[id].favor === favor);
+    if (!k || this.food.has(k)) return;
+    this.d.world.after(1.6, () => this.d.hud?.callout(`${tv('NA TAVERNA')}: ${tv(TAVERNA_FOOD[k].name).toUpperCase()}`, '#ffd08a'));
+  }
+
+  // A LENHA DO TAVERNEIRO: feixes de toras com um brilho quente, encostados nas casas
+  buildWood() {
+    this.wood = [];
+    if (this.lenhaDone || this.closed) return;
+    const bark = new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.95 });
+    const cut = new THREE.MeshStandardMaterial({ color: 0xe0b47a, roughness: 0.8 });
+    const rope = new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 1 });
+    const glowM = new THREE.MeshBasicMaterial({ color: 0xffc27a, transparent: true, opacity: 0.5, depthWrite: false });
+    const avoid = (this.herbs || []).map((h) => h.pos);
+    for (const q of woodSpots(SANTO_BERCO_CAMPO_SURFACES, this.lenhaN, avoid)) {
+      const pos = new THREE.Vector3(q.x, 0, q.z);
+      if (this.w.arena) resolveBody(this.w.arena, pos, 0.6);
+      pos.y = this.groundAt(pos.x, pos.z);
+      const g = new THREE.Group();
+      for (const [x, y] of [[-0.13, 0.1], [0.13, 0.1], [0, 0.31]]) {
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.7, 8), [bark, cut, cut]);
+        log.rotation.z = Math.PI / 2;
+        log.position.set(0, y, x);
+        log.castShadow = true;
+        g.add(log);
+      }
+      for (const x of [-0.22, 0.22]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.02, 4, 12), rope); r.rotation.y = Math.PI / 2; r.position.set(x, 0.18, 0); g.add(r); }
+      const halo = new THREE.Mesh(new THREE.CircleGeometry(0.7, 24), glowM);
+      halo.rotation.x = -Math.PI / 2;
+      halo.position.y = 0.04;
+      g.add(halo);
+      g.position.copy(pos);
+      g.scale.setScalar(1.5);
+      g.userData.halo = halo;
+      this.group.add(g);
+      this.wood.push({ g, pos, taken: false });
+    }
+    for (let i = 0; i < Math.min(this.lenha, this.wood.length); i++) { this.wood[i].taken = true; this.wood[i].g.visible = false; }
+  }
+
+  updateWood() {
+    const on = this.lenhaOn && !this.lenhaDone && this.place === 'vila';
+    for (const h of this.wood) {
+      h.g.visible = on && !h.taken;
+      if (!h.g.visible) continue;
+      h.g.userData.halo.material.opacity = 0.4 + 0.2 * Math.sin(this.t * 3 + h.pos.z);
+      if (!this.d.players.some((p) => p.state !== 'ko' && Math.hypot(p.pos.x - h.pos.x, p.pos.z - h.pos.z) < LENHA.reach)) continue;
+      h.taken = true;
+      h.g.visible = false;
+      this.lenha++;
+      const run = this.d.run;
+      if (run) { run.santoBercoLenha = this.lenha; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
+      if (this.d.audio) this.d.audio.play('pickup');
+      this.d.hud.callout(`${tv('LENHA')} ${this.lenha}/${this.lenhaN}`, '#ffc27a');
+      this.woodTask();
+    }
+  }
+
+  woodReady() { return this.lenhaOn && !this.lenhaDone && this.lenha >= this.lenhaN; }
+
+  woodTask() {
+    const T = this.tasks;
+    if (!T || !this.lenhaOn || this.closed) return;
+    const find = tv('Junte lenha para o fogão do Taverneiro');
+    const text = this.lenhaDone ? find : this.woodReady() ? tv('Leve a lenha ao Taverneiro') : `${find} (${this.lenha}/${this.lenhaN})`;
+    const q = T.tasks.find((x) => x.id === 'sb_vila_lenha');
+    if (q) q.text = text;
+    else T.add({ id: 'sb_vila_lenha', text, kind: 'optional' });
+    if (this.lenhaDone) T.complete('sb_vila_lenha');
+    if (T.render) T.render();
   }
 
   // AS ERVAS DO DOUTOR: tufos de folha azul (a vegetação colorida de Santo Berço, cânone) ao lado das casas, longe da porta
@@ -276,6 +393,7 @@ export class VilaAct {
   // A FORJA: a tela do fole e do martelo (pveHud.openForge). O mundo para enquanto ela está aberta
   openForge() {
     const d = this.d;
+    const srcOf = (q) => { const k = d.input?.players?.[d.players.indexOf(q)]?.source; return k === 'gamepad' || k === 'touch' ? k : 'keyboard'; };
     if (!d.pveHud || d.choosing || this.forja) return;
     d.choosing = true;
     this.hideMarks(); // a placa "Trabalhar na forja" e o "!" não ficam atrás da tela
@@ -287,7 +405,11 @@ export class VilaAct {
       intro: tv(FORGE_TEXT.intro),
       win: tv(FORGE_TEXT.win),
       lose: tv(FORGE_TEXT.lose),
-      source: d.player.input?.source === 'gamepad' ? 'gamepad' : d.player.input?.source === 'touch' ? 'touch' : 'keyboard',
+      source: srcOf(d.player),
+      // COOP (local ou em rede): os dois na forja, cada botão é de um (pve/forja.js ForgeRules)
+      players: d.players.filter((q) => q.state !== 'ko').length > 1 ? 2 : 1,
+      sources: d.players.map(srcOf),
+      net: !!d.net,
       onDone: (res) => {
         d.choosing = false;
         if (res !== 'win') return;
@@ -295,6 +417,7 @@ export class VilaAct {
         if (d.run) { d.run.santoBercoForja = true; if (d.onCheckpoint) d.onCheckpoint(); }
         d.hud.callout(tv('ARMAS AFIADAS: +10% DE DANO FÍSICO NAS MINAS'), '#ffb46a');
         if (this.tasks) this.tasks.complete('sb_vila_forja');
+        this.favorPaid('ferreiro');
       },
     });
   }
@@ -384,9 +507,10 @@ export class VilaAct {
     if (T) {
       if (this.ervasOn) this.herbTask();
       if (this.progress.talked.includes('ferreiro') && !this.forja) this.forgeTask();
+      if (this.lenhaOn) this.woodTask();
       T.setMain('sb_vila_ferreiro', TEXT.ferreiro);
-      T.add({ id: 'sb_vila_doutor', text: 'Passe na casa do Doutor', kind: 'optional' });
-      if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Peça os pratos ao Taverneiro (valem nas Minas)'), kind: 'optional' });
+      T.add({ id: 'sb_vila_doutor', text: tv('Veja o que o Doutor precisa'), kind: 'optional' });
+      if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Veja o que o Taverneiro tem a oferecer'), kind: 'optional' });
       if (this.food.size === Object.keys(TAVERNA_FOOD).length) T.complete('sb_vila_comida');
     }
   }
@@ -395,7 +519,7 @@ export class VilaAct {
   forgeTask() {
     const T = this.tasks;
     if (!T || this.forja) return;
-    const text = this.forgeAsked ? tv('Conserte as armas na forja do Ferreiro (armas afiadas)') : tv('Fale de novo com o Ferreiro: ele precisa de ajuda');
+    const text = this.forgeAsked ? tv('Ajude o Ferreiro na forja') : tv('O Ferreiro parece precisar de algo');
     const q = T.tasks.find((x) => x.id === 'sb_vila_forja');
     if (q) { q.text = text; if (T.render) T.render('sb_vila_forja'); } else T.add({ id: 'sb_vila_forja', text, kind: 'optional' });
   }
@@ -437,16 +561,30 @@ export class VilaAct {
     const closed = d.run?.santoBercoJenniferAlive === false;
     const all = () => this.food.size === Object.keys(TAVERNA_FOOD).length;
     this.tavernSeen = true;
+    // o favor dele: na 1ª visita ele pede a lenha; com os feixes na mão, o fogão pega e o sanduíche sai
+    let intro = all() ? TAVERN.all : TAVERN.intro;
+    if (!closed && !this.lenhaOn) {
+      this.lenhaOn = true;
+      intro = TAVERN.ask;
+      if (d.run) { d.run.santoBercoLenhaPedida = true; if (d.onCheckpoint) d.onCheckpoint(); }
+      this.woodTask();
+    } else if (!closed && this.woodReady()) {
+      this.lenhaDone = true;
+      intro = TAVERN.wood;
+      if (d.run) { d.run.santoBercoLenhaDone = true; if (d.onCheckpoint) d.onCheckpoint(); }
+      if (d.audio) d.audio.play('confirm');
+      this.woodTask();
+    } else if (!closed && !all() && Object.keys(TAVERNA_FOOD).some((k) => !this.food.has(k) && !this.favorDone(k))) intro = TAVERN.favor;
     d.choosing = true;
     d.pveHud.openTavern({
       title: tv('A TAVERNA'),
       speaker: tv('O Taverneiro'),
       menu: tv('CARDÁPIO'),
       portrait: d.portraits?.taverneiro || '',
-      intro: tv(all() ? TAVERN.all : TAVERN.intro),
+      intro: tv(intro),
       closed: closed ? tv(TAVERN.closed) : '',
       bye: tv(TAVERN.bye),
-      items: Object.entries(TAVERNA_FOOD).map(([id, F]) => ({ id, icon: F.icon, name: tv(F.name), effect: tv(F.effect), line: tv(F.line), taken: this.food.has(id), blocked: closed })),
+      items: Object.entries(TAVERNA_FOOD).map(([id, F]) => ({ id, icon: F.icon, name: tv(F.name), effect: tv(F.effect), line: tv(F.line), taken: this.food.has(id), blocked: closed || !this.favorDone(id), need: !closed && !this.favorDone(id) ? tv(F.need) : '' })),
       onTake: (id) => (this.takeFood(id) ? tv(all() ? TAVERN.all : TAVERN.took) : null),
       onDone: () => { d.choosing = false; },
       noClick: !!d.net,
@@ -456,7 +594,7 @@ export class VilaAct {
   // PEGAR UM PRATO (D16): some do balcão, guarda na tentativa e avisa o efeito (vale nas Minas). O preço em favores
   // (D29) ainda não tem regra: por ora sai de graça. Devolve se serviu
   takeFood(k) {
-    if (!TAVERNA_FOOD[k] || this.food.has(k) || this.d.run?.santoBercoJenniferAlive === false) return false;
+    if (!TAVERNA_FOOD[k] || this.food.has(k) || this.d.run?.santoBercoJenniferAlive === false || !this.favorDone(k)) return false;
     this.food.add(k);
     const run = this.d.run;
     if (run) { run.santoBercoFood = [...this.food]; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
@@ -541,6 +679,7 @@ export class VilaAct {
         this.ervasDone = true;
         if (this.d.run) { this.d.run.santoBercoErvasDone = true; this.d.run.santoBercoCurativo = true; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
         this.d.hud.callout(tv('O DOUTOR DEU UM CRISTAL VERDE'), '#7dffb0');
+        this.favorPaid('doutor');
       } else if (!this.ervasOn) this.ervasOn = true; // ele pede as ervas na primeira conversa
       this.herbTask();
       if (this.tasks) this.tasks.complete('sb_vila_doutor');
@@ -589,13 +728,14 @@ export class VilaAct {
   update(dt) {
     this.t += dt;
     this.updateHerbs();
+    this.updateWood();
     const talking = !!this.d.dialogue;
     const main = this.target();
     for (const n of this.people) {
       if (n.anim) n.anim.update(dt);
       // (a placa de luz no chão das portas fica em update)
   // as passagens só ganham "!" quando são o caminho da história (portas comuns não poluem a vila)
-      const show = !talking && !this.departing && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen) && (!n.passage || n.pos === main);
+      const show = !talking && !this.departing && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen || this.woodReady()) && (!n.passage || n.pos === main);
       n.mark.visible = show;
       if (n.glow) {
         const on = !this.departing && this.available(n);
@@ -624,7 +764,7 @@ export class VilaAct {
       n.mark.material.dispose();
       if (n.glow) { n.glow.geometry.dispose(); n.glow.material.dispose(); }
     }
-    for (const h of this.herbs || []) h.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    for (const h of [...(this.herbs || []), ...(this.wood || [])]) h.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.w.scene.remove(this.group);
   }
 }

@@ -7,6 +7,9 @@
 // Errou o sigilo ou o tempo: o painel dá um choque (um pouco de sanidade), mostra a ordem de novo e a luz fica mais lenta.
 // Depois de três erros aparece o "pular". Abriu: a voz robótica, "Bem-vindo, Ferreiro". PROPOSTA: os tempos e o desenho.
 // Usado como a caixa de fala (o Dungeon chama update(dt, inputs) com o mundo parado e close() ao sair).
+// COOP (dono, 2026-12-21: "alguns desafios não estão multiplayer"): com dois jogadores a ordem é REPARTIDA — o 1º e o
+// 3º intruso são do P1, o 2º e o 4º do P2 (piscam na cor de cada um). Só o pulo de quem é a vez aperta; o do outro
+// não conta nem erra. PROPOSTA.
 
 import { t } from '../i18n/index.js';
 
@@ -34,8 +37,9 @@ export class DoorPuzzle {
   // hints: o Porteiro do lado dá dicas a cada erro (D20)
   // noClick: no coop em rede o painel é o MESMO nas duas telas e só anda pelos controles sincronizados (o pulo de
   // qualquer um dos dois aperta o sigilo sob a luz); clicar é de um computador só
-  constructor({ onShock = null, onSound = null, hints = false, noClick = false } = {}) {
+  constructor({ onShock = null, onSound = null, hints = false, noClick = false, coop = false } = {}) {
     this.hints = hints;
+    this.coop = coop;
     this.noClick = noClick;
     this.porteiroLine = '';
     this.onShock = onShock;
@@ -68,7 +72,7 @@ export class DoorPuzzle {
           return `<button class="dp-sig" data-i="${i}" style="left:${50 + Math.cos((a * Math.PI) / 180) * R}%;top:${50 + Math.sin((a * Math.PI) / 180) * R}%">${svg(g)}</button>`;
         }).join('')}
       </div>
-      <div class="dp-steps">${this.order.map(() => '<i></i>').join('')}</div>
+      <div class="dp-steps">${this.order.map((_, i) => (coop ? `<i data-p="P${(i % 2) + 1}"></i>` : '<i></i>')).join('')}</div>
       <div class="dp-hint"></div>
       <div class="dp-skip">${t('door.skip')} <b>L</b></div>
     </div>`;
@@ -102,8 +106,11 @@ export class DoorPuzzle {
   }
 
   paintSteps() {
-    [...this.el.querySelectorAll('.dp-steps i')].forEach((s, i) => s.classList.toggle('on', i < this.step));
+    [...this.el.querySelectorAll('.dp-steps i')].forEach((s, i) => { s.classList.toggle('on', i < this.step); s.classList.toggle('cur', i === this.step); });
   }
+
+  // de quem é a vez (coop): o P1 nas etapas pares, o P2 nas ímpares; -1 = qualquer um
+  owner(step = this.step) { return this.coop ? step % 2 : -1; }
 
   // o sigilo sob a luz agora (ou -1)
   lit() {
@@ -163,20 +170,25 @@ export class DoorPuzzle {
 
   update(dt, inputs = []) {
     if (this.done) return true;
-    for (const inp of inputs) {
-      const pr = (inp && inp.pressed) || {};
+    for (let k = 0; k < inputs.length; k++) {
+      const pr = (inputs[k] && inputs[k].pressed) || {};
       if (pr.physical && this.fails >= DOOR_PUZZLE.skipAfter) { this.skipped = true; this.close(); return true; }
-      if (pr.jump && this.phase === 'play') { const i = this.lit(); if (i >= 0) this.press(i); else this.fail(-1, t('door.nolight')); }
+      if (pr.jump && this.phase === 'play' && (this.owner() < 0 || this.owner() === k)) { const i = this.lit(); if (i >= 0) this.press(i); else this.fail(-1, t('door.nolight')); }
     }
     if (this.phase === 'show') {
       this.showT += dt;
       const per = DOOR_PUZZLE.flash + DOOR_PUZZLE.gap;
       const k = Math.floor(this.showT / per);
       const on = this.showT >= 0 && this.showT % per < DOOR_PUZZLE.flash;
-      this.sigs.forEach((b, i) => b.classList.toggle('flash', on && this.ring[i] === this.order[k]));
+      this.sigs.forEach((b, i) => {
+        const f = on && this.ring[i] === this.order[k];
+        b.classList.toggle('flash', f);
+        b.classList.toggle('p1', f && this.owner(k) === 0);
+        b.classList.toggle('p2', f && this.owner(k) === 1);
+      });
       if (k >= this.order.length) {
         this.phase = 'play';
-        this.hint(t(this.noClick ? 'door.go_net' : 'door.go') + (this.porteiroLine ? '\n' + this.porteiroLine : ''));
+        this.hint(t(this.coop ? 'door.go_coop' : this.noClick ? 'door.go_net' : 'door.go') + (this.porteiroLine ? '\n' + this.porteiroLine : ''));
       }
     } else if (this.phase === 'play') {
       this.angle = (this.angle + (360 / this.turn) * dt) % 360;

@@ -15,10 +15,16 @@ export const FORJA = {
 // os botões: os da luta, que existem no teclado, no controle e no toque
 export const FORJA_ACTIONS = ['jump', 'physical', 'ranged', 'block'];
 
-// as regras sem tela (tests/forja.test.js): qual botão, quanto tempo falta, quanto esquentou
+// as regras sem tela (tests/forja.test.js): qual botão, quanto tempo falta, quanto esquentou.
+// COOP (dono, 2026-12-21: "alguns desafios não estão multiplayer"): com dois jogadores cada botão é de UM deles
+// (`who`, sorteado, no máximo 2 seguidos do mesmo) — um no fole, o outro no martelo. Só o aperto do dono do botão
+// conta; o outro pode apertar à vontade sem errar. PROPOSTA.
 export class ForgeRules {
-  constructor(rand = Math.random) {
+  constructor(rand = Math.random, players = 1) {
     this.rand = rand;
+    this.players = Math.max(1, players);
+    this.who = 0;
+    this.run = 0;
     this.hits = 0;
     this.misses = 0;
     this.limit = FORJA.time;
@@ -29,10 +35,15 @@ export class ForgeRules {
   next() {
     const pool = FORJA_ACTIONS.filter((a) => a !== this.want); // nunca o mesmo duas vezes seguidas
     this.want = pool[Math.floor(this.rand() * pool.length)];
+    if (this.players > 1) {
+      const prev = this.who;
+      this.who = this.run >= 2 ? (prev + 1) % this.players : Math.floor(this.rand() * this.players);
+      this.run = this.who === prev ? this.run + 1 : 1;
+    }
     this.left = this.limit;
   }
 
-  // pressed: os botões apertados neste quadro. Devolve 'hit', 'miss' ou null (ainda esperando)
+  // pressed: os botões que o dono do botão da vez (this.who) apertou neste quadro. Devolve 'hit', 'miss' ou null
   step(dt, pressed = {}) {
     if (this.result) return null;
     const any = FORJA_ACTIONS.filter((a) => pressed[a]);

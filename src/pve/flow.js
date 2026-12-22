@@ -645,7 +645,7 @@ export function createPveFlow(ctx) {
     }
     const bossCls = won ? 'done' : s.boss ? 'here' : '';
     segs.push(`<i class="boss ${bossCls}" title="${esc(D.bossName || 'Chefe')}">☠</i>`);
-    const where = won ? (s.farmLost ? 'A noite passou, mas a Jennifer não' : D.wonText ? esc(D.wonText) : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
+    const where = won ? (D.wonText ? esc(D.wonText) : s.farmLost ? 'A noite passou, mas a Jennifer não' : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
     let recTxt = 'sem recorde ainda';
     if (recordNew) recTxt = record ? `antes ${fmtTime(record)}` : 'primeira vitória';
     else if (record) recTxt = `recorde ${fmtTime(record)}`;

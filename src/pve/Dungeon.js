@@ -1771,7 +1771,7 @@ export class Dungeon {
       if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       if (this.bunker) { this.bunker.dispose(); this.bunker = null; }
       if (this.minas) { this.minas.dispose(); this.minas = null; }
-      const M = labMaze();
+      const M = labMaze(Math.random, this.run?.difficulty); // o tamanho e o ritmo das sebes vêm da dificuldade (LAB_DIFF)
       this.swapArena(() => createLabirinto(M), 'Labirinto');
       this.labirinto = new LabirintoAct(this, M);
       this.labirinto.setupTasks(this.tasks);
@@ -1794,8 +1794,7 @@ export class Dungeon {
   // Morte — é o próximo)
   finishLabirinto() {
     if (this.disposed || this.phase === 'dead' || this.phase === 'bossDown') return;
-    this.finishStorm();
-    this.hud.callout(tm3('A CAVERNA CENTRAL'), '#b48aff');
+    this.finishStorm(tm3('A CAVERNA CENTRAL'), '#b48aff'); // não "A NÉVOA RECUOU": isso é o fim da noite na Fazenda
   }
 
   // uma cena pelo id (sem NPC: a chegada do bunker, a entrada e o fim do Labirinto), e o que vem depois dela
@@ -1806,7 +1805,7 @@ export class Dungeon {
     this.afterScene = () => { if (then) then(); };
   }
 
-  finishStorm() {
+  finishStorm(text = null, color = '#ffd84a') {
     const p = this.player;
     if (this.encounter) this.encounter.done = true; // retomando na vila de Santo Berço não há onda em curso
     this.hudRemove('pve-minor');
@@ -1815,7 +1814,7 @@ export class Dungeon {
     this.phaseTime = 0;
     this.endRunUps();
     this.revivePlayers();
-    this.hud.callout(this.D.bossDownText || 'A ONDA FINAL CAIU', '#ffd84a');
+    this.hud.callout(text || this.D.bossDownText || 'A ONDA FINAL CAIU', color);
     feedback(this.world, 'bossDown', { at: p.pos, color: 0xffd84a });
     this.pveHud.hint(null);
   }
@@ -3194,7 +3193,8 @@ export class Dungeon {
     if (this.D.waves) {
       // a fase de ONDAS não tem porta: a ilha sobreviveu, e a fase acaba
       d.unlocked = true;
-      this.hud.callout(`${this.D.place.toUpperCase()} SOBREVIVEU`, this.D.color);
+      // Santo Berço termina na boca da caverna (finishLabirinto já anunciou): nada de "SANTO BERÇO SOBREVIVEU"
+      if (this.D.exitCallout !== null) this.hud.callout(this.D.exitCallout || `${this.D.place.toUpperCase()} SOBREVIVEU`, this.D.color);
       this.pveHud.setObjective('Fase vencida');
       this.world.after(1.6, () => { if (this.phase !== 'exit' && this.phase !== 'over' && this.phase !== 'dead') this.startExit(); });
       return;
@@ -3262,7 +3262,7 @@ export class Dungeon {
     }
     // escolhendo melhoria: o mundo para
     if (this.choosing) {
-      this.pveHud.updateChoice(this.input, this.audio);
+      this.pveHud.updateChoice(this.input, this.audio, dt);
       if (this.endQueued) this.flushEnd();
       this.hud.update(this);
       return;

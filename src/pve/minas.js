@@ -132,6 +132,11 @@ export function enrage(z, R) {
   return z;
 }
 const FOES_MAX = 9; // na sala ao mesmo tempo (o desempenho e o espaço)
+// AOS POUCOS (dono, 2026-12-21: "os mobs da caverna estão vindo todos juntos… você usa um poder no início e pega em
+// todos; eles têm que vir mais separados… uns morrem e outros vêm"): cada onda entra com uma LEVA pequena (front, com o
+// chefe dela junto) e o resto vai saindo do chão um de cada vez — quando a sala esvazia até `cap` vivos, ou a cada
+// `gap` segundos de qualquer jeito —, no ponto da sala mais longe de quem joga. PROPOSTA: os números
+export const TRICKLE = { front: 0.4, minFront: 2, cap: 2, gap: 3.2, minGap: 1.1, most: 4 }; // most: pelo tempo, só até 4 vivos (o resto espera alguém cair)
 const MOLES = { name: 'TOUPEIRAS DE LODO', foes: ['toupeiraLodo', 'toupeiraLodo', 'morcegosa'] };
 export const PACKS = {
   verde: {
@@ -1249,7 +1254,40 @@ export class MinasAct {
     const wave = run.waves[run.wave];
     if (!wave) { run.complete = true; return; }
     run.wave++;
-    this.packs[zone] = wave.foes.map(([type, lx, lz, hpMul, name]) => {
+    // a leva da frente (o chefe da onda sempre nela); o resto espera na fila (updateRoomWaves → spawnQueued)
+    const n = wave.foes.length;
+    const front = wave.boss ? 1 + Math.min(n - 1, Math.max(0, Math.ceil((n - 1) * TRICKLE.front))) : Math.min(n, Math.max(TRICKLE.minFront, Math.ceil(n * TRICKLE.front)));
+    run.queue = wave.foes.slice(front);
+    run.queueT = TRICKLE.gap;
+    run.queueWave = wave;
+    this.packs[zone] = wave.foes.slice(0, front).map((f) => this.spawnCaveFoe(zone, f, wave));
+    this.d.hud.callout(tm(wave.name) + (wave.count ? ` · ${wave.count}` : ''), '#ff6a3a');
+    if (wave.say) this.say(wave.say, 6);
+    this.d.waveObjective();
+    this.d.checkpoint('minas'); // com a onda já na sala: ela é a que recomeça
+  }
+
+  // o próximo da fila: no ponto da sala mais longe dos jogadores (não nasce na cara de ninguém)
+  spawnQueued(zone, run) {
+    const f = run.queue.shift();
+    if (!f) return;
+    const pts = PACKS[zone].at;
+    const alive = this.d.players.filter((q) => q.state !== 'ko');
+    let best = null;
+    let bestD = -1;
+    for (const [lx, lz] of pts) {
+      const p = W(lx, lz);
+      const dd = Math.min(...alive.map((q) => Math.hypot(q.pos.x - p.x, q.pos.z - p.z)));
+      if (dd > bestD) { bestD = dd; best = [lx, lz]; }
+    }
+    const spec = best && !(run.queueWave.boss && f[0] === run.queueWave.boss) ? [f[0], best[0], best[1], f[3], f[4]] : f;
+    const z = this.spawnCaveFoe(zone, spec, run.queueWave);
+    (this.packs[zone] || (this.packs[zone] = [])).push(z);
+    if (this.w.fx) this.w.fx.burst(z.pos.clone().setY(z.pos.y + 0.4), { count: 14, color: 0x2a2430, kind: 'smoke', speed: 1.4, life: 0.6, size: 0.5 });
+  }
+
+  spawnCaveFoe(zone, [type, lx, lz, hpMul, name], wave) {
+    {
       const p = W(lx, lz);
       const z = this.d.spawnFoe(type, new THREE.Vector3(p.x, minasFloor(p.x, p.z), p.z), hpMul ? { hpMul } : {});
       const R = caveRage(this.d);
@@ -1262,15 +1300,23 @@ export class MinasAct {
         z.barStyle = 'blood';
       }
       return z;
-    });
-    this.d.hud.callout(tm(wave.name) + (wave.count ? ` · ${wave.count}` : ''), '#ff6a3a');
-    if (wave.say) this.say(wave.say, 6);
-    this.d.waveObjective();
-    this.d.checkpoint('minas'); // com a onda já na sala: ela é a que recomeça
+    }
   }
 
-  updateRoomWaves() {
+  updateRoomWaves(dt = 1 / 60) {
     for (const [zone, run] of Object.entries(this.roomRuns)) {
+      // a fila da onda em curso: sai um quando a sala esvazia ou o tempo passa (nunca dois no mesmo instante)
+      if (run.queue && run.queue.length) {
+        const alive = (this.packs[zone] || []).filter((z) => z.alive).length;
+        run.queueT -= dt;
+        run.queueCd = (run.queueCd || 0) - dt;
+        if (run.queueCd <= 0 && (alive <= TRICKLE.cap || (run.queueT <= 0 && alive < TRICKLE.most)) && alive < FOES_MAX) {
+          this.spawnQueued(zone, run);
+          run.queueT = TRICKLE.gap;
+          run.queueCd = TRICKLE.minGap;
+        }
+        continue;
+      }
       if (run.complete || this.fighting(zone)) continue;
       if (!run.nextAt) { run.nextAt = this.t + 2.4; continue; }
       if (this.t < run.nextAt) continue;
@@ -1532,7 +1578,8 @@ export class MinasAct {
   // a mina ainda tem mob vivo?
   fighting(zone = null) {
     const list = zone ? [this.packs[zone] || []] : Object.values(this.packs);
-    return list.some((L) => L.some((z) => z.alive));
+    const queued = zone ? !!this.roomRuns?.[zone]?.queue?.length : Object.values(this.roomRuns || {}).some((r) => r.queue?.length);
+    return queued || list.some((L) => L.some((z) => z.alive));
   }
 
   // o plano da conversa: por cima do ombro de quem joga, olhando o Minerador (sem entrar na rocha)
@@ -1584,6 +1631,7 @@ export class MinasAct {
     const P = new DoorPuzzle({
       hints: true, // o Porteiro está do lado e ajuda (D20)
       noClick: !!this.d.net, // coop em rede: o mesmo painel nas duas telas, só pelos controles sincronizados
+      coop: d.players.filter((q) => q.state !== 'ko').length > 1, // a ordem repartida entre os dois (cada um aperta os seus)
       onShock: () => { for (const q of d.players) q.addEnergy(-q.maxEnergy * DOOR_PUZZLE.shock); },
       onSound: (n) => this.w.audio?.play?.(n, { volume: 0.6 }),
     });
@@ -1814,7 +1862,7 @@ export class MinasAct {
     if (this.porteiro?.anim) this.porteiro.anim.update(dt);
     this.updateWalls(dt);
     this.updateHealGem(dt);
-    this.updateRoomWaves();
+    this.updateRoomWaves(dt);
     this.updateSucc(dt);
     this.applyFood();
     this.applyForge();
