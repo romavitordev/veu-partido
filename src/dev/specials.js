@@ -1,0 +1,89 @@
+// CONFERE UM ESPECIAL (dev): roda o especial de cada lutador contra um alvo parado e devolve o dano, os erros e as
+// fotos da cena. No console: const S = await import('/src/dev/specials.js'); await S.film('liz'); await S.audit(['liz'])
+import { T } from './testkit.js';
+import { transform } from '../combat/forms.js';
+
+// formas que só existem no meio da luta: começam no personagem de base e trocam antes do especial
+const BASE = { cathal: 'aed', tadg: 'aed', carina_leone: 'carina' };
+
+const errors = [];
+for (const k of ['error', 'warn']) {
+  const orig = console[k];
+  console[k] = (...a) => { errors.push(a.map((x) => (x && x.stack) || String(x)).join(' ').slice(0, 300)); orig.apply(console, a); };
+}
+
+function ready(id, foe, dist) {
+  const [m, a, b] = T.setup(BASE[id] || id, foe, dist);
+  if (BASE[id]) transform(a, id);
+  a.energy = a.maxEnergy;
+  a.cooldowns.special = 0;
+  return [m, a, b];
+}
+
+// mode: 'hit' (parado), 'dodge' (o alvo esquiva o tempo todo), 'attack' (o alvo ataca na postura), 'block', 'interrupt'
+export function run(id, { foe = 'arthur', dist = 3, mode = 'hit', onFrame, sp } = {}) {
+  errors.length = 0;
+  const [m, a, b] = ready(id, foe, dist);
+  if (sp) a.def = { ...a.def, special: { ...a.def.special, ...sp } };
+  const nodes = m.world.scene.children.length;
+  const hp = b.health;
+  const hpA = a.health;
+  a.trySpecial();
+  let frames = 0;
+  let cine = 0;
+  let maxDist = 0;
+  const notes = new Set();
+  while ((a.state === 'specialStart' || a.state === 'special') && frames < 900) {
+    if (mode === 'dodge' && a.state === 'special' && !cine) { b.invuln = 0.2; b.lastEvadeAt = m.world.inputTime; }
+    if (mode === 'attack' && a.state === 'special' && !cine && frames % 12 === 0) T.set(1, { physical: true }); else T.set(1, mode === 'block' ? { block: true } : {});
+    if (mode === 'interrupt' && a.state === 'special' && cine === 0 && frames > 70) a.cancelAction();
+    window.__game.step(1);
+    frames++;
+    if (m.world.cinematic) cine++;
+    maxDist = Math.max(maxDist, a.pos.distanceTo(b.pos));
+    if (onFrame) onFrame({ m, a, b, frames, cine });
+  }
+  T.set(1, {});
+  const buffs = b.buffs.map((x) => x.name || x.type);
+  T.sec(3);
+  return { id, mode, dmg: Math.round(hp - b.health), self: Math.round(hpA - a.health), s: +(frames / 60).toFixed(2), cine: +(cine / 60).toFixed(2), end: a.state, foe: b.state, stuck: !!m.world.cinematic, leak: m.world.scene.children.length - nodes, y: +((b.rig.body?.position.y || 0).toFixed(2)), vis: a.visible, buffs, errors: [...new Set(errors)] };
+}
+
+export const audit = async (ids, modes = ['hit', 'dodge', 'attack', 'block'], o = {}) => {
+  const out = [];
+  for (const id of ids) for (const mode of modes) {
+    try { out.push(run(id, { mode, ...o })); } catch (e) { out.push({ id, mode, crash: String(e.stack).slice(0, 400) }); }
+    await new Promise((r) => setTimeout(r, 0));
+  }
+  return out;
+};
+
+// uma tira com `n` quadros da cena (do começo da cinemática ao fim), na câmera do jogo
+export async function film(id, { n = 8, w = 260, h = 170, every = 0.42, ...o } = {}) {
+  const shots = [];
+  let next = 0;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  run(id, { ...o, onFrame({ m, cine }) {
+    if (cine < next || shots.length >= n || !cine) return;
+    next += every * 60;
+    m.render();
+    c.getContext('2d').drawImage(m.world.renderer.domElement, 0, 0, w, h);
+    shots.push(c.toDataURL('image/jpeg', 0.85));
+  } });
+  return shots;
+}
+
+export async function sheet(ids, o = {}) {
+  const box = document.getElementById('spx') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'spx' }));
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#111;overflow:auto;font:12px sans-serif;color:#fff';
+  box.innerHTML = '';
+  for (const id of ids) {
+    const row = document.createElement('div');
+    row.style.cssText = 'display:flex;flex-wrap:wrap;gap:2px;margin-bottom:6px';
+    row.innerHTML = `<div style="width:100%">${id}</div>`;
+    for (const u of await film(id, o)) { const i = new Image(); i.src = u; row.appendChild(i); }
+    box.appendChild(row);
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}

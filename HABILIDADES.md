@@ -401,7 +401,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Dança dos Leone
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; cada golpe vem de um lado; o alvo sai 20% mais lento por 3 s · custo 50 · cooldown 14 s.
 
 ### Transformação: Todos os Leone
 
@@ -858,11 +858,59 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Oitenta e Quatro Anos
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; segura o alvo e detona os explosivos com os dois dentro: custa 4% da própria vida · custo 50 · cooldown 14 s.
 
 ### Transformação: O Símbolo nas Costas
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −10% de dano recebido, +8% de velocidade, recargas 25% mais rápidas, cura 10% na hora.
+
+---
+
+## ELIZABETH WEBBER
+
+*A cientista forense da Ordem que passou vinte e dois anos presa em um instante* · arma: As duas foices da Ferraria, a Desert Eagle e o sinalizador com as iniciais E.W.
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Foice direita | 24 | 1.9 m |  |
+| ○ 2 | Foice esquerda | 24 | 1.9 m |  |
+| ○ 3 | Incisão dupla | 16 (2 acertos) | 1.9 m |  |
+| ○ 4 | Alternada | 28 | 1.9 m |  |
+| ○ 5 | Causa da Morte | 55 | 2.2 m | finalizador: lança |
+| Frente + ○ | Avanço em corte | 31 | 2.1 m |  |
+| Trás + ○ | Recua e abre | 28 | 2 m | invulnerável no começo |
+| Lado + ○ | Giro das foices | 27 | 2 m |  |
+| No ar + ○ | Foices do alto | 32 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho das Foices | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Foice no tornozelo | 37 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Desert Eagle
+
+- Dano 38 · alcance 32 m · cooldown 2.3 s · custo 0
+
+### Habilidades
+
+- **Autópsia** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 50 · alcance 2 m
+  Avança com as duas foices em tesoura: abre a guarda e corta fundo.
+- **Sinalizador E.W.** — △ + □ / Y + X · custo 20 · cooldown 11 s
+  Dispara o sinalizador: o cartucho aceso gruda no adversário e deixa ele QUEIMANDO.
+- **Análise de Pistas** — △ + L2 / Y + LT · custo 18 · cooldown 15 s · alcance 16 m
+  Lê os vestígios no adversário: por 7 s ele recebe 16% a mais de dano, e ela ganha 1 marcador de Análise (o próximo golpe dela sai mais forte).
+- **Linguagem Corporal** — R2 + × / RT + A · custo 14 · cooldown 9 s
+  Lê o ombro, o pé, o olhar: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
+- **Medicina Avançada** — R2 + △ / RT + Y · custo 25 · cooldown 21 s
+  Fecha os próprios ferimentos com as ataduras: recupera vida por 3 s (mais se ficar parada) e estanca sangramento e queimadura.
+- **Passiva — Resistência a Morte:** −10% de dano de Morte
+
+### Especial: Vinte e Dois Anos
+
+250 de dano; o sinalizador cega antes dos cortes; o alvo sai CEGO por 1,2 s · custo 50 · cooldown 14 s.
+
+### Transformação: A Obstinada
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −6% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
 
 ---
 
@@ -1492,7 +1540,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Baralho dos Lukic
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; três cartas viram a cada uso e a última fica valendo: Torre, Enforcado, Morte ou Lua · custo 50 · cooldown 14 s.
 
 ### Transformação: O Olho Amarelo
 
@@ -1588,7 +1636,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Gostou do que a Mamãe Fez?
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; o alvo dá de cara com ele mesmo; a casca estoura e o alvo sai sangrando · custo 50 · cooldown 14 s.
 
 ### Transformação: O Homem
 
@@ -2040,7 +2088,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Esse Final... Mais Uma Vez
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; postura: quem atacar é pego antes; a cena se repete e o alvo recebe 10% mais dano por 3,5 s · custo 50 · cooldown 14 s.
 
 ### Transformação: Isso Nunca Acontece!
 
@@ -2087,7 +2135,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: A Escolha Impossível
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; postura: quem atacar é pego antes; na última volta ele escolhe outro final e recupera 20 de sanidade · custo 50 · cooldown 14 s.
 
 ---
 
@@ -2683,7 +2731,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Até o Amanhecer
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; três azagaias prendem o alvo; depois ele recebe 15% menos dano por 4 s · custo 50 · cooldown 14 s.
 
 ### Transformação: O Inquebrável
 
@@ -2733,7 +2781,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Até o Amanhecer
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; três azagaias prendem o alvo; depois ele recebe 15% menos dano por 4 s · custo 50 · cooldown 14 s.
 
 ### Transformação: O Inquebrável
 
@@ -3238,7 +3286,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Cuidado, Bran!
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; levanta o escudo: quem atacar tem o golpe devolvido; o Bran entra na cena · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Fergus
 
@@ -3285,7 +3333,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Cuidado, Bran!
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; levanta o escudo: quem atacar tem o golpe devolvido; o Bran entra na cena · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Fergus
 
@@ -3332,7 +3380,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: O Círculo Fora da Ordem
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; marca um círculo no chão: dá para sair a tempo; o alvo sai 25% mais lento por 3 s · custo 50 · cooldown 14 s.
 
 ### Transformação: A Forma Real
 
@@ -3379,7 +3427,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: O Círculo Fora da Ordem
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; marca um círculo no chão: dá para sair a tempo; o alvo sai 25% mais lento por 3 s · custo 50 · cooldown 14 s.
 
 ### Transformação: A Forma Real
 
@@ -3425,7 +3473,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Os Três Soldados
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; a flecha prende o alvo e o Cathal e o Tadg entram na cena · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Aed
 
@@ -3471,7 +3519,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: A Costeleta do Samhain
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; os cortes na tábua; no fim ele come a costeleta e recupera 5% da vida · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Cathal
 
@@ -3519,7 +3567,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Poucas Palavras
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; postura: quem atacar é cortado antes; quem não atacar, também · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Tadg
 
@@ -3565,7 +3613,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Os Três Soldados
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; a flecha prende o alvo e o Cathal e o Tadg entram na cena · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Aed
 
@@ -3611,7 +3659,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: A Costeleta do Samhain
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; os cortes na tábua; no fim ele come a costeleta e recupera 5% da vida · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Cathal
 
@@ -3659,7 +3707,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Poucas Palavras
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; postura: quem atacar é cortado antes; quem não atacar, também · custo 50 · cooldown 14 s.
 
 ### Transformação: Assombração de Tadg
 
@@ -4305,7 +4353,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## O DIABO
 
-*O Portador da Relíquia de Sangue: regenera, bebe o sangue derramado e oferece pactos* · arma: Quatro braços com garras
+*O Portador da Relíquia de Sangue: regenera, bebe o sangue derramado e oferece pactos* · arma: Garras amaldiçoadas
 
 ### Físico (○ / B)
 
@@ -4338,7 +4386,56 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 - **Transportar pelo Sangue** — R2 + × / RT + A · custo 20 · cooldown 8 s
   Afunda no sangue e sai pela poça mais perto do adversário (ou por uma fenda atrás dele). Se o adversário estiver colado, é ARRASTADO junto e cuspido no chão de outra poça.
 - **Senhor do Sangue** — △ + ○ / Y + B · custo 30 · cooldown 22 s
-  Abre poças de sangue perto do adversário e delas sobem 1 ou 2 Zumbis de Sangue PEQUENOS que lutam pelo Diabo por 12 s. Transformado (Portador do Trono), o Zumbi GRANDE vem junto.
+  Abre poças de sangue perto do adversário e delas sobe uma criatura de Sangue à escolha dele, que luta pelo Diabo por 12 s: 1 ou 2 Zumbis de Sangue pequenos, um Felino Devorado ou uma Arara Devorada. Transformado, o Zumbi GRANDE vem junto.
+- **Sangue nos Arredores** — △ + L2 / Y + LT · custo 30 · cooldown 16 s · dano 24
+  O chão em volta jorra sangue em 4 ondas: dano, lentidão, e o Diabo bebe 50% do sangue derramado. Deixa poças de sangue em volta.
+
+### Especial: Pacto
+
+O alvo fica transtornado por 9 s: não defende e recebe mais dano; o Diabo se cura · custo 50 · cooldown 20 s.
+
+### Transformação: Renascimento
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → transforma no Diabo até o fim do round (+150 de vida).
+
+---
+
+## PORTADOR DO TRONO
+
+*Skin: PORTADOR DO TRONO (o kit é o do personagem; na Transformação, o da forma)* · arma: Garras amaldiçoadas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Garra direita | 32 | 2.2 m |  |
+| ○ 2 | Garra esquerda | 32 | 2.2 m |  |
+| ○ 3 | Quatro garras | 48 (2 acertos) | 2.2 m |  |
+| ○ 4 | Rasgar | 70 | 2.3 m | finalizador: lança |
+| Frente + ○ | Bote do Diabo | 38 | 2.3 m |  |
+| Trás + ○ | Recua e rasga | 34 (2 acertos) | 2.2 m | invulnerável no começo |
+| Lado + ○ | Garra em giro | 32 | 2.2 m |  |
+| No ar + ○ | Mergulho do Diabo | 40 | 2.2 m | desce com impacto |
+| ↑ + ○ (no combo) | Garra ascendente | 44 | 2.2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Cravar as garras | 50 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Lança de Sangue
+
+- Dano 30 · alcance 22 m · cooldown 1.9 s · custo 0
+- Frente + □: **LANÇA CRAVADA** — 46
+- Lado + □: **QUATRO LANÇAS** — 13 × 4
+- Trás + □: **LANÇA E RECUO** — 24
+
+### Habilidades
+
+- **Veias de Sangue** — △ + □ / Y + X · custo 25 · cooldown 13 s · dano 36 · alcance 12 m
+  O sangue rompe as veias do alvo e vira correntes que saem do peito dele e se cravam no chão: fica preso por um instante.
+- **Ódio do Diabo** — R2 + △ / RT + Y · custo 25 · cooldown 18 s · alcance 11 m
+  Enche o adversário de um ódio paranormal por 6 s: ele bate 10% mais forte, mas não defende, não usa rituais e leva 20% a mais de dano. O Diabo se alimenta do ódio: +15% de dano e mais velocidade enquanto durar.
+- **Transportar pelo Sangue** — R2 + × / RT + A · custo 20 · cooldown 8 s
+  Afunda no sangue e sai pela poça mais perto do adversário (ou por uma fenda atrás dele). Se o adversário estiver colado, é ARRASTADO junto e cuspido no chão de outra poça.
+- **Senhor do Sangue** — △ + ○ / Y + B · custo 30 · cooldown 22 s
+  Abre poças de sangue perto do adversário e delas sobe uma criatura de Sangue à escolha dele, que luta pelo Diabo por 12 s: 1 ou 2 Zumbis de Sangue pequenos, um Felino Devorado ou uma Arara Devorada. Transformado, o Zumbi GRANDE vem junto.
 - **Sangue nos Arredores** — △ + L2 / Y + LT · custo 30 · cooldown 16 s · dano 24
   O chão em volta jorra sangue em 4 ondas: dano, lentidão, e o Diabo bebe 50% do sangue derramado. Deixa poças de sangue em volta.
 
@@ -4531,7 +4628,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: O Segredo das Minas
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; arrasta até o Cristal Negro: tira 15 de sanidade e deixa o alvo 25% mais lento por 3 s · custo 50 · cooldown 14 s.
 
 ### Transformação: Fúria do Minerador
 
@@ -4628,7 +4725,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Especial: Procedimento de Emergência
 
-250 de dano · custo 50 · cooldown 14 s.
+250 de dano; bate nos três pontos que doem e os cristais curam 5% da vida dele · custo 50 · cooldown 14 s.
 
 ### Transformação: Insanidade Momentânea
 

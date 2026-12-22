@@ -477,6 +477,13 @@ export class HUD {
 
   callout(text, color = '#fff') {
     const el = this.callEl;
+    // FRASE no Outro Lado (dono, 2026-12-22: "confira esses huds das cenas"): o aviso grande, de letras espalhadas e 1,2 s,
+    // não dava tempo de ler uma frase. A partir de LONG letras ela sai numa faixa menor e fica o tempo da leitura
+    const n = String(text).length;
+    const wide = /[\u3040-\u30ff\u4e00-\u9fff\uac00-\ud7af]/.test(text) ? 2 : 1; // japonês, chinês e coreano dizem o mesmo com metade das letras
+    const line = this.root.classList.contains('pve') && n * wide > 20;
+    el.classList.toggle('line', line);
+    el.style.setProperty('--call', `${line ? Math.min(5.5, 1.6 + n * wide * 0.06).toFixed(2) : 1.2}s`);
     el.textContent = text;
     el.style.color = color;
     el.classList.remove('show');

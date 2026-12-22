@@ -181,22 +181,12 @@ export default {
   special: {
     name: 'Baralho dos Lukic',
     banner: 'O destino está nas cartas.',
-    type: 'cinematicCombo',
+    type: 'baralhoLukic', // specials/proprios.js
+    note: 'três cartas viram a cada uso e a última fica valendo: Torre, Enforcado, Morte ou Lua',
     energyCost: 50,
     cooldown: 14,
     color: GOLD,
     sound: 'specialStart',
-    prepare: { anim: 'cast_up', time: 0.35 },
-    dash: { speed: 22, maxTime: 0.45, contact: 2.0 },
-    standOff: 2.0,
-    hits: [
-      { t: 0.2, anim: 'slash_h', dur: 0.32, share: 0.16, fx: { kind: 'slash' }, sound: 'heavyPunch' },
-      { t: 0.6, anim: 'slash_h_back', dur: 0.32, share: 0.16, fx: { kind: 'slash', flip: true }, sound: 'heavyPunch' },
-      { t: 1.0, anim: 'thrust', dur: 0.34, share: 0.18, fx: { kind: 'stab' }, sound: 'heavyPunch', shout: 'CARTAS NA MESA.' },
-      { t: 1.6, anim: 'point', dur: 0.8, share: 0.5, fx: { kind: 'smash', big: true }, sound: 'slashFinal', final: true, shout: 'SENTA.' },
-    ],
-    bannerAt: 0.2,
-    length: 2.7,
   },
 
   // O OLHO AMARELO (PROPOSTA; cânone: depois da luta com o Kian, sem o tapa-olho, o olho direito é amarelo). Junta o

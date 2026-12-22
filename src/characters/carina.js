@@ -174,24 +174,13 @@ export default {
   special: {
     name: 'Dança dos Leone',
     banner: 'Pelos Leone!',
-    type: 'cinematicCombo',
+    type: 'dancaLeone', // specials/proprios.js
+    note: 'cada golpe vem de um lado; o alvo sai 20% mais lento por 3 s',
     physical: true,
     energyCost: 50,
     cooldown: 14,
     color: GOLD,
     sound: 'specialStart',
-    prepare: { anim: 'charge_fists', time: 0.4 },
-    dash: { speed: 24, maxTime: 0.45, contact: 1.8 },
-    hits: [
-      { t: 0.45, anim: 'slash_h', dur: 0.24, share: 0.1, fx: { kind: 'punch' }, sound: 'punch', push: 0.05 },
-      { t: 0.7, anim: 'slash_h_back', dur: 0.24, share: 0.1, fx: { kind: 'punch', flip: true }, sound: 'punch', push: 0.05 },
-      { t: 0.95, anim: 'slash_v', dur: 0.36, share: 0.16, fx: { kind: 'smash' }, sound: 'heavyPunch', push: 0.05 },
-      { t: 1.4, anim: 'kick_round', dur: 0.32, share: 0.14, fx: { kind: 'punch' }, sound: 'kick', call: 'GUARDA ABERTA!', push: 0.1 },
-      { t: 1.85, anim: 'slash_finisher', dur: 0.55, share: 0.5, fx: { kind: 'smash', big: true }, sound: 'slashFinal', final: true, shout: 'LEONE!', quake: true },
-    ],
-    endReaction: { knockback: 5, lowLaunch: true },
-    bannerAt: 0.2,
-    length: 2.8,
   },
 
   // TRANSFORMAÇÃO (Barra cheia + vida baixa, segurando △) — cânone: conectada com a Marca, ao entrar em combate os olhos

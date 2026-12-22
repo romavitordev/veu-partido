@@ -113,13 +113,19 @@ export default {
     banner: 'Maedb... abre a porta...',
     color: GHOST,
     prepare: { anim: 'concentrate', time: 0.3 },
-    hits: base.special.hits.map(({ call, ...h }, i, all) => ({
-      ...h,
-      anim: ['slash_h', 'slash_h_back', 'slash_v', 'slash_up', 'slash_finisher'][i] || h.anim,
-      sound: i === all.length - 1 ? 'slashFinal' : 'bladeHit',
-      fx: { kind: 'slash', big: !!h.final },
-      ...(h.final ? { shout: 'ABRE A PORTA!' } : {}),
-    })),
+    type: 'cinematicCombo', // sozinho: as garras, sem os outros dois
+    note: undefined,
+    dash: { speed: 24, maxTime: 0.5, contact: 1.9 },
+    standOff: 1.4,
+    hits: [
+      { t: 0.2, anim: 'slash_h', dur: 0.34, share: 0.12, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
+      { t: 0.6, anim: 'slash_h_back', dur: 0.36, share: 0.16, fx: { kind: 'slash' }, sound: 'bladeHit', victimAnim: 'stagger', push: 0.08 },
+      { t: 1.0, anim: 'slash_v', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
+      { t: 1.32, anim: 'slash_up', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
+      { t: 1.85, anim: 'slash_finisher', dur: 0.5, share: 0.44, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'ABRE A PORTA!' },
+    ],
+    bannerAt: 0.15,
+    length: 2.6,
   },
   awakening: null,
   passives: [{ type: 'resistant', mult: 0.92, kinds: ['melee'] }], // o corpo de espírito (PROPOSTA)

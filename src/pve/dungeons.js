@@ -786,6 +786,8 @@ export const DUNGEONS = {
     },
     exit: { door: { x: 80, z: 0, hidden: true } },
     chests: { chance: { waves: 0 }, coinsBoss: 18 },
+    // quanto da recompensa do chefe cada parte vencida paga na passagem para a próxima (PROPOSTA)
+    partBounty: { fazenda: 0.4, minas: 0.5, bunker: 0.3 },
   },
 
 };

@@ -4,6 +4,7 @@ import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroPro
 import { addMiaProps, addMiaOutroProps, addCalistoEnigmaProps } from './miaProps.js';
 import { addMostoProps, addMostoSemMascaraProps } from './mostoProps.js';
 import { addCaitoProps, addCaitoOdioProps, addDamirHexProps } from './sacrificeProps.js';
+import { addLizProps } from './lizProps.js';
 import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB } from './glbRig.js';
@@ -75,6 +76,7 @@ const BLENDER_MODELS = {
   espreitador: { url: 'models/espreitador.glb', props: addEspreitadorProps }, // OUTRO LADO: o chefe da Mansão (jogável no modo de luta desde 2026-11-06) // Força D: a florista (o canivete na mão, a balestra no □, o Orpheu no ombro)
   dara: { url: 'models/dara.glb', props: addDaraProps }, // Os Cinco: a médica de campo (lanterna, bolsa e walkie-talkie no modelo)
   // Santo Berço no modo de luta (2026-12-18): o mesmo .glb da história, com a arma no punho (models/santoBercoProps.js)
+  liz: { url: 'models/liz.glb', props: addLizProps }, // a Liz com a roupa de Santo Berço: as duas foices, a Desert Eagle e o sinalizador (lizProps.js)
   thiago_luta: { url: 'models/thiago.glb', props: addThiagoProps },
   minerador_luta: { url: 'models/minerador.glb', props: addMineradorProps },
   minerador_furia: { url: 'models/minerador_furia.glb', props: null }, // a forma de FÚRIA do chefe das Minas (ep. 13): tools/blender/char_minerador_furia.py; a picareta ensanguentada vem no modelo

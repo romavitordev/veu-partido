@@ -25,7 +25,7 @@ import { FarmAct, FARM } from './fazenda.js';
 import { VilaAct, VILA } from './vila.js';
 import { createInterior, INTERIORS } from './vilaInteriors.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
-import { createBunker, BunkerAct, BUNKER } from './bunker.js';
+import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
 import { createLabirinto, LabirintoAct, labMaze } from './labirinto.js';
 const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
 import { ARENAS, preloadPveArena } from '../arena/index.js';
@@ -972,7 +972,8 @@ export class Dungeon {
     if (scene) this.sceneQ = { scene, t: 1.2 };
   }
 
-  speakerOf(who) {
+  speakerOf(who) { return { who, ...this.speakerInfo(who) }; } // `who` acha a voz da fala (audio/voices.js)
+  speakerInfo(who) {
     // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
     // 'bearer': quem se ofereceu para levar o Símbolo (pve/simbolo.js); 'bearer2': o 2º jogador
     const p2 = this.coop ? this.cloneDefs[1 + this.teamDefs.length] : null;
@@ -988,6 +989,7 @@ export class Dungeon {
   // A FALA SOLTA de um NPC (o Minerador chamando pelo caminho nas Minas): a mesma caixa da cena, com retrato e nome,
   // mas sem parar o jogo nem pedir botão — some sozinha depois de `time` segundos (a próxima substitui)
   bark(who, text, time = 4) {
+    if (!this.dialogue) this.audio.voice(who, text);
     const S = this.speakerOf(who);
     let el = this.barkEl;
     if (!el) {
@@ -1004,7 +1006,7 @@ export class Dungeon {
     name.textContent = S.name;
     name.style.color = S.color || '#fff';
     el.style.setProperty('--c', S.color || '#fff');
-    el.querySelector('.dl-text').textContent = text;
+    el.querySelector('.dl-text').textContent = text.charAt(0).toUpperCase() + text.slice(1); // ("Minerador: fiquem…" chegava com minúscula)
     el.classList.remove('on');
     void el.offsetWidth;
     el.classList.add('on');
@@ -1027,14 +1029,16 @@ export class Dungeon {
     this.minas?.hideMarks();
     this.bunker?.hideMarks();
     this.labirinto?.hideMarks();
+    this.audio.preloadVoices(lines);
     this.dialogue = new DialogueBox(this.hud.root, lines, {
       source: this.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
-      onLine: () => this.audio.play('select', { volume: 0.5 }),
+      onLine: (l) => { this.audio.play('select', { volume: 0.5 }); this.audio.voice(l.who, l.text); },
       noClick: !!this.net,
     });
   }
 
   endScene() {
+    this.audio.stopVoice();
     this.dialogue = null;
     document.body.classList.remove('pve-talking');
     this.scene = null;
@@ -1521,6 +1525,7 @@ export class Dungeon {
   // ondas até achar o Minerador. Retomando (o jogo fechou no meio do passeio), entra direto aqui.
   startVila({ resume = false } = {}) {
     if (this.vila || this.disposed) return;
+    if (!resume) this.payPart('fazenda');
     this.checkpoint('vila');
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 0.8);
@@ -1666,6 +1671,7 @@ export class Dungeon {
     if (this.minas || this.disposed) return;
     this.minasSaved = resume ? this.run?.resume?.minas || null : null;
     this.checkpoint('minas');
+    preloadBunker().catch(() => {}); // o bunker vem logo depois da Porta
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 0.8);
     this.world.after(resume ? 0 : 1.0, () => {
@@ -1730,6 +1736,13 @@ export class Dungeon {
     }
   }
 
+  // o pagamento de cada parte vencida de Santo Berço (dungeons.js partBounty): a fase é a mais longa do modo e só pagava
+  // no fim do Labirinto. Sai antes do checkpoint, uma vez: o "continuar" entra com resume e não paga de novo
+  payPart(part) {
+    const frac = this.D.partBounty?.[part];
+    if (frac) this.giveCoins(bossBounty(this.run.depth) * frac);
+  }
+
   // quem leva o Símbolo, pelo nome (a tela final e o "LEVA O SÍMBOLO"): no "continuar" do bunker/Labirinto ele vem da
   // tentativa salva (run.simbolo), não da cena da Porta que já passou
   restoreSimbolo() {
@@ -1743,10 +1756,11 @@ export class Dungeon {
     if (this.bunker || this.disposed) return;
     this.restoreSimbolo();
     this.bunkerSaved = resume ? this.run?.resume?.bunker || null : null;
+    if (!resume) this.payPart('minas');
     this.checkpoint('bunker');
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 1.0);
-    this.world.after(resume ? 0 : 1.2, () => {
+    const go = () => {
       if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       if (this.minas) { this.minas.dispose(); this.minas = null; }
       if (this.vila) { this.vila.dispose(); this.vila = null; }
@@ -1767,12 +1781,18 @@ export class Dungeon {
         this.partSwap = false;
         if (!resume && !this.bunker.read.size) this.playSceneById('santo_berco_bunker_entrada');
       });
-    });
+    };
+    // o cenário do bunker já vem sendo baixado desde as Minas; se falhar, a sala em blocos serve
+    const enter = () => this.world.after(resume ? 0 : 1.2, go);
+    // ONLINE (lockstep): sem esperar a promessa, como em startVila: os dois computadores trocam no mesmo quadro
+    if (this.net) { enter(); return; }
+    preloadBunker().then(enter, enter);
   }
 
   startLabirinto({ resume = false } = {}) {
     if (this.labirinto || this.disposed) return;
     this.restoreSimbolo();
+    if (!resume) this.payPart('bunker');
     this.checkpoint('labirinto');
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 1.2);
@@ -3287,6 +3307,7 @@ export class Dungeon {
       // o quadro que abriu a cena ainda redesenha as setas do chão depois de startScene: some com elas aqui também
       for (const V of this.views || []) for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) m.visible = false;
       if (this.talkShot) { const cam = this.world.camera; cam.position.copy(this.talkShot.pos); cam.lookAt(this.talkShot.look); }
+      this.bunker?.talkTick(dt);
       if (this.dialogue.update(dt, this.views.map((V) => V.inp))) this.endScene();
       this.hud.update(this);
       return;
@@ -3312,7 +3333,7 @@ export class Dungeon {
       this.pveHud.openChestShow(cs.rows, { title: cs.title, tier: cs.tier, who: 0, onDone: () => { this.choosing = false; } });
     } else if (!this.choosing && !this.partSwap && this.pendingRewards && this.pendingRewards.length && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) this.openReward(this.pendingRewards.shift());
     // no CORREDOR das lamparinas ninguém sobe de nível no meio da corrida (dono, 2026-11-19): as escolhas esperam a chegada
-    else if (this.pendingUps > 0 && !this.partSwap && !this.resumeLater && !this.runnerPending && !(this.runner && !this.runner.done) && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) {
+    else if (this.pendingUps > 0 && !this.minas?.sceneSoon() && !this.partSwap && !this.resumeLater && !this.runnerPending && !(this.runner && !this.runner.done) && this.phase !== 'dead' && this.phase !== 'exit' && (this.player.state !== 'ko' || this.player.coffin) && !this.world.cinematic) {
       this.openLevelUp();
       return;
     }
@@ -3930,6 +3951,7 @@ export class Dungeon {
 
   dispose() {
     document.body.classList.remove('pve-talking', 'pve-blind');
+    this.audio.stopVoice();
     if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }
     clearTimeout(this.barkTimer);
     this.barkEl?.remove();

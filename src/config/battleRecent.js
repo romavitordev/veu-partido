@@ -10,6 +10,7 @@
 export const BATTLE_RECENT = {
   critical: {
     thiago: 'Ainda não acabou a pauta. Eu fico de pé.',
+    liz: 'Pulso firme. Ainda dá para trabalhar.',
     minerador: 'Isso não teve graça. Não teve graça nenhuma.',
     porteiro: 'Já fui mordido por coisa pior. Continua.',
     doutor: 'Hm. Esse ferimento foi feio. Nada que eu não resolva.',
@@ -73,6 +74,7 @@ export const BATTLE_RECENT = {
   },
   special: {
     thiago: 'Vão! Eu seguro ele!',
+    liz: 'Causa da queda: eu.',
     minerador: 'Ninguém sai daqui contando do meu santo!',
     porteiro: 'O sino tocou. Corre.',
     doutor: 'Onde dói? Ah, achei.',
@@ -136,6 +138,7 @@ export const BATTLE_RECENT = {
   },
   transform: {
     thiago: 'O símbolo tá queimando. Eu sei pra onde ir.',
+    liz: 'Ninguém mais morre no meu caso.',
     minerador: 'Não... não... MEU SANTO!',
     doutor: '(os óculos caem) Quem foi? QUEM FOI?',
     porteiro: '(tira as luvas; a mordida pulsa, preta) Eu já fui um deles.',
@@ -169,6 +172,7 @@ export const BATTLE_RECENT = {
 export const BATTLE_REPLIES_RECENT = {
   critical: {
     thiago: 'Calma. Desiste agora e ninguém se machuca mais.',
+    liz: 'Para quieto. Você está sangrando à toa.',
     minerador: 'Já cansou? Nem cheguei no final da piada!',
     porteiro: 'Fica no chão. É mais seguro.',
     doutor: 'Para de se mexer que eu examino.',
@@ -232,6 +236,7 @@ export const BATTLE_REPLIES_RECENT = {
   },
   special: {
     thiago: 'Todo mundo atrás do escudo!',
+    liz: 'Eu vi o seu ombro antes do golpe.',
     minerador: 'Opa! Segura o teto!',
     porteiro: 'Isso vai acordar a vila inteira.',
     doutor: 'E eu que estava quase dormindo.',
@@ -295,6 +300,7 @@ export const BATTLE_REPLIES_RECENT = {
   },
   transform: {
     thiago: 'Tá. Isso vai precisar de uma segunda página.',
+    liz: 'Pupila dilatada, veia escura. Eu conheço esses sintomas.',
     minerador: 'Eita! Essa a toupeira nunca me contou!',
     porteiro: 'Eu já vi alguém mudar assim. Não terminou bem.',
     doutor: 'Isso não está em livro nenhum.',

@@ -52,7 +52,7 @@ const COMBO_STATES = new Set(['hitstun', 'stun', 'pulled', 'grabbed', 'ko', 'dow
 const BUFFER_ACTIONS = ['physical', 'ranged', 'carga', 'dodge'];
 
 // especiais que GRUDAM no alvo (prendem o adversário numa cena): erram contra quem está sem rastro (Fighter.untrackable)
-const STICKY_SPECIALS = new Set(['abyssMaze', 'ageGrab', 'cinematicCombo', 'devilDeal', 'erase', 'hostGame', 'inkRequiem', 'kamikaze', 'mindTorture', 'ritual', 'spiralSnipe', 'supernova', 'teleportStrike']);
+const STICKY_SPECIALS = new Set(['vinteDoisAnos', 'dancaLeone', 'oitentaQuatro', 'baralhoLukic', 'outremSangue', 'procedimento', 'cristalNegro', 'dejaVu', 'ateAmanhecer', 'cuidadoBran', 'circuloForaDaOrdem', 'tresSoldados', 'costeleta', 'poucasPalavras', 'abyssMaze', 'ageGrab', 'cinematicCombo', 'devilDeal', 'erase', 'hostGame', 'inkRequiem', 'kamikaze', 'mindTorture', 'ritual', 'spiralSnipe', 'supernova', 'teleportStrike']);
 const STATIONARY_COMBO_STRIKES = 3;
 // movimentação: tempo (s) para chegar à velocidade máxima e para parar
 const MOVE = { accel: 0.08, decel: 0.08 };
@@ -169,6 +169,7 @@ export class Fighter {
     resetCompanion(this); // o Gambá da Artemis volta para o ombro
     this.trail = null; // o rastro do Déjà Vu (Mia) recomeça a cada round
     this.extraTurnReady = 0; // Turno Extra (Raziel): recarga interna da janela
+    this.curse = null; // Amaldiçoar Arma (O Diabo): os estágios das garras são por round
     this.surgeUsed = false; // Surto Temporal (Rubens) / Mercenária (Carina): uma vez por round
     this.watchUsed = false; // Relógio de Arnaldo (Rubens): uma vez por round
     this.panicSwapped = false; // Fernando: o Luciano assume sozinho uma vez por round (passiva panicSwap)
@@ -975,7 +976,7 @@ export class Fighter {
     if (!D || !this.visible || this.state === 'ko') return;
     this.dripT = (this.dripT ?? 0) - dt;
     if (this.dripT > 0) return;
-    this.dripT = D.every ?? 0.1;
+    this.dripT = (D.every ?? 0.1) / (1 + (this.curse?.stage || 0) * 0.7);
     const s = this.rig.sockets && this.rig.sockets[D.sockets[(this.dripI = ((this.dripI || 0) + 1) % D.sockets.length)]];
     if (!s) return;
     this.world.fx.burst(s.getWorldPosition(v1), { count: 1, color: D.color ?? 0xa01018, speed: 0.2, up: -0.5, life: 0.5, size: 0.07, gravity: 9 });

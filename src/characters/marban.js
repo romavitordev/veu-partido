@@ -186,23 +186,12 @@ export default {
   special: {
     name: 'O Círculo Fora da Ordem',
     banner: 'Você só não sabe disso ainda.',
-    type: 'cinematicCombo',
+    type: 'circuloForaDaOrdem', // specials/propriosVigilia.js
+    note: 'marca um círculo no chão: dá para sair a tempo; o alvo sai 25% mais lento por 3 s',
     energyCost: 50,
     cooldown: 14,
     color: AMETHYST,
     sound: 'specialStart',
-    prepare: { anim: 'cast_up', time: 0.35 },
-    dash: { speed: 20, maxTime: 0.55, contact: 2.2 },
-    standOff: 1.7,
-    hits: [
-      { t: 0.2, anim: 'hammer_h', dur: 0.4, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', call: 'SEM PACIÊNCIA', victimAnim: 'stagger', push: 0.06 },
-      { t: 0.65, anim: 'hammer_diag', dur: 0.4, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', push: 0.05 },
-      { t: 1.05, anim: 'hammer_v', dur: 0.45, share: 0.16, fx: { kind: 'punch' }, sound: 'heavyPunch', push: 0.08 },
-      { t: 1.5, anim: 'hammer_up', dur: 0.4, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', push: 0.1 },
-      { t: 2.0, anim: 'hammer_ground', dur: 0.55, share: 0.42, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'VOCÊ É UM MORTO QUE CAMINHA.' },
-    ],
-    bannerAt: 0.15,
-    length: 2.8,
   },
 
   // MARBAN — TUATHA DÉ DANANN (a forma real é cânone, o cadáver do ep. 2; virar Transformação é PROPOSTA): o velho se desfaz e

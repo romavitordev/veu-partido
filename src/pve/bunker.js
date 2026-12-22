@@ -6,7 +6,8 @@
 // "Cobaia 01" (Ingrid Volkomenn) e uma folha coberta de lodo com um pentagrama; ao lado da ESCOTILHA, um documento do
 // Eric Jour (o Velho Louco). O Porteiro se despede, a equipe vira a "Equipe E" e ele sobe pela escotilha — que dá no
 // quarto do Ferreiro — para se entregar e distrair os Luzidios.
-// No jogo: uma sala feita aqui mesmo (caixas do three.js, como os interiores da vila). As três fitas e o documento do
+// No jogo: a sala é um cenário do Blender (tools/blender/arena_santo_berco_bunker.py); a colisão, as luzes e o que se
+// mexe ficam aqui. As três fitas e o documento do
 // Eric são obrigatórios (as falas resumem o que a série conta, com palavras nossas); a maquete, a pasta e a folha são
 // opcionais. Lidos os quatro, o Porteiro chama; depois da despedida, a escotilha leva ao Labirinto (pve/labirinto.js).
 // PROPOSTA: a planta da sala e o que é obrigatório.
@@ -15,6 +16,7 @@ import { blocksPointGeneric } from '../combat/positioning.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
 import { tPhrase } from '../i18n/index.js';
+import { createGLBArena, isArenaLoaded, preloadArena } from '../arena/glbArena.js';
 
 const tb = (text) => tPhrase('sb3.', text);
 
@@ -41,6 +43,16 @@ const SPOTS = {
   escotilha: { x: 0, z: -5.6, reach: 1.9 },
   porteiro: { x: -2.8, z: -3.4 },
 };
+// a câmera de cada leitura: posição e alvo, locais à sala
+const SHOTS = {
+  maquete: [1.35, 2.55, 2.85, 0, 0.9, 0.3],
+  fita_amarela: [6.2, 1.55, -0.1, 7.1, 0.74, -0.45],
+  fita_vermelha: [6.2, 1.55, 0.55, 7.1, 0.74, 0.2],
+  fita_azul: [6.2, 1.55, 1.1, 7.1, 0.74, 0.8],
+  cobaia: [-5.95, 1.75, -1.35, -7.05, 1.05, -1.6],
+  folha: [-5.95, 2.3, 2.45, -7.05, 1.9, 2.2],
+  diario: [2.35, 1.6, -5.3, 2.6, 1.5, -HD],
+};
 const NAMES = {
   maquete: 'Examinar a maquete',
   fita_amarela: 'Ouvir a fita amarela',
@@ -52,6 +64,9 @@ const NAMES = {
   escotilha: 'Subir pela escotilha',
   porteiro: 'Falar com o Porteiro',
 };
+// a sala modelada no Blender: sem céu nem luz próprios (as luzes são daqui, buildRoom)
+const BUNKER_GLB = { id: 'santo_berco_bunker', name: 'O Bunker', glb: 'arenas/santo_berco_bunker.glb', sky: 0x070a08, bounds: {}, lights: [] };
+export const preloadBunker = () => preloadArena(BUNKER_GLB);
 const W = (x, z) => new THREE.Vector3(O.x + x, 0, O.z + z);
 
 export function createBunker() {
@@ -75,6 +90,7 @@ export function createBunker() {
     fireZones: [],
     dressing: null,
     hatch: null,
+    reels: [],
 
     build(scene) {
       const g = new THREE.Group();
@@ -101,7 +117,9 @@ export function createBunker() {
     dispose(scene) {
       if (!arena.group) return;
       scene.remove(arena.group);
+      const shared = arena.model?.group; // o .glb fica no cache: a geometria e os materiais dele servem para a próxima vez
       arena.group.traverse((o) => {
+        for (let p = o; p; p = p.parent) if (p === shared) return;
         if (o.geometry) o.geometry.dispose();
         if (o.material) [].concat(o.material).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
       });
@@ -134,139 +152,108 @@ function spiralPaper(ink = '#3a1010', paper = '#cdbf98') {
   return t;
 }
 
+// colisão do que está no .glb (o que não muda com o modelo)
+function solids(solid) {
+  solid(0, 0.4, 1.8, 1.3, 1); // a maquete
+  solid(-HW + 0.4, 0.3, 0.4, 4.6, 2); // os gabinetes
+  solid(HW - 0.7, 0.4, 0.55, 1.6, 1); // a escrivaninha
+  solid(5.75, -HD + 0.36, 1.2, 0.32, 2.1); // a estante de amostras
+  solid(5.2, HD - 0.75, 1.05, 0.45, 0.9); // a mesa dos cristais
+  solid(-6.5, 5.85, 1.1, 0.35, 1.2); // as caixas de arquivo
+}
+
 function buildRoom(g, solid, flicker, arena) {
-  const M = {
-    floor: mat(0x3a3d3a),
-    wall: mat(0x4a4e4a),
-    ceil: mat(0x2a2c2a),
-    lodo: mat(0x0e140c, { roughness: 0.25 }), // o lodo preto brilha molhado
-    metal: mat(0x5a6260, { metalness: 0.6, roughness: 0.45 }),
-    wood: mat(0x5a3e26),
-    tableTop: mat(0x2e4a2a), // o feltro verde da maquete
-    house: mat(0xc8b890),
-    roof: mat(0x7a3020),
-    maze: mat(0x2a5a2a),
-    paper: mat(0xd8cba8),
-    tube: new THREE.MeshBasicMaterial({ color: 0xd8ffe0 }),
-  };
-  const box = (w, h, d, m, x, y, z, ry = 0) => {
+  solids(solid);
+  const box = (w, h, d, m, x, y, z) => {
     const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     b.position.set(x, y, z);
-    b.rotation.y = ry;
     b.castShadow = b.receiveShadow = true;
     g.add(b);
     return b;
   };
-  const cyl = (rt, rb, h, m, x, y, z, seg = 16) => {
-    const c = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
-    c.position.set(x, y, z);
-    c.castShadow = c.receiveShadow = true;
-    g.add(c);
-    return c;
-  };
-  // chão, teto e paredes (concreto)
-  box(HW * 2, 0.2, HD * 2, M.floor, 0, -0.1, 0).castShadow = false;
-  box(HW * 2, 0.2, HD * 2, M.ceil, 0, H + 0.1, 0).castShadow = false;
-  box(HW * 2, H, 0.3, M.wall, 0, H / 2, -HD - 0.15);
-  box(0.3, H, HD * 2, M.wall, -HW - 0.15, H / 2, 0);
-  box(0.3, H, HD * 2, M.wall, HW + 0.15, H / 2, 0);
-  // a parede sul tem o vão da escada que desce da Porta (a escada sobe para fora da sala)
-  box(HW - 1.2, H, 0.3, M.wall, -(HW + 1.2) / 2, H / 2, HD + 0.15);
-  box(HW - 1.2, H, 0.3, M.wall, (HW + 1.2) / 2, H / 2, HD + 0.15);
-  for (let i = 0; i < 6; i++) box(2.4, 0.22, 0.5, M.wall, 0, 0.11 + i * 0.4, HD + 0.4 + i * 0.5);
-  // O LODO: manchas no chão e escorrendo pelas paredes (a sala é "semicoberta de lodo")
-  const blobs = [[-5, 4.5, 2.2], [4.2, 3.2, 1.6], [-3.6, -4.4, 2.6], [5.8, -3.8, 1.8], [-6.8, 0.6, 1.2], [1.2, -2.6, 0.9]];
-  for (const [x, z, r] of blobs) {
-    const s = new THREE.Mesh(new THREE.CircleGeometry(r, 20), M.lodo);
-    s.rotation.x = -Math.PI / 2;
-    s.position.set(x, 0.012, z);
-    s.scale.set(1, 0.6 + ((x * 7 + z * 3) % 1 + 1) % 0.5, 1);
-    g.add(s);
-  }
-  for (const [x, z, ry, h] of [[-HW + 0.02, 3.6, Math.PI / 2, 2.4], [HW - 0.02, -2.4, -Math.PI / 2, 1.8], [-4.6, -HD + 0.02, 0, 2.9], [3.8, -HD + 0.02, 0, 1.5]]) {
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(1.4, h), M.lodo);
-    d.position.set(x, H - h / 2, z);
-    d.rotation.y = ry;
-    g.add(d);
+  const metal = mat(0x5a6260, { metalness: 0.4, roughness: 0.45 });
+  // A SALA: o cenário do Blender (tools/blender/arena_santo_berco_bunker.py), carregado antes de a parte começar
+  if (isArenaLoaded(BUNKER_GLB)) {
+    const A = createGLBArena(BUNKER_GLB);
+    A.build({ add: (o) => g.add(o) });
+    arena.model = A;
+  } else { // sem o .glb (rede caiu): só o chão, as paredes e os móveis em blocos; dá para jogar
+    box(HW * 2, 0.2, HD * 2, mat(0x3a3d3a), 0, -0.1, 0);
+    const wall = mat(0x4a4e4a);
+    for (const s of [-1, 1]) {
+      box(HW * 2, H, 0.3, wall, 0, H / 2, s * (HD + 0.15));
+      box(0.3, H, HD * 2, wall, s * (HW + 0.15), H / 2, 0);
+    }
+    for (const b of arena.boxes) box(b.maxX - b.minX, b.h, b.maxZ - b.minZ, metal, (b.minX + b.maxX) / 2 - O.x, b.h / 2, (b.minZ + b.maxZ) / 2 - O.z);
   }
 
-  // A MAQUETE: a vila antiga, só os cinco prédios dos Guardiões em volta do Labirinto (cânone)
-  box(3.4, 0.9, 2.4, M.wood, 0, 0.45, 0.4);
-  solid(0, 0.4, 1.8, 1.3, 1);
-  box(3.2, 0.06, 2.2, M.tableTop, 0, 0.93, 0.4);
-  const maze = cyl(0.55, 0.55, 0.14, M.maze, 0, 1.0, 0.4, 24);
-  maze.castShadow = false;
-  for (let k = 0; k < 5; k++) {
-    const a = (k / 5) * Math.PI * 2 + 0.3;
-    const x = Math.sin(a) * 1.0;
-    const z = 0.4 + Math.cos(a) * 0.72;
-    box(0.26, 0.2, 0.26, M.house, x, 1.06, z, a);
-    const r = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 4), M.roof);
-    r.position.set(x, 1.24, z);
-    r.rotation.y = a + Math.PI / 4;
-    g.add(r);
+  // o que o jogo mexe ou desenha: a tampa da escotilha, os carretéis do gravador e os três papéis com a espiral
+  const hatch = new THREE.Group();
+  hatch.position.set(0, H - 0.03, -HD + 0.05); // a dobradiça fica na parede
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.07, 1.12), metal);
+  lid.position.z = 0.6;
+  hatch.add(lid);
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.022, 8, 20), mat(0x7a3a22, { roughness: 0.6 }));
+  wheel.rotation.x = Math.PI / 2;
+  wheel.position.set(0, -0.09, 0.6);
+  hatch.add(wheel);
+  for (let k = 0; k < 2; k++) {
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.022, 0.03), wheel.material);
+    bar.position.copy(wheel.position);
+    bar.rotation.y = k * Math.PI / 2;
+    hatch.add(bar);
   }
-
-  // OS GABINETES de metal na parede oeste (a pasta da Cobaia 01 e a folha com lodo)
-  for (const z of [-3.2, -1.6, 0, 2.2, 3.8]) {
-    box(0.7, 1.9, 1.2, M.metal, -HW + 0.4, 0.95, z);
-    for (const y of [0.45, 0.95, 1.45]) box(0.04, 0.36, 1.0, mat(0x6a7270, { metalness: 0.5, roughness: 0.5 }), -HW + 0.77, y, z);
-  }
-  solid(-HW + 0.4, 0.3, 0.4, 4.6, 2);
-  const folder = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.46), new THREE.MeshStandardMaterial({ map: spiralPaper('#6a1a1a', '#b8a070'), roughness: 0.9 }));
-  folder.position.set(-HW + 0.55, 1.92, -1.6);
-  g.add(folder);
-  const sheet = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.02, 0.4), new THREE.MeshStandardMaterial({ map: spiralPaper('#1a2a14', '#8e9474'), roughness: 0.5 }));
-  sheet.position.set(-HW + 0.55, 1.92, 2.2);
-  g.add(sheet);
-  // papéis espalhados pelo chão
-  for (let i = 0; i < 14; i++) {
-    const p = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.3), M.paper);
-    p.rotation.set(-Math.PI / 2, 0, i * 1.7);
-    p.position.set(((i * 37) % 13) - 6.5, 0.015, ((i * 23) % 11) - 5.2);
-    g.add(p);
-  }
-
-  // A ESCRIVANINHA na parede leste: o gravador e as três fitas (amarela, vermelha, azul)
-  box(1.0, 0.8, 3.0, M.wood, HW - 0.7, 0.4, 0.4);
-  solid(HW - 0.7, 0.4, 0.55, 1.6, 1);
-  box(0.36, 0.14, 0.5, mat(0x1a1a1c, { roughness: 0.4 }), HW - 0.75, 0.87, -1.15); // o gravador
-  for (const [k, c] of [['fita_amarela', 0xe0c040], ['fita_vermelha', 0xc03030], ['fita_azul', 0x3060c0]]) {
-    const S = SPOTS[k];
-    box(0.2, 0.04, 0.13, mat(c, { roughness: 0.5 }), S.x - 0.2, 0.82, S.z);
-  }
-  const lamp = new THREE.PointLight(0xffd8a0, 3.2, 6, 1.6); // o abajur da escrivaninha
-  lamp.position.set(HW - 0.8, 1.5, 0.6);
-  g.add(lamp);
-  cyl(0.12, 0.16, 0.3, mat(0x3a3020), HW - 0.8, 0.95, 1.9);
-
-  // A ESCOTILHA: a escada de ferro na parede norte e o alçapão no teto (dá no quarto do Ferreiro)
-  for (let i = 0; i < 7; i++) box(0.9, 0.05, 0.05, M.metal, 0, 0.35 + i * 0.42, -HD + 0.18);
-  box(0.05, H, 0.05, M.metal, -0.45, H / 2, -HD + 0.18);
-  box(0.05, H, 0.05, M.metal, 0.45, H / 2, -HD + 0.18);
-  const hatch = box(1.1, 0.08, 1.1, M.metal, 0, H - 0.02, -HD + 0.65);
+  g.add(hatch);
   arena.hatch = hatch;
-  // o documento do Eric Jour, pregado numa prateleira ao lado da escotilha
-  box(0.9, 0.05, 0.35, M.wood, 2.6, 1.2, -HD + 0.2);
-  const page = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshStandardMaterial({ map: spiralPaper('#2a2a2a', '#d8cba8'), roughness: 0.9 }));
-  page.position.set(2.6, 1.55, -HD + 0.02);
-  g.add(page);
+  arena.reels = [-1.1, -0.82].map((z) => {
+    const r = new THREE.Group();
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.018, 24), mat(0x2a1c14, { roughness: 0.35 }));
+    r.add(disc);
+    for (let k = 0; k < 3; k++) {
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.022, 0.03), mat(0xb8bcb8, { roughness: 0.4 }));
+      arm.rotation.y = k * Math.PI / 3;
+      r.add(arm);
+    }
+    r.position.set(HW - 0.7, 0.99, z);
+    g.add(r);
+    return r;
+  });
+  const paper = (w, h, ink, bg, x, y, z, rx, ry, rough = 0.9) => {
+    const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: spiralPaper(ink, bg), roughness: rough, side: THREE.DoubleSide }));
+    p.rotation.set(rx, ry, 0, 'YXZ');
+    p.position.set(x, y, z);
+    g.add(p);
+    return p;
+  };
+  paper(0.36, 0.46, '#6a1a1a', '#b8a070', -HW + 1.0, 1.06, -1.6, -0.7, Math.PI / 2); // a pasta da Cobaia 01, deitada na gaveta aberta
+  paper(0.3, 0.4, '#1a2a14', '#8e9474', -HW + 1.0, 1.94, 2.2, -0.7, Math.PI / 2, 0.4); // a folha com lodo
+  paper(0.32, 0.42, '#2a2a2a', '#d8cba8', 2.6, 1.55, -HD + 0.05, 0, 0); // o documento do Eric Jour, na parede
 
-  // AS LUZES: tubos frios no teto que piscam (o bunker está abandonado há décadas)
-  for (const [x, z, seed] of [[-3.5, -2, 0.3], [3.5, -2, 1.7], [-3.5, 3, 2.9], [3.5, 3, 4.1]]) {
-    const tube = box(1.4, 0.06, 0.12, M.tube, x, H - 0.05, z);
+  // AS LUZES: tubos frios no teto (um deles falha), o abajur quente da escrivaninha, o brilho dos cristais e a escada
+  const tubeMat = new THREE.MeshBasicMaterial({ color: 0xd8ffe0 });
+  for (const [x, z, seed, bad] of [[-2.6, -2.6, 0.3, false], [2.6, -2.6, 1.7, true], [-2.6, 3.4, 2.9, true], [2.6, 3.4, 4.1, false]]) {
+    const tube = box(1.4, 0.045, 0.05, tubeMat, x, H - 0.12, z);
     tube.castShadow = false;
-    const L = new THREE.PointLight(0xc8ffd8, 4.5, 9, 1.4);
-    L.position.set(x, H - 0.3, z);
+    const L = new THREE.PointLight(0xdcffe8, 9, 11, 1.3);
+    L.position.set(x, H - 0.45, z);
     g.add(L);
+    if (!bad) continue;
     flicker.push((t) => {
-      const off = Math.sin(t * 13 + seed * 9) > 0.93 && Math.sin(t * 1.7 + seed) > 0.2;
-      L.intensity = off ? 0.4 : 4.5;
+      const off = Math.sin(t * 13 + seed * 9) > 0.86 && Math.sin(t * 1.7 + seed) > 0.1;
+      L.intensity = off ? 0.5 : 9;
       tube.visible = !off;
     });
   }
-  g.add(new THREE.AmbientLight(0x6a7a6a, 0.5));
-  g.add(new THREE.HemisphereLight(0x9ab09a, 0x1a1a14, 0.55));
+  const point = (c, i, d, x, y, z) => { const L = new THREE.PointLight(c, i, d, 1.6); L.position.set(x, y, z); g.add(L); };
+  point(0xffc890, 4.2, 6, HW - 1.1, 1.35, 1.4);
+  const flame = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffd890 }));
+  flame.scale.y = 1.9;
+  flame.position.set(2.22, 1.38, -HD + 0.2);
+  g.add(flame); // a vela ao lado do documento do Eric: alguém esteve aqui há pouco
+  point(0xffb060, 2.2, 3.2, 2.22, 1.5, -HD + 0.45);
+  point(0x8fd8c8, 1.6, 4, 5.2, 1.5, HD - 1.3);
+  g.add(new THREE.AmbientLight(0x8a948c, 0.8));
+  g.add(new THREE.HemisphereLight(0xb8c8bc, 0x2a2a22, 0.8));
 }
 
 // ---------------------------------------------------------------- o andamento
@@ -338,7 +325,24 @@ export class BunkerAct {
   action(T) { return T.id === 'escotilha' ? () => this.leave() : null; }
   talkScene(T) { return T.id === 'porteiro' ? 'santo_berco_bunker_porteiro' : `santo_berco_bunker_${T.id}`; }
 
+  // a câmera vai até o que se lê (e volta sozinha quando a caixa fecha)
+  talkShot(p, T) {
+    this.reading = T.id;
+    const S = SHOTS[T.id];
+    if (S) return { pos: new THREE.Vector3(O.x + S[0], S[1], O.z + S[2]), look: new THREE.Vector3(O.x + S[3], S[4], O.z + S[5]) };
+    if (T.id !== 'porteiro' || !p) return null;
+    // o Porteiro, por cima do ombro de quem fala com ele
+    const dx = p.pos.x - T.pos.x, dz = p.pos.z - T.pos.z, L = Math.hypot(dx, dz) || 1;
+    return { pos: new THREE.Vector3(T.pos.x + (dx / L) * 1.9 - (dz / L) * 0.75, 1.75, T.pos.z + (dz / L) * 1.9 + (dx / L) * 0.75), look: new THREE.Vector3(T.pos.x, 1.5, T.pos.z) };
+  }
+
+  // o mundo para com a caixa aberta, mas a fita toca: os carretéis do gravador giram
+  talkTick(dt) {
+    if (this.reading && this.reading.startsWith('fita_')) for (const r of this.w.arena.reels) r.rotation.y -= dt * 3.2;
+  }
+
   onTalked(id, T) {
+    this.reading = null;
     if (!T) return;
     if (T.id === 'porteiro') { this.afterFarewell(); return; }
     this.read.add(T.id);

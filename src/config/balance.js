@@ -18,7 +18,8 @@
 // Rodada 4: 34 dos 39 na faixa (Morato, Arnaldo, Cristino e Cristopher em 32–34%, no ruído; O Diabo caiu para 22%).
 export const BALANCE = {
   // rodada 1 → 2 → 3 → 4 (o ruído de uma rodada é de uns ±7%: para quem não mudou, vale a média das rodadas 3 e 4)
-  o_diabo: { dealt: 0.76, taken: 1.14 }, // 100 → 94 → 93 → 74 → 51% (focada) (o kit também perdeu vida, regeneração e roubo de vida) | v4.13: 42 → 39 → 37 → 22% → 41% (focada)
+  o_diabo: { dealt: 0.66, taken: 1.3 }, // v7.6 (kit novo pelo cânone): 83–88% com 0.76/1.14 → 33% com 0.62/1.36 (51 lutas) → 41% (103 lutas somando as duas skins) | 100 → 94 → 93 → 74 → 51% (focada) (o kit também perdeu vida, regeneração e roubo de vida) | v4.13: 42 → 39 → 37 → 22% → 41% (focada)
+  diabo: { dealt: 0.66, taken: 1.3 }, // a skin Portador do Trono: o mesmo kit d'O Diabo, a mesma linha (sem ela ganhava 26 de 28)
   kian: { dealt: 0.86 }, // 90 → 93 → 59 → 59% (+ kit: Inexistir e Escrita)
   kemi: { dealt: 0.97 }, // 56 → 54 → 63 → 43%
   juan: { dealt: 1.0, taken: 0.98 }, // v6.8 com o Estigma: 66% com 1.06/0.95 → 52% com 1.0/0.98 (189 lutas) | 62 → 65 → 46 → 57% | v4.13: 36 → 18% (o Henri; o Portador selecionável é a linha juan_odio) → 42% → 57%
@@ -81,9 +82,10 @@ export const BALANCE = {
   velisar: { dealt: 1.12, taken: 0.92 }, // 25% (sem ajuste, 44 lutas focadas) → 66% (1.2/0.88) → meio-termo
   zefero: { dealt: 1.06, taken: 0.96 }, // 34% (sem ajuste, 44 lutas focadas)
   quibungo: { dealt: 1.2, taken: 0.86 }, // 11% (sem ajuste e com size 1.15, 109 lutas focadas; o dano do Kerberos conta para ele) → 69% (1.3/0.8, size 1, 128) → 32% (1.12/0.9, 111) → 49% (1.2/0.86 com a língua nova: □ só chicote, △→□ puxa e morde; 74 lutas)
-  artemis: { dealt: 1.12, taken: 0.93 }, // 24% (sem ajuste) → 37%
+  artemis: { dealt: 1.08, taken: 0.95 }, // v7.6: 65% com 1.12/0.93 e o especial próprio | 24% (sem ajuste) → 37%
   boris: { dealt: 1.18, taken: 0.89 }, // 10% (sem ajuste) → 32% (1.2/0.88) → 51% | v6.5.0 (kit refeito, focada): 73% → 28% (1.12/0.92) → meio-termo
-  damir: { dealt: 1.22, taken: 0.87 }, // 5% (sem ajuste; + Força Paranormal 1.08 no físico) → 40%
+  liz: { dealt: 1.12, taken: 0.92 }, // nova (v7.6): 34% sem ajuste (204 lutas) → 60% (52 lutas)
+  damir: { dealt: 1.22, taken: 0.87 }, // v7.6: 49% com o especial próprio | 5% (sem ajuste; + Força Paranormal 1.08 no físico) → 40%
   eloy: { dealt: 1.28, taken: 0.85 }, // 3% (sem ajuste) → 42%
   // 2026-11-14 — Cindy focada (125 lutas, sem ajuste): 18%; dano feito/recebido 0,73. O kit sai inteiro (a rajada, o
   // sangramento do salto alto e a queimadura da Última Nota são o grosso), só bate pouco
@@ -102,9 +104,13 @@ export const BALANCE = {
   // v6.8 (2026-12-12, focada: 184 lutas cada contra os 92 outros): Mia 36% (com 1.1/0.95) e Jaser 37% (sem ajuste)
   mia: { dealt: 1.15, taken: 0.93 }, // 36% → 59% com 1.2/0.9 (e o Lupi morde mais: 35% a cada 5 s) → 52% com 1.15/0.93
   jaser: { dealt: 1.06, taken: 0.96 }, // 37% → 64% com 1.12/0.92 (e a Visão volta em 13 s) → 61% com 1.06/0.96
-  fergus: { dealt: 1.18, taken: 0.89 }, // 17% (sem ajuste) → ?
+  jaser_desassombrado: { dealt: 0.9, taken: 1.07 }, // o selecionável (na luta, a forma usa a linha do jaser): 73% sem ajuste → 54% (v7.6)
+  fergus: { dealt: 1.21, taken: 0.87 }, // 17% (sem ajuste) → v7.6: 31% com 1.18/0.89, 65% com 1.24/0.85, 51% com 1.21/0.87
+  bran: { dealt: 1.16, taken: 0.88 }, // v7.6: 22% sem ajuste → 51% (51 lutas, com o especial próprio)
+  aed: { dealt: 1.13, taken: 0.9 }, // v7.6 (especial próprio): 20% sem ajuste, 71% com 1.17/0.87, 34% com 1.09/0.93 → no meio (sem medir de novo)
+  carina: { dealt: 0.88, taken: 1.08 }, // v7.6: 77% sem ajuste → 60% (52 lutas, com o especial próprio)
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
-  marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → ?
+  marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → 43% (v7.6, 51 lutas)
   // SANTO BERÇO (2026-12-18): 1ª medição sem ajuste (40 lutas cada) e a CPU sem saber usar os poderes novos
   minerador: { dealt: 1.12, taken: 0.92 }, // 29% → 41%
   porteiro: { dealt: 1.04, taken: 0.97 }, // 36% → 46%

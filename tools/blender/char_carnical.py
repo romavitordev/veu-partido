@@ -7,8 +7,11 @@ baixo (e nos flancos), cintura fina, pescoço longo de tendões, TENDÕES PÁLID
 CAVEIRA bege rachada TOMADA PELO LODO (o Lodo sai de trás e escorre pelas costas), o topo rompido mostra o CÉREBRO
 VERMELHO e o SÍMBOLO ESPIRAL brilha na testa (textura face_skull_carnical). Mãos grandes com GARRAS curvas.
 
-TÉCNICA: a mesma do Deus da Morte — cada parte é UMA forma de metaballs fundidos (sculpt_lib) com as estrias por
-deslocamento e a cor por vértice; o crânio usa a cabeça do Builder com a textura.
+VERSÃO 5 (2026-12-22, dono: "o espreitador e carniçal são os piores de todos"): refeito pela "Arte do Carniçal Preto da
+Morte no livro de regras" e pela HQ OSNF Pt. 1. As listras por deslocamento saíram. Agora a figura é um ÉCORCHÉ de
+verdade: cada MÚSCULO é uma tira de fibras própria (origem, inserção, largura, volume) assentada no corpo CC0, com as
+arestas da malha correndo ao longo da fibra. Sem a juba de lodo, sem o cérebro rosa e sem olhos acesos (a arte não tem):
+o crânio é inteiro, a espiral brilha na testa e a MANDÍBULA é de fibras de Lodo.
   node tools/blender/build.mjs carnical   → public/models/carnical.glb (+ fonte/carnical_lutador.blend; o build também refaz o NPC de mesmo id)
 """
 import sys, os, math, random
@@ -33,7 +36,7 @@ brain = material('glow_brain_carnical', '#c27472', 0.55, emission='#3a0a0a', str
 ember = material('glow_ombro_carnical', '#7a1410', 0.5, emission='#9a1a12', strength=1.6)
 bone['preview'] = '#cbb68f'
 
-C = {k: Vector(hex_rgb(v)) for k, v in {'lodo': '#17161a', 'crest': '#706b77', 'ember': '#8a1a16', 'groove': '#070608'}.items()}  # cristas pálidas e o vermelho da referência
+C = {k: Vector(hex_rgb(v)) for k, v in {'lodo': '#262623', 'crest': '#575750', 'ember': '#8a1f18', 'groove': '#090908', 'tendon': '#8d8a76'}.items()}  # cinza-oliva da arte
 AMP = 0.009 * H
 
 
@@ -207,73 +210,46 @@ def red_zone(p):
     return min(1.0, max(trap, delt, lat))
 
 
-def torso_fn(p):
-    ax = abs(p.x)
-    z = p.z / H
-    w = n3(p, 2.4) * 0.8
-    if z > 1.52 and ax < 0.08 * H:  # pescoço: tendões verticais
-        v = ridge(math.atan2(p.x, p.y) * 9 + w)
-    elif p.y < -0.05 * H and z > 1.36 and ax < 0.24 * H:  # peitorais em leque
-        # amplitude baixa: sob a luz roxa das arenas as estrias fortes viravam listras
-        v = ridge(math.atan2(p.z - 1.54 * H, ax + 0.02 * H) * 40 + w) * 0.55
-    elif p.y < -0.05 * H and z <= 1.38 and ax < 0.09 * H:  # o ABDÔMEN de écorché: gomos (sulco do meio e três de través)
-        v = 0.5 + 0.3 * ridge(p.x / H * 140 + w, 2)
-        v -= 1.1 * lim(1 - ax / (0.008 * H))  # a linha alba
-        for zc in (1.17, 1.25, 1.32):
-            v -= 0.9 * lim(1 - abs(z - zc - 0.01 * (ax / H) * 10) / 0.012)
-        v = max(v, -0.6)
-    elif p.y > 0.0 and ax < 0.03 * H:  # o sulco da coluna
-        return -AMP * 0.8
-    else:  # flancos e costas: diagonais subindo aos ombros (as costelas aparecem)
-        v = ridge((p.z + ax * (0.8 if p.y < 0 else -0.6)) / H * 90 + w)
-    # as COSTELAS saltadas nos flancos (corpo de fome, remodelagem 2026-11-06) e a barriga FUNDA embaixo delas
-    if 1.18 * H < p.z < 1.46 * H and 0.06 * H < ax < 0.2 * H:
-        rib = ridge((p.z - ax * 0.35) / H * 52 + w * 0.4, 3)
-        v = max(v, 0.35 + 1.6 * (rib - 0.35))
-    if p.y < 0 and 1.02 * H < p.z < 1.2 * H and ax < 0.11 * H:
-        return AMP * (v - 0.35) - AMP * 1.4 * lim(1 - abs(p.z / H - 1.11) / 0.09)
-    return AMP * (v - 0.35)
-
-
-FIB = {}
-for s_, sg in (('L', 1), ('R', -1)):
-    sh_, e_, h_ = sk['s' + s_], sk['e' + s_], sk['hand' + s_]
-    l_, k_, f_ = sk['l' + s_], sk['k' + s_], sk['foot' + s_]
-    FIB['up' + s_] = fibers(sh_ + V(0, 0, 0.06), e_, 7, 1.6 * sg, AMP * 1.4)
-    FIB['lo' + s_] = fibers(e_, h_, 6, -1.4 * sg, AMP * 1.4)
-    FIB['th' + s_] = fibers(l_ + V(0, 0, 0.06), k_, 7, 1.8 * sg, AMP * 1.5)  # menos cordas, mais fundas: a coxa lia lisa
-    FIB['sh' + s_] = fibers(k_, f_ + V(0, 0, 0.07), 6, -1.4 * sg, AMP * 1.5)
-
-
-def body_fn(p, bone):
-    """as fibras de cada região, pelo osso que manda no vértice"""
-    if bone in ARM:
-        s = bone[-1]
-        if p.z > sk['e' + s].z:
-            return FIB['up' + s](p)
-        if p.z > sk['hand' + s].z + 0.02 * H:
-            return FIB['lo' + s](p)
-        return AMP * 0.3 * (ridge(p.z / H * 140) - 0.35)
-    if bone in LEG:
-        s = bone[-1]
-        if p.z > sk['k' + s].z:
-            return FIB['th' + s](p)
-        if p.z > sk['foot' + s].z + 0.08 * H:
-            return FIB['sh' + s](p)
-        return AMP * 0.3 * (ridge(p.y / H * 120) - 0.35)
-    return torso_fn(p)
-
-
-# deslocamento ao longo da normal, depois a decimação (os pesos vão juntos nos grupos de vértices)
+# o corpo CC0 liso é só o fundo escuro: os músculos vão por cima (abaixo)
 me.update()
-wts = read_weights(body)
-dom = [max(w_, key=w_.get) for w_ in wts]
-disp = [body_fn(v.co, dom[i]) for i, v in enumerate(me.vertices)]
-for v, dd in zip(me.vertices, disp):
-    v.co = v.co + v.normal * dd
-me.update()
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+SRC_V = [v.co.copy() for v in me.vertices]
+TB = BVHTree.FromPolygons(SRC_V, [tuple(pl.vertices) for pl in me.polygons])
+SRC_W = read_weights(body)
+_F = [tuple(pl.vertices) for pl in me.polygons]
+# braço × tronco pela GEOMETRIA: abaixo da axila eles são ilhas separadas (os pesos vazam do cotovelo para a cintura)
+AX = 1.36 * H
+_p2 = list(range(len(SRC_V)))
+
+
+def _root(i):
+    while _p2[i] != i:
+        _p2[i] = _p2[_p2[i]]
+        i = _p2[i]
+    return i
+
+
+_low = [f_ for f_ in _F if all(SRC_V[i_].z < AX for i_ in f_)]
+for f_ in _low:
+    for i_ in f_[1:]:
+        _p2[_root(i_)] = _root(f_[0])
+_sum = {}
+for i_, v_ in enumerate(SRC_V):
+    if v_.z < AX:
+        q_ = _sum.setdefault(_root(i_), [0, 0.0])
+        q_[0] += 1
+        q_[1] += abs(v_.x)
+_isarm = lambda i: _sum[_root(i)][1] / _sum[_root(i)][0] > 0.2 * H and abs(_sum[_root(i)][0]) > 0
+TB_T = BVHTree.FromPolygons(SRC_V, [f_ for f_ in _F if (not _isarm(f_[0]) if all(SRC_V[i_].z < AX for i_ in f_) else all(abs(SRC_V[i_].x) < 0.225 * H for i_ in f_))])
+TB_A = BVHTree.FromPolygons(SRC_V, [f_ for f_ in _F if (_isarm(f_[0]) if all(SRC_V[i_].z < AX for i_ in f_) else all(abs(SRC_V[i_].x) > 0.17 * H for i_ in f_))])
+KD = KDTree(len(SRC_V))
+for i_, v_ in enumerate(SRC_V):
+    KD.insert(v_, i_)
+KD.balance()
+skin_w = lambda p: SRC_W[KD.find(Vector(p))[1]]
 dec = body.modifiers.new('dec', 'DECIMATE')
-dec.ratio = 0.8  # menos decimação: os sulcos entre os feixes de Lodo ficam
+dec.ratio = 0.4
 bpy.context.view_layer.objects.active = body
 bpy.ops.object.modifier_apply(modifier=dec.name)
 wts = read_weights(body)
@@ -295,16 +271,203 @@ for pl in bo.data.polygons:
 
 
 def body_col(p):
-    fn = body_fn(p, DOM.get(key(p), 'hips'))
-    k = lim(fn / AMP + 0.35) ** 2
-    # o sulco entre os feixes quase preto e a corda acinzentada no meio (arte do Livro de Regras): com os feixes
-    # largos de 2026-11-20 o contraste lê como músculo, não como listra
-    c = C['groove'].lerp(C['lodo'], lim(k * 3)).lerp(C['crest'], lim(k - 0.3) * 0.9)
-    r = red_zone(p)
-    return c.lerp(C['ember'].lerp(C['crest'], k * 0.3), r * 0.6) if r > 0 else c
+    if DOM.get(key(p), 'hips')[:4] in ('hand', 'foot'):  # mãos e pés: a pele de lodo com os tendões riscados
+        return C['groove'].lerp(C['crest'], 0.25 + 0.3 * lim(n3(p, 24)))
+    return C['groove'].lerp(C['lodo'], 0.35)
 
 
 paint(bo, body_col)
+
+# ================================================================ A MUSCULATURA (tiras de fibra)
+# Cada ponto do caminho: ('T', z/H, graus) no tronco; ('s'|'e'|'l'|'k', t, graus) no membro (t ao longo do osso, 0° = frente,
+# 90° = por fora, 180° = costas, -90° = por dentro); ou um Vector solto (vai para a pele mais perto).
+_cc = {}
+
+
+def slice_center(r_, o):
+    """o centro da FATIA do membro na altura de o (o eixo do osso passa na frente da canela)"""
+    k_ = (r_, round(o.x, 3), round(o.z / H, 2))
+    if k_ not in _cc:
+        pts = [v for i, v in enumerate(SRC_V) if abs(v.z - o.z) < 0.012 * H and v.x * o.x > 0 and abs(v.x - o.x) < 0.11 * H and (v.z > AX or _isarm(i) == (r_ in 'se'))]
+        _cc[k_] = Vector(((min(v.x for v in pts) + max(v.x for v in pts)) / 2, (min(v.y for v in pts) + max(v.y for v in pts)) / 2, o.z)) if len(pts) > 6 else o
+    return _cc[k_]
+
+
+def on_skin(q, sg):
+    if isinstance(q, Vector):
+        q = Vector((q.x * sg, q.y, q.z))
+        loc, n, _, _ = TB.find_nearest(q)
+        return loc, n
+    r_, t, deg = q
+    tr = TB_A if r_ in 'se' else TB_T
+    a = math.radians(deg)
+    d = Vector((math.sin(a) * sg, -math.cos(a), 0))
+    if r_ == 'T':
+        o = Vector((0, 0.005 * H, t * H))
+    else:
+        S_ = 'L' if sg > 0 else 'R'
+        A_, B_ = sk[r_ + S_], sk[CHILD[r_] + S_]
+        o = A_ + (B_ - A_) * t
+        if o.z < AX and not (r_ == 'l' and t < 0.15):
+            o = slice_center(r_, o)
+    loc, n, _, _ = tr.ray_cast(o, d, 0.5 * H)
+    if loc is None:
+        loc, n, _, _ = tr.find_nearest(o + d * (0.2 if r_ == 'T' else 0.07) * H)
+    return loc, (n if n.dot(d) > 0 else d)
+
+
+def crom(P, t):
+    """Catmull-Rom pelos pontos do caminho"""
+    m_ = len(P) - 1
+    f = min(t * m_, m_ - 1e-6)
+    i = int(f)
+    u = f - i
+    p0, p1, p2, p3 = P[max(0, i - 1)], P[i], P[i + 1], P[min(m_, i + 2)]
+    return 0.5 * ((2 * p1) + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+
+
+MUS_V, MUS_F, MUS_C = [], [], []
+
+
+def muscle_strip(path, w, h, nf=4, m=9, ends=(0.35, 0.35), tree=None, sides=(1, -1), pale=0.0, tend=(0.12, 0.12)):
+    """w = meia largura, h = volume (× H); nf = feixes de fibra; ends = quanto da largura sobra nas pontas; tend = o trecho
+    de cada ponta que é TENDÃO (claro)"""
+    T_ = tree or (TB if any(isinstance(q, Vector) for q in path) else TB_A if path[-1][0] in 'se' else TB_T)
+    if tree is None and w > 0.01:  # os feixes se encostam: sem vão de corpo liso entre eles
+        w, nf, h = w * 1.5, nf + 1, h * 1.35
+    for sg in sides:
+        P = [on_skin(q, sg)[0] for q in path] if tree is None else [Vector((q.x * sg, q.y, q.z)) for q in path]
+        base = len(MUS_V)
+        K_ = nf * 2
+        cen = []
+        for i in range(m + 1):
+            c_ = crom(P, i / m)
+            loc, n, _, _ = T_.find_nearest(c_)
+            cen.append((loc, n))
+        for i in range(m + 1):
+            t = i / m
+            c_, n = cen[i]
+            tg = (cen[min(m, i + 1)][0] - cen[max(0, i - 1)][0]).normalized()
+            sd = tg.cross(n).normalized()
+            e_ = ends[0] + (ends[1] - ends[0]) * t
+            prof = e_ + (1 - e_) * math.sin(math.pi * lim(t * 0.94 + 0.03)) ** 0.75
+            for j in range(K_ + 1):
+                u = j / K_ * 2 - 1
+                q = c_ + sd * u * w * H * prof
+                loc, nn, _, _ = T_.find_nearest(q)
+                nn = (nn + n).normalized()
+                crest = j % 2  # vértice ímpar = o alto do feixe, par = o sulco
+                dome = math.sqrt(max(0.0, 1 - u * u))
+                up = h * H * prof * dome + (0.0016 * H if crest else -0.0012 * H)
+                if j in (0, K_) or i in (0, m):  # bordas e pontas somem dentro do corpo
+                    up = -0.003 * H
+                MUS_V.append(tuple(loc + nn * up))
+                k = 0.0 if j in (0, K_) else (0.25 + 0.6 * dome if crest else 0.1 + 0.28 * dome)
+                k *= 0.75 + 0.35 * (0.5 + 0.5 * n3(loc + Vector((u, 0, 0)), 9))
+                col = C['groove'].lerp(C['lodo'], lim(k * 2.4)).lerp(C['crest'], lim(k * 1.5 - 0.35))
+                td_ = max(lim(1 - t / max(1e-3, tend[0])), lim(1 - (1 - t) / max(1e-3, tend[1])), pale)
+                if crest:
+                    col = col.lerp(C['tendon'], td_ * 0.6)
+                r = red_zone(loc)
+                MUS_C.append(col.lerp(C['ember'], r * (0.75 if crest else 0.45)))
+        for i in range(m):
+            for j in range(K_):
+                a_, b2 = base + i * (K_ + 1) + j, base + i * (K_ + 1) + j + 1
+                c2, d2 = b2 + K_ + 1, a_ + K_ + 1
+                MUS_F.append((a_, b2, c2, d2) if sg > 0 else (a_, b2, c2, d2))
+
+
+def flush(name, wfn):
+    """fecha o lote de tiras numa peça; a normal de cada face vira para fora"""
+    global MUS_V, MUS_F, MUS_C
+    col = {key(v): c_ for v, c_ in zip(MUS_V, MUS_C)}
+    o = b.add(name, (MUS_V, MUS_F, None), lodo, region='body', weight_fn=wfn, subdiv=0)
+    paint(o, lambda p: col.get(key(p), C['lodo']))
+    for pl in o.data.polygons:
+        pl.use_smooth = True
+    MUS_V, MUS_F, MUS_C = [], [], []
+    return o
+
+
+M = muscle_strip
+# ---- PEITO: o leque do peitoral (do esterno e da clavícula à axila)
+for z0, a0, z1, w_ in ((1.485, 26, 1.452, 0.015), (1.47, 9, 1.44, 0.017), (1.435, 7, 1.428, 0.018), (1.40, 7, 1.414, 0.018), (1.368, 9, 1.40, 0.017), (1.345, 17, 1.388, 0.014)):
+    M([('T', z0, a0), ('T', (z0 + z1) / 2 - 0.004, 32), ('T', z1, 58)], w_, 0.02, 3, 8, (0.6, 0.35), tend=(0.1, 0.05))
+# ---- o ARCO das costelas e o ABDÔMEN em gomos
+M([('T', 1.325, 5), ('T', 1.325, 22), ('T', 1.275, 40), ('T', 1.215, 47)], 0.018, 0.012, 3, 9, (0.7, 0.3))
+for z0, z1, a0, a1, w_ in ((1.305, 1.245, 12, 14, 0.031), (1.24, 1.18, 14, 15, 0.033), (1.175, 1.115, 15, 15, 0.033), (1.108, 0.985, 14, 9, 0.032)):
+    M([('T', z0, a0), ('T', (z0 + z1) / 2, (a0 + a1) / 2), ('T', z1, a1)], w_, 0.013, 5, 6, (0.8, 0.8 if z1 > 1 else 0.35), tend=(0.14, 0.14))
+# ---- SERRÁTIL (os dedos sobre as costelas) e OBLÍQUOS
+for k_ in range(4):
+    z0 = 1.365 - k_ * 0.042
+    M([('T', z0 - 0.02, 42 + k_ * 3), ('T', z0 + 0.012, 66), ('T', z0 + 0.04, 92)], 0.013, 0.009, 2, 6, (0.35, 0.8), tend=(0.3, 0.05))
+for k_ in range(4):
+    z0 = 1.235 - k_ * 0.042
+    M([('T', z0, 100 - k_ * 6), ('T', z0 - 0.055, 66 - k_ * 5), ('T', z0 - 0.13, 36 - k_ * 4)], 0.018, 0.009, 3, 8, (0.6, 0.3))
+# ---- COSTAS: trapézio, dorsal em leque, eretores e o infraespinhal
+for z0, z1, a1 in ((1.56, 1.505, 122), (1.51, 1.485, 128), (1.46, 1.475, 138), (1.40, 1.455, 146), (1.33, 1.43, 155)):
+    M([('T', z0, 176), ('T', (z0 + z1) / 2, (178 + a1) / 2), ('T', z1, a1)], 0.02, 0.013, 3, 8, (0.6, 0.45))
+for k_ in range(6):
+    z0 = 1.30 - k_ * 0.052
+    M([('T', z0, 172 - k_), ('T', z0 + 0.04, 140), ('T', 1.375 - k_ * 0.012, 104)], 0.021, 0.013, 3, 9, (0.5, 0.4), tend=(0.22, 0.05))
+M([('T', 1.24, 172), ('T', 1.1, 169), ('T', 0.98, 170)], 0.022, 0.012, 3, 8, (0.4, 0.5))
+for k_ in range(4):  # a escápula: infraespinhal e redondos, do bordo interno ao ombro
+    M([V(0.075 + k_ * 0.008, 0.1, 1.475 - k_ * 0.035), V(0.13, 0.1, 1.46 - k_ * 0.027), V(0.2, 0.06, 1.455 - k_ * 0.02)], 0.016, 0.011, 3, 7, (0.6, 0.5))
+# ---- TRAPÉZIO de frente (do pescoço ao ombro) e CLAVÍCULA
+M([V(0.05, 0.0, 1.6), V(0.12, 0.005, 1.55), V(0.2, 0.0, 1.525)], 0.024, 0.014, 4, 8, (0.6, 0.4))
+M([V(0.045, 0.03, 1.6), V(0.12, 0.04, 1.555), V(0.21, 0.03, 1.525)], 0.022, 0.014, 4, 8, (0.6, 0.4))
+M([V(0.03, -0.08, 1.49), V(0.12, -0.08, 1.49), V(0.2, -0.07, 1.46), ('s', 0.42, 10)], 0.02, 0.016, 4, 10, (0.6, 0.3))
+M([V(0.1, -0.06, 1.505), V(0.19, -0.06, 1.5), ('s', 0.2, -5), ('s', 0.5, 40)], 0.021, 0.018, 4, 10, (0.6, 0.25))
+M([V(0.02, -0.06, 1.505), V(0.1, -0.06, 1.515), V(0.2, -0.03, 1.525)], 0.008, 0.009, 1, 8, (0.8, 0.7), pale=0.8)
+# ---- NÁDEGA e quadril
+for k_ in range(4):
+    M([('T', 1.05 - k_ * 0.035, 168), ('T', 1.0 - k_ * 0.03, 135), ('l', 0.12 + k_ * 0.05, 118)], 0.024, 0.016, 4, 8, (0.5, 0.4))
+M([('T', 1.07, 80), ('T', 1.0, 72), ('l', 0.18, 78), ('l', 0.42, 86)], 0.022, 0.012, 4, 9, (0.6, 0.25))
+
+# ---- BRAÇO: o DELTOIDE em feixes, bíceps, braquial, tríceps
+for a0, a1 in ((-28, 62), (12, 72), (50, 82), (88, 90), (126, 98), (162, 108), (196, 118)):
+    M([('s', -0.04, a0), ('s', 0.2, a0 * 0.72 + 90 * 0.28), ('s', 0.52, a1)], 0.0205, 0.019, 3, 9, (0.55, 0.16), tend=(0.04, 0.16))
+M([('s', 0.22, -28), ('s', 0.6, -22), ('s', 1.0, -10)], 0.0205, 0.023, 4, 9, (0.3, 0.2))
+M([('s', 0.22, 12), ('s', 0.6, 18), ('s', 1.0, 4)], 0.0205, 0.024, 4, 9, (0.3, 0.2))
+M([('s', 0.45, 58), ('s', 0.75, 54), ('e', 0.08, 30)], 0.016, 0.014, 3, 8, (0.3, 0.3))
+for a0 in (118, 158, 200, 238):
+    M([('s', 0.16, a0), ('s', 0.5, a0), ('s', 0.95, 178 + (a0 - 178) * 0.45)], 0.02, 0.019, 4, 9, (0.35, 0.25), tend=(0.08, 0.28))
+M([('s', 0.2, -72), ('s', 0.6, -66), ('s', 1.0, -58)], 0.018, 0.012, 3, 8, (0.4, 0.3))
+# ---- ANTEBRAÇO: os feixes giram do cotovelo ao punho
+for k_ in range(9):
+    a0 = k_ * 40 - 20
+    M([('s' if k_ in (1, 2, 3) else 'e', 0.86 if k_ in (1, 2, 3) else 0.02, a0), ('e', 0.3, a0 + 12), ('e', 0.65, a0 + 26), ('e', 0.97, a0 + 36)], 0.0155, 0.017, 3, 10, (0.45, 0.28), tend=(0.05, 0.38))
+# ---- COXA
+M([('l', 0.02, 14), ('l', 0.4, 6), ('l', 0.86, 0)], 0.029, 0.022, 5, 11, (0.35, 0.3), tend=(0.08, 0.2))
+M([('l', 0.1, 58), ('l', 0.45, 48), ('l', 0.92, 26)], 0.031, 0.02, 5, 11, (0.35, 0.3), tend=(0.05, 0.16))
+M([('l', 0.35, -34), ('l', 0.72, -40), ('l', 0.98, -26)], 0.029, 0.026, 5, 9, (0.2, 0.35), tend=(0.05, 0.14))
+M([('T', 1.03, 58), ('l', 0.12, 20), ('l', 0.45, -38), ('l', 0.85, -78), ('k', 0.08, -62)], 0.0125, 0.02, 2, 14, (0.7, 0.5))  # o sartório, a fita que cruza a coxa
+for a0, t1 in ((-58, 0.55), (-84, 0.7), (-112, 0.8)):
+    M([('l', 0.06, a0 + 18), ('l', t1 * 0.5, a0), ('l', t1, a0 - 4)], 0.023, 0.013, 4, 8, (0.5, 0.25))
+M([('l', 0.12, 92), ('l', 0.5, 90), ('l', 0.98, 88)], 0.02, 0.012, 3, 10, (0.5, 0.35), tend=(0.05, 0.4))
+for a0, a1 in ((128, 122), (162, 146), (196, 214), (228, 238)):
+    M([('l', 0.16, a0), ('l', 0.5, a0), ('l', 0.98, a1)], 0.024, 0.019, 4, 10, (0.45, 0.25), tend=(0.05, 0.22))
+# ---- JOELHO: a patela e o tendão claros (o triângulo pálido da arte)
+M([('l', 0.8, 0), ('l', 0.94, 0), ('k', 0.03, 0)], 0.026, 0.014, 3, 6, (0.3, 0.95), pale=1)
+M([('k', 0.03, 0), ('k', 0.12, 0), ('k', 0.2, 2)], 0.013, 0.008, 2, 5, (0.9, 0.5), pale=0.7)
+# ---- CANELA: as tiras TRANÇADAS em X da arte, os gêmeos atrás
+for t0, a0, t1, a1, h_ in ((0.06, 74, 0.55, -20, 0.021), (0.16, 84, 0.72, -14, 0.019), (0.3, 88, 0.88, -4, 0.016), (0.06, -66, 0.46, 24, 0.014), (0.2, -80, 0.68, 14, 0.013), (0.38, -84, 0.9, 10, 0.012)):
+    M([('k', t0, a0), ('k', (t0 + t1) / 2, (a0 + a1) / 2), ('k', t1, a1)], 0.0195, h_, 4, 9, (0.4, 0.25), tend=(0.06, 0.22))
+M([('l', 0.97, 180), ('k', 0.22, 180), ('k', 0.55, 180)], 0.018, 0.024, 3, 10, (0.5, 0.4), tend=(0.08, 0.1))
+for a0 in (146, 214):
+    M([('l', 0.95, a0 - (a0 - 180) * 0.4), ('k', 0.22, a0), ('k', 0.52, 180 + (a0 - 180) * 0.6)], 0.034, 0.028, 5, 10, (0.35, 0.4), tend=(0.08, 0.1))
+for a0 in (118, 240):
+    M([('k', 0.2, a0), ('k', 0.5, a0), ('k', 0.88, 180 + (a0 - 180) * 0.35)], 0.022, 0.014, 4, 9, (0.4, 0.3), tend=(0.05, 0.3))
+M([('k', 0.45, 180), ('k', 0.7, 180), ('k', 0.98, 180)], 0.022, 0.012, 3, 7, (0.9, 0.5), pale=0.4)
+# ---- o baixo-ventre e a virilha
+M([('T', 1.03, 40), ('T', 0.965, 26), ('T', 0.91, 12)], 0.02, 0.01, 3, 7, (0.6, 0.4))
+M([('T', 0.985, 48), ('l', 0.06, -10), ('l', 0.2, -50)], 0.022, 0.012, 3, 7, (0.5, 0.4))
+M([('T', 1.2, 62), ('T', 1.12, 56), ('T', 1.02, 52)], 0.022, 0.008, 3, 7, (0.6, 0.5))
+flush('muscles', skin_w)
+# a linha pálida do ESTERNO e a linha alba
+M([('T', 1.475, 0), ('T', 1.41, 0), ('T', 1.335, 0)], 0.0085, 0.012, 1, 7, (0.6, 0.5), sides=(1,), pale=1)
+M([('T', 1.31, 0), ('T', 1.15, 0), ('T', 0.98, 0)], 0.0045, 0.006, 1, 10, (0.8, 0.6), sides=(1,), pale=0.8)
+flush('sternum', skin_w)
 
 
 # as GARRAS curvas nas pontas dos dedos (achadas na malha: os pontos mais baixos de cada mão) e os TENDÕES PÁLIDOS
@@ -345,18 +508,14 @@ for side in ('L', 'R'):
     if tc:
         b.add('toeClaws' + side, merge(*tc), claw, region='foot' + side, subdiv=0)
     td = []
-    for (p0, p1, a0, turn, n) in ((sh + V(0, 0, -0.05), e, 0.4, 2.2, 3), (e, h + V(0, 0, 0.04), 1.2, -2.0, 2)):
-        for k in range(n):
-            pts, rr = [], []
-            for i in range(9):
-                t = i / 8
-                c = p0.lerp(p1, t)
-                ang = a0 + k * 2.1 + turn * t + 0.45 * math.sin(t * 9 + k * 2)  # serpenteiam pelo braço (antes: retos)
-                rad = arm_r(side, c) * (1.0 + 0.08 * math.sin(t * math.pi))  # rente, um pouco solto no meio
-                pts.append(c + Vector((s * math.cos(ang) * rad, math.sin(ang) * rad, 0)))
-                rr.append((0.0018 + 0.0016 * math.sin(t * math.pi)) * H)  # finos como na arte
-            td.append(rod(pts, rr, 5))
-    b.add('tendons' + side, merge(*td), tendon, region='body', weight_fn=weights('arm' + side), subdiv=0)
+    for path in ([('s', 0.45, 40), ('s', 0.75, 70), ('e', 0.05, 40), ('e', 0.3, 10)], [('s', 0.7, 110), ('e', 0.05, 75), ('e', 0.35, 60), ('e', 0.6, 85)], [('e', 0.1, -30), ('e', 0.35, 15), ('e', 0.55, 0)],
+                 [('T', 1.05, 62), ('l', 0.1, 40), ('l', 0.2, 62), ('l', 0.32, 38)]):
+        pts = []
+        for i in range(12):
+            q, n = on_skin(crom([on_skin(q_, 1)[0] for q_ in path], i / 11), s)
+            pts.append(q + n * (0.021 + 0.01 * math.sin(i * 1.9)) * H)  # serpenteiam por cima dos músculos
+        td.append(rod(pts, [(0.0012 + 0.0022 * math.sin(math.pi * i / 11)) * H for i in range(12)], 5))
+    b.add('tendons' + side, merge(*td), tendon, region='body', weight_fn=skin_w, subdiv=0)
 
 # ================================================================ a CAVEIRA: o crânio realista do mesmo pacote CC0 ("Skull - Realistic";
 # pedido do dono em 2026-11-01: a caveira esculpida estava fraca). Ele NÃO TEM MANDÍBULA de osso: a "mandíbula" é de
@@ -372,6 +531,34 @@ hi = Vector([max(v[i] for v in sv) for i in range(3)])
 k = (0.136 * HS) / (hi.x - lo.x)  # a largura do crânio
 top = hc.z + 0.102 * HS
 cy = hc.y + 0.01 * HS
+# a MANDÍBULA de osso do pacote sai (a dele é de Lodo): é as ilhas de baixo da malha
+_par = list(range(len(sv)))
+
+
+def _find(i):
+    while _par[i] != i:
+        _par[i] = _par[_par[i]]
+        i = _par[i]
+    return i
+
+
+for f_ in sf:
+    for i_ in f_[1:]:
+        _par[_find(i_)] = _find(f_[0])
+_isl = {}
+for i_ in range(len(sv)):
+    _isl.setdefault(_find(i_), []).append(i_)
+_out = set()
+for v_ in _isl.values():
+    zs_ = [sv[i][2] for i in v_]
+    if min(zs_) < -0.09 or (max(zs_) < -0.055):  # a mandíbula e os dentes de baixo
+        _out.update(v_)
+_ix = {}
+for i_ in range(len(sv)):
+    if i_ not in _out:
+        _ix[i_] = len(_ix)
+sf = [tuple(_ix[i_] for i_ in f_) for f_ in sf if all(i_ in _ix for i_ in f_)]
+sv = [v for i_, v in enumerate(sv) if i_ in _ix]
 sv = [Vector(((v[0] - (lo.x + hi.x) / 2) * k, (v[1] - (lo.y + hi.y) / 2) * k + cy, (v[2] - hi.z) * k + top)) for v in sv]
 SW, SH = (hi.x - lo.x) * k, (hi.z - lo.z) * k
 front = min(v.y for v in sv)
@@ -379,7 +566,7 @@ bottom = min(v.z for v in sv)
 teeth_z = min(v.z for v in sv if v.y < front + 0.25 * SW)  # a ponta dos dentes de cima
 CEN = Vector((0, cy, top - SH * 0.5))
 # o topo ROMPIDO: a calota rachada aberta na frente do alto (borda irregular), o cérebro aparece
-cap = lambda v: v.z > top - 0.032 * HS + 0.012 * HS * n3(v * 9, 1) and v.y < cy + 0.045 * HS
+cap = lambda v: False  # a arte tem o crânio INTEIRO, com a testa em brasa
 keep = [not cap(v) for v in sv]
 idx = {}
 for i, v in enumerate(sv):
@@ -393,12 +580,15 @@ def skull_paint(o, dark_back=True):
     """osso sujo: cavidades (normal para dentro) escuras, mais sujo atrás e no alto (onde o Lodo agarra)"""
     me = o.data
     ca = me.color_attributes.get('Col') or me.color_attributes.new('Col', 'FLOAT_COLOR', 'POINT')
-    base, dirt, hole = Vector(hex_rgb('#7d6a50')), Vector(hex_rgb('#3f3022')), Vector(hex_rgb('#0f0a08'))  # podre, amarronzado (wiki)
+    base, dirt, hole = Vector(hex_rgb('#8f8870')), Vector(hex_rgb('#4a4232')), Vector(hex_rgb('#0b0908'))  # o osso acinzentado da arte
+    red = Vector(hex_rgb('#b0302c'))
+    fc = Vector((0, front, top - SH * 0.2))
     for v in me.vertices:
         out = (v.co - CEN).normalized()
         cav = lim(0.35 - v.normal.dot(out)) ** 1.4  # dentro das órbitas, do nariz e entre os dentes
-        back = lim((v.co.y - cy) / (0.06 * HS)) * 0.7 + n3(v.co, 30) * 0.15
+        back = lim((v.co.y - cy) / (0.06 * HS)) * 0.7 + 0.15 + n3(v.co, 26) * 0.35
         c = base.lerp(dirt, lim(back))
+        c = c.lerp(red, lim(1.25 - (v.co - fc).length / (0.36 * SW)) * 0.75)  # a testa em brasa em volta da espiral
         ca.data[v.index].color = (*c.lerp(hole, cav), 1)
 
 
@@ -416,80 +606,62 @@ for o in (sko,):
 # os OLHOS vermelhos acesos no fundo das órbitas (arte de O Segredo na Floresta) e o SÍMBOLO ESPIRAL na testa
 eye_z = top - SH * 0.45
 eye_y = front + 0.2 * SW  # no fundo das órbitas
-b.add('eyes', merge(*[ellipsoid((s * 0.22 * SW, eye_y, eye_z), (0.05 * SW, 0.035 * SW, 0.042 * SW), 8, 6) for s in (1, -1)]), ember, region='head', subdiv=0)
 fz = top - SH * 0.2
-fy = min(v.y for v in sv if abs(v.x) < 0.02 and abs(v.z - fz) < 0.01) - 0.002
-sp = [Vector((math.cos(t * 4.2 * math.pi) * (0.003 + t * 0.016) * HS, fy, fz + math.sin(t * 4.2 * math.pi) * (0.003 + t * 0.016) * HS)) for t in [i / 30 for i in range(31)]]
-sp = [p + Vector((0, (p.x / (0.5 * SW)) ** 2 * 0.5 * SW * 0.35, 0)) for p in sp]  # acompanha a curva da testa
-b.add('spiral', rod(sp, [0.0022 * HS] * len(sp), 4), brain, region='head', subdiv=0)
+SKT = BVHTree.FromPolygons(sv, sf)
+fy = front - 0.05
+sp = [Vector((math.cos(t * 4.2 * math.pi) * (0.002 + t * 0.024) * HS, fy, fz + math.sin(t * 4.2 * math.pi) * (0.002 + t * 0.024) * HS)) for t in [i / 30 for i in range(31)]]
+sp = [(SKT.ray_cast(p, Vector((0, 1, 0)))[0] or p) + Vector((0, -0.001, 0)) for p in sp]  # rente à testa
+b.add('sockets', merge(*[ellipsoid((s * 0.215 * SW, front + 0.27 * SW, eye_z), (0.115 * SW, 0.14 * SW, 0.1 * SW), 12, 8) for s in (1, -1)]), claw, region='head', subdiv=0)  # as órbitas PRETAS da arte
+b.add('spiral', rod(sp, [0.0024 * HS] * len(sp), 4), ember, region='head', subdiv=0)
 hc = Vector((0, cy - 0.01 * HS, top - 0.102 * HS))  # o Lodo e o cérebro abaixo se apoiam no crânio novo
-# o PESCOÇO LONGO de tendões, do tronco até a base do crânio (atrás da mandíbula)
+# o PESCOÇO grosso que abre para o trapézio, com os músculos por cima
 Nk = Sculpt()
-Nk.chain([V(0, 0.01, 1.53), V(0, 0.012, 1.62), Vector((0, cy + 0.02 * HS, bottom + 0.03 * HS))], [0.04 * H, 0.03 * H, 0.026 * H], step=0.45)
-for s in (1, -1):  # os tendões soltos dos lados (esternocleidomastoide)
-    Nk.chain([V(s * 0.05, -0.04, 1.54), Vector((s * 0.035 * HS, cy - 0.01 * HS, bottom + 0.035 * HS))], [0.016 * H, 0.012 * H], step=0.45)
-neck_fn = lambda p: AMP * (ridge(math.atan2(p.x, p.y - cy) * 9 + n3(p, 2.4) * 0.8) - 0.35)
-add_sculpt('neckTendons', Nk, neck_fn, 1400, 'neck', res=0.009)
-# a MANDÍBULA DE LODO (remodelagem 2026-11-06): no lugar do bloco, FIOS de piche pendurados dos dentes de cima e das
-# maçãs, de comprimentos diferentes, finos no meio e com a GOTA na ponta — a boca aberta do Lodo, sem osso
-Jw = Sculpt()
-JS = []  # os fios soltos (tubos separados: em metaball eles se fundiam num bloco)
-jaw_lo = bottom - 0.11 * HS
-for k_ in range(9):
-    u = (k_ - 4) / 4
-    x0 = u * 0.42 * SW
-    y0 = front + (0.012 + 0.05 * u * u) * HS
-    z0 = teeth_z + (0.004 + 0.02 * u * u) * HS
-    L = (0.07 + 0.05 * random.random() + 0.04 * (1 - abs(u))) * HS
-    sway = random.uniform(-0.01, 0.01) * HS
-    pts = [Vector((x0, y0, z0)), Vector((x0 * 0.92 + sway * 0.5, y0 + 0.006 * HS, z0 - L * 0.5)), Vector((x0 * 0.85 + sway, y0 + 0.012 * HS, z0 - L))]
-    JS.append(rod([pts[0], pts[0].lerp(pts[1], 0.5), pts[1], pts[1].lerp(pts[2], 0.6), pts[2]], [0.007 * HS, 0.0045 * HS, 0.0032 * HS, 0.0035 * HS, 0.0065 * HS], 6))
-for s in (1, -1):  # os fios grossos das maçãs até o pescoço (seguram a caveira)
-    Jw.chain([Vector((s * 0.4 * SW, front + 0.1 * HS, teeth_z + 0.03 * HS)), Vector((s * 0.3 * SW, front + 0.12 * HS, teeth_z - 0.05 * HS)),
-              Vector((s * 0.03 * HS, cy - 0.02 * HS, jaw_lo + 0.02 * HS))], [0.012 * HS, 0.01 * HS, 0.013 * HS], step=0.45)
-jaw_fn = lambda p: AMP * 0.7 * (ridge(math.atan2(p.x, p.y - cy) * 14 + n3(p, 5) * 1.2) - 0.35)
-add_sculpt('lodoJaw', Jw, jaw_fn, 1400, 'neck', res=0.006)
-jo = b.add('lodoJawStrands', merge(*JS), lodo, region='body', weight_fn=lambda p: {'hd': 1.0}, subdiv=0)
-paint(jo, lambda p: C['lodo'].lerp(C['crest'], 0.18))
-# o Lodo agarrado atrás do crânio, escorrendo pelo trapézio
-Hd = Sculpt()
-Hd.ell(hc + VS(0, 0.065, 0.01), (0.07 * HS, 0.055 * HS, 0.08 * HS))
-for s in (1, -1):  # o Lodo agarrado nos lados do crânio, atrás das órbitas (a caveira TOMADA pelo Lodo)
-    Hd.ell(hc + VS(s * 0.055, 0.035, 0.0), (0.03 * HS, 0.04 * HS, 0.06 * HS))
-    Hd.chain([hc + VS(s * 0.06, 0.03, -0.02), hc + VS(s * 0.075, 0.04, -0.12), hc + VS(s * 0.09, 0.05, -0.2)], [0.022 * HS, 0.016 * HS, 0.012 * HS], step=0.5)
-Hd.chain([hc + VS(0, 0.07, -0.03), hc + VS(0, 0.06, -0.1), hc + VS(0, 0.04, -0.17)], [0.04 * HS, 0.034 * HS, 0.028 * HS], step=0.5)
-hood_fn = lambda p: AMP * 0.8 * (ridge(math.atan2(p.x - hc.x, p.z - hc.z) * 16 + n3(p, 4)) - 0.35)
-add_sculpt('lodoHead', Hd, hood_fn, 1800, 'head', res=0.009)
-# o LODO ESCORRENDO (remodelagem 2026-11-06): fios de piche pingando dos ombros, dos cotovelos e das costas, cada um
-# com a gota na ponta — o corpo é Lodo, não pele
-Dr = []
-for side, sg in (('L', 1), ('R', -1)):
-    for (src, n_, L0) in ((sk['s' + side] + V(0, 0.0, -0.03), 3, 0.16), (sk['e' + side] + V(0, 0.0, -0.01), 2, 0.12)):
-        for k_ in range(n_):
-            ang = random.uniform(-0.6, 1.4)  # por fora e por trás do braço, rente à pele
-            out = Vector((sg * math.cos(ang), math.sin(ang), 0))
-            a0 = src + out * arm_r(side, src) * 0.95 + V(0, 0, random.uniform(-0.02, 0.02))
-            L = L0 * random.uniform(0.7, 1.2) * H
-            pts = [a0 + Vector((0, 0, -L * t + 0.004 * math.sin(t * 9))) for t in (0, 0.35, 0.7, 1.0)]
-            Dr.append(rod(pts, [0.008 * H, 0.0045 * H, 0.004 * H, 0.0075 * H], 6))
-    b.add('drips' + side, merge(*Dr), lodo, region='body', weight_fn=weights('arm' + side), subdiv=0)
-    paint(bpy.data.objects[b.parts[-1].name], lambda p: C['lodo'].lerp(C['crest'], 0.15))
-    Dr = []
-Bk = []
-for k_ in range(5):  # pelas costas, do Lodo da nuca
-    x0 = (k_ - 2) * 0.035 * H
-    a0 = V(0, 0.07, 1.6) + Vector((x0, 0, 0))
-    L = random.uniform(0.18, 0.32) * H
-    pts = [a0 + Vector((x0 * 0.2 * t, 0.012 * H * math.sin(t * 3), -L * t)) for t in (0, 0.3, 0.65, 1.0)]
-    Bk.append(rod(pts, [0.012 * H, 0.008 * H, 0.006 * H, 0.009 * H], 6))
-b.add('dripsBack', merge(*Bk), lodo, region='body', weight_fn=weights('torso'), subdiv=0)
-paint(bpy.data.objects[b.parts[-1].name], lambda p: C['lodo'].lerp(C['crest'], 0.15))
-Br = Sculpt()  # o topo rompido: o cérebro vermelho aparecendo
-Br.ell(hc + VS(0, -0.005, 0.078), (0.044 * HS, 0.055 * HS, 0.024 * HS))  # rente ao crânio (a calota rachada, não um chapéu)
-for i in range(4):
-    Br.ell(hc + VS((i - 1.5) * 0.018, 0.005, 0.082), (0.011 * HS, 0.038 * HS, 0.01 * HS))
-brain_fn = lambda p: 0.004 * HS * (ridge((p.x - hc.x) / H * 160 + n3(p, 22) * 5, 2) - 0.4)  # giros sinuosos
-b.add('brain', Br.mesh(res=0.008, smooth=2, disp=brain_fn, target=600), brain, region='head', subdiv=0)
+MBK = 1.12
+Nk.chain([V(0, 0.01, 1.5), V(0, 0.008, 1.58), Vector((0, cy + 0.012 * HS, bottom + 0.05 * HS))], [0.056 * H * MBK, 0.046 * H * MBK, 0.04 * H * MBK], step=0.3)
+# a MANDÍBULA de fibras de Lodo: larga nas maçãs, em cunha até o queixo (arte: 0,39 da altura do crânio abaixo dos dentes)
+chin = Vector((0, front + 0.17 * SW, top - SH * 1.04))
+JH = teeth_z - chin.z  # a altura da mandíbula
+Nk.ell(Vector((0, front + 0.36 * SW, teeth_z - 0.1 * JH)), (0.33 * SW * MBK, 0.33 * SW * MBK, 0.45 * JH * MBK))
+Nk.ell(Vector((0, front + 0.3 * SW, teeth_z - 0.6 * JH)), (0.26 * SW * MBK, 0.26 * SW * MBK, 0.55 * JH * MBK))
+for s_ in (1, -1):  # o ramo, das maçãs ao ângulo
+    Nk.chain([Vector((s_ * 0.36 * SW, front + 0.46 * SW, teeth_z + 0.16 * SH)), Vector((s_ * 0.29 * SW, front + 0.42 * SW, teeth_z - 0.3 * JH)), Vector((s_ * 0.13 * SW, front + 0.24 * SW, chin.z + 0.15 * JH))], [0.075 * SW, 0.1 * SW, 0.1 * SW], step=0.4)
+
+
+def neck_w(p):
+    """a mandíbula segue a cabeça; o pescoço passa aos poucos para o tronco"""
+    p = Vector(p)
+    if p.y < front + 0.75 * SW and p.z > chin.z - 0.005 * H:
+        return {'hd': 1.0}
+    t = lim((p.z - 1.53 * H) / (bottom + 0.04 * HS - 1.53 * H))
+    return {'hd': t * t, 'neck': 1 - t * t} if t > 0.05 else {'neck': 0.5, 'chest': 0.5}
+
+
+nm_ = Nk.mesh(res=0.008, smooth=4, target=2600)
+nko = b.add('neckJaw', nm_, lodo, region='body', weight_fn=lambda p: neck_w(p), subdiv=0)
+paint(nko, lambda p: C['groove'].lerp(C['lodo'], 0.4))
+NT = BVHTree.FromPolygons([Vector(v) for v in nm_[0]], nm_[1])
+
+
+for u, w_ in ((0.05, 0.075), (0.15, 0.075), (0.25, 0.075), (0.34, 0.07), (0.42, 0.06)):  # os feixes verticais da mandíbula, convergindo no queixo
+    M([Vector((u * SW * 0.86, front + (0.04 + u * u * 2.2) * SW, teeth_z + (0.02 + u * u * 1.1) * SH)), Vector((u * SW * 0.76, front + (0.05 + u * u * 2.4) * SW, teeth_z - 0.45 * JH)),
+       Vector((u * SW * 0.45, chin.y + u * 0.3 * SW, chin.z))], w_ * SW / H, 0.007, 2, 7, (0.9, 0.5), tree=NT, tend=(0.25, 0.05))
+for x0, y0, x1, y1, w_ in ((0.034, 0.03, 0.02, -0.06, 0.013), (0.045, 0.045, 0.06, -0.045, 0.012), (0.018, 0.0, 0.008, -0.055, 0.009), (0.05, 0.06, 0.1, 0.0, 0.013), (0.04, 0.075, 0.07, 0.055, 0.014), (0.014, 0.085, 0.018, 0.075, 0.013)):
+    q0 = Vector((x0 * H, cy + (y0 - 0.03) * H, bottom + 0.035 * HS))
+    q1 = V(x1, y1, 1.525)
+    M([q0, q0.lerp(q1, 0.5), q1], w_, 0.012, 3, 8, (0.6, 0.45), tree=NT, tend=(0.1, 0.18))
+flush('neckMuscles', lambda p: neck_w(p))
+# o Lodo que SAI DE TRÁS DA CABEÇA e se entrelaça em tendões até as costas (wiki): fitas rentes à nuca
+Nb = []
+for k_ in range(7):
+    u = (k_ - 3) / 3
+    a0 = Vector((u * 0.3 * SW, cy + 0.42 * SW - 0.12 * SW * u * u, top - SH * (0.42 + 0.1 * abs(u))))
+    a1 = Vector((u * 0.34 * SW, cy + 0.36 * SW, bottom + 0.02 * HS))
+    a2 = V(u * 0.07, 0.075, 1.53)
+    a3 = V(u * 0.1 + 0.012 * math.sin(k_ * 2), 0.1, 1.42)
+    pts = [crom([a0, a1, a2, a3], i / 9) for i in range(10)]
+    Nb.append(rod(pts, [(0.004 + 0.009 * math.sin(math.pi * (0.1 + 0.8 * i / 9))) * H for i in range(10)], 6))
+no_ = b.add('lodoNape', merge(*Nb), lodo, region='body', weight_fn=lambda p: neck_w(p), subdiv=0)
+paint(no_, lambda p: C['lodo'].lerp(C['crest'], 0.25 * lim(n3(p, 14) + 0.4)))
 
 b.export(OUT)
 

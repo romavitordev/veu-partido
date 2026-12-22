@@ -28,9 +28,10 @@ import { FORJA } from './forja.js';
 import { tPhrase } from '../i18n/index.js';
 import { SimboloAct } from './simbolo.js';
 import { SuccFight, MineradorFight, MINER } from './minasFights.js';
+import { descentScene, cardScene, succArrival, doorScene } from './minasCenas.js';
 
 // as falas e avisos daqui são escritos em pt-BR; os 13 idiomas ficam nas chaves minas.* (achadas pelo texto)
-const tm = (text) => tPhrase('minas.', text);
+const tm = (text) => { const a = tPhrase('minas.', text); return a === text ? tPhrase('sb3.', text) : a; }; // (as frases da v7.6 estão no grupo sb3.*)
 
 // as salas em metros, num canto do mundo só delas (x = leste, z = sul); a entrada fica em cima (y = UP) e o resto,
 // depois da escada, no chão (y = 0)
@@ -869,29 +870,61 @@ function buildCave(g, arena, flicker) {
     const dark = new THREE.MeshStandardMaterial({ color: 0x232323, roughness: 0.6, metalness: 0.4 });
     const X = O.x + DOOR.x;
     const Z = O.z + DOOR.z;
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5, 7.6), conc);
-    wall.position.set(X + 0.4, 2.5, Z);
-    g.add(wall);
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.8, 3.6), dark);
-    frame.position.set(X - 0.05, 1.9, Z);
-    g.add(frame);
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.18, 3.4, 3.0), steel);
-    door.position.set(X - 0.22, 1.7, Z);
-    g.add(door);
+    const slab = (m, w, h, d2, x, y, z, to = g) => {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d2), m);
+      b.position.set(x, y, z);
+      b.receiveShadow = true;
+      to.add(b);
+      return b;
+    };
+    // a parede com o VÃO (3 × 3,4 m) e o batente: a porta agora abre de verdade (pve/minasCenas.js doorScene)
+    for (const s of [-1, 1]) {
+      slab(conc, 0.8, 5, 2.3, X + 0.4, 2.5, Z + s * 2.65);
+      slab(dark, 0.3, 3.8, 0.3, X - 0.05, 1.9, Z + s * 1.65);
+    }
+    slab(conc, 0.8, 1.6, 3.0, X + 0.4, 4.2, Z);
+    slab(dark, 0.3, 0.4, 3.0, X - 0.05, 3.6, Z);
+    // atrás dela, a escada de concreto que desce ao bunker, com uma lâmpada verde lá no fundo
+    {
+      const down = new THREE.MeshStandardMaterial({ color: 0x3c423c, roughness: 0.95, emissive: 0x0b1a10, emissiveIntensity: 0.8 });
+      const lip = new THREE.MeshBasicMaterial({ color: 0x4e5a3c }); // a faixa gasta na beira de cada degrau: é ela que se lê no escuro
+      for (let k = 0; k < 12; k++) {
+        slab(k % 2 ? down : conc, 0.5, 0.3, 3.0, X + 1.05 + k * 0.5, -0.15 - k * 0.3, Z);
+        slab(lip, 0.05, 0.02, 2.7, X + 1.27 + k * 0.5, 0.012 - k * 0.3, Z);
+      }
+      for (const s of [-1, 1]) slab(down, 7, 9, 0.2, X + 4.2, -0.2, Z + s * 1.6);
+      const roofS = slab(down, 7.4, 0.2, 3.2, X + 4.1, 1.9, Z); // o teto desce junto com os degraus
+      roofS.rotation.z = -Math.atan2(0.3, 0.5);
+      slab(new THREE.MeshBasicMaterial({ color: 0x7dffa8 }), 0.06, 0.1, 0.9, X + 7.0, -1.2, Z);
+      slab(new THREE.MeshBasicMaterial({ color: 0x16301e }), 0.1, 7, 3.2, X + 7.2, -2.6, Z);
+    }
+    const leaf = new THREE.Group();
+    g.add(leaf);
+    slab(steel, 0.18, 3.4, 3.0, X - 0.22, 1.7, Z, leaf);
+    for (const y of [0.35, 1.7, 3.05]) slab(dark, 0.05, 0.12, 2.9, X - 0.33, y, Z, leaf); // as cintas de reforço
     // os arranhões (riscos escuros na diagonal)
     for (let k = 0; k < 9; k++) {
       const s = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.035, 0.5 + rnd(k) * 0.9), dark);
       s.position.set(X - 0.32, 0.7 + rnd(k * 3) * 2.2, Z + (rnd(k * 5) - 0.5) * 2.2);
       s.rotation.x = 0.6 + (rnd(k * 7) - 0.5) * 0.5;
-      g.add(s);
+      leaf.add(s);
     }
     // as travas
+    const locks = [];
     for (const dz of [-1.1, 1.1]) {
-      const t = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.12, 10), dark);
-      t.rotation.z = Math.PI / 2;
-      t.position.set(X - 0.34, 1.7, Z + dz);
-      g.add(t);
+      const t = new THREE.Group(); // o volante da trava: o eixo e os dois raios
+      t.position.set(X - 0.38, 1.7, Z + dz);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.14, 12), dark);
+      hub.rotation.z = Math.PI / 2;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.025, 8, 24), steel);
+      rim.rotation.y = Math.PI / 2;
+      t.add(hub, rim);
+      for (const a of [0, Math.PI / 2]) { const r = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.46, 0.04), steel); r.rotation.x = a; t.add(r); }
+      leaf.add(t);
+      locks.push(t);
     }
+    // k: quanto a folha correu (0 a 1); turn: quanto as travas giraram
+    arena.gate = { at: new THREE.Vector3(X, 0, Z), leaf, locks, open(k, turn = 1) { leaf.position.z = 3.05 * k; for (const L of locks) L.rotation.x = turn * Math.PI * 1.5; } };
     // o painel
     const pz = Z - 2.25;
     const box = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.8, 0.6), dark);
@@ -1262,7 +1295,11 @@ export class MinasAct {
     this.talked.add(done);
     this.pending = null;
     if (PACKS[done] && !this.roomRuns[done]) this.spawnPack(done);
-    if (done === 'succ') this.spawnPack('azul'); // o aviso foi dado: o Succ sai do fundo da sala
+    if (done === 'succ') { // o aviso foi dado: o Succ cai do teto, em cena
+      this.spawnPack('azul');
+      const z = (this.packs.azul || []).find((q) => q.foe === 'succ' && q.alive);
+      if (z) this.d.world.after(0.05, () => { if (z.alive && !this.d.dialogue) succArrival(this, z, () => {}); });
+    }
     // A TRAIÇÃO (D19, fiel ao ep. 13; pve/minasReveal.js): alguém risca a pedra preta, é o Porteiro gravando o Símbolo com
     // a faca; o grupo se vira para ele e o Minerador ataca pelas costas
     if (done === 'pretos' && !this.ended) {
@@ -1637,9 +1674,7 @@ export class MinasAct {
     if (this.doorSeen) return;
     this.doorSeen = true;
     this.d.checkpoint('minas');
-    if (this.A.lightPanel) this.A.lightPanel();
-    this.callout('O CARTÃO ACENDE O SÍMBOLO ESPIRAL', '#6dff9a');
-    this.say('Falta a combinação. Minerador: antes de abrir isso, venham ver uma coisa. Os cristais pretos ficam logo ali.', 9);
+    cardScene(this, () => {});
     if (this.tasks) { this.tasks.complete('sb_minas_porta'); this.tasks.setMain('sb_minas_pretos', tm('Siga o Minerador até os cristais pretos')); }
     this.d.waveObjective();
   }
@@ -1669,8 +1704,6 @@ export class MinasAct {
   doorSolved(skipped) {
     if (this.doorOpen) return;
     this.doorOpen = true;
-    this.callout(skipped ? 'A PORTA DESTRANCA' : '"BEM-VINDO, FERREIRO."', '#6dff9a');
-    this.d.bark('porteiro', tm('Pronto. Lá dentro está tudo o que o Santo esconde de vocês.'), 6);
     if (this.tasks) this.tasks.complete('sb_minas_abrir');
     this.d.waveObjective();
     const D = this.door.pos;
@@ -1684,7 +1717,8 @@ export class MinasAct {
       light: this.helmet, // a lanterna do Minerador vira para os dois
       onDone: () => this.d.finishMinas && this.d.finishMinas(),
     });
-    this.d.world.after(3.2, () => this.simbolo.start());
+    // a Porta abre em cena; só depois a escolha de quem leva o Símbolo
+    doorScene(this, { skipped }, () => this.d.world.after(0.4, () => this.simbolo.start()));
   }
 
   // O PORTEIRO sai do fundo da sala preta depois da luta (D19/D20): fica parado ali até a equipe falar com ele
@@ -1862,6 +1896,11 @@ export class MinasAct {
       const Z = ZONES[z];
       if (!this.seen.has(z)) {
         this.seen.add(z);
+        // a DESCIDA (pve/minasCenas.js): na primeira vez que alguém pisa na escada, o grupo desce em cena
+        if (z === 'escada' && !this.d.dialogue && !this.boss && this.guide.wi <= 4) {
+          descentScene(this, { x: O.x + (STAIR.x0 + STAIR.x1) / 2, z0: O.z + STAIR.z0, z1: O.z + STAIR.z1 }, () => { this.guide.wi = Math.max(this.guide.wi, 4); this.zone = null; });
+          return;
+        }
         if (Z.name) this.callout(Z.name, Z.light ? `#${Z.light.toString(16).padStart(6, '0')}` : '#ffd84a');
         if (Z.say && !this.ended && !Object.values(TALKS).includes(z)) this.say(Z.say, 8); // nas minas quem explica é a conversa da parada
       }
@@ -2059,6 +2098,9 @@ export class MinasAct {
   }
 
   hideMarks() { this.door.mark.visible = false; }
+
+  // o Succ caiu e a cena da morte dele ainda vai abrir: a carta de nível espera ela acabar
+  sceneSoon() { return !this.d.dialogue && (this.succs || []).some((F) => !F.z.sceneDone && (F.z.state === 'die' || !F.z.alive)); }
 
   dispose() {
     const G = this.guide;

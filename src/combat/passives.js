@@ -209,6 +209,21 @@ export const PASSIVES = {
     },
   },
   // O Diabo — Decepar Máscara: odeia o Conhecimento e jurou destruí-lo; bate mais forte em quem é desse elemento
+  // AMALDIÇOAR ARMA (O Diabo): os golpes que entram alimentam as veias das garras; em cada marca de `hits`, elas ficam
+  // mais fortes até o fim do round (Fighter.curse volta a zero no reset)
+  cursedClaws: {
+    damageMod({ attacker, kind, passive }) { return kind === 'melee' ? 1 + (attacker.curse?.stage || 0) * passive.mult : 1; },
+    onHitDealt({ attacker, kind, passive, world }) {
+      if (kind !== 'melee') return;
+      const c = attacker.curse || (attacker.curse = { hits: 0, stage: 0 });
+      c.hits += 1;
+      if (c.stage >= passive.hits.length || c.hits < passive.hits[c.stage]) return;
+      c.stage += 1;
+      attacker.notify(`AMALDIÇOAR ARMA ${'I'.repeat(c.stage)}`, true);
+      world.fx.burst(attacker.chestPos(), { count: 30, color: passive.color, speed: 3, up: 1.4, life: 0.6, size: 0.17, gravity: 5 });
+      world.audio.play('bloodClaw', { volume: 0.7, pitch: 0.6 });
+    },
+  },
   hatesElement: {
     damageMod({ victim, passive }) {
       return victim && victim.def && victim.def.element === passive.element ? passive.mult ?? 1.15 : 1;

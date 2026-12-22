@@ -46,13 +46,9 @@ export default {
     ...base.special,
     name: 'A Escolha Impossível',
     banner: 'Não existe sentimento sem escolha.',
+    note: 'postura: quem atacar é pego antes; na última volta ele escolhe outro final e recupera 20 de sanidade',
     color: WHITE,
-    hits: [
-      { t: 0.25, anim: 'point', dur: 0.4, share: 0.14, fx: { kind: 'punch' }, sound: 'chainPull', call: 'PRESO PELOS ELOS', victimAnim: 'stagger', push: 0.02 },
-      { t: 0.7, anim: 'slash_h', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.04 },
-      { t: 1.05, anim: 'slash_h_back', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.04 },
-      { t: 1.7, anim: 'iai_slash', dur: 0.55, share: 0.58, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'Eu escolho.' },
-    ],
+    escolha: true,
   },
   awakening: undefined,
   passives: [

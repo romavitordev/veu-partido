@@ -427,6 +427,18 @@ const VISUALS = {
   flameArrow(color) {
     return flameArrow(color);
   },
+  // LIZ: o cartucho do sinalizador, um núcleo quase branco com a chama vermelha arrastando atrás (blending normal: chão claro)
+  flare(color) {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff0cf })));
+    [[0.13, 0.5, 0.55, color], [0.075, 0.34, 0.85, 0xffb066]].forEach(([r, len, opacity, c]) => {
+      const f = new THREE.Mesh(new THREE.ConeGeometry(r, len, 9), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity, depthWrite: false }));
+      f.rotation.x = -Math.PI / 2;
+      f.position.z = -len / 2 + 0.03;
+      g.add(f);
+    });
+    return g;
+  },
   // GWAYNE: a flecha comum, de penas vermelhas
   arrow() {
     return huntArrow();
@@ -683,6 +695,10 @@ const VISUALS = {
   },
 };
 
+// a altura do peito do alvo do arco: nem todo NPC tem chestPos (mobs, baús que quebram). Sem isto o arremesso quebrava no
+// meio e deixava uma pedra parada no ar a cada clique (dono, 2026-12-22: "a pedra se multiplica no ar")
+const chestY = (o) => (o.chestPos ? o.chestPos().y : (o.pos.y || 0) + 1);
+
 export class Projectiles {
   // o modelo de um projétil avulso (cenas que montam o próprio voo, como a Vigília em equipe)
   visual(name, color, ability) {
@@ -730,7 +746,7 @@ export class Projectiles {
       let dy = 0;
       if (opp) {
         dist = Math.min(ability.range, Math.hypot(opp.pos.x - origin.x, opp.pos.z - origin.z));
-        dy = (ability.lobTo === 'feet' ? opp.pos.y + 0.15 : opp.chestPos().y) - origin.y; // (campo com morros: os pés de verdade)
+        dy = (ability.lobTo === 'feet' ? opp.pos.y + 0.15 : chestY(opp)) - origin.y; // (campo com morros: os pés de verdade)
       }
       const t = Math.max(0.25, dist / ability.speed);
       p.vel = flat.multiplyScalar(dist / t);
@@ -955,7 +971,20 @@ export class Projectiles {
         let dead = false;
         const target = w.opponentOf(p.owner);
         if (a.trail) w.fx.burst(p.pos, { count: 1, color: a.trail, kind: 'smoke', speed: 0.2, life: 0.4, size: 0.25 });
-        if (target && target.state !== 'ko' && !target.isInvulnerable() && target.hitTestPoint(p.pos, a.radius)) {
+        // os mobs do Outro Lado (o arco só via o adversário: a pedra e o machado atravessavam as criaturas)
+        const npc = w.npcs.find((n) => n.alive && n.owner !== p.owner && n.hitTest && n.hitTest(p.pos, a.radius));
+        if (npc) {
+          if (a.explode) this.explode(p);
+          else {
+            const nd = npcDamage(p.owner, a.damage, a.kind || 'ranged');
+            npc.hitBy(p.owner, nd, { kind: 'ranged' });
+            if (p.owner && p.owner.pveMods && p.owner.pveMods.onNpcHit) p.owner.pveMods.onNpcHit(npc, nd, a.kind || 'ranged');
+            w.fx.impact(p.pos.clone(), a.color ?? 0xffffff, a.impactScale || 1);
+            if (a.hitSound) w.audio.play(a.hitSound, { volume: 0.8 });
+            this.applyOnHitNpc(p, npc);
+          }
+          dead = true;
+        } else if (target && target.state !== 'ko' && !target.isInvulnerable() && target.hitTestPoint(p.pos, a.radius)) {
           if (a.explode) this.explode(p);
           else {
             const res = applyHit(w, p.owner, target, {

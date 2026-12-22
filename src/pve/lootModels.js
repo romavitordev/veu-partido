@@ -58,7 +58,7 @@ export function pickupModel(kind) {
   } else if (kind === 'xp') {
     // a EXPERIÊNCIA: três cristais azuis facetados (o do meio maior)
     const geo = once('g:shard', () => new THREE.OctahedronGeometry(0.1, 0));
-    const mat = toon('xp', { color: 0x6ad1ff, emissive: 0x1a6ab0, emissiveIntensity: 0.8, flatShading: true });
+    const mat = toon('xp', { color: 0x6ad1ff, emissive: 0x1a6ab0, emissiveIntensity: 0.8 });
     for (const [x, y, s, r] of [[0, 0.02, 1.25, 0], [-0.1, -0.06, 0.75, 0.35], [0.1, -0.07, 0.7, -0.4]]) {
       const m = sharedMesh(geo, mat);
       m.scale.set(s, s * 1.9, s);
@@ -83,7 +83,7 @@ export function pickupModel(kind) {
     const h = sharedMesh(bar, basic('sigil', {}));
     h.position.set(0, 0.12, 0.16);
     h.rotation.z = Math.PI / 2;
-    const gem = sharedMesh(once('g:gem', () => new THREE.OctahedronGeometry(0.075, 0)), toon('gem', { color: 0x7affc8, emissive: 0x1a9a70, emissiveIntensity: 0.9, flatShading: true }));
+    const gem = sharedMesh(once('g:gem', () => new THREE.OctahedronGeometry(0.075, 0)), toon('gem', { color: 0x7affc8, emissive: 0x1a9a70, emissiveIntensity: 0.9 }));
     gem.scale.y = 1.7;
     gem.position.y = 0.34;
     const body = new THREE.Group();

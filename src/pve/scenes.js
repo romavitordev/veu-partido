@@ -25,6 +25,7 @@ export const SPEAKERS = {
   taverneiro: { name: 'npc.taverneiro', color: '#e0a060' }, // retrato do taverneiro.glb (pve/flow.js)
   // o PORTEIRO nas Minas (pve/minas.js): a verdade depois da luta e as dicas do enigma (retrato do porteiro.glb, pve/flow.js)
   porteiro: { name: 'npc.porteiro', color: '#9ad8b0' },
+  porta: { name: 'npc.porta', color: '#6dff9a' }, // a voz robótica do painel (pve/minasCenas.js doorScene)
   // o THIAGO, o companheiro da fase (pve/thiago.js): fala nas conversas da fase inteira (dono, 2026-12-18: "Thiago tem
   // que ter fala nos dialogos tambem") e na escolha do Símbolo. No coop em rede ele não anda junto: Dungeon.startScene tira
   thiago: { name: 'npc.thiago', color: '#e0b84a' },
@@ -288,6 +289,7 @@ export const SCENES = [
   { id: 'santo_berco_bunker_fita_amarela', dungeon: 'santo_berco', after: { kind: 'sb3', count: 42 }, lines: [
     { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.1' },
     { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.2' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_amarela.3' },
   ] },
   { id: 'santo_berco_bunker_fita_vermelha', dungeon: 'santo_berco', after: { kind: 'sb3', count: 43 }, lines: [
     { who: 'eva', key: 'scene.santo_berco_bunker_fita_vermelha.1' },
@@ -296,7 +298,9 @@ export const SCENES = [
   { id: 'santo_berco_bunker_fita_azul', dungeon: 'santo_berco', after: { kind: 'sb3', count: 44 }, lines: [
     { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.1' },
     { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.2' },
-    { who: 'player', key: 'scene.santo_berco_bunker_fita_azul.3' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.3' },
+    { who: 'eva', key: 'scene.santo_berco_bunker_fita_azul.4' },
+    { who: 'player', key: 'scene.santo_berco_bunker_fita_azul.5' },
   ] },
   { id: 'santo_berco_bunker_diario', dungeon: 'santo_berco', after: { kind: 'sb3', count: 45 }, lines: [
     { who: 'diario', key: 'scene.santo_berco_bunker_diario.1' },

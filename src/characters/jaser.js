@@ -184,23 +184,12 @@ export default {
   special: {
     name: 'Esse Final... Mais Uma Vez',
     banner: 'Esse final... mais uma vez...',
-    type: 'cinematicCombo',
+    type: 'dejaVu', // specials/proprios.js
+    note: 'postura: quem atacar é pego antes; a cena se repete e o alvo recebe 10% mais dano por 3,5 s',
     energyCost: 50,
     cooldown: 14,
     color: GREEN,
     sound: 'specialStart',
-    prepare: { anim: 'counter_stance', time: 0.45 },
-    dash: { speed: 24, maxTime: 0.5, contact: 2.0 },
-    standOff: 1.5,
-    hits: [
-      { t: 0.25, anim: 'slash_h', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.04 },
-      { t: 0.6, anim: 'slash_h_back', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.04 },
-      { t: 0.95, anim: 'slash_h', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.04, call: 'DE NOVO' },
-      { t: 1.3, anim: 'thrust', dur: 0.34, share: 0.16, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.08 },
-      { t: 1.9, anim: 'iai_slash', dur: 0.5, share: 0.42, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'E eu me lembro de todas as vezes.' },
-    ],
-    bannerAt: 0.2,
-    length: 2.9,
   },
 
   // ISSO NUNCA ACONTECE! (cânone: o medo que ele sente pela primeira vez ao ver a Mia e o Outro Final que vem dele):

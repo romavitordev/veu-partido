@@ -18,6 +18,8 @@ import fergusAssombracao from './forms/fergus_assombracao.js';
 import marbanTuatha from './forms/marban_tuatha.js';
 import aedAssombracao from './forms/aed_assombracao.js';
 import jaserDesassombrado from './forms/jaser_desassombrado.js';
+import diaboTrono from './forms/diabo.js';
+import oDiabo from './o_diabo.js';
 import bran from './bran.js';
 import mael from './mael.js';
 import gwayne from './gwayne.js';
@@ -60,6 +62,9 @@ const skin = (base, form) => ({
   melee: copyMelee(base.melee), // cópia própria: o ritmo de ataque (applyAttackSpeed) não pode escalar os golpes duas vezes
   info: { ...base.info, identity: `Skin: ${form.name.split('—').pop().trim()} (o kit é o do personagem; na Transformação, o da forma)` },
 });
+// O PORTADOR DO TRONO (dono, 2026-12-22: "dois personagens no mesmo, o mesmo kit, mas skins e nomes distintos"): o
+// Diabo e o Juan no Trono são a mesma Relíquia de Sangue. O kit, a vida e o balanço são os de o_diabo.js
+export const portadorTronoVersao = { ...skin(oDiabo, diaboTrono), portrait: { zoom: 1.75 } };
 export const branInquebravelVersao = skin(bran, branInquebravel);
 export const maelHeroiVersao = skin(mael, maelHeroi);
 export const gwayneMortoVersao = skin(gwayne, gwayneMorto);

@@ -204,24 +204,13 @@ export default {
   special: {
     name: 'O Segredo das Minas',
     banner: 'Ninguém sai daqui contando do meu santo.',
-    type: 'cinematicCombo',
+    type: 'cristalNegro', // specials/proprios.js
+    note: 'arrasta até o Cristal Negro: tira 15 de sanidade e deixa o alvo 25% mais lento por 3 s',
+    physical: true,
     energyCost: 50,
     cooldown: 14,
     color: RED,
     sound: 'specialStart',
-    physical: true,
-    prepare: { anim: 'taunt_roar', time: 0.5 },
-    dash: { speed: 19, maxTime: 0.55, contact: 2.2 },
-    standOff: 1.7,
-    hits: [
-      { t: 0.6, anim: 'shoulder_bash', dur: 0.36, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', victimAnim: 'stagger', push: 0.08 },
-      { t: 1.05, anim: 'hammer_h', dur: 0.42, share: 0.18, fx: { kind: 'smash' }, sound: 'axeHit', push: 0.08 },
-      { t: 1.5, anim: 'hammer_diag', dur: 0.46, share: 0.2, fx: { kind: 'smash', flip: true }, sound: 'axeHit', push: 0.08, shout: 'CADÊ A GRAÇA AGORA?' },
-      { t: 2.2, anim: 'hammer_heavy', dur: 0.7, share: 0.48, fx: { kind: 'smash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, call: 'MEU SANTO!' },
-    ],
-    bannerAt: 0.2,
-    length: 3.2,
-    endReaction: { knockback: 5, lowLaunch: true },
   },
 
   // FÚRIA (cânone: some a graça e vem a fúria quando o segredo é ameaçado)

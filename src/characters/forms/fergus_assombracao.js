@@ -78,7 +78,7 @@ export default {
       strike: { range: 2.1, damage: 32, anim: 'slash_h' },
     },
   ],
-  special: { ...base.special, name: 'O Último Escudo', banner: 'Eu ainda te protejo, Bran.', color: GHOST },
+  special: { ...base.special, name: 'O Último Escudo', banner: 'Eu ainda te protejo, Bran.', color: GHOST, sozinho: true, note: 'levanta o escudo: quem atacar tem o golpe devolvido; o irmão não vem' },
   awakening: null,
   passives: [{ type: 'thickSkin', knockback: 0.85, chip: 0.5, guard: 0.7 }],
 };

@@ -14,6 +14,7 @@ import { chargeBar } from '../fx/chargeBar.js';
 import { startSelfHarmTrance } from './selfHarm.js';
 import { swapFace } from './specials/maskTransform.js';
 import { DanteClone, CLONE, BloodZombie, InterfloradoNest } from './npcs.js';
+import { FelinoBeast, AraraBeast } from './sertaoBeasts.js';
 
 // ARMA AMALDIÇOADA: o que cada elemento faz nos golpes (lido em damage.js) e as cores
 export const CURSE_ELEMENTS = {
@@ -3899,7 +3900,7 @@ Object.assign(ABILITY_TYPES, {
 
   summonBlood: {
     start(f, a, world) {
-      if (world.npcs.some((n) => n.alive && n.owner === f && n instanceof BloodZombie)) { f.notify('A HORDA JÁ ESTÁ EM CAMPO'); return null; }
+      if (world.npcs.some((n) => n.alive && n.owner === f && n.bloodHorde)) { f.notify('A HORDA JÁ ESTÁ EM CAMPO'); return null; }
       const opp = f.opponent;
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
@@ -3919,7 +3920,11 @@ Object.assign(ABILITY_TYPES, {
           const spot = findFreeSpotNear(world.arena, want.x, want.z, { radius: strong ? 0.8 : 0.55, others: taken }) || want;
           taken.push({ x: spot.x, z: spot.z, r: strong ? 0.8 : 0.55 });
           world.fx.burst(new THREE.Vector3(spot.x, 0.4, spot.z), { count: strong ? 50 : 30, color: 0x9a0010, speed: 4, up: 4, life: 0.7, size: 0.22, gravity: 8 });
-          world.addNpc(new BloodZombie(f, world, new THREE.Vector3(spot.x, 0, spot.z), { duration: a.duration, strong }));
+          const at = new THREE.Vector3(spot.x, 0, spot.z);
+          const beast = kind === 'felino' ? new FelinoBeast(f, world, at, { duration: a.duration })
+            : kind === 'arara' ? new AraraBeast(f, world, at, { duration: a.duration }) : new BloodZombie(f, world, at, { duration: a.duration, strong });
+          beast.bloodHorde = true;
+          world.addNpc(beast);
           addBloodPool(world, f, spot.x, spot.z, { radius: strong ? 1.5 : 1.1, life: a.duration }); // poça de onde ele sobe
         });
         f.notify(horde.includes('strong') ? 'SENHOR DO SANGUE — A HORDA E O BRUTO' : `SENHOR DO SANGUE ×${horde.length}`, true);

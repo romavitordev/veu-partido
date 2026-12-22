@@ -5,7 +5,7 @@
 // Limites (PROPOSTA, não medido jogando): os baús depois do nível 2 dão melhorias e só viram moedas quando a build está
 // cheia (aqui contam 0); a escolha "moedas ou vida" da recompensa conta como moedas; sem a Ganância da Aghata.
 //   node tools/pve-economy.mjs [tentativas=4000] [dungeons por tentativa=3]
-import { DUNGEONS, PVE_DIFFICULTIES, rollRouteLength, rollExits, rollLock, chestChance } from '../src/pve/dungeons.js';
+import { DUNGEONS, PVE_DIFFICULTIES, wavePlan, rollRouteLength, rollExits, rollLock, chestChance } from '../src/pve/dungeons.js';
 import { rollLoot } from '../src/pve/unlocks.js';
 import { chestCount } from '../src/pve/upgrades.js';
 import { bossBounty, RARITY_INFO, SPIN_PRICE } from '../src/pve/economy.js';
@@ -16,8 +16,13 @@ const rnd = Math.random;
 const coinsOf = (r) => (r && r.kind === 'coins' ? r.amount : 0);
 
 // moedas de UMA dungeon na profundidade `depth` (antes de multiplicar pela dificuldade)
-function oneDungeon(D, depth, diff) {
+function oneDungeon(D, depth, diff, dk) {
   let coins = 0;
+  // as fases de ONDAS: cada mob das ondas solta o seu drop (antes esta conta não os via, e as ondas pareciam pagar 1/10)
+  for (const w of wavePlan(D, dk)) {
+    const mobs = Object.values(w.foes || {}).reduce((a, b) => a + b, 0);
+    for (let i = 0; i < mobs; i++) coins += coinsOf(rollLoot('monster', rnd, depth, diff.drop));
+  }
   const total = rollRouteLength(D, depth, rnd);
   let cur = D.start;
   let via = null;
@@ -51,7 +56,9 @@ function oneDungeon(D, depth, diff) {
   }
   const extra = D.chests && D.chests.coinsBoss ? Math.round(D.chests.coinsBoss * (1 + 0.25 * (depth - 1))) : 0;
   const drops = Math.round(coins * (diff.coin ?? 1));
-  const boss = Math.round((bossBounty(depth) + extra) * (diff.coin ?? 1));
+  // Santo Berço paga também na passagem de cada parte (Fazenda → vila, Minas → bunker, bunker → Labirinto)
+  const parts = Object.values(D.partBounty || {}).reduce((a, b) => a + b, 0);
+  const boss = Math.round((bossBounty(depth) * (1 + parts) + extra) * (diff.coin ?? 1));
   return { drops, boss };
 }
 
@@ -63,13 +70,13 @@ for (const [dk, diff] of Object.entries(PVE_DIFFICULTIES)) {
   const per = {};
   for (const id of ids) {
     let d = 0, b = 0;
-    for (let k = 0; k < RUNS; k++) { const r = oneDungeon(DUNGEONS[id], 1, diff); d += r.drops; b += r.boss; }
+    for (let k = 0; k < RUNS; k++) { const r = oneDungeon(DUNGEONS[id], 1, diff, dk); d += r.drops; b += r.boss; }
     per[id] = { d: d / RUNS, b: b / RUNS };
   }
   // uma tentativa: dungeons sorteadas, profundidade 1..PER_ATTEMPT
   let att = 0;
   for (let k = 0; k < RUNS; k++) for (let depth = 1; depth <= PER_ATTEMPT; depth++) {
-    const r = oneDungeon(DUNGEONS[ids[Math.floor(rnd() * ids.length)]], depth, diff);
+    const r = oneDungeon(DUNGEONS[ids[Math.floor(rnd() * ids.length)]], depth, diff, dk);
     att += r.drops + r.boss;
   }
   att /= RUNS;

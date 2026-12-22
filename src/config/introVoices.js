@@ -786,6 +786,18 @@ export const VOICES = {
     },
   },
   // SANTO BERÇO (2026-12-18). Thiago: o jornalista gentil e seguro que vai na frente (Lábia Confiante)
+  liz: {
+    open: {
+      ally: (o) => `Mostra as mãos, ${o.name}. Sem tremor. Ótimo, dá para começar.`,
+      rival: (o) => `${o.group}. Eu já limpei a sujeira de vocês antes, ${o.name}.`,
+      any: [(o) => `Bota gasta de um lado, ${o.name}. Você protege o joelho direito. Obrigada pela pista.`, (o) => `Webber, perícia. Não toca em nada, ${o.name}. Principalmente em mim.`],
+    },
+    reply: {
+      ally: (o) => `Se doer, avisa, ${o.name}. Fingir que não dói atrapalha o meu trabalho.`,
+      rival: (o) => `Guarda o discurso, ${o.name}. ${o.group} sempre deixa prova.`,
+      any: [(o) => `Terminou, ${o.name}? Eu já terminei de olhar.`, (o) => `Eu fiquei vinte e dois anos parada, ${o.name}. Paciência eu tenho.`],
+    },
+  },
   thiago: {
     open: {
       ally: (o) => `${o.name}, você tá pronto pra isso. Eu sei reconhecer gente boa. Vamos?`,

@@ -1,5 +1,17 @@
 # Registro administrativo de alterações
 
+## v7.6.0 — A Voz do Bunker
+
+- Lançada em 2026-12-22. Pedidos do dono depois da v7.5.0: a pedra multiplicada, Liz jogável, cenas e vozes de Santo Berço, porão refeito, O Diabo/Portador como duas skins, Espreitador e Carniçal, especiais próprios, melhorias em outras fases. Lançada com o dono ausente, a pedido dele.
+- Especiais (PROPOSTA): `src/combat/specials/cenaPropria.js` (base: aberturas rush/cast/zone/stance, passos no tempo, limpeza automática), `proprios.js` e `propriosVigilia.js`; auditoria em `src/dev/specials.js` (acertar, esquivar, atacar, defender).
+- Liz: `liz.js`, `char_liz.py`, `lizProps.js` (as foices estavam viradas para trás), `victoryLiz.js`. Só a versão de Santo Berço; Iniciação (jaleco) e Desconjuração ficam no TODO.
+- Vozes: `tools/voices.mjs` gera `public/voices` (6,4 MB); `src/audio/voices.js`. As três fitas (`tools/fitas`) são as gravações originais publicadas na wiki da série, com crédito na página Sobre; a licença delas não está escrita em lugar nenhum. Ver docs/VOZES.md.
+- Torre: `arena_torre.py` refeito (570 KB → 5,5 MB), luz ambiente dobrada. `src/dev/rooms.js` fotografa as salas e confere se dá para chegar a cada porta, baú e gaveta (as 14 passam). `arena_lib.finalize` faz o UV direto na malha: de mais de 20 minutos para menos de 1.
+- Economia: `tools/pve-economy.mjs` não contava os mobs das ondas; contando, as fases rendem parecido. `partBounty` em `dungeons.js` paga Santo Berço por parte (PROPOSTA).
+- Balanço medido em CPU × CPU (cerca de 51 lutas por personagem, margem de ±7 pontos): O Diabo e o Portador 41% (eram 83 a 88% com o kit novo), Liz 60%, Carina 60% (era 77%), Bran 51% (era 22%), Fergus 51% (era 31%), Jaser Desassombrado 54% (era 73%), Jaser 57%, Doutor 62%, Damir 49%, Minerador 44%, Marban 43%, Thiago 43%. Artemis (65%) e Aed (entre 34% e 71%) levaram um último ajuste sem nova medição.
+- Testado por roteiro (`src/dev/santoBerco.js`): Fazenda → vila → Minas → bunker → Labirinto com as moedas de cada parte, e a luta do Minerador da traição à morte, com a fúria. `src/dev/smoke.js`: as sete fases e uma luta sem erro. Não testado: dois controles de verdade e online entre dois computadores.
+- Corrigido na revisão: a entrada no bunker esperava o download do cenário também no online, o que separaria as duas partidas; agora entra no mesmo quadro nos dois, como a vila.
+
 ## v7.5.0 — O Celeiro e o Preço do Símbolo
 
 - Lançada em 2026-12-22. Pedido do dono depois da v7.4.0: "teste tudo e corrija" (4 bugs) e as frentes que sobravam de Santo Berço (Símbolo, celeiro, Explorar, Minerador em fúria).

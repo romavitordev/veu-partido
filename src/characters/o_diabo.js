@@ -16,7 +16,7 @@ export default {
   color: '#a01818',
   origin: 'Relíquias', // a Relíquia de Sangue (2026-10-27: Portadores ≠ Relíquias)
   info: {
-    weapon: 'Quatro braços com garras',
+    weapon: 'Garras amaldiçoadas',
     style: 'Garras em sequência, lanças e poças de sangue, a horda de Zumbis de Sangue e o Pacto',
     identity: 'O Portador da Relíquia de Sangue: regenera, bebe o sangue derramado e oferece pactos',
     tagline: 'Eu vim te oferecer um pacto.',
@@ -34,8 +34,8 @@ export default {
   // Senhor do Sangue: o Diabo comum chama MENOS zumbis e só os PEQUENOS; o grande vem só com a transformação
   abilities: kit.abilities.map((a) => (a.id !== 'senhorSangue' ? a : {
     ...a,
-    description: 'Abre poças de sangue perto do adversário e delas sobem 1 ou 2 Zumbis de Sangue PEQUENOS que lutam pelo Diabo por 12 s. Transformado (Portador do Trono), o Zumbi GRANDE vem junto.',
-    hordes: [['weak'], ['weak', 'weak']],
+    description: 'Abre poças de sangue perto do adversário e delas sobe uma criatura de Sangue à escolha dele, que luta pelo Diabo por 12 s: 1 ou 2 Zumbis de Sangue pequenos, um Felino Devorado ou uma Arara Devorada. Transformado, o Zumbi GRANDE vem junto.',
+    hordes: [['weak'], ['weak', 'weak'], ['felino'], ['arara', 'weak']],
   })),
   // TRANSFORMAÇÃO (Barra cheia + vida baixa, segurando △): RENASCIMENTO — o Trono do Diabo sobe do sangue, ele senta e
   // vira O PORTADOR DO TRONO até o fim do round (quatro braços, asas de braços, a Coroa de Espinhos; +300 de vida)

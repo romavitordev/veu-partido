@@ -221,24 +221,13 @@ export default {
   special: {
     name: 'Até o Amanhecer',
     banner: 'Eu preciso voltar, mais uma vez.',
-    type: 'cinematicCombo',
+    type: 'ateAmanhecer', // specials/propriosVigilia.js
+    note: 'três azagaias prendem o alvo; depois ele recebe 15% menos dano por 4 s',
+    damage: 250,
     energyCost: 50,
     cooldown: 14,
-    damage: 250,
     color: NIGHT,
     sound: 'specialStart',
-    prepare: { anim: 'block_spear', time: 0.45 },
-    dash: { speed: 22, maxTime: 0.55, contact: 2.1, anim: 'shoulder_charge' },
-    hits: [
-      { t: 0.1, anim: 'shoulder_bash', dur: 0.32, share: 0.12, fx: { kind: 'punch' }, sound: 'heavyPunch', shout: 'NINGUÉM PASSA' },
-      { t: 0.45, anim: 'spear_thrust', dur: 0.26, share: 0.1, fx: { kind: 'stab' }, sound: 'bladeHit' },
-      { t: 0.72, anim: 'spear_thrust', dur: 0.26, share: 0.1, fx: { kind: 'stab' }, sound: 'bladeHit' },
-      { t: 1.0, anim: 'spear_over', dur: 0.36, share: 0.14, fx: { kind: 'stab' }, sound: 'bladeHit', quake: true },
-      { t: 1.45, anim: 'spear_sweep', dur: 0.4, share: 0.16, fx: { kind: 'slash', wide: true, color: 0xc8c4c0 }, sound: 'swing' },
-      { t: 2.05, anim: 'spear_lunge', dur: 0.6, share: 0.38, fx: { kind: 'stab', big: true, color: 0xffe0a0 }, sound: 'slashFinal', final: true, call: 'ATÉ O AMANHECER', quake: 0xffd890 },
-    ],
-    bannerAt: 0.1,
-    length: 2.9,
   },
 
   // O INQUEBRÁVEL (o apelido; PROPOSTA: a fantasia de corvo do Samhain como Transformação): põe a máscara de crânio de

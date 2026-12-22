@@ -195,23 +195,12 @@ export default {
   special: {
     name: 'Cuidado, Bran!',
     banner: 'Cuidado, Bran!',
-    type: 'cinematicCombo',
+    type: 'cuidadoBran', // specials/propriosVigilia.js
+    note: 'levanta o escudo: quem atacar tem o golpe devolvido; o Bran entra na cena',
     energyCost: 50,
     cooldown: 14,
     color: SKY,
     sound: 'specialStart',
-    prepare: { anim: 'block', time: 0.35 },
-    dash: { speed: 24, maxTime: 0.5, contact: 1.8 },
-    standOff: 1.3,
-    hits: [
-      { t: 0.2, anim: 'shoulder_bash', dur: 0.36, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', call: 'NO ESCUDO', victimAnim: 'stagger', push: 0.06 },
-      { t: 0.6, anim: 'slash_h', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 0.92, anim: 'slash_h_back', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 1.25, anim: 'hook_l', dur: 0.34, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', push: 0.1 },
-      { t: 1.8, anim: 'thrust', dur: 0.45, share: 0.44, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'EU SEGURO, IRMÃO!' },
-    ],
-    bannerAt: 0.15,
-    length: 2.6,
   },
 
   // A ASSOMBRAÇÃO DE FERGUS (a arte da wiki é cânone; virar Transformação é PROPOSTA): morreu no ep. 3 protegendo o

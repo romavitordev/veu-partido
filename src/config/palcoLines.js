@@ -67,6 +67,7 @@ export const PALCO_LINES = {
     amphitruo: ['Eu de toga! Que elegância a minha. Plateia, aplaudam a mim.'],
     carnical: ['Uma criatura de Lodo no meu palco! Alguém limpa o chão depois.'],
     thiago: ['Um jornalista no meu palco! Anota aí: o apresentador é LINDO. Fritz, né? Que sobrenome familiar...'],
+    liz: ['Uma perita no meu palco! Não procura digital, querida, as minhas estão em TUDO.'],
     minerador: ['Um comediante! Enfim um colega! Plateia, finjam que a da toupeira tem graça.'],
     doutor: ['Tem um médico na plateia? Ah, no PALCO! Doutor, eu tenho uma dor bem aqui... no aplauso.'],
     porteiro: ['O porteiro de Santo Berço! Quem ficou cuidando da porta? Ninguém? EXCELENTE.'],

@@ -180,25 +180,13 @@ export default {
   special: {
     name: 'Procedimento de Emergência',
     banner: 'Fica quieto. Isso vai doer em você.',
-    type: 'cinematicCombo',
+    type: 'procedimento', // specials/proprios.js
+    note: 'bate nos três pontos que doem e os cristais curam 5% da vida dele',
+    physical: true,
     energyCost: 50,
     cooldown: 14,
     color: GREEN,
     sound: 'specialStart',
-    physical: true,
-    prepare: { anim: 'point', time: 0.45 },
-    dash: { speed: 21, maxTime: 0.52, contact: 1.8 },
-    standOff: 1.15,
-    hits: [
-      { t: 0.45, anim: 'jab', dur: 0.28, share: 0.1, fx: { kind: 'punch' }, sound: 'punch', victimAnim: 'stagger', push: 0.04, shout: 'DÓI AQUI?' },
-      { t: 0.8, anim: 'cross', dur: 0.3, share: 0.12, fx: { kind: 'punch' }, sound: 'punch', push: 0.04 },
-      { t: 1.15, anim: 'hook_l', dur: 0.32, share: 0.14, fx: { kind: 'punch', flip: true }, sound: 'heavyPunch', push: 0.04, shout: 'E AQUI?' },
-      { t: 1.55, anim: 'headbutt', dur: 0.42, share: 0.18, fx: { kind: 'punch', big: true }, sound: 'heavyPunch', victimAnim: 'stagger', push: 0.05 },
-      { t: 2.2, anim: 'uppercut', dur: 0.56, share: 0.46, fx: { kind: 'smash', big: true, color: GREEN }, sound: 'slashFinal', closeIn: true, final: true, call: 'ALTA!' },
-    ],
-    bannerAt: 0.2,
-    length: 3.0,
-    endReaction: { knockback: 4, lowLaunch: true },
   },
 
   // INSANIDADE MOMENTÂNEA (cânone, ep. 16: o que o Santo fez com ele no fim)

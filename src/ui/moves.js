@@ -58,6 +58,8 @@ export function moveListHTML(c) {
     if (p.type === 'meleeDrain') html += row('Passiva', 'Cura que cobra sanidade', 'o físico tira X de vida; o inimigo recupera Y (Y < X) e perde Y × 1,5 de sanidade (energia)');
     if (p.type === 'backstab') html += row('Passiva', 'Golpe pelas costas', `+${Math.round((p.mult - 1) * 100)}% de dano`);
     if (p.type === 'decepar') html += row('Passiva', 'Decepar', `finalizador +${Math.round((p.mult - 1) * 100)}% em quem está com menos de ${p.threshold * 100}% de vida`);
+    if (p.type === 'cursedClaws') html += row('Passiva', 'Amaldiçoar Arma', `as veias dele amaldiçoam as garras: com ${p.hits.join(', ')} golpes acertados, +${Math.round(p.mult * 100)}% de dano físico cada, até o fim do round`);
+    if (p.type === 'hatesElement') html += row('Passiva', 'Decepar Máscara', `+${Math.round((p.mult - 1) * 100)}% de dano em quem é de ${p.element === 'conhecimento' ? 'Conhecimento' : p.element}`);
     if (p.type === 'resistant') html += row('Passiva', 'Resistente', `-${Math.round((1 - p.mult) * 100)}% de dano físico recebido`);
     if (p.type === 'macabreId') html += row('Passiva', 'Identificação Macabra', 'Não perde o rastro de quem fica furtivo e vê o sigilo de Sangue debaixo do verdadeiro no meio de clones e ilusões');
     if (p.type === 'bloodNecklace') html += row('Passiva', 'Colar Banhado em Sangue', `-${Math.round((1 - p.resist) * 100)}% de dano de Sangue, rituais de Sangue +${Math.round(((p.ritualMult ?? 1) - 1) * 100)}% e sangramento ${Math.round((p.bleedMult - 1) * 100)}% mais forte`);
@@ -108,7 +110,7 @@ export function specialSummary(c) {
       if (sp.ranged) parts.push(`□ passa a ser ${sp.ranged.name}`);
       return `desperta até o fim do round: ${parts.join(', ')}`;
     }
-    default: return `${sp.damage ?? COMBAT.specialDamage} de dano`;
+    default: return `${sp.damage ?? COMBAT.specialDamage} de dano${sp.note ? `; ${sp.note}` : ''}`;
   }
 }
 
@@ -123,7 +125,7 @@ export function specialBlurb(c) {
 }
 
 // os nomes das passivas (a lista de comandos detalha; a ficha só nomeia)
-const PASSIVE_NAMES = { meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', cursedBlade: 'Lâmina Maldita', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor', cursedBlessing: 'Bênção Maldita Discente', immortality: 'Imortalidade', stigma: 'O Estigma' };
+const PASSIVE_NAMES = { meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', cursedClaws: 'Amaldiçoar Arma', hatesElement: 'Decepar Máscara', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', cursedBlade: 'Lâmina Maldita', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor', cursedBlessing: 'Bênção Maldita Discente', immortality: 'Imortalidade', stigma: 'O Estigma' };
 export function passiveNames(c) {
   return (c.passives || []).map((p) => p.name || PASSIVE_NAMES[p.type]).filter(Boolean);
 }

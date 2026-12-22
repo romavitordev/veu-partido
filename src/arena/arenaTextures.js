@@ -77,6 +77,56 @@ function flyers(titles) {
   });
 }
 
+// ---- Torre da TV Varminho
+function dirtSpot(g, x, y, r, rgb, a) {
+  const gr = g.createRadialGradient(x, y, 0, x, y, r);
+  gr.addColorStop(0, `rgba(${rgb},${a})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+function torreWall(g, s, { base, fine, seam, stain, stripes }) {
+  g.fillStyle = base; g.fillRect(0, 0, s, s);
+  for (let x = 0; x < s; x += stripes ? 6 : 3) {
+    g.globalAlpha = stripes ? rnd(0.25, 0.55) : rnd(0.05, 0.22);
+    g.fillStyle = fine[(x / 6 | 0) % 2]; g.fillRect(x, 0, stripes ? 3 : 2, s);
+  }
+  g.globalAlpha = 1;
+  noise(g, s, fine, 5000, [1, 3], 0.3);
+  // emendas do papel: a sombra e, em alguns trechos, a ponta descolada
+  for (const x of [0, s / 2]) {
+    g.fillStyle = seam; g.fillRect(x, 0, 1.6, s);
+    for (let i = 0; i < 2; i++) { const y = rnd(0, s - 80); g.fillStyle = seam; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + rnd(5, 12), y + 30, x, y + rnd(50, 80)); g.fill(); }
+  }
+  for (let i = 0; i < 7; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(30, 95), stain, 0.26);
+  for (let i = 0; i < 10; i++) { const x = rnd(0, s); const h = rnd(50, 210); const y = rnd(0, s - h); const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, `rgba(${stain},0.3)`); gr.addColorStop(1, `rgba(${stain},0)`); g.fillStyle = gr; g.fillRect(x, y, rnd(2, 9), h); }
+}
+function torreCarpet(g, s, base, tones, tiles) {
+  g.fillStyle = base; g.fillRect(0, 0, s, s);
+  noise(g, s, tones, 26000, [1, 3], 0.55);
+  if (tiles) { g.fillStyle = 'rgba(0,0,0,0.09)'; g.fillRect(0, 0, s / 2, s / 2); g.fillRect(s / 2, s / 2, s / 2, s / 2); g.fillStyle = 'rgba(0,0,0,0.3)'; for (const k of [0, s / 2]) { g.fillRect(k, 0, 1.5, s); g.fillRect(0, k, s, 1.5); } }
+  for (let i = 0; i < 9; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(20, 80), '14,12,6', 0.26);
+}
+function torreMetal(g, s, base) {
+  g.fillStyle = base; g.fillRect(0, 0, s, s);
+  for (let y = 0; y < s; y += 2) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${rnd(0.02, 0.07)})`; g.fillRect(0, y, s, 1); }
+  noise(g, s, ['#3a3a38', '#b0b2aa'], 900, [1, 3], 0.3);
+  g.lineWidth = 1;
+  for (let i = 0; i < 16; i++) { g.strokeStyle = 'rgba(30,28,24,0.3)'; const x = rnd(0, s); const y = rnd(0, s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-24, 24), y + rnd(-10, 10)); g.stroke(); }
+  for (let i = 0; i < 5; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(8, 24), '96,54,24', 0.32);
+}
+function torreScreen(bg, rgb, glow) {
+  const t = tex(128, 0.44, (g, s) => {
+    g.fillStyle = bg; g.fillRect(0, 0, s, s);
+    dirtSpot(g, s / 2, s / 2, s * 0.62, rgb, 0.55);
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${rgb},${rnd(0, 0.3)})`; g.fillRect(rnd(0, s), rnd(0, s), rnd(1, 4), 1); }
+    g.strokeStyle = `rgba(${rgb},0.95)`; g.lineWidth = 3;
+    g.beginPath(); g.arc(s / 2, s / 2, 24, 0, 6.28); g.stroke();
+    g.beginPath(); for (let k = 0; k < 4; k++) { const a = -Math.PI / 2 + k * 2.0944; g[k ? 'lineTo' : 'moveTo'](s / 2 + Math.cos(a) * 24, s / 2 + Math.sin(a) * 24); } g.stroke();
+    g.fillStyle = 'rgba(0,0,0,0.28)'; for (let y = 0; y < s; y += 3) g.fillRect(0, y, s, 1);
+  }, { roughness: 0.3, glow });
+  t.map.offset.set(0.5, 0.5); // o UV em cubo nasce no centro da tela
+  return t;
+}
+
 export const ARENA_TEXTURES = {
   // ---------------- comuns
   grass_dry: () => tex(256, 3, (g, s) => {
@@ -883,6 +933,86 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#5a3a26'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#8a4a20', '#2a1a10', '#6a5a4a'], 3000, [1, 4], 0.55);
   }, { roughness: 0.8 }),
+
+  // ---------------- Torre da TV Varminho (v7.6.0): os nomes são os materiais de tools/blender/arena_torre.py
+  // papel de parede bege de escritório dos anos 90: textura fina, emendas a cada 1,2 m, manchas e desbotado
+  wall_torre: () => tex(512, 2.4, (g, s) => torreWall(g, s, { base: '#a39778', fine: ['#8f8366', '#b5a98a'], seam: 'rgba(60,48,30,0.45)', stain: '70,52,26' }), { roughness: 0.95 }),
+  wall_torre_dark: () => tex(512, 2.4, (g, s) => torreWall(g, s, { base: '#43443f', fine: ['#35362f', '#53544c'], seam: 'rgba(8,8,6,0.6)', stain: '10,10,8' }), { roughness: 0.95 }),
+  // os Becos: papel listrado amarelo-esverdeado (ep. 7, 1h47)
+  wall_becos: () => tex(512, 2.4, (g, s) => torreWall(g, s, { base: '#aeae78', fine: ['#9c9c66', '#bebe8c'], seam: 'rgba(70,70,36,0.55)', stain: '80,74,30', stripes: true }), { roughness: 0.95 }),
+  // o 4º andar tomado: a parede verde com infiltração e veios de gosma
+  wall_lab_verde: () => tex(512, 2.4, (g, s) => {
+    torreWall(g, s, { base: '#33502f', fine: ['#26401f', '#41623a'], seam: 'rgba(8,16,8,0.6)', stain: '8,14,6' });
+    for (let i = 0; i < 16; i++) {
+      let x = rnd(0, s); let y = rnd(-40, s * 0.7);
+      g.strokeStyle = `rgba(${rnd(60, 110) | 0},${rnd(140, 190) | 0},50,${rnd(0.12, 0.34)})`; g.lineWidth = rnd(1.5, 5); g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 7; k++) { x += rnd(-9, 9); y += rnd(12, 40); g.lineTo(x, y); }
+      g.stroke();
+    }
+  }, { roughness: 0.7 }),
+  carpet_torre: () => tex(512, 2, (g, s) => torreCarpet(g, s, '#4c5054', ['#3a3e42', '#62666a', '#2e3032'], true), { roughness: 1 }),
+  carpet_becos: () => tex(512, 2, (g, s) => torreCarpet(g, s, '#7c7c50', ['#64643e', '#94946a', '#54542f'], false), { roughness: 1 }),
+  // vinílico em placas de 40 cm, encerado e riscado
+  floor_torre: () => tex(512, 1.6, (g, s) => {
+    g.fillStyle = '#2e2c27'; g.fillRect(0, 0, s, s);
+    const n = 4; const w = s / n;
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const k = rnd(0.93, 1.05) * ((x + y) % 2 ? 0.86 : 1);
+      g.fillStyle = `rgb(${112 * k | 0},${108 * k | 0},${96 * k | 0})`;
+      g.fillRect(x * w + 1, y * w + 1, w - 2, w - 2);
+      g.save(); g.beginPath(); g.rect(x * w + 1, y * w + 1, w - 2, w - 2); g.clip();
+      for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(${Math.random() < 0.5 ? '200,196,180' : '40,38,32'},0.12)`; g.lineWidth = rnd(1, 4); const a = x * w + rnd(0, w); g.beginPath(); g.moveTo(a, y * w); g.lineTo(a + rnd(-20, 20), y * w + w); g.stroke(); }
+      g.restore();
+    }
+    noise(g, s, ['#2a2824', '#8e8a7c'], 3500, [1, 2], 0.35);
+    for (let i = 0; i < 7; i++) { g.strokeStyle = 'rgba(16,14,10,0.35)'; g.lineWidth = 2; g.beginPath(); const x = rnd(0, s); const y = rnd(0, s); g.moveTo(x, y); g.quadraticCurveTo(x + 20, y + rnd(-10, 10), x + rnd(30, 70), y + rnd(-20, 20)); g.stroke(); }
+    for (let i = 0; i < 7; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(24, 70), '16,14,8', 0.3);
+  }, { roughness: 0.5 }),
+  concrete_torre: () => tex(512, 3, (g, s) => {
+    g.fillStyle = '#4a4d46'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#34372f', '#5e6158', '#2a2c26'], 9000, [1, 5], 0.4);
+    for (let i = 0; i < 12; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(30, 90), i % 3 ? '14,18,10' : '50,90,30', 0.3);
+    g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 1.4;
+    for (let i = 0; i < 9; i++) { let x = rnd(0, s); let y = rnd(0, s); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += rnd(-30, 30); y += rnd(-30, 30); g.lineTo(x, y); } g.stroke(); }
+  }, { roughness: 0.9 }),
+  wood_torre: () => tex(256, 1.2, (g, s) => woodGrain(g, s, [104, 72, 46])),
+  steel_torre: () => tex(256, 1, (g, s) => torreMetal(g, s, '#6e7274'), { roughness: 0.45 }),
+  arquivo_torre: () => tex(256, 1, (g, s) => torreMetal(g, s, '#7e7f75'), { roughness: 0.55 }),
+  arquivo_frente_torre: () => tex(256, 1, (g, s) => torreMetal(g, s, '#97978a'), { roughness: 0.55 }),
+  sofa_torre: () => tex(256, 0.6, (g, s) => {
+    g.fillStyle = '#5c3834'; g.fillRect(0, 0, s, s);
+    for (let y = 0; y < s; y += 4) for (let x = 0; x < s; x += 4) { g.fillStyle = (x + y) % 8 ? 'rgba(0,0,0,0.14)' : 'rgba(255,220,200,0.07)'; g.fillRect(x, y, 3, 3); }
+    noise(g, s, ['#3a201c', '#7c5048'], 1500, [1, 3], 0.3);
+    for (let i = 0; i < 3; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(20, 50), '20,10,8', 0.3);
+  }, { roughness: 1 }),
+  // o casulo: casca orgânica com escamas, veios e pontos claros
+  casulo_torre: () => tex(512, 1.4, (g, s) => {
+    g.fillStyle = '#5c6e3e'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#46582c', '#74884e', '#38461f'], 6000, [2, 7], 0.35);
+    for (let i = 0; i < 40; i++) { let x = rnd(0, s); let y = rnd(0, s); let a = rnd(0, 6.28); g.strokeStyle = `rgba(28,38,16,${rnd(0.25, 0.6)})`; g.lineWidth = rnd(1, 3); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 9; k++) { a += rnd(-0.5, 0.5); x += Math.cos(a) * 13; y += Math.sin(a) * 13; g.lineTo(x, y); } g.stroke(); }
+    for (let i = 0; i < 9; i++) dirtSpot(g, rnd(0, s), rnd(0, s), rnd(20, 60), '170,190,110', 0.22);
+  }, { roughness: 0.55 }),
+  raiz_torre: () => tex(256, 0.5, (g, s) => {
+    g.fillStyle = '#22331f'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 90; i++) { g.strokeStyle = Math.random() < 0.5 ? 'rgba(8,14,6,0.5)' : 'rgba(80,120,60,0.28)'; g.lineWidth = rnd(1, 4); const y = rnd(0, s); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-14, 14), s * 0.66, y + rnd(-14, 14), s, y); g.stroke(); }
+  }, { roughness: 0.45 }),
+  bell_ornate: () => tex(512, 1.6, (g, s) => {
+    g.fillStyle = '#7e7246'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#5a5030', '#a89a62', '#3e5a3a'], 7000, [1, 5], 0.4);
+    // faixas de sinais gravados e a pátina verde escorrida
+    g.strokeStyle = 'rgba(30,26,12,0.75)'; g.lineWidth = 3;
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) {
+      const x = (c + 0.5) * s / 8; const y = (r + 0.5) * s / 4; const k = (r * 3 + c * 5) % 4;
+      g.beginPath();
+      if (k === 0) g.arc(x, y, 14, 0, 6.28); else if (k === 1) { g.moveTo(x, y - 15); g.lineTo(x + 14, y + 11); g.lineTo(x - 14, y + 11); g.closePath(); } else if (k === 2) { g.arc(x, y, 14, 0.6, 4.4); g.moveTo(x, y); g.lineTo(x + 12, y - 12); } else { g.moveTo(x - 12, y - 12); g.lineTo(x + 12, y + 12); g.moveTo(x, y - 15); g.lineTo(x, y + 15); }
+      g.stroke();
+    }
+    for (let i = 0; i < 14; i++) { const x = rnd(0, s); const h = rnd(60, 220); const y = rnd(0, s - h); const gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(70,130,90,0.45)'); gr.addColorStop(1, 'rgba(70,130,90,0)'); g.fillStyle = gr; g.fillRect(x, y, rnd(4, 14), h); }
+  }, { roughness: 0.4 }),
+  // telas: o brilho sai da própria imagem (linhas de varredura, chiado e o sinal)
+  screen_verde: () => torreScreen('#0a1a0c', '90,255,120', 1.5),
+  screen_vermelha: () => torreScreen('#1a0806', '255,80,60', 1.4),
 
   // ---------------- Ferro Velho (Hexatombe): terra de cânion encharcada de óleo, paredão em estratos, sucata
   junk_dirt: () => tex(512, 6, (g, s) => {

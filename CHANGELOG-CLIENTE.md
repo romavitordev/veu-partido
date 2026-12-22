@@ -2,6 +2,20 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.6.0 — A Voz do Bunker
+
+- **LIZ WEBBER:** A Liz de O Segredo na Floresta entra no elenco, com a roupa de Santo Berço: as duas foices, a pistola, o sinalizador e a mão firme de quem opera sob pressão.
+- **O DIABO E O PORTADOR DO TRONO:** Dois nomes e duas aparências para o mesmo lutador, com o mesmo kit, revisto pela série. O Portador do Trono foi remodelado pela arte oficial.
+- **MODELOS REFEITOS:** O Espreitador e o Carniçal foram refeitos do zero pelas artes oficiais.
+- **QUATORZE ESPECIAIS PRÓPRIOS:** Liz, Carina, Thiago, Damir, Artemis, Doutor, Minerador, Jaser, Bran, Fergus, Marban, Aed, Cathal e Tadg deixam a sequência genérica: cada um ganhou uma cena só dele. As formas deles também mudaram.
+- **O BUNKER DO PORTEIRO:** O porão de Santo Berço foi reconstruído, com a escada da Porta e a escotilha para sair. As três fitas da Eva tocam com o áudio original da série.
+- **VOZES EM SANTO BERÇO:** As conversas de Santo Berço têm voz em português, feita por computador e sem imitar o elenco da série. O volume fica em Opções, e dá para desligar.
+- **CENAS NAS MINAS:** A descida até a caverna, o cartão no painel, a chegada do Succ, a morte dele e a Porta se abrindo agora são cenas.
+- **A TORRE DA TV VARMINHO:** As salas da Torre foram refeitas: recepção, segurança, editorial, estúdio, laboratório, casulos, armários, o Fusca Azul e a Sala do Sino.
+- **SANTO BERÇO PAGA POR PARTE:** A fase mais longa do modo só pagava no fim. Agora vencer a Fazenda, as Minas e o bunker também rende moedas.
+- **CORREÇÕES:** A pedra que você arremessa não se multiplica mais no ar e agora acerta os mobs; e as legendas compridas das cenas ficam numa faixa legível, pelo tempo de ler.
+
+
 ## v7.5.0 — O Celeiro e o Preço do Símbolo
 
 - **O PREÇO DO SÍMBOLO:** Quem leva o Símbolo agora importa: no bunker o Porteiro fala com o portador (o Thiago ou um de vocês) e avisa que o Símbolo sempre cobra de quem o leva até o fim; no Labirinto o portador repete em voz alta o que o Santo sussurra; e a tela final lembra que o preço fica para a Caverna Central.

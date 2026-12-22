@@ -256,11 +256,12 @@ export class FieldProps {
     const origin = new THREE.Vector3(f.pos.x, f.pos.y + THROWABLE.carryHeight, f.pos.z);
     const dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const idx = it.i;
+    // solta ANTES de disparar: se o disparo falhar, o objeto não fica preso na mão nem se repete a cada clique
+    this.gone(it);
+    f.carryingProp = null;
     w.projectiles.spawn(f, { ...it.K.proj, kind: 'ranged', lobTarget: opp || null, model: () => it.K.model(idx) }, origin, dir);
     f.anim.play('throw_r', { restart: true, duration: 0.45 });
     w.audio.play('swing', { volume: 0.9, pitch: 0.8 });
-    this.gone(it);
-    f.carryingProp = null;
   }
 
   // largou (apanhou, caiu, agarrado): cai e quebra no chão

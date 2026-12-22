@@ -29,8 +29,10 @@
 import * as THREE from 'three';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { tPhrase } from '../i18n/index.js';
+import { succDeath } from './minasCenas.js';
 
-const tm = (text) => tPhrase('minas.', text);
+// as frases da fase estão em dois grupos de tradução (minas.* e, da v7.3 em diante, sb3.*)
+const tm = (text) => { const a = tPhrase('minas.', text); return a === text ? tPhrase('sb3.', text) : a; };
 
 // o tempo de aviso pela dificuldade: Normal = 1 (warnMult 0,9); Fácil ~1,4; Aniquilação 0,5 (antes 0,67: "não estou vendo
 // muita diferença na dificuldade", dono, 2026-12-18)
@@ -125,7 +127,12 @@ export class SuccFight {
 
   update(dt) {
     const z = this.z;
-    if (!z.alive || z.state === 'die') { this.dispose(); return false; }
+    if (!z.alive || z.state === 'die') {
+      this.dispose();
+      // a CENA DA MORTE (pve/minasCenas.js): só com alguém de pé e sem outra cena aberta
+      if (!z.sceneDone && !this.d.dialogue && this.d.phase !== 'dead' && this.d.players.some(alive)) { z.sceneDone = true; succDeath(this.m, z, () => this.d.waveObjective()); }
+      return false;
+    }
     this.t += dt;
     if (!alive(this.prey)) this.pickPrey();
     this.trackHurt(dt);
@@ -385,7 +392,6 @@ export class SuccFight {
     this.hold(true);
     this.w.fx.burst(new THREE.Vector3(z.pos.x, z.pos.y + 1.6, z.pos.z), { count: 26, color: 0xff3a1a, speed: 3, up: 1.5, life: 0.6, size: 0.24 });
     this.w.audio?.play?.('bladeHit');
-    this.m.callout('O MINERADOR JOGA UMA PEDRA VERMELHA NA BOCA DO SUCC', '#ff6a3a');
     this.m.say('Minerador: engole essa, Sugada Mortal! Pedra vermelha queima por dentro. Agora, batam!', 5);
     return true;
   }
@@ -419,9 +425,11 @@ export class MinasCutscene {
     this.onEnd = onEnd;
     this.t = 0;
     this.i = -1;
-    this.box = new DialogueBox(this.d.hud.root, lines.map((l) => ({ ...this.d.speakerOf(l.who), text: tm(l.text) })), {
+    const said = lines.map((l) => ({ ...this.d.speakerOf(l.who), text: tm(l.text) }));
+    this.d.audio.preloadVoices(said);
+    this.box = new DialogueBox(this.d.hud.root, said, {
       source: this.d.player.input?.source === 'gamepad' ? 'gamepad' : 'keyboard',
-      onLine: () => this.d.audio.play('select', { volume: 0.5 }),
+      onLine: (l) => { this.d.audio.play('select', { volume: 0.5 }); this.d.audio.voice(l.who, l.text); },
       noClick: !!this.d.net,
     });
     document.body.classList.add('pve-talking');
@@ -487,11 +495,24 @@ export function orbitShot(m, c, yaw, dist, h, lookH, avoid = []) {
     const k = Math.max(0, Math.min(1, ((a.x - x) * vx + (a.z - z) * vz) / L2));
     return k < 0.92 && Math.hypot(x + vx * k - a.x, z + vz * k - a.z) < 0.9;
   });
-  for (const da of [0, 0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 2, -2]) {
+  // o CENÁRIO na frente (estalagmite, viga, cristal): raios do alvo até a câmera
+  const solid = (m.A?.group?.children || []).filter((o) => o.isMesh && !/^GROUND|teto$/.test(o.name));
+  const eye = new THREE.Vector3(c.x, (c.y || 0) + Math.max(0.9, Math.min(lookH, 1.8)), c.z);
+  const ray = new THREE.Raycaster();
+  const hidden = () => [-0.8, 0, 0.8].some((side) => { // o corpo tem largura: o meio e os dois lados
+    const dx = probe.x - eye.x, dz = probe.z - eye.z, L = Math.hypot(dx, dz) || 1;
+    const from = new THREE.Vector3(eye.x + (dz / L) * side, eye.y, eye.z - (dx / L) * side);
+    const v = probe.clone().sub(from);
+    ray.far = v.length();
+    ray.set(from, v.normalize());
+    return ray.intersectObjects(solid, false).length > 0;
+  });
+  for (const strict of [true, false]) for (const da of [0, 0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 2, -2]) {
     for (const k of [1, 0.75, 0.55]) {
       const x = c.x + Math.sin(yaw + da) * dist * k, z = c.z + Math.cos(yaw + da) * dist * k;
       probe.set(x, m.floorAt(x, z) + h, z);
       if (!m.inside(x, z) || (m.A.blocksPoint && m.A.blocksPoint(probe, 0.45)) || covers(x, z)) continue;
+      if (strict && hidden()) continue;
       return { pos: probe.clone(), look: new THREE.Vector3(c.x, (c.y || 0) + lookH, c.z) };
     }
   }

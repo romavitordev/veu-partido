@@ -154,23 +154,12 @@ export default {
   special: {
     name: 'Poucas Palavras',
     banner: 'Hm.',
-    type: 'cinematicCombo',
+    type: 'poucasPalavras', // specials/propriosVigilia.js
+    note: 'postura: quem atacar é cortado antes; quem não atacar, também',
     energyCost: 50,
     cooldown: 14,
     color: SKY,
     sound: 'specialStart',
-    prepare: { anim: 'block_weapon', time: 0.3 },
-    dash: { speed: 26, maxTime: 0.45, contact: 2.0 },
-    standOff: 1.5,
-    hits: [
-      { t: 0.2, anim: 'slash_h', dur: 0.3, share: 0.13, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 0.52, anim: 'slash_h_back', dur: 0.3, share: 0.13, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 0.84, anim: 'slash_v', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', victimAnim: 'stagger', push: 0.06 },
-      { t: 1.2, anim: 'slash_up', dur: 0.36, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.06 },
-      { t: 1.75, anim: 'thrust', dur: 0.45, share: 0.46, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'Saia da frente.' },
-    ],
-    bannerAt: 0.15,
-    length: 2.5,
   },
 
   // v6.1.0: cada um do trio vira a SUA Assombração (forms/vigilia_ghosts.js)

@@ -30,10 +30,12 @@ import { sphinx } from './sphinx.js';
 import { racha } from './racha.js';
 import { bellAbsolution, silentFilm, specimenHunt } from './vampireSpecials.js';
 import { lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang } from './ordoSpecials.js';
+import { vinteDoisAnos, dancaLeone, oitentaQuatro, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu } from './proprios.js';
+import { ateAmanhecer, cuidadoBran, circuloForaDaOrdem, tresSoldados, costeleta, poucasPalavras } from './propriosVigilia.js';
 import { protectionCircle, twinArrows, weakPoint, hiveSwarm } from './vigiliaSpecials.js';
 
 // Tipos de especial disponíveis. Cada personagem escolhe um em `special.type`.
 // Para criar um tipo novo: { canStart(f, sp, world), start(f, sp, world) → {update(dt)→done, cancel()} }
 // Se acerta à distância sem projétil, defina também telegraph(f, sp) → aviso antes de conectar (ver telegraph.js).
 
-export const SPECIALS = { racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm, bellHunt, chaosRide, caitoFinale, damirConfession };
+export const SPECIALS = { vinteDoisAnos, dancaLeone, oitentaQuatro, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu, ateAmanhecer, cuidadoBran, circuloForaDaOrdem, tresSoldados, costeleta, poucasPalavras, racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm, bellHunt, chaosRide, caitoFinale, damirConfession };

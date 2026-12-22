@@ -346,6 +346,27 @@ def col_cyl(name, pos, r, h):
 
 
 # ---------------------------------------------------------------- finalização
+def _apply_and_unwrap(o):
+    """Aplica giro/escala e faz o UV em cubo (1 unidade = 1 metro) direto na malha. Pelos operadores (transform_apply +
+    modo de edição por objeto) uma arena com milhares de peças levava mais de 20 minutos (a Torre, 2026-12-22)."""
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    me = o.data
+    me.transform(o.rotation_euler.to_matrix().to_4x4() @ Matrix.Diagonal((*o.scale, 1)))
+    if o.scale.x * o.scale.y * o.scale.z < 0:
+        me.flip_normals()
+    o.rotation_euler = (0, 0, 0)
+    o.scale = (1, 1, 1)
+    uv = (me.uv_layers.active or me.uv_layers.new(name='UVMap')).data
+    vs = me.vertices
+    for f in me.polygons:
+        n = f.normal
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        for li in f.loop_indices:
+            c = vs[me.loops[li].vertex_index].co
+            uv[li].uv = (c.y, c.z) if ax == 0 else (c.x, c.z) if ax == 1 else (c.x, c.y)
+
+
 def finalize(path, merge=True):
     """UV em cubo (1 unidade = 1 metro), junta por material e exporta."""
     # remove os modelos-base das peças prontas (kenney.py), se houver
@@ -363,16 +384,7 @@ def finalize(path, merge=True):
             continue
         if o.name.startswith('DECAL_') or o.name.startswith('COL_') or o.name.startswith('LIB_'):
             continue
-        # aplica escala/rotação para o UV em metros ficar correto
-        for s in bpy.context.selected_objects:
-            s.select_set(False)
-        o.select_set(True)
-        bpy.context.view_layer.objects.active = o
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
-        bpy.ops.object.mode_set(mode='EDIT')
-        bpy.ops.mesh.select_all(action='SELECT')
-        bpy.ops.uv.cube_project(cube_size=1.0, correct_aspect=False, scale_to_bounds=False)
-        bpy.ops.object.mode_set(mode='OBJECT')
+        _apply_and_unwrap(o)
     if merge:
         # junta objetos estáticos com o mesmo material (menos chamadas de desenho)
         groups = {}

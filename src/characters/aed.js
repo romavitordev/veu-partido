@@ -186,23 +186,12 @@ export default {
   special: {
     name: 'Os Três Soldados',
     banner: 'Os três soldados de Treb Ciach!',
-    type: 'cinematicCombo',
+    type: 'tresSoldados', // specials/propriosVigilia.js
+    note: 'a flecha prende o alvo e o Cathal e o Tadg entram na cena',
     energyCost: 50,
     cooldown: 14,
     color: GOLD,
     sound: 'specialStart',
-    prepare: { anim: 'bow_aim', time: 0.3 },
-    dash: { speed: 24, maxTime: 0.5, contact: 1.9 },
-    standOff: 1.4,
-    hits: [
-      { t: 0.2, anim: 'bow_swipe', dur: 0.34, share: 0.12, fx: { kind: 'punch' }, sound: 'punch', call: 'AED!', push: 0.05 },
-      { t: 0.6, anim: 'shoulder_bash', dur: 0.36, share: 0.16, fx: { kind: 'punch' }, sound: 'heavyPunch', call: 'CATHAL!', victimAnim: 'stagger', push: 0.08 },
-      { t: 1.0, anim: 'slash_h', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', call: 'TADG.', push: 0.05 },
-      { t: 1.32, anim: 'slash_h_back', dur: 0.32, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 1.85, anim: 'bow_shot', dur: 0.5, share: 0.44, fx: { kind: 'slash', big: true }, sound: 'sniper', closeIn: true, quake: true, final: true, shout: 'PELO REI E POR TREB CIACH!' },
-    ],
-    bannerAt: 0.15,
-    length: 2.6,
   },
 
   // A ASSOMBRAÇÃO DE AED (a arte da wiki é cânone; virar Transformação é PROPOSTA): morto no ep. 3, escondido com a Maedb,

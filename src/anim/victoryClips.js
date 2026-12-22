@@ -125,6 +125,7 @@ export function addVictoryClips(CLIPS, k) {
     vic_veritus_rancor: pose({ sp: [-0.15, 0, 0], hd: [-0.5, 0, 0], sR: [-0.5, 0, -1.15], eR: [-0.4, 0, 0], sL: [-0.5, 0, 1.15], eL: [-0.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),
     // SANTO BERÇO (2026-12-18) — Thiago: a espada no ombro e a mão esquerda chamando a equipe — "podem vir"
     vic_thiago: pose({ sp: [-0.04, 0.12, 0], hd: [-0.06, -0.2, 0], sR: [-1.1, 0.2, -0.3], eR: [-2.0, 0, 0], sL: [-1.3, 0.2, 0.45], eL: [-0.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.1] }),
+    vic_liz: pose({ sp: [-0.02, -0.18, 0], hd: [-0.02, 0.28, 0.06], sR: [-0.5, 0.1, -0.12], eR: [-1.75, 0, 0], sL: [0.12, 0, 0.32], eL: [-0.35, 0, 0], lL: [0.04, 0, 0.1], lR: [-0.05, 0, -0.06] }), // a Liz: uma foice erguida na frente dos olhos, conferindo o fio; a outra baixa
     // Minerador: a picareta no chão na mão direita, a outra na barriga e a cabeça para trás — a risada
     vic_minerador: pose({ sp: [-0.16, 0, 0], hd: [-0.4, 0, 0.06], sR: [-0.5, 0.1, -0.45], eR: [-0.5, 0, 0], sL: [-0.5, -0.5, 0.35], eL: [-1.7, 0, 0], lL: [-0.06, 0, 0.18], lR: [0.06, 0, -0.18] }),
     // Doutor: o bocejo — a luva na frente da boca, a outra mão nas costas, o queixo para cima

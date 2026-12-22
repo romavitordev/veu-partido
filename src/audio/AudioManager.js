@@ -3,6 +3,8 @@
 // é sorteado a cada toque, com uma pequena variação de tom. Arquivo que não carregar → volta ao som sintetizado.
 import { SOUND_FILES } from './soundFiles.js';
 import { spatialize } from './acoustics.js';
+import { hasVoice, voiceKey, voiceUrl } from './voices.js';
+import { getLanguage } from '../i18n/index.js';
 
 export { SOUND_FILES };
 const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.BASE_URL) || '';
@@ -10,6 +12,7 @@ const BASE = (typeof import.meta !== 'undefined' && import.meta.env && import.me
 // CANAIS DE VOLUME (OPÇÕES): cada som vai para um canal, e cada canal tem o seu volume; todos passam pelo GERAL
 //   ui    os sons dos menus (navegar, confirmar, negar)
 //   hum   o zumbido da Carga de Poder (o som contínuo enquanto segura △)
+//   voice as falas com voz de Santo Berço (audio/voices.js), só em português do Brasil
 //   sfx   todo o resto: golpes, rituais, explosões, falas sonoras dos especiais
 const UI_SOUNDS = new Set(['select', 'confirm', 'denied', 'back', 'move']);
 
@@ -19,7 +22,7 @@ export class AudioManager {
     this.buffers = {};
     this.master = null;
     this.volume = 0.55;
-    this.levels = { sfx: 1, ui: 1, hum: 1, music: 0.7 }; // volume de cada canal (0..1)
+    this.levels = { sfx: 1, ui: 1, hum: 1, music: 0.7, voice: 1 }; // volume de cada canal (0..1)
     this.buses = null;
     this.out = null; // canal do som que está sendo montado agora (os blocos de síntese ligam nele)
     this.loops = new Map();
@@ -91,7 +94,7 @@ export class AudioManager {
     if (this.master) this.master.gain.value = this.volume;
   }
 
-  // volume de um canal (sfx / ui / hum / music): 0..1
+  // volume de um canal (sfx / ui / hum / music / voice): 0..1
   setChannel(ch, k) {
     if (ch === 'master') return this.setVolume(k);
     this.levels[ch] = Math.max(0, Math.min(1, k));
@@ -114,7 +117,7 @@ export class AudioManager {
     const comp = this.ctx.createDynamicsCompressor();
     this.master.connect(comp).connect(this.ctx.destination);
     this.buses = {};
-    for (const ch of ['sfx', 'ui', 'hum', 'music']) {
+    for (const ch of ['sfx', 'ui', 'hum', 'music', 'voice']) {
       const g = this.ctx.createGain();
       g.gain.value = this.levels[ch];
       g.connect(this.master);
@@ -142,6 +145,51 @@ export class AudioManager {
       /* arquivo ausente ou formato não suportado: segue usando o som sintetizado */
     }
   }
+
+  // ---------------- as FALAS COM VOZ. Uma por vez: a nova corta a anterior. As próximas da cena são baixadas antes
+  // (preloadVoices), para a voz começar junto com o texto
+  _voiceBuffer(key) {
+    this.voiceBufs ||= new Map();
+    if (!this.voiceBufs.has(key)) {
+      if (this.voiceBufs.size > 40) this.voiceBufs.delete(this.voiceBufs.keys().next().value);
+      this.voiceBufs.set(key, fetch(voiceUrl(key)).then((r) => (r.ok ? r.arrayBuffer() : null)).then((d) => (d ? this.ctx.decodeAudioData(d) : null)).catch(() => null));
+    }
+    return this.voiceBufs.get(key);
+  }
+
+  canVoice(who, text) { return !!this.ctx && getLanguage() === 'pt-BR' && this.levels.voice > 0 && hasVoice(who, text); }
+
+  preloadVoices(lines) { for (const l of lines) if (this.canVoice(l.who, l.text)) this._voiceBuffer(voiceKey(l.who, l.text)); }
+
+  voice(who, text) {
+    this.stopVoice();
+    if (!this.canVoice(who, text)) return;
+    const turn = this.voiceTurn;
+    this._voiceBuffer(voiceKey(who, text)).then((buf) => {
+      if (!buf || turn !== this.voiceTurn) return; // a fala já passou enquanto baixava
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      const g = this.ctx.createGain();
+      src.connect(g).connect(this.buses.voice);
+      this._duck(0.4);
+      src.onended = () => { if (this.voiceNow?.src === src) { this.voiceNow = null; this._duck(1); } };
+      src.start();
+      this.voiceNow = { src, g };
+    });
+  }
+
+  stopVoice() {
+    this.voiceTurn = (this.voiceTurn || 0) + 1;
+    const v = this.voiceNow;
+    if (!v) return;
+    this.voiceNow = null;
+    v.g.gain.setTargetAtTime(0, this.ctx.currentTime, 0.02); // sem estalo
+    v.src.stop(this.ctx.currentTime + 0.12);
+    this._duck(1);
+  }
+
+  // a música abaixa enquanto alguém fala
+  _duck(k) { this.buses.music.gain.setTargetAtTime(this.levels.music * k, this.ctx.currentTime, 0.15); }
 
   _makeNoise(seconds) {
     const len = Math.floor(this.ctx.sampleRate * seconds);

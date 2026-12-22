@@ -88,13 +88,7 @@ export default {
   // a Dança dos Leone com o nunchaku dourado
   special: {
     ...base.special,
-    hits: [
-      { t: 0.45, anim: 'slash_h', dur: 0.22, share: 0.1, fx: { kind: 'punch' }, sound: 'punch', push: 0.05 },
-      { t: 0.68, anim: 'slash_h_back', dur: 0.22, share: 0.1, fx: { kind: 'punch', flip: true }, sound: 'punch', push: 0.05 },
-      { t: 0.92, anim: 'flurry', dur: 0.36, share: 0.16, fx: { kind: 'punch' }, sound: 'heavyPunch', push: 0.05 },
-      { t: 1.38, anim: 'kick_round', dur: 0.32, share: 0.14, fx: { kind: 'punch' }, sound: 'kick', call: 'GUARDA ABERTA!', push: 0.1 },
-      { t: 1.85, anim: 'spin_kick', dur: 0.5, share: 0.5, fx: { kind: 'smash', big: true }, sound: 'slashFinal', final: true, shout: 'LEONE!', quake: true },
-    ],
+    finalAnim: 'spin_kick', // o nunchaku fecha com o chute girado
   },
 
   awakening: undefined,

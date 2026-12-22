@@ -186,22 +186,12 @@ export default {
   special: {
     name: 'Gostou do que a Mamãe Fez?',
     banner: 'Gostou do que a mamãe fez?',
-    type: 'cinematicCombo',
+    type: 'outremSangue', // specials/proprios.js
+    note: 'o alvo dá de cara com ele mesmo; a casca estoura e o alvo sai sangrando',
     energyCost: 50,
     cooldown: 14,
     color: BLOOD,
     sound: 'specialStart',
-    prepare: { anim: 'idle_knife', time: 0.3 },
-    dash: { speed: 24, maxTime: 0.45, contact: 1.6 },
-    standOff: 1.6,
-    hits: [
-      { t: 0.2, anim: 'jab', dur: 0.26, share: 0.14, fx: { kind: 'punch' }, sound: 'punch' },
-      { t: 0.5, anim: 'knife_1', dur: 0.28, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit' },
-      { t: 0.8, anim: 'knife_2', dur: 0.28, share: 0.14, fx: { kind: 'slash', flip: true }, sound: 'bladeHit', shout: 'PEGA, GAMBÁ!' },
-      { t: 1.25, anim: 'knife_final', dur: 0.5, share: 0.58, fx: { kind: 'stab', big: true }, sound: 'shotgun', final: true, shout: 'GOSTOU?' },
-    ],
-    bannerAt: 0.2,
-    length: 2.4,
   },
 
   // O HOMEM (PROPOSTA; cânone: "o homem" é a voz na cabeça dela): ela para de ouvir o medo

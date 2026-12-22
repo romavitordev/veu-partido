@@ -2131,6 +2131,21 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 2, thick: 7, color: '#6a4a30' },
     mouth: { mouthW: 14, smile: 0.1 },
   }),
+  // ---------------- ELIZABETH WEBBER, A LIZ (wiki e as artes de Santo Berço): olhos grandes e pesados, castanho-escuros,
+  // com as OLHEIRAS marcadas, a boca séria e a PINTA embaixo do canto esquerdo da boca (o esquerdo dela: x > CX)
+  face_liz: face((g) => {
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(112,72,84,0.5)'; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 2, 17, 0.45, Math.PI - 0.45); g.stroke();
+    }
+    g.fillStyle = '#4a2c26';
+    g.beginPath(); g.arc(CX + 20, MOUTH_Y + 11, 2.4, 0, Math.PI * 2); g.fill();
+  }, {
+    skin: '#ecccb6',
+    eye: { iris: '#33211a', irisLight: '#5e3d2c', w: 17, h: 10, lid: 4.6, tilt: 0.03 },
+    brow: { angry: 1, thick: 4, color: '#1c1716' },
+    mouth: { mouthW: 12, smile: -0.15 },
+  }),
   // ---------------- THIAGO LUZIDIO (as duas artes da wiki): pele cinza-esverdeada, olhos todo pretos e a CRUZ escura — uma
   // faixa da linha do cabelo até a ponta do nariz e outra atravessando a testa; a cicatriz da orelha continua
   face_thiago_luzidio: face((g) => {
@@ -2748,70 +2763,86 @@ export const MATERIAL_TEXTURES = {
   // ---------------- O DIABO (Juan Portador do Trono): sorriso enorme e dentado, olho preto de íris amarela (o outro
   // perdido, como o do Juan), nariz grande; torso com o símbolo de Sangue, boca vertical no umbigo e Sigilos de
   // Conhecimento DOURADOS brilhando no lado direito
-  face_diabo: face((g) => {
-    g.fillStyle = '#1a0606';
-    g.beginPath(); g.ellipse(CX + 32, EYE_Y, 17, 10, 0.08, 0, Math.PI * 2); g.fill();
-    // sorriso de orelha a orelha com dentes pontudos
-    g.fillStyle = '#140404';
-    g.beginPath(); g.moveTo(CX - 74, 180); g.quadraticCurveTo(CX, 238, CX + 74, 180); g.quadraticCurveTo(CX, 214, CX - 74, 180); g.fill();
-    g.fillStyle = '#efe4cc';
-    for (let i = -6; i <= 6; i++) {
-      const x = CX + i * 11; const y = 186 + (1 - Math.abs(i) / 7) * 16;
-      g.beginPath(); g.moveTo(x - 4.5, y - 4); g.lineTo(x + 4.5, y - 4); g.lineTo(x, y + 7); g.closePath(); g.fill();
-    }
-    g.fillStyle = '#d8d8de';
-    for (const [x, y] of [[CX + 60, 196], [CX + 64, 204], [CX + 58, 211]]) { g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill(); }
-  }, {
-    skin: '#a01818',
-    eye: { iris: '#e8b020', irisLight: '#ffe070', sclera: '#060404', irisL: '#060404', tilt: 0.18 },
-    brow: { angry: 9, thick: 6, color: '#3a0606' },
-    mouth: { mouthW: 0, smile: 0 },
-  }),
-  skin_torso_diabo: () => {
-    const sigils = (g, color) => {
-      g.fillStyle = color; g.font = '15px serif';
-      // sorteio com semente: a cor (map) e o brilho (emissiveMap) caem exatamente nos mesmos lugares
-      const rnd = seeded(7);
-      // lado DIREITO do corpo (na frente, x < 256)
-      for (let y = 16; y < 250; y += 18) for (let x = 120; x < 240; x += 14) if (rnd() < 0.7) g.fillText(SIGIL_SET[Math.floor(rnd() * SIGIL_SET.length)], x, y);
+  // (2026-12-22, pela arte completa ampliada): pele vermelho-escura, o olho direito ACESO em laranja e o outro perdido
+  // (órbita preta), Sigilos na testa, o sorriso de dentes compridos cerrados de orelha a orelha
+  face_diabo: () => {
+    const sigil = (g, color) => {
+      const rnd = seeded(5);
+      g.fillStyle = color; g.font = 'bold 13px serif';
+      for (let y = 52; y < 92; y += 13) for (let x = CX - 46; x < CX - 6; x += 12) g.fillText(SIGIL_SET[Math.floor(rnd() * SIGIL_SET.length)], x, y);
     };
-    const map = canvasTex(512, 256, (g) => {
-      g.fillStyle = '#a01818'; g.fillRect(0, 0, 512, 256);
-      // símbolo de Sangue enorme no peito (frente = meio)
-      g.strokeStyle = '#3a0406'; g.lineWidth = 7; g.lineCap = 'round';
-      g.beginPath(); g.arc(256, 92, 46, 0, Math.PI * 2); g.stroke();
-      g.beginPath(); g.moveTo(256, 30); g.lineTo(256, 154); g.moveTo(214, 70); g.lineTo(298, 114); g.moveTo(298, 70); g.lineTo(214, 114); g.stroke();
-      // a boca vertical agora é malha 3D no modelo (char_diabo.py: belly_mouth_*)
-      sigils(g, '#e8c060');
-    }, { wrap: true });
-    const emissiveMap = canvasTex(512, 256, (g) => {
-      g.fillStyle = '#000'; g.fillRect(0, 0, 512, 256);
-      sigils(g, '#ffd27a');
-    }, { wrap: true });
-    return { map, emissiveMap, emissive: 0xffd27a };
+    const eye = (g) => { // um risco de brasa sob a sobrancelha
+      g.fillStyle = '#ff9a1e'; g.beginPath(); g.ellipse(CX - 32, EYE_Y + 3, 13, 5.5, 0.28, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#fff0b0'; g.beginPath(); g.arc(CX - 30, EYE_Y + 3, 3, 0, Math.PI * 2); g.fill();
+    };
+    const map = canvasTex(W, HT, (g) => {
+      g.fillStyle = '#7e191c'; g.fillRect(0, 0, W, HT);
+      const sh = g.createRadialGradient(CX, 126, 18, CX, 130, 170);
+      sh.addColorStop(0, 'rgba(210,80,66,0.32)'); sh.addColorStop(1, 'rgba(30,0,4,0.45)');
+      g.fillStyle = sh; g.fillRect(0, 0, W, HT);
+      for (const sx of [-1, 1]) { // órbitas fundas e a sobrancelha de osso
+        g.fillStyle = 'rgba(18,2,6,0.85)'; g.beginPath(); g.ellipse(CX + sx * 32, EYE_Y + 2, 23, 13, sx * -0.25, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#a83430'; g.lineWidth = 7; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(CX + sx * 10, EYE_Y - 5); g.quadraticCurveTo(CX + sx * 34, EYE_Y - 20, CX + sx * 60, EYE_Y - 16); g.stroke();
+        g.strokeStyle = 'rgba(40,4,8,0.8)'; g.lineWidth = 3; // a dobra da bochecha puxada pelo sorriso
+        g.beginPath(); g.moveTo(CX + sx * 18, NOSE_Y - 4); g.quadraticCurveTo(CX + sx * 58, NOSE_Y - 2, CX + sx * 78, MOUTH_Y + 6); g.stroke();
+      }
+      eye(g); sigil(g, '#ffb42a');
+      g.fillStyle = 'rgba(24,2,6,0.8)'; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(CX + sx * 7, NOSE_Y + 5, 4, 3, 0, 0, Math.PI * 2); g.fill(); }
+      const y0 = MOUTH_Y - 14, wq = 72;
+      const curve = (x) => -16 * (x / wq) ** 2; // os cantos sobem
+      g.fillStyle = '#160306'; g.beginPath(); g.moveTo(CX - wq - 5, y0 - 18);
+      for (let x = -wq; x <= wq; x += 6) g.lineTo(CX + x, y0 + curve(x) - 3);
+      g.lineTo(CX + wq + 5, y0 - 18);
+      for (let x = wq; x >= -wq; x -= 6) g.lineTo(CX + x, y0 + curve(x) + 34 * (1 - (x / wq) ** 4));
+      g.closePath(); g.fill();
+      g.fillStyle = '#d8c090';
+      for (let i = -9; i <= 9; i++) { // dentes compridos cerrados: os de cima e os de baixo se encaixam
+        const x = i * (wq / 10), top = y0 + curve(x), h = 31 * (1 - (x / wq) ** 4);
+        g.beginPath(); g.moveTo(CX + x - 3.4, top); g.lineTo(CX + x + 3.4, top); g.lineTo(CX + x + 0.6, top + h * 0.6); g.fill();
+        g.beginPath(); g.moveTo(CX + x + 0.4, top + h); g.lineTo(CX + x + 6.6, top + h); g.lineTo(CX + x + 3.6, top + h * 0.42); g.fill();
+      }
+      g.fillStyle = '#d8d8de'; // os piercings do Juan
+      for (const [x, y] of [[CX + 62, 190], [CX + 66, 199], [CX + 60, 207]]) { g.beginPath(); g.arc(x, y, 2.6, 0, Math.PI * 2); g.fill(); }
+    });
+    const emissiveMap = canvasTex(W, HT, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, W, HT); eye(g); sigil(g, '#c87a10'); });
+    return { map, emissiveMap, emissive: 0xffffff };
   },
-  // braço DIREITO do Diabo: onde o Juan tinha as tatuagens agora há Sigilos de Conhecimento dourados que brilham
+  // o tronco: fileiras de Sigilos no lado direito inteiro e uma faixa cruzando o alto do peito; o SÍMBOLO DE SANGUE
+  // aceso em vermelho no esterno (a textura vai do quadril ao pescoço: desenha-se de cabeça para baixo)
+  skin_torso_diabo: () => {
+    const up = (g, fn) => { g.save(); g.translate(0, 256); g.scale(1, -1); fn(); g.restore(); };
+    const sigils = (g, color) => up(g, () => {
+      const rnd = seeded(7);
+      g.fillStyle = color; g.font = 'bold 12px serif';
+      const row = (y, x0, x1) => { for (let x = x0; x < x1; x += 10) if (rnd() < 0.93) g.fillText(SIGIL_SET[Math.floor(rnd() * SIGIL_SET.length)], x, y); };
+      row(56, 198, 304); row(68, 194, 308);
+      for (let y = 92; y < 246; y += 13) row(y, 150, 232 - Math.max(0, 6 - Math.abs(y - 180) / 8));
+    });
+    const sym = (g, color, w) => up(g, () => {
+      g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(256, 74); g.lineTo(256, 116); g.moveTo(242, 90); g.lineTo(270, 90); g.moveTo(248, 80); g.lineTo(264, 101); g.moveTo(264, 80); g.lineTo(248, 101); g.stroke();
+    });
+    const map = canvasTex(512, 256, (g) => {
+      g.fillStyle = '#8c1c1e'; g.fillRect(0, 0, 512, 256);
+      const rnd = seeded(3); // fibras de músculo
+      g.lineWidth = 1.5;
+      for (let i = 0; i < 260; i++) { const x = rnd() * 512, y = rnd() * 256; g.strokeStyle = rnd() < 0.5 ? 'rgba(50,4,10,0.35)' : 'rgba(200,70,60,0.18)'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 14, y + 10 + rnd() * 20); g.stroke(); }
+      sigils(g, '#f0a828'); sym(g, '#ff3020', 5);
+    }, { wrap: true });
+    const emissiveMap = canvasTex(512, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 512, 256); sigils(g, '#c87a10'); sym(g, '#ff2010', 5); }, { wrap: true });
+    return { map, emissiveMap, emissive: 0xffffff };
+  },
+  // braço DIREITO: onde o Juan tinha as tatuagens, fileiras cerradas de Sigilos de Conhecimento acesos em dourado
   arms_diabo: () => {
     const sigils = (g, color) => {
       const rnd = seeded(11);
-      g.fillStyle = color;
-      for (let y = 14; y < 256; y += 16) {
-        g.font = (y % 48 === 14 ? 'bold ' : '') + '14px serif';
-        for (let x = 4 + ((y * 5) % 12); x < 256; x += 13) if (rnd() < 0.62) g.fillText(SIGIL_SET[Math.floor(rnd() * SIGIL_SET.length)], x, y);
-      }
-      // dois anéis de sigilo (ombro e antebraço)
-      g.strokeStyle = color; g.lineWidth = 2.5;
-      for (const y of [40, 170]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.moveTo(0, y + 6); g.lineTo(256, y + 6); g.stroke(); }
+      g.fillStyle = color; g.font = 'bold 14px serif';
+      for (let y = 22; y < 250; y += 15) for (let x = 2; x < 256; x += 12) if (rnd() < 0.94) g.fillText(SIGIL_SET[Math.floor(rnd() * SIGIL_SET.length)], x, y);
     };
-    const map = canvasTex(256, 256, (g) => {
-      g.fillStyle = '#a01818'; g.fillRect(0, 0, 256, 256);
-      sigils(g, '#e8c060');
-    }, { wrap: true });
-    const emissiveMap = canvasTex(256, 256, (g) => {
-      g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256);
-      sigils(g, '#ffd27a');
-    }, { wrap: true });
-    return { map, emissiveMap, emissive: 0xffd27a };
+    const map = canvasTex(256, 256, (g) => { g.fillStyle = '#7a181b'; g.fillRect(0, 0, 256, 256); sigils(g, '#f0a828'); }, { wrap: true });
+    const emissiveMap = canvasTex(256, 256, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 256, 256); sigils(g, '#c87a10'); }, { wrap: true });
+    return { map, emissiveMap, emissive: 0xffffff };
   },
 
   // ---------------- JOUI: cicatriz em X na bochecha esquerda

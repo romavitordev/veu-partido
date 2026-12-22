@@ -70,7 +70,7 @@ renderer.toneMappingExposure = 1.1;
 const input = new InputManager();
 const audio = new AudioManager();
 // os volumes salvos nas OPÇÕES (geral e um por canal)
-const VOL_KEYS = { volume: 'master', volSfx: 'sfx', volUi: 'ui', volHum: 'hum', volMusic: 'music' };
+const VOL_KEYS = { volume: 'master', volSfx: 'sfx', volUi: 'ui', volHum: 'hum', volMusic: 'music', volVoice: 'voice' };
 for (const [k, ch] of Object.entries(VOL_KEYS)) audio.setChannel(ch, SETTINGS[k] / 100);
 const hud = new HUD(document.getElementById('hud'));
 // ENIGMA DA ESFINGE: tocar/clicar na resposta = apertar o botão dela (só quem responde e joga neste aparelho)
@@ -179,7 +179,7 @@ function toOptions(index = 0) {
   const vol = (id, key) => ({ section: t('opt.sec.sound'), id, kind: 'slider', label: t('opt.vol.' + key), desc: t('opt.desc.vol.' + key), get: () => S[id], set: (v) => { S[id] = v; } });
   const pick = (id, key, list, label) => ({ section: null, id, kind: 'choice', label: t(key), get: () => S[id], set: (v) => { S[id] = v; }, choices: list.map((v) => ({ v, label: label(v) })) });
   const rows = [
-    vol('volume', 'master'), vol('volSfx', 'sfx'), vol('volUi', 'ui'), vol('volHum', 'hum'), vol('volMusic', 'music'),
+    vol('volume', 'master'), vol('volSfx', 'sfx'), vol('volUi', 'ui'), vol('volHum', 'hum'), vol('volMusic', 'music'), vol('volVoice', 'voice'),
     { ...pick('graphics', 'opt.gfx.label', GFX_OPTIONS, (v) => t('opt.gfx.' + v)), section: t('opt.sec.video'), desc: t('opt.desc.gfx', { auto: t('opt.gfx.' + autoGraphics()) }) },
     { ...pick('reduceFx', 'opt.fx.label', FX_OPTIONS, (v) => t(v ? 'opt.fx.reduced' : 'opt.fx.normal')), section: t('opt.sec.video'), desc: t('opt.desc.fx') },
     { ...pick('blood', 'opt.blood.label', BLOOD_OPTIONS, (v) => t(v ? 'opt.blood.on' : 'opt.blood.off')), section: t('opt.sec.video'), desc: t('opt.desc.blood') },

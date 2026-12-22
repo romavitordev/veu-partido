@@ -179,24 +179,12 @@ export default {
   special: {
     name: 'Oitenta e Quatro Anos',
     banner: 'Vão! Eu seguro ele!',
-    type: 'cinematicCombo',
+    type: 'oitentaQuatro', // specials/proprios.js
+    note: 'segura o alvo e detona os explosivos com os dois dentro: custa 4% da própria vida',
     energyCost: 50,
     cooldown: 14,
     color: GOLD,
     sound: 'specialStart',
-    prepare: { anim: 'charge', time: 0.4 },
-    dash: { speed: 24, maxTime: 0.5, contact: 1.9 },
-    standOff: 1.4,
-    hits: [
-      { t: 0.4, anim: 'slash_h', dur: 0.32, share: 0.13, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.05 },
-      { t: 0.74, anim: 'slash_h_back', dur: 0.32, share: 0.13, fx: { kind: 'slash', flip: true }, sound: 'bladeHit', push: 0.05 },
-      { t: 1.1, anim: 'slash_d', dur: 0.36, share: 0.14, fx: { kind: 'slash' }, sound: 'bladeHit', victimAnim: 'stagger', push: 0.08 },
-      { t: 1.55, noHit: true, anim: 'head_hold', dur: 0.5, mine: true, shout: 'EU SEGURO ELE!' },
-      { t: 2.25, anim: 'shoulder_bash', dur: 0.45, share: 0.6, fx: { kind: 'punch', big: true }, sound: 'explosion', boom: true, quake: true, final: true, call: '84 ANOS' },
-    ],
-    bannerAt: 0.15,
-    length: 3.1,
-    endReaction: { knockback: 6, lowLaunch: true },
   },
 
   // DESPERTAR: O SÍMBOLO NAS COSTAS (cânone: ele recebeu o Símbolo e passou a sentir o caminho)

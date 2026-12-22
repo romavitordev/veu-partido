@@ -651,8 +651,8 @@ export const TORRE = {
   fog: { color: 0x050806, density: 0.045 },
   lightPool: 7,
   lights: [
-    { type: 'hemi', sky: 0x3a4a3a, ground: 0x10120c, intensity: 0.5 },
-    { type: 'ambient', color: 0x22281e, intensity: 0.45 },
+    { type: 'hemi', sky: 0x4a5a48, ground: 0x1a1c14, intensity: 1.0 },
+    { type: 'ambient', color: 0x2a3026, intensity: 0.9 },
     { type: 'dir', color: 0x6a90a0, intensity: 0.25, pos: [20, 30, -18], shadow: false },
     fluo(-18, 0), fluo(-12, 0, 9, true), fluo(-6, 0), green(-9.5, -5, 8), // a recepção e o símbolo da emissora
     green(15.6, 36.3, 14, true), fluo(5.5, 37, 7, true), // a segurança: só a grade de monitores

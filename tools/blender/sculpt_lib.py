@@ -77,9 +77,13 @@ class Sculpt:
         me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
         bpy.data.objects.remove(ob)
         bpy.data.metaballs.remove(mb)
+        return self._finish(me, name, res, smooth, disp, target)
+
+    def _finish(self, me, name, res, smooth, disp, target):
         bm = bmesh.new()
         bm.from_mesh(me)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=res * 0.25)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         bmesh.ops.triangulate(bm, faces=bm.faces)
         for _ in range(smooth):
             bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
@@ -107,6 +111,65 @@ class Sculpt:
 
 
 # ---------------------------------------------------------------- peças por caminho / superfície (para o Builder)
+class Clay(Sculpt):
+    """o mesmo barro por CAMPO DE DISTÂNCIA (união suave): os raios são os da superfície, EXATOS — as cadeias não incham como
+    nos metaballs. k = raio da fusão entre as massas; cada ell/chain pode ter o seu."""
+
+    def __init__(self, k=0.05):
+        super().__init__()
+        self.k = k
+        self.ops = []
+
+    def ell(self, c, r, dir=None, neg=False, k=None):
+        r = tuple(r) if isinstance(r, (tuple, list)) else (r, r, r)
+        q = Vector((0, 0, 1)).rotation_difference(Vector(dir).normalized()).to_matrix() if dir else None
+        self.ops.append(('e', Vector(c), r, q, neg, self.k if k is None else k))
+        return self
+
+    def chain(self, pts, radii, step=None, k=None):
+        rs = radii if isinstance(radii, (list, tuple)) else [radii] * len(pts)
+        self.ops.append(('c', [Vector(p) for p in pts], list(rs), None, False, self.k if k is None else k))
+        return self
+
+    def mesh(self, res=0.008, smooth=3, disp=None, target=None):
+        import numpy as np
+        import openvdb
+        pts = [(o[1], max(o[2])) for o in self.ops if o[0] == 'e' and not o[4]] + [(p, r) for o in self.ops if o[0] == 'c' for p, r in zip(o[1], o[2])]
+        lo = np.array([min(p[i] - r for p, r in pts) for i in range(3)]) - 0.05
+        hi = np.array([max(p[i] + r for p, r in pts) for i in range(3)]) + 0.05
+        n = np.ceil((hi - lo) / res).astype(int) + 1
+        X, Y, Z = np.meshgrid(*[(lo[i] + np.arange(n[i]) * res).astype(np.float32) for i in range(3)], indexing='ij')
+        F = np.full(X.shape, 1.0, np.float32)
+        for t, a, r, q, neg, k in self.ops:
+            if t == 'e':
+                x, y, z = X - a.x, Y - a.y, Z - a.z
+                if q is not None:
+                    x, y, z = (q[0][0] * x + q[1][0] * y + q[2][0] * z, q[0][1] * x + q[1][1] * y + q[2][1] * z, q[0][2] * x + q[1][2] * y + q[2][2] * z)
+                k0 = np.sqrt((x / r[0]) ** 2 + (y / r[1]) ** 2 + (z / r[2]) ** 2)
+                k1 = np.sqrt((x / r[0] ** 2) ** 2 + (y / r[1] ** 2) ** 2 + (z / r[2] ** 2) ** 2) + 1e-6
+                d = k0 * (k0 - 1) / k1
+            else:
+                d = None
+                for i in range(len(a) - 1):
+                    v = a[i + 1] - a[i]
+                    h = np.clip(((X - a[i].x) * v.x + (Y - a[i].y) * v.y + (Z - a[i].z) * v.z) / max(1e-9, v.length_squared), 0, 1)
+                    e = np.sqrt((X - a[i].x - v.x * h) ** 2 + (Y - a[i].y - v.y * h) ** 2 + (Z - a[i].z - v.z * h) ** 2) - (r[i] + (r[i + 1] - r[i]) * h)
+                    d = e if d is None else np.minimum(d, e)
+            if neg:
+                h = np.clip(0.5 - 0.5 * (F + d) / k, 0, 1)
+                F = F + (-d - F) * h + k * h * (1 - h)
+            else:
+                h = np.clip(0.5 + 0.5 * (F - d) / k, 0, 1)
+                F = F + (d - F) * h - k * h * (1 - h)
+        g = openvdb.FloatGrid()
+        g.copyFromArray(np.ascontiguousarray(F, dtype=np.float32))
+        v, f = g.convertToQuads(0.0)
+        Sculpt._n += 1
+        me = bpy.data.meshes.new(f'Clay{Sculpt._n}')
+        me.from_pydata((v * res + lo).tolist(), [], f.tolist())
+        return self._finish(me, me.name, res, smooth, disp, target)
+
+
 def ring_pts(z, rx, ry, a0, a1, n):
     """pontos de um anel elíptico (ângulo 0 = frente, -y), de a0 a a1"""
     out = []
@@ -397,3 +460,42 @@ def smooth_border(obj, iters=12):
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
+
+
+def catmull(P, t):
+    """ponto t (0..1) da Catmull-Rom que passa por P"""
+    m = len(P) - 1
+    f = min(t * m, m - 1e-6)
+    i = int(f)
+    u = f - i
+    p0, p1, p2, p3 = P[max(0, i - 1)], P[i], P[i + 1], P[min(m, i + 2)]
+    return 0.5 * ((2 * p1) + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u ** 3)
+
+
+def surface_strip(tree, path, w, h, nf=2, m=10, ends=(0.3, 0.3), groove=0.15, sink=0.004, power=0.5):
+    """PREGA/feixe assentado numa superfície (BVH): tira de seção em cúpula que corre por `path` (pontos 3D perto da
+    pele), com nf cristas ao longo. Volta (verts, faces, alturas 0..1) — a altura serve para pintar sulco × crista."""
+    vs, fs, ks = [], [], []
+    K = max(4, nf * 2)
+    cen = [tree.find_nearest(catmull(path, i / m))[:2] for i in range(m + 1)]
+    for i in range(m + 1):
+        t = i / m
+        c, n = cen[i]
+        tg = (cen[min(m, i + 1)][0] - cen[max(0, i - 1)][0]).normalized()
+        sd = tg.cross(n).normalized()
+        e = ends[0] + (ends[1] - ends[0]) * t
+        prof = e + (1 - e) * math.sin(math.pi * min(1, max(0, t * 0.94 + 0.03))) ** 0.75
+        for j in range(K + 1):
+            u = j / K * 2 - 1
+            loc, nn = tree.find_nearest(c + sd * u * w * prof)[:2]
+            nn = (nn + n).normalized()
+            dome = max(0.0, 1 - u * u) ** power
+            edge = j in (0, K) or i in (0, m)
+            crest = nf > 1 and j % 2 == 0
+            vs.append(tuple(loc + nn * (-sink if edge else h * prof * dome * (1 - (groove if crest else 0)))))
+            ks.append(0.0 if edge else dome * (0.55 if crest else 1.0))
+    for i in range(m):
+        for j in range(K):
+            a = i * (K + 1) + j
+            fs.append((a, a + 1, a + K + 2, a + K + 1))
+    return vs, fs, ks

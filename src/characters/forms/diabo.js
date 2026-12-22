@@ -27,7 +27,7 @@ export default {
   // animações próprias (anim/formClips.js); os nomes genéricos usados pelas habilidades também são trocados
   anims: { idle: 'db_idle', run: 'db_run', walk: 'db_run', walk_back: 'db_walk_back', strafe_L: 'db_strafe_L', strafe_R: 'db_strafe_R', dash: 'db_dash', charge: 'db_charge', concentrate: 'db_charge', victory: 'db_victory', block: 'db_block', block_hit: 'db_block_hit', point: 'db_point', throw_r: 'db_throw', powerup: 'db_powerup', dual_cross: 'db_cross', cast_up: 'db_powerup' },
   chargeFx: { style: 'default', color: 0xff2a3d },
-  // Amaldiçoar Arma: as garras amaldiçoadas pingam sangue o tempo todo (Fighter.updateDrips)
+  // as garras pingam sangue o tempo todo (Fighter.updateDrips); cada estágio do Amaldiçoar Arma pinga mais
   drips: { sockets: ['handR', 'handL'], color: 0xa01018, every: 0.09 },
   dodge: { style: 'default', distance: 5.2 },
 
@@ -135,13 +135,14 @@ export default {
       name: 'Senhor do Sangue',
       input: 'carga+physical', // △ + ○ / Y + B
       type: 'summonBlood',
-      description: 'Abre poças de sangue perto do adversário e delas sobe uma horda que luta pelo Portador do Trono por 12 s: sempre o ZUMBI GRANDE (forte, derruba) com 1 ou 2 zumbis pequenos.',
+      description: 'Abre poças de sangue perto do adversário e delas sobe uma horda que luta pelo Portador do Trono por 12 s: sempre o ZUMBI GRANDE (forte, derruba), com zumbis pequenos, um Felino Devorado ou uma Arara Devorada.',
       energyCost: 30,
       cooldown: 22,
       duration: 12,
       // hordas possíveis (sorteadas): fraco = 90 de vida, garra e mordida; forte = 260, pancada que derruba (ver npcs.js BLOOD_ZOMBIE)
       // o Portador do Trono (transformado) chama o GRANDE junto com os pequenos; O Diabo comum só os pequenos (o_diabo.js)
-      hordes: [['weak', 'strong'], ['weak', 'strong', 'weak']],
+      // cânone (wiki, Senhor do Sangue): invoca QUALQUER monstro de Sangue que já existiu
+      hordes: [['weak', 'strong'], ['weak', 'strong', 'weak'], ['felino', 'strong'], ['arara', 'strong']],
     },
     {
       id: 'sangueArredores',
@@ -187,6 +188,9 @@ export default {
   },
 
   passives: [
+    // cânone (Amaldiçoar Arma): as veias dele amaldiçoam a arma, que fica mais forte PARA SEMPRE. Aqui a arma são as
+    // garras: a cada tantos golpes que entram, um estágio a mais até o fim do round (números: PROPOSTA)
+    { type: 'cursedClaws', hits: [6, 14, 24], mult: 0.04, color: 0xc01828 },
     { type: 'lifesteal', ratio: 0.05 }, // o Diabo também se alimenta do sangue (0,12 → 0,08 na v2.2; 0,08 → 0,05 na v3.32: 100% de vitórias)
     { type: 'hatesElement', element: 'conhecimento', mult: 1.15 }, // odeia o Conhecimento ("Decepar Máscara")
   ],

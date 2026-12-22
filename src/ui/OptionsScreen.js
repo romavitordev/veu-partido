@@ -102,6 +102,7 @@ export class OptionsScreen {
   preview(r) {
     if (!this.audio) return;
     if (r.id === 'volSfx') this.audio.play('punch');
+    else if (r.id === 'volVoice') this.audio.voice('minerador', 'Chega. Acabou a brincadeira.');
     else if (r.id === 'volHum') { this.audio.startLoop('optPreview', 'chargeHum'); clearTimeout(this.humT); this.humT = setTimeout(() => this.audio.stopLoop('optPreview'), 600); } else this.audio.play('select');
   }
 

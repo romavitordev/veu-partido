@@ -145,23 +145,12 @@ export default {
   special: {
     name: 'A Costeleta do Samhain',
     banner: 'Passei a noite inteira nessa costeleta!',
-    type: 'cinematicCombo',
+    type: 'costeleta', // specials/propriosVigilia.js
+    note: 'os cortes na tábua; no fim ele come a costeleta e recupera 5% da vida',
     energyCost: 50,
     cooldown: 14,
     color: RUST,
     sound: 'specialStart',
-    prepare: { anim: 'breath', time: 0.35 },
-    dash: { speed: 20, maxTime: 0.55, contact: 1.8 },
-    standOff: 1.3,
-    hits: [
-      { t: 0.2, anim: 'shoulder_bash', dur: 0.36, share: 0.14, fx: { kind: 'punch' }, sound: 'heavyPunch', victimAnim: 'stagger', push: 0.08 },
-      { t: 0.6, anim: 'slash_h', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'axeHit', push: 0.05 },
-      { t: 0.95, anim: 'slash_h_back', dur: 0.34, share: 0.14, fx: { kind: 'slash' }, sound: 'axeHit', push: 0.05 },
-      { t: 1.3, anim: 'slash_d', dur: 0.4, share: 0.14, fx: { kind: 'slash' }, sound: 'axeHit', push: 0.08 },
-      { t: 1.85, anim: 'slash_v', dur: 0.5, share: 0.44, fx: { kind: 'slash', big: true }, sound: 'slashFinal', closeIn: true, quake: true, final: true, shout: 'E NINGUÉM ESCOLHEU A MINHA!' },
-    ],
-    bannerAt: 0.15,
-    length: 2.6,
   },
 
   // v6.1.0: cada um do trio vira a SUA Assombração (forms/vigilia_ghosts.js)
