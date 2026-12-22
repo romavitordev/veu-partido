@@ -593,7 +593,7 @@ export class MineradorFight {
         { who: 'minerador', text: 'Podem correr. Eu arranco um braço de cada vez.' },
       ],
       shots,
-      beats: { 0: () => { this.w.audio?.play?.('heartbeat', { volume: 0.9 }); }, 1: () => { m.playGuide('powerup'); flare(); }, 3: roar },
+      beats: { 0: () => { this.w.audio?.play?.('heartbeat', { volume: 0.9 }); }, 1: () => { m.furyForm(); m.playGuide('powerup'); flare(); }, 3: roar }, // a forma de fúria (minas.js furyForm) entra no clarão
       onEnd: () => this.endFuryCut(),
     });
     // o cristal do capacete vai do laranja ao vermelho-sangue, pulsando

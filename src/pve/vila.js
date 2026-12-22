@@ -122,6 +122,19 @@ const FORGE_TEXT = {
 };
 
 // as tarefas dizem o rumo, não o que vai acontecer (dono, 2026-12-21: "a barra de tasks não pode ser muito explícita")
+// EXPLORAR SANTO BERÇO (dono, 2026-12-13: "uma tarefa opcional com tarefas escondidas por NPC, 'Falar com o Médico'"):
+// a opcional conta quantas já foram; cada uma só aparece na lista quando é cumprida (escondida). As conversas com o Doutor,
+// o Taverneiro e a Fazendeira (de dia) contam na primeira vez; o Hotel, a Torre e as estátuas são lugares para OLHAR
+// (uma cena curta, sem "!" em cima: achar é a graça). PROPOSTA: a lista e as falas dos lugares.
+export const EXPLORE = [
+  { id: 'doutor', task: 'sb_x_doutor', text: 'Falar com o Doutor' },
+  { id: 'taverneiro', task: 'sb_x_taverneiro', text: 'Falar com o Taverneiro' },
+  { id: 'fazendeira', task: 'sb_x_fazendeira', text: 'Visitar a Fazendeira de dia' },
+  { id: 'hotel', task: 'sb_x_hotel', text: 'Olhar o Hotel' },
+  { id: 'torre', task: 'sb_x_torre', text: 'Olhar a Torre' },
+  { id: 'estatuas', task: 'sb_x_estatuas', text: 'Olhar as estátuas dos Guardiões' },
+];
+
 const TEXT = {
   ferreiro: 'Fale com o Ferreiro na Ferraria',
   minerador: 'Encontre o Minerador na Taverna',
@@ -202,6 +215,7 @@ export class VilaAct {
     this.forgeAsked = this.forja || !!(d.run && d.run.santoBercoForjaPedida); // a 2ª conversa com o Ferreiro (o pedido)
     this.closed = d.run?.santoBercoJenniferAlive === false; // a Taverna de luto pela Jennifer
     this.herbN = herbCount(d.run?.difficulty);
+    this.explored = new Set((d.run && d.run.santoBercoExplorado) || []);
     // o favor do Taverneiro (a lenha)
     this.lenha = (d.run && d.run.santoBercoLenha) || 0;
     this.lenhaDone = !!(d.run && d.run.santoBercoLenhaDone);
@@ -217,6 +231,10 @@ export class VilaAct {
       { id: 'taverna_saida', place: 'taverna', name: 'a porta', pos: flat(TV.door), passage: 'exit' },
       // o Taverneiro atrás do balcão (de frente para a porta); o balcão fica entre ele e o jogador: alcance maior
       { id: 'taverneiro', place: 'taverna', name: 'o Taverneiro', pos: flat(TV.spots.taverneiro), model: 'taverneiro', placeholder: 'taverneiro', face: TV.door, reach: 3.1 },
+      // os lugares de OLHAR (Explorar Santo Berço): sem modelo e sem "!"
+      { id: 'hotel', place: 'vila', name: 'o Hotel', pos: at(P.hotel), look: true },
+      { id: 'torre', place: 'vila', name: 'a Torre', pos: at(P.torre), look: true },
+      { id: 'estatuas', place: 'vila', name: 'as estátuas', pos: at(P.estatuas), look: true },
       { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), model: 'doutor', face: { x: P.doutor.x - Math.sin(P.doutor.yaw), z: P.doutor.z - Math.cos(P.doutor.yaw) } /* de costas para a casa */, placeholder: 'doutor' },
     ];
     for (const n of this.people) {
@@ -391,7 +409,7 @@ export class VilaAct {
   doctorWants() { return !this.progress.talked.includes('doutor') || (this.ervas >= this.herbN && !this.ervasDone) || this.hurt(); }
 
   // A FORJA: a tela do fole e do martelo (pveHud.openForge). O mundo para enquanto ela está aberta
-  openForge() {
+  openForge(who = 0) {
     const d = this.d;
     const srcOf = (q) => { const k = d.input?.players?.[d.players.indexOf(q)]?.source; return k === 'gamepad' || k === 'touch' ? k : 'keyboard'; };
     if (!d.pveHud || d.choosing || this.forja) return;
@@ -405,7 +423,8 @@ export class VilaAct {
       intro: tv(FORGE_TEXT.intro),
       win: tv(FORGE_TEXT.win),
       lose: tv(FORGE_TEXT.lose),
-      source: srcOf(d.player),
+      who: d.players[who] ? who : 0, // sozinho (o outro caído), quem apertou toca a forja
+      source: srcOf(d.players[who] || d.player),
       // COOP (local ou em rede): os dois na forja, cada botão é de um (pve/forja.js ForgeRules)
       players: d.players.filter((q) => q.state !== 'ko').length > 1 ? 2 : 1,
       sources: d.players.map(srcOf),
@@ -512,7 +531,25 @@ export class VilaAct {
       T.add({ id: 'sb_vila_doutor', text: tv('Veja o que o Doutor precisa'), kind: 'optional' });
       if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Veja o que o Taverneiro tem a oferecer'), kind: 'optional' });
       if (this.food.size === Object.keys(TAVERNA_FOOD).length) T.complete('sb_vila_comida');
+      T.add({ id: 'sb_vila_explorar', text: this.exploreText(), kind: 'optional' });
+      for (const e of EXPLORE) if (this.explored.has(e.id)) T.add({ id: e.task, text: tv(e.text), kind: 'hidden' });
     }
+  }
+
+  exploreText() { return `${tv('Explore Santo Berço')} (${this.explored.size}/${EXPLORE.length})`; }
+
+  // uma das escondidas de Explorar Santo Berço (a conversa ou o lugar visto pela primeira vez)
+  explore(id) {
+    const e = EXPLORE.find((q) => q.id === id);
+    if (!e || this.explored.has(id)) return;
+    this.explored.add(id);
+    if (this.d.run) this.d.run.santoBercoExplorado = [...this.explored];
+    const T = this.tasks;
+    if (!T) return;
+    T.complete(e.task, tv(e.text));
+    const q = T.tasks.find((x) => x.id === 'sb_vila_explorar');
+    if (q) { q.text = this.exploreText(); if (T.render) T.render('sb_vila_explorar'); }
+    if (this.explored.size >= EXPLORE.length) T.complete('sb_vila_explorar');
   }
 
   // a tarefa da forja na lista: primeiro "fale de novo com ele", depois do pedido "conserte as armas na forja"
@@ -538,6 +575,7 @@ export class VilaAct {
   verb(n) {
     if (n.passage === 'enter') return `Entrar n${n.name.slice(0, 1)} ${n.name.slice(2)}`;
     if (n.passage === 'exit') return this.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
+    if (n.look) return tv(`Olhar ${n.name}`);
     if (n.id === 'taverneiro') return 'Falar com o Taverneiro';
     if (n.id === 'forja') return tv('Trabalhar na forja');
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return 'Partir para as Minas';
@@ -548,16 +586,17 @@ export class VilaAct {
   action(n) {
     if (n.passage === 'enter') return () => this.d.enterPlace(n.to);
     if (n.passage === 'exit') return () => this.d.leavePlace();
-    if (n.id === 'taverneiro' && !this.closed) return () => this.openTavern();
-    if (n.id === 'forja') return () => this.openForge();
+    if (n.id === 'taverneiro' && !this.closed) return (who) => this.openTavern(who);
+    if (n.id === 'forja') return (who) => this.openForge(who);
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return () => this.depart();
     return null;
   }
 
   // A TELA DA TAVERNA: o Taverneiro fala e serve. O mundo para enquanto ela está aberta (Dungeon.choosing)
-  openTavern() {
+  openTavern(who = 0) {
     const d = this.d;
     if (!d.pveHud || d.choosing) return;
+    this.explore('taverneiro');
     const closed = d.run?.santoBercoJenniferAlive === false;
     const all = () => this.food.size === Object.keys(TAVERNA_FOOD).length;
     this.tavernSeen = true;
@@ -587,7 +626,8 @@ export class VilaAct {
       items: Object.entries(TAVERNA_FOOD).map(([id, F]) => ({ id, icon: F.icon, name: tv(F.name), effect: tv(F.effect), line: tv(F.line), taken: this.food.has(id), blocked: closed || !this.favorDone(id), need: !closed && !this.favorDone(id) ? tv(F.need) : '' })),
       onTake: (id) => (this.takeFood(id) ? tv(all() ? TAVERN.all : TAVERN.took) : null),
       onDone: () => { d.choosing = false; },
-      noClick: !!d.net,
+      who: d.players[who] ? who : 0, // quem falou com ele escolhe (no coop, o P2 no controle dele)
+      noClick: !!d.net || who > 0, // o clique é do P1 (o mouse é dele)
     });
   }
 
@@ -612,6 +652,7 @@ export class VilaAct {
       if (this.forja) return 'santo_berco_vila_ferreiro_de_novo';
       return this.forgeAsked ? 'santo_berco_vila_ferreiro_lembra' : 'santo_berco_vila_ferreiro_pede';
     }
+    if (n.look) return `santo_berco_vila_olhar_${n.id}`;
     if (n.id === 'taverneiro') return 'santo_berco_vila_taverneiro_luto'; // só chega aqui de luto (action abre a tela)
     if (n.id === 'doutor') {
       if (first) return 'santo_berco_vila_doutor';
@@ -651,6 +692,8 @@ export class VilaAct {
 
   onTalked(id, n) {
     if (!n) return;
+    if (EXPLORE.some((e) => e.id === n.id)) this.explore(n.id);
+    if (n.look) { this.d.waveObjective(); return; }
     if (!this.progress.talked.includes(n.id)) this.progress = recordSantoBercoVillageTalk(this.progress, n.id);
     if (n.id === 'ferreiro') {
       if (id === 'santo_berco_vila_ferreiro' && this.tasks) {
@@ -735,7 +778,7 @@ export class VilaAct {
       if (n.anim) n.anim.update(dt);
       // (a placa de luz no chão das portas fica em update)
   // as passagens só ganham "!" quando são o caminho da história (portas comuns não poluem a vila)
-      const show = !talking && !this.departing && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen || this.woodReady()) && (!n.passage || n.pos === main);
+      const show = !talking && !this.departing && !n.look && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen || this.woodReady()) && (!n.passage || n.pos === main);
       n.mark.visible = show;
       if (n.glow) {
         const on = !this.departing && this.available(n);

@@ -968,7 +968,7 @@ export class Dungeon {
     this.roomsCleared = this.roomsCleared || {};
     const count = (this.roomsCleared[kind] = (this.roomsCleared[kind] || 0) + 1);
     if (this.net || this.dialogue || this.sceneQ) return;
-    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), seen: (this.run && this.run.scenes) || [] });
+    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), bearer: this.run?.simbolo || null, seen: (this.run && this.run.scenes) || [] });
     if (scene) this.sceneQ = { scene, t: 1.2 };
   }
 
@@ -976,7 +976,7 @@ export class Dungeon {
     // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
     // 'bearer': quem se ofereceu para levar o Símbolo (pve/simbolo.js); 'bearer2': o 2º jogador
     const p2 = this.coop ? this.cloneDefs[1 + this.teamDefs.length] : null;
-    if (who === 'bearer2' || (who === 'bearer' && this.bearer === 1)) who = 'team2';
+    if (who === 'bearer2' || (who === 'bearer' && (this.bearer === 1 || this.run?.simbolo === 'p2'))) who = 'team2';
     if (who === 'bearer') who = 'player';
     const def = who === 'team2' ? p2 : who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
     if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' };
@@ -1078,13 +1078,13 @@ export class Dungeon {
     });
   }
 
-  talkTo(T) {
+  talkTo(T, V = null) {
     const host = T.host || this.farm; // a Fazendeira (pve/fazenda.js) ou a gente da vila de dia (pve/vila.js)
     if (this.dialogue || this.sceneQ || !host) return;
     const act = host.action && host.action(T);
-    if (act) { act(); return; } // PARTIR PARA AS MINAS: uma ação, não uma conversa
+    if (act) { act(V ? V.i || 0 : 0); return; } // quem apertou (o P2 no coop abre a tela no controle dele) // PARTIR PARA AS MINAS: uma ação, não uma conversa
     const id = host.talkScene(T);
-    const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
+    const scene = sceneById(id, !!(this.teamDefs.length || this.coop), undefined, this.run?.simbolo || null);
     if (!scene) return;
     this.stageTalk(T);
     for (const q of this.players) if (q.state !== 'ko') q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
@@ -1340,7 +1340,7 @@ export class Dungeon {
   // Com câmera de abertura (a Fazenda: introShots), a cena espera os planos acabarem.
   openScene(kind, count = 1) {
     if (this.net || this.dialogue || this.sceneQ) return false;
-    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), seen: (this.run && this.run.scenes) || [] });
+    const scene = pickScene({ dungeon: this.D.id, kind, count, hasTeam: !!(this.teamDefs.length || this.coop), bearer: this.run?.simbolo || null, seen: (this.run && this.run.scenes) || [] });
     if (!scene) return false;
     let t = kind === 'start' ? 0.3 : 1.2;
     if (kind === 'start' && this.farm && this.world.cameraRig && this.world.cameraRig.playShots) {
@@ -1730,8 +1730,18 @@ export class Dungeon {
     }
   }
 
+  // quem leva o Símbolo, pelo nome (a tela final e o "LEVA O SÍMBOLO"): no "continuar" do bunker/Labirinto ele vem da
+  // tentativa salva (run.simbolo), não da cena da Porta que já passou
+  restoreSimbolo() {
+    const id = this.run?.simbolo;
+    if (!id || this.simboloName) return;
+    const def = id === 'thiago' ? null : id === 'p2' ? this.players[1]?.def : this.players[0]?.def;
+    this.simboloName = id === 'thiago' ? 'THIAGO' : def?.name || null;
+  }
+
   startBunker({ resume = false } = {}) {
     if (this.bunker || this.disposed) return;
+    this.restoreSimbolo();
     this.bunkerSaved = resume ? this.run?.resume?.bunker || null : null;
     this.checkpoint('bunker');
     this.partSwap = true;
@@ -1762,6 +1772,7 @@ export class Dungeon {
 
   startLabirinto({ resume = false } = {}) {
     if (this.labirinto || this.disposed) return;
+    this.restoreSimbolo();
     this.checkpoint('labirinto');
     this.partSwap = true;
     this.pveHud.fade(true, resume ? 0 : 1.2);
@@ -1799,7 +1810,7 @@ export class Dungeon {
 
   // uma cena pelo id (sem NPC: a chegada do bunker, a entrada e o fim do Labirinto), e o que vem depois dela
   playSceneById(id, then = null) {
-    const scene = sceneById(id, !!(this.teamDefs.length || this.coop));
+    const scene = sceneById(id, !!(this.teamDefs.length || this.coop), undefined, this.run?.simbolo || null);
     if (!scene || this.dialogue) { if (then) then(); return; }
     this.startScene(scene);
     this.afterScene = () => { if (then) then(); };
@@ -1907,6 +1918,7 @@ export class Dungeon {
       return;
     }
     this.encounter = { room: S.M, done: false, koAt: this.world.time, zombies: true, wave: n, miniboss: kind === 'giant', storm: kind === 'storm', beastBoss: kind === 'beastBoss', final: kind === 'lodoFinal' };
+    if (this.farm) this.farm.onWaveStart(n, kind, S.total); // o celeiro do pasto (pve/fazenda.js): ela entra na metade, sai na final
     if (this.hush) { this.hush.burst(); this.hush = null; }
     if (kind === 'beastBoss') {
       // o chefe-BICHO (o Quibungo no Sertão): sobe pela trilha sozinho; caiu, a fase acaba como a tempestade
@@ -3036,6 +3048,8 @@ export class Dungeon {
         const dd = distXZ(k.pos, p.pos);
         if (dd < 1.5) consider(k, dd, 1.35, 'Abrir');
       }
+      const barnDoor = this.farm?.barnDoor();
+      if (barnDoor) { const dd = distXZ(barnDoor.pos, p.pos); if (dd < FARM.barn.door.reach) consider(barnDoor, dd, 2.5, tPhrase('sb3.', 'Segure: consertar a porta')); }
       if (this.farm) for (const bale of this.farm.hayBales) {
         const dd = distXZ(bale.pos, p.pos);
         if (dd < bale.reach) consider(bale, dd, 1.0, 'Usar feno na Jennifer');
@@ -3080,7 +3094,7 @@ export class Dungeon {
       V.prompt.hide();
       return;
     }
-    const isChest = best.o instanceof Chest || !!best.o.isAltar; // o altar também é de SEGURAR (com o próprio tempo)
+    const isChest = best.o instanceof Chest || !!best.o.isAltar || !!best.o.isHold; // o altar e a porta do celeiro também são de SEGURAR (com o próprio tempo)
     const holdTime = best.o.holdTime || CHEST_INTERACT_HOLD_TIME;
     if (!isChest) {
       releaseChest();
@@ -3092,7 +3106,7 @@ export class Dungeon {
     // o botão de BATER também abre (dono, 2026-11-14: "fico apertando o botão de bater e ele fica batendo no ar"): só
     // com a sala calma (sem luta) e com algo ao alcance — não rouba golpe de ninguém
     const phys = inp.source === 'gamepad' || fighting ? '' : ` / ${actionLabel(V.i, 'physical', inp.source)}`;
-    V.prompt.show(at, best.y, `${btn}${phys}|${isChest && !best.o.isAltar ? 'Segure para abrir' : best.verb}`);
+    V.prompt.show(at, best.y, `${btn}${phys}|${isChest && !best.o.isAltar && !best.o.isHold ? 'Segure para abrir' : best.verb}`);
     if (isChest) {
       if (!interactionHeld) { releaseChest(); V.chestHoldT = 0; V.chestHoldTarget = best.o; V.prompt.progress?.(0); return; }
       if (V.chestHoldTarget !== best.o) { releaseChest(); V.chestHoldTarget = best.o; V.chestHoldT = 0; }
@@ -3115,7 +3129,8 @@ export class Dungeon {
   interact(o, V = this.views[0]) {
     const p = V.p;
     if (o.isHayBale && this.farm) { V.prompt.hide(); this.farm.useHay(o); return; }
-    if (o.isTalker) { V.prompt.hide(); this.talkTo(o); return; }
+    if (o.isBarnDoor && this.farm) { V.chestHoldT = 0; V.chestHoldTarget = null; this.farm.repairDoor(); return; }
+    if (o.isTalker) { V.prompt.hide(); this.talkTo(o, V); return; }
     if (o.isAltar) { V.prompt.hide(); V.chestHoldT = 0; V.chestHoldTarget = null; o.fire(p); return; }
     if (o instanceof RoomDoor) {
       if (o.stairs) { V.prompt.hide(); this.startTransit(o.exit); return; }

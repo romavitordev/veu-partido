@@ -77,6 +77,7 @@ const BLENDER_MODELS = {
   // Santo Berço no modo de luta (2026-12-18): o mesmo .glb da história, com a arma no punho (models/santoBercoProps.js)
   thiago_luta: { url: 'models/thiago.glb', props: addThiagoProps },
   minerador_luta: { url: 'models/minerador.glb', props: addMineradorProps },
+  minerador_furia: { url: 'models/minerador_furia.glb', props: null }, // a forma de FÚRIA do chefe das Minas (ep. 13): tools/blender/char_minerador_furia.py; a picareta ensanguentada vem no modelo
   porteiro_luta: { url: 'models/porteiro.glb', props: addPorteiroProps },
   doutor_luta: { url: 'models/doutor.glb', props: addDoutorProps },
   succ: { url: 'models/succ.glb', props: null }, // a escultura do mini chefe no esqueleto de lutador: tools/blender/char_succ.py

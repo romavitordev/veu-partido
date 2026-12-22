@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.5.0 — O Celeiro e o Preço do Símbolo
+
+- **O PREÇO DO SÍMBOLO:** Quem leva o Símbolo agora importa: no bunker o Porteiro fala com o portador (o Thiago ou um de vocês) e avisa que o Símbolo sempre cobra de quem o leva até o fim; no Labirinto o portador repete em voz alta o que o Santo sussurra; e a tela final lembra que o preço fica para a Caverna Central.
+- **O CELEIRO:** No Campo há um celeiro ao lado do pasto. Na metade da noite a Jennifer se abriga lá dentro e os mobs passam a atacar a porta: segure o botão de interagir perto dela para consertar. Se a porta cair, a Jennifer volta para fora; na onda final a névoa arromba o celeiro.
+- **EXPLORE SANTO BERÇO:** Uma tarefa opcional na vila: converse com o Doutor, o Taverneiro e a Fazendeira de dia, e olhe o Hotel, a Torre e as estátuas dos Guardiões. As tarefas escondidas só aparecem quando você as descobre.
+- **O MINERADOR EM FÚRIA:** Na luta das Minas, o Minerador vira de verdade a forma de fúria do episódio 13: maior, com veias vermelhas acesas, o cristal do capacete cor de sangue e um caco de cristal no olho.
+- **CORREÇÕES:** No coop, a Taverna e a forja respondem a quem chegou nelas; o caminho do Labirinto não cresce mais sem parar; as sebes não separam mais o Thiago de quem ele guia; e a tarefa principal do Labirinto volta a dizer para seguir o Thiago.
+
+
 ## v7.4.0 — Desafios de Santo Berço
 
 - **TAVERNA CONSERTADA:** A tela do Taverneiro voltou a abrir depois de você ajudar na forja.

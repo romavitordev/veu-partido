@@ -2224,6 +2224,40 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 1, thick: 7, color: '#a04a22' },
     mouth: { mouthW: 15, smile: 0.4 },
   }),
+  // O MINERADOR EM FÚRIA (ep. 13; tools/blender/char_minerador_furia.py): o mesmo rosto, sem o sorriso — sobrancelhas
+  // fechadas, a boca torta para baixo, veias vermelhas na testa e em volta dos olhos, e o olho direito (do jogador: o da
+  // esquerda da textura) ferido pelo cristal da funda, com o brilho vermelho e o sangue escorrendo
+  face_minerador_furia: face((g) => {
+    g.fillStyle = 'rgba(10,10,12,0.94)';
+    for (const s of [-1, 1]) {
+      const x = CX + s * 32;
+      g.beginPath();
+      g.moveTo(x - 9, EYE_Y + 2); g.lineTo(x + 9, EYE_Y + 2);
+      g.lineTo(x + 7, EYE_Y + 86); g.quadraticCurveTo(x, EYE_Y + 92, x - 7, EYE_Y + 86);
+      g.closePath(); g.fill();
+    }
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(200,24,12,0.75)';
+    g.lineWidth = 2.2;
+    for (const [x0, y0, dx, dy] of [[CX - 20, EYE_Y - 44, -16, -26], [CX + 18, EYE_Y - 42, 14, -28], [CX - 58, EYE_Y - 8, -18, -10], [CX + 58, EYE_Y - 6, 18, -12], [CX + 6, EYE_Y - 52, 4, -24]]) {
+      g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(x0 + dx * 0.6 + 4, y0 + dy * 0.4, x0 + dx, y0 + dy); g.stroke();
+    }
+    const ex = CX - 32;
+    const gl = g.createRadialGradient(ex, EYE_Y, 1, ex, EYE_Y, 22);
+    gl.addColorStop(0, 'rgba(255,60,30,0.95)');
+    gl.addColorStop(0.5, 'rgba(200,16,8,0.55)');
+    gl.addColorStop(1, 'rgba(120,0,0,0)');
+    g.fillStyle = gl;
+    g.fillRect(ex - 24, EYE_Y - 24, 48, 48);
+    g.strokeStyle = 'rgba(110,8,6,0.85)';
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(ex + 2, EYE_Y + 8); g.quadraticCurveTo(ex - 3, EYE_Y + 30, ex + 1, EYE_Y + 54); g.stroke();
+  }, {
+    skin: '#8e9096',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: -0.08 },
+    brow: { angry: 11, thick: 8, color: '#a04a22' },
+    mouth: { mouthW: 15, smile: -0.7 },
+  }),
   // o peito e a barriga à mostra: pele cinza com os pelos ruivo-escuros no peito e a linha que desce até o umbigo
   // (tubo do tronco: u = 0,5 na frente; no .glb o v = 0 é a linha de CIMA do canvas → a cintura fica em cima e o peito
   // embaixo; a barba cobre o alto do peito, então o que aparece é o meio do peito e a linha da barriga)

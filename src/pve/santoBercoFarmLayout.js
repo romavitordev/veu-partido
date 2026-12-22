@@ -25,6 +25,17 @@ export const FARM = {
   mourn: { hp: 1.35, dealt: 1.25, barks: [[0.6, 5], [6.2, 5.5], [12.4, 6.5], [19.6, 5, 'thiago']] }, // barks: [quando (s), quanto tempo na tela, quem fala (sem nada: a Fazendeira)]
   grumble: ['QUEM QUE IRRITOU A MINHA VACA?!', 'LARGA A PEQUENINA!', 'ELES ESTÃO NA JENNIFER!'],
 
+  // O CELEIRO DO PASTO (dono, 2026-12-22: "Celeiro junto ao pasto"; D12/D13 e o cânone do ep. 11: as criaturas da névoa
+  // não entram no celeiro). Na metade da noite a Jennifer é levada para dentro; as criaturas que vinham por ela atacam a
+  // PORTA (vida própria) e quem joga conserta SEGURANDO o interagir; a porta caiu = ela foge de volta para a estaca e fica
+  // exposta; na onda final a névoa grossa arromba o celeiro e ela sai de novo. Um galpão vermelho a leste da vaca, a porta
+  // virada para ela (o lado oeste). PROPOSTA: tudo (posição medida no mapa em 2026-12-22, ver o teste do celeiro).
+  barn: {
+    x: 48.2, z: -8.4, hw: 2.1, hd: 1.7, wall: 2.5, roof: 1.25,
+    shelterAt: 0.5, // depois de vencer esta fração das ondas (sem contar a final)
+    door: { hp: 0.6, holdTime: 1.0, repair: 0.22, reach: 2.2, ring: [0.85, 1.0] }, // vida = 60% da vaca; cada segurada conserta 22%
+  },
+
   // Props, indicador de vida e câmera ficam neste mesmo layout para uma futura troca de pasto coerente.
   stake: { forward: 2.6, height: 0.65, radiusTop: 0.09, radiusBottom: 0.11, length: 1.3 },
   chain: { neckForward: 1.5, neckHeight: 1.35, stakeTop: 1.0, segments: 7, sag: 0.35, linkRadius: 0.05, tubeRadius: 0.016 },

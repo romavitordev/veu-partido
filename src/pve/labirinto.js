@@ -51,7 +51,19 @@ export const LAB_DIFF = {
   superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 90 },
   annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 95 },
 };
-export const HEDGE = { warn: 1.8, grow: 0.8, late: 0.5, lateFog: 1.45, latePull: 0.75 };
+// OS SUSSURROS de quem leva o Símbolo (wiki: carregar o Símbolo arrisca a loucura; PROPOSTA as falas e os tempos):
+// de tempos em tempos o portador diz em voz alta o que o Santo cochicha (some sozinho, não para o jogo)
+export const LAB_WHISPER = {
+  first: 9, every: 15, time: 5,
+  lines: [
+    'Tem alguém falando dentro da minha cabeça. Não é a minha voz.',
+    'As paredes mudam, mas o fio não. Ele quer que eu chegue.',
+    'Se eu paro de andar, ele fala mais alto.',
+    'Se eu correr sozinho para o fundo, me segurem.',
+  ],
+};
+
+export const HEDGE = { stretch: 2, lateStretch: 1, warn: 1.8, grow: 0.8, late: 0.7, lateFog: 1.45, latePull: 0.75 };
 
 const O = { x: 320, z: -700 };
 const dims = (M) => (M ? M.m : LAB);
@@ -94,7 +106,9 @@ const wallBetween = (a, b) => (a[1] === b[1] ? { k: 'v', r: a[1], c: Math.min(a[
 // aberto, de preferência no caminho de `from` até a saída (o rumo muda), nunca encostado numa célula de `avoid`
 // (onde há gente: ninguém fica preso dentro da sebe) e sem nunca separar uma célula da saída. Não mexe em M: devolve
 // a lista { open: [...], close: [...] } para animar
-export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = null } = {}) {
+// stretch: quanto (em células) cada troca pode alongar o caminho do portador; cap: o caminho nunca passa disso (o da
+// entrada no começo). Sem esses limites as trocas iam empurrando a caverna para longe e o Labirinto não acabava
+export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = null, stretch = HEDGE.stretch, cap = M.total } = {}) {
   const m = { ...M.m, v: M.m.v.map((r) => r.slice()), h: M.m.h.map((r) => r.slice()) };
   const bad = new Set(avoid.map(([c, r]) => `${c},${r}`));
   const touches = (w) => wallCells(w).some(([c, r]) => bad.has(`${c},${r}`));
@@ -104,6 +118,7 @@ export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = 
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const out = { open: [], close: [] };
   const same = (a, b) => a.k === b.k && a.r === b.r && a.c === b.c;
+  let base = null;
   for (let s = 0; s < swaps; s++) {
     // o caminho de agora, do portador à saída (as passagens dele são as preferidas para fechar)
     const route = [];
@@ -121,6 +136,7 @@ export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = 
     // a que abre não pode virar atalho: entre as primeiras sorteadas, uma que não encurte o caminho do portador
     const far = (mm) => (from ? mazeDistances(mm, M.exit.c, M.exit.r)[from[1]][from[0]] : 0);
     const now = far(m);
+    if (base === null) base = now; // o limite vale para a troca inteira (todas as passagens dela juntas)
     let opened = null;
     for (const w of shut.slice(0, 14)) {
       setWall(m, w, false);
@@ -134,14 +150,29 @@ export function planShift(M, { rng = Math.random, swaps = 1, avoid = [], from = 
     const free = (w) => !wallOn(m, w) && !touches(w) && !same(w, opened) && !out.open.some((q) => same(q, w));
     const cands = [...shuffle(route.filter(free)), ...shuffle(all.filter(free))];
     let closed = null;
+    const most = Math.min(base + stretch, Math.max(now, cap ?? Infinity));
     for (const w of cands) {
       setWall(m, w, true);
-      if (connected(m, M.exit)) { closed = w; break; }
+      if (connected(m, M.exit) && (!from || far(m) <= most)) { closed = w; break; }
       setWall(m, w, false);
     }
     if (!closed) { setWall(m, opened, true); continue; }
     out.open.push(opened);
     out.close.push(closed);
+  }
+  return out;
+}
+
+// as células do caminho de `a` até `b` (as duas inclusive) pelo labirinto de agora
+export function pathCells(m, a, b) {
+  const dist = mazeDistances(m, b[0], b[1]);
+  const out = [a];
+  let [c, r] = a;
+  for (let k = 0; k < 200 && Number.isFinite(dist[r]?.[c]) && dist[r][c] > 0; k++) {
+    const n = nextCell({ m, dist }, c, r);
+    if (!n) break;
+    out.push(n);
+    [c, r] = n;
   }
   return out;
 }
@@ -440,6 +471,7 @@ export class LabirintoAct {
     this.tasks = T;
     if (!T) return;
     T.tasks = T.tasks.filter((q) => q.done && q.kind !== 'main' && q.kind !== 'past');
+    this.mainThiago = this.carrierIsThiago();
     T.setMain('sb_lab_atravessar', this.carrierIsThiago() ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto'));
     T.add({ id: 'sb_lab_junto', text: tb('Atravesse sem ninguém se perder') });
     T.add({ id: 'sb_lab_tempo', text: tb('Chegue antes de os Luzidios voltarem do Bosque') });
@@ -500,6 +532,11 @@ export class LabirintoAct {
     const d = this.d;
     const C = this.carrier();
     if (!C) return;
+    // o Thiago só entra depois da montagem da fase: a tarefa troca para "Siga o Thiago" quando ele chega
+    if (this.tasks && this.mainThiago !== this.carrierIsThiago()) {
+      this.mainThiago = this.carrierIsThiago();
+      this.tasks.setMain('sb_lab_atravessar', this.mainThiago ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto'));
+    }
     this.age = (this.age || 0) + dt;
     const talking = !!(d.dialogue || d.sceneQ || d.partSwap);
     // A ESPIRAL no chão: na frente do portador, no rumo certo; acende mais quando ele está virado para lá
@@ -526,6 +563,14 @@ export class LabirintoAct {
     } else this.trail.visible = false;
     this.pulseCd = (this.pulseCd || 0) - dt;
     if (talking) return;
+
+    this.whisperT = (this.whisperT ?? LAB_WHISPER.first) - dt;
+    if (this.whisperT <= 0) {
+      this.whisperT = LAB_WHISPER.every;
+      const L = LAB_WHISPER.lines;
+      this.whisperN = ((this.whisperN ?? -1) + 1) % L.length;
+      d.bark(this.carrierIsThiago() ? 'thiago' : 'bearer', tb(L[this.whisperN]), LAB_WHISPER.time);
+    }
 
     // O MEDO: perto da caverna o coração bate mais rápido e a borda escurece
     const prog = this.progress();
@@ -603,7 +648,10 @@ export class LabirintoAct {
     this.shiftT = this.cfg.every * (this.late ? HEDGE.late : 1);
     const bodies = [...d.players.filter((q) => q.state !== 'ko'), ...(d.thiago ? [d.thiago] : [])];
     const avoid = bodies.map((q) => cellAt(q.pos.x, q.pos.z, this.M));
-    const plan = planShift(this.M, { swaps: this.cfg.swaps, avoid, from: cellAt(C.pos.x, C.pos.z, this.M) });
+    // a sebe nunca corta quem vem atrás do portador (seria puxado de volta sem culpa): o caminho de cada um até ele fica
+    const cc = cellAt(C.pos.x, C.pos.z, this.M);
+    for (const q of bodies) if (q !== C) avoid.push(...pathCells(this.M.m, cellAt(q.pos.x, q.pos.z, this.M), cc));
+    const plan = planShift(this.M, { swaps: this.cfg.swaps, avoid, from: cc, stretch: this.late ? HEDGE.lateStretch : HEDGE.stretch });
     if (!plan.close.length) return;
     for (const w of plan.close) { const W = H.find(w); if (W) H.sprout(W); }
     this.pending = { ...plan, t: HEDGE.warn };

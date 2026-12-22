@@ -260,6 +260,20 @@ export const SCENES = [
       { who: 'player', key: 'scene.espreitador_copias.4' },
     ],
   },
+  // OS LUGARES de Explorar Santo Berço (pve/vila.js EXPLORE; PROPOSTA as falas: o Hotel do ep. 10–13, onde a equipe
+  // dormiu e ouviu o barulho de aspirador que voltou no Succ; a Torre; as estátuas dos Guardiões em volta do Labirinto)
+  { id: 'santo_berco_vila_olhar_hotel', dungeon: 'santo_berco', after: { kind: 'sb3', count: 60 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_olhar_hotel.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_olhar_hotel.2' },
+  ] },
+  { id: 'santo_berco_vila_olhar_torre', dungeon: 'santo_berco', after: { kind: 'sb3', count: 61 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_olhar_torre.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_olhar_torre.2' },
+  ] },
+  { id: 'santo_berco_vila_olhar_estatuas', dungeon: 'santo_berco', after: { kind: 'sb3', count: 62 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_olhar_estatuas.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_olhar_estatuas.2' },
+  ] },
   // O BUNKER E O LABIRINTO (Santo Berço, ep. 14; pve/bunker.js e pve/labirinto.js): abertas pelo próprio andamento
   // (Dungeon.playSceneById / a conversa com cada documento), não pela contagem de salas
   { id: 'santo_berco_bunker_entrada', dungeon: 'santo_berco', after: { kind: 'sb3', count: 40 }, lines: [
@@ -301,6 +315,13 @@ export const SCENES = [
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.2' },
     { who: 'thiago', key: 'scene.santo_berco_bunker_porteiro.3' },
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.4' },
+    // QUEM LEVA O SÍMBOLO (escolhido na Porta das Minas; PROPOSTA, D25: o preço anunciado, sem dizer qual)
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.b1', if: 'thiagoBears' },
+    { who: 'thiago', key: 'scene.santo_berco_bunker_porteiro.b2', if: 'thiagoBears' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.b3', if: 'playerBears' },
+    { who: 'bearer', key: 'scene.santo_berco_bunker_porteiro.b4', if: 'playerBears' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.b5', if: 'thiagoBears' },
+    { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.b5', if: 'playerBears' },
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.5' },
     { who: 'player', key: 'scene.santo_berco_bunker_porteiro.6' },
     { who: 'player', key: 'scene.santo_berco_bunker_porteiro.7' }, // CÂNONE (ep. 14): quem dá o nome é a Liz; fica com ela quando a Equipe E estiver completa (TODO)
@@ -310,11 +331,14 @@ export const SCENES = [
     { who: 'thiago', key: 'scene.santo_berco_labirinto_entrada.1' },
     { who: 'player', key: 'scene.santo_berco_labirinto_entrada.2' },
     { who: 'thiago', key: 'scene.santo_berco_labirinto_entrada.3' },
+    { who: 'bearer', key: 'scene.santo_berco_labirinto_entrada.b1', if: 'playerBears' },
   ] },
   { id: 'santo_berco_labirinto_caverna', dungeon: 'santo_berco', after: { kind: 'sb3', count: 50 }, lines: [
     { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.1' },
     { who: 'player', key: 'scene.santo_berco_labirinto_caverna.2' },
     { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.3' },
+    { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.b1', if: 'thiagoBears' },
+    { who: 'bearer', key: 'scene.santo_berco_labirinto_caverna.b2', if: 'playerBears' },
   ] },
 ];
 
@@ -326,21 +350,27 @@ export function pickScene(ctx, list = SCENES) {
     if (seen.includes(s.id)) continue;
     if (s.dungeon && s.dungeon !== ctx.dungeon) continue;
     if (!s.after || s.after.kind !== ctx.kind || s.after.count !== ctx.count) continue;
-    const lines = s.lines.filter((l) => {
-      if (l.if === 'team' && !ctx.hasTeam) return false;
-      if (l.if === 'solo' && ctx.hasTeam) return false;
-      if (l.who === 'team' && !ctx.hasTeam) return false;
-      return true;
-    });
+    const lines = s.lines.filter((l) => lineOk(l, ctx.hasTeam, ctx.bearer));
     if (lines.length) return { id: s.id, lines };
   }
   return null;
 }
 
 // uma cena pelo id (as conversas com NPC: o jogador escolhe quando), com as falas filtradas por time/sozinho
-export function sceneById(id, hasTeam = false, list = SCENES) {
+// as condições de uma fala: 'team'/'solo' (com ou sem parceiro) e, depois da Porta das Minas, QUEM LEVA O SÍMBOLO
+// (pve/simbolo.js, run.simbolo): 'thiagoBears' quando é o Thiago, 'playerBears' quando é um jogador ('p1' | 'p2')
+function lineOk(l, hasTeam, bearer) {
+  if (l.if === 'team' && !hasTeam) return false;
+  if (l.if === 'solo' && hasTeam) return false;
+  if (l.who === 'team' && !hasTeam) return false;
+  if (l.if === 'thiagoBears' && bearer !== 'thiago') return false;
+  if (l.if === 'playerBears' && bearer !== 'p1' && bearer !== 'p2') return false;
+  return true;
+}
+
+export function sceneById(id, hasTeam = false, list = SCENES, bearer = null) {
   const s = list.find((q) => q.id === id);
   if (!s) return null;
-  const lines = s.lines.filter((l) => !(l.if === 'team' && !hasTeam) && !(l.if === 'solo' && hasTeam) && !(l.who === 'team' && !hasTeam));
+  const lines = s.lines.filter((l) => lineOk(l, hasTeam, bearer));
   return lines.length ? { id: s.id, lines } : null;
 }

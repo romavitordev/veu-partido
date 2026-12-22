@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.5.0 — O Celeiro e o Preço do Símbolo
+
+- Lançada em 2026-12-22. Pedido do dono depois da v7.4.0: "teste tudo e corrija" (4 bugs) e as frentes que sobravam de Santo Berço (Símbolo, celeiro, Explorar, Minerador em fúria).
+- Correções: `Dungeon.talkTo` passa quem interagiu para `openTavern/openForge` (P2 no coop); Labirinto com `HEDGE` limitado e `pathCells` sem crescer; sebes não fecham entre o Thiago e o seguidor; tarefa principal `mainThiago` enquanto ele guia. Testes em `labirinto.test.js`.
+- Símbolo (PROPOSTA): `scenes.js lineOk` com `if: 'thiagoBears'|'playerBears'`, `sceneById(..., bearer)`, `speakerOf('bearer')` → team2 com `run.simbolo === 'p2'`; `restoreSimbolo()` no bunker/Labirinto; `LAB_WHISPER` (1ª em 9 s, depois a cada 15 s); quadro final com "o preço fica para a Caverna Central".
+- Celeiro (escolha do dono: junto ao pasto): `FARM.barn` em `santoBercoFarmLayout.js`, `BarnDoor` (isPrey/isHold) em `fazenda.js`, `onWaveStart` chamado pelo `Dungeon.startWave`; abriga na metade das ondas, porta = 60% da vida da Jennifer, conserto +22% segurando 1 s, `run.santoBercoDoorBroken`, `lodoFinal` solta.
+- Explorar: `vila.js EXPLORE` (6), POIs de olhar `hotel/torre/estatuas` em `santoBercoVillage.js`, `run.santoBercoExplorado`, cenas `santo_berco_vila_olhar_*`.
+- Minerador em fúria: `tools/blender/char_minerador_furia.py` (deriva do `char_minerador.py`, feito e conferido pelo Blender MCP), `minerador_furia.glb` (0,54 MB, meshopt), textura `face_minerador_furia`, `minas.js furyForm()` no clarão da cena da fúria e no "continuar" depois do chefe.
+- 37 chaves novas em cada um dos 13 idiomas. Não testado com dois controles nem online; a luta do chefe até a fúria não foi jogada inteira (troca conferida chamando `furyForm`).
+
 ## v7.4.0 — Desafios de Santo Berço
 
 - Lançada em 2026-12-21. Retorno do dono depois da v7.3.1: tela do Taverneiro sem abrir, forja e porta sem coop, "O Santo Berço sobreviveu" no fim do Labirinto, Labirinto fácil demais ("veja o cânone"); depois, pratos por favores, tarefas sem spoiler e mobs das Minas espaçados.

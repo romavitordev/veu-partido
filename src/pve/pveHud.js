@@ -387,6 +387,7 @@ export class PveHud {
     this.choice = { tavern: true, rows, choices: rows, index: 0, who, onTake, onDone, intro, closed, t: 0, say: closed || intro, justSaid: true, net: noClick }; // abre com a saudação (ou o aviso da cozinha fechada)
     const first = rows.findIndex((r) => !r.bye && !r.taken && !r.blocked);
     this.choice.index = first < 0 ? rows.length - 1 : first;
+    box.querySelector('.pv-tv-hint').textContent = noClick ? '▲ ▼ escolhe · A/× pede' : '▲ ▼ escolhe · A/× ou Enter pede · Esc sai'; // sem teclado (P2, rede): sai pelo "Até mais"
     box.hidden = false;
     this.renderTavern(true);
     if (!noClick) {
@@ -593,7 +594,7 @@ export class PveHud {
       if (p.menu.down || p.menu.right) move(1);
       if (c.t > 12 && (p.pressed.jump || p.pressed.interact || (!c.who && !c.net && input.keyPressedOnce('Enter')))) { audio.play('confirm'); this.tavernConfirm(); }
       else if (c.t > 12 && !c.who && !c.net && input.keyPressedOnce('Escape')) { audio.play('select'); this.closeTavern(); }
-      else if (c.t > 12 && c.net && p.pressed.physical) { audio.play('select'); this.closeTavern(); } // em rede o Esc vira o físico
+      else if (c.t > 12 && (c.net || c.who) && p.pressed.physical) { audio.play('select'); this.closeTavern(); } // em rede (e o P2, sem teclado) o Esc vira o físico
       return !!this.choice;
     }
     if (p.menu.up || p.menu.left) { this.choice.index = (this.choice.index + n - 1) % n; audio.play('select'); this.renderChoice(); }

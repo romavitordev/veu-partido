@@ -1064,6 +1064,30 @@ export class MinasAct {
     G.rig.root.add(this.helmet);
   }
 
+  // A FORMA DE FÚRIA (ep. 13; tools/blender/char_minerador_furia.py): na cena da fúria o guia vira o chefe de verdade —
+  // o mesmo lugar, a mesma pose e a luz do capacete; o modelo do guia some (a escala da cena continua na raiz nova)
+  furyForm() {
+    const G = this.guide;
+    if (!G.rig || G.rig.fury || !isModelLoaded('minerador_furia')) return false;
+    let rig;
+    try { rig = buildModel('minerador_furia'); } catch (e) { console.warn('Minas: o Minerador em fúria', e); return false; }
+    const old = G.rig;
+    rig.root.position.copy(old.root.position);
+    rig.root.rotation.copy(old.root.rotation);
+    rig.root.scale.copy(old.root.scale);
+    rig.fury = true;
+    this.group.add(rig.root);
+    if (this.helmet) rig.root.add(this.helmet);
+    const clip = G.anim?.currentName || 'idle';
+    this.group.remove(old.root);
+    if (!old.placeholder) { try { disposeClonedRig(old.root); } catch { /* já liberado */ } }
+    G.rig = rig;
+    G.anim = new Animator(rig, NPC_ANIMS);
+    G.anim.play(clip, { blend: 0 });
+    G.clip = null; // o update do chefe escolhe o clipe de novo
+    return true;
+  }
+
   // os pratos da Taverna (D16) valem até o fim das Minas — se a Jennifer sobreviveu (com ela morta ficam bloqueados)
   foodSet() {
     const run = this.d.run || {};
@@ -1154,6 +1178,7 @@ export class MinasAct {
     if (R.boss) {
       this.talked.add('pretos');
       this.ended = this.bossDown = true;
+      this.furyForm(); // caído na forma de fúria (o "continuar" depois da luta)
       this.playGuide('ko');
       this.helmet.intensity = 4;
       if (this.tasks) { this.tasks.complete('sb_minas_pretos'); this.tasks.complete('sb_minas_boss'); }

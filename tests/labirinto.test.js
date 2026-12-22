@@ -48,3 +48,45 @@ test('labirinto: as sebes vivas nunca separam uma célula da saída nem fecham o
     }
   }
 });
+
+test('labirinto: a sebe nunca alonga o caminho de quem vem atrás até o portador', async () => {
+  const { planShift, pathCells } = await import('../src/pve/labirinto.js');
+  const { mazeDistances } = await import('../src/pve/maze.js');
+  for (let k = 1; k <= 25; k++) {
+    const rng = seeded(k * 13);
+    const M = labMaze(rng, 'superhard');
+    // o portador alguns passos à frente da entrada, o outro na entrada
+    let car = [M.entry.c, M.entry.r];
+    for (let i = 0; i < 5; i++) car = nextCell(M, car[0], car[1]) || car;
+    const fol = [M.entry.c, M.entry.r];
+    for (let round = 0; round < 6; round++) {
+      const before = mazeDistances(M.m, car[0], car[1])[fol[1]][fol[0]];
+      const avoid = [car, ...pathCells(M.m, fol, car)];
+      const P = planShift(M, { rng, swaps: 3, avoid, from: car });
+      for (const w of P.open) (w.k === 'v' ? M.m.v : M.m.h)[w.r][w.c] = false;
+      for (const w of P.close) (w.k === 'v' ? M.m.v : M.m.h)[w.r][w.c] = true;
+      M.dist = mazeDistances(M.m, M.exit.c, M.exit.r);
+      assert.ok(mazeDistances(M.m, car[0], car[1])[fol[1]][fol[0]] <= before, 'a sebe cortou quem vinha atrás');
+    }
+  }
+});
+
+test('labirinto: as trocas não empurram a caverna para longe (no máx. +2 por troca, nunca acima da entrada)', async () => {
+  const { planShift, HEDGE } = await import('../src/pve/labirinto.js');
+  const { mazeDistances } = await import('../src/pve/maze.js');
+  for (let k = 1; k <= 20; k++) {
+    const rng = seeded(k * 31);
+    const M = labMaze(rng, 'annihilation');
+    const from = [M.entry.c, M.entry.r];
+    for (let round = 0; round < 40; round++) { // o portador parado, trocando sem parar (o pior caso)
+      const before = M.dist[from[1]][from[0]];
+      const P = planShift(M, { rng, swaps: 3, avoid: [from], from });
+      for (const w of P.open) (w.k === 'v' ? M.m.v : M.m.h)[w.r][w.c] = false;
+      for (const w of P.close) (w.k === 'v' ? M.m.v : M.m.h)[w.r][w.c] = true;
+      M.dist = mazeDistances(M.m, M.exit.c, M.exit.r);
+      const after = M.dist[from[1]][from[0]];
+      assert.ok(after <= Math.max(before, Math.min(before + HEDGE.stretch, M.total)), `cresceu ${before} → ${after}`);
+      assert.ok(after <= Math.max(M.total, before), 'passou do tamanho da entrada');
+    }
+  }
+});

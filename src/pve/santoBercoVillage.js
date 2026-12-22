@@ -1,4 +1,4 @@
-// RASCUNHO DE IMPLEMENTAÇÃO (ainda não ligado ao Ato 1 nem ao fluxo do Dungeon).
+// Os PONTOS da vila de dia (pve/vila.js usa resolveSantoBercoVillagePoints e o progresso das conversas).
 // Base: docs/SANTO-BERCO-FASE.md D4, D8, D11, D14-D16 e D29;
 // docs/CLAUDE-HANDOFF-SANTO-BERCO.md.
 // A vila livre reutiliza o mapa existente. Os pontos de interação são derivados das peças do mapa
@@ -15,6 +15,8 @@ export const SANTO_BERCO_VILLAGE = Object.freeze({
     doutor: Object.freeze({ surface: 'casa_doutor_corpo', type: 'service', actor: 'doutor', required: false, frontOffset: 1.35 }),
     taverna: Object.freeze({ surface: 'taverna_corpo', type: 'npc', actor: 'minerador', required: true, frontOffset: 1.35 }),
     hotel: Object.freeze({ surface: 'hotel_corpo', type: 'ambient', actor: null, required: false, frontOffset: 1.35 }),
+    torre: Object.freeze({ surface: 'torre_corpo', type: 'ambient', actor: null, required: false, frontOffset: 1.3 }),
+    estatuas: Object.freeze({ surface: 'pedestal_2', type: 'ambient', actor: null, required: false, frontOffset: 1.1 }),
     minas: Object.freeze({ surface: 'caverna_boca', type: 'exit', actor: null, required: true, frontOffset: 3.2 }),
   }),
   // IDs de localização planejados; ainda sem traduções e sem registro em pve/scenes.js.

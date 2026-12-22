@@ -14,7 +14,9 @@ import { Animator } from '../anim/Animator.js';
 import { resolveBody } from '../combat/positioning.js';
 import { distXZ, yawTo } from '../core/util.js';
 import { FARM } from './santoBercoFarmLayout.js';
-import { t } from '../i18n/index.js';
+import { t, tPhrase } from '../i18n/index.js';
+
+const tb = (text) => tPhrase('sb3.', text);
 
 export { FARM } from './santoBercoFarmLayout.js';
 
@@ -40,6 +42,37 @@ class Jennifer {
     this.hitAt = this.act.t;
     this.act.onCowHit();
     if (this.hp <= 0) { this.state = 'ko'; this.act.onCowLost(); }
+  }
+}
+
+// A PORTA DO CELEIRO (FARM.barn): a presa das criaturas enquanto a Jennifer está lá dentro; quem joga conserta segurando o
+// interagir (Dungeon: `isHold`, como o baú e o altar)
+class BarnDoor {
+  constructor(act, hp) {
+    const B = FARM.barn;
+    this.act = act;
+    this.isPrey = true;
+    this.isHold = true;
+    this.isBarnDoor = true;
+    this.holdTime = B.door.holdTime;
+    this.pos = new THREE.Vector3(B.x - B.hw - 0.15, 0, B.z);
+    this.radius = 0.8;
+    this.height = 2.2;
+    this.maxHp = hp;
+    this.hp = hp;
+    this.state = 'idle';
+    this.hitAt = -99;
+    this.k = 0;
+  }
+  get alive() { return this.state !== 'ko'; }
+  chestPos(out = new THREE.Vector3()) { return out.set(this.pos.x, 1.2, this.pos.z); }
+  charge(k) { this.k = k; }
+  hurt(dmg) {
+    if (this.state === 'ko' || this.act.d.phase === 'dead') return;
+    this.hp = Math.max(0, this.hp - dmg);
+    this.hitAt = this.act.t;
+    this.act.onDoorHit();
+    if (this.hp <= 0) { this.state = 'ko'; this.act.release(false); }
   }
 }
 
@@ -70,6 +103,7 @@ export class FarmAct {
     // botão para interagir com os npcs"): o que ela tem a dizer agora (null = só a fala de sempre) e se é a principal
     this.say = null; // { scene, main }
     this.buildMarker();
+    this.buildBarn();
     this.talker = { isTalker: true, id: 'fazendeira', name: 'a Fazendeira', pos: new THREE.Vector3(FARM.fazendeira.x, 0, FARM.fazendeira.z) };
   }
 
@@ -138,6 +172,7 @@ export class FarmAct {
 
   // a conversa acabou
   onTalked(scene, _who) {
+    if (this.day && this.d.vila) this.d.vila.explore('fazendeira'); // Explorar Santo Berço (pve/vila.js EXPLORE)
     if (!this.say || this.say.scene !== scene) return;
     const main = this.say.main;
     this.say = null;
@@ -246,8 +281,171 @@ export class FarmAct {
     }
   }
 
+  // ---------------------------------------------------------------- o celeiro do pasto (FARM.barn)
+  // o galpão: paredes de tábua vermelha, o telhado de duas águas, a porta de frente para a vaca (com o X branco) e a
+  // caixa de colisão no mapa (quem joga e as criaturas contornam)
+  buildBarn() {
+    const B = FARM.barn;
+    const g = new THREE.Group();
+    const y0 = this.groundAt(B.x, B.z);
+    g.position.set(B.x, y0, B.z);
+    const red = new THREE.MeshLambertMaterial({ color: 0x7c2b22 });
+    const white = new THREE.MeshLambertMaterial({ color: 0xd9d2c0 });
+    const roofM = new THREE.MeshLambertMaterial({ color: 0x3b2c24 });
+    const walls = new THREE.Mesh(new THREE.BoxGeometry(B.hw * 2, B.wall, B.hd * 2), red);
+    walls.position.y = B.wall / 2;
+    g.add(walls);
+    // as tábuas: faixas escuras na vertical (só nas duas faces compridas, que aparecem do pasto)
+    const dark = new THREE.MeshLambertMaterial({ color: 0x5a1d17 });
+    for (let i = -3; i <= 3; i++) for (const sz of [-1, 1]) {
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.05, B.wall, 0.02), dark);
+      b.position.set(i * (B.hw / 3.5), B.wall / 2, sz * (B.hd + 0.01));
+      g.add(b);
+    }
+    // o telhado: um prisma de duas águas ao longo de x, com beiral
+    const tri = new THREE.Shape();
+    tri.moveTo(-B.hd - 0.35, 0); tri.lineTo(B.hd + 0.35, 0); tri.lineTo(0, B.roof); tri.closePath();
+    const roof = new THREE.Mesh(new THREE.ExtrudeGeometry(tri, { depth: B.hw * 2 + 0.4, bevelEnabled: false }), roofM);
+    roof.rotation.y = Math.PI / 2;
+    roof.position.set(-B.hw - 0.2, B.wall, 0);
+    g.add(roof);
+    // as quinas brancas
+    for (const [x, z] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(0.12, B.wall, 0.12), white);
+      c.position.set(x * B.hw, B.wall / 2, z * B.hd);
+      g.add(c);
+    }
+    // a PORTA (oeste): tábuas + o X branco; pivô na dobradiça para tombar quando cai
+    const hinge = new THREE.Group();
+    hinge.position.set(-B.hw - 0.04, 0, -0.85);
+    const doorM = new THREE.MeshLambertMaterial({ color: 0x6a2219 });
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.05, 1.7), doorM);
+    leaf.position.set(0, 1.03, 0.85);
+    hinge.add(leaf);
+    for (const a of [0.86, -0.86]) {
+      const x = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.12, 2.5), white);
+      x.position.set(-0.05, 1.03, 0.85);
+      x.rotation.x = a;
+      hinge.add(x);
+    }
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.9), white);
+    frame.position.set(-B.hw - 0.05, 2.12, 0);
+    g.add(frame, hinge);
+    this.barnGroup = g;
+    this.doorHinge = hinge;
+    this.doorMat = doorM;
+    this.group.add(g);
+    // a colisão (caixa alinhada aos eixos)
+    const A = this.w.arena;
+    if (A) {
+      this.barnBox = { minX: B.x - B.hw, maxX: B.x + B.hw, minZ: B.z - B.hd, maxZ: B.z + B.hd, name: 'celeiro_pasto' };
+      (A.boxes || (A.boxes = [])).push(this.barnBox);
+    }
+    // o anel da porta (a vida dela), escondido até a Jennifer entrar
+    const [ri, ro] = B.door.ring;
+    this.doorRingMat = new THREE.MeshBasicMaterial({ color: 0xffb04a, transparent: true, opacity: 0.6, depthWrite: false, side: THREE.DoubleSide });
+    this.doorRing = new THREE.Mesh(new THREE.RingGeometry(ri, ro, 40), this.doorRingMat);
+    this.doorRing.rotation.x = -Math.PI / 2;
+    this.doorRing.visible = false;
+    this.group.add(this.doorRing);
+    this.doorShown = 1;
+    this.barn = 'open'; // 'open' (a vaca na estaca) | 'in' (no celeiro, a porta é a presa) | 'out' (saiu de novo: arrombado)
+  }
+
+  // a onda n começa: na metade da noite ela entra; na final, a névoa grossa arromba e ela sai (no "continuar" o estado
+  // vem das ondas: quem retoma depois da metade já começa com ela lá dentro)
+  onWaveStart(n, kind, total) {
+    if (this.day || !this.cow.alive) return;
+    if (kind === 'lodoFinal') { if (this.barn === 'in') this.release(true); return; }
+    const at = Math.max(1, Math.floor((total - 1) * FARM.barn.shelterAt));
+    if (this.barn === 'open' && n > at && !this.d.run?.santoBercoDoorBroken) this.shelter(n > at + 1);
+  }
+
+  // a Jennifer entra no celeiro
+  shelter(quiet = false) {
+    const B = FARM.barn;
+    const d = this.d;
+    this.barn = 'in';
+    this.door = new BarnDoor(this, Math.round(this.cow.maxHp * B.door.hp));
+    if (this.model) {
+      this.w.fx.burst(this.cow.chestPos(), { count: 14, color: 0xd6dcc6, kind: 'smoke', speed: 1.2, up: 1, life: 0.8, size: 0.7, grow: 1 });
+      this.model.root.visible = false;
+    }
+    this.ring.visible = false;
+    this.doorRing.visible = true;
+    this.doorRing.position.set(this.door.pos.x, 0.05 + this.groundAt(this.door.pos.x, this.door.pos.z), this.door.pos.z);
+    if (this.tasks) this.tasks.setMain('sb_jennifer', tb('Não deixem a porta do celeiro cair'));
+    if (quiet) return;
+    d.hud.callout(tb('A JENNIFER ENTROU NO CELEIRO'), '#ffd84a');
+    d.bark('fazendeira', tb('Pra dentro, Pequenina! E vocês: essa porta não cai, ouviram?'), 5.5);
+    d.pveHud.hint(tb('As criaturas vão atrás da porta do celeiro: segure o interagir perto dela para consertar'));
+    d.hintT = 7;
+    d.audio.play('creak', { volume: 0.6, pitch: 0.7 });
+  }
+
+  // ela sai: a porta caiu (forced = false) ou a névoa grossa arrombou na onda final (forced = true)
+  release(forced) {
+    const d = this.d;
+    this.barn = 'out';
+    if (this.door) this.door.state = 'ko';
+    if (!forced && d.run) d.run.santoBercoDoorBroken = true;
+    this.doorRing.visible = false;
+    if (this.model) this.model.root.visible = true;
+    this.ring.visible = true;
+    this.doorFall = 0;
+    this.w.fx.burst(new THREE.Vector3(this.door.pos.x, 1, this.door.pos.z), { count: 22, color: 0x5a1d17, speed: 3, up: 1.5, life: 0.9, size: 0.18 });
+    d.audio.play('creak', { volume: 0.9, pitch: 0.45 });
+    if (this.tasks) this.tasks.setMain('sb_jennifer', 'Proteja a Jennifer até a névoa recuar');
+    d.hud.callout(forced ? tb('A NÉVOA GROSSA ARROMBOU O CELEIRO') : tb('A PORTA DO CELEIRO CAIU'), '#ff9a3a');
+    d.bark('fazendeira', forced ? tb('Arrombaram o celeiro! Ela saiu correndo pra estaca, cuidem dela!') : tb('A porta caiu! A Pequenina fugiu lá pra fora!'), 5);
+  }
+
+  onDoorHit() {
+    if (this.t - (this.doorWarnAt ?? -99) > 7) {
+      this.doorWarnAt = this.t;
+      this.d.hud.callout(tb('ESTÃO ARROMBANDO A PORTA DO CELEIRO'), '#ff9a3a');
+      this.d.audio.play('creak', { volume: 0.5, pitch: 0.6 });
+    }
+  }
+
+  // o alvo do interagir: a porta ferida enquanto ela está lá dentro
+  barnDoor() { return this.barn === 'in' && this.door && this.door.alive && this.door.hp < this.door.maxHp - 0.5 ? this.door : null; }
+
+  repairDoor() {
+    const D = this.door;
+    if (!D || !D.alive) return;
+    D.hp = Math.min(D.maxHp, D.hp + D.maxHp * FARM.barn.door.repair);
+    D.k = 0;
+    this.w.fx.burst(D.chestPos(), { count: 8, color: 0xc3a052, speed: 1.4, up: 1, life: 0.5, size: 0.1 });
+    this.d.audio.play('creak', { volume: 0.45, pitch: 1.5 });
+  }
+
+  updateBarn(dt) {
+    const D = this.door;
+    if (this.barn === 'in' && D) {
+      const k = D.hp / D.maxHp;
+      if (Math.abs(k - this.doorShown) > 0.005) {
+        this.doorShown = k;
+        const [ri, ro] = FARM.barn.door.ring;
+        this.doorRing.geometry.dispose();
+        this.doorRing.geometry = new THREE.RingGeometry(ri, ro, 40, 1, Math.PI / 2, Math.max(0.001, Math.PI * 2 * k));
+      }
+      const hit = this.t - D.hitAt < 0.25;
+      this.doorRingMat.color.setHex(hit ? 0xff4a3a : D.k > 0 ? 0x7dffb0 : 0xffb04a);
+      // a porta apanhando treme e escurece; consertando, a luz verde
+      this.doorHinge.rotation.y = hit ? Math.sin(this.t * 50) * 0.05 : (1 - k) * 0.12;
+      this.doorMat.color.setHex(0x6a2219).lerp(new THREE.Color(0x24100c), (1 - k) * 0.7);
+    } else if (this.barn === 'out' && this.doorFall != null && this.doorFall < 1) {
+      this.doorFall = Math.min(1, this.doorFall + dt * 2.2);
+      this.doorHinge.rotation.z = this.doorFall * 1.5; // tomba para fora
+    }
+  }
+
   // ---------------------------------------------------------------- as criaturas
-  prey() { return this.cow.alive ? this.cow : null; }
+  prey() {
+    if (this.barn === 'in') return this.door && this.door.alive ? this.door : null;
+    return this.cow.alive ? this.cow : null;
+  }
 
   spawnPoint(i) {
     const ps = this.d.players.filter((p) => p && p.state !== 'ko');
@@ -279,6 +477,7 @@ export class FarmAct {
     this.ringMat.color.setHex(hit ? 0xff4a3a : this.calming ? 0x7dffb0 : 0xffd84a);
     this.ringMat.opacity = this.calming ? 0.6 + Math.sin(this.t * 6) * 0.2 : 0.6;
     this.animateCow(dt, hit);
+    this.updateBarn(dt);
     if (this.fazAnim) this.fazAnim.update(dt);
     if (this.tasks && k < 0.5) this.tasks.fail('sb_metade');
     // o "!" flutuando em cima dela
@@ -371,6 +570,7 @@ export class FarmAct {
   label() {
     const C = this.cow;
     if (!C.alive) return t('farm.survive');
+    if (this.barn === 'in' && this.door) return `${tb('Porta do celeiro')} (${Math.ceil((this.door.hp / this.door.maxHp) * 100)}%)`;
     return `Proteja a Jennifer (${Math.ceil((C.hp / C.maxHp) * 100)}%)`;
   }
 
@@ -388,6 +588,8 @@ export class FarmAct {
   }
 
   dispose() {
+    const A = this.w.arena;
+    if (A?.boxes && this.barnBox) { const i = A.boxes.indexOf(this.barnBox); if (i >= 0) A.boxes.splice(i, 1); }
     if (this.fazRig) { try { disposeClonedRig(this.fazRig.root); } catch { /* já liberado */ } }
     this.w.scene.remove(this.group);
     this.group.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.isOutline) o.geometry.dispose(); });

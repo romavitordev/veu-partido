@@ -654,7 +654,7 @@ export function createPveFlow(ctx) {
       tile('TEMPO', fmtTime(s.time), `time ${recordNew ? 'rec' : ''}`, recTxt),
       tile(esc((D.killsLabel || 'Devorados').toUpperCase()), s.kills || 0),
       ...(D.killsLabel ? [] : [tile('CÓPIAS', s.copias || 0)]),
-      ...(s.simbolo ? [tile('LEVA O SÍMBOLO', esc(s.simbolo))] : []),
+      ...(s.simbolo ? [tile('LEVA O SÍMBOLO', esc(s.simbolo), '', won ? 'o preço fica para a Caverna Central' : '')] : []), // D25: o portador paga no Ato 4
       tile('BAÚS', s.chests || 0),
       tile('MOEDAS', `+${s.coins || 0}`, 'coin'),
       tile('DANO', Math.round(s.damage || 0)),
