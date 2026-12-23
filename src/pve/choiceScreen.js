@@ -7,8 +7,8 @@
 // carousel (dono, 2026-12-13: "a seleção de fase … poderia se tornar um carrossel, quando você libera a próxima fase o
 // carrossel gira indicando ela, ainda dá pra voltar pra trás"): os cartões em arco, o escolhido no meio e de frente;
 // ←/→ giram (o VOLTAR do rodapé fica no ↓); `spinTo(i)` gira com calma até um cartão (a fase recém-liberada).
-// foot (vai para o rodapé pequeno, como VOLTAR), pic (a imagem em cima do cartão: { src, key } — key acha o cartão
-// para trocar a imagem quando ela fica pronta depois; setPic). `panel` = HTML livre entre o subtítulo e os cartões (tela do fim).
+// foot (vai para o rodapé pequeno, como VOLTAR), pic (a imagem em cima do cartão: { src, key }).
+// `panel` = HTML livre entre o subtítulo e os cartões (tela do fim).
 import { hoverIndex } from '../ui/hover.js';
 import { coinSvg } from '../ui/lootIcons.js';
 import { actionLabel } from '../ui/labels.js';
@@ -202,12 +202,6 @@ export class PveChoiceScreen {
     }
     if (p.pressed.physical || input.keyPressedOnce('Escape')) { this.audio?.play('select'); return 'back'; }
     return null;
-  }
-
-  // a imagem de um cartão ficou pronta (as prévias das fases são geradas na hora: a Torre carrega o cenário antes)
-  setPic(key, src) {
-    const f = this.el.querySelector(`figure[data-pic="${key}"]`);
-    if (f && src && !f.querySelector('img')) f.innerHTML = `<img src="${src}" alt="">`;
   }
 
   dispose() { clearTimeout(this.spinT); this.el.remove(); }

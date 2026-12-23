@@ -2,6 +2,13 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.12.1 — Fases de Cara Nova
+
+- **ESCOLHA DE FASE:** As sete fases do Outro Lado têm imagem nova, com o cenário e as criaturas como estão hoje no jogo.
+- **TELA MAIS LEVE:** As imagens das fases agora vêm prontas, sem o jogo montar cada cenário em 3D ao abrir a escolha.
+- **PÁGINA SOBRE:** Capturas novas, cartões das fases com as mesmas imagens do jogo, equipes e tamanhos de download corrigidos. As novidades antigas ficam recolhidas.
+
+
 ## v7.12.0 — Dara e o Amigo Imaginário
 
 - **DARA REFEITA:** Cabelo reto acaju com franja e faixa de laço, a jaqueta caída do ombro esquerdo, os óculos pendurados, o cinto de bolsas com o radar, a caixa de metal na alça, o rádio no braço e um rosto novo, como nas artes oficiais.

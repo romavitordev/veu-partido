@@ -13,7 +13,6 @@ export const DUNGEONS = {
     name: 'Território do Espreitador',
     place: 'Mansão Endiabrada',
     chestSkin: 'mansao', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
-    thumb: { from: 'mansao_luta' }, // a prévia na ESCOLHA A FASE
     color: '#f2c230',
     arena: 'mansao',
     boss: 'espreitador',
@@ -172,7 +171,6 @@ export const DUNGEONS = {
     name: 'Território da Degolificada',
     place: 'Escola Nostradamus',
     chestSkin: 'escola', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
-    thumb: { from: 'escola_luta' }, // a prévia na ESCOLHA A FASE (o bunker, já renderizado para a escolha de mapa)
     color: '#c8d0c0',
     arena: 'escola',
     boss: 'degolificada',
@@ -371,7 +369,6 @@ export const DUNGEONS = {
     name: 'Proteja a Ilha de Tipora', // (dono, 2026-11-19: "Ao invés de Ondas de Tipora chame algo como 'Proteja a Ilha de Tipora'")
     place: 'Ilha de Tipora',
     chestSkin: 'tipora', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
-    thumb: { from: 'tipora' }, // a prévia na ESCOLHA A FASE (a do mapa de luta, já renderizada na escolha de mapa)
     color: '#7ad0b8',
     arena: 'tipora',
     boss: 'amigo',
@@ -436,7 +433,6 @@ export const DUNGEONS = {
     storyOrder: 4,
     name: 'Proteja Treb Ciach',
     place: 'Treb Ciach',
-    thumb: { from: 'treb_ciach_tempestade' },
     color: '#ffd84a',
     // a noite da TEMPESTADE nas três partes (dono, 2026-11-19: "o mapa está no de dia e não o pós tempestade, deveria ser
     // o da tempestade, as 3 partes em tempestade")
@@ -513,7 +509,6 @@ export const DUNGEONS = {
     place: 'Coroa de Espinhos',
     chestSkin: 'sertao', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
     cardName: 'Sertão do Quibungo', // o cartão da ESCOLHA A FASE (o lugar, Coroa de Espinhos, fica na HUD da luta)
-    thumb: { from: 'sertao' },
     color: '#ff4a2a',
     arena: 'sertao',
     boss: null, // o Quibungo é um bicho (Dungeon.startWave kind 'beastBoss'), não um lutador
@@ -576,7 +571,6 @@ export const DUNGEONS = {
     name: 'Território do Estrangeiro',
     place: 'Torre da TV Varminho',
     chestSkin: 'torre', // o baú desta fase (pve/lootModels.js; v6.3.0, PROPOSTA)
-    thumb: { arena: 'torre', pos: [73, 3.2, 9], look: [88, 1.6, -3], focus: [82, 0] }, // a prévia na ESCOLHA A FASE
     color: '#8acf4a',
     arena: 'torre',
     boss: 'estrangeiro',
@@ -735,7 +729,6 @@ export const DUNGEONS = {
     name: 'Santo Berço', // o dono, 2026-12-13: "Adicione como 'Santo Berço' mesmo" (o Ato 1 é a Noite na Fazenda)
     place: 'Santo Berço',
     cardName: 'Santo Berço',
-    thumb: { arena: 'santo_berco_campo_noite', pos: [39, 4.5, -15.5], look: [42, 1.4, -6], focus: [42, -6] }, // a vaca no pasto dela, a leste (o Hotel atrás)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
     models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)

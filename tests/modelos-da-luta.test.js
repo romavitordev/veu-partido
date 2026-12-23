@@ -5,6 +5,7 @@ import { modelsFor, BY_TYPE, BY_CHAR } from '../src/models/needs.js';
 import { MODEL_IDS } from '../src/models/index.js';
 import { ROSTER } from '../src/characters/index.js';
 import { ARENA_ORDER } from '../src/arena/index.js';
+import { DUNGEON_ORDER } from '../src/pve/dungeons.js';
 import { VILLAINS } from '../src/game/tower.js';
 
 const byId = (id) => ROSTER.find((c) => c.id === id);
@@ -37,4 +38,5 @@ test('nenhum modelo escrito no código de combate ficou fora da lista', () => {
 test('retratos e prévias prontos para todos (src/dev/bakeImages.js)', () => {
   for (const id of [...VILLAINS, ...ROSTER.map((c) => c.id)]) assert.ok(existsSync(`public/retratos/${id}.webp`), `retratos/${id}`);
   for (const id of ARENA_ORDER) assert.ok(existsSync(`public/previas/${id}.webp`), `previas/${id}`);
+  for (const id of DUNGEON_ORDER) assert.ok(existsSync(`public/previas/fase_${id}.webp`), `previas/fase_${id}`); // src/dev/phaseArt.js
 });

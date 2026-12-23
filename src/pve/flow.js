@@ -17,7 +17,6 @@ import { gfxProfile } from '../config/settings.js';
 import { t } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
 import { buildAssombracao } from '../models/assombracao.js';
-import { renderArenaThumbs } from '../ui/arenaThumbs.js';
 import { Dungeon } from './Dungeon.js';
 import { DUNGEONS, DUNGEON_ORDER, PVE_TIPS, PVE_DIFFICULTIES, isAllowed, diffLabel, phaseDepth, phaseUnlocked, phaseCleared, phaseRecord, diffUnlocked, clampDiff } from './dungeons.js';
 
@@ -193,34 +192,9 @@ export function createPveFlow(ctx) {
   // fase"): o cartão da fase mostra em quais dificuldades ela já foi vencida; a seguinte abre quando a anterior é vencida
   const DIFF_IDS = () => Object.keys(PVE_DIFFICULTIES);
   const wonIn = (camp, id) => DIFF_IDS().filter((d) => phaseRecord(camp, id, d));
-  // a PRÉVIA de cada fase (pedido do dono, 2026-11-14: "como no escolher mapa"): Escola e Mansão usam a imagem das
-  // arenas de luta (já prontas para a escolha de mapa); a Torre é gerada na primeira vez (carrega o cenário e renderiza
-  // a sala do Sino) e o cartão troca a imagem quando fica pronta
-  const phaseThumbs = {};
-  function phaseThumb(id) {
-    const T = DUNGEONS[id].thumb || {};
-    if (T.from) {
-      const src = (game.arenaThumbs || {})[T.from];
-      if (src) return src;
-      // as prévias das arenas ainda estão sendo geradas (logo depois de abrir o jogo): o cartão pega quando ficar pronta
-      let tries = 0;
-      const poll = () => {
-        const s2 = (game.arenaThumbs || {})[T.from];
-        if (s2) { if (game.state === 'pvephase' && game.screen && game.screen.setPic) game.screen.setPic(id, s2); return; }
-        if (++tries < 30 && game.state === 'pvephase') setTimeout(poll, 700);
-      };
-      setTimeout(poll, 700);
-      return '';
-    }
-    if (phaseThumbs[id] !== undefined) return phaseThumbs[id];
-    phaseThumbs[id] = '';
-    preloadPveArena(T.arena).then(() => {
-      const out = renderArenaThumbs(renderer, { w: 640, h: 360, ids: [T.arena], cameras: { [T.arena]: T } });
-      phaseThumbs[id] = out[T.arena] || '';
-      if (game.state === 'pvephase' && game.screen && game.screen.setPic) game.screen.setPic(id, phaseThumbs[id]);
-    }).catch(() => {});
-    return '';
-  }
+  // a IMAGEM de cada fase (pedido do dono, 2026-11-14: "como no escolher mapa"; 2026-12-23: refeitas): o cenário da própria
+  // fase com o chefe ou as criaturas dela, prontas em public/previas (src/dev/phaseArt.js)
+  const phaseThumb = (id) => `${import.meta.env.BASE_URL || '/'}previas/fase_${id}.webp`;
 
   function toPhase() {
     const camp = online() ? { bestTimes: {}, phases: DUNGEON_ORDER } : data.campaign;

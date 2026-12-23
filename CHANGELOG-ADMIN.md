@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.12.1 — Fases de Cara Nova
+
+- Pedido do dono (2026-12-23): "O site sobre precisa ser atualizado e algumas imagens na seleção de fases do outro lado também".
+- Imagens em `public/previas/fase_<id>.webp` (960×540), refeitas com `src/dev/phaseArt.js` (`bake()`). Capturas do Sobre em `src/dev/aboutShots.js`.
+- `flow.js` e `choiceScreen.js` não renderizam mais miniaturas; `dungeons.js` perdeu os campos `thumb`. O Sobre não monta mais os retratos dos chefes em WebGL.
+- Um teste novo confere se toda fase tem a sua imagem.
+- Vida, dano e golpes não mudaram.
+- Conferido no navegador em tamanho de PC e de celular; testes, checagem, build e smoke. Não testado num celular de verdade.
+
 ## v7.12.0 — Dara e o Amigo Imaginário
 
 - Pedido do dono (2026-12-23): "siga o TODO" (Dara) e "você esqueceu de refazer o amigo imaginario, já adicione a essa versao".

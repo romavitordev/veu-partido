@@ -144,7 +144,7 @@ export function renderPortraits(roster, renderer, { w = 300, h = 400, anim: anim
 
 // gira ossos do retrato em eixos do MUNDO: [osso, eixo, ângulo]; eixo 'up' (vertical), 'side' (o lado do corpo, para
 // curvar para a frente) ou 'fwd' (para onde o corpo olha, para inclinar de lado)
-function posePortrait(rig, bones) {
+export function posePortrait(rig, bones) {
   rig.root.updateMatrixWorld(true);
   const rq = rig.root.getWorldQuaternion(new THREE.Quaternion());
   const AX = {

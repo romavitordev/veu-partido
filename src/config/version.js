@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.12.0';
+export const VERSION = '7.12.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.12.1',
+    date: '2026-12-23',
+    title: "Fases de Cara Nova",
+    items: [
+      "ESCOLHA DE FASE: As sete fases do Outro Lado têm imagem nova, com o cenário e as criaturas como estão hoje no jogo.",
+      "TELA MAIS LEVE: As imagens das fases agora vêm prontas, sem o jogo montar cada cenário em 3D ao abrir a escolha.",
+      "PÁGINA SOBRE: Capturas novas, cartões das fases com as mesmas imagens do jogo, equipes e tamanhos de download corrigidos. As novidades antigas ficam recolhidas.",
+    ],
+  },
   {
     v: '7.12.0',
     date: '2026-12-23',

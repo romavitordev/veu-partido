@@ -18,17 +18,32 @@ const MAKE = {
 };
 export const MOBS = Object.keys(MAKE);
 
+const noop = () => {};
+// o "mundo" falso dos mobs parados e um mob nele, já na pose (também usado por src/dev/phaseArt.js)
+export const stillWorld = (scene) => ({ scene, npcs: [], cinematic: null, arena: { colliders: [], boxes: [], radius: 50 }, audio: { play: noop }, fx: new Proxy({}, { get: () => noop }), camera: new THREE.PerspectiveCamera() });
+export function stillMob(id, world, { yaw = 0, state = 'chase', t = 0.4, alt = null, atk = null, st = 0 } = {}) {
+  const owner = { yaw: 0, pos: new THREE.Vector3(0, 0, -20), state: 'idle', notify: noop, opponent: null };
+  const [K, o] = MAKE[id];
+  const z = new K(owner, world, new THREE.Vector3(0, 0, 0), { ...o });
+  z.pool.visible = false;
+  z.state = state; z.t = t; z.yaw = yaw;
+  if (z.reveal !== undefined) z.reveal = 9;
+  if (alt !== null) z.alt = alt;
+  if (atk) { z.state = 'attack'; z.atk = { ...z.cfg.attacks[atk], name: atk }; z.stateT = st; }
+  for (let k = 0; k < 60; k++) z.pose(); // (a arara pousa aos poucos)
+  z.model.root.position.set(0, z.restY() + z.bob(), 0);
+  return z;
+}
+
 export async function mobSheet(ids = MOBS, { yaw = 0.5, cols = 5, cell = 260, state = 'chase', t = 0.4, camY = 1.4, zoom = 1, alt = null, atk = null, st = 0 } = {}) {
   await preloadNpcModels();
-  const noop = () => {};
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x4a4a50);
   scene.add(new THREE.HemisphereLight(0xffffff, 0x404048, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 2.4);
   sun.position.set(3, 6, 5);
   scene.add(sun);
-  const world = { scene, npcs: [], cinematic: null, arena: { colliders: [], boxes: [], radius: 50 }, audio: { play: noop }, fx: new Proxy({}, { get: () => noop }), camera: new THREE.PerspectiveCamera() };
-  const owner = { yaw: 0, pos: new THREE.Vector3(0, 0, -20), state: 'idle', notify: noop, opponent: null };
+  const world = stillWorld(scene);
   const rows = Math.ceil(ids.length / cols);
   const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
   r.setSize(cols * cell, rows * cell);
@@ -43,15 +58,8 @@ export async function mobSheet(ids = MOBS, { yaw = 0.5, cols = 5, cell = 260, st
   const errors = [];
   ids.forEach((id, i) => {
     try {
-      const [K, o] = MAKE[id];
-      const z = new K(owner, world, new THREE.Vector3(0, 0, 0), { ...o });
-      z.pool.visible = false;
-      z.state = state; z.t = t; z.yaw = Array.isArray(yaw) ? yaw[i % yaw.length] : yaw;
-      if (z.reveal !== undefined) z.reveal = 9;
-      if (alt !== null) z.alt = Array.isArray(alt) ? alt[i % alt.length] : alt;
-      if (atk) { z.state = 'attack'; z.atk = { ...z.cfg.attacks[atk], name: atk }; z.stateT = st; }
-      for (let k = 0; k < 60; k++) z.pose(); // (a arara pousa aos poucos)
-      z.model.root.position.set(0, z.restY() + z.bob(), 0);
+      const at = (v) => (Array.isArray(v) ? v[i % v.length] : v);
+      const z = stillMob(id, world, { yaw: at(yaw), state, t, alt: at(alt), atk, st });
       const b = new THREE.Box3().setFromObject(z.model.root);
       const c = b.getCenter(new THREE.Vector3());
       const R = b.getSize(new THREE.Vector3()).length() / 2;
