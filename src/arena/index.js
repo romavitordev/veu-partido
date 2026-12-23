@@ -15,11 +15,6 @@ export function arenaCfg(id) {
 
 // o cenário desta luta (2026-12-22: antes os 15 vinham na abertura, 41 MB). Devolve se dá para lutar nele
 export async function ensureArena(id) {
-  if (SANTO_BERCO_CAMPO.id === id || (VARIANTS.santo_berco_campo || []).includes(id)) {
-    // o Campo de Batalha: sem o .glb, o mapa continua jogável em blocos (arena/battlefield.js)
-    await preloadArena(SANTO_BERCO_CAMPO).catch(() => console.warn('Santo Berço — Campo de Batalha: .glb ausente, usando os blocos'));
-    return true;
-  }
   const cfg = arenaCfg(id);
   if (!cfg) return !!ARENAS[id];
   try { await preloadArena(cfg); return true; } catch (e) { console.warn('Cenário indisponível:', id, e); return false; }
@@ -262,11 +257,11 @@ ARENAS.escola_luta = {
   thumbCamera: { pos: [81, 4.2, 8], look: [81, 0.6, -4] },
   create: () => createGLBArena(ESCOLA_LUTA),
 };
+// (dono, 2026-12-23: "as casas parecem ter bugado em santo berço") a busca é a MESMA de ensureArena: a cópia que ficava
+// aqui não conhecia o Santo Berço, devolvia null calada e a vila era montada com os blocos cinza
 export async function preloadPveArena(id) {
-  // as fases de ONDAS usam mapas de luta (Tipora, Treb Ciach e as variantes de horário, que dividem o .glb): antes só
-  // carregavam se o menu já tivesse baixado o mapa — começar rápido dava "Cenário não carregado"
-  const cfg = PVE_ARENAS[id] || GLB_ARENAS[id] || Object.values(GLB_ARENAS).find((c) => (VARIANTS[c.id] || []).includes(id));
-  if (!cfg) return null;
+  const cfg = arenaCfg(id);
+  if (!cfg) throw new Error(`cenário sem .glb registrado: ${id}`);
   return preloadArena(cfg);
 }
 

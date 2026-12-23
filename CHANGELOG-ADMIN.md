@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.10.0 — O Bestiário Refeito
+
+- Pedidos do dono (2026-12-23): o Estrangeiro não estava fiel às referências, faltavam as melhorias dos mobs (Sertão e Santo Berço primeiro) e "as casas parecem ter bugado em santo berço".
+- Casas: `preloadPveArena` não conhecia o mapa `santo_berco_campo_noite`, devolvia nulo calado e a vila era montada com blocos. Só apareceu na v7.8.0, quando os cenários deixaram de ser todos baixados na abertura. Agora usa `arenaCfg(id)` e reclama se o mapa não existir; `tests/phase-maps.test.js` confere o .glb de todos os mapas das fases.
+- Modelos: `tools/blender/npc_fera_lib.py` (novo, peças comuns), `npc_arara_lib.py`, `npc_felino_*.py`, `npc_nidere.py`, `npc_cavalo_lodo.py`, `npc_toupeira_lodo.py`, `npc_cobra_lodo.py`, `npc_vulto.py`, `npc_labra.py`, `npc_morcegosa.py`, `npc_succ.py` e `char_estrangeiro.py`. De 16 a 23 mil triângulos por mob.
+- Vida, dano e golpes dos mobs não mudaram.
+- O retrato do Estrangeiro na página Sobre estava corrompido desde a v7.7.0 (o arquivo tinha um pedaço de código dentro); foi refeito.
+- Conferido: fumaça nas 7 fases e numa luta, 40 s de cada mob andando e atacando, testes e build. Não foi medido o desempenho com ondas cheias.
+
 ## v7.9.0 — As Três Vidas de Liz
 
 - Pedidos do dono (2026-12-22): "siga o TODO e busque mais coisas pra resolver", "faça as outras duas skins da liz e faça o especial em equipe da equipe E" e, depois, que cada Liz tivesse o próprio kit, conforme a wiki.

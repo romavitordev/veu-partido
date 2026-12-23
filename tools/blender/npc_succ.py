@@ -23,14 +23,19 @@ from mathutils import Vector
 
 from lib import reset, material, export_glb, hex_rgb
 from npc_lib import rod, curve, joint, add, finish
+from npc_fera_lib import clamp01, smooth, radii, claw
+import npc_sculpt_lib
 from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
+
+npc_sculpt_lib.BUDGET = 0.8  # vem em bando: malha mais leve
 
 random.seed(71)
 reset()
 M = {
     'skin': vcol_material('skin_succ', 0.45),  # a pele úmida (as dobras brilham na arte)
-    'maw': material('maw_succ', '#4a2a4c', 0.5),  # o roxo de dentro da boca
+    'maw': material('maw_succ', '#1e0c1c', 0.6),  # o roxo-escuro de dentro da boca
     'tooth': material('tooth_succ', '#e6dcc6', 0.35),
+    'quitina': material('claw_quitina_succ', '#2b2b24', 0.5),
     'goo': material('goo_succ', '#8a8a78', 0.15),
 }
 C = {k: Vector(hex_rgb(v)) for k, v in {
@@ -48,6 +53,11 @@ def wrinkles(p):
 def smooth_legs(p):
     """as patas lisas e longas (na arte não têm as dobras do pescoço)"""
     return 0.003 * n3(p, 10)
+
+
+def leg_color(p, S):
+    """a quitina das patas: mais escura que o pescoço, manchada"""
+    return C['deep'].lerp(C['skin'], clamp01(0.55 + n3(p, 9) * 1.3))
 
 
 def skin_color(p, S):
@@ -100,58 +110,83 @@ HD = Vector((0, -0.42, 1)).normalized()  # para onde a cabeça aponta (frente e 
 N = Sculpt('pescoco_succ')
 N.chain(NECK, [0.26, 0.23, 0.21, 0.2, 0.19, 0.18, 0.17], step=0.35)
 # o crânio liso e o FOCINHO de cima (a metade de cima da boca), comprido
-N.ell(HINGE - HD * 0.02 + Vector((0, 0.06, 0)), (0.26, 0.21, 0.28))
-N.ell(HINGE + HD * 0.24 + Vector((0, 0.05, 0)), (0.22, 0.11, 0.34))
-N.ell(HINGE + HD * 0.6 + Vector((0, 0.03, 0)), (0.15, 0.08, 0.18))
-N.build(head, M['skin'], 3600, res=0.011, smooth=3, disp=wrinkles, color=skin_color)
 _, sd, up = frame(HD)
-add(head, 'ceu_boca', rod([tuple(HINGE - up * 0.0), tuple(HINGE + HD * 0.42 - up * 0.01)], [0.13, 0.08], seg=10, flat=0.4), M['maw'])
-for sgn in (1, -1):  # os dentes do focinho de cima, finos e compridos, apontando para baixo
-    for k in range(9):
-        b = HINGE + HD * (0.1 + k * 0.065) + sd * sgn * (0.15 - k * 0.007) - up * 0.06
-        add(head, f'dente_cima{sgn}_{k}', rod([tuple(b), tuple(b - up * (0.07 - k * 0.003) + HD * 0.01)], [0.011, 0.001], seg=5), M['tooth'])
-# a LÍNGUA-TUBO saindo do fundo da boca e a segunda BOCA em FUNIL na ponta
-TUBE = [HINGE - up * 0.1, HINGE + HD * 0.4 - up * 0.2, HINGE + HD * 0.8 - up * 0.14, HINGE + HD * 1.1 + up * 0.02]
-MOUTH = TUBE[-1] + HD * 0.1
+N.ell(HINGE - HD * 0.06, (0.22, 0.21, 0.22))
+
+
+def petala(a, L, abre):
+    """uma das mandíbulas em flor (arte do Livro de Regras e do Enigma do Medo): caminho a partir da articulação"""
+    r = sd * math.cos(a) + up * math.sin(a)
+    return r, [HINGE + r * 0.13, HINGE + r * (0.17 + abre * 0.4) + HD * L * 0.45, HINGE + r * (0.17 + abre) + HD * L * 0.9, HINGE + r * (0.13 + abre * 1.35) + HD * L * 1.12]
+
+
+PET = [(math.pi / 2, 0.46, 0.17), (math.pi * 0.93, 0.4, 0.15), (math.pi * 0.07, 0.4, 0.15), (math.pi * 1.27, 0.36, 0.12), (math.pi * 1.73, 0.36, 0.12)]
+for a, L, ab in PET:
+    r, P = petala(a, L, ab)
+    N.chain([tuple(p) for p in P], [0.105, 0.092, 0.066, 0.03], step=0.4)
+N.build(head, M['skin'], 5200, res=0.0115, smooth=3, disp=wrinkles, color=skin_color)
+add(head, 'ceu_boca', rod([tuple(HINGE + HD * 0.05), tuple(HINGE + HD * 0.16)], [0.16, 0.12], seg=12), M['maw'])
+for q, (a, L, ab) in enumerate(PET):
+    r, P = petala(a, L, ab)
+    t_ = HD.cross(r).normalized()
+    Q = smooth(P, 9)
+    add(head, f'gengiva{q}', rod([tuple(Vector(p) - r * 0.05) for p in Q[1:]], [0.05, 0.05, 0.048, 0.044, 0.038, 0.03, 0.02, 0.008], seg=7), M['maw'])
+    for k in range(1, 9):  # as duas fileiras de dentes na borda de cada mandíbula, viradas para dentro
+        w = 0.078 * (1 - (k / 9) ** 2) + 0.012
+        for sg in (1, -1):
+            b = Vector(Q[k]) + t_ * sg * w - r * 0.035
+            claw(head, f'dentep{q}_{k}{sg}', [b, b - r * 0.05 + t_ * sg * 0.008, b - r * 0.085 - t_ * sg * 0.01], 0.0125, M['tooth'], n=4, seg=5)
+# a LÍNGUA-TUBO: outro pescoço, sai da flor, desce e sobe até a segunda BOCA em FUNIL
+TUBE = smooth([HINGE + HD * 0.05, HINGE + HD * 0.42 - up * 0.05, HINGE + HD * 0.74 - up * 0.02, HINGE + HD * 0.98 + up * 0.14, HINGE + HD * 1.16 + up * 0.3], 9)
+HD2 = (Vector(TUBE[-1]) - Vector(TUBE[-2])).normalized()
+HD2 = (HD2 + HD * 1.1 - Vector((0, 0.25, 0))).normalized()  # a boca vira para a frente
+MOUTH = Vector(TUBE[-1]) + HD2 * 0.12
+_, sd2, up2 = frame(HD2)
 Tb = Sculpt('lingua_tubo_succ')
-Tb.chain([tuple(p) for p in TUBE], [0.13, 0.12, 0.12, 0.14], 'tube', step=0.4)
-for k in range(14):  # o funil: o lábio grosso em volta
-    a = k / 14 * math.tau
-    Tb.ell(MOUTH + (sd * math.cos(a) + up * math.sin(a)) * 0.26, 0.085, 'tube')
-Tb.ell(MOUTH + HD * 0.06, (0.21, 0.21, 0.14), 'tube', neg=True)
-Tb.build(head, M['skin'], 2200, res=0.009, smooth=3, disp=wrinkles, color=skin_color)
-add(head, 'garganta_funil', rod([tuple(MOUTH - HD * 0.01), tuple(MOUTH - HD * 0.1)], [0.21, 0.08], seg=16), M['maw'])
-teeth_ring(head, 'funil_a', MOUTH, HD, 0.25, 26, 0.11)
-teeth_ring(head, 'funil_b', MOUTH - HD * 0.06, HD, 0.18, 20, 0.085)
+Tb.chain([tuple(p) for p in TUBE], radii([0.13, 0.135, 0.135, 0.14, 0.17], 9), 'tube', step=0.4)
+for k in range(16):
+    a = k / 16 * math.tau
+    Tb.ell(MOUTH + (sd2 * math.cos(a) + up2 * math.sin(a)) * 0.2 + HD2 * 0.04, 0.078, 'tube')
+Tb.ell(MOUTH + HD2 * 0.12, (0.17, 0.17, 0.17), 'tube', neg=True)
+Tb.build(head, M['skin'], 2600, res=0.01, smooth=3, disp=wrinkles, color=skin_color)
+add(head, 'garganta_funil', rod([tuple(MOUTH + HD2 * 0.02), tuple(MOUTH - HD2 * 0.06)], [0.17, 0.08], seg=16), M['maw'])
+teeth_ring(head, 'funil_a', MOUTH + HD2 * 0.1, HD2, 0.205, 18, 0.12, tilt=0.1)
+teeth_ring(head, 'funil_b', MOUTH + HD2 * 0.05, HD2, 0.17, 14, 0.1, tilt=0.2)
+HDJ, upJ = HD, up
 # a gosma escorrendo da boca
 for k, off in enumerate((-0.08, 0.03, 0.1)):
-    b = MOUTH + sd * off * 1.4 - up * 0.19
+    b = MOUTH + sd2 * off * 1.4 - up2 * 0.22 + HD2 * 0.05
     add(head, f'gosma{k}', rod([tuple(b), tuple(b - Vector((0, 0.1 + k * 0.05, 0)))], [0.012, 0.007], seg=6), M['goo'])
 
-# a MANDÍBULA de baixo (J_jaw): abre para baixo no bote
-jaw = joint('J_jaw', tuple(HINGE - up * 0.05), head)
+# a MANDÍBULA de baixo (J_jaw): a sexta pétala, a que abre no bote
+jaw = joint('J_jaw', tuple(HINGE - up * 0.08), head)
 J_ = Sculpt('mandibula_succ')
-J_.chain([(0, 0, 0), tuple(HD * 0.3 - up * 0.07), tuple(HD * 0.58 - up * 0.04)], [0.17, 0.12, 0.07], step=0.45)
-J_.build(jaw, M['skin'], 900, res=0.009, smooth=2, disp=wrinkles, color=skin_color)
-for sgn in (1, -1):
-    for k in range(8):
-        b = HD * (0.1 + k * 0.06) + sd * sgn * (0.13 - k * 0.006) + up * 0.05
-        add(jaw, f'dente_baixo{sgn}_{k}', rod([tuple(b), tuple(b + up * (0.06 - k * 0.003))], [0.01, 0.001], seg=5), M['tooth'])
+PJ = [(0, 0, 0), tuple(HD * 0.22 - up * 0.1), tuple(HD * 0.42 - up * 0.2), tuple(HD * 0.5 - up * 0.26)]
+J_.chain(PJ, [0.12, 0.1, 0.066, 0.03], step=0.45)
+J_.build(jaw, M['skin'], 700, res=0.01, smooth=2, disp=wrinkles, color=skin_color)
+QJ = smooth(PJ, 9)
+add(jaw, 'gengiva', rod([tuple(Vector(p) + up * 0.05) for p in QJ[1:]], [0.05, 0.05, 0.048, 0.044, 0.038, 0.03, 0.02, 0.008], seg=7), M['maw'])
+for k in range(1, 9):
+    for sg in (1, -1):
+        b = Vector(QJ[k]) + sd * sg * (0.078 * (1 - (k / 9) ** 2) + 0.012) + up * 0.035
+        claw(jaw, f'dente{k}{sg}', [b, b + up * 0.05, b + up * 0.085 - sd * sg * 0.01], 0.0125, M['tooth'], n=4, seg=5)
 
 # ---------------- as QUATRO PATAS compridas de aranha: o joelho bem acima do corpo, a canela reta até a PONTA de agulha
 LEGS = {'FL': (1, 0.12), 'FR': (-1, 0.12), 'BL': (1, -0.2), 'BR': (-1, -0.2)}
 for nm, (s, z) in LEGS.items():
     fz = 1 if z > 0 else -1
     hip = joint(f'J_leg{nm}', (s * 0.16, -0.04, z), torso)
-    knee_p = (s * 0.48, 0.58, fz * 0.28)
+    knee_p = (s * 0.44, 0.5, fz * 0.26)
     U = Sculpt(f'coxa{nm}_succ')
-    U.chain([(0, 0, 0), (s * 0.2, 0.3, fz * 0.1), knee_p], [0.07, 0.055, 0.05], step=0.45)
-    U.build(hip, M['skin'], 600, res=0.009, smooth=3, disp=smooth_legs, color=skin_color)
+    U.chain([(0, 0, 0), (s * 0.12, 0.06, fz * 0.05), (s * 0.3, 0.32, fz * 0.17), knee_p], [0.1, 0.085, 0.07, 0.078], step=0.45)
+    U.build(hip, M['skin'], 600, res=0.01, smooth=3, disp=smooth_legs, color=leg_color)
     knee = joint(f'J_knee{nm}', knee_p, hip)
-    foot = (s * 0.55, -(TY - 0.04 + 0.58), fz * 0.42)  # até o chão
+    fy = -(TY - 0.04 + 0.5)
     L = Sculpt(f'canela{nm}_succ')
-    L.chain([(0, 0, 0), (s * 0.18, -0.35, fz * 0.13), (s * 0.4, -0.85, fz * 0.3), foot], [0.05, 0.038, 0.022, 0.006], step=0.4)
-    L.build(knee, M['skin'], 600, res=0.007, smooth=3, disp=smooth_legs, color=skin_color)
+    L.chain([(0, 0.02, 0), (s * 0.14, fy * 0.36, fz * 0.09), (s * 0.17, fy * 0.44, fz * 0.11)], [0.08, 0.05, 0.062], step=0.4)  # o segundo nó
+    L.chain([(s * 0.17, fy * 0.44, fz * 0.11), (s * 0.3, fy * 0.72, fz * 0.22), (s * 0.4, fy, fz * 0.32)], [0.06, 0.036, 0.007], step=0.4)
+    L.build(knee, M['skin'], 700, res=0.0085, smooth=3, disp=smooth_legs, color=leg_color)
+    claw(knee, 'espinho', [(0, 0.02, 0), (s * 0.05, 0.08, fz * 0.03), (s * 0.05, 0.16, fz * 0.02)], 0.045, M['quitina'], n=6)
 
 white_vcols()
 finish()

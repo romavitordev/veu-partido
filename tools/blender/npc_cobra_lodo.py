@@ -1,15 +1,14 @@
 """
-COBRA DE LODO (O Segredo na Floresta) — mob das ondas do meio da Noite na Fazenda, o Ato 1 de Santo Berço
-(docs/SANTO-BERCO-FASE.md, D30). Pela miniatura oficial vista na wiki (2026-12-13, "Miniatura Cobra de Lodo em O
-Segredo na Floresta"):
-  - o corpo de serpente GROSSO, PRETO como o Lodo, com o desenho de fios escorrendo ao longo dele; a frente erguida;
-  - a cabeça é um CRÂNIO cinza (focinho comprido, de bicho), as órbitas fundas com os OLHOS VERMELHOS;
-  - DUAS PATAS DIANTEIRAS de osso cinza, os pés claros de osso com garras compridas;
-  - as COSTELAS claras saltando dos dois lados do peito.
-Mesmas juntas da Cobra Infectada (npc_cobra_tinta.py → src/combat/beasts.js, InkSnake): J_body, J_seg0 … J_seg9 em
-cadeia (0,33 m cada, ao longo de -z), J_head (filha do seg0) e J_jaw — a mesma ondulação. As patas: J_armL/J_armR no
-seg1 (e o cotovelo J_elbL/J_elbR), paradas até o jogo animá-las. PROPOSTA: o tamanho (~3,3 m, mais grossa que a da Ilha).
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("cobra_lodo", kind="npc")
+COBRA DE LODO (O Segredo na Floresta) — mob das ondas da Noite na Fazenda, o Ato 1 de Santo Berço
+(docs/SANTO-BERCO-FASE.md). REFEITA em 2026-12-23 olhando a miniatura oficial (a de antes parecia um filhote de
+dinossauro):
+  - o corpo GROSSO de Lodo feito de fios; o pescoço erguido é uma juba que encapuza a cabeça;
+  - a cara é um CRÂNIO cinza comprido, estreito e pontudo, com órbitas enormes e olhinhos VERMELHOS;
+  - dois BRAÇOS cinza de osso apoiados no chão, de mãos claras com garras compridas; as costelas claras no peito;
+  - a ponta do rabo levantada em gancho.
+Juntas da Cobra Infectada (src/combat/beasts.js, InkSnake): body, seg0…seg9 em cadeia (0,33 m ao longo de -z), head (no
+seg0) e jaw; os braços armL/armR + elbL/elbR no seg1. No jogo o seg1 fica inclinado ~1 rad para cima: os braços foram
+modelados já compensados (W), para as mãos caírem no chão; no bote, com o pescoço esticado, eles vão à frente.
 """
 import sys
 import os
@@ -19,118 +18,126 @@ import random
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 
-from lib import reset, material, export_glb, hex_rgb
-from npc_lib import rod, curve, joint, add, finish
-from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
+from lib import reset, material, export_glb
+from npc_lib import rod, joint, add, finish, spike
+from npc_sculpt_lib import Sculpt, vcol_material, n3, white_vcols
+from npc_fera_lib import pal, clamp01, claw, lodo_ridges, lodo_c, fios, mao, rachado, mecha, LODO, FIO
 
 random.seed(43)
 reset()
 M = {
-    'lodo': vcol_material('lodo_cobra_lodo', 0.35),  # o Lodo preto e úmido (cor por vértice: os fios mais claros)
-    'bone': vcol_material('bone_cobra_lodo', 0.7),  # o crânio e as patas de osso cinza
-    'claw': material('claw_cobra_lodo', '#d8cdb6', 0.5),
-    'eye': material('glow_cobra_lodo', '#ff2a1a', 0.3, emission='#ff2a1a', strength=3.0),
-    'socket': material('maw_cobra_lodo', '#0a0808', 0.9),
+    'lodo': vcol_material('lodo_cobra', 0.4),
+    'bone': vcol_material('osso_cobra', 0.65),
+    'fio': material('vein_fio_cobra', FIO, 0.6),
+    'mecha': material('lodo_mecha_cobra', LODO, 0.45),
+    'claw': material('claw_cobra_lodo', '#1a1614', 0.4),
+    'tooth': material('tooth_cobra_lodo', '#a9a395', 0.4),
+    'rib': material('claw_costela_cobra', '#8f887a', 0.6),
+    'eye': material('glow_cobra_lodo', '#ff1c10', 0.3, emission='#ff1c10', strength=3.0),
+    'socket': material('socket_cobra_lodo', '#060506', 0.9),
 }
-C = {k: Vector(hex_rgb(v)) for k, v in {
-    'black': '#0c0c0e', 'line': '#26262a', 'bone': '#8a8a86', 'boneDark': '#55554f', 'bonePale': '#d6ccb4', 'rib': '#c8c0aa',
-}.items()}
-
-N = 10
+C = pal(black=LODO, bone='#6e6e70', boneD='#29292c', boneL='#939393', pale='#b89c84')
 SEG = 0.33
-R = [0.13, 0.17, 0.2, 0.21, 0.21, 0.2, 0.17, 0.13, 0.09, 0.05, 0.012]  # mais grossa que a da Ilha (a miniatura)
-RIBS = (1, 2, 3)  # os segmentos do peito com as costelas dos dois lados
+R = [0.19, 0.24, 0.27, 0.28, 0.27, 0.25, 0.22, 0.18, 0.13, 0.075, 0.012]
+black = lodo_c
 
 
-def lines(p):
-    """os fios do Lodo escorrendo ao longo do corpo (cristas longitudinais onduladas)"""
-    th = math.atan2(p.x, p.y)
-    return 0.006 * (ridge(14 * th + 3 * math.sin(p.z * 6 + n3(p, 2) * 2), 3) - 0.3) + 0.003 * n3(p, 12)
+def osso(p, S_=None):
+    return C['bone'].lerp(C['boneL'], clamp01(n3(p, 10))).lerp(C['boneD'], max(rachado(p, 13) * 0.75, clamp01(-n3(p, 6) * 1.5)))
 
 
-def lodo_color(p, S):
-    f = S.field(p)
-    if f.get('rib', 0) > 0.3:
-        return C['rib']
-    th = math.atan2(p.x, p.y)
-    k = ridge(14 * th + 3 * math.sin(p.z * 6 + n3(p, 2) * 2), 3)
-    return C['black'].lerp(C['line'], k * 0.8)
-
-
-def bone_color(p, S):
-    f = S.field(p)
-    if f.get('foot', 0) > 0.3:
-        return C['bonePale']
-    return C['bone'].lerp(C['boneDark'], max(0.0, min(1.0, 0.5 + n3(p, 10) * 1.4)))
-
-
-body = joint('J_body', (0, R[3], 0))
+body = joint('J_body', (0, R[3] * 0.92, 0))
 prev = body
 segs = []
-for i in range(N):
+for i in range(10):
     jnt = joint(f'J_seg{i}', (0, 0, 0) if i == 0 else (0, 0, -SEG), prev)
     segs.append(jnt)
-    S = Sculpt(f'seg{i}_cobra_lodo')
+    S = Sculpt(f'seg{i}_cobra')
     r0, r1 = R[i], R[i + 1]
-    S.chain([(0, 0, 0.06), (0, 0, -SEG * 0.5), (0, 0, -SEG - 0.04)], [r0 * 1.02, (r0 + r1) * 0.5, r1], step=0.4)
-    if i in RIBS:
-        # as COSTELAS claras saltando dos lados do peito (a miniatura: três ou quatro arcos de cada lado)
-        for sd in (1, -1):
-            for k in range(4):  # arcos soltos do corpo no meio, mais grossos e mais para fora (de longe tinham sumido)
-                z = -SEG * (0.1 + k * 0.25)
-                S.chain([(sd * r0 * 0.7, r0 * 0.6, z), (sd * r0 * 1.3, r0 * 0.05, z + 0.02), (sd * r0 * 1.12, -r0 * 0.6, z + 0.03), (sd * r0 * 0.7, -r0 * 0.95, z + 0.05)], [0.03, 0.032, 0.026, 0.014], 'rib', step=0.5)
-    S.build(jnt, M['lodo'], 1000 if i < 8 else 500, res=0.01, smooth=3, disp=lines, color=lodo_color)
+    S.chain([(0, 0, 0.08), (0, 0, -SEG * 0.5), (0, 0, -SEG - 0.05)], [r0 * 0.98, (r0 + r1) * 0.5, r1], step=0.35)
+    o = S.build(jnt, M['lodo'], 640 if i < 7 else 360, res=0.014, smooth=3, disp=lambda p: lodo_ridges(p, 1.2), color=black)
+    fios(jnt, 'fio', o, 26 if i < 6 else 12, 0.34, lambda p: (-p.y * 1.2, p.x * 1.2, -1), M['fio'], steps=6)
     prev = jnt
+for i in range(26):  # a juba solta no pescoço
+    a = random.uniform(-2.2, 2.2)
+    z = random.uniform(-0.3, 0.05)
+    b = Vector((math.sin(a) * 0.17, math.cos(a) * 0.17, z))
+    add(segs[0], f'juba{i}', spike(tuple(b), tuple(b + Vector((math.sin(a) * 0.08, math.cos(a) * 0.08, -random.uniform(0.14, 0.24)))), 0.04, seg=4), M['mecha'])
+for s in (1, -1):  # as COSTELAS claras aparecendo dos lados do peito
+    for k in range(5):
+        z = -0.06 - k * 0.075
+        r = R[1] + 0.012 + (R[2] - R[1]) * k / 5
+        P = [(s * math.sin(a) * r, -math.cos(a) * r, z + 0.05 * math.cos(a)) for a in (0.25, 0.6, 0.95, 1.3)]
+        claw(segs[1], f'costela{s}{k}', P[::-1], 0.021, M['rib'], n=8)
 
-# ================================================================ as PATAS dianteiras de osso, no peito (seg1)
-UP, FORE = 0.3, 0.32
+# ================================================================ os BRAÇOS de osso, no seg1 (compensados)
+TH = 1.0  # a inclinação do seg1 em repouso (InkSnake.pose: neck + neck2)
+
+
+def W(x, y, z):
+    """direção/posição do mundo → espaço do seg1 erguido"""
+    return Vector((x, y * math.cos(TH) - z * math.sin(TH), y * math.sin(TH) + z * math.cos(TH)))
+
+
 for s, nm in ((1, 'L'), (-1, 'R')):
-    arm = joint(f'J_arm{nm}', (s * R[1] * 0.85, -R[1] * 0.2, -SEG * 0.3), segs[1])
-    A = Sculpt(f'braco{nm}_cobra_lodo')
-    A.chain([(0, 0.02, 0), (s * 0.08, -UP * 0.5, 0.05), (s * 0.12, -UP, 0.08)], [0.075, 0.06, 0.05], 'bone', step=0.5)
-    A.build(arm, M['bone'], 500, res=0.008, smooth=2, disp=lambda p: 0.004 * n3(p, 14), color=bone_color)
-    elb = joint(f'J_elb{nm}', (s * 0.12, -UP, 0.08), arm)
-    F = Sculpt(f'antebraco{nm}_cobra_lodo')
-    # o antebraço até o chão e o PÉ claro de osso (o chão fica em -R[3] da raiz, ~0,21 m abaixo do eixo)
-    F.chain([(0, 0, 0), (0, -0.12, 0.06), (0, -0.2, 0.1)], [0.05, 0.045, 0.05], 'bone', step=0.5)
-    F.ell((0, -0.22, 0.16), (0.07, 0.03, 0.08), 'foot')
-    F.build(elb, M['bone'], 500, res=0.007, smooth=2, disp=lambda p: 0.004 * n3(p, 14), color=bone_color)
-    for k in range(4):  # as garras compridas e curvas
-        a = (k - 1.5) * 0.35
-        b = (math.sin(a) * 0.06, -0.22, 0.2 + math.cos(a) * 0.02)
-        add(elb, f'garra{k}', rod(curve(b, (b[0] * 1.3, -0.215, b[2] + 0.07), (b[0] * 1.45, -0.245, b[2] + 0.11), 5),
-                                  [0.017, 0.013, 0.009, 0.005, 0.001], seg=6), M['claw'])
+    arm = joint(f'J_arm{nm}', (s * 0.2, 0.0, -0.05), segs[1])
+    el = W(s * 0.24, -0.16, 0.08)
+    A = Sculpt(f'braco{nm}_cobra')
+    A.chain([(0, 0, 0), tuple(W(s * 0.14, -0.02, 0.06)), tuple(el)], [0.085, 0.068, 0.056], step=0.45)
+    A.build(arm, M['bone'], 420, res=0.01, smooth=2, disp=lambda p: 0.004 * n3(p, 16), color=osso)
+    elb = joint(f'J_elb{nm}', tuple(el), arm)
+    # até o chão: o seg1 em repouso fica a ~0,6 m; o braço desce 0,16 e o antebraço o resto
+    wr = W(s * 0.03, -0.36, 0.1)
+    F = Sculpt(f'antebraco{nm}_cobra')
+    F.chain([(0, 0, 0), tuple(wr * 0.5 + W(0, 0, 0.02)), tuple(wr)], [0.058, 0.05, 0.036], step=0.45)
+    fwd, side = W(s * 0.2, 0, 1), W(1, 0, 0)
+    c = wr + W(0, -0.03, 0.03)
+    F.ell(tuple(c), 0.05)
+    ends = []
+    for k in range(4):
+        a = (k - 1.5) * 0.42
+        d = (fwd * math.cos(a) + side * math.sin(a)).normalized()
+        p1, p2 = c + d * 0.09 + W(0, 0.025, 0), c + d * 0.17 - W(0, 0.015, 0)
+        F.chain([tuple(c), tuple(p1), tuple(p2)], [0.033, 0.029, 0.023], step=0.5)
+        ends.append((p2, d))
+    F.build(elb, M['bone'], 900, res=0.0095, smooth=2, disp=lambda p: 0.004 * n3(p, 16), color=lambda p, S_, w=wr: osso(p).lerp(C['pale'], clamp01((p.dot(w.normalized()) / w.length - 0.62) * 5)))
+    for k, (p, d) in enumerate(ends):
+        claw(elb, f'garra{k}', [p - d * 0.01, p + d * 0.06 + W(0, 0.006, 0), p + d * 0.11 - W(0, 0.03, 0)], 0.021, M['claw'])
 
-# ================================================================ a cabeça: o CRÂNIO cinza de focinho comprido
+# ================================================================ a CABEÇA: o crânio comprido saindo do capuz de fios
 head = joint('J_head', (0, 0.05, 0.1), segs[0])
-HL = 0.56  # o crânio GRANDE (na miniatura é quase da largura do pescoço) e de focinho comprido, de bicho
-Hs = Sculpt('cranio_cobra_lodo')
-Hs.ell((0, 0.05, 0.08), (0.17, 0.15, 0.17), 'bone')  # a caixa do crânio
-Hs.ell((0, 0.04, HL * 0.42), (0.13, 0.1, 0.16), 'bone')  # o focinho largo na base
-Hs.ell((0, 0.02, HL * 0.72), (0.1, 0.075, 0.13), 'bone')  # o focinho comprido
-Hs.ell((0, 0.0, HL * 0.95), (0.08, 0.06, 0.07), 'bone')  # a ponta (o nariz)
-Hs.ell((0, 0.14, HL * 0.22), (0.08, 0.05, 0.2), 'bone')  # a crista do alto do crânio até a testa
+D = Sculpt('capuz_cobra')
+D.ell((0, 0.06, -0.05), (0.2, 0.21, 0.2))
+D.ell((0, 0.0, -0.02), (0.18, 0.18, 0.16))
+o = D.build(head, M['lodo'], 700, res=0.013, smooth=3, disp=lambda p: lodo_ridges(p, 1.2), color=black)
+fios(head, 'fio', o, 34, 0.32, lambda p: (p.x, p.y, -1.2), M['fio'], steps=6)
+H = Sculpt('cranio_cobra')
+H.ell((0, 0.08, 0.1), (0.155, 0.12, 0.11))
+H.chain([(0, 0.05, 0.18), (0, -0.03, 0.33), (0, -0.11, 0.47), (0, -0.17, 0.54)], [0.105, 0.075, 0.048, 0.024])
 for s in (1, -1):
-    Hs.ell((s * 0.1, 0.1, HL * 0.3), (0.07, 0.06, 0.07), 'bone', neg=True)  # a ÓRBITA funda e grande
-    Hs.ell((s * 0.16, 0.0, 0.08), (0.05, 0.06, 0.08), 'bone', neg=True)  # o buraco da têmpora
-    Hs.ell((s * 0.035, 0.03, HL * 1.0), (0.022, 0.02, 0.03), 'bone', neg=True)  # as narinas
-Hs.build(head, M['bone'], 1600, res=0.008, smooth=3, disp=lambda p: 0.005 * n3(p, 12), color=bone_color)
+    H.chain([(s * 0.055, -0.03, 0.3), (s * 0.13, -0.02, 0.17), (s * 0.155, 0.04, 0.05)], [0.03, 0.036, 0.034])  # o arco do rosto
+    H.chain([(s * 0.035, 0.13, 0.2), (s * 0.13, 0.13, 0.12)], [0.032, 0.032])  # a sobrancelha
+    H.ell((s * 0.088, 0.05, 0.2), (0.055, 0.058, 0.06), neg=True)  # a órbita enorme
+    H.ell((s * 0.032, -0.02, 0.38), (0.013, 0.03, 0.06), neg=True)  # o rasgo da narina
+H.build(head, M['bone'], 1300, res=0.0085, smooth=2, disp=lambda p: 0.003 * n3(p, 22) - 0.004 * rachado(p, 13), color=osso)
 for s in (1, -1):
-    add(head, f'orbita{s}', rod([(s * 0.085, 0.095, HL * 0.28), (s * 0.095, 0.095, HL * 0.32)], 0.055, seg=10), M['socket'])
-    add(head, f'olho{s}', rod([(s * 0.1, 0.097, HL * 0.29), (s * 0.108, 0.097, HL * 0.315)], 0.03, seg=8), M['eye'])
-jaw = joint('J_jaw', (0, -0.07, 0.05), head)
-Js = Sculpt('mandibula_cobra_lodo')
-Js.chain([(0, -0.01, 0.0), (0, -0.03, HL * 0.5), (0, -0.03, HL * 0.85)], [0.12, 0.085, 0.055], 'bone', step=0.5)
-Js.build(jaw, M['bone'], 700, res=0.008, smooth=2, disp=lambda p: 0.005 * n3(p, 12), color=bone_color)
+    add(head, f'orb{s}', rod([(s * 0.078, 0.05, 0.14), (s * 0.085, 0.05, 0.172)], 0.056, seg=10), M['socket'])
+    add(head, f'olho{s}', rod([(s * 0.09, 0.052, 0.17), (s * 0.095, 0.052, 0.2)], [0.024, 0.016], seg=10), M['eye'])
+    for k in range(6):
+        t = k / 5
+        b = (s * (0.09 - t * 0.055), -0.045 - t * 0.085, 0.24 + t * 0.21)
+        claw(head, f'dente{s}{k}', [b, (b[0], b[1] - 0.05, b[2] + 0.012)], 0.0125, M['tooth'], n=3, seg=5)
+jaw = joint('J_jaw', (0, -0.05, 0.06), head)
+J = Sculpt('mandibula_cobra')
 for s in (1, -1):
-    for k in range(7):  # os dentes do crânio: compridos e tortos, em cima e embaixo
-        z = HL * (0.3 + k * 0.095)
-        x = s * (0.085 - k * 0.006)
-        ln = 0.1 if k in (1, 5) else 0.07
-        add(jaw, f'dente{s}{k}', rod([(x, 0.0, z), (x * 1.05, ln * 0.6, z + 0.008), (x * 0.95, ln, z + 0.002)], [0.017, 0.012, 0.002], seg=6), M['claw'])
-        add(head, f'denteC{s}{k}', rod([(x * 1.05, -0.02, z + 0.025), (x * 1.1, -0.02 - ln * 0.7, z + 0.03), (x, -0.02 - ln * 1.15, z + 0.02)], [0.018, 0.012, 0.002], seg=6), M['claw'])
+    J.chain([(s * 0.11, 0.0, 0.02), (s * 0.075, -0.06, 0.18), (s * 0.02, -0.12, 0.38)], [0.03, 0.028, 0.02])
+J.build(jaw, M['bone'], 450, res=0.0085, smooth=2, color=osso)
+for s in (1, -1):
+    for k in range(5):
+        t = k / 4
+        b = (s * (0.088 - t * 0.055), -0.035 - t * 0.065, 0.13 + t * 0.2)
+        claw(jaw, f'dente{s}{k}', [b, (b[0], b[1] + 0.045, b[2] + 0.004)], 0.011, M['tooth'], n=3, seg=5)
 
 white_vcols()
 finish()
-out = sys.argv[sys.argv.index('--') + 1]
-export_glb(out)
+export_glb(sys.argv[sys.argv.index('--') + 1])

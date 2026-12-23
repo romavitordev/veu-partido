@@ -19,7 +19,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 
 from lib import reset, material, export_glb, hex_rgb
-from npc_lib import rod, joint, add, finish
+from npc_lib import rod, blob, joint, add, finish
+from npc_fera_lib import clamp01
 from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
 
 random.seed(31)
@@ -28,7 +29,9 @@ M = {
     'skin': vcol_material('skin_labra', 0.6),
     'maw': material('maw_labra', '#0a0606', 0.9),
     'tooth': material('tooth_labra', '#e8dcc4', 0.35),
-    'eye': material('glow_labra', '#ff2a1a', 0.3, emission='#ff2a1a', strength=2.5),
+    'eye': material('glow_labra', '#a80e10', 0.15, emission='#a80e10', strength=0.7),
+    'hair': material('claw_pelo_labra', '#2b2320', 0.8),
+    'shine': material('tooth_brilho_labra', '#ffffff', 0.2),
     'rattle': vcol_material('rattle_labra', 0.55),
 }
 C = {k: Vector(hex_rgb(v)) for k, v in {
@@ -37,7 +40,7 @@ C = {k: Vector(hex_rgb(v)) for k, v in {
 
 N = 10
 SEG = 0.33
-R = [0.38, 0.38, 0.37, 0.35, 0.33, 0.3, 0.27, 0.24, 0.2, 0.17, 0.13]
+R = [0.38, 0.4, 0.42, 0.42, 0.39, 0.35, 0.3, 0.25, 0.2, 0.2, 0.16]
 
 
 def rings(p):
@@ -52,7 +55,7 @@ def skin_color(p, S):
 
 
 def rattle_color(p, S):
-    k = ridge(p.z * 40, 3)
+    k = clamp01(1.05 - S.field(p).get("rattle", 1) * 0.55 + n3(p, 9) * 0.5)
     return C['rattle'].lerp(C['rattleDark'], k)
 
 
@@ -70,10 +73,13 @@ for i in range(N):
     else:
         # o CHOCALHO: gomos bege encaixados uns nos outros (como o da cascavel)
         S = Sculpt(f'chocalho{i}_labra')
-        for k in range(3):
+        for k in range(3):  # cada gomo são três bagos lado a lado
             z = -SEG * (0.1 + k * 0.33)
-            S.ell((0, 0, z), (r0 * (1 - k * 0.12), r0 * 0.8 * (1 - k * 0.12), SEG * 0.22), 'rattle')
-        S.build(jnt, M['rattle'], 500, res=0.01, smooth=2, disp=lambda p: 0.003 * n3(p, 12), color=rattle_color)
+            g = (i - 8) * 3 + k
+            w = [0.15, 0.185, 0.19, 0.175, 0.15, 0.1][g]
+            for b in (-1, 0, 1):
+                S.ell((b * w * 0.72, 0.01 * (1 - abs(b)), z), (w * 0.62, w * 0.72, SEG * 0.215), 'rattle')
+        S.build(jnt, M['rattle'], 900, res=0.01, smooth=2, disp=lambda p: 0.003 * n3(p, 12), color=rattle_color)
     prev = jnt
 
 # ================================================================ a cabeça: a BOCA CIRCULAR enorme
@@ -92,19 +98,27 @@ Hs.ell((0, 0, 0.18), (HR * 0.7, HR * 0.7, 0.3), neg=True)  # o buraco da boca
 Hs.build(head, M['skin'], 2600, res=0.014, smooth=3, disp=rings, color=skin_color)
 add(head, 'garganta', rod([(0, 0, 0.02), (0, 0, -0.14)], [HR * 0.66, HR * 0.3], seg=20), M['maw'])
 # os DENTES rodeando todo o interior, em três anéis, apontando para o centro
-for ring, (rr, n, z) in enumerate(((0.7, 26, 0.14), (0.58, 22, 0.07), (0.44, 18, 0.01))):
+for ring, (rr, n, z) in enumerate(((0.8, 46, 0.2), (0.7, 34, 0.1))):  # a coroa miúda na borda e outra mais funda
     for k in range(n):
         a = (k + ring * 0.5) / n * math.tau
         d = Vector((math.cos(a), math.sin(a), 0))
         b = d * HR * rr + Vector((0, 0, z))
-        tip = b - d * (0.1 - ring * 0.02) - Vector((0, 0, 0.03))
-        add(head, f'dente{ring}_{k}', rod([tuple(b), tuple(tip)], [0.018 - ring * 0.003, 0.001], seg=5), M['tooth'])
+        tip = b - d * 0.075 + Vector((0, 0, 0.012 if ring == 0 else -0.03))
+        add(head, f'dente{ring}_{k}', rod([tuple(b), tuple(tip)], [0.0165, 0.001], seg=5), M['tooth'])
+for k in range(54):  # a GARGANTA forrada de pelos, para dentro
+    a = random.uniform(0, math.tau)
+    d = Vector((math.cos(a), math.sin(a), 0))
+    z = random.uniform(-0.12, 0.08)
+    b = d * HR * (0.62 + z * 0.6)
+    add(head, f'pelo{k}', rod([tuple(b + Vector((0, 0, z))), tuple(b * 0.75 + Vector((0, 0, z - 0.05))), tuple(b * 0.4 + Vector((0, 0, z - 0.12)))], [0.009, 0.006, 0.001], seg=4), M['hair'])
 # os OLHOS vermelhos saltados nos lados da cabeça
 for s in (1, -1):
     E = Sculpt(f'olho_base{s}_labra')
     E.ell((s * 0.38, 0.12, -0.12), (0.12, 0.13, 0.13))
     E.build(head, M['skin'], 300, res=0.008, smooth=2, color=skin_color)
-    add(head, f'olho{s}', rod([(s * 0.44, 0.15, -0.15), (s * 0.52, 0.17, -0.08)], [0.1, 0.06], seg=12), M['eye'])
+    add(head, f'olho{s}', blob((s * 0.46, 0.16, -0.08), (0.115, 0.13, 0.13), seg=16, rings=12), M['eye'])
+    add(head, f'brilho{s}', blob((s * 0.53, 0.225, 0.0), (0.024, 0.032, 0.018), seg=8, rings=6), M['shine'])
+    add(head, f'brilhinho{s}', blob((s * 0.565, 0.165, -0.02), (0.012, 0.014, 0.012), seg=6, rings=5), M['shine'])
 # a "mandíbula" (J_jaw): a borda de baixo do lábio, que abaixa no bote
 jaw = joint('J_jaw', (0, -0.2, 0.1), head)
 Js = Sculpt('labio_baixo_labra')

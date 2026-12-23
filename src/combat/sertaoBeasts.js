@@ -218,16 +218,29 @@ export class AraraBeast extends Marionette {
     J.head.rotation.x = head;
     if (J.jaw) J.jaw.rotation.x = jaw;
     if (J.tail) J.tail.rotation.set(Math.sin(t * 3) * 0.15 + (air ? 0.25 : -0.1), Math.sin(t * 2.1) * 0.2, 0);
+    // perch: 0 no ar, 1 POUSADA — as asas viram os braços em arco da arte: sobem, dobram no punho e as mãos de garra
+    // descem na frente, com as penas abertas para cima e para fora
+    this.perch = (this.perch || 0) + ((air ? 0 : 1) - (this.perch || 0)) * 0.14;
+    const pk = this.perch;
+    const breathe = Math.sin(t * 2.2) * 0.05;
     for (const w of J.wings) {
       const s = w.s;
-      if (air && !diving) w.w.rotation.set(0, 0, s * flap);
-      else if (diving) w.w.rotation.set(0, s * 0.9, s * 0.15); // asas fechadas para trás no mergulho
-      else w.w.rotation.set(0, s * 1.25, -s * 0.35); // pousada: dobradas nas costas
-      if (w.tip) w.tip.rotation.set(0, 0, air && !diving ? s * Math.sin(t * flapF - 0.6) * 0.45 : diving ? 0 : -s * 0.6);
-      if (w.bat) w.bat.rotation.set(0, 0, s * (air ? Math.sin(t * flapF + 1.2) * 0.6 : -0.3));
-      // os braços do peito agarram
-      if (w.arm) w.arm.rotation.set(diving ? -1.1 : -0.3 + Math.sin(t * 4 + s) * 0.15, 0, s * 0.2);
-      if (w.fore) w.fore.rotation.x = diving ? -0.2 : -0.7;
+      w.w.rotation.order = 'ZYX'; // primeiro torce no próprio eixo, depois sobe
+      const zAir = diving ? 0.15 : flap;
+      w.w.rotation.set(1.25 * pk, s * (diving ? 0.9 : 0) * (1 - pk), s * (zAir * (1 - pk) + (0.72 + breathe) * pk));
+      if (w.tip) {
+        w.tip.rotation.order = 'ZYX';
+        w.tip.rotation.set(0, -s * 1.95 * pk, (air && !diving ? s * Math.sin(t * flapF - 0.6) * 0.45 : 0) * (1 - pk));
+      }
+      if (w.bat) w.bat.rotation.set(0, 0, s * (air ? Math.sin(t * flapF + 1.2) * 0.6 : 0.1));
+      // os braços do peito: cruzados na Infernal, soltos e agarrando na Devorada
+      if (this.kind === 'infernal') {
+        if (w.arm) w.arm.rotation.set(diving ? -0.9 : -0.15 + Math.sin(t * 3 + s) * 0.08, 0, diving ? s * 0.5 : 0);
+        if (w.fore) w.fore.rotation.set(diving ? -0.8 : 0, 0, 0);
+      } else {
+        if (w.arm) w.arm.rotation.set(diving ? -1.1 : (-0.3 + Math.sin(t * 4 + s) * 0.15) * (1 - pk) - pitch * pk, 0, s * 0.2 * (1 - pk));
+        if (w.fore) w.fore.rotation.x = diving ? -0.2 : -0.7 * (1 - pk) - 0.12 * pk;
+      }
       // as pernas: penduradas para trás no voo, à frente com as garras no rasante, em pé pousada
       if (w.leg) w.leg.rotation.set(diving ? -0.9 : air ? 0.75 : -pitch, 0, 0);
       if (w.knee) w.knee.rotation.x = diving ? 0.2 : air ? 0.6 : 0;
@@ -319,7 +332,8 @@ const FELINO_INF_SCALE = 1.15;
 BLOOD_ZOMBIE.felinoInfernal = {
   ...BLOOD_ZOMBIE.weak,
   name: 'FELINO INFERNAL', hp: 320, duration: Infinity, speed: 6, radius: 0.6, height: 2.4,
-  crouch: { hip: -0.6, knee: 1.0, chest: 0.5, neck: -0.45 },
+  crouch: { hip: -1.2, knee: 1.95, chest: 0.42, neck: -0.42 },
+  armFwd: 0.12, armOut: 0.38, elbow: -0.22, armSwing: 0.45, // o peso nos braços compridos, abertos como na arte
   attacks: {
     claw: { ...BLOOD_ZOMBIE.weak.attacks.claw, range: 2.2, damage: 20, knockback: 2 },
     bite: { ...BLOOD_ZOMBIE.weak.attacks.bite, damage: 28, dash: 13, cd: 3.5 },
@@ -377,14 +391,16 @@ export class FelinoInfernal extends BloodZombie {
     super.pose();
     const J = this.model.joints;
     this.model.root.scale.setScalar(this.state === 'die' ? this.model.root.scale.x : FELINO_INF_SCALE);
+    // as patas assentam no chão, qualquer que seja o ângulo do braço
+    for (const l of [J.armL, J.armR]) l.hand.rotation.x = -(J.chest.rotation.x + l.sh.rotation.x + l.el.rotation.x);
     if (!J.tail) return;
     const t = this.t;
-    let t1 = 0.25 + Math.sin(t * 2.4) * 0.15, t2 = Math.sin(t * 3.1 + 1) * 0.25;
+    let t1 = -0.4 + Math.sin(t * 2.4) * 0.12, t2 = -0.25 + Math.sin(t * 3.1 + 1) * 0.2; // o S fica atrás dele, sem tapar a cabeça
     const a = this.state === 'attack' ? this.atk : null;
     if (a && a.name === 'sting') {
       // o rabo sobe por cima da cabeça e ferroa para a frente
       const k = Math.min(1, this.stateT / a.windup);
-      if (this.stateT < a.windup) { t1 = 0.25 + 1.2 * k; t2 = 0.8 * k; } else { t1 = 1.9; t2 = 1.4; }
+      if (this.stateT < a.windup) { t1 = -0.4 + 0.9 * k; t2 = -0.25 + 0.3 * k; } else { t1 = 1.05; t2 = 0.75; }
     }
     J.tail.rotation.set(t1, Math.sin(t * 1.7) * 0.2, 0);
     if (J.tail2) J.tail2.rotation.set(t2, 0, 0);

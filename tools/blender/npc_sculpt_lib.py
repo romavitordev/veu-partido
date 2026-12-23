@@ -44,6 +44,10 @@ def vcol_material(name, rough=0.55):
     return m
 
 
+# fração do orçamento de triângulos das peças esculpidas (as feras que vêm em bando usam menos: npc_sculpt_lib.BUDGET = 0.6)
+BUDGET = 1.0
+
+
 class Sculpt:
     """uma forma orgânica: elementos que se fundem; grupos dizem a cor (e negativos cavam)"""
 
@@ -125,6 +129,7 @@ class Sculpt:
                 v.co += v.normal * disp(b2g(v.co))
         bm.to_mesh(me)
         bm.free()
+        target = int(target * BUDGET)
         # decima para o orçamento
         tris = len(me.polygons)
         if tris > target:

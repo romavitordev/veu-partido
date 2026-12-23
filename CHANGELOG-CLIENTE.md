@@ -2,6 +2,16 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.10.0 — O Bestiário Refeito
+
+- **SANTO BERÇO SEM CAIXAS CINZA:** As casas, os celeiros e as cercas da vila apareciam como blocos cinza desde a v7.8.0. A vila voltou ao normal.
+- **ESTRANGEIRO REFEITO:** O modelo foi refeito a partir das artes oficiais: a máscara de osso, os olhos verdes, o peito de placas com as pedras, os braceletes e o manto que se abre no chão.
+- **AS FERAS DO SERTÃO:** Araras e Felinos Devorados refeitos, junto com as versões Infernais. A Arara pousa sobre as asas e o Felino Infernal anda abaixado, com as mãos no chão.
+- **AS CRIATURAS DE SANTO BERÇO:** Nidere, Cavalo de Lodo, Toupeira, Cobra de Lodo, Vulto, Labra, Morcegosa e Succ foram refeitos olhando as artes e miniaturas oficiais.
+- **NOVOS MOVIMENTOS:** A Labra abre a boca e sacode o chocalho antes de atacar, a Cobra de Lodo ergue a ponta do rabo, e a Toupeira agora anda com as seis patas.
+- **SUCC LUTADOR:** O Succ que você controla ganhou o mesmo corpo novo: a cabeça em pétalas de dentes e a boca em funil.
+
+
 ## v7.9.0 — As Três Vidas de Liz
 
 - **LIZ, INICIAÇÃO:** A perita do começo da história, de jaleco: faca de cozinha, pistola, o M16A1 da varredura no bunker e a câmera. Cada golpe diferente que acerta vira um vestígio, e a pista fechada deixa o adversário mais frágil. Tem especial, falas e transformação próprios.

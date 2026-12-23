@@ -187,6 +187,22 @@ export class LodoSnake extends InkSnake {
     this.labra = !!(o && o.kind === 'labra');
     return buildInkSnake(this.labra ? 'labra' : 'cobra_lodo');
   }
+  // o rabo da Cobra de Lodo termina em gancho; a LABRA abre e fecha a boca-túnel e sacode o chocalho erguido
+  pose() {
+    super.pose();
+    const J = this.model.joints;
+    if (!this.labra) {
+      for (const [i, r] of [[6, 0.3], [7, 0.6], [8, 0.8], [9, 0.9]]) J.segs[i].rotation.x = r;
+      return;
+    }
+    const a = this.state === 'attack' ? this.atk : null;
+    const open = a ? (this.stateT > a.windup ? 1.16 : 1 - 0.14 * Math.min(1, this.stateT / a.windup)) : 1 + Math.sin(this.t * 2.6) * 0.045;
+    J.head.scale.set(open, open, 2 - open);
+    const shake = Math.sin(this.t * 46) * (a || this.state === 'chase' ? 0.16 : 0.05); // avisa como cascavel
+    J.segs[7].rotation.x = 0.5;
+    J.segs[8].rotation.set(0.75, shake, 0);
+    J.segs[9].rotation.set(0.2, shake * 1.3, 0);
+  }
   risePose(k) {
     const root = this.model.root;
     root.position.set(this.pos.x, -0.6 * (1 - k) + (this.lift || 0) * k, this.pos.z);

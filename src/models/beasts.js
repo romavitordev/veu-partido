@@ -90,7 +90,7 @@ export function buildInkBeast(kind) {
       root: m.root,
       joints: {
         body: J('body'), torso: J('torso'), head: J('head'), jaw: J('jaw'), tail: wings ? null : J('tail'),
-        legs: (wings ? ['FL', 'FR'] : ['FL', 'FR', 'BL', 'BR']).map((n) => ({ hip: J('leg' + n), knee: J('knee' + n) })),
+        legs: (wings ? ['FL', 'FR'] : kind === 'toupeira' ? ['FL', 'FR', 'BL', 'BR', 'ML', 'MR'] : ['FL', 'FR', 'BL', 'BR']).map((n) => ({ hip: J('leg' + n), knee: J('knee' + n) })),
         ...(wings ? { wingL: J('wingL'), wingR: J('wingR') } : {}),
       },
     };

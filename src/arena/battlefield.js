@@ -161,6 +161,7 @@ export function createBattlefieldArena(cfg) {
     };
     return arena;
   }
+  console.warn('Campo de Batalha sem o .glb carregado: usando os blocos', cfg.id);
   return createBlockArena(cfg, T);
 }
 

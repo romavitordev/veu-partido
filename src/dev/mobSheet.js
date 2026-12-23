@@ -18,7 +18,7 @@ const MAKE = {
 };
 export const MOBS = Object.keys(MAKE);
 
-export async function mobSheet(ids = MOBS, { yaw = 0.5, cols = 5, cell = 260, state = 'chase', t = 0.4, camY = 1.4 } = {}) {
+export async function mobSheet(ids = MOBS, { yaw = 0.5, cols = 5, cell = 260, state = 'chase', t = 0.4, camY = 1.4, zoom = 1, alt = null, atk = null, st = 0 } = {}) {
   await preloadNpcModels();
   const noop = () => {};
   const scene = new THREE.Scene();
@@ -46,15 +46,17 @@ export async function mobSheet(ids = MOBS, { yaw = 0.5, cols = 5, cell = 260, st
       const [K, o] = MAKE[id];
       const z = new K(owner, world, new THREE.Vector3(0, 0, 0), { ...o });
       z.pool.visible = false;
-      z.state = state; z.t = t; z.yaw = yaw;
+      z.state = state; z.t = t; z.yaw = Array.isArray(yaw) ? yaw[i % yaw.length] : yaw;
       if (z.reveal !== undefined) z.reveal = 9;
-      z.pose(); z.pose();
+      if (alt !== null) z.alt = Array.isArray(alt) ? alt[i % alt.length] : alt;
+      if (atk) { z.state = 'attack'; z.atk = { ...z.cfg.attacks[atk], name: atk }; z.stateT = st; }
+      for (let k = 0; k < 60; k++) z.pose(); // (a arara pousa aos poucos)
       z.model.root.position.set(0, z.restY() + z.bob(), 0);
       const b = new THREE.Box3().setFromObject(z.model.root);
       const c = b.getCenter(new THREE.Vector3());
       const R = b.getSize(new THREE.Vector3()).length() / 2;
       const cam = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
-      const d = R / Math.sin(14 * Math.PI / 180) * 0.95;
+      const d = R / Math.sin(14 * Math.PI / 180) * 0.95 / zoom;
       cam.position.set(c.x, c.y + d * 0.22 * camY, c.z + d);
       cam.lookAt(c);
       const x = (i % cols) * cell, y = (rows - 1 - Math.floor(i / cols)) * cell;

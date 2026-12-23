@@ -23,7 +23,7 @@
   portas/armários/baús com veio (`pve/marcenaria.js`) e um frasco de poção por fase (`lootModels.js POTIONS`, PROPOSTA).
 - [x] (v7.7.0) **Estrangeiro**, Vulto, Cobra de Lodo, Cobra de Tinta, Cavalo de Lodo, Morcegosa e Nidere refeitos.
 - [x] (v7.7.0) Minas: a seta depois do Minerador e a cena do combate quando o portador é o jogador.
-- [ ] Cenários que ainda pedem melhora: a praça de Tipora e o Sertão.
+- [x] (v7.9.0) Cenários que ainda pediam melhora: a praça de Tipora e o Sertão.
 - [x] (v7.8.0) **Desempenho e celular** (dono, 2026-12-22): a próxima atualização — o PC se esforça demais para um jogo web e no celular é
   quase impossível jogar (HUD, controles, desempenho, mecânicas).
 
@@ -365,17 +365,19 @@ Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam p
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
 - [ ] **1ªs versões da v7.9.0, a polir**: Liz de Iniciação (`char_liz_iniciacao.py`) e Liz de Desconjuração (`char_liz_desconjuracao.py`).
-- [ ] **1ªs versões da v7.7.0, a polir**: Estrangeiro, Vulto, Cobra de Lodo, Cobra de Tinta, Cavalo de Lodo, Morcegosa, Nidere e a Mansão.
+- [x] (v7.10.0) **Estrangeiro** e os mobs do **Sertão** (Araras, Felinos e os Infernais) e de **Santo Berço** (Nidere, Cavalo, Toupeira, Cobra de
+  Lodo, Vulto, Labra, Morcegosa, Succ) refeitos pelas artes e miniaturas oficiais.
+- [ ] **1ªs versões da v7.7.0, a polir**: Cobra de Tinta e a Mansão.
 - [ ] **Minerador em fúria** (`char_minerador_furia.py`, 2026-12-22): a wiki e as artes não mostram um corpo diferente; a
   versão é o mesmo Minerador maior, com veias vermelhas acesas, o cristal do capacete vermelho-sangue, o caco no olho
   direito e a picareta suja. O rosto quase não aparece (elmo + barba): o caco do olho pode crescer; veias mais fortes.
-- [ ] **Succ** (`npc_succ.py`): as patas ainda com calombos do metaball (na arte são lisas e finas); a cabeça de
+- [ ] **Succ** (`npc_succ.py`; corpo, patas e cabeça refeitos na v7.10.0, falta a língua-tubo esticar): as patas ainda com calombos do metaball (na arte são lisas e finas); a cabeça de
   mandíbulas pode crescer mais; a língua-tubo não estica no bote (hoje só o pescoço abaixa).
 - [ ] **Thiago Luzidio** (`char_thiago_luzidio.py`, 1ª versão): o corpo e a roupa são os do Thiago; falta ele ganhar falas próprias depois da transformação.
 - [ ] **Succ lutador** (`char_succ.py`): a mesma escultura do mini chefe, então herda os calombos das patas; as patas
   da frente dobram pouco nos golpes.
-- [ ] **Labra** (`npc_labra.py`): a boca não abre e fecha (o lábio de baixo é a mandíbula); o chocalho não vibra.
-- [ ] **Toupeira de Lodo** (`npc_toupeira_lodo.py`): o par do meio não anda (preso no torso); a cabeça some atrás da
+- [x] (v7.10.0) **Labra** (`npc_labra.py`): a boca não abre e fecha (o lábio de baixo é a mandíbula); o chocalho não vibra.
+- [x] (v7.10.0) **Toupeira de Lodo** (`npc_toupeira_lodo.py`): o par do meio não anda (preso no torso); a cabeça some atrás da
   estrela vista de frente.
 - [x] (refeito na v7.7.0; o texto é da versão antiga) **Morcegosa** (`npc_morcegosa.py`): asas de mariposa com manchas simples; o corpo pode ter mais pelo.
 - [ ] **Thiago** (`char_thiago.py`, refeito na v7.1.0): falta animação própria da espada longa.
@@ -392,7 +394,7 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
   bordas, os fios saindo do corpo inteiro e o rosto vazio mais escuro.
 - [x] (refeito na v7.7.0; o texto é da versão antiga) **Cobra de Lodo** (`npc_cobra_lodo.py`): as costelas quase não aparecem; o crânio pode ganhar dentes maiores e o
   corpo o desenho de fios escorrendo mais visível.
-- [ ] **Nidere** (`npc_bicho_lib.py`, kind 'nidere'): o pelo é liso demais (a arte é desgrenhada, com tufos); garras
+- [x] (v7.10.0) **Nidere** (`npc_nidere.py`): o pelo é liso demais (a arte é desgrenhada, com tufos); garras
   das patas da frente mais longas; anda mais curvado.
 - [ ] **Jennifer** (`npc_jennifer.py`): a cicatriz (prop_cicatriz) e a parte afundada da cabeça depois do ataque; a
   versão da graphic novel (Símbolo de Santo Berço no corpo, argola no focinho).

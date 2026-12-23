@@ -1,17 +1,17 @@
 """
-ARARA DEVORADA e ARARA INFERNAL (Sobrevivendo ao Horror: Hexatombe, ep. 5 — o bestiário da Coroa de Espinhos; wiki
-"Arara Devorada" e as artes em Referencias visuais/Personagens/sertao-hexatombe-bestiario/). Uma arara-vermelha tomada
-pelo Sangue: a plumagem VERMELHA-SANGUE com as faixas amarela e azul das penas de voo escurecidas, as GARRAS nas pontas
-das asas, o BICO projetado para a frente com DUAS FILEIRAS LONGAS DE DENTES, os DOIS BRAÇOS MUSCULOSOS extras saindo do
-peito (espinhos e pontas em gancho), o corpo encurvado e as patas com garras.
-  - devorada: a arara tomada (voa e dá rasantes);
-  - infernal: a variação (só no Aniquilação): mais escura, as COSTELAS abertas no peito, espinhos de osso no dorso e as
-    ASAS DE MORCEGO de osso e membrana embaixo das asas (a arte da wiki).
-
-TÉCNICA: a escultura de metaballs (npc_sculpt_lib) para tronco, cabeça e membros; as penas em fitas (ribbon), as garras
-e os dentes em cones/tubos. Pose de modelagem: em pé, asas ABERTAS na horizontal (o jogo bate as asas girando as
-juntas). Juntas: body, torso, head, jaw, wingL/R (braço da asa) com wingtipL/R (a mão), armL/R com forearmL/R (os braços
-do peito), legL/R com kneeL/R, tail; a infernal tem também batL/R.
+ARARA DEVORADA e ARARA INFERNAL (Sobrevivendo ao Horror: Hexatombe, ep. 5 — o bestiário da Coroa de Espinhos; artes em
+Referencias visuais/Personagens/sertao-hexatombe-bestiario/). REFEITAS em 2026-12-23 (dono: os mobs do Sertão são os
+principais a melhorar): eram um papagaio com bracinhos. Como nas artes:
+  - DEVORADA: um corpo de gente encurvado e emplumado; as ASAS são braços enormes em arco que terminam em MÃOS de garras, com
+    três fileiras de penas bem separadas (vermelhas curtas, ocre no meio, roxo-escuras compridas); a cabeça baixa, de cara
+    pálida enrugada e bico grande em gancho com a boca de dentes; dois braços compridos sem pele saindo do peito, com
+    esporões de osso; pernas compridas de escama e a cauda de fitas arrastando;
+  - INFERNAL: esfolada: os braços das asas são só músculo, com a mão no punho e as primárias muito compridas; as costelas à
+    mostra, os braços do peito cruzados em X, uma BOCA REDONDA de dentes na barriga; e nos quadris um segundo par de
+    asas, só os dedos de osso com teias.
+Pose de modelagem: em pé, asas ABERTAS na horizontal com as penas para trás (quem bate e arma o arco é o jogo:
+src/combat/sertaoBeasts.js, AraraBeast.pose). Juntas: body, torso, head, jaw, wingL/R + wingtipL/R, armL/R + forearmL/R,
+legL/R + kneeL/R, tail; a infernal tem também batL/R.
 """
 import sys
 import math
@@ -19,25 +19,15 @@ import random
 
 from mathutils import Vector
 
-from lib import reset, material, export_glb, hex_rgb
-from npc_lib import rod, curve, spike, ribbon, joint, add, finish, T
-from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
+from lib import reset, material, export_glb
+from npc_lib import rod, ribbon, joint, add, finish
+import npc_sculpt_lib
+from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, limb_fibers, white_vcols, b2g
+from npc_fera_lib import pal, clamp01, smooth, radii, tube, claw, vein, drips
 
+npc_sculpt_lib.BUDGET = 0.62  # vem em bando: malha mais leve
 
-def membrane(fingers):
-    """membrana entre dedos vizinhos (cada dedo = lista de pontos com o mesmo tamanho)"""
-    V, F, U = [], [], []
-    n = len(fingers[0])
-    for f in fingers:
-        for p in f:
-            V.append(tuple(T(*p)))
-            U.append((0, 0))
-    for a in range(len(fingers) - 1):
-        for i in range(n - 1):
-            p = a * n + i
-            q = (a + 1) * n + i
-            F.append((p, p + 1, q + 1, q))
-    return V, F, U
+UP = Vector((0, 1, 0))
 
 
 def build(kind):
@@ -46,243 +36,307 @@ def build(kind):
     reset()
     M = {
         'body': vcol_material('plume_arara', 0.8),
-        'red': material('feather_red_arara', '#5a0c0c' if inf else '#8a1414', 0.85),
-        'band': material('feather_band_arara', '#6a3a14' if inf else '#a8681c', 0.8),
-        'blue': material('feather_blue_arara', '#24183a' if inf else '#2c2a6a', 0.8),
-        'dark': material('feather_dark_arara', '#2a0606' if inf else '#4a0a0c', 0.85),
-        'beak': material('beak_arara', '#d8cfc0', 0.4),
-        'beakTip': material('beak_tip_arara', '#24201e', 0.4),
-        'tooth': material('tooth_arara', '#e0d0a8', 0.35),
-        'maw': material('maw_arara', '#1a0404', 0.8),
-        'claw': material('claw_arara', '#141010', 0.35),
-        'bone': material('bone_arara', '#c8b090', 0.5),
-        'eye': material('glow_eye_arara', '#ff2a1a', 0.3, emission='#ff2a1a', strength=3.0),
-        'skin': material('membrane_arara', '#3a0a0e', 0.6),
-        'scale': material('scale_leg_arara', '#4a4040', 0.7),
-        'blood': material('goo_blood_arara', '#4a0606', 0.3),
+        'raw': vcol_material('raw_arara', 0.45),
+        'beakv': vcol_material('beakv_arara', 0.45),
+        'red': material('feather_red_arara', '#6a1214' if inf else '#8a1a1c', 0.85),
+        'red2': material('feather_red2_arara', '#4c0b0e' if inf else '#6a1014', 0.85),
+        'band': material('feather_band_arara', '#6b3810' if inf else '#7d4a14', 0.8),
+        'band2': material('feather_band2_arara', '#54290e' if inf else '#603610', 0.8),
+        'blue': material('feather_blue_arara', '#1a1426', 0.8),
+        'blue2': material('feather_blue2_arara', '#1d2138', 0.8),
+        'tooth': material('tooth_arara', '#d9c594', 0.35),
+        'maw': material('maw_arara', '#170305', 0.8),
+        'claw': material('claw_arara', '#231615', 0.35),
+        'bone': material('bone_arara', '#bb9560', 0.5),
+        'web': material('membrane_teia_arara', '#7a2434', 0.5),
+        'vein': material('vein_arara', '#6b2752', 0.5),
+        'blood': material('goo_blood_arara', '#5e0810', 0.3),
     }
-    C = {k: Vector(hex_rgb(v)) for k, v in {
-        'red': '#5a0c0c' if inf else '#9a1a16', 'tip': '#7a1a14' if inf else '#c42a1e', 'dark': '#1e0404' if inf else '#3a0606',
-        'flesh': '#6a1418', 'muscle': '#8a2228' if inf else '#7a1c20', 'face': '#b8a89a' if not inf else '#8a6a60',
-        'scale': '#3a3030', 'bone': '#c8b090',
-    }.items()}
-    FD = 0.012
+    C = pal(red='#6c1214' if inf else '#8c1c1c', tip='#98241f' if inf else '#b43a2c', dark='#2a0608', raw='#7c2230', rawD='#33070f', rawL='#b04c50',
+            purple='#5e2350', face='#93806a', faceD='#46282a', scale='#4c3a38', scaleD='#251a1a', beak='#8d6f4c', beakD='#33221a', bone='#b98f58')
+
+    def plume_k(p):
+        """escamas de pena caindo para trás"""
+        row = (p.y * 1.2 - p.z * 0.9) * 22 + n3(p, 5) * 0.8
+        i = math.floor(row)
+        f = row - i  # 0 na ponta da pena, 1 na raiz (coberta pela de cima)
+        c = abs(math.sin(math.atan2(p.x, p.z + 0.02) * 9 + p.x * 30 + (i % 2) * math.pi / 2))
+        return clamp01((1 - f) * 0.7 + c * 0.45 - (0.45 if f < 0.25 and c < 0.5 else 0))
 
     def plume(p):
-        """plumagem: escamas de pena (sulcos em ondas para trás)"""
-        x, y, z = p
-        w = n3(p, 7) * 3.0
-        v = ridge(z * 45 - y * 55 + abs(x) * 20 + w, 4)  # as fileiras de penas (escamas), tortas pelo ruído
-        v2 = ridge(abs(x) * 120 + y * 60 + n3(p, 3) * 2, 2)  # as barbas finas
-        return FD * (0.65 * v + 0.35 * v2 - 0.4) * (0.6 + 0.8 * abs(n3(p, 2)))
+        return 0.011 * (plume_k(p) - 0.4) + 0.006 * n3(p, 14)
 
-    def color_fn(disp):
-        def f(p, sc):
-            fld = sc.field(p)
-            if fld.get('bone', 0) > 0.3:
-                return C['bone']
-            if fld.get('muscle', 0) > 0.3:
-                return C['muscle'].lerp(C['dark'], max(0.0, n3(p, 13)) * 0.6)
-            if fld.get('flesh', 0) > 0.3:
-                return C['flesh'].lerp(C['dark'], max(0.0, n3(p, 8)) * 0.5)
-            if fld.get('face', 0) > 0.5:
-                return C['face'].lerp(C['red'], max(0.0, n3(p, 20)) * 0.6)
-            if fld.get('scale', 0) > 0.4:
-                return C['scale']
-            k = max(0.0, min(1.0, disp(p) / FD + 0.45)) if disp else 0.5
-            return C['dark'].lerp(C['red'], 0.55 + 0.45 * min(1.0, k * 1.4)).lerp(C['tip'], max(0.0, k - 0.75) * 1.6)
-        return f
+    def plume_c(p):
+        k = plume_k(p)
+        return C['dark'].lerp(C['red'], clamp01(0.45 + k * 0.7)).lerp(C['tip'], clamp01(k - 0.55 + n3(p, 5) * 0.4))
+
+    def raw_c(k, p):
+        return C['rawD'].lerp(C['raw'], clamp01(k * 1.4)).lerp(C['rawL'], clamp01(k - 0.6)).lerp(C['purple'], clamp01(n3(p, 5) * 1.5) * 0.5)
+
+    def limb(jnt, name, P, rs, target, n=7, twist=2, amp=0.009):
+        S = Sculpt(name)
+        S.chain(P, rs, 'raw', step=0.45)
+        f = limb_fibers(P[0], P[-1], n, twist, 1.0, 2)
+        return S.build(jnt, M['raw'], target, res=0.009, smooth=2, disp=lambda p: amp * f(p) + 0.004 * n3(p, 15), color=lambda p, S_: raw_c(f(p) + 0.4, p))
+
+    def scale_c(p):
+        return C['scaleD'].lerp(C['scale'], ridge(p.y * 130 + n3(p, 9), 1))
+
+    def feather(jnt, name, b, d, L, w, mat, nrm=(0, 1, 0), droop=0.06):
+        """uma PENA: nasce estreita, alarga e termina em ponta; droop = quanto a ponta cai"""
+        b, d = Vector(b), Vector(d).normalized()
+        nn = Vector(nrm)
+        pts = [tuple(b + d * L * t - nn * droop * L * t * t) for t in (0, 0.25, 0.6, 0.86, 1)]
+        add(jnt, name, ribbon(pts, [w * 0.55, w, w, w * 0.62, w * 0.06], normal=tuple(nn)), mat)
+
+    def plumage(jnt, obj, n, L, w, mats, ok, down=(0, -0.8, -0.6)):
+        """penas soltas espetadas na superfície da peça, deitadas para trás e para baixo"""
+        me = obj.data
+        polys = [p for p in me.polygons if ok(b2g(p.center))]
+        for i in range(n):
+            f = random.choice(polys)
+            c, nn = b2g(f.center), b2g(f.normal).normalized()
+            d = Vector(down)
+            d = (d - nn * d.dot(nn)).normalized() + nn * 0.3
+            feather(jnt, f'pluma{i}', c - nn * 0.01, d, L * random.uniform(0.7, 1.25), w, mats[i % len(mats)], tuple(nn), 0.12)
 
     body = joint('J_body', (0, 0, 0))
-    TY = 0.8
+    TY = 0.98
     torso = joint('J_torso', (0, TY, 0), body)
 
-    # ================================================================ TRONCO encurvado
+    # ================================================================ o TRONCO: gente encurvada, a corcova emplumada
     S = Sculpt('tronco_arara_' + kind)
-    S.ell((0, 0.12, 0.06), (0.25, 0.3, 0.24))  # o peito largo
-    S.ell((0, -0.12, -0.02), (0.21, 0.24, 0.22))  # a barriga
-    S.ell((0, 0.02, -0.22), (0.17, 0.2, 0.2))  # o dorso caindo para a cauda
-    S.ell((0, -0.2, -0.36), (0.1, 0.1, 0.14))  # a raiz da cauda
-    S.chain([(0, 0.32, 0.1), (0, 0.46, 0.2), (0, 0.55, 0.28)], [0.15, 0.13, 0.11], step=0.5)  # pescoço para a frente
-    for s in (1, -1):
-        S.ell((s * 0.2, 0.3, 0.0), (0.12, 0.12, 0.13))  # os ombros das asas
-        S.ell((s * 0.12, -0.24, -0.02), (0.1, 0.12, 0.11))  # as coxas emplumadas
-        S.ell((s * 0.13, 0.04, 0.2), (0.08, 0.08, 0.08), 'muscle')  # a raiz dos braços do peito
     if inf:
-        S.ell((0, 0.02, 0.22), (0.15, 0.2, 0.06), 'flesh')  # o peito aberto
-        for r in range(4):  # as costelas expostas
-            y = 0.18 - r * 0.08
-            for s in (1, -1):
-                S.chain([(s * 0.03, y, 0.26), (s * 0.12, y - 0.02, 0.26), (s * 0.19, y - 0.05, 0.18)], 0.016, 'bone', step=0.5)
-    bd = plume
-    S.build(torso, M['body'], 3600, res=0.011, smooth=3, disp=bd, color=color_fn(bd))
-    # penas desgrenhadas pelo corpo (pontas para trás e para baixo)
-    for i in range(70):
-        a = random.uniform(0, math.tau)
-        y = random.uniform(-0.3, 0.4)
-        r = 0.22 - abs(y) * 0.12
-        x, z = math.sin(a) * r, math.cos(a) * r - 0.05
-        if z > 0.12 and abs(x) < 0.15 and inf:
-            continue
-        ln = random.uniform(0.08, 0.16)
-        add(torso, f'shag{i}', spike((x, y, z), (x * 1.25, y - ln * 0.8, z - ln * 0.5), 0.022, seg=4), M['red' if random.random() < 0.7 else 'dark'])
-    if inf:  # espinhos de osso no dorso
-        for i in range(7):
-            z = 0.1 - i * 0.07
-            y = 0.32 - i * 0.04
-            add(torso, f'dspike{i}', spike((0, y, z), (0, y + 0.16 - i * 0.01, z - 0.1), 0.025, seg=5), M['bone'])
-    # o sangue escorrendo do peito
-    for i in range(4):
-        x = random.uniform(-0.12, 0.12)
-        add(torso, f'drip{i}', rod([(x, 0.05, 0.27), (x * 1.05, -0.05, 0.26), (x, -0.16, 0.24)], [0.014, 0.01, 0.002], seg=5), M['blood'])
+        S.ell((0, -0.16, -0.04), (0.15, 0.13, 0.13), 'pl')
+        S.chain([(0, -0.08, -0.04), (0, 0.06, -0.03), (0, 0.24, 0.0)], [0.14, 0.13, 0.17], 'raw')
+        S.ell((0, 0.27, 0.02), (0.2, 0.18, 0.15), 'raw')
+        S.chain([(0, 0.38, 0.0), (0, 0.5, 0.05)], [0.13, 0.1], 'pl')
+        S.ell((0, 0.32, -0.12), (0.18, 0.14, 0.09), 'pl')
+        S.ell((0, -0.02, 0.13), (0.1, 0.105, 0.07), 'raw', neg=True)  # a boca da barriga
+        head_at = (0, 0.56, 0.1)
+        shoulder = (0.2, 0.36, -0.03)
+        chest_at = (0.14, 0.26, 0.12)
+    else:
+        S.ell((0, -0.1, -0.16), (0.16, 0.15, 0.15), 'pl')
+        S.chain([(0, -0.02, -0.12), (0, 0.06, 0.0)], [0.15, 0.17], 'raw')
+        S.ell((0, 0.15, 0.08), (0.235, 0.21, 0.22), 'pl')
+        S.ell((0, 0.28, -0.02), (0.2, 0.16, 0.18), 'pl')  # a corcova
+        S.ell((0, 0.03, 0.14), (0.15, 0.13, 0.15), 'raw')  # as costelas esfoladas embaixo
+        S.chain([(0, 0.24, 0.16), (0, 0.24, 0.3), (0, 0.2, 0.38)], [0.17, 0.145, 0.12], 'pl')
+        head_at = (0, 0.18, 0.42)
+        shoulder = (0.2, 0.28, 0.02)
+        chest_at = (0.15, 0.08, 0.2)
+    for s in (1, -1):
+        S.ell((s * shoulder[0], shoulder[1], shoulder[2]), (0.12, 0.115, 0.12), 'raw' if inf else 'pl')
 
-    # ================================================================ CABEÇA e o BICO de dentes
-    head = joint('J_head', (0, 0.6, 0.32), torso)
+    def raww(p, S_):
+        f = S_.field(p)
+        return clamp01((f.get('raw', 0) - f.get('pl', 0)) * 2.2 + 0.5)
+
+    ribs = lambda p: ridge((p.y + 0.3 * abs(p.x) + (0.0 if inf else 0.45 * p.z)) * (105 if inf else 95), 1)
+
+    def tcol(p, S_):
+        w = raww(p, S_)
+        k = ribs(p)
+        meat = raw_c(k * 0.9 + 0.1, p).lerp(C['bone'], clamp01(k * 2 - 1.1) * (0.75 if inf and p.y > 0.12 else 0.25))
+        return plume_c(p).lerp(meat, w)
+
+    trunk = S.build(torso, M['body'], 3000, res=0.011, smooth=3, disp=lambda p: plume(p) * 0.8 + 0.008 * (ribs(p) - 0.5) * (1 if p.z > 0 else 0), color=tcol)
+    plumage(torso, trunk, 170 if not inf else 90, 0.16, 0.06, [M['red'], M['red2'], M['red']],
+            (lambda p: p.y > 0.12 or p.z < -0.1) if not inf else (lambda p: p.z < -0.02 or p.y > 0.42 or p.y < -0.14))
+    if inf:
+        add(torso, 'bocaFundo', rod([(0, -0.02, 0.02), (0, -0.02, 0.075)], [0.085, 0.095], seg=16), M['maw'])
+        for r_, (R, n, z) in enumerate(((0.105, 18, 0.115), (0.075, 13, 0.08))):  # a BOCA REDONDA: anéis de dentes para o centro
+            for i in range(n):
+                a = i / n * math.tau + r_ * 0.2
+                b = Vector((math.cos(a) * R, -0.02 + math.sin(a) * R, z))
+                claw(torso, f'dBoca{r_}{i}', [b, b * 0.72 + Vector((0, -0.0056, 0.018)), Vector((math.cos(a) * R * 0.3, -0.02 + math.sin(a) * R * 0.3, z))], 0.0105, M['tooth'], n=4, seg=5)
+        for i in range(6):  # as tripas roxas entre as coxas
+            x = (i - 2.5) * 0.028
+            tube(torso, f'tripa{i}', [(x, -0.12, 0.09), (x * 1.6 + 0.012 * math.sin(i * 2), -0.2, 0.11), (x * 0.8, -0.3, 0.07)], [0.017, 0.02, 0.01], M['vein'], n=7)
+    else:
+        drips(torso, [(x, -0.08, 0.2) for x in (-0.09, -0.02, 0.06, 0.11)], M['blood'], 0.08, 0.2, 0.01)
+
+    # ================================================================ a CABEÇA: cara pálida, bico em gancho, boca de dentes
+    head = joint('J_head', head_at, torso)
     H = Sculpt('cabeca_arara_' + kind)
-    H.ell((0, 0.06, 0.0), (0.13, 0.13, 0.14))
-    H.ell((0, 0.02, 0.08), (0.11, 0.1, 0.1))
+    H.ell((0, 0.04, -0.02), (0.125, 0.12, 0.135), 'pl')
+    H.ell((0, 0.05, 0.08), (0.105, 0.09, 0.09), 'face')
     for s in (1, -1):
-        H.ell((s * 0.085, 0.05, 0.08), (0.04, 0.06, 0.07), 'face')  # o rosto pálido da arara
-        H.ell((s * 0.095, 0.08, 0.08), (0.026, 0.026, 0.024), 'flesh', neg=True)  # órbita funda
-    hd = plume
-    H.build(head, M['body'], 1400, res=0.007, smooth=3, disp=hd, color=color_fn(hd))
-    for s in (1, -1):
-        add(head, f'eye{s}', rod([(s * 0.088, 0.08, 0.075), (s * 0.1, 0.08, 0.09)], 0.018, seg=8), M['eye'])
-    # bico superior: a curva grande projetada para a frente, a ponta em gancho
-    upper = curve((0, 0.07, 0.12), (0, 0.12, 0.42), (0, -0.1, 0.48), 9)
-    add(head, 'beakU', rod(upper, [0.085, 0.08, 0.072, 0.062, 0.05, 0.038, 0.026, 0.014, 0.003], seg=10, flat=0.85), M['beak'])
-    add(head, 'beakTip', rod(upper[-3:], [0.026, 0.014, 0.003], seg=8), M['beakTip'])
-    add(head, 'mawU', rod([(0, -0.0, 0.1), (0, 0.01, 0.3)], [0.06, 0.03], seg=8), M['maw'])
-    # as duas fileiras LONGAS de dentes do bico de cima (para baixo)
-    for s in (1, -1):
-        for i in range(9):
-            t = i / 8
-            z = 0.12 + t * 0.3
-            y = 0.03 + math.sin(t * math.pi) * 0.05 - t * 0.06
-            x = s * (0.055 - t * 0.03)
-            ln = 0.05 + 0.03 * math.sin(t * math.pi) * random.uniform(0.8, 1.2)
-            add(head, f'toothU{s}{i}', rod(curve((x, y, z), (x * 1.05, y - ln * 0.6, z + 0.01), (x * 0.95, y - ln, z + 0.02), 4), [0.011, 0.008, 0.004, 0.001], seg=5), M['tooth'])
-    jaw = joint('J_jaw', (0, -0.03, 0.1), head)
-    lower = curve((0, 0, 0), (0, -0.06, 0.18), (0, -0.02, 0.3), 7)
-    add(jaw, 'beakL', rod(lower, [0.07, 0.065, 0.055, 0.045, 0.033, 0.02, 0.004], seg=10, flat=0.8), M['beak'])
-    add(jaw, 'mawL', rod([(0, 0.02, 0.02), (0, -0.0, 0.22)], [0.05, 0.02], seg=8), M['maw'])
-    for s in (1, -1):
-        for i in range(7):
-            t = i / 6
-            z = 0.03 + t * 0.25
-            y = -0.01 - math.sin(t * math.pi) * 0.04
-            x = s * (0.045 - t * 0.025)
-            ln = 0.045 * random.uniform(0.8, 1.2)
-            add(jaw, f'toothL{s}{i}', rod(curve((x, y, z), (x * 1.05, y + ln * 0.6, z + 0.01), (x * 0.95, y + ln, z + 0.02), 4), [0.01, 0.007, 0.004, 0.001], seg=5), M['tooth'])
-    add(jaw, 'drool', rod([(0, -0.05, 0.16), (0.005, -0.12, 0.17), (0, -0.2, 0.16)], [0.012, 0.008, 0.002], seg=5), M['blood'])
-    # o topete de penas da nuca
-    for i in range(6):
-        a = (i - 2.5) * 0.25
-        add(head, f'crest{i}', spike((math.sin(a) * 0.06, 0.15, -0.04), (math.sin(a) * 0.12, 0.24, -0.2), 0.03, seg=4), M['red'])
+        H.ell((s * 0.075, 0.0, 0.07), (0.05, 0.07, 0.075), 'face')
+        H.ell((s * 0.098, 0.06, 0.1), (0.022, 0.02, 0.024), 'face', neg=True)
+    H.ell((0, -0.035, 0.12), (0.07, 0.05, 0.09), 'face', neg=True)
 
-    # ================================================================ ASAS abertas (penas em fitas) com GARRAS na ponta
-    def feather(jnt, name, base, tip, w, mat, up=0.0):
-        mid = ((base[0] + tip[0]) / 2, (base[1] + tip[1]) / 2 + up, (base[2] + tip[2]) / 2)
-        add(jnt, name, ribbon([base, mid, tip], [w, w * 0.9, w * 0.15], normal=(0, 1, 0)), mat)
+    def hcol(p, S_):
+        f = S_.field(p)
+        k = clamp01((f.get('face', 0) - f.get('pl', 0)) * 2 + 0.5)
+        wr = ridge(p.y * 150 + p.z * 60 + n3(p, 20) * 3, 1)
+        return plume_c(p).lerp(C['faceD'].lerp(C['face'], clamp01(wr * 1.3)), k)
 
+    hd = H.build(head, M['body'], 1500, res=0.007, smooth=2, disp=lambda p: plume(p) * 0.6 + 0.003 * ridge(p.y * 150 + p.z * 60 + n3(p, 20) * 3, 1) * (1 if p.z > 0.04 else 0), color=hcol)
+    plumage(head, hd, 34, 0.13, 0.05, [M['red'], M['red2']], lambda p: p.z < 0.0 and p.y > -0.02, down=(0, -0.35, -1))
+    for s in (1, -1):
+        add(head, f'orbita{s}', rod([(s * 0.082, 0.06, 0.1), (s * 0.094, 0.06, 0.103)], 0.019, seg=8), M['maw'])
+    B = Sculpt('bico_arara_' + kind)
+    bk = smooth([(0, 0.07, 0.1), (0, 0.078, 0.185), (0, 0.028, 0.258), (0, -0.07, 0.275), (0, -0.16, 0.238)], 11)
+    B.chain(bk, radii([0.06, 0.059, 0.046, 0.028, 0.008], 11), 'beak', step=0.4)
+    B.build(head, M['beakv'], 700, res=0.007, smooth=2, disp=lambda p: 0.0025 * n3(p, 30), color=lambda p, S_: C['beakD'].lerp(C['beak'], clamp01(0.75 + n3(p, 16) * 0.8 + (p.y + 0.06) * 3)))
+    add(head, 'bocaH', rod([(0, 0.0, 0.03), (0, 0.0, 0.17)], [0.07, 0.05], seg=10), M['maw'])
+    for s in (1, -1):
+        for i in range(8):  # dentes compridos do canto da boca até o bico
+            t = i / 7
+            b = Vector((s * (0.082 - t * 0.045), 0.02 + 0.012 * math.sin(t * 3), 0.07 + t * 0.15))
+            L = 0.055 + 0.03 * math.sin(t * math.pi) + 0.014 * (i % 2)
+            claw(head, f'denteC{s}{i}', [b, b + Vector((s * 0.008, -L * 0.5, 0.012)), b + Vector((-s * 0.006, -L, 0.006))], 0.0115, M['tooth'], n=4, seg=5)
+    jaw = joint('J_jaw', (0, -0.035, 0.03), head)
+    J = Sculpt('queixo_arara_' + kind)
+    J.chain([(0, -0.03, 0.0), (0, -0.07, 0.09), (0, -0.065, 0.17), (0, -0.03, 0.215)], [0.07, 0.056, 0.04, 0.018], 'beak', step=0.4)
+    J.build(jaw, M['beakv'], 500, res=0.007, smooth=2, color=lambda p, S_: C['faceD'].lerp(C['beak'], clamp01(p.z * 7 + n3(p, 18) * 0.6)))
+    for s in (1, -1):
+        for i in range(6):
+            t = i / 5
+            b = Vector((s * (0.058 - t * 0.036), -0.035 + 0.006 * math.sin(t * 3), 0.05 + t * 0.14))
+            L = 0.05 + 0.014 * (i % 2)
+            claw(jaw, f'denteB{s}{i}', [b, b + Vector((s * 0.008, L * 0.5, 0.012)), b + Vector((-s * 0.004, L, 0.006))], 0.0105, M['tooth'], n=4, seg=5)
+    drips(jaw, [(0, -0.09, 0.13), (0.03, -0.09, 0.09)], M['blood'], 0.05, 0.14, 0.008)
+
+    # ================================================================ as ASAS: braços enormes, três fileiras de penas e a MÃO
+    W1, W2 = (0.62, 0.36) if inf else (0.78, 0.72)  # o braço e o antebraço da asa
+    PRIM = 1.05 if inf else 0.62
     for side, s in (('L', 1), ('R', -1)):
-        w = joint(f'J_wing{side}', (s * 0.24, 0.32, -0.02), torso)
-        Wd = Sculpt(f'asa{side}_arara_{kind}')
-        Wd.chain([(0, 0, 0), (s * 0.3, 0.05, -0.02), (s * 0.62, 0.04, 0.0)], [0.08, 0.06, 0.045], step=0.5)
-        Wd.build(w, M['body'], 700, res=0.009, smooth=2, disp=plume, color=color_fn(plume))
-        # as coberteiras (vermelhas), a faixa (amarela escurecida) e as penas de voo (azul)
-        for i in range(10):
-            t = i / 9
-            bx = s * (0.04 + t * 0.58)
-            feather(w, f'cov{i}', (bx, 0.035, 0.03), (bx + s * 0.03, 0.02, -0.26), 0.11, M['red'])
-            feather(w, f'band{i}', (bx, 0.02, -0.08), (bx + s * 0.05, 0.0, -0.46), 0.1, M['band'])
-            feather(w, f'sec{i}', (bx, 0.005, -0.15), (bx + s * (0.06 + t * 0.06), -0.03, -0.72 - 0.06 * math.sin(t * math.pi)), 0.1, M['blue'])
-        wt = joint(f'J_wingtip{side}', (s * 0.62, 0.04, 0.0), w)
-        Wt = Sculpt(f'mao{side}_arara_{kind}')
-        Wt.chain([(0, 0, 0), (s * 0.28, 0.02, 0.04)], [0.045, 0.03], step=0.5)
-        Wt.build(wt, M['body'], 300, res=0.008, smooth=2, disp=plume, color=color_fn(plume))
-        for i in range(9):  # as primárias em leque (de trás para fora)
-            a = i / 8
-            ang = -math.pi / 2 + a * math.pi * 0.5  # -90° (para trás) até 0 (para fora)
-            ln = 0.6 + 0.3 * a
-            bx = s * (0.02 + a * 0.26)
-            tip = (bx + s * math.cos(ang + math.pi / 2 - 0.0) * 0 + s * math.sin(a * 1.2) * ln * 0.85, -0.04, 0.02 + math.cos(a * 1.2) * -ln)
-            feather(wt, f'prim{i}', (bx, 0.0, -0.02), tip, 0.1, M['blue' if i % 3 else 'dark'])
-            if i % 2 == 0:
-                feather(wt, f'pcov{i}', (bx, 0.02, 0.0), (bx + (tip[0] - bx) * 0.45, 0.01, tip[2] * 0.45), 0.1, M['red'])
-        for i in range(3):  # as GARRAS do punho, curvas para a frente
-            a = (i - 1) * 0.35
-            b = (s * 0.27, 0.03, 0.06)
-            add(wt, f'wclaw{i}', rod(curve(b, (b[0] + s * 0.05, 0.06 + a * 0.08, 0.17), (b[0] + s * 0.02, 0.0 + a * 0.08, 0.24), 5), [0.022, 0.018, 0.013, 0.007, 0.001], seg=6), M['claw'])
-
-        # ================================================================ os BRAÇOS do peito (músculo, espinhos, gancho)
-        arm = joint(f'J_arm{side}', (s * 0.14, 0.04, 0.22), torso)
-        A = Sculpt(f'braco{side}_arara_{kind}')
-        A.chain([(0, 0, 0), (s * 0.05, -0.08, 0.1), (s * 0.06, -0.17, 0.17)], [0.07, 0.065, 0.05], 'muscle', step=0.45)
-        A.ell((s * 0.03, -0.06, 0.07), (0.06, 0.075, 0.06), 'muscle')  # o bíceps
-        A.build(arm, M['body'], 600, res=0.007, smooth=2, color=color_fn(None))
-        fa = joint(f'J_forearm{side}', (s * 0.06, -0.17, 0.17), arm)
-        Fa = Sculpt(f'antebraco{side}_arara_{kind}')
-        Fa.chain([(0, 0, 0), (s * 0.0, -0.02, 0.14), (s * -0.01, 0.0, 0.26)], [0.05, 0.045, 0.032], 'muscle', step=0.45)
-        Fa.build(fa, M['body'], 500, res=0.006, smooth=2, color=color_fn(None))
-        for i in range(3):  # espinhos no antebraço
-            z = 0.05 + i * 0.08
-            add(fa, f'aspike{i}', spike((s * 0.03, 0.03, z), (s * 0.08, 0.09, z - 0.04), 0.014, seg=5), M['bone'])
-        for i in range(3):  # os dedos em GANCHO
-            a = (i - 1) * 0.5
-            b = (s * -0.01 + math.sin(a) * 0.03, 0.0, 0.27)
-            add(fa, f'hook{i}', rod(curve(b, (b[0] + math.sin(a) * 0.05, 0.02, 0.38), (b[0] + math.sin(a) * 0.06, -0.08, 0.4), 5), [0.018, 0.015, 0.011, 0.006, 0.001], seg=6), M['claw'])
-
-        # ================================================================ PERNAS de escama e as garras
-        leg = joint(f'J_leg{side}', (s * 0.12, -0.26, -0.02), torso)
-        Lg = Sculpt(f'coxa{side}_arara_{kind}')
-        Lg.chain([(0, 0.04, 0), (0, -0.14, 0.04), (0, -0.28, 0.06)], [0.085, 0.06, 0.04], step=0.5)
-        Lg.build(leg, M['body'], 500, res=0.008, smooth=2, disp=plume, color=color_fn(plume))
-        for i in range(9):  # as penas da coxa caindo por cima do joelho
-            a = random.uniform(0, math.tau)
-            b = (math.sin(a) * 0.07, random.uniform(-0.05, -0.2), math.cos(a) * 0.07 + 0.03)
-            add(leg, f'tshag{i}', spike(b, (b[0] * 1.3, b[1] - 0.16, b[2] * 1.2 - 0.03), 0.03, seg=4), M['red'])
-        kn = joint(f'J_knee{side}', (0, -0.28, 0.06), leg)
-        add(kn, 'tarsus', rod([(0, 0, 0), (0, -0.12, -0.03), (0, -0.24, 0.0)], [0.045, 0.036, 0.03], seg=8), M['scale'])
-        for i, (dx, dz) in enumerate(((0.05, 1), (-0.05, 1), (0.04, -1), (-0.04, -1))):  # zigodáctilo: 2 para a frente, 2 para trás
-            b = (dx * 0.4, -0.24, 0.0)
-            e = (dx, -0.26, dz * 0.13)
-            add(kn, f'toe{i}', rod([b, e], [0.024, 0.018], seg=6), M['scale'])
-            add(kn, f'talon{i}', rod(curve(e, (e[0] * 1.05, -0.25, e[2] + dz * 0.06), (e[0] * 1.05, -0.31, e[2] + dz * 0.07), 4), [0.015, 0.011, 0.006, 0.001], seg=5), M['beakTip'])
-
-        # ================================================================ ASAS DE MORCEGO de osso (só a infernal)
+        w = joint(f'J_wing{side}', (s * shoulder[0], shoulder[1], shoulder[2]), torso)
+        P = [(0, 0, 0), (s * W1 * 0.45, 0.0, 0.0), (s * W1, 0, 0)]
         if inf:
-            bat = joint(f'J_bat{side}', (s * 0.17, 0.06, -0.12), torso)
-            add(bat, 'batArm', rod([(0, 0, 0), (s * 0.3, -0.06, -0.06), (s * 0.55, -0.02, -0.04)], [0.03, 0.022, 0.018], seg=7), M['bone'])
-            fingers = []
-            for i in range(5):
-                a = i / 4
-                ang = -0.25 - a * 1.35  # dos dedos para fora e para baixo
-                ln = 0.75 - a * 0.25
-                p0 = (s * 0.55, -0.02, -0.04)
-                p2 = (p0[0] + s * math.cos(ang) * ln, p0[1] + math.sin(ang) * ln, p0[2] - 0.12 - a * 0.1)
-                p1 = ((p0[0] + p2[0]) / 2 + s * 0.04, (p0[1] + p2[1]) / 2 + 0.04, (p0[2] + p2[2]) / 2)
-                pts = curve(p0, p1, p2, 6)
-                add(bat, f'batFinger{i}', rod(pts, [0.016, 0.014, 0.012, 0.01, 0.007, 0.002], seg=6), M['bone'])
-                add(bat, f'batClaw{i}', spike(pts[-1], (pts[-1][0] + s * 0.03, pts[-1][1] - 0.07, pts[-1][2]), 0.01, seg=4), M['claw'])
-                fingers.append(pts)
-            # a membrana rasgada: só entre alguns dedos (como na arte, com buracos)
-            add(bat, 'batSkin', membrane([[(x, y, z) for x, y, z in f] for f in fingers[:3]]), M['skin'])
-            add(bat, 'batSkin2', membrane([[(x, y, z) for x, y, z in f][:4] for f in fingers[3:]]), M['skin'])
-            add(bat, 'batSkin3', membrane([[(x, y, z) for x, y, z in f][:5] + [(s * 0.2, -0.05, -0.05)] for f in (fingers[4], [(s * 0.3, -0.06, -0.06)] * 6)]), M['skin'])
+            limb(w, f'asa{side}_arara_inf', P, [0.085, 0.062, 0.052], 800, 7, 4)
+        else:
+            A = Sculpt(f'asa{side}_arara_dev')
+            A.chain(P, [0.115, 0.1, 0.085], 'pl', step=0.4)
+            wo = A.build(w, M['body'], 700, res=0.011, smooth=2, disp=plume, color=lambda p, S_: plume_c(p))
+            plumage(w, wo, 26, 0.15, 0.06, [M['red'], M['red2']], lambda p: True, down=(s * 0.3, -0.05, -1))
+        tip = joint(f'J_wingtip{side}', (s * W1, 0, 0), w)
+        P = [(0, 0, 0), (s * W2 * 0.5, 0, 0.0), (s * W2, 0, 0)]
+        if inf:
+            limb(tip, f'punho{side}_arara_inf', P, [0.055, 0.045, 0.048], 500, 7, 3)
+        else:
+            A = Sculpt(f'punho{side}_arara_dev')
+            A.chain(P, [0.088, 0.074, 0.05], 'pl', step=0.4)
+            wo = A.build(tip, M['body'], 600, res=0.01, smooth=2, disp=plume, color=lambda p, S_: plume_c(p).lerp(raw_c(0.4, p), clamp01((abs(p.x) - W2 * 0.75) * 7)))
+            plumage(tip, wo, 24, 0.14, 0.055, [M['red'], M['red2']], lambda p: abs(p.x) < W2 * 0.8, down=(s * 0.4, -0.05, -1))
+        # as fileiras: (junta, comprimento do osso, começo e fim do leque em rad a partir de "para trás")
+        for jnt, L_, a0, a1, n, k0, k1 in ((w, W1, -0.12, 0.12, 9, 0.72, 0.95), (tip, W2, 0.16, 1.05 if not inf else 1.35, 11, 0.95, 1.25)):
+            for i in range(n):
+                t = i / (n - 1)
+                a = a0 + (a1 - a0) * t ** 1.3
+                d = (s * math.sin(a), 0, -math.cos(a))
+                x = s * L_ * (0.02 + 0.96 * t)
+                ln = PRIM * (k0 + (k1 - k0) * t)
+                if inf and jnt is w:
+                    ln *= 0.62
+                jit = random.uniform(-0.04, 0.04)
+                dd = (d[0] + jit, 0, d[2])
+                far = inf and jnt is tip
+                feather(jnt, f'voo{i}', (x, -0.004 * (i % 2), -0.02), dd, ln, 0.115 if not far else 0.13, M[('blue', 'blue2', 'blue')[i % 3]] if not far or i % 3 == 0 else M['red2'], droop=0.05)
+                feather(jnt, f'voob{i}', (x + s * L_ * 0.045, -0.012, -0.02), dd, ln * 0.93, 0.1, M['blue2' if i % 2 else 'red2'], droop=0.05)
+                feather(jnt, f'faixa{i}', (x, 0.018, -0.01), dd, ln * 0.6, 0.1, M['band' if i % 2 else 'band2'], droop=0.05)
+                feather(jnt, f'faixaB{i}', (x, -0.026, -0.01), dd, ln * 0.58, 0.1, M['red' if inf else ('band2' if i % 2 else 'band')], droop=0.05)
+                feather(jnt, f'cob{i}', (x, 0.034, 0.0), dd, ln * 0.34, 0.1, M['red' if i % 2 else 'red2'], droop=0.05)
+                feather(jnt, f'cobB{i}', (x, -0.044, 0.0), dd, ln * 0.33, 0.1, M['red2' if i % 2 else 'red'], droop=0.05)
+        # a MÃO na ponta: a palma nodosa e os dedos compridos em gancho
+        k = 0.72 if inf else 1.0
+        Hn = Sculpt(f'mao{side}_arara_{kind}')
+        o = Vector((s * W2, 0, 0))
+        Hn.chain([tuple(o - Vector((s * 0.05, 0, 0))), tuple(o + Vector((s * 0.09 * k, -0.005, 0.02)))], [0.05 * k, 0.058 * k], 'raw')
+        ends = []
+        for i in range(4):  # três dedos para a frente e o polegar oposto
+            a = (-0.55, 0.0, 0.5, 2.3)[i]
+            d = Vector((s * math.cos(a), -0.1, math.sin(a) if i < 3 else 0.9)).normalized()
+            p0 = o + Vector((s * 0.07 * k, 0, 0.02)) if i < 3 else o + Vector((s * 0.0, 0, 0.03))
+            p1 = p0 + d * 0.12 * k + UP * 0.03 * k
+            p2 = p1 + (d - UP * 0.55).normalized() * 0.1 * k
+            Hn.chain([tuple(p0), tuple(p1), tuple(p2)], [0.034 * k, 0.03 * k, 0.022 * k], 'raw', step=0.5)
+            ends.append((p1, p2, d))
+        Hn.build(tip, M['raw'], 900, res=0.009, smooth=2, disp=lambda p: 0.004 * n3(p, 20), color=lambda p, S_: raw_c(0.35 + n3(p, 12) * 0.8, p))
+        for i, (p1, p2, d) in enumerate(ends):
+            e = (p2 - p1).normalized()
+            claw(tip, f'garraA{i}', [p2 - e * 0.012, p2 + e * 0.05 * k + d * 0.02 * k, p2 + e * 0.1 * k - d * 0.012 * k - UP * 0.03 * k], 0.025 * k, M['claw'], n=6)
 
-    # ================================================================ CAUDA de penas longas
-    tail = joint('J_tail', (0, -0.22, -0.4), torso)
-    for i in range(7):
-        a = (i - 3) * 0.09
-        ln = 1.0 - abs(i - 3) * 0.12
-        tip = (math.sin(a) * ln * 0.8, -ln * 0.55, -ln * 0.75)
-        mid = (tip[0] * 0.5, tip[1] * 0.4, tip[2] * 0.5)
-        add(tail, f'tail{i}', ribbon([(math.sin(a) * 0.03, 0.0, 0.0), mid, tip], [0.075, 0.07, 0.01], normal=(0, 0.8, -0.6)), M['red' if i != 3 else 'blue'])
-        if inf and i % 2 == 0:
-            add(tail, f'tailbone{i}', rod([(math.sin(a) * 0.03, 0.01, 0.0), mid, tip], [0.01, 0.008, 0.002], seg=5), M['bone'])
+        # ================================================================ os BRAÇOS do peito, sem pele, compridos
+        cx, cy, cz = chest_at
+        arm = joint(f'J_arm{side}', (s * cx, cy, cz), torso)
+        if inf:  # cruzados em X no peito
+            el_p, wr_p = (s * 0.13, -0.17, 0.08), (-s * 0.24, 0.17, 0.09)
+        else:
+            el_p, wr_p = (s * 0.09, -0.3, 0.05), (-s * 0.05, -0.33, 0.05)
+        limb(arm, f'braco{side}_arara_{kind}', [(0, 0, 0), tuple(Vector(el_p) * 0.5 + Vector((s * 0.015, 0, 0.01))), el_p], [0.062, 0.055, 0.042], 600)
+        fa = joint(f'J_forearm{side}', el_p, arm)
+        fo = limb(fa, f'antebraco{side}_arara_{kind}', [(0, 0, 0), tuple(Vector(wr_p) * 0.35), wr_p], [0.044, 0.047, 0.027], 600, 7, 3)
+        dn = Vector(wr_p).normalized()
+        side_v = dn.cross(Vector((0, 0, 1))).normalized()
+        for i in range(4):  # os esporões de osso do cotovelo para baixo
+            b = Vector(wr_p) * (0.02 + i * 0.17)
+            o2 = (Vector((s * 1, 0, -0.35)) if not inf else side_v * -s).normalized()
+            claw(fa, f'esporao{i}', [b, b + o2 * 0.07 - dn * 0.02, b + o2 * (0.125 - i * 0.015) - dn * 0.07], 0.018, M['bone'], n=5)
+        for i in range(3):
+            a = (i - 1) * 0.42
+            d = (dn + side_v * math.sin(a) + Vector((0, 0, 0.1))).normalized()
+            b = Vector(wr_p)
+            tube(fa, f'dedo{i}', [b, b + d * 0.055, b + d * 0.1 + dn * 0.01], [0.021, 0.016, 0.015], M['bone' if inf else 'vein'], n=5, seg=6)
+            claw(fa, f'gancho{i}', [b + d * 0.09, b + d * 0.15 + Vector((0, 0, 0.012)), b + d * 0.18 + dn * 0.02 - Vector((0, 0, 0.045))], 0.0155, M['bone'], n=6)
+        vein(fa, 'veia', fo, [(0.0, 0, 0.04), tuple(Vector(wr_p) * 0.5 + Vector((0.02, 0, 0.04))), tuple(Vector(wr_p) * 0.95 + Vector((0, 0, 0.03)))], 0.007, M['vein'], n=8, wob=0.01)
+
+        # ================================================================ as PERNAS: coxa emplumada, canela de escama, garras
+        lx, ly, lz = (0.1, -0.2, -0.02) if inf else (0.12, -0.14, -0.14)
+        leg = joint(f'J_leg{side}', (s * lx, ly, lz), torso)
+        Lg = Sculpt(f'coxa{side}_arara_{kind}')
+        kp = (s * 0.05, -0.32, 0.13)
+        Lg.chain([(0, 0.02, 0), (s * 0.03, -0.15, 0.07), kp], [0.12, 0.105, 0.06], 'pl', step=0.45)
+        lo = Lg.build(leg, M['body'], 700, res=0.01, smooth=2, disp=plume, color=lambda p, S_: plume_c(p))
+        plumage(leg, lo, 26, 0.15, 0.06, [M['red'], M['red2']], lambda p: p.y < 0, down=(0, -1, -0.1))
+        kn = joint(f'J_knee{side}', kp, leg)
+        fy = -(TY + ly + kp[1]) + 0.03
+        K = Sculpt(f'canela{side}_arara_{kind}')
+        K.chain([(0, 0.01, 0), (0, fy * 0.5, -0.05), (0, fy, -0.03)], [0.052, 0.036, 0.042], 'sc', step=0.45)
+        toes = []
+        for i, (a, L) in enumerate(((-0.5, 0.15), (0.05, 0.17), (0.6, 0.15), (math.pi - 0.25 * s, 0.12))):
+            d = Vector((math.sin(a), 0, math.cos(a)))
+            c = Vector((0, fy, -0.03))
+            K.chain([tuple(c), tuple(c + d * L * 0.55 + UP * 0.018), tuple(c + d * L - UP * 0.008)], [0.034, 0.028, 0.024], 'sc', step=0.5)
+            toes.append((c + d * L - UP * 0.006, d))
+        K.build(kn, M['raw'], 900, res=0.009, smooth=2, disp=lambda p: 0.005 * ridge(p.y * 130 + n3(p, 9), 1), color=lambda p, S_: scale_c(p))
+        for i, (c, d) in enumerate(toes):
+            claw(kn, f'garraP{i}', [c - d * 0.01, c + d * 0.05 + UP * 0.012, c + d * 0.095 - UP * 0.022], 0.02, M['claw'], n=6)
+
+        # ================================================================ as ASAS DE OSSO nos quadris: dedos e teias
+        if inf:
+            bat = joint(f'J_bat{side}', (s * 0.15, -0.06, -0.08), torso)
+            limb(bat, f'bracoOsso{side}', [(0, 0, 0), (s * 0.17, -0.1, -0.02), (s * 0.4, 0.1, -0.04)], [0.04, 0.03, 0.024], 400, 5, 2, 0.006)
+            claw(bat, 'polegar', [(s * 0.39, 0.09, -0.04), (s * 0.42, 0.17, -0.02), (s * 0.36, 0.21, 0.02)], 0.018, M['bone'], n=5)
+            F_ = []
+            for i in range(5):
+                a = 0.12 - i * 0.42
+                L = 0.72 - i * 0.05
+                p0 = Vector((s * 0.4, 0.1, -0.04))
+                q = smooth([p0, p0 + Vector((s * math.cos(a) * 0.5, math.sin(a) * 0.5 + 0.09, -0.02)) * L, p0 + Vector((s * math.cos(a - 0.25), math.sin(a - 0.25), -0.06)) * L], 10)
+                add(bat, f'dedoAsa{i}', rod(q, radii([0.02, 0.015, 0.012, 0.0015], 10), seg=6), M['bone'])
+                F_.append([Vector(x) for x in q])
+            for i in range(4):  # as teias que ligam um dedo no outro (arcos frouxos)
+                for j in (2, 4, 6, 8):
+                    a_, b_ = F_[i][j], F_[i + 1][min(9, j + (i % 2))]
+                    m_ = (a_ + b_) / 2 + (p0 - (a_ + b_) / 2) * 0.16
+                    add(bat, f'teia{i}{j}', rod(smooth([a_, m_, b_], 6), radii([0.011, 0.0055, 0.011], 6), seg=5), M['web'])
+
+    # ================================================================ a CAUDA de fitas compridas
+    tail = joint('J_tail', (0, -0.18, -0.12) if inf else (0, -0.1, -0.28), torso)
+    n = 11
+    for i in range(n):
+        a = (i - (n - 1) / 2) / ((n - 1) / 2)
+        L = (1.25 if inf else 1.2) * (1 - 0.35 * abs(a)) * random.uniform(0.9, 1.08)
+        sw = 0.0 if inf else 0.14 * math.sin(i * 2.1)
+        dz, dy = (-0.42, -0.9) if inf else (-0.78, -0.62)
+        Q = [Vector((a * 0.05, 0, 0)), Vector((a * 0.16 * L + sw * 0.3, dy * 0.35 * L, dz * 0.35 * L)), Vector((a * 0.3 * L + sw, dy * 0.7 * L, dz * 0.72 * L)), Vector((a * 0.36 * L + sw * 0.4, dy * (0.98 if inf else 0.8) * L, dz * 1.05 * L)), Vector((a * 0.4 * L - sw * 0.7, dy * (1.25 if inf else 0.74) * L, dz * 1.35 * L))]
+        w = 0.085
+        add(tail, f'cauda{i}', ribbon(smooth(Q, 9), [w * k for k in (0.5, 0.8, 1, 1, 0.92, 0.8, 0.62, 0.38, 0.05)], normal=(0, 0.75, -0.66)), M['blue2' if i in (4, 6) else 'blue' if i == 5 and not inf else 'red' if i % 2 else 'red2'])
 
     white_vcols()
     finish()
-    out = sys.argv[sys.argv.index('--') + 1]
-    export_glb(out)
+    export_glb(sys.argv[sys.argv.index('--') + 1])

@@ -24,6 +24,7 @@ from mathutils import Vector
 
 from lib import reset, material, export_glb, hex_rgb
 from npc_lib import rod, curve, joint, add, finish
+from npc_fera_lib import claw, tube, mao
 from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
 
 random.seed(97)
@@ -33,6 +34,7 @@ M = {
     'wing': vcol_material('wing_morcegosa', 0.85),
     'membrane': material('membrane_morcegosa', '#3a2a22', 0.8),
     'tooth': material('tooth_morcegosa', '#e6dcc6', 0.35),
+    'skinD': material('membrane_vareta_morcegosa', '#33231b', 0.7),
     'mane': material('tentacle_pelo_morcegosa', '#17110e', 0.9),
     'pale': material('membrane_borda_morcegosa', '#c9c1b4', 0.85),
     'cell': material('membrane_asa_morcegosa', '#8b837a', 0.85),
@@ -41,10 +43,10 @@ M = {
     'claw': material('claw_morcegosa', '#1a1412', 0.4),
     'tentacle': material('tentacle_morcegosa', '#0c0a0c', 0.4),
     'maw': material('maw_morcegosa', '#2a0808', 0.8),
-    'eye': material('glow_morcegosa', '#ff4a3a', 0.3, emission='#ff4a3a', strength=2.0),
+    'eye': material('glow_morcegosa', '#e8e6e0', 0.3, emission='#e8e6e0', strength=1.2),
 }
 C = {k: Vector(hex_rgb(v)) for k, v in {
-    'skin': '#4a3428', 'fur': '#1e1612', 'skinPale': '#6a4c3a',
+    'skin': '#3b291f', 'fur': '#1e1612', 'skinPale': '#6a4c3a',
     'wing': '#8a847c', 'wingPale': '#c4beb4', 'wingDark': '#4a4642', 'spot': '#1a1816',
 }.items()}
 
@@ -86,59 +88,70 @@ for i in range(46):  # o manto de pelo em pontas, caindo dos ombros
     b = Vector((math.sin(a) * 0.17, 0.2 + math.cos(a) * 0.1, z))
     e = b + Vector((math.sin(a) * 0.12, 0.05 * math.cos(a) - 0.03, -0.12)) * random.uniform(0.8, 1.5)
     add(torso, f'pelo{i}', rod([tuple(b), tuple(b.lerp(e, 0.5) + Vector((0, 0.02, 0))), tuple(e)], [0.03, 0.02, 0.001], seg=5), M['mane'])
-head = joint('J_head', (0, 0.14, 0.42), torso)
+for i in range(90):  # a JUBA preta enorme atrás da cabeça
+    a = random.uniform(-2.0, 2.0)
+    b = Vector((math.sin(a) * 0.15, 0.18 + math.cos(a) * 0.13, random.uniform(0.18, 0.36)))
+    d = Vector((math.sin(a), math.cos(a), -0.55)).normalized()
+    L = random.uniform(0.2, 0.34)
+    e = b + d * L
+    add(torso, f'juba{i}', rod([tuple(b), tuple(b.lerp(e, 0.5) + Vector((0, 0.02, 0.02))), tuple(e)], [0.034, 0.026, 0.001], seg=5), M['mane'])
+head = joint('J_head', (0, 0.12, 0.44), torso)
 H = Sculpt('cabeca_morcegosa')
-H.ell((0, 0.0, 0.0), (0.15, 0.14, 0.15))
-H.ell((0, -0.03, 0.12), (0.09, 0.08, 0.09))  # o focinho curto
-H.ell((0, 0.01, 0.19), (0.05, 0.04, 0.03))  # o nariz amassado
-for s in (1, -1):  # as ORELHAS grandes e pontudas
-    H.chain([(s * 0.08, 0.1, -0.02), (s * 0.16, 0.24, -0.04), (s * 0.2, 0.38, -0.06)], [0.07, 0.05, 0.015], step=0.4)
-    H.ell((s * 0.07, 0.04, 0.1), (0.035, 0.03, 0.03), neg=True)  # a órbita
-H.build(head, M['skin'], 1600, res=0.008, smooth=3, disp=lambda p: 0.003 * n3(p, 16), color=skin_color)
+H.ell((0, 0.02, 0.0), (0.17, 0.14, 0.15))  # a cabeça larga e chata
+H.ell((0, -0.03, 0.12), (0.115, 0.075, 0.08))  # o focinho curto
+H.ell((0, 0.012, 0.185), (0.05, 0.034, 0.03))  # o nariz de folha
+H.chain([(0, 0.03, 0.17), (0, 0.09, 0.14)], [0.03, 0.016])
 for s in (1, -1):
-    add(head, f'olho{s}', rod([(s * 0.07, 0.04, 0.1), (s * 0.075, 0.04, 0.115)], 0.022, seg=8), M['eye'])
-jaw = joint('J_jaw', (0, -0.08, 0.08), head)
+    H.ell((s * 0.11, -0.01, 0.07), (0.06, 0.05, 0.06))  # as bochechas
+    H.chain([(s * 0.02, 0.075, 0.13), (s * 0.12, 0.115, 0.09)], [0.026, 0.024])  # a testa franzida
+    H.chain([(s * 0.1, 0.11, -0.02), (s * 0.19, 0.26, -0.03), (s * 0.24, 0.42, -0.02)], [0.085, 0.075, 0.012], step=0.35)  # as ORELHAS
+    for x, y, z, r in ((0.13, 0.15, 0.06, 0.036), (0.165, 0.21, 0.055, 0.04), (0.195, 0.27, 0.045, 0.034), (0.215, 0.33, 0.03, 0.022)):
+        H.ell((s * x, y, z), (r, r * 1.2, r), neg=True)  # o oco da orelha
+    H.ell((s * 0.075, 0.05, 0.13), (0.036, 0.026, 0.03), neg=True)
+    H.ell((s * 0.018, 0.012, 0.215), (0.011, 0.009, 0.014), neg=True)
+H.build(head, M['skin'], 2000, res=0.008, smooth=2, disp=lambda p: 0.003 * n3(p, 18) + 0.003 * ridge(p.y * 90 + abs(p.x) * 50, 1) * (1 if p.z > 0.08 else 0), color=skin_color)
+for s in (1, -1):  # os olhos BRANCOS, sem pupila, na órbita preta
+    add(head, f'orb{s}', rod([(s * 0.072, 0.05, 0.1), (s * 0.075, 0.05, 0.128)], 0.032, seg=9), M['mane'])
+    add(head, f'olho{s}', rod([(s * 0.076, 0.05, 0.122), (s * 0.078, 0.05, 0.142)], [0.02, 0.013], seg=9), M['eye'])
+    claw(head, f'presa{s}', [(s * 0.055, -0.06, 0.165), (s * 0.066, -0.13, 0.19), (s * 0.052, -0.21, 0.17)], 0.024, M['tooth'], n=7)
+    for k in range(3):
+        claw(head, f'dente{s}{k}', [(s * (0.012 + k * 0.014), -0.066, 0.186 - k * 0.004), (s * (0.012 + k * 0.014), -0.105 + k * 0.006, 0.19)], 0.01, M['tooth'], n=3, seg=5)
+add(head, 'boca', rod([(0, -0.07, 0.04), (0, -0.075, 0.165)], [0.09, 0.07], seg=10, flat=0.45), M['maw'])
+jaw = joint('J_jaw', (0, -0.09, 0.06), head)
 Jw = Sculpt('mandibula_morcegosa')
-Jw.chain([(0, 0, -0.02), (0, -0.02, 0.1)], [0.08, 0.06], step=0.45)
-Jw.build(jaw, M['skin'], 400, res=0.007, smooth=2, color=skin_color)
-add(jaw, 'boca', rod([(0, 0.03, 0.02), (0, 0.03, 0.13)], [0.05, 0.04], seg=10, flat=0.5), M['maw'])
-for s in (1, -1):
-    for k in range(3):  # as presas afiadas
-        b = (s * (0.04 - k * 0.01), 0.04, 0.12 - k * 0.025)
-        add(jaw, f'presa{s}{k}', rod([b, (b[0], b[1] + 0.06 - k * 0.015, b[2])], [0.01, 0.001], seg=5), M['tooth'])
-        bt = (s * (0.045 - k * 0.01), 0.12, 0.12 - k * 0.025)
-        add(head, f'presa_cima{s}{k}', rod([bt, (bt[0], bt[1] - 0.06 + k * 0.015, bt[2])], [0.01, 0.001], seg=5), M['tooth'])
-for k in range(6):  # os TENTÁCULOS pretos saindo de dentro da boca, pendurados e enrolando
-    a = (k - 2.5) * 0.35
-    b = (math.sin(a) * 0.03, 0.04, 0.1)
-    e = (math.sin(a) * 0.12, -0.18 - abs(a) * 0.05, 0.16 + random.uniform(-0.03, 0.03))
-    m = ((b[0] + e[0]) * 0.5 + math.sin(a * 3) * 0.04, -0.06, 0.2)
-    add(jaw, f'tentaculo{k}', rod(curve(b, m, e, 7), [0.014, 0.013, 0.011, 0.009, 0.007, 0.004, 0.001], seg=6), M['tentacle'])
+Jw.chain([(0, -0.02, -0.02), (0, -0.05, 0.09)], [0.08, 0.05], step=0.45)
+Jw.build(jaw, M['skin'], 350, res=0.008, smooth=2, color=skin_color)
+for k in range(9):  # a BARBA de tentáculos pretos, comprida, que enrola na ponta
+    a = (k - 4) * 0.26
+    b = Vector((math.sin(a) * 0.07, -0.02, 0.09 + 0.02 * math.cos(a)))
+    L = 0.36 - abs(k - 4) * 0.025
+    sx = math.sin(a) * 0.16
+    w = 0.035 * (1 if k % 2 else -1)
+    tube(jaw, f'tentaculo{k}', [b, b + Vector((sx * 0.4 + w, -L * 0.3, 0.06)), b + Vector((sx * 0.8 - w, -L * 0.65, 0.05)), b + Vector((sx * 1.2 + w * 0.4, -L * 0.95, 0.07)), b + Vector((sx * 1.4 + w * 1.6, -L * 0.9, 0.12))], [0.026, 0.024, 0.018, 0.011, 0.002], M['tentacle'], n=11)
 
 # ---------------- os BRAÇOS de morcego apoiados como patas: o antebraço e a mão de dedos com membrana
+from npc_lib import T
+
 for nm, s in (('FL', 1), ('FR', -1)):
     hip = joint(f'J_leg{nm}', (s * 0.24, 0.14, 0.16), torso)
-    elbow = (s * 0.4, 0.06, 0.1)
+    elbow = (s * 0.36, 0.0, 0.06)
     U = Sculpt(f'braco{nm}_morcegosa')
-    U.chain([(0, 0, 0), elbow], [0.085, 0.06], step=0.45)
-    U.build(hip, M['skin'], 400, res=0.008, smooth=2, color=skin_color)
+    U.chain([(0, 0, 0), (s * 0.18, 0.05, 0.02), elbow], [0.12, 0.1, 0.078], step=0.45)
+    U.build(hip, M['skin'], 450, res=0.01, smooth=2, disp=lambda p: 0.004 * n3(p, 14), color=skin_color)
     knee = joint(f'J_knee{nm}', elbow, hip)
-    wrist = (s * 0.1, -0.52, 0.2)
+    wrist = Vector((s * 0.06, -0.52, 0.14))
     L = Sculpt(f'antebraco{nm}_morcegosa')
-    L.chain([(0, 0, 0), wrist], [0.06, 0.045], step=0.45)
-    L.build(knee, M['skin'], 400, res=0.008, smooth=2, color=skin_color)
-    # os dedos compridos e a MEMBRANA entre eles; as garras na ponta
-    tips = []
-    for k in range(4):
-        a = (k - 1.5) * 0.45
-        tip = (wrist[0] + s * math.sin(a) * 0.28 + s * 0.06, wrist[1] - 0.16, wrist[2] + math.cos(a) * 0.14)
-        add(knee, f'dedo{nm}{k}', rod([wrist, tip], [0.026, 0.016], seg=6), M['membrane'])
-        add(knee, f'garra{nm}{k}', rod(curve(tip, (tip[0], tip[1] - 0.03, tip[2] + 0.02), (tip[0], tip[1] - 0.06, tip[2] + 0.01), 4), [0.012, 0.008, 0.005, 0.001], seg=5), M['claw'])
-        tips.append(tip)
-    V = [wrist] + tips
-    F = [(0, i, i + 1) for i in range(1, 4)]
-    from npc_lib import T
-    add(knee, f'membrana{nm}', ([tuple(T(*v)) for v in V], F, [(0, 0)] * len(V)), M['membrane'])
+    L.chain([(0, 0, 0), tuple(wrist * 0.45 + Vector((s * 0.03, 0, 0))), tuple(wrist)], [0.08, 0.076, 0.05], step=0.45)
+    mao(L, knee, 'garra', wrist + Vector((0, -0.05, 0.04)), (s * 0.15, 0, 1), (1, 0, 0), M['claw'], 'l', 1.6, n=5, spread=0.36)
+    L.build(knee, M['skin'], 1000, res=0.009, smooth=2, disp=lambda p: 0.004 * n3(p, 14), color=skin_color)
+    # a MEMBRANA dobrada do cotovelo ao pulso, recortada em pontas (a asa atrofiada da miniatura)
+    R_ = [Vector((0, 0.04, -0.02)), Vector((s * 0.02, -0.26, 0.03)), Vector((s * 0.05, -0.48, 0.1))]
+    E_ = [Vector((s * 0.16, 0.1, -0.12)), Vector((s * 0.3, -0.12, -0.14)), Vector((s * 0.17, -0.2, -0.08)), Vector((s * 0.29, -0.4, -0.06)), Vector((s * 0.13, -0.44, 0.04))]
+    V = [R_[0], E_[0], E_[1], R_[1], E_[2], E_[3], R_[2], E_[4]]
+    F_ = [(0, 1, 2), (0, 2, 3), (3, 2, 4), (3, 4, 5), (3, 5, 6), (6, 5, 7)]
+    add(knee, 'membrana', ([tuple(T(*v)) for v in V], F_, [(0, 0)] * len(V)), M['membrane'])
+    for k, e in enumerate((E_[0], E_[1], E_[3])):
+        add(knee, f'vareta{k}', rod([tuple(R_[min(k, 1)]), tuple(e)], [0.02, 0.006], seg=5), M['skinD'])
 
 # ---------------- as ASAS DE MARIPOSA (a miniatura): duas folhas de cada lado, planas e com as duas faces desenhadas
 from npc_lib import T
@@ -164,7 +177,7 @@ for nm, s in (('L', 1), ('R', -1)):
     wj = joint(f'J_wing{nm}', (s * 0.12, 0.24, -0.04), torso)
     ca, sa = math.cos(0.42), math.sin(0.42)  # abertas em V
     rt = lambda x, y: (x * ca + y * sa, -x * sa + y * ca)
-    m = lambda P, s=s: [(s * rt(x, y)[0], rt(x, y)[1]) for x, y in P]
+    m = lambda P, s=s: [(s * rt(x * 1.3, y * 1.12)[0], rt(x * 1.3, y * 1.12)[1]) for x, y in P]  # largas como na miniatura
     # a asa de cima: estreita na raiz, sobe e abre até a ponta larga; a de baixo, menor e redonda
     up = smooth_poly([(0.0, 0.0), (0.1, 0.42), (0.36, 0.98), (0.62, 1.2), (0.86, 1.06), (0.84, 0.62), (0.6, 0.26), (0.24, 0.0)])
     low = smooth_poly([(0.02, 0.06), (0.4, 0.2), (0.74, 0.12), (0.8, -0.16), (0.56, -0.36), (0.24, -0.26)])

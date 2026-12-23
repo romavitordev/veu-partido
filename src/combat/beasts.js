@@ -254,7 +254,7 @@ export class InkBeast extends Marionette {
     if (J.wingL) J.wingL.rotation.z = wing;
     if (J.wingR) J.wingR.rotation.z = -wing;
     J.legs.forEach((l, i) => {
-      const diag = i === 0 || i === 3 ? 0 : Math.PI; // FL+BR juntas, FR+BL juntas
+      const diag = i === 0 || i === 3 || i === 5 ? 0 : Math.PI; // FL+BR juntas, FR+BL juntas (e o par do meio da Toupeira em tripé)
       const s = Math.sin(ph + diag);
       l.hip.rotation.x = s * 0.6 * walk;
       if (l.knee) l.knee.rotation.x = Math.max(0, -s) * 0.7 * walk * (i < 2 ? -1 : 1);
