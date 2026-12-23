@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import { COMBAT } from '../config/combat.js';
 import { actionLabel } from './labels.js';
 import { t } from '../i18n/index.js';
@@ -341,8 +342,8 @@ export class HUD {
         // a largura é ruído: pula entre valores falsos; só um lampejo raro mostra algo perto do real (±25%)
         const now = performance.now();
         if (!this.lostT || now > this.lostT) {
-          this.lostT = now + 90 + Math.random() * 260;
-          this.lostK = Math.random() < 0.12 ? Math.min(1, Math.max(0.05, k + (Math.random() - 0.5) * 0.5)) : 0.15 + Math.random() * 0.85;
+          this.lostT = now + 90 + localRandom() * 260;
+          this.lostK = localRandom() < 0.12 ? Math.min(1, Math.max(0.05, k + (localRandom() - 0.5) * 0.5)) : 0.15 + localRandom() * 0.85;
         }
         k = this.lostK;
       }
@@ -645,13 +646,14 @@ export class HUD {
   }
 
   popup(i, text, color) {
+    if (i > 1) i = 1; // no Outro Lado o 2º jogador é o lutador de número 2 (o 1 é o inimigo): pegar uma vida parava o quadro com erro
     const p = this.panels[i];
     const el = document.createElement('div');
     el.className = 'popup';
     el.textContent = text;
     el.style.color = color;
     el.style.top = '64px';
-    el.style[i === 0 ? 'left' : 'right'] = `${30 + Math.random() * 120}px`;
+    el.style[i === 0 ? 'left' : 'right'] = `${30 + localRandom() * 120}px`;
     p.appendChild(el);
     setTimeout(() => el.remove(), 1200);
   }

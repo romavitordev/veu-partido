@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // Efeitos de TINTA do AMIGO IMAGINÁRIO (O Segredo na Ilha): tentáculos negros que brotam do chão, respingos e poças
@@ -18,7 +19,7 @@ export function inkTentacle(world, from, to, o = {}) {
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
   mesh.frustumCulled = false;
   const life = grow + hold + retract;
-  const seed = Math.random() * 10;
+  const seed = localRandom() * 10;
   let t = 0;
   const base = from.clone();
   const build = (amount) => {
@@ -96,9 +97,9 @@ export function inkSplash(world, pos, o = {}) {
 // o RASTRO de tinta (o Zumbi de Tinta): uma mancha pequena e irregular no chão que some devagar
 export function inkTrail(world, pos, o = {}) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(0.2, 9), new THREE.MeshBasicMaterial({ color: o.color ?? INK, transparent: true, opacity: 0.8, depthWrite: false }));
-  m.rotation.set(-Math.PI / 2, 0, Math.random() * Math.PI * 2);
-  m.scale.set(0.7 + Math.random() * 0.6, 0.5 + Math.random() * 0.5, 1);
-  m.position.set(pos.x + (Math.random() - 0.5) * 0.25, 0.02, pos.z + (Math.random() - 0.5) * 0.25);
+  m.rotation.set(-Math.PI / 2, 0, localRandom() * Math.PI * 2);
+  m.scale.set(0.7 + localRandom() * 0.6, 0.5 + localRandom() * 0.5, 1);
+  m.position.set(pos.x + (localRandom() - 0.5) * 0.25, 0.02, pos.z + (localRandom() - 0.5) * 0.25);
   m.renderOrder = 2;
   const life = o.life ?? 5;
   world.fx._addMesh(m, life, (k) => { m.material.opacity = 0.8 * Math.min(1, k * 2.5); });

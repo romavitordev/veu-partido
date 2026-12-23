@@ -98,6 +98,13 @@ export async function loadLearned(base = '/') {
   return data;
 }
 
+// PARTIDA EM REDE: a CPU (o inimigo do Outro Lado online) roda nos dois computadores e tem de escolher igual, mas cada
+// navegador aprendeu coisas diferentes. Online os dois começam com a memória em branco; no fim volta a deste navegador
+let mine = null;
+export function netMemory(on) {
+  if (on && !mine) { mine = data; data = { version: VERSION, games: 0, tables: {}, player: {}, moves: { seen: 0, counts: {} } }; } else if (!on && mine) { data = mine; mine = null; }
+}
+
 // o que foi aprendido NESTE navegador (vai para o localStorage e, no dev, para o arquivo)
 let localDelta = { version: VERSION, games: 0, tables: {}, player: {}, moves: { seen: 0, counts: {} } };
 

@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // V4 etapa 19: efeitos como ASSETS INDEPENDENTES. Cada efeito comum do combate tem um nome FX_* e uma
@@ -18,7 +19,7 @@ export const FX_LIBRARY = {
     fx.flash(pos, { color: 0xffffff, size: 1.5 * scale, life: 0.07, tex: 'star' });
     fx.flash(pos, { color, size: 1.3 * scale, life: 0.14, tex: 'burst', grow: 0.7 });
     fx.burst(pos, { count: Math.round(14 * scale), color, speed: 9 * scale, life: 0.28, size: 0.13, gravity: 9, drag: 3 });
-    fx.ring(pos, { color, radius: 1.1 * scale, life: 0.2, vertical: true, yaw: Math.random() * Math.PI });
+    fx.ring(pos, { color, radius: 1.1 * scale, life: 0.2, vertical: true, yaw: localRandom() * Math.PI });
   },
 
   // golpe pesado / lançamento: o golpe comum maior + onda de choque no chão

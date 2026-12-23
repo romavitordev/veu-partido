@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // Texturas dos cenários, pintadas em canvas e aplicadas pelo NOME do material do Blender.
@@ -18,14 +19,14 @@ function tex(size, meters, paint, opts = {}) {
   return t;
 }
 
-const rnd = (a, b) => a + Math.random() * (b - a);
+const rnd = (a, b) => a + localRandom() * (b - a);
 
 function noise(g, s, colors, n = 1800, size = [1, 3], alpha = 0.25) {
   for (let i = 0; i < n; i++) {
-    g.fillStyle = colors[Math.floor(Math.random() * colors.length)];
-    g.globalAlpha = alpha * Math.random();
+    g.fillStyle = colors[Math.floor(localRandom() * colors.length)];
+    g.globalAlpha = alpha * localRandom();
     const r = rnd(size[0], size[1]);
-    g.fillRect(Math.random() * s, Math.random() * s, r, r);
+    g.fillRect(localRandom() * s, localRandom() * s, r, r);
   }
   g.globalAlpha = 1;
 }
@@ -39,7 +40,7 @@ function bricks(g, s, { base, mortar, rows = 8, cols = 4, vary = 18, dirt = 0.2 
     const off = r % 2 ? w / 2 : 0;
     for (let c = -1; c <= cols; c++) {
       const x = c * w + off;
-      const k = 1 + (Math.random() - 0.5) * vary / 100;
+      const k = 1 + (localRandom() - 0.5) * vary / 100;
       const [R, G, B] = base;
       g.fillStyle = `rgb(${R * k | 0},${G * k | 0},${B * k | 0})`;
       g.fillRect(x + 2, r * h + 2, w - 4, h - 4);
@@ -107,7 +108,7 @@ function torreCarpet(g, s, base, tones, tiles) {
 }
 function torreMetal(g, s, base) {
   g.fillStyle = base; g.fillRect(0, 0, s, s);
-  for (let y = 0; y < s; y += 2) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${rnd(0.02, 0.07)})`; g.fillRect(0, y, s, 1); }
+  for (let y = 0; y < s; y += 2) { g.fillStyle = `rgba(${localRandom() < 0.5 ? '255,255,255' : '0,0,0'},${rnd(0.02, 0.07)})`; g.fillRect(0, y, s, 1); }
   noise(g, s, ['#3a3a38', '#b0b2aa'], 900, [1, 3], 0.3);
   g.lineWidth = 1;
   for (let i = 0; i < 16; i++) { g.strokeStyle = 'rgba(30,28,24,0.3)'; const x = rnd(0, s); const y = rnd(0, s); g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-24, 24), y + rnd(-10, 10)); g.stroke(); }
@@ -133,17 +134,17 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#8a7a4a'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#6a5a32', '#a8955a', '#5a6a32', '#c2ae70'], 6000, [1, 3], 0.5);
     g.strokeStyle = 'rgba(70,60,30,0.5)';
-    for (let i = 0; i < 500; i++) { const x = Math.random() * s, y = Math.random() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
+    for (let i = 0; i < 500; i++) { const x = localRandom() * s, y = localRandom() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
   }, { roughness: 1 }),
   dirt: () => tex(256, 3, (g, s) => {
     g.fillStyle = '#6a5038'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#4a3626', '#8a6a4a', '#3a2a1e', '#a08060'], 6000, [1, 4], 0.45);
-    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,40,25,0.35)'; g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, rnd(3, 10), rnd(2, 6), Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,40,25,0.35)'; g.beginPath(); g.ellipse(localRandom() * s, localRandom() * s, rnd(3, 10), rnd(2, 6), localRandom() * 3, 0, Math.PI * 2); g.fill(); }
   }, { roughness: 1 }),
   bark: () => tex(128, 1.5, (g, s) => {
     g.fillStyle = '#3a2c22'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(15,10,8,0.7)'; g.lineWidth = 2;
-    for (let i = 0; i < 40; i++) { const x = Math.random() * s; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rnd(-8, 8), s / 3, x + rnd(-8, 8), (2 * s) / 3, x + rnd(-6, 6), s); g.stroke(); }
+    for (let i = 0; i < 40; i++) { const x = localRandom() * s; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rnd(-8, 8), s / 3, x + rnd(-8, 8), (2 * s) / 3, x + rnd(-6, 6), s); g.stroke(); }
     noise(g, s, ['#5a4636', '#1a120c'], 1500, [1, 3], 0.4);
   }),
   foliage_pine: () => tex(128, 2, (g, s) => {
@@ -154,12 +155,12 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#6a4a30'; g.fillRect(0, 0, s, s);
     for (let i = 0; i < s; i += 32) { g.fillStyle = 'rgba(30,18,10,0.6)'; g.fillRect(0, i, s, 2); }
     g.strokeStyle = 'rgba(40,25,15,0.35)';
-    for (let i = 0; i < 60; i++) { const y = Math.random() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-4, 4), (2 * s) / 3, y + rnd(-4, 4), s, y); g.stroke(); }
+    for (let i = 0; i < 60; i++) { const y = localRandom() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-4, 4), (2 * s) / 3, y + rnd(-4, 4), s, y); g.stroke(); }
   }),
   wood_dark: () => tex(256, 1.2, (g, s) => {
     g.fillStyle = '#3a2618'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(15,8,4,0.45)';
-    for (let i = 0; i < 80; i++) { const y = Math.random() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-5, 5), (2 * s) / 3, y + rnd(-5, 5), s, y); g.stroke(); }
+    for (let i = 0; i < 80; i++) { const y = localRandom() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-5, 5), (2 * s) / 3, y + rnd(-5, 5), s, y); g.stroke(); }
     noise(g, s, ['#000', '#7a5a3a'], 900, [1, 2], 0.25);
   }),
   stone_trim: () => tex(256, 1.5, (g, s) => {
@@ -196,7 +197,7 @@ export const ARENA_TEXTURES = {
   water_pond: () => tex(128, 4, (g, s) => {
     g.fillStyle = '#3a4a46'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(200,220,220,0.15)';
-    for (let i = 0; i < 30; i++) { const y = Math.random() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + 3, (2 * s) / 3, y - 3, s, y); g.stroke(); }
+    for (let i = 0; i < 30; i++) { const y = localRandom() * s; g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + 3, (2 * s) / 3, y - 3, s, y); g.stroke(); }
   }, { roughness: 0.1 }),
   statue_stone: () => tex(128, 1, (g, s) => {
     g.fillStyle = '#9a968c'; g.fillRect(0, 0, s, s);
@@ -214,14 +215,14 @@ export const ARENA_TEXTURES = {
       g.fillRect(x * w + 2, y * w + 2, w - 4, w - 4);
     }
     // encardido: manchas e escorridos
-    for (let i = 0; i < 18; i++) { const x = Math.random() * s; const grd = g.createLinearGradient(x, 0, x, s); grd.addColorStop(0, 'rgba(90,70,40,0)'); grd.addColorStop(1, 'rgba(90,70,40,0.25)'); g.fillStyle = grd; g.fillRect(x, rnd(0, s / 2), rnd(4, 18), s); }
+    for (let i = 0; i < 18; i++) { const x = localRandom() * s; const grd = g.createLinearGradient(x, 0, x, s); grd.addColorStop(0, 'rgba(90,70,40,0)'); grd.addColorStop(1, 'rgba(90,70,40,0.25)'); g.fillStyle = grd; g.fillRect(x, rnd(0, s / 2), rnd(4, 18), s); }
     noise(g, s, ['#3a3020', '#000'], 1500, [1, 3], 0.25);
   }, { roughness: 0.35 }),
   brick_red: () => tex(512, 1.4, (g, s) => bricks(g, s, { base: [140, 64, 44], mortar: '#5a4a40', rows: 18, cols: 6, vary: 30, dirt: 0.25 })),
   concrete_floor: () => tex(256, 3, (g, s) => {
     g.fillStyle = '#4a4642'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#2a2622', '#6a6660', '#3a2a1a'], 6000, [1, 4], 0.4);
-    for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(20,14,8,0.25)'; g.beginPath(); g.ellipse(Math.random() * s, Math.random() * s, rnd(8, 30), rnd(5, 20), Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 10; i++) { g.fillStyle = 'rgba(20,14,8,0.25)'; g.beginPath(); g.ellipse(localRandom() * s, localRandom() * s, rnd(8, 30), rnd(5, 20), localRandom() * 3, 0, Math.PI * 2); g.fill(); }
   }, { roughness: 0.9 }),
   checker_floor: () => tex(256, 1.2, (g, s) => {
     const n = 4;
@@ -299,7 +300,7 @@ export const ARENA_TEXTURES = {
     g.scale(1 / R, 1);
     g.fillStyle = '#7a4a26'; g.fillRect(0, 0, W, s);
     g.strokeStyle = 'rgba(40,20,10,0.4)'; g.lineWidth = 3;
-    for (let i = 0; i < 40; i++) { const y = Math.random() * s; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + rnd(-6, 6)); g.stroke(); }
+    for (let i = 0; i < 40; i++) { const y = localRandom() * s; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + rnd(-6, 6)); g.stroke(); }
     g.strokeStyle = '#3a2010'; g.lineWidth = 18; g.strokeRect(9, 9, W - 18, s - 18);
     // o crânio com chifres (o enfeite de cima da placa do bar de Hexatombe) dos dois lados
     for (const x of [150, W - 150]) {
@@ -410,7 +411,7 @@ export const ARENA_TEXTURES = {
     for (let r = 0; r < 14; r++) {
       if (r < 6) continue;
       for (let c = 0; c < 7; c++) {
-        if (r < 10 && Math.random() < 0.5) continue;
+        if (r < 10 && localRandom() < 0.5) continue;
         if (r >= 10 && c === 3) continue;
         g.fillStyle = C[(r + c * 2) % C.length]; g.fillRect(71 + c * cell, 9 + r * cell + 8, cell - 1, cell - 1);
       }
@@ -439,7 +440,7 @@ export const ARENA_TEXTURES = {
     noise(g, s, ['#9a8060', '#c8b08a', '#8a7050'], 9000, [1, 3], 0.4);
     g.strokeStyle = 'rgba(70,50,30,0.22)'; g.lineWidth = 1;
     for (let i = 0; i < 18; i++) {
-      let x = Math.random() * s, y = Math.random() * s;
+      let x = localRandom() * s, y = localRandom() * s;
       g.beginPath(); g.moveTo(x, y);
       for (let k = 0; k < 7; k++) { x += rnd(-26, 26); y += rnd(-26, 26); g.lineTo(x, y); }
       g.stroke();
@@ -471,7 +472,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#2a7a72'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(160,220,210,0.35)'; g.lineWidth = 2;
     for (let i = 0; i < 40; i++) {
-      const x = Math.random() * s, y = Math.random() * s, w = rnd(14, 40);
+      const x = localRandom() * s, y = localRandom() * s, w = rnd(14, 40);
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 5, x + w, y); g.stroke();
     }
   }, { roughness: 0.25 }),
@@ -483,7 +484,7 @@ export const ARENA_TEXTURES = {
     // rachaduras
     g.strokeStyle = 'rgba(90,60,30,0.45)'; g.lineWidth = 1.5;
     for (let i = 0; i < 26; i++) {
-      let x = Math.random() * s, y = Math.random() * s;
+      let x = localRandom() * s, y = localRandom() * s;
       g.beginPath(); g.moveTo(x, y);
       for (let k = 0; k < 6; k++) { x += rnd(-22, 22); y += rnd(-22, 22); g.lineTo(x, y); }
       g.stroke();
@@ -523,14 +524,14 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#4a6a2a'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#3a5a22', '#5a7a32', '#6a8a3a', '#2e4a1e'], 7000, [1, 3], 0.55);
     g.strokeStyle = 'rgba(30,50,20,0.5)';
-    for (let i = 0; i < 600; i++) { const x = Math.random() * s, y = Math.random() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
+    for (let i = 0; i < 600; i++) { const x = localRandom() * s, y = localRandom() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
     // florzinhas de cores estranhas
-    for (let i = 0; i < 40; i++) { g.fillStyle = ['#c8a0e8', '#f0d060', '#e87aa0'][i % 3]; g.beginPath(); g.arc(Math.random() * s, Math.random() * s, 1.6, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = ['#c8a0e8', '#f0d060', '#e87aa0'][i % 3]; g.beginPath(); g.arc(localRandom() * s, localRandom() * s, 1.6, 0, Math.PI * 2); g.fill(); }
   }, { roughness: 1 }),
   hay: () => tex(128, 1, (g, s) => {
     g.fillStyle = '#c8a650'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(120,90,30,0.5)';
-    for (let i = 0; i < 300; i++) { const x = Math.random() * s, y = Math.random() * s, a = rnd(-0.4, 0.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); g.stroke(); }
+    for (let i = 0; i < 300; i++) { const x = localRandom() * s, y = localRandom() * s, a = rnd(-0.4, 0.4); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 10, y + Math.sin(a) * 10); g.stroke(); }
   }),
   // o SÍMBOLO ESPIRAL entalhado na laje da praça: espiral de curvas concêntricas e o anel de sigilos em volta
   spiral_symbol: () => tex(512, 1, (g, s) => {
@@ -564,7 +565,7 @@ export const ARENA_TEXTURES = {
   lodo_black: () => tex(128, 2, (g, s) => {
     g.fillStyle = '#060508'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(120,110,140,0.25)';
-    for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(Math.random() * s, Math.random() * s, rnd(4, 18), 0, Math.PI * 2); g.stroke(); }
+    for (let i = 0; i < 20; i++) { g.beginPath(); g.arc(localRandom() * s, localRandom() * s, rnd(4, 18), 0, Math.PI * 2); g.stroke(); }
   }, { roughness: 0.05 }),
   // ---------------- Acampamento Varminho (Sinais do Outro Lado)
   // grama escura de mato à noite, com falhas de terra
@@ -572,7 +573,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#1e2a1c'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#16201a', '#2a3a24', '#3a3424', '#121812', '#34442a'], 7000, [1, 4], 0.5);
     g.strokeStyle = 'rgba(60,80,44,0.35)'; g.lineWidth = 1;
-    for (let i = 0; i < 400; i++) { const x = Math.random() * s; const y = Math.random() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
+    for (let i = 0; i < 400; i++) { const x = localRandom() * s; const y = localRandom() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
   }, { roughness: 1 }),
   // clareira de terra batida em volta da fogueira (decalque redondo, bordas que somem na grama)
   camp_dirt: () => tex(512, 1, (g, s) => {
@@ -583,8 +584,8 @@ export const ARENA_TEXTURES = {
     grd.addColorStop(1, 'rgba(40,40,30,0)');
     g.fillStyle = grd; g.fillRect(0, 0, s, s);
     for (let i = 0; i < 2500; i++) {
-      const a = Math.random() * Math.PI * 2; const r = Math.sqrt(Math.random()) * s * 0.45;
-      g.fillStyle = Math.random() < 0.5 ? 'rgba(30,22,16,0.4)' : 'rgba(110,90,64,0.35)';
+      const a = localRandom() * Math.PI * 2; const r = Math.sqrt(localRandom()) * s * 0.45;
+      g.fillStyle = localRandom() < 0.5 ? 'rgba(30,22,16,0.4)' : 'rgba(110,90,64,0.35)';
       g.fillRect(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r, rnd(1, 3), rnd(1, 3));
     }
     // cinza e carvão perto do fogo
@@ -710,7 +711,7 @@ export const ARENA_TEXTURES = {
     for (let r = 0; r < n; r++) {
       for (let c = 0; c < n; c++) {
         const k = rnd(0.6, 1.0);
-        g.fillStyle = `rgb(${255 * k | 0},${(30 + 40 * Math.random()) * k | 0},${20 * k | 0})`;
+        g.fillStyle = `rgb(${255 * k | 0},${(30 + 40 * localRandom()) * k | 0},${20 * k | 0})`;
         const cx = (c + 0.5) * s / n;
         const cy = (r + 0.5) * s / n;
         const d = s / n / 2 - 4;
@@ -840,7 +841,7 @@ export const ARENA_TEXTURES = {
       let x = 0;
       while (x < s) {
         const w = rnd(10, 26); const h = shelf * rnd(0.62, 0.9);
-        g.fillStyle = cols[Math.floor(Math.random() * cols.length)];
+        g.fillStyle = cols[Math.floor(localRandom() * cols.length)];
         g.fillRect(x, (r + 1) * shelf - h - 6, w - 2, h);
         g.fillStyle = 'rgba(200,170,90,0.45)'; g.fillRect(x + 2, (r + 1) * shelf - h + 8, w - 6, 3);
         x += w;
@@ -956,7 +957,7 @@ export const ARENA_TEXTURES = {
   }, { roughness: 0.5 }),
   steel_escola: () => tex(256, 1, (g, s) => {
     g.fillStyle = '#6a6e72'; g.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += 2) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${rnd(0.02, 0.07)})`; g.fillRect(0, y, s, 1); }
+    for (let y = 0; y < s; y += 2) { g.fillStyle = `rgba(${localRandom() < 0.5 ? '255,255,255' : '0,0,0'},${rnd(0.02, 0.07)})`; g.fillRect(0, y, s, 1); }
     noise(g, s, ['#3a3a3a', '#8a8e92'], 1200, [1, 3], 0.3);
   }, { roughness: 0.4 }),
   // o bunker: blocos de concreto com junta e infiltração
@@ -997,7 +998,7 @@ export const ARENA_TEXTURES = {
       g.fillStyle = `rgb(${112 * k | 0},${108 * k | 0},${96 * k | 0})`;
       g.fillRect(x * w + 1, y * w + 1, w - 2, w - 2);
       g.save(); g.beginPath(); g.rect(x * w + 1, y * w + 1, w - 2, w - 2); g.clip();
-      for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(${Math.random() < 0.5 ? '200,196,180' : '40,38,32'},0.12)`; g.lineWidth = rnd(1, 4); const a = x * w + rnd(0, w); g.beginPath(); g.moveTo(a, y * w); g.lineTo(a + rnd(-20, 20), y * w + w); g.stroke(); }
+      for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(${localRandom() < 0.5 ? '200,196,180' : '40,38,32'},0.12)`; g.lineWidth = rnd(1, 4); const a = x * w + rnd(0, w); g.beginPath(); g.moveTo(a, y * w); g.lineTo(a + rnd(-20, 20), y * w + w); g.stroke(); }
       g.restore();
     }
     noise(g, s, ['#2a2824', '#8e8a7c'], 3500, [1, 2], 0.35);
@@ -1030,7 +1031,7 @@ export const ARENA_TEXTURES = {
   }, { roughness: 0.55 }),
   raiz_torre: () => tex(256, 0.5, (g, s) => {
     g.fillStyle = '#22331f'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 90; i++) { g.strokeStyle = Math.random() < 0.5 ? 'rgba(8,14,6,0.5)' : 'rgba(80,120,60,0.28)'; g.lineWidth = rnd(1, 4); const y = rnd(0, s); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-14, 14), s * 0.66, y + rnd(-14, 14), s, y); g.stroke(); }
+    for (let i = 0; i < 90; i++) { g.strokeStyle = localRandom() < 0.5 ? 'rgba(8,14,6,0.5)' : 'rgba(80,120,60,0.28)'; g.lineWidth = rnd(1, 4); const y = rnd(0, s); g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(s / 3, y + rnd(-14, 14), s * 0.66, y + rnd(-14, 14), s, y); g.stroke(); }
   }, { roughness: 0.45 }),
   bell_ornate: () => tex(512, 1.6, (g, s) => {
     g.fillStyle = '#7e7246'; g.fillRect(0, 0, s, s);
@@ -1054,7 +1055,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#6a4a34'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#4a3222', '#8a6448', '#3a2a20', '#7a5a40'], 12000, [1, 4], 0.45);
     for (let i = 0; i < 14; i++) { // poças de óleo
-      const x = Math.random() * s, y = Math.random() * s, r = rnd(10, 40);
+      const x = localRandom() * s, y = localRandom() * s, r = rnd(10, 40);
       const grd = g.createRadialGradient(x, y, 0, x, y, r);
       grd.addColorStop(0, 'rgba(14,10,8,0.55)'); grd.addColorStop(1, 'rgba(14,10,8,0)');
       g.fillStyle = grd; g.fillRect(x - r, y - r, r * 2, r * 2);
@@ -1079,12 +1080,12 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#6a3a22'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#a0521e', '#3a2014', '#7a6a5a', '#c06a28'], 5000, [1, 6], 0.5);
     g.fillStyle = 'rgba(30,20,14,0.6)';
-    for (let i = 0; i < 16; i++) g.fillRect(Math.random() * s, Math.random() * s, 4, 4); // rebites
+    for (let i = 0; i < 16; i++) g.fillRect(localRandom() * s, localRandom() * s, 4, 4); // rebites
   }, { roughness: 0.85 }),
   // chapa ondulada enferrujada, cada faixa de um tom (remendos de várias chapas)
   corrugated_rust: () => tex(256, 2.4, (g, s) => {
     const tones = ['#5a4030', '#6a3a26', '#4a4440', '#7a5030', '#3e3a36'];
-    for (let x = 0; x < s; x += 64) { g.fillStyle = tones[Math.floor(Math.random() * tones.length)]; g.fillRect(x, 0, 64, s); }
+    for (let x = 0; x < s; x += 64) { g.fillStyle = tones[Math.floor(localRandom() * tones.length)]; g.fillRect(x, 0, 64, s); }
     for (let x = 0; x < s; x += 10) { g.fillStyle = 'rgba(255,255,255,0.07)'; g.fillRect(x, 0, 4, s); g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x + 6, 0, 3, s); }
     noise(g, s, ['#a0521e', '#2a1a10'], 2500, [1, 6], 0.45);
     const grd = g.createLinearGradient(0, s, 0, 0); // escorrido de ferrugem de baixo para cima
@@ -1160,13 +1161,13 @@ export const ARENA_TEXTURES = {
     noise(g, s, ['#b09060', '#d8bc8c', '#a8885a', '#e0c8a0'], 14000, [1, 4], 0.4);
     for (let i = 0; i < 40; i++) { // marcas de pneu e de pisada
       g.strokeStyle = `rgba(120,90,60,${rnd(0.08, 0.2)})`; g.lineWidth = rnd(2, 6);
-      g.beginPath(); const y = Math.random() * s; g.moveTo(0, y); g.bezierCurveTo(s * 0.3, y + rnd(-40, 40), s * 0.6, y + rnd(-40, 40), s, y + rnd(-30, 30)); g.stroke();
+      g.beginPath(); const y = localRandom() * s; g.moveTo(0, y); g.bezierCurveTo(s * 0.3, y + rnd(-40, 40), s * 0.6, y + rnd(-40, 40), s, y + rnd(-30, 30)); g.stroke();
     }
     noise(g, s, ['#7a6a4a', '#f0e0c0'], 800, [2, 4], 0.5); // pedrinhas
   }, { roughness: 1 }),
   sandstone: () => tex(512, 8, (g, s) => {
     g.fillStyle = '#b48a62'; g.fillRect(0, 0, s, s);
-    for (let y = 0; y < s; y += rnd(10, 30)) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '230,190,140' : '120,80,50'},${rnd(0.15, 0.35)})`; g.fillRect(0, y, s, rnd(3, 12)); }
+    for (let y = 0; y < s; y += rnd(10, 30)) { g.fillStyle = `rgba(${localRandom() < 0.5 ? '230,190,140' : '120,80,50'},${rnd(0.15, 0.35)})`; g.fillRect(0, y, s, rnd(3, 12)); }
     noise(g, s, ['#8a6448', '#d0a880'], 8000, [1, 5], 0.35);
   }, { roughness: 1 }),
   sandstone_dark: () => tex(512, 8, (g, s) => {
@@ -1197,7 +1198,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#8a2a1e'; g.fillRect(0, 0, s, s);
     g.fillStyle = '#e0b030';
     for (let i = 0; i < 18; i++) {
-      const x = Math.random() * s, y = Math.random() * s, r = rnd(5, 9);
+      const x = localRandom() * s, y = localRandom() * s, r = rnd(5, 9);
       g.beginPath();
       for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.sin(a) * rr, y - Math.cos(a) * rr); }
       g.fill();
@@ -1208,7 +1209,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#5a2a20'; g.fillRect(0, 0, s, s);
     const bh = 16, bw = 48;
     for (let y = 0, row = 0; y < s; y += bh, row++) for (let x = -(row % 2) * bw / 2; x < s; x += bw) {
-      g.fillStyle = ['#8a3a2a', '#7a3424', '#9a4632', '#6a3022'][Math.floor(Math.random() * 4)]; g.fillRect(x + 1, y + 1, bw - 2, bh - 2);
+      g.fillStyle = ['#8a3a2a', '#7a3424', '#9a4632', '#6a3022'][Math.floor(localRandom() * 4)]; g.fillRect(x + 1, y + 1, bw - 2, bh - 2);
     }
     noise(g, s, ['#3a1a10', '#b06a50'], 2000, [1, 3], 0.35);
   }, { roughness: 0.9 }),
@@ -1247,7 +1248,7 @@ export const ARENA_TEXTURES = {
   }, { roughness: 0.8 }),
   dead_wood: () => tex(256, 1.5, (g, s) => {
     g.fillStyle = '#4a4038'; g.fillRect(0, 0, s, s);
-    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${Math.random() < 0.5 ? '30,24,20' : '110,100,90'},${rnd(0.2, 0.45)})`; g.lineWidth = rnd(1, 2.5); const x = rnd(0, s); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rnd(-6, 6), s * 0.3, x + rnd(-6, 6), s * 0.7, x + rnd(-4, 4), s); g.stroke(); }
+    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(${localRandom() < 0.5 ? '30,24,20' : '110,100,90'},${rnd(0.2, 0.45)})`; g.lineWidth = rnd(1, 2.5); const x = rnd(0, s); g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + rnd(-6, 6), s * 0.3, x + rnd(-6, 6), s * 0.7, x + rnd(-4, 4), s); g.stroke(); }
   }, { roughness: 0.95 }),
   barrel_wood: () => planks('#5a3a24', '#2e1e12', 0.9),
 
@@ -1257,7 +1258,7 @@ export const ARENA_TEXTURES = {
     g.fillStyle = '#3e5030'; g.fillRect(0, 0, s, s);
     noise(g, s, ['#2e4024', '#4a5e36', '#566a3e', '#34442a'], 7000, [1, 3], 0.55);
     g.strokeStyle = 'rgba(26,40,18,0.5)';
-    for (let i = 0; i < 700; i++) { const x = Math.random() * s, y = Math.random() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 8)); g.stroke(); }
+    for (let i = 0; i < 700; i++) { const x = localRandom() * s, y = localRandom() * s; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 8)); g.stroke(); }
     for (let i = 0; i < 30; i++) { g.fillStyle = 'rgba(70,58,40,0.35)'; g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(6, 16), rnd(4, 10), rnd(0, 3), 0, Math.PI * 2); g.fill(); } // terra aparecendo
   }, { roughness: 1 }),
   // a lama batida da praça: terra molhada, marcas de roda e de pé, pedrinhas
@@ -1407,7 +1408,7 @@ function planks(paint, wood, meters) {
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, i * h, s, 2);
     }
     g.fillStyle = wood;
-    for (let i = 0; i < 26; i++) { g.globalAlpha = rnd(0.4, 0.9); g.fillRect(Math.random() * s, Math.floor(Math.random() * n) * h + rnd(2, h - 6), rnd(6, 40), rnd(2, 6)); }
+    for (let i = 0; i < 26; i++) { g.globalAlpha = rnd(0.4, 0.9); g.fillRect(localRandom() * s, Math.floor(localRandom() * n) * h + rnd(2, h - 6), rnd(6, 40), rnd(2, 6)); }
     g.globalAlpha = 1;
     noise(g, s, ['rgba(255,255,255,0.5)', 'rgba(0,0,0,0.5)'], 1500, [1, 3], 0.3);
   }, { roughness: 0.85 });
@@ -1498,7 +1499,7 @@ function persian(g, s, field, dark, gold) {
 function woodGrain(g, s, [R, G, B]) {
   g.fillStyle = `rgb(${R},${G},${B})`; g.fillRect(0, 0, s, s);
   for (let y = 0; y < s; y += 3) {
-    const k = 0.85 + Math.random() * 0.25;
+    const k = 0.85 + localRandom() * 0.25;
     g.fillStyle = `rgba(${R * k | 0},${G * k | 0},${B * k | 0},0.6)`;
     g.beginPath(); g.moveTo(0, y);
     for (let x = 0; x <= s; x += 32) g.lineTo(x, y + Math.sin(x / 40 + y) * 1.5);

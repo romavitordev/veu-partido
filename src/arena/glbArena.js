@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { loadGLBRetry, forgetGLB } from '../models/glbRig.js';
 import { ARENA_TEXTURES } from './arenaTextures.js';
@@ -314,11 +315,11 @@ export function createGLBArena(cfg) {
           o.material = Array.isArray(o.material) ? o.material.map((m) => m.clone()) : o.material.clone();
           occluders.push(o);
         }
-        if (n.startsWith('FLICKER_')) flicker.push({ o, base: (Array.isArray(o.material) ? o.material[0] : o.material).emissiveIntensity || 1, seed: Math.random() * 10 });
-        if (n.startsWith('SPIN_')) spin.push({ o, speed: (0.05 + Math.random() * 0.06) * (spin.length % 2 ? -1 : 1) });
+        if (n.startsWith('FLICKER_')) flicker.push({ o, base: (Array.isArray(o.material) ? o.material[0] : o.material).emissiveIntensity || 1, seed: localRandom() * 10 });
+        if (n.startsWith('SPIN_')) spin.push({ o, speed: (0.05 + localRandom() * 0.06) * (spin.length % 2 ? -1 : 1) });
         if (n.startsWith('SWAY_') && !swaySeen.has(node)) {
           swaySeen.add(node);
-          sway.push({ o: node, rot: node.rotation.clone(), seed: Math.random() * 10 });
+          sway.push({ o: node, rot: node.rotation.clone(), seed: localRandom() * 10 });
         }
       });
       for (const o of remove) o.parent && o.parent.remove(o);
@@ -378,7 +379,7 @@ export function createGLBArena(cfg) {
         for (let i = 0; i < n; i++) {
           const light = new THREE.PointLight(0xffffff, 0, 10, 2);
           group.add(light);
-          lightPool.lights.push({ light, spot: null, seed: Math.random() * 10 });
+          lightPool.lights.push({ light, spot: null, seed: localRandom() * 10 });
         }
         lightPool.clock = 0;
       }
@@ -390,7 +391,7 @@ export function createGLBArena(cfg) {
         else if (L.type === 'point') {
           light = new THREE.PointLight(L.color, L.intensity, L.distance ?? 15, L.decay ?? 2);
           light.position.set(...L.pos);
-          if (L.flicker) flicker.push({ light, base: L.intensity, seed: Math.random() * 10 });
+          if (L.flicker) flicker.push({ light, base: L.intensity, seed: localRandom() * 10 });
         } else if (L.type === 'dir') {
           light = new THREE.DirectionalLight(L.color, L.intensity);
           light.position.set(...L.pos);
@@ -533,21 +534,21 @@ export function makeMist(group, o) {
   const puffs = [];
   const add = (n, place, size, opacity) => {
     for (let i = 0; i < n; i++) {
-      const mat = new THREE.SpriteMaterial({ map: tex, color: o.color, transparent: true, opacity: opacity * (0.6 + Math.random() * 0.4), depthWrite: false, fog: true });
+      const mat = new THREE.SpriteMaterial({ map: tex, color: o.color, transparent: true, opacity: opacity * (0.6 + localRandom() * 0.4), depthWrite: false, fog: true });
       const sp = new THREE.Sprite(mat);
       const p = place(i, n);
-      sp.scale.setScalar(size * (0.7 + Math.random() * 0.6));
+      sp.scale.setScalar(size * (0.7 + localRandom() * 0.6));
       sp.raycast = () => {};
       sp.renderOrder = 2;
       group.add(sp);
-      puffs.push({ sp, ...p, phase: Math.random() * Math.PI * 2 });
+      puffs.push({ sp, ...p, phase: localRandom() * Math.PI * 2 });
     }
   };
   const c = o.center ?? [0, 0];
   // anel baixo pela praça (não fica em cima da luta: começa a alguns metros do centro)
-  add(o.count ?? 36, (i, n) => ({ cx: c[0], cz: c[1], r: (o.inner ?? 7) + Math.random() * ((o.radius ?? 20) - (o.inner ?? 7)), a: (i / n) * Math.PI * 2 + Math.random() * 0.4, y: 0.4 + Math.random() * (o.height ?? 2.2), spin: (o.swirl ?? 0.03) * (0.7 + Math.random() * 0.6) }), o.size ?? 7, o.opacity ?? 0.35);
+  add(o.count ?? 36, (i, n) => ({ cx: c[0], cz: c[1], r: (o.inner ?? 7) + localRandom() * ((o.radius ?? 20) - (o.inner ?? 7)), a: (i / n) * Math.PI * 2 + localRandom() * 0.4, y: 0.4 + localRandom() * (o.height ?? 2.2), spin: (o.swirl ?? 0.03) * (0.7 + localRandom() * 0.6) }), o.size ?? 7, o.opacity ?? 0.35);
   for (const b of o.banks || []) {
-    add(b.count ?? 14, () => ({ cx: b.at[0], cz: b.at[1], r: Math.random() * (b.radius ?? 8), a: Math.random() * Math.PI * 2, y: (b.y ?? 2) + Math.random() * (b.height ?? 4), spin: (o.swirl ?? 0.03) * 2.5 }), b.size ?? 10, b.opacity ?? 0.5);
+    add(b.count ?? 14, () => ({ cx: b.at[0], cz: b.at[1], r: localRandom() * (b.radius ?? 8), a: localRandom() * Math.PI * 2, y: (b.y ?? 2) + localRandom() * (b.height ?? 4), spin: (o.swirl ?? 0.03) * 2.5 }), b.size ?? 10, b.opacity ?? 0.5);
   }
   let t = 0;
   const place = (p) => {
@@ -602,12 +603,12 @@ export function makeParticles(group, o) {
   const vel = new Float32Array(n * 3);
   const A = o.area ?? 40;
   for (let i = 0; i < n; i++) {
-    pos[i * 3] = (Math.random() - 0.5) * A + (o.center?.[0] ?? 0);
-    pos[i * 3 + 1] = Math.random() * (o.height ?? 8);
-    pos[i * 3 + 2] = (Math.random() - 0.5) * A + (o.center?.[2] ?? 0);
-    vel[i * 3] = (Math.random() - 0.5) * (o.drift ?? 0.4);
-    vel[i * 3 + 1] = (o.rise ?? 0.2) * (0.5 + Math.random());
-    vel[i * 3 + 2] = (Math.random() - 0.5) * (o.drift ?? 0.4);
+    pos[i * 3] = (localRandom() - 0.5) * A + (o.center?.[0] ?? 0);
+    pos[i * 3 + 1] = localRandom() * (o.height ?? 8);
+    pos[i * 3 + 2] = (localRandom() - 0.5) * A + (o.center?.[2] ?? 0);
+    vel[i * 3] = (localRandom() - 0.5) * (o.drift ?? 0.4);
+    vel[i * 3 + 1] = (o.rise ?? 0.2) * (0.5 + localRandom());
+    vel[i * 3 + 2] = (localRandom() - 0.5) * (o.drift ?? 0.4);
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -659,13 +660,13 @@ export function makeStars(group, o) {
   const pos = new Float32Array(n * 3);
   const col = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const el = Math.asin(0.08 + Math.random() * 0.92); // só acima do horizonte
+    const a = localRandom() * Math.PI * 2;
+    const el = Math.asin(0.08 + localRandom() * 0.92); // só acima do horizonte
     pos[i * 3] = Math.cos(el) * Math.sin(a) * R;
     pos[i * 3 + 1] = Math.sin(el) * R;
     pos[i * 3 + 2] = Math.cos(el) * Math.cos(a) * R;
-    const b = 0.45 + Math.random() * 0.55;
-    const blue = Math.random() < 0.3;
+    const b = 0.45 + localRandom() * 0.55;
+    const blue = localRandom() < 0.3;
     col[i * 3] = b * (blue ? 0.75 : 1);
     col[i * 3 + 1] = b * (blue ? 0.85 : 1);
     col[i * 3 + 2] = b;
@@ -697,14 +698,14 @@ function makeFire(group, o) {
     const count = Math.round(count0 * mult);
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: op * fade, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
     for (let i = 0; i < count; i++) {
-      const m = new THREE.Mesh(new THREE.ConeGeometry(r * s * (0.7 + Math.random() * 0.5), h * s * (0.7 + Math.random() * 0.6), 7, 1, true), mat);
-      const a = (i / count) * Math.PI * 2 + Math.random();
-      const d = r * s * spread * Math.random();
+      const m = new THREE.Mesh(new THREE.ConeGeometry(r * s * (0.7 + localRandom() * 0.5), h * s * (0.7 + localRandom() * 0.6), 7, 1, true), mat);
+      const a = (i / count) * Math.PI * 2 + localRandom();
+      const d = r * s * spread * localRandom();
       m.position.set(Math.cos(a) * d, 0, Math.sin(a) * d);
       m.geometry.translate(0, (h * s) / 2, 0);
       m.raycast = () => {};
       root.add(m);
-      tongues.push({ m, seed: Math.random() * 10, base: m.position.clone() });
+      tongues.push({ m, seed: localRandom() * 10, base: m.position.clone() });
     }
   }
   const glow = new THREE.Mesh(new THREE.SphereGeometry(0.45 * s, 10, 8), new THREE.MeshBasicMaterial({ color: col[3], transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));

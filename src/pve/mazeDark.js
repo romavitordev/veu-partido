@@ -2,6 +2,7 @@
 // labirinto, tem que dar medo"): por cima da vista de cima dos Becos, a tela fica preta fora de um círculo de luz em
 // volta de cada jogador. A luz respira e às vezes tremula (como lanterna fraca); com bicho perto ela encolhe.
 // Só desenho (DOM por cima do canvas): não mexe na simulação. Na tela dividida, um círculo em cada metade.
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { SETTINGS } from '../config/settings.js';
 
@@ -14,7 +15,7 @@ export class MazeDark {
     this.els = [];
     this.t = 0;
     this.flick = 0;
-    this.flickT = 2 + Math.random() * 4;
+    this.flickT = 2 + localRandom() * 4;
     this.near = [0, 0];
   }
 
@@ -38,7 +39,7 @@ export class MazeDark {
     // fotossensibilidade (o seguro é até 3 por segundo). Agora é UMA queda suave da luz (≈0,5 s, sobe de volta),
     // e com "Efeitos de tela reduzidos" ela não acontece
     this.flickT -= dt;
-    if (this.flickT <= 0) { this.flick = FLICK; this.flickT = 3 + Math.random() * 6; }
+    if (this.flickT <= 0) { this.flick = FLICK; this.flickT = 3 + localRandom() * 6; }
     this.flick = Math.max(0, this.flick - dt);
     const blink = this.flick > 0 && !SETTINGS.reduceFx ? 1 - 0.4 * Math.sin(Math.PI * (1 - this.flick / FLICK)) : 1;
     const breath = 1 + Math.sin(this.t * 1.7) * 0.035;

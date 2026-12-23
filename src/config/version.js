@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.13.0';
+export const VERSION = '7.13.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.13.1',
+    date: '2026-12-23',
+    title: "Lado a Lado",
+    items: [
+      "COOP ONLINE EM SINCRONIA: Som, efeitos e idioma diferentes em cada computador podiam separar as duas partidas. Corrigido.",
+      "O 2º JOGADOR ENXERGA: No online, a luz e as conversas agora acompanham o 2º jogador, que andava no escuro longe do parceiro.",
+      "O FINAL DA CAVERNA: Se quem leva o Símbolo morre de vez, a marca passa para o parceiro e a fuga continua.",
+      "CURA NO COOP: Pegar uma cura com o 2º jogador não dá mais erro.",
+      "MIRA: No online, a tela mostra só o aviso da sua própria mira.",
+    ],
+  },
   {
     v: '7.13.0',
     date: '2026-12-23',

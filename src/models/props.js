@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { glowMat, toon } from './rig.js';
 import { MATERIAL_TEXTURES } from './textures.js';
@@ -443,7 +444,7 @@ function tickWatch(watch, crazy) {
     const now = performance.now();
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (crazy && Math.random() < 0.02) speed = (Math.random() - 0.3) * 30;
+    if (crazy && localRandom() < 0.02) speed = (localRandom() - 0.3) * 30;
     const [m, h] = watch.userData.hands;
     m.rotation.z -= dt * (crazy ? speed : 0.6);
     h.rotation.z -= dt * (crazy ? speed * 0.4 : 0.05);
@@ -883,9 +884,9 @@ function colossoHelmet() {
   // riscos fundos no cobre
   for (let i = 0; i < 7; i++) {
     const sc = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.16, 0.006), dark);
-    const a = Math.random() * Math.PI * 2;
-    sc.position.set(Math.sin(a) * 0.268, 0.05 + Math.random() * 0.1, Math.cos(a) * 0.268);
-    sc.rotation.set(0.3, a, Math.random() - 0.5);
+    const a = localRandom() * Math.PI * 2;
+    sc.position.set(Math.sin(a) * 0.268, 0.05 + localRandom() * 0.1, Math.cos(a) * 0.268);
+    sc.rotation.set(0.3, a, localRandom() - 0.5);
     g.add(sc);
   }
   const visor = (r, pos, rotY) => {

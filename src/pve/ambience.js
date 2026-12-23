@@ -5,6 +5,7 @@
 //  · as FRESTAS que espiam (pedido do dono, 2026-11-05: nada de olhos fixos nas paredes): uma fresta se abre numa
 //    parede à frente de quem avança, os olhos amarelos espiam de dentro e acompanham o jogador, e ela fecha e some
 //    para abrir em outro lugar — o monstro seguindo o jogador por dentro das paredes.
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 const v1 = new THREE.Vector3();
@@ -18,7 +19,7 @@ export class MansionAmbience {
   constructor(dungeon) {
     this.d = dungeon;
     this.w = dungeon.world;
-    this.next = 6 + Math.random() * 5;
+    this.next = 6 + localRandom() * 5;
     this.beat = 0;
     this.flickerT = 0;
     this.buildPeeks();
@@ -54,12 +55,12 @@ export class MansionAmbience {
       crack.add(edge, new THREE.Mesh(slit, dark));
       g.add(crack);
       const eyes = [];
-      const n = Math.random() < 0.4 ? 2 : 1;
+      const n = localRandom() < 0.4 ? 2 : 1;
       for (let k = 0; k < n; k++) {
         const look = new THREE.Group();
-        look.position.set(0, (n > 1 ? (k ? -0.14 : 0.12) : 0.05) + (Math.random() - 0.5) * 0.08, -0.03);
+        look.position.set(0, (n > 1 ? (k ? -0.14 : 0.12) : 0.05) + (localRandom() - 0.5) * 0.08, -0.03);
         look.add(new THREE.Mesh(ball, yellow));
-        const np = Math.random() < 0.35 ? 2 : 1; // as pupilas que se multiplicam
+        const np = localRandom() < 0.35 ? 2 : 1; // as pupilas que se multiplicam
         for (let q = 0; q < np; q++) {
           const pu = new THREE.Mesh(pupil, black);
           pu.scale.z = 0.4;
@@ -85,13 +86,13 @@ export class MansionAmbience {
     let fz = 0;
     if (sp > 0.5) { fx = p.vel.x / sp; fz = p.vel.z / sp; } else { const y = this.w.cameraRig.yaw; fx = -Math.sin(y); fz = -Math.cos(y); }
     for (let tries = 0; tries < 6; tries++) {
-      const ahead = PEEK.ahead[0] + Math.random() * (PEEK.ahead[1] - PEEK.ahead[0]);
+      const ahead = PEEK.ahead[0] + localRandom() * (PEEK.ahead[1] - PEEK.ahead[0]);
       const ox = p.pos.x + fx * ahead;
       const oz = p.pos.z + fz * ahead;
       if (arena.bounds && !arena.bounds.rects.some((r) => ox > r.minX && ox < r.maxX && oz > r.minZ && oz < r.maxZ)) continue;
-      const y = 0.9 + Math.random() * 1.1;
+      const y = 0.9 + localRandom() * 1.1;
       // de lado (perpendicular ao avanço), para uma das paredes
-      const s = Math.random() < 0.5 ? 1 : -1;
+      const s = localRandom() < 0.5 ? 1 : -1;
       const dir = v1.set(-fz * s, 0, fx * s).normalize();
       ray.set(new THREE.Vector3(ox, y, oz), dir);
       ray.far = 9;
@@ -112,18 +113,18 @@ export class MansionAmbience {
     const quiet = d.bossIntro || d.phase === 'exit' || d.phase === 'dead' || (d.encounter && d.encounter.boss && !d.encounter.done);
     this.peekT -= dt * (fighting ? PEEK.fightSlow : 1);
     if (!quiet && this.peekT <= 0 && this.peeks.length < PEEK.maxActive) {
-      this.peekT = PEEK.every[0] + Math.random() * (PEEK.every[1] - PEEK.every[0]);
+      this.peekT = PEEK.every[0] + localRandom() * (PEEK.every[1] - PEEK.every[0]);
       const at = this.findWall();
       if (at) {
         const k = this.mk();
         k.g.position.copy(at.point);
         k.g.lookAt(v1.copy(at.point).add(at.normal)); // a face (+z local) sai da parede
-        k.g.scale.setScalar(0.9 + Math.random() * 0.5);
-        k.life = PEEK.life[0] + Math.random() * (PEEK.life[1] - PEEK.life[0]);
+        k.g.scale.setScalar(0.9 + localRandom() * 0.5);
+        k.life = PEEK.life[0] + localRandom() * (PEEK.life[1] - PEEK.life[0]);
         this.group.add(k.g);
         this.peeks.push(k);
-        this.w.audio.play('creak', { volume: 0.25, pitch: 1.3 + Math.random() * 0.3 });
-        if (Math.random() < 0.6) this.w.audio.play('whisper', { volume: 0.3, pitch: 0.8 + Math.random() * 0.4 });
+        this.w.audio.play('creak', { volume: 0.25, pitch: 1.3 + localRandom() * 0.3 });
+        if (localRandom() < 0.6) this.w.audio.play('whisper', { volume: 0.3, pitch: 0.8 + localRandom() * 0.4 });
       }
     }
     const t = this.w.time;
@@ -168,17 +169,17 @@ export class MansionAmbience {
     const fighting = d.encounter && !d.encounter.done;
     this.next -= dt * (fighting ? 0.4 : 1);
     if (this.next > 0) return;
-    this.next = 7 + Math.random() * 9;
-    let r = Math.random() * EVENTS.reduce((s, x) => s + x[1], 0);
+    this.next = 7 + localRandom() * 9;
+    let r = localRandom() * EVENTS.reduce((s, x) => s + x[1], 0);
     let ev = EVENTS[0][0];
     for (const [k, wgt] of EVENTS) { r -= wgt; if (r <= 0) { ev = k; break; } }
     if (ev === 'flicker') {
-      this.flickerT = 0.5 + Math.random() * 0.8;
+      this.flickerT = 0.5 + localRandom() * 0.8;
       w.audio.play('buzz', { volume: 0.8 });
-    } else if (ev === 'knock') w.audio.play('knock', { volume: 0.35 + Math.random() * 0.3, pitch: 0.8 + Math.random() * 0.3, count: 2 + Math.floor(Math.random() * 3) });
-    else if (ev === 'steps') w.audio.play('steps', { volume: 0.5, count: 3 + Math.floor(Math.random() * 4) });
-    else if (ev === 'whisper') w.audio.play('whisper', { volume: 0.6, pitch: 0.7 + Math.random() * 0.5 });
-    else w.audio.play('creak', { volume: 0.5, pitch: 0.5 + Math.random() * 0.4 });
+    } else if (ev === 'knock') w.audio.play('knock', { volume: 0.35 + localRandom() * 0.3, pitch: 0.8 + localRandom() * 0.3, count: 2 + Math.floor(localRandom() * 3) });
+    else if (ev === 'steps') w.audio.play('steps', { volume: 0.5, count: 3 + Math.floor(localRandom() * 4) });
+    else if (ev === 'whisper') w.audio.play('whisper', { volume: 0.6, pitch: 0.7 + localRandom() * 0.5 });
+    else w.audio.play('creak', { volume: 0.5, pitch: 0.5 + localRandom() * 0.4 });
   }
 
   dispose() {

@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
-import { tPhrase } from '../i18n/index.js';
+import { t, tPhrase } from '../i18n/index.js';
 import { resolveBody } from '../combat/positioning.js';
 import { MinasCutscene, orbitShot as orbit, warnK } from './minasFights.js';
 import { bossRage, caveRage, enrage } from './minas.js';
@@ -510,6 +510,7 @@ export class DeusFight extends BossFight {
 
   // ELE ANDA ATRÁS DO PORTADOR: devagar, sempre; o tempo é que pula
   chase(dt) {
+    this.passMark();
     const act = this.act, B = this.boss, G = this.guide, C = act.carrier(), X = DEUS;
     B.frozen = true;
     const cp = C.pos;
@@ -562,6 +563,17 @@ export class DeusFight extends BossFight {
     B.yaw = G.yaw = Math.atan2(dx, dz);
     G.pos.set(B.pos.x, 0, B.pos.z);
     this.play('dm_walk');
+  }
+
+  // quem levava o Símbolo morreu de vez (o caixão): a marca passa para o parceiro. Sem isto ninguém mais podia pegar o
+  // detonador e a fase não acabava
+  passMark() {
+    const d = this.d, C = this.act.carrier(), mate = d.players.find((p) => p !== C);
+    if (!C.coffin || !mate || mate.coffin || this.grab) return;
+    d.run.simbolo = mate === d.players[0] ? 'p1' : 'p2';
+    d.simboloName = mate.def.name;
+    d.bearer = mate === d.players[0] ? 0 : 1; // quem fala como 'bearer'
+    d.hud.callout(t('simb.done', { name: mate.def.name }), '#b48aff');
   }
 
   startGrab() {

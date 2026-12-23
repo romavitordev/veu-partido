@@ -59,6 +59,21 @@ function bakePlugin() {
   };
 }
 
+// O IDENTIFICADOR DO THREE FORA DO SORTEIO DA PARTIDA: cada Object3D, geometria e material novo gasta 4 Math.random só no
+// uuid. Na partida online o Math.random é o da simulação, igual nos dois computadores (main.js netPump), e bastava um deles
+// criar um objeto a mais (gráficos leves, sangue desligado, som) para tudo que é sorteado separar. O Three passa a usar o
+// sorteio guardado na abertura. Se uma versão nova dele mudar a função, o build para aqui em vez de voltar o defeito calado.
+const THREE_CORE = /[\\/]three[\\/]build[\\/]three\.core\.js$/;
+function threeUuid(code) {
+  const at = code.indexOf('function generateUUID()');
+  const end = code.indexOf('return uuid', at);
+  const body = code.slice(at, end);
+  if (at < 0 || body.split('Math.random()').length !== 5) throw new Error('three: generateUUID mudou; rever threeUuid no vite.config.js');
+  return `const _uuidRandom = Math.random;\n${code.slice(0, at)}${body.replaceAll('Math.random()', '_uuidRandom()')}${code.slice(end)}`;
+}
+const threeUuidBuild = () => ({ name: 'three-uuid', apply: 'build', enforce: 'pre', transform: (code, id) => (THREE_CORE.test(id.split('?')[0]) ? { code: threeUuid(code), map: null } : null) });
+const threeUuidDev = { name: 'three-uuid', setup(b) { b.onLoad({ filter: THREE_CORE }, (o) => ({ contents: threeUuid(readFileSync(o.path, 'utf8')), loader: 'js' })); } };
+
 const PKG = JSON.parse(readFileSync(resolve(import.meta.dirname, 'package.json'), 'utf8'));
 
 // APP INSTALÁVEL (PWA): grava o sw.js no build a partir de src/sw-template.js, com a versão do jogo e a lista da "casca"
@@ -121,7 +136,8 @@ export default defineConfig({
   // APP_BASE: os apps instalados (PC/Electron e Android/Capacitor) servem o jogo na raiz, mesmo quando o build roda no
   // GitHub Actions (o workflow de release passa APP_BASE=/)
   base: process.env.APP_BASE || (process.env.GITHUB_ACTIONS ? '/veu-partido/' : '/'),
-  plugins: [bakePlugin(), aiLearnedPlugin(), noChunkCycles(), pwaPlugin()],
+  plugins: [bakePlugin(), aiLearnedPlugin(), noChunkCycles(), pwaPlugin(), threeUuidBuild()],
+  optimizeDeps: { esbuildOptions: { plugins: [threeUuidDev] } },
   // gravar o aprendizado não pode recarregar a página no meio da luta
   server: { watch: { ignored: ['**/public/ai/**', '**/assets_src/**'] } },
   build: {
@@ -147,7 +163,7 @@ export default defineConfig({
           if (/[\/]src[\/]config[\/]dialogues\.js/.test(id)) return 'textos';
           if (/[\/]src[\/]i18n[\/]/.test(id)) return 'idiomas';
           // a base que todos usam (constantes, opções): sem lugar fixo ela caía dentro de um dos grupos e fechava um círculo
-          if (/[\/]src[\/]config[\/](shared|settings|controls)\.js/.test(id)) return 'base';
+          if (/[\/]src[\/]config[\/](shared|settings|controls)\.js/.test(id) || /localRandom\.js/.test(id)) return 'base';
           return undefined;
         },
       },

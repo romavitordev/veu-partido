@@ -1016,5 +1016,5 @@ export function createPveFlow(ctx) {
   // online: os bloqueados de cada lado (P1 pelos dados do anfitrião, P2 pelos do convidado)
   const lockedChars = () => (online() ? [lockedMap(net.data[0], ROSTER), lockedMap(net.data[1], ROSTER)] : lockedMap(data, ROSTER));
 
-  return { toHub, toPhase, toDifficulty, toEntry, toPlayers, onlineRoom, beginOnline, selectBack, onSelect, update, quit, startDungeon, lockedChars, get data() { return data; }, arenaName: () => ARENAS[(DUNGEONS[attempt()?.dungeon] || DUNGEONS.espreitador).arena]?.name };
+  return { toHub, toPhase, toDifficulty, toEntry, toPlayers, onlineRoom, beginOnline, selectBack, onSelect, update, quit, startDungeon, beginPhase, lockedChars, get data() { return data; }, arenaName: () => ARENAS[(DUNGEONS[attempt()?.dungeon] || DUNGEONS.espreitador).arena]?.name };
 }

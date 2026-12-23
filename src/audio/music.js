@@ -11,6 +11,7 @@
 // Durante falas, especiais e a apresentação do chefe a música ABAIXA (~ −8 dB, "ducking") e volta depois.
 // Harmonia: Ré menor, com a segunda menor (Mi♭, frígio) para a tensão. Progressão de 4 compassos: Ré · Ré · Si♭ · Lá.
 // Agendamento com antecedência (o relógio do AudioContext, não o setInterval), como o "A Tale of Two Clocks".
+import { localRandom } from '../core/localRandom.js';
 
 const BPM = 92;
 const STEP = 60 / BPM / 4; // semicolcheia (s)
@@ -174,7 +175,7 @@ export class Music {
       b.frequency.setTargetAtTime(f * 1.5, t, 0.4);
       sub.frequency.setTargetAtTime(f, t, 0.4);
     }
-    if (L.bell > 0.01 && i % 8 === 0 && Math.random() < 0.4) this.bell(root + 24 + SCALE[Math.floor(Math.random() * SCALE.length)], t);
+    if (L.bell > 0.01 && i % 8 === 0 && localRandom() < 0.4) this.bell(root + 24 + SCALE[Math.floor(localRandom() * SCALE.length)], t);
     if (L.pulse > 0.01 && i % 2 === 0) {
       const PAT = [0, 0, 0, 1, 0, 0, 3, 1]; // a segunda menor e a terça puxam para a tensão
       this.bass(root + PAT[i / 2], t, i === 0 ? 1 : 0.7);
@@ -257,7 +258,7 @@ export class Music {
     const g = ctx.createGain();
     this.env(g, t, peak, 0.002, dur);
     n.connect(f).connect(g).connect(dest);
-    n.start(t, Math.random() * 1.2);
+    n.start(t, localRandom() * 1.2);
     n.stop(t + dur + 0.05);
   }
 

@@ -2,6 +2,7 @@
 // Sertão, a música CORTA (o nível "hush" de audio/music.js): sobra o vento da caatinga e, na trilha por onde ele vai
 // subir, umas MOITAS secas que balançam cada vez mais forte até ele sair. Quando a onda final começa, as moitas estouram
 // em folhas e somem. Só desenho e som: não mexe na simulação (as moitas não colidem).
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { SETTINGS } from '../config/settings.js';
 
@@ -20,13 +21,13 @@ export class SertaoHush {
     const geo = new THREE.IcosahedronGeometry(0.75, 0);
     this.bushes = [];
     for (let i = 0; i < HUSH.bushes; i++) {
-      const a = (i / HUSH.bushes) * Math.PI * 2 + Math.random() * 0.5;
-      const r = 0.6 + Math.random() * 1.4;
+      const a = (i / HUSH.bushes) * Math.PI * 2 + localRandom() * 0.5;
+      const r = 0.6 + localRandom() * 1.4;
       const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: BUSH[i % BUSH.length], flatShading: true }));
       m.position.set(at.x + Math.cos(a) * r, 0.45, at.z + Math.sin(a) * r);
-      m.scale.set(1 + Math.random() * 0.5, 0.75 + Math.random() * 0.35, 1 + Math.random() * 0.5);
+      m.scale.set(1 + localRandom() * 0.5, 0.75 + localRandom() * 0.35, 1 + localRandom() * 0.5);
       m.userData.base = m.position.clone();
-      m.userData.ph = Math.random() * 6;
+      m.userData.ph = localRandom() * 6;
       this.g.add(m);
       this.bushes.push(m);
     }
@@ -50,8 +51,8 @@ export class SertaoHush {
     if (!this.audio) return;
     this.windT -= dt;
     if (this.windT <= 0) {
-      this.windT = HUSH.wind[0] + Math.random() * (HUSH.wind[1] - HUSH.wind[0]);
-      this.audio.play('wind', { volume: 0.7 + 0.3 * k, pitch: 0.85 + Math.random() * 0.3 });
+      this.windT = HUSH.wind[0] + localRandom() * (HUSH.wind[1] - HUSH.wind[0]);
+      this.audio.play('wind', { volume: 0.7 + 0.3 * k, pitch: 0.85 + localRandom() * 0.3 });
     }
   }
 

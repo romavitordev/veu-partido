@@ -6,6 +6,7 @@
 //     uma casa no Samhain), a borda da tela fica VERMELHA e o coração bate cada vez mais rápido.
 // Regra de acessibilidade (TODO, 2026-11-26): nada pisca mais de 3 vezes por segundo (o pulso da borda vai até 2 Hz) e,
 // com "Efeitos de tela reduzidos", não há pulso nem desbotar — só a borda parada, mais fraca.
+import { localRandom } from '../core/localRandom.js';
 import { SETTINGS } from '../config/settings.js';
 
 export const DREAD = {
@@ -59,8 +60,8 @@ export class DreadScreen {
     if (this.mad > 0.35) {
       this.whisperT -= dt;
       if (this.whisperT <= 0) {
-        this.whisperT = S.whisper[0] + Math.random() * (S.whisper[1] - S.whisper[0]);
-        this.audio.play('whisper', { volume: 0.35 + 0.45 * this.mad, pitch: 0.8 + Math.random() * 0.4 });
+        this.whisperT = S.whisper[0] + localRandom() * (S.whisper[1] - S.whisper[0]);
+        this.audio.play('whisper', { volume: 0.35 + 0.45 * this.mad, pitch: 0.8 + localRandom() * 0.4 });
       }
     }
     // o coração da pressa

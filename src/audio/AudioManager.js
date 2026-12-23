@@ -1,6 +1,7 @@
 // Sons do jogo. Cada som tem um nome. Por padrão ele é sintetizado na hora (WebAudio); se o nome estiver em
 // SOUND_FILES (src/audio/soundFiles.js, gerado por tools/import-sounds.py a partir dos pacotes CC0), um dos arquivos
 // é sorteado a cada toque, com uma pequena variação de tom. Arquivo que não carregar → volta ao som sintetizado.
+import { localRandom } from '../core/localRandom.js';
 import { SOUND_FILES } from './soundFiles.js';
 import { spatialize } from './acoustics.js';
 import { hasVoice, voiceKey, voiceUrl } from './voices.js';
@@ -81,7 +82,7 @@ export class AudioManager {
       for (let i = 0; i < len; i++) {
         const k = i / len;
         const a = Math.min(0.97, damp * (0.3 + k)); // filtro de um polo: o fim da cauda fica mais grave
-        lp = lp * a + (Math.random() * 2 - 1) * (1 - a);
+        lp = lp * a + (localRandom() * 2 - 1) * (1 - a);
         d[i] = lp * Math.exp(-6.9 * k) * (i < sr * 0.004 ? i / (sr * 0.004) : 1);
       }
     }
@@ -199,7 +200,7 @@ export class AudioManager {
     const len = Math.floor(this.ctx.sampleRate * seconds);
     const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) d[i] = localRandom() * 2 - 1;
     return buf;
   }
 
@@ -211,8 +212,8 @@ export class AudioManager {
       const src = this.ctx.createBufferSource();
       // interface: sempre o mesmo clique, sem variar o tom (menu soa consistente); golpes variam (±5%)
       const ui = UI_SOUNDS.has(name);
-      src.buffer = ui ? list[0] : list[Math.floor(Math.random() * list.length)];
-      src.playbackRate.value = (opts.pitch ?? 1) * (ui ? 1 : 0.95 + Math.random() * 0.1);
+      src.buffer = ui ? list[0] : list[Math.floor(localRandom() * list.length)];
+      src.playbackRate.value = (opts.pitch ?? 1) * (ui ? 1 : 0.95 + localRandom() * 0.1);
       const g = this.ctx.createGain();
       g.gain.value = vol;
       const ch = this.channelOf(name);
@@ -301,7 +302,7 @@ export class AudioManager {
     g.gain.exponentialRampToValueAtTime(vol, t + attack);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f).connect(g).connect(this.out || this.master);
-    src.start(t, Math.random() * 0.5);
+    src.start(t, localRandom() * 0.5);
     src.stop(t + dur + 0.05);
   }
 
@@ -363,7 +364,7 @@ const SYNTHS = {
   },
   whisper: (a, t, v, o = {}) => {
     const p = o.pitch ?? 1;
-    for (let i = 0; i < 5; i++) a.noise(t + i * 0.22 + Math.random() * 0.08, 0.2 + Math.random() * 0.15, { vol: 0.07 * v, type: 'bandpass', freq: (2400 + Math.random() * 1800) * p, q: 3, attack: 0.05 });
+    for (let i = 0; i < 5; i++) a.noise(t + i * 0.22 + localRandom() * 0.08, 0.2 + localRandom() * 0.15, { vol: 0.07 * v, type: 'bandpass', freq: (2400 + localRandom() * 1800) * p, q: 3, attack: 0.05 });
   },
   // o LATIDO do Lupi (Mia): dois "au" curtos — o tom sobe e cai rápido, com o sopro rouco por cima
   bark: (a, t, v, o = {}) => {
@@ -425,7 +426,7 @@ const SYNTHS = {
   inkPour: (a, t, v, o = {}) => {
     const p = o.pitch ?? 1;
     a.noise(t, 0.9, { vol: 0.45 * v, type: 'bandpass', freq: 420 * p, freqEnd: 180 * p, q: 3, attack: 0.05 });
-    for (let i = 0; i < 6; i++) a.tone(t + i * 0.12 + Math.random() * 0.05, 0.09, { vol: 0.12 * v, freq: (260 + Math.random() * 200) * p, freqEnd: 90 * p, type: 'sine' });
+    for (let i = 0; i < 6; i++) a.tone(t + i * 0.12 + localRandom() * 0.05, 0.09, { vol: 0.12 * v, freq: (260 + localRandom() * 200) * p, freqEnd: 90 * p, type: 'sine' });
   },
   // "Shhh..." da Jae: sopro sibilado (ruído agudo filtrado, entra devagar e some)
   shhh: (a, t, v) => {
@@ -586,7 +587,7 @@ const SYNTHS = {
   // a INTERFERÊNCIA DE SINAL das abduções do Estrangeiro: chiado de rádio picotado e um zumbido que oscila
   signalStatic: (a, t, v, o = {}) => {
     const p = o.pitch ?? 1;
-    for (let i = 0; i < 7; i++) a.noise(t + i * 0.09 + Math.random() * 0.04, 0.07, { vol: (0.16 + Math.random() * 0.12) * v, type: 'bandpass', freq: (1800 + Math.random() * 2400) * p, q: 6 });
+    for (let i = 0; i < 7; i++) a.noise(t + i * 0.09 + localRandom() * 0.04, 0.07, { vol: (0.16 + localRandom() * 0.12) * v, type: 'bandpass', freq: (1800 + localRandom() * 2400) * p, q: 6 });
     a.tone(t, 0.7, { vol: 0.07 * v, type: 'square', freq: 220 * p, freqEnd: 330 * p, attack: 0.05 });
     a.tone(t + 0.1, 0.6, { vol: 0.05 * v, type: 'square', freq: 338 * p, freqEnd: 212 * p, attack: 0.05 });
   },

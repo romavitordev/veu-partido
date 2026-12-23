@@ -3,6 +3,7 @@
 // pista de onde ele está. Só desenho e som: um canvas pequeno (esticado) no começo do #hud. A estática é ruído, não
 // clarão: o quadro de ruído troca a 12 por segundo e a opacidade sobe e desce devagar. Com "Efeitos de tela reduzidos",
 // o ruído fica parado e mais fraco.
+import { localRandom } from '../core/localRandom.js';
 import { SETTINGS } from '../config/settings.js';
 
 const W = 160;
@@ -61,7 +62,7 @@ export class TvStatic {
       const band = Math.abs(y - this.roll) < 5 ? 1.6 : 1; // a faixa de sinal
       for (let x = 0; x < W; x++) {
         const i = (y * W + x) * 4;
-        const n = Math.random() * 255 * scan * band;
+        const n = localRandom() * 255 * scan * band;
         d[i] = n * 0.9;
         d[i + 1] = n;
         d[i + 2] = n * 0.95;

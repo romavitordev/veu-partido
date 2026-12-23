@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // TORRE EM 3D (estilo Torre de Babel): um zigurate redondo de andares que afinam até o santuário do vilão no topo,
@@ -168,8 +169,8 @@ export class TowerStage {
   buildSky() {
     const pts = [];
     for (let k = 0; k < 500; k++) {
-      const a = Math.random() * Math.PI * 2;
-      const e = 0.15 + Math.random() * 1.2;
+      const a = localRandom() * Math.PI * 2;
+      const e = 0.15 + localRandom() * 1.2;
       const r = 110;
       pts.push(Math.cos(a) * Math.cos(e) * r, Math.sin(e) * r, Math.sin(a) * Math.cos(e) * r);
     }
@@ -180,7 +181,7 @@ export class TowerStage {
     this.scene.add(new THREE.Points(g, m));
     // poeira subindo em volta da torre
     const dust = [];
-    for (let k = 0; k < 160; k++) dust.push((Math.random() - 0.5) * 30, Math.random() * this.height, (Math.random() - 0.5) * 30);
+    for (let k = 0; k < 160; k++) dust.push((localRandom() - 0.5) * 30, localRandom() * this.height, (localRandom() - 0.5) * 30);
     const dg = this.geo(new THREE.BufferGeometry());
     dg.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
     const dm = new THREE.PointsMaterial({ color: this.color, size: 0.09, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false });

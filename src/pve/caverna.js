@@ -563,9 +563,9 @@ export class CavernaAct {
     if (this.stage === 'cargas') { const i = TENT.findIndex((_, k) => !this.charges.has(k)); return i < 0 ? null : this.tentItems[i].pos; }
     return null;
   }
-  target() {
+  target(from = this.d.player.pos) {
     const g = this.goal();
-    return g ? this.steer(this.d.player.pos, g) || g : null;
+    return g ? this.steer(from, g) || g : null;
   }
 
   // ------------------------------------------------------------------ interagir
@@ -899,13 +899,18 @@ export class CavernaAct {
   // sem carta de nível no meio do agarrão, da fuga ou do fim
   busy() { return !!this.hug || this.departing || (!!this.fight && this.stage !== 'ferreiro'); }
   hideMarks() { this.mark.visible = false; }
+  // a lamparina e as luzes mais próximas de quem está olhando
+  relight(p, near = true) {
+    this.A.lamp.position.set(p.x - O.x, 2.9, p.z - O.z);
+    if (near) { this.lightT = 0.3; this.A.light(p.x - O.x, p.z - O.z); }
+  }
 
   update(dt) {
     this.t += dt;
     const d = this.d;
     if (d.phase === 'dead') return;
     // o coração bate a fase inteira: mais alto e mais depressa perto dele
-    const lead = d.player.pos;
+    const lead = d.eye().p.pos; // só luz e som: cada computador usa o seu jogador
     const far = Math.min(1, Math.hypot(lead.x - O.x - HEART.x, lead.z - O.z - HEART.z) / 75);
     this.beatT -= dt;
     if (this.beatT <= 0) {
@@ -914,9 +919,8 @@ export class CavernaAct {
       this.w.audio.play('heartbeat', { volume: 0.18 + (1 - far) * 0.5, pitch: 0.8 });
     }
     if (this.fire) this.fire.intensity = 55 + Math.sin(this.t * 11) * 9 + Math.sin(this.t * 17.3) * 6;
-    this.A.lamp.position.set(lead.x - O.x, 2.9, lead.z - O.z);
     this.lightT = (this.lightT || 0) - dt;
-    if (this.lightT <= 0) { this.lightT = 0.3; this.A.light(lead.x - O.x, lead.z - O.z); }
+    this.relight(lead, this.lightT <= 0);
     this.updateFolk(dt);
     if (this.kenan) this.kenan.update(dt);
     this.updateAmbush();
@@ -924,10 +928,10 @@ export class CavernaAct {
     this.updateWave(dt);
     if (this.fight) this.fight.update(dt);
     // as cenas de chegar a cada lugar
-    const z = lead.z - O.z;
+    const walk = d.players.filter((p) => p.state !== 'ko').map((p) => p.pos.z - O.z); // qualquer um dos dois abre a cena
     const free = !d.dialogue && !d.sceneQ && !d.partSwap && !this.hug && !this.fight;
-    if (free && this.stage === 'celas' && !this.seenCells && z < 11) { this.seenCells = true; if (!this.opened.size) d.playSceneById('santo_berco_caverna_celas', () => this.say('kenan', tb('Ei! Aqui no fundo! Última porta à direita! Quem tem juízo vira as costas e vai embora!'), 6)); }
-    if (free && this.stage === 'cargas' && !this.seenHeart && z < -23.5 && !this.fighting()) {
+    if (free && this.stage === 'celas' && !this.seenCells && walk.some((z) => z < 11)) { this.seenCells = true; if (!this.opened.size) d.playSceneById('santo_berco_caverna_celas', () => this.say('kenan', tb('Ei! Aqui no fundo! Última porta à direita! Quem tem juízo vira as costas e vai embora!'), 6)); }
+    if (free && this.stage === 'cargas' && !this.seenHeart && walk.some((z) => z < -23.5) && !this.fighting()) {
       this.seenHeart = true;
       if (!this.charges.size) d.playSceneById('santo_berco_caverna_coracao', () => this.hint('Quando o anel vermelho vier pelo chão, pule por cima', 7));
     }

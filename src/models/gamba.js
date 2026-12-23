@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { toon, part } from './rig.js';
 
@@ -95,7 +96,7 @@ export function buildGamba() {
     tail.push(j);
     parent = j;
   }
-  let clock = Math.random() * 10;
+  let clock = localRandom() * 10;
   return {
     root,
     head,

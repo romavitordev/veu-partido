@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { SETTINGS } from '../config/settings.js';
 
@@ -148,7 +149,7 @@ export class WoundBlood {
     this.cursor = (this.cursor + 1) % this.n;
     this.pos[i * 3] = x; this.pos[i * 3 + 1] = y; this.pos[i * 3 + 2] = z;
     this.vel[i * 3] = vx; this.vel[i * 3 + 1] = vy; this.vel[i * 3 + 2] = vz;
-    tmpC.set(COLORS[(Math.random() * COLORS.length) | 0]);
+    tmpC.set(COLORS[(localRandom() * COLORS.length) | 0]);
     this.col[i * 3] = tmpC.r; this.col[i * 3 + 1] = tmpC.g; this.col[i * 3 + 2] = tmpC.b;
     this.size[i] = size;
     this.life[i] = life;
@@ -162,17 +163,17 @@ export class WoundBlood {
     const n = Math.round(6 + power * 10);
     const dx = dir ? dir.x : 0, dz = dir ? dir.z : 0;
     for (let i = 0; i < n; i++) {
-      const s = (1.6 + Math.random() * 2.4) * (0.7 + power * 0.35);
-      const sx = (Math.random() - 0.5) * 1.3, sz = (Math.random() - 0.5) * 1.3;
+      const s = (1.6 + localRandom() * 2.4) * (0.7 + power * 0.35);
+      const sx = (localRandom() - 0.5) * 1.3, sz = (localRandom() - 0.5) * 1.3;
       this.drop(
-        p.x + (Math.random() - 0.5) * 0.12, p.y + (Math.random() - 0.5) * 0.15, p.z + (Math.random() - 0.5) * 0.12,
-        (dx * 0.9 + sx) * s, (0.35 + Math.random() * 0.9) * s, (dz * 0.9 + sz) * s,
-        0.08 + Math.random() * 0.09 * (0.8 + power * 0.3), 1.6, i % 3 === 0 ? 1 : 0,
+        p.x + (localRandom() - 0.5) * 0.12, p.y + (localRandom() - 0.5) * 0.15, p.z + (localRandom() - 0.5) * 0.12,
+        (dx * 0.9 + sx) * s, (0.35 + localRandom() * 0.9) * s, (dz * 0.9 + sz) * s,
+        0.08 + localRandom() * 0.09 * (0.8 + power * 0.3), 1.6, i % 3 === 0 ? 1 : 0,
       );
     }
     // névoa fina de sangue no impacto (gotinhas pequenas e rápidas, não marcam o chão)
     for (let i = 0; i < 4 + power * 4; i++) {
-      this.drop(p.x, p.y, p.z, (dx + (Math.random() - 0.5) * 2) * 2.2, Math.random() * 1.6, (dz + (Math.random() - 0.5) * 2) * 2.2, 0.05, 0.35, 0);
+      this.drop(p.x, p.y, p.z, (dx + (localRandom() - 0.5) * 2) * 2.2, localRandom() * 1.6, (dz + (localRandom() - 0.5) * 2) * 2.2, 0.05, 0.35, 0);
     }
   }
 
@@ -198,7 +199,7 @@ export class WoundBlood {
     s.size = size;
     s.mesh.visible = true;
     s.mesh.position.set(x, 0.016 + this.stainCursor * 0.0002, z);
-    s.mesh.rotation.y = Math.random() * Math.PI * 2;
+    s.mesh.rotation.y = localRandom() * Math.PI * 2;
     s.mesh.scale.setScalar(size);
     s.mesh.material.opacity = 0.9;
     this.lastStain.set(x, 0, z);
@@ -220,8 +221,8 @@ export class WoundBlood {
       d.acc += dt * d.rate;
       while (d.acc >= 1) {
         d.acc -= 1;
-        this.drop(p.x + (Math.random() - 0.5) * 0.18, p.y - 0.05, p.z + (Math.random() - 0.5) * 0.18,
-          (Math.random() - 0.5) * 0.3, -0.2, (Math.random() - 0.5) * 0.3, 0.06 + Math.random() * 0.04, 2, 1);
+        this.drop(p.x + (localRandom() - 0.5) * 0.18, p.y - 0.05, p.z + (localRandom() - 0.5) * 0.18,
+          (localRandom() - 0.5) * 0.3, -0.2, (localRandom() - 0.5) * 0.3, 0.06 + localRandom() * 0.04, 2, 1);
       }
     }
     const P = this.pos, V = this.vel;
@@ -234,7 +235,7 @@ export class WoundBlood {
       P[i * 3] += V[i * 3] * dt; P[i * 3 + 1] += V[i * 3 + 1] * dt; P[i * 3 + 2] += V[i * 3 + 2] * dt;
       if (P[i * 3 + 1] <= FLOOR) {
         // tocou o chão: a gota vira mancha (só as que marcam; a névoa some)
-        if (this.stainOnLand[i]) this.stain(P[i * 3], P[i * 3 + 2], 0.12 + this.size[i] * 1.6 + Math.random() * 0.1);
+        if (this.stainOnLand[i]) this.stain(P[i * 3], P[i * 3 + 2], 0.12 + this.size[i] * 1.6 + localRandom() * 0.1);
         this.life[i] = 0;
         this.alpha[i] = 0;
         continue;

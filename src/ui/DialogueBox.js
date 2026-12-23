@@ -7,6 +7,7 @@ import { t } from '../i18n/index.js';
 import { actionLabel } from './labels.js';
 
 const CPS = 42; // letras por segundo
+const NET_TIME = 1.1; // em rede toda frase leva este tempo para se escrever: o tamanho do texto muda com o idioma de cada um
 const HOLD = 4.5; // segundos com a frase inteira antes de passar sozinha (só com { auto: true })
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -16,6 +17,8 @@ export class DialogueBox {
   // da mesma simulação)
   constructor(parent, lines, { source = 'keyboard', onLine = null, noClick = false, auto = false } = {}) {
     this.auto = auto;
+    this.net = noClick; // ver NET_TIME: quando o botão completa ou passa a frase tem de ser igual nos dois computadores
+    this.age = 0;
     this.lines = lines;
     this.i = 0;
     this.shown = 0;
@@ -46,6 +49,7 @@ export class DialogueBox {
     this.el.style.setProperty('--c', L.color || '#fff');
     this.el.querySelector('.dl-text').textContent = '';
     this.shown = 0;
+    this.age = 0;
     this.hold = HOLD;
     this.el.classList.remove('on');
     void this.el.offsetWidth;
@@ -53,10 +57,10 @@ export class DialogueBox {
     if (this.onLine) this.onLine(L);
   }
 
-  get full() { return this.shown >= this.lines[this.i].text.length; }
+  get full() { return this.net ? this.age >= NET_TIME : this.shown >= this.lines[this.i].text.length; }
 
   next() {
-    if (!this.full) { this.shown = this.lines[this.i].text.length; this.paint(); return; }
+    if (!this.full) { this.age = NET_TIME; this.shown = this.lines[this.i].text.length; this.paint(); return; }
     if (++this.i >= this.lines.length) { this.close(); return; }
     this.show();
   }
@@ -82,7 +86,8 @@ export class DialogueBox {
     if (adv) { this.next(); return this.done; }
     if (!this.full) {
       const L = this.lines[this.i]; // `time`: a gravação dura isso (as fitas), e a legenda anda junto com a voz
-      this.shown = Math.min(L.text.length, this.shown + (L.time ? L.text.length / (L.time * 0.94) : CPS) * dt);
+      this.age += dt;
+      this.shown = Math.min(L.text.length, this.shown + (this.net ? L.text.length / NET_TIME : L.time ? L.text.length / (L.time * 0.94) : CPS) * dt);
       this.paint();
     } else if (this.auto && (this.hold -= dt) <= 0) this.next();
     return this.done;

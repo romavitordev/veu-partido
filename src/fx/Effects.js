@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { FX_LIBRARY } from './library.js';
 import { WoundBlood } from './woundBlood.js';
@@ -108,8 +109,8 @@ class ParticlePool {
     this.grav[i] = grav; this.drag[i] = drag;
     this.alpha[i] = 1;
     // textura: começa num ângulo qualquer e gira devagar (a fumaça não fica repetida)
-    this.rot[i] = Math.random() * Math.PI * 2;
-    this.spin[i] = (Math.random() - 0.5) * 1.6;
+    this.rot[i] = localRandom() * Math.PI * 2;
+    this.spin[i] = (localRandom() - 0.5) * 1.6;
   }
 
   update(dt) {
@@ -170,14 +171,14 @@ export class Effects {
     const c = tmpColor.set(color);
     const pool = this.pool(kind);
     for (let i = 0; i < count; i++) {
-      let vx = (Math.random() * 2 - 1) * spread;
-      let vy = (Math.random() * 2 - 1) * spread + up;
-      let vz = (Math.random() * 2 - 1) * spread;
+      let vx = (localRandom() * 2 - 1) * spread;
+      let vy = (localRandom() * 2 - 1) * spread + up;
+      let vz = (localRandom() * 2 - 1) * spread;
       if (dir) { vx += dir.x; vy += dir.y; vz += dir.z; }
-      const s = speed * (0.4 + Math.random() * 0.6);
+      const s = speed * (0.4 + localRandom() * 0.6);
       pool.spawn(
-        pos.x + (Math.random() - 0.5) * jitter, pos.y + (Math.random() - 0.5) * jitter, pos.z + (Math.random() - 0.5) * jitter,
-        vx * s, vy * s, vz * s, c, size * (0.6 + Math.random() * 0.8), life * (0.6 + Math.random() * 0.6), gravity, drag, grow,
+        pos.x + (localRandom() - 0.5) * jitter, pos.y + (localRandom() - 0.5) * jitter, pos.z + (localRandom() - 0.5) * jitter,
+        vx * s, vy * s, vz * s, c, size * (0.6 + localRandom() * 0.8), life * (0.6 + localRandom() * 0.6), gravity, drag, grow,
       );
     }
   }
@@ -270,7 +271,7 @@ export class Effects {
   flash(pos, o = {}) {
     const { color = 0xffffff, size = 1, life = 0.08, tex = null, grow = 0, blending = THREE.AdditiveBlending } = o;
     const mat = new THREE.SpriteMaterial({ color, transparent: true, blending, depthWrite: false, map: tex ? fxTexture(tex) : glowTexture() });
-    if (tex) mat.rotation = Math.random() * Math.PI * 2;
+    if (tex) mat.rotation = localRandom() * Math.PI * 2;
     const s = new THREE.Sprite(mat);
     s.position.copy(pos);
     s.scale.setScalar(size);
@@ -423,7 +424,7 @@ export class Effects {
 
   // Marca de corte presa a uma parte do corpo (some aos poucos)
   cutMark(parent, o = {}) {
-    const { color = 0xff1030, size = 0.28, life = 1.6, offset = new THREE.Vector3(0, -0.1, 0.12), rot = Math.random() * Math.PI } = o;
+    const { color = 0xff1030, size = 0.28, life = 1.6, offset = new THREE.Vector3(0, -0.1, 0.12), rot = localRandom() * Math.PI } = o;
     const mat = new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, 0.035), mat);
     m.position.copy(offset);
@@ -469,7 +470,7 @@ export class Effects {
     const pts = [];
     for (let i = 0; i <= segments; i++) {
       const p = new THREE.Vector3().lerpVectors(a, b, i / segments);
-      if (i > 0 && i < segments) p.add(new THREE.Vector3((Math.random() - 0.5) * jitter * 2, (Math.random() - 0.5) * jitter * 2, (Math.random() - 0.5) * jitter * 2));
+      if (i > 0 && i < segments) p.add(new THREE.Vector3((localRandom() - 0.5) * jitter * 2, (localRandom() - 0.5) * jitter * 2, (localRandom() - 0.5) * jitter * 2));
       pts.push(p);
     }
     const g = new THREE.BufferGeometry().setFromPoints(pts);

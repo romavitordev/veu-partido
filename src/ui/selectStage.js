@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { buildModel, ensureModels, isModelLoaded } from '../models/index.js';
 import { disposeSkeletons } from '../models/glbRig.js';
@@ -56,7 +57,7 @@ export class SelectStage {
     const pos = new Float32Array(N * 3);
     this.motes = [];
     for (let k = 0; k < N; k++) {
-      const m = { x: (Math.random() - 0.5) * 9, y: Math.random() * 4, z: -3 + Math.random() * 4, v: 0.12 + Math.random() * 0.25, w: Math.random() * 6 };
+      const m = { x: (localRandom() - 0.5) * 9, y: localRandom() * 4, z: -3 + localRandom() * 4, v: 0.12 + localRandom() * 0.25, w: localRandom() * 6 };
       this.motes.push(m);
       pos.set([m.x, m.y, m.z], k * 3);
     }
@@ -230,7 +231,7 @@ export class SelectStage {
     for (let k = 0; k < this.motes.length; k++) {
       const m = this.motes[k];
       m.y += m.v * dt;
-      if (m.y > 4.2) { m.y = 0; m.x = (Math.random() - 0.5) * 9; }
+      if (m.y > 4.2) { m.y = 0; m.x = (localRandom() - 0.5) * 9; }
       mp.setXYZ(k, m.x + Math.sin(now / 1400 + m.w) * 0.15, m.y, m.z);
     }
     mp.needsUpdate = true;
@@ -326,7 +327,7 @@ function riftBackdrop() {
     g.beginPath();
     let x = W / 2;
     g.moveTo(x, 0);
-    for (let y = 8; y <= H * 0.72; y += 8) { x = W / 2 + Math.sin(y * 0.09) * 2.2 + (Math.random() - 0.5) * 2.4; g.lineTo(x, y); }
+    for (let y = 8; y <= H * 0.72; y += 8) { x = W / 2 + Math.sin(y * 0.09) * 2.2 + (localRandom() - 0.5) * 2.4; g.lineTo(x, y); }
   };
   g.lineCap = 'round';
   for (const [w, c] of [[14, 'rgba(120,50,220,.10)'], [7, 'rgba(150,80,255,.22)'], [3, 'rgba(200,150,255,.55)'], [1.2, 'rgba(245,235,255,.9)']]) {

@@ -1,6 +1,7 @@
 // OUTRO LADO: a MADEIRA dos móveis que são do jogo (portas, armários do Espreitador, gavetas) — v7.7.0. Antes eram caixas de
 // cor chapada, e destoavam dos cenários refeitos. O veio é cinza-claro (a cor do material o tinge: serve a qualquer fase) e
 // a folha almofadada (montantes, travessas e almofadas em relevo) é UMA geometria só, com o UV em metros.
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -17,9 +18,9 @@ export function woodGrainMap() {
   g.fillRect(0, 0, s, s);
   const knots = [[70, 90], [190, 200]];
   for (let x = -10; x < s + 10; x += 2.5) {
-    const v = 150 + Math.random() * 105 | 0;
+    const v = 150 + localRandom() * 105 | 0;
     g.strokeStyle = `rgba(${v},${v - 8},${v - 18},0.55)`;
-    g.lineWidth = 1 + Math.random() * 2;
+    g.lineWidth = 1 + localRandom() * 2;
     g.beginPath();
     for (let y = 0; y <= s; y += 12) {
       let q = x + Math.sin((y / s) * Math.PI * 2 + x * 0.03) * 3;
@@ -31,9 +32,9 @@ export function woodGrainMap() {
   for (let i = 0; i < 30; i++) {
     g.strokeStyle = i % 4 ? 'rgba(40,28,20,0.4)' : 'rgba(255,250,240,0.4)';
     g.lineWidth = 0.8;
-    const x = Math.random() * s;
-    const y = Math.random() * s;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.random() * 6 - 3, y + 10 + Math.random() * 60); g.stroke();
+    const x = localRandom() * s;
+    const y = localRandom() * s;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + localRandom() * 6 - 3, y + 10 + localRandom() * 60); g.stroke();
   }
   grain = new THREE.CanvasTexture(c);
   grain.colorSpace = THREE.SRGBColorSpace;
@@ -114,9 +115,9 @@ function canvasMap(key, meters, paint) {
   maps.set(key, t);
   return t;
 }
-const R = (a, b) => a + Math.random() * (b - a);
+const R = (a, b) => a + localRandom() * (b - a);
 function specks(g, s, n, lo, hi, r = 3, a = 0.3) {
-  for (let i = 0; i < n; i++) { const v = R(lo, hi) | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},${Math.random() * a})`; g.fillRect(Math.random() * s, Math.random() * s, R(1, r), R(1, r)); }
+  for (let i = 0; i < n; i++) { const v = R(lo, hi) | 0; g.fillStyle = `rgba(${v},${v - 4},${v - 10},${localRandom() * a})`; g.fillRect(localRandom() * s, localRandom() * s, R(1, r), R(1, r)); }
 }
 // pedra talhada a ponteiro: manchas, lascas e fuligem (cinza-claro: a cor do material tinge)
 export const stoneMap = () => canvasMap('stone', 1.3, (g, s) => {
@@ -149,7 +150,7 @@ export function metricBox(w, h, d, bevel = 0) {
   const n = b.attributes.normal;
   const uv = b.attributes.uv;
   const dims = [w, h, d];
-  const off = Math.random() * 3; // cada tábua com um pedaço diferente do veio
+  const off = localRandom() * 3; // cada tábua com um pedaço diferente do veio
   for (let i = 0; i < p.count; i++) {
     const c = [p.getX(i), p.getY(i), p.getZ(i)];
     const ax = Math.abs(n.getX(i)) > 0.5 ? 0 : Math.abs(n.getY(i)) > 0.5 ? 1 : 2;

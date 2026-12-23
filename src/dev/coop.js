@@ -1,0 +1,309 @@
+// O COOP ONLINE DE VERDADE NUMA PÁGINA SÓ (dev): dois jogos inteiros em iframes, ligados pela NetSession real (lockstep,
+// quadros, conferência), sem servidor nem segunda aba. Um roteiro roda igual nos dois lados a cada quadro e aperta os botões
+// de cada jogador; a cada quadro o estado dos dois é comparado, e a primeira diferença para o teste.
+// Numa página leve (npcs.html): const C = await (await import('/src/dev/coop.js')).open({ langs: ['pt-BR', 'en'] })
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+const n2 = (v) => (Number.isFinite(v) ? v.toFixed(3) : String(v));
+const IDLE = () => ({ mx: 0, my: 0, held: {}, look: null, source: 'keyboard' });
+
+// tudo que os dois computadores têm de ter igual (nada de câmera desenhada, texto ou som)
+export function stateOf(g) {
+  const m = g.match, o = { tela: g.state };
+  if (!m?.isDungeon) return o;
+  o.fase = `${m.phase} troca ${!!m.partSwap} fim ${m.ended || ''} t ${n2(m.world?.time)}`;
+  (m.players || []).forEach((p, i) => { o[`p${i + 1}`] = [p.state, n2(p.pos.x), n2(p.pos.y), n2(p.pos.z), n2(p.yaw), n2(p.health), n2(p.energy), !!p.coffin].join(' '); });
+  o.mobs = (m.copias || []).map((z) => [z.foe, z.state, n2(z.pos.x), n2(z.pos.z), n2(z.hp)].join(' ')).join(' | ');
+  o.itens = (m.pickups || []).map((k) => [k.kind || k.constructor.name, k.alive ?? '', n2(k.pos?.x), n2(k.pos?.z), n2(k.t || 0)].join(' ')).join(' | ');
+  o.moedas = m.stats?.coins;
+  o.nivel = `${m.run?.level} ${n2(m.run?.xp || 0)} ${(m.run?.picks || []).length} ${m.pendingUps || 0}`;
+  const D = m.dialogue, B = D?.box || D;
+  o.fala = D ? `${B.i ?? '-'} ${D.constructor.name} ${n2(D.mute || 0)}` : 'livre';
+  o.escolha = !!m.pveHud?.choice;
+  o.tarefas = (m.tasks?.tasks || []).map((q) => `${q.id}:${q.done ? 1 : 0}`).join(' ');
+  o.cam = (m.views || []).map((V) => n2(V.rig?.yaw)).join(' ');
+  const C = m.farm?.chase;
+  if (C) o.fuga = [C.state, C.leg, n2(C.guide.pos.x), n2(C.guide.pos.z), C.sprung.size, C.back].join(' ');
+  if (m.farm?.cow) o.vaca = n2(m.farm.cow.hp);
+  const A = m.caverna;
+  if (A) {
+    o.caverna = [A.stage, A.opened.size, A.charges.size, !!A.kenan, A.hug ? `${A.hug.n} ${n2(A.hug.t)}` : '', A.fuse ? n2(A.fuse.t) : '', A.pulseRing ? n2(A.pulseRing.r) : '', A.ended].join(' ');
+    o.presos = A.folk.map((P) => (P ? `${n2(P.pos.x)} ${n2(P.pos.z)} ${P.moving} ${!!P.gone}` : '-')).join(' | ');
+    if (A.kenan) o.kenan = `${n2(A.kenan.pos.x)} ${n2(A.kenan.pos.z)}`;
+    const F = A.fight;
+    if (F) o.chefe = [F.constructor.name, F.phase, n2(F.boss?.hp), n2(F.boss?.pos.x), n2(F.boss?.pos.z), F.grab ? `${n2(F.grab.t)} ${F.grab.held}` : '', n2(F.skipT || 0), n2(F.stunT || 0)].join(' ');
+  }
+  return o;
+}
+
+async function frame(lang, i) {
+  const f = document.createElement('iframe');
+  f.style.cssText = `position:fixed;top:0;left:${i * 50}%;width:50%;height:100%;border:0;z-index:9999`;
+  localStorage.setItem('arena-paranormal:lang', lang); // lido uma vez, ao abrir (o open() devolve o de antes)
+  document.body.appendChild(f);
+  f.src = '/index.html';
+  for (let k = 0; k < 600 && !(f.contentWindow.__game?.isBooted?.()); k++) {
+    const P = f.contentWindow.Storage?.prototype;
+    if (P && !P.travado && f.contentWindow.location.pathname !== 'blank') { P.travado = true; const o = P.setItem; P.setItem = function (k2, v) { if (!/^(veu_|arena_|arena-)/.test(k2)) o.call(this, k2, v); }; }
+    await pause(100);
+  }
+  const w = f.contentWindow;
+  w.requestAnimationFrame = () => 0; // só anda quando o teste manda
+  return w;
+}
+
+export async function open({ langs = ['pt-BR', 'pt-BR'], picks = ['arthur', 'dante'], seed = 4242, difficulty = 'normal', outro = { graphics: 'low', blood: false, reduceFx: true, fightLines: false, mudo: true } } = {}) {
+  document.body.innerHTML = '';
+  const before = localStorage.getItem('arena-paranormal:lang');
+  const W = [];
+  try { for (let i = 0; i < 2; i++) W.push(await frame(langs[i], i)); } finally { if (before === null) localStorage.removeItem('arena-paranormal:lang'); else localStorage.setItem('arena-paranormal:lang', before); }
+  const C = { W, G: W.map((w) => w.__game), log: [], errors: [], frames: [new Map(), new Map()], bad: null, bot: null, last: -1, mem: [{}, {}] };
+  W.forEach((w, i) => { w.addEventListener('error', (e) => C.errors.push(`P${i + 1} ${e.message}`)); w.addEventListener('unhandledrejection', (e) => C.errors.push(`P${i + 1} ${e.reason?.stack || e.reason}`)); });
+  // o 2º computador é DIFERENTE do 1º de propósito: gráficos leves, sem sangue, sem som (o que muda de um jogador para o outro)
+  Object.assign((await W[1].eval("import('/src/config/settings.js')")).SETTINGS, outro);
+  for (let i = 0; i < 2; i++) { // o idioma de cada um (o de SETTINGS vence o do localStorage)
+    (await W[i].eval("import('/src/config/settings.js')")).SETTINGS.language = langs[i];
+    await (await W[i].eval("import('/src/i18n/index.js')")).setLanguage(langs[i]);
+    W[i].document.getElementById('bootscreen')?.remove();
+  }
+  const S = [];
+  for (let i = 0; i < 2; i++) {
+    const { NetSession } = await W[i].eval("import('/src/net/NetSession.js')");
+    const s = new NetSession(i ? 'guest' : 'host');
+    s.seed = seed; s.settings = { mode: 'pve' }; s.names = ['UM', 'DOIS'];
+    s.myData = { unlocked: [], profiles: {}, coins: 0 }; s.peerData = { unlocked: [], profiles: {}, coins: 0 };
+    s.pace = () => 1;
+    S.push(s);
+  }
+  S.forEach((s, i) => {
+    s.link = { send: (m) => S[1 - i].onMessage(JSON.parse(JSON.stringify(m))), close() {} };
+    C.G[i].devNet(s, { pve: true });
+    const g = C.G[i], sim = g.simRandom;
+    s.draws = 0;
+    const seen = new Map(); // quem sorteou neste quadro (para achar o sorteio a mais)
+    const ErrorW = W[i].Error;
+    ErrorW.stackTraceLimit = 7;
+    g.simRandom = () => { s.draws++; if (++s.n < 400) { const at = new ErrorW().stack.split('\n').slice(2, 6).map((l) => l.replace(/^.*?at /, '').replace(/https?:\/\/[^/]+\/src\//, '').replace(/\?t=\d+/, '')).join(' < '); seen.set(at, (seen.get(at) || 0) + 1); } return sim(); };
+    C.keys = [IDLE(), IDLE()];
+    g.input.readLocal = () => ({ ...IDLE(), ...C.keys[i], held: { ...C.keys[i].held } });
+    const take = s.take.bind(s), after = s.afterTick.bind(s);
+    s.take = () => { seen.clear(); s.n = 0; const f = s.frame, r = take(); if (C.bot && g.match?.isDungeon) { const M = W[i].Math, nat = M.random; M.random = g.simRandom; try { const k = C.bot(g, g.match, C.mem[i], f, i); if (k) C.keys[i] = k[i] || IDLE(); } finally { M.random = nat; } } return r; }; // (o roteiro também usa o sorteio da partida)
+    s.afterTick = (h, sn) => { after(h, sn); C.frames[i].set(s.frame - 1, { ...stateOf(g), sorteios: s.draws }); s.seen = s.seen || new Map(); s.seen.set(s.frame - 1, [...seen]); s.seen.delete(s.frame - 12); };
+  });
+  C.S = S;
+  const who = (f) => { const [a, b] = S.map((s) => new Map(s.seen?.get(f) || [])); return [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k)).map((k) => `${a.get(k) || 0} x ${b.get(k) || 0} · ${k}`).slice(0, 8); };
+  // um quadro nos dois; compara os quadros que os dois já simularam
+  C.tick = () => {
+    for (let i = 0; i < 2; i++) { S[i].acc = 1e-6; try { C.G[i].netPumpOnce(); } catch (e) { S[i].afterTick(() => 0, () => null); if (C.errors.length < 12) C.errors.push(`P${i + 1} quadro ${S[i].frame} ${e.stack.split('\n').slice(0, 5).join(' < ')}`); } }
+    for (const [f, a] of C.frames[0]) {
+      const b = C.frames[1].get(f);
+      if (!b) continue;
+      C.frames[0].delete(f); C.frames[1].delete(f);
+      C.last = f; C.now = a;
+      const diff = Object.keys({ ...a, ...b }).filter((k) => String(a[k]) !== String(b[k]));
+      if (diff.length && !C.bad) C.bad = { quadro: f, antes: C.prev, difs: Object.fromEntries(diff.map((k) => [k, [a[k], b[k]]])), quem: who(f), golpes: S.map((s) => s.seen2) };
+      C.prev = a;
+    }
+  };
+  // anda até `ok(jogo do anfitrião)`, no máximo `sec` segundos de jogo
+  C.until = async (ok, sec = 30, name = '') => {
+    const m = () => C.G[0].match;
+    let k = 0, t0 = performance.now();
+    for (; k < sec * 60 && !C.bad; k++) {
+      if (ok(m())) break;
+      C.tick();
+      if (performance.now() - t0 > 60) { await pause(0); t0 = performance.now(); }
+    }
+    const done = !C.bad && !!ok(m());
+    if (name) C.log.push(`${done ? 'ok ' : 'FALHOU'} ${name} · ${(k / 60).toFixed(1)} s · quadro ${C.last}${C.bad ? ` · FORA DE SINCRONIA ${JSON.stringify(C.bad.difs).slice(0, 500)} ${JSON.stringify(C.bad.quem)} ` : ''}`);
+    return done;
+  };
+  // desenha as duas telas (o laço do jogo está parado, então quem tira o fundo do menu é o teste)
+  C.draw = () => C.G.forEach((g, i) => { W[i].document.body.classList.remove('static-bg'); g.match.render(); });
+  // a fase começa no mesmo quadro nos dois
+  C.G.forEach((g) => { g.pveChar = picks[0]; g.pveTeam = []; g.pveCoopPick = { charId: picks[1], team: [] }; g.pveDiff = difficulty; g.simRandom && g.pve.beginPhase('santo_berco'); });
+  for (let k = 0; k < 900 && !C.G.every((g) => g.netLoaded); k++) await pause(100);
+  C.log.push(C.G.every((g) => g.netLoaded) ? 'ok  os dois carregaram' : 'FALHOU carregar');
+  await C.until((m) => m?.isDungeon && C.G[0].state === 'fight', 10, 'começou');
+  return C;
+}
+
+// ------------------------------------------------------------------ OS ROTEIROS (geradores: um passo por quadro, iguais nos dois lados)
+const K = (o = {}) => ({ ...IDLE(), ...o });
+const btn = (f, every, name, off = 0) => ((f + off) % every < 3 ? { [name]: true } : {});
+// roda um roteiro; ele devolve as teclas [P1, P2] de cada quadro. `log(nome)` anota no lado do anfitrião
+export async function play(C, script, sec = 600, opts = {}) {
+  const its = [null, null];
+  let over = false;
+  C.bot = (g, m, mem, f, i) => {
+    if (i && opts.mudo !== false && !m.audio.mudo) { m.audio.mudo = true; m.audio.play = () => {}; m.audio.voice = () => {}; }
+    const X = { g, m, f, opts, note: (s) => { if (!i) C.log.push(`${s} · quadro ${f}`); } };
+    if (!its[i]) { mem.X = X; its[i] = script(mem.X); }
+    Object.assign(mem.X, X);
+    // quem tirou vida de quem (para achar o golpe que só um dos lados levou)
+    m.players.forEach((p, n) => {
+      if (p.visto) return;
+      p.visto = true;
+      const hurt = p.takeDamage;
+      p.takeDamage = function (...a) { C.S[i].seen2 = C.S[i].seen2 || []; C.S[i].seen2.push(`q${C.S[i].frame - 1} p${n + 1} ${a[0]} ${new Error().stack.split('\n').slice(2, 8).map((l) => l.replace(/^.*?at /, '').replace(/https?:\/\/[^/]+\/src\//, '')).join(' < ')}`); if (C.S[i].seen2.length > 6) C.S[i].seen2.shift(); return hurt.apply(this, a); };
+    });
+    // vida cheia e a carta de nível escolhida nos dois (o teste é da história, não da luta)
+    for (const p of m.players) if (!p.coffin && !opts.mortal) p.health = Math.max(p.health, p.maxHealth * 0.6);
+    if (m.pveHud?.choice) m.pveHud.pick();
+    const r = its[i].next();
+    if (i) C.mudo = !!m.audio.mudo;
+    if (r.done && !i) over = true;
+    if (r.done) return [IDLE(), IDLE()];
+    const talk = m.dialogue && !m.dialogue.R; // a fala: os dois apertam PULO, fora de compasso
+    return talk ? [K({ held: btn(f, 26, 'jump') }), K({ held: btn(f, 34, 'jump', 11) })] : r.value || [IDLE(), IDLE()];
+  };
+  await C.until(() => over || (opts.ate && C.last >= opts.ate), sec, 'roteiro'); // ate: para neste quadro (para olhar a tela)
+  C.bot = null;
+  return { log: C.log, bad: C.bad, errors: C.errors, now: C.now, desyncs: C.S[0].desyncs };
+}
+function* wait(n) { for (let i = 0; i < n; i++) yield null; }
+function* till(X, ok, sec, name) {
+  let k = 0;
+  for (; k < sec * 60 && !ok(); k++) yield null;
+  if (name) X.note(`${ok() ? 'ok ' : 'FALHOU'} ${name} (${(k / 60).toFixed(1)} s)`);
+}
+const put = (p, x, z) => { p.pos.set(x, p.pos.y, z); p.vel?.set(0, 0, 0); };
+const step = (p, T, v = 0.117, near = 2.2) => { const dx = T.x - p.pos.x, dz = T.z - p.pos.z, d = Math.hypot(dx, dz); if (d > near && !p.coffin && p.state !== 'ko') { p.pos.x += (dx / d) * v; p.pos.z += (dz / d) * v; } return d; };
+
+// A PERSEGUIÇÃO do Manancial (Ato 1) a dois. opts.cow = false: a Jennifer já morreu
+export function* chase(X) {
+  const { m } = X;
+  yield* till(X, () => m.farm && m.phase !== 'intro' && !m.world.cinematic && !m.dialogue, 40, 'a fazenda');
+  yield* wait(60);
+  const F = m.farm, S = m.waves, R = F.constructor && (m.farm.route || null);
+  if (X.opts.cow === false) F.cow.hurt(1e6);
+  for (const z of [...m.copias]) z.dispose?.();
+  m.copias.length = 0;
+  S.n = S.total - 1;
+  m.encounter = { done: false, zombies: true, wave: S.n };
+  if (X.opts.cow !== false) F.shelter(true);
+  m.onWaveCleared(m.encounter);
+  const C = F.chase, route = X.opts.route, my = [1, 1];
+  put(m.players[0], 42, -2); put(m.players[1], 44, -3);
+  yield* till(X, () => !!m.dialogue, 12, 'a cena do celeiro');
+  yield* till(X, () => C.state === 'run' && !m.dialogue, 40, 'a fuga');
+  let last = '';
+  for (let k = 0; k < 150 * 60 && !(C.back && !m.dialogue); k++) {
+    if (C.state !== last) { X.note(`    ${C.state} · fala ${!!m.dialogue}`); last = C.state; }
+    if (!m.dialogue) m.players.forEach((p, i) => {
+      while (my[i] < C.leg && Math.hypot(route[my[i]][0] - p.pos.x, route[my[i]][1] - p.pos.z) < 2.5) my[i]++;
+      const T = C.boss ? C.boss.pos : C.state === 'run' && my[i] < C.leg ? { x: route[my[i]][0], z: route[my[i]][1] } : C.guide.pos;
+      if (i && X.opts.late && C.state === 'run') return; // o 2º ficou no pasto
+      if (step(p, T, i ? 0.1 : 0.117) < 3 && C.boss && X.f % 40 === i * 20) C.boss.hitBy(p, C.max * 0.05, { kind: 'melee' });
+    });
+    yield [K({ held: btn(X.f, 22, 'physical') }), K({ held: btn(X.f, 30, 'physical', 9) })];
+  }
+  X.note(`${C.back ? 'ok ' : 'FALHOU'} a sirene`);
+  yield* till(X, () => S.n === S.total, 40, 'a onda final');
+  yield* wait(120);
+}
+
+// A CAVERNA CENTRAL (Ato 4) a dois. opts: carrier 'p1' | 'p2', end 'saida' | 'sacrificio'
+export function* cave(X) {
+  const { m } = X, O = { x: 640, z: -700 };
+  yield* till(X, () => m.farm && m.phase !== 'intro' && !m.dialogue, 40, 'a fazenda');
+  m.waves.n = m.waves.total;
+  for (const z of [...m.copias]) z.dispose?.();
+  m.copias.length = 0;
+  m.run.simbolo = X.opts.carrier || 'p1';
+  m.startCaverna();
+  yield* till(X, () => m.caverna && !m.partSwap, 20, 'a troca de mapa');
+  const A = m.caverna, [p1, p2] = m.players, p1Leva = X.opts.carrier !== 'p2';
+  let who = p1Leva ? p1 : p2, mate = p1Leva ? p2 : p1;
+  yield* wait(60);
+  yield* till(X, () => !m.dialogue, 40, 'a chegada');
+  const kill = () => { for (const z of [...m.copias]) if (z.alive && z !== A.fight?.boss) z.hitBy(p2, 9999, { kind: 'melee' }); };
+  // chega e SEGURA o interagir até acontecer
+  const use = function* (p, T, ok, name, sec = 14) {
+    let k = 0;
+    for (; k < sec * 60 && !ok(); k++) {
+      kill();
+      if (!m.dialogue && Math.hypot(p.pos.x - T.pos.x, p.pos.z - T.pos.z) > 0.9) put(p, T.pos.x, T.pos.z);
+      const h = k % 150 > 20 ? { interact: true } : {};
+      yield p === p1 ? [K({ held: h }), IDLE()] : [IDLE(), K({ held: h })];
+    }
+    if (name || !ok()) X.note(`${ok() ? 'ok ' : 'FALHOU'} ${name || T.name || T.id} (${(k / 60).toFixed(1)} s)`);
+  };
+  put(p1, O.x, O.z + 10); put(p2, O.x + 1, O.z + 12);
+  yield* wait(30); yield* till(X, () => !m.dialogue, 40);
+  for (let i = 0; i < 6; i++) {
+    const p = i % 2 ? p2 : p1; // cada um abre três
+    yield* use(p, A.cellItems[i], () => A.opened.has(i), `cela ${i + 1} por P${i % 2 ? 2 : 1}`);
+    yield* wait(80); yield* till(X, () => !m.dialogue, 40);
+    if (i === 4) {
+      yield* till(X, () => !!A.hug, 10, 'o preso agarrou');
+      X.note(`    agarrado: P${A.hug?.p === p1 ? 1 : 2}`);
+      const q = A.hug?.p === p1 ? p2 : p1;
+      let k = 0;
+      for (; k < 900 && A.hug; k++) { step(q, A.hug.p.pos, 0.1, 1.6); yield [K({ held: btn(X.f, 14, 'physical') }), K({ held: btn(X.f, 18, 'jump') })]; }
+      X.note(`${A.hug ? 'FALHOU' : 'ok '} os dois soltaram (${(k / 60).toFixed(1)} s)`);
+      yield* till(X, () => !A.folk[4].moving, 12, 'voltou para a cela');
+    }
+    if (A.talkItems[i] && A.folk[i] && !A.folk[i].said) { yield* use(p, A.talkItems[i], () => !!A.folk[i].said, `conversa ${i + 1}`, 40); yield* till(X, () => !m.dialogue, 40); }
+  }
+  X.note(`${A.stage === 'mochila' && A.kenan ? 'ok ' : 'FALHOU'} Kenan no grupo · ${A.stage}`);
+  put(p2, O.x - 20, O.z + 25.5); // só o 2º entra no labirinto
+  yield* till(X, () => m.copias.some((z) => z.alive), 6, 'emboscada só com o P2');
+  yield* use(p2, A.bagItem, () => A.stage === 'raiz' && !m.dialogue, 'a mochila', 40);
+  yield* use(p1, A.rootItem, () => !!A.fuse, 'o pavio');
+  yield* till(X, () => A.stage === 'cargas', 10, 'a raiz');
+  put(p2, O.x, O.z - 27);
+  yield* wait(90); kill();
+  for (let i = 0; i < A.tentItems.length; i++) { yield* use(i % 2 ? p1 : p2, A.tentItems[i], () => A.charges.has(i), `carga ${i + 1}`); yield* wait(20); yield* till(X, () => !m.dialogue, 40); }
+  X.note(`    a cena do coração ${A.seenHeart ? 'passou' : 'NÃO passou'}`);
+  const fight = function* (name, over, sec) {
+    let k = 0;
+    for (; k < sec * 60 && !over(); k++) {
+      const B = A.fight?.boss;
+      if (B?.alive && !m.dialogue) m.players.forEach((p, i) => { if (step(p, B.pos, 0.075, 2.4) < 3.6 && X.f % 50 === i * 25) B.hitBy(p, A.fight.max * 0.02, { kind: 'melee' }); });
+      yield [K({ held: btn(X.f, 24, 'physical') }), K({ held: btn(X.f, 32, 'physical', 7) })];
+    }
+    X.note(`${over() ? 'ok ' : 'FALHOU'} ${name} (${(k / 60).toFixed(0)} s)`);
+  };
+  yield* till(X, () => !!A.fight, 10, 'o Ferreiro');
+  yield* fight('Ferreiro caiu', () => A.stage === 'deus', 200);
+  yield* fight('Deus até o sacrifício do Kenan', () => A.stage === 'fim' && A.fight?.item, 200);
+  X.note(`    portador P${A.carrier() === p1 ? 1 : 2}`);
+  if (X.opts.end === 'caixao') { // o portador morre de vez: a marca e o detonador passam para o parceiro
+    m.rescue.down(who); who.setState('ko'); m.rescue.toCoffin(who);
+    [who, mate] = [mate, who];
+    yield* till(X, () => A.carrier() === who, 5, 'a marca passou para o parceiro');
+  } else X.note(`${A.fight.items(mate).length ? 'FALHOU' : 'ok '} o parceiro não pega o detonador`);
+  yield* use(who, A.fight.item, () => A.fight?.phase === 'fuga', 'o portador pega o detonador');
+  let k = 0, held = 0;
+  for (; k < 150 * 60 && !A.departing; k++) {
+    const F = A.fight, G = F?.grab?.held;
+    if (X.opts.end !== 'sacrificio') kill();
+    if (G) held++;
+    if (!m.dialogue && F) {
+      if (!G && X.opts.end !== 'sacrificio') { const q = A.steer(who.pos, { x: O.x, z: O.z + 35 }) || { x: O.x, z: O.z + 35 }; step(who, q, 0.06, 0.1); }
+      step(mate, F.boss.pos, 0.1, 2);
+      if (G && X.opts.end !== 'sacrificio' && X.f % 30 === 0) F.boss.hitBy(mate, F.max * 0.02, { kind: 'melee' });
+    }
+    yield null;
+  }
+  X.note(`${A.departing ? 'ok ' : 'FALHOU'} a fuga (${(k / 60).toFixed(0)} s) · preso ${(held / 60).toFixed(1)} s`);
+  yield* till(X, () => m.phase === 'bossDown', 90, 'o final');
+  X.note(`    acabou em ${A.ended}`);
+  yield* wait(240);
+}
+
+// atalho do console: `const { go } = await import('/src/dev/coop.js'); go('cave', { carrier: 'p2' }); await see()`
+const SCRIPTS = { chase, cave };
+export function go(script, opts = {}, o = {}) {
+  window.R = null; window.C = null;
+  (async () => {
+    const { FARM } = await import('../pve/santoBercoFarmLayout.js');
+    window.C = await open({ langs: ['pt-BR', 'de'], picks: ['arthur', 'aguiar'], ...o });
+    window.R = await play(window.C, SCRIPTS[script], 900, { route: FARM.chase.route, ...opts });
+  })().catch((e) => { window.R = { e: e.stack }; });
+}
+window.see = async (s = 27) => {
+  for (let i = 0; i < s && !window.R; i++) await pause(1000);
+  const r = window.R, c = window.C;
+  return JSON.stringify(r ? { fim: true, e: r.e, log: r.log, err: r.errors, ds: r.desyncs, mudo: c?.mudo } : { log: c?.log, last: c?.last, err: c?.errors, now: c?.now }, null, 1).slice(0, 7000);
+};

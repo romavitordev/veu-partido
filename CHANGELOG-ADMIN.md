@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.13.1 — Lado a Lado
+
+- Pedido do dono (2026-12-23): "Testar o coop".
+- O sorteio da partida online era gasto por som, efeito, textura e pelo uuid do three: agora usam `core/localRandom.js` (e um plugin no `vite.config.js`). `tests/sorteio-local.test.js` protege a regra.
+- Fala online com tempo fixo por linha (`DialogueBox.js`); memória da IA em branco durante o online (`learner.js netMemory`).
+- Luz, seta, conversa e especiais do 2º jogador (`Dungeon.js eye()`, `caverna.js relight()`); as cenas da Caverna abrem com qualquer um dos dois.
+- PROPOSTA, fora do cânone: a marca do Símbolo passa para o parceiro quando o portador vai para o caixão (`passMark`).
+- Ferramenta `src/dev/coop.js`: duas cópias do jogo comparadas quadro a quadro; o Manancial e a Caverna foram jogados inteiros assim, com idioma, som e gráficos diferentes em cada lado.
+- Não testado: dois computadores de verdade, o versus online e a câmera dos especiais na tela do 2º jogador.
+
 ## v7.13.0 — O Coração de Santo Berço
 
 - Pedido do dono (2026-12-23): "Agora foque em melhorar o santo berço adicionar mais partes, veja oque planejamos, veja o canone, veja oque pode melhorar e qual será a proxima parte da história."

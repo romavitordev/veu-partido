@@ -17,7 +17,7 @@ import { preloadModels, ensureModels, preloadRest, trimModels } from './models/i
 import { modelsFor } from './models/needs.js';
 import { trimArenas } from './arena/glbArena.js';
 import { createBootScreen } from './ui/bootScreen.js';
-import { loadLearned } from './ai/learner.js';
+import { loadLearned, netMemory } from './ai/learner.js';
 import { ROSTER } from './characters/index.js';
 import { validatePassives } from './combat/passives.js';
 import { Match } from './game/Match.js';
@@ -735,7 +735,7 @@ game.devStart = async ({ kind = 'cpu', team = false, picks, arenaId = DEFAULT_AR
 game.toSelect = (kind = 'cpu', team = false) => { game.mode = { kind, cpu: kind !== 'pvp', team }; toSelect(); };
 
 // Teste do online sem a internet: __game.devNet(sessão já conectada) — ver tests/ (dois navegadores via BroadcastChannel)
-game.devNet = (session) => startNet(session);
+game.devNet = (session, opts) => startNet(session, opts);
 // Atalho de desenvolvimento: await __game.load(['joui', 'gal_sal']); __game.quick('joui', 'gal_sal', true)
 game.load = (ids, arenaId = DEFAULT_ARENA) => Promise.all([ensureModels(modelsFor(ids.map((id) => ROSTER.find((c) => c.id === id)))), ensureArena(arenaId)]);
 game.quick = (a, b, cpu = false, arenaId = DEFAULT_ARENA, dialogue = false) => {
@@ -949,6 +949,7 @@ function startNet(session, { pve: pveRun = false } = {}) {
   game.netSettings = { ...SETTINGS };
   Object.assign(SETTINGS, session.settings || {});
   game.simRandom = seededRandom(session.seed);
+  netMemory(true);
   input.netSlot = session.slot;
   input.time = 0;
   for (const p of input.players) {
@@ -989,6 +990,7 @@ function endNet(reason, byMe = false) {
   const net = game.net;
   const wasPve = game.mode && game.mode.kind === 'pve';
   game.net = null;
+  netMemory(false);
   // a conexão caiu com a partida já montada e esperando o outro: desmonta (senão fica na memória)
   if (game.netLoaded && game.netLoaded.dispose) { try { game.netLoaded.dispose(); } catch (e) { console.warn(e); } }
   game.netLoaded = null;

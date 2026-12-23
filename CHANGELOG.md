@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.13.1 — Lado a Lado
+
+- **COOP ONLINE EM SINCRONIA:** Som, efeitos e idioma diferentes em cada computador podiam separar as duas partidas. Corrigido.
+- **O 2º JOGADOR ENXERGA:** No online, a luz e as conversas agora acompanham o 2º jogador, que andava no escuro longe do parceiro.
+- **O FINAL DA CAVERNA:** Se quem leva o Símbolo morre de vez, a marca passa para o parceiro e a fuga continua.
+- **CURA NO COOP:** Pegar uma cura com o 2º jogador não dá mais erro.
+- **MIRA:** No online, a tela mostra só o aviso da sua própria mira.
+
+
 ## v7.13.0 — O Coração de Santo Berço
 
 - **ATO 4: A CAVERNA CENTRAL:** Santo Berço agora tem fim. Abra as seis celas, encontre o Kenan, pegue os explosivos e chegue ao coração do Santo.

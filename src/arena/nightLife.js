@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { buildExistido } from '../models/beasts.js';
 import { buildAssombracao } from '../models/assombracao.js';
@@ -18,7 +19,7 @@ export function makeWindows(group, list, { color = 0xffd890, emissive = 0xffa040
     m.scale.set(...w.size);
     m.rotation.y = w.rotY || 0;
     group.add(m);
-    return { m, base: mat.emissiveIntensity, flicker: !!w.flicker, seed: Math.random() * 100, off: 0 };
+    return { m, base: mat.emissiveIntensity, flicker: !!w.flicker, seed: localRandom() * 100, off: 0 };
   });
   return {
     update(dt, time) {
@@ -26,7 +27,7 @@ export function makeWindows(group, list, { color = 0xffd890, emissive = 0xffa040
         if (!p.flicker) continue;
         // pisca de verdade: apagões curtos e irregulares, às vezes some por um tempo
         if (p.off > 0) p.off -= dt;
-        else if (Math.random() < dt * 0.25) p.off = 0.3 + Math.random() * 1.6;
+        else if (localRandom() < dt * 0.25) p.off = 0.3 + localRandom() * 1.6;
         const buzz = Math.sin(time * 31 + p.seed) * Math.sin(time * 13.7 + p.seed * 2) > 0.8 ? 0.2 : 1;
         p.m.material.emissiveIntensity = p.off > 0 ? 0.05 : p.base * buzz * (0.85 + Math.sin(time * 7 + p.seed) * 0.15);
       }
@@ -49,20 +50,20 @@ export function makeLightning(group, o = {}) {
   const boltMat = new THREE.MeshBasicMaterial({ color: 0xf4f6ff, transparent: true, opacity: 0, depthWrite: false, fog: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
   let bolt = null;
   const [i0, i1] = o.interval ?? [5, 12];
-  let wait = 2 + Math.random() * 3;
+  let wait = 2 + localRandom() * 3;
   let t = -1;
   let pattern = [];
 
   // um raio em zigue-zague (tira de quadriláteros) ao longe, virado para o centro
   function newBolt() {
     if (bolt) { group.remove(bolt); bolt.geometry.dispose(); }
-    const a = (o.arc ? o.arc[0] + Math.random() * (o.arc[1] - o.arc[0]) : Math.random() * Math.PI * 2);
+    const a = (o.arc ? o.arc[0] + localRandom() * (o.arc[1] - o.arc[0]) : localRandom() * Math.PI * 2);
     const r = o.distance ?? 110;
     const cx = Math.sin(a) * r, cz = Math.cos(a) * r;
     const pts = [];
     let x = 0, y = o.top ?? 70;
     const bottom = o.bottom ?? 12;
-    while (y > bottom) { pts.push([x, y]); y -= 4 + Math.random() * 6; x += (Math.random() - 0.5) * 9; }
+    while (y > bottom) { pts.push([x, y]); y -= 4 + localRandom() * 6; x += (localRandom() - 0.5) * 9; }
     pts.push([x, bottom]);
     const pos = [];
     const w = 0.9;
@@ -89,10 +90,10 @@ export function makeLightning(group, o = {}) {
           newBolt();
           // o TROVÃO (TODO "Tempestade com trovões"): quem tem o áudio (World) escuta o raio e ronca depois — o raio
           // está a ~110 m, o som chega um pouco atrasado
-          if (group.userData.onThunder) group.userData.onThunder(0.6 + Math.random() * 1.2, 0.6 + Math.random() * 0.4);
+          if (group.userData.onThunder) group.userData.onThunder(0.6 + localRandom() * 1.2, 0.6 + localRandom() * 0.4);
           // dois ou três estalos: [início, duração, força]
           pattern = [[0, 0.09, 1], [0.16, 0.07, 0.6]];
-          if (Math.random() < 0.5) pattern.push([0.32, 0.22, 0.85]);
+          if (localRandom() < 0.5) pattern.push([0.32, 0.22, 0.85]);
         }
       }
       let k = 0;
@@ -100,7 +101,7 @@ export function makeLightning(group, o = {}) {
         t += dt;
         for (const [s, d, f] of pattern) if (t >= s && t < s + d) k = Math.max(k, f * (1 - (t - s) / d * 0.5));
         const end = pattern[pattern.length - 1];
-        if (t > end[0] + end[1] + 0.05) { t = -1; wait = i0 + Math.random() * (i1 - i0); }
+        if (t > end[0] + end[1] + 0.05) { t = -1; wait = i0 + localRandom() * (i1 - i0); }
       }
       flash.intensity = k * (o.intensity ?? 2.6);
       dome.material.opacity = k * (o.skyOpacity ?? 0.35);
@@ -179,8 +180,8 @@ export function makeWalkers(group, list) {
     walkers.push({
       model, glowMats,
       a0: w.arc[0], a1: w.arc[1], r: w.radius, wobble: w.wobble ?? 0.6, speed: w.speed ?? 0.9,
-      u: Math.random(), dir: Math.random() < 0.5 ? 1 : -1, pause: 0,
-      gait: Math.random() * 10, seed: Math.random() * 10, float: w.kind === 'assombracao' && w.spirit ? 0.25 : 0,
+      u: localRandom(), dir: localRandom() < 0.5 ? 1 : -1, pause: 0,
+      gait: localRandom() * 10, seed: localRandom() * 10, float: w.kind === 'assombracao' && w.spirit ? 0.25 : 0,
     });
   }
 
@@ -192,7 +193,7 @@ export function makeWalkers(group, list) {
         if (W.pause > 0) { W.pause -= dt; moving = 0; }
         else {
           W.u += (W.speed * dt / len) * W.dir;
-          if (W.u > 1 || W.u < 0) { W.u = Math.min(1, Math.max(0, W.u)); W.dir *= -1; W.pause = 1.5 + Math.random() * 3; }
+          if (W.u > 1 || W.u < 0) { W.u = Math.min(1, Math.max(0, W.u)); W.dir *= -1; W.pause = 1.5 + localRandom() * 3; }
         }
         const a = W.a0 + (W.a1 - W.a0) * W.u;
         const r = W.r + Math.sin(time * 0.3 + W.seed) * W.wobble;

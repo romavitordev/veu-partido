@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // Texturas pintadas em canvas e aplicadas nos modelos do Blender pelo NOME do
@@ -212,9 +213,9 @@ function noseMouth(g, o) {
 function stubble(g, color = 'rgba(30,20,15,0.22)', density = 900, area = { y0: 150, y1: 215, w: 70 }) {
   g.fillStyle = color;
   for (let i = 0; i < density; i++) {
-    const a = Math.random() * Math.PI - Math.PI;
-    const x = CX + (Math.random() * 2 - 1) * area.w;
-    const y = area.y0 + Math.random() * (area.y1 - area.y0);
+    const a = localRandom() * Math.PI - Math.PI;
+    const x = CX + (localRandom() * 2 - 1) * area.w;
+    const y = area.y0 + localRandom() * (area.y1 - area.y0);
     if (Math.abs(x - CX) > area.w * (0.4 + (y - area.y0) / (area.y1 - area.y0) * 0.6)) continue;
     if (Math.abs(y - MOUTH_Y) < 4 && Math.abs(x - CX) < 18) continue;
     g.fillRect(x, y, 1.4, 1.4);
@@ -237,8 +238,8 @@ function beardPaint(g, color, { mustache = color, full = true } = {}) {
   // textura de fios
   g.strokeStyle = 'rgba(0,0,0,0.18)'; g.lineWidth = 1;
   for (let i = 0; i < 160; i++) {
-    const x = CX - 70 + Math.random() * 140, y = 160 + Math.random() * 60;
-    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 3, y + 5); g.stroke();
+    const x = CX - 70 + localRandom() * 140, y = 160 + localRandom() * 60;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 3, y + 5); g.stroke();
   }
   // bigode
   g.fillStyle = mustache;
@@ -621,7 +622,7 @@ function glyphs(g, x0, y0, w, h, color, size = 11, density = 0.7) {
   const set = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ⊕⊗ᛝ';
   for (let y = y0 + size; y < y0 + h; y += size + 2) {
     for (let x = x0; x < x0 + w; x += size * 0.8) {
-      if (Math.random() < density) g.fillText(set[Math.floor(Math.random() * set.length)], x, y);
+      if (localRandom() < density) g.fillText(set[Math.floor(localRandom() * set.length)], x, y);
     }
   }
 }
@@ -636,7 +637,7 @@ function mazeLines(g, x0, y0, w, h, cell, color, width = 1.6) {
   for (let y = y0; y < y0 + h; y += cell) {
     for (let x = x0; x < x0 + w; x += cell) {
       g.beginPath();
-      const r = Math.random();
+      const r = localRandom();
       if (r < 0.35) { g.moveTo(x, y); g.lineTo(x + cell, y); g.lineTo(x + cell, y + cell); }
       else if (r < 0.7) { g.moveTo(x, y); g.lineTo(x, y + cell); g.lineTo(x + cell * 0.6, y + cell); }
       else { g.moveTo(x + cell * 0.5, y); g.lineTo(x + cell * 0.5, y + cell * 0.5); g.lineTo(x, y + cell * 0.5); }
@@ -650,8 +651,8 @@ function tendonRopes(g, w, h) {
   g.fillStyle = '#0c0b0e'; g.fillRect(0, 0, w, h);
   let x = 0;
   while (x < w) {
-    const bw = 5 + Math.random() * 9;
-    const ph = Math.random() * 6;
+    const bw = 5 + localRandom() * 9;
+    const ph = localRandom() * 6;
     for (const [off, col, lw] of [[0, 'rgba(18,16,22,1)', bw], [-bw * 0.35, 'rgba(92,88,100,0.55)', 1.4], [bw * 0.3, 'rgba(40,38,46,0.9)', 1]]) {
       g.strokeStyle = col; g.lineWidth = lw;
       g.beginPath();
@@ -1075,11 +1076,11 @@ export const MATERIAL_TEXTURES = {
       g.clip();
       // placas e rachaduras com contorno escuro (como nas artes)
       for (let i = 0; i < 70; i++) {
-        const x = CX + 10 + Math.random() * 105;
-        const y = 30 + Math.random() * 225;
-        const r = 4 + Math.random() * 11;
-        g.fillStyle = Math.random() < 0.5 ? 'rgba(110,40,28,0.55)' : 'rgba(200,120,90,0.35)';
-        g.beginPath(); g.ellipse(x, y, r, r * 0.7, Math.random() * 3, 0, Math.PI * 2); g.fill();
+        const x = CX + 10 + localRandom() * 105;
+        const y = 30 + localRandom() * 225;
+        const r = 4 + localRandom() * 11;
+        g.fillStyle = localRandom() < 0.5 ? 'rgba(110,40,28,0.55)' : 'rgba(200,120,90,0.35)';
+        g.beginPath(); g.ellipse(x, y, r, r * 0.7, localRandom() * 3, 0, Math.PI * 2); g.fill();
         g.strokeStyle = 'rgba(40,12,8,0.7)'; g.lineWidth = 1.2; g.stroke();
       }
       g.restore();
@@ -1188,15 +1189,15 @@ export const MATERIAL_TEXTURES = {
     for (let i = 0; i < 46; i++) {
       g.fillStyle = cols[i % cols.length];
       g.beginPath();
-      const x = Math.random() * 256, y = Math.random() * 256, r = 10 + Math.random() * 22;
-      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const rr = r * (0.6 + Math.random() * 0.6); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); }
+      const x = localRandom() * 256, y = localRandom() * 256, r = 10 + localRandom() * 22;
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; const rr = r * (0.6 + localRandom() * 0.6); g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); }
       g.closePath(); g.fill();
     }
   }, { wrap: true }),
   // MORATO: olhar cansado (olheiras), a barba por fazer
   face_morato: face((g) => {
     g.fillStyle = 'rgba(20,12,8,0.35)';
-    for (let i = 0; i < 260; i++) { const a = Math.random() * Math.PI; const r = 60 + Math.random() * 14; g.fillRect(CX + Math.cos(a) * r * 0.9, 150 + Math.sin(a) * r * 1.05, 1.6, 1.6); }
+    for (let i = 0; i < 260; i++) { const a = localRandom() * Math.PI; const r = 60 + localRandom() * 14; g.fillRect(CX + Math.cos(a) * r * 0.9, 150 + Math.sin(a) * r * 1.05, 1.6, 1.6); }
   }, {
     skin: '#5a3a28',
     eye: { iris: '#2a1a10', irisLight: '#4a3020', tilt: 0, lashes: false, bags: true },
@@ -1213,7 +1214,7 @@ export const MATERIAL_TEXTURES = {
     }
     g.fillStyle = '#c8c8d0'; g.beginPath(); g.arc(CX + 46, EYE_Y - 22, 3, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(70,44,24,0.35)';
-    for (let i = 0; i < 120; i++) g.fillRect(CX - 30 + Math.random() * 60, 190 + Math.random() * 40, 1.5, 1.5);
+    for (let i = 0; i < 120; i++) g.fillRect(CX - 30 + localRandom() * 60, 190 + localRandom() * 40, 1.5, 1.5);
   }, {
     skin: '#eac6ac',
     eye: { iris: '#5a3a20', irisLight: '#8a6040', tilt: 0, lashes: false, bags: true },
@@ -1244,9 +1245,9 @@ export const MATERIAL_TEXTURES = {
     // sardas no nariz e nas bochechas
     g.fillStyle = 'rgba(170,90,50,0.45)';
     for (let i = 0; i < 70; i++) {
-      const s = Math.random() < 0.5 ? -1 : 1;
-      const x = CX + s * (8 + Math.random() * 50), y = 132 + Math.random() * 30;
-      g.beginPath(); g.arc(x, y, 1 + Math.random() * 1.2, 0, Math.PI * 2); g.fill();
+      const s = localRandom() < 0.5 ? -1 : 1;
+      const x = CX + s * (8 + localRandom() * 50), y = 132 + localRandom() * 30;
+      g.beginPath(); g.arc(x, y, 1 + localRandom() * 1.2, 0, Math.PI * 2); g.fill();
     }
   }, {
     skin: '#eac2a8',
@@ -1300,35 +1301,35 @@ export const MATERIAL_TEXTURES = {
   // (u = 0,5); o pescoço é a parte de baixo da textura
   shirt_aguiar: () => canvasTex(512, 256, (g) => {
     g.fillStyle = '#ddd6c6'; g.fillRect(0, 0, 512, 256);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,245,0.06)' : 'rgba(90,70,50,0.06)'; g.fillRect(Math.random() * 512, Math.random() * 256, 2, 1); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = localRandom() < 0.5 ? 'rgba(255,255,245,0.06)' : 'rgba(90,70,50,0.06)'; g.fillRect(localRandom() * 512, localRandom() * 256, 2, 1); }
     const side = g.createLinearGradient(0, 0, 512, 0);
     side.addColorStop(0, 'rgba(90,70,50,0.22)'); side.addColorStop(0.3, 'rgba(90,70,50,0)'); side.addColorStop(0.7, 'rgba(90,70,50,0)'); side.addColorStop(1, 'rgba(90,70,50,0.22)');
     g.fillStyle = side; g.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 18; i++) { // sujeira
-      g.fillStyle = `rgba(110,90,60,${0.06 + Math.random() * 0.08})`;
-      g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 256, 8 + Math.random() * 18, 5 + Math.random() * 10, Math.random(), 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(110,90,60,${0.06 + localRandom() * 0.08})`;
+      g.beginPath(); g.ellipse(localRandom() * 512, localRandom() * 256, 8 + localRandom() * 18, 5 + localRandom() * 10, localRandom(), 0, Math.PI * 2); g.fill();
     }
     for (let i = 0; i < 26; i++) { // respingos de sangue seco no peito e na barriga (frente)
-      const x = 200 + Math.random() * 112, y = 40 + Math.random() * 170;
-      g.fillStyle = `rgba(110,20,18,${0.35 + Math.random() * 0.35})`;
-      g.beginPath(); g.arc(x, y, 1 + Math.random() * 3.5, 0, Math.PI * 2); g.fill();
+      const x = 200 + localRandom() * 112, y = 40 + localRandom() * 170;
+      g.fillStyle = `rgba(110,20,18,${0.35 + localRandom() * 0.35})`;
+      g.beginPath(); g.arc(x, y, 1 + localRandom() * 3.5, 0, Math.PI * 2); g.fill();
     }
     g.fillStyle = '#c4bba8'; g.fillRect(0, 244, 512, 12); // a gola
   }, { wrap: true }),
   // o colete vermelho (a jaqueta sem mangas): tecido gasto, as costuras mais escuras e manchas de sangue
   vest_aguiar: () => canvasTex(512, 256, (g) => {
     g.fillStyle = '#9a2420'; g.fillRect(0, 0, 512, 256);
-    for (let i = 0; i < 3000; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,180,160,0.05)' : 'rgba(40,0,0,0.08)'; g.fillRect(Math.random() * 512, Math.random() * 256, 2, 1); }
+    for (let i = 0; i < 3000; i++) { g.fillStyle = localRandom() < 0.5 ? 'rgba(255,180,160,0.05)' : 'rgba(40,0,0,0.08)'; g.fillRect(localRandom() * 512, localRandom() * 256, 2, 1); }
     for (let i = 0; i < 14; i++) { // o desbotado e o gasto
-      g.fillStyle = `rgba(190,90,70,${0.06 + Math.random() * 0.08})`;
-      g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 256, 16 + Math.random() * 30, 8 + Math.random() * 16, Math.random(), 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(190,90,70,${0.06 + localRandom() * 0.08})`;
+      g.beginPath(); g.ellipse(localRandom() * 512, localRandom() * 256, 16 + localRandom() * 30, 8 + localRandom() * 16, localRandom(), 0, Math.PI * 2); g.fill();
     }
     g.strokeStyle = 'rgba(50,8,6,0.55)'; g.lineWidth = 2; g.setLineDash([5, 3]);
     for (const x of [128, 384, 60, 452]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
     g.setLineDash([]);
     for (let i = 0; i < 10; i++) { // manchas de sangue escuro
-      g.fillStyle = `rgba(50,4,4,${0.25 + Math.random() * 0.25})`;
-      g.beginPath(); g.ellipse(Math.random() * 512, Math.random() * 256, 4 + Math.random() * 10, 3 + Math.random() * 7, Math.random(), 0, Math.PI * 2); g.fill();
+      g.fillStyle = `rgba(50,4,4,${0.25 + localRandom() * 0.25})`;
+      g.beginPath(); g.ellipse(localRandom() * 512, localRandom() * 256, 4 + localRandom() * 10, 3 + localRandom() * 7, localRandom(), 0, Math.PI * 2); g.fill();
     }
   }, { wrap: true }),
   // o jeans cinza-esverdeado escuro: a sarja, o desbotado nas coxas, as costuras laterais e os vincos atrás do joelho
@@ -1344,21 +1345,21 @@ export const MATERIAL_TEXTURES = {
     g.setLineDash([]);
     g.strokeStyle = 'rgba(15,20,15,0.35)'; g.lineWidth = 2;
     for (let i = 0; i < 6; i++) { const y = 250 + i * 9; g.beginPath(); g.moveTo(200, y); g.quadraticCurveTo(225, y + 4, 250, y); g.stroke(); } // vincos
-    for (let i = 0; i < 400; i++) { g.fillStyle = 'rgba(120,110,90,0.06)'; g.fillRect(Math.random() * 256, Math.random() * 512, 3, 2); }
+    for (let i = 0; i < 400; i++) { g.fillStyle = 'rgba(120,110,90,0.06)'; g.fillRect(localRandom() * 256, localRandom() * 512, 3, 2); }
   }, { wrap: true }),
   // braços com várias cicatrizes
   arms_aguiar: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#9a6644'; g.fillRect(0, 0, 256, 256);
     g.lineCap = 'round';
     for (let i = 0; i < 22; i++) {
-      const x = Math.random() * 256, y = Math.random() * 256, a = Math.random() * Math.PI, l = 10 + Math.random() * 26;
+      const x = localRandom() * 256, y = localRandom() * 256, a = localRandom() * Math.PI, l = 10 + localRandom() * 26;
       g.strokeStyle = 'rgba(150,80,70,0.7)'; g.lineWidth = 2.6;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
       g.strokeStyle = 'rgba(245,205,185,0.6)'; g.lineWidth = 0.9;
       g.beginPath(); g.moveTo(x + 1, y); g.lineTo(x + Math.cos(a) * l + 1, y + Math.sin(a) * l); g.stroke();
     }
     g.fillStyle = 'rgba(30,20,15,0.12)';
-    for (let i = 0; i < 400; i++) g.fillRect(Math.random() * 256, Math.random() * 256, 1, 2); // pelos
+    for (let i = 0; i < 400; i++) g.fillRect(localRandom() * 256, localRandom() * 256, 1, 2); // pelos
   }, { wrap: true }),
   // máscara do Mutilador Noturno: branca e suja, com a MÃO VERMELHA aberta sobre o rosto
   // (UV da frente da cabeça: olhos em x = 0,5 ± 0,126 e y ≈ 0,52; boca y ≈ 0,74)
@@ -1366,7 +1367,7 @@ export const MATERIAL_TEXTURES = {
     const w = 512, h = 512;
     g.fillStyle = '#e9e4d8'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(120,110,90,0.18)';
-    for (let i = 0; i < 260; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 5, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 260; i++) { g.beginPath(); g.arc(localRandom() * w, localRandom() * h, 1 + localRandom() * 5, 0, Math.PI * 2); g.fill(); }
     // mão vermelha: palma no nariz/boca, dedos subindo pela testa (abertos), polegar na bochecha
     g.fillStyle = '#b8141a';
     g.beginPath(); g.ellipse(w * 0.5, h * 0.66, w * 0.13, h * 0.12, 0, 0, Math.PI * 2); g.fill();
@@ -1382,9 +1383,9 @@ export const MATERIAL_TEXTURES = {
     // escorridos de tinta
     g.strokeStyle = 'rgba(160,15,20,0.85)';
     for (let i = 0; i < 9; i++) {
-      const x = w * (0.4 + Math.random() * 0.2);
-      g.lineWidth = 3 + Math.random() * 4;
-      g.beginPath(); g.moveTo(x, h * 0.72); g.lineTo(x + (Math.random() - 0.5) * 6, h * (0.8 + Math.random() * 0.12)); g.stroke();
+      const x = w * (0.4 + localRandom() * 0.2);
+      g.lineWidth = 3 + localRandom() * 4;
+      g.beginPath(); g.moveTo(x, h * 0.72); g.lineTo(x + (localRandom() - 0.5) * 6, h * (0.8 + localRandom() * 0.12)); g.stroke();
     }
     // olhos: buracos pretos inclinados
     g.fillStyle = '#060606';
@@ -1428,21 +1429,21 @@ export const MATERIAL_TEXTURES = {
       mazeLines(g, x + 4, y + 4, 24, 24, 8, 'rgba(40,20,16,0.6)', 1);
     }
     g.fillStyle = 'rgba(120,10,10,0.35)';
-    for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(Math.random() * 256, 200 + Math.random() * 56, 6 + Math.random() * 10, 0, Math.PI * 2); g.fill(); } // sangue na barra
+    for (let i = 0; i < 18; i++) { g.beginPath(); g.arc(localRandom() * 256, 200 + localRandom() * 56, 6 + localRandom() * 10, 0, Math.PI * 2); g.fill(); } // sangue na barra
   }, { wrap: true }),
   feet_labirinto: () => canvasTex(128, 128, (g) => {
     g.fillStyle = '#d8c6b8'; g.fillRect(0, 0, 128, 128);
     g.fillStyle = 'rgba(110,20,16,0.6)';
-    for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(Math.random() * 128, 60 + Math.random() * 68, 3 + Math.random() * 8, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(localRandom() * 128, 60 + localRandom() * 68, 3 + localRandom() * 8, 0, Math.PI * 2); g.fill(); }
   }, { wrap: true }),
   // elmo de ferro arranhado com o SORRISO enorme (u 0,5 = frente; boca em y ≈ 0,62–0,8)
   helmet_labirinto: () => canvasTex(512, 512, (g) => {
     const w = 512, h = 512;
     g.fillStyle = '#7a7470'; g.fillRect(0, 0, w, h);
     g.strokeStyle = 'rgba(40,36,34,0.45)'; g.lineWidth = 1;
-    for (let i = 0; i < 160; i++) { const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 40, y + (Math.random() - 0.5) * 10); g.stroke(); }
+    for (let i = 0; i < 160; i++) { const x = localRandom() * w, y = localRandom() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 40, y + (localRandom() - 0.5) * 10); g.stroke(); }
     g.fillStyle = 'rgba(120,60,30,0.35)';
-    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 14, 0, Math.PI * 2); g.fill(); } // ferrugem
+    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(localRandom() * w, localRandom() * h, 4 + localRandom() * 14, 0, Math.PI * 2); g.fill(); } // ferrugem
     // rebites
     g.fillStyle = '#4a4440';
     for (let x = 0; x < w; x += 24) { g.beginPath(); g.arc(x, h * 0.18, 4, 0, Math.PI * 2); g.fill(); }
@@ -1554,8 +1555,8 @@ export const MATERIAL_TEXTURES = {
   shirt_xande: () => canvasTex(512, 256, (g) => {
     g.fillStyle = '#d9ac22'; g.fillRect(0, 0, 512, 256);
     for (let i = 0; i < 2600; i++) { // trama
-      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,240,170,0.06)' : 'rgba(90,60,0,0.07)';
-      g.fillRect(Math.random() * 512, Math.random() * 256, 2, 1);
+      g.fillStyle = localRandom() < 0.5 ? 'rgba(255,240,170,0.06)' : 'rgba(90,60,0,0.07)';
+      g.fillRect(localRandom() * 512, localRandom() * 256, 2, 1);
     }
     // dobras: lados (u ≈ 0 e 1, as costas e as laterais) mais escuros, e vincos verticais suaves
     const side = g.createLinearGradient(0, 0, 512, 0);
@@ -1583,13 +1584,13 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = '#141210'; g.font = 'italic bold 32px Georgia, serif'; g.textAlign = 'center';
     g.fillText('oculto', 256, 192);
     // a tinta da estampa gasta (falhas claras)
-    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(217,172,34,0.55)'; g.fillRect(196 + Math.random() * 120, 66 + Math.random() * 140, 2, 2); }
+    for (let i = 0; i < 260; i++) { g.fillStyle = 'rgba(217,172,34,0.55)'; g.fillRect(196 + localRandom() * 120, 66 + localRandom() * 140, 2, 2); }
     g.restore();
   }, { wrap: true }),
   // as mangas cinza largas da camiseta: malha com a barra dobrada mais escura
   sleeve_xande: () => canvasTex(128, 256, (g) => {
     g.fillStyle = '#6e7066'; g.fillRect(0, 0, 128, 256);
-    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)'; g.fillRect(Math.random() * 128, Math.random() * 256, 2, 1); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = localRandom() < 0.5 ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.07)'; g.fillRect(localRandom() * 128, localRandom() * 256, 2, 1); }
     g.fillStyle = 'rgba(30,32,28,0.35)'; g.fillRect(0, 238, 128, 18); // a barra (embaixo da manga)
     g.strokeStyle = 'rgba(20,20,18,0.45)'; g.lineWidth = 1; g.setLineDash([3, 3]);
     g.beginPath(); g.moveTo(0, 236); g.lineTo(128, 236); g.stroke(); g.setLineDash([]);
@@ -1602,7 +1603,7 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = 'rgba(255,255,255,0.12)'; g.setLineDash([4, 3]);
     for (const x of [64, 192]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke(); }
     g.setLineDash([]);
-    for (let i = 0; i < 300; i++) { g.fillStyle = 'rgba(120,110,100,0.06)'; g.fillRect(Math.random() * 256, Math.random() * 256, 3, 2); } // poeira de skate
+    for (let i = 0; i < 300; i++) { g.fillStyle = 'rgba(120,110,100,0.06)'; g.fillRect(localRandom() * 256, localRandom() * 256, 3, 2); } // poeira de skate
   }, { wrap: true }),
   // a balaclava cinza-esverdeada embolada: malha canelada com os triângulos brancos (wiki)
   gaiter_xande: () => canvasTex(256, 128, (g) => {
@@ -1617,11 +1618,11 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = '#e6bea2'; g.fillRect(0, 0, 256, 512);
     g.lineCap = 'round';
     for (let i = 0; i < 12; i++) {
-      const x = Math.random() * 256;
-      const y = 260 + Math.random() * 200; // da canela para baixo
-      g.strokeStyle = `rgba(${160 + Math.random() * 40},${70 + Math.random() * 30},60,${0.2 + Math.random() * 0.25})`;
-      g.lineWidth = 1 + Math.random() * 1.6;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 18, y + 10 + Math.random() * 22); g.stroke();
+      const x = localRandom() * 256;
+      const y = 260 + localRandom() * 200; // da canela para baixo
+      g.strokeStyle = `rgba(${160 + localRandom() * 40},${70 + localRandom() * 30},60,${0.2 + localRandom() * 0.25})`;
+      g.lineWidth = 1 + localRandom() * 1.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 18, y + 10 + localRandom() * 22); g.stroke();
     }
     for (const [x, y] of [[70, 330], [190, 300]]) { // mordidas: pontinhos em arco
       g.fillStyle = 'rgba(150,60,55,0.35)';
@@ -1652,7 +1653,7 @@ export const MATERIAL_TEXTURES = {
   // é a parte de BAIXO da textura (o tubo do tronco vai do quadril ao pescoço)
   shirt_guizo: () => canvasTex(512, 256, (g) => {
     g.fillStyle = '#242226'; g.fillRect(0, 0, 512, 256);
-    for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(Math.random() * 512, Math.random() * 256, 2, 2); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(255,255,255,0.025)'; g.fillRect(localRandom() * 512, localRandom() * 256, 2, 2); }
     // gola listrada (camisa de baixo) no topo do tronco = fim da textura
     for (let k = 0; k < 4; k++) { g.fillStyle = k % 2 ? '#e8e2da' : '#b01c28'; g.fillRect(0, 246 + k * 3, 512, 3); }
     g.save();
@@ -1711,11 +1712,11 @@ export const MATERIAL_TEXTURES = {
   tee_interflorado: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#d6d2c4'; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 9; i++) { // manchas de limo verde escorrendo
-      const x = Math.random() * 256; const h = 30 + Math.random() * 90;
+      const x = localRandom() * 256; const h = 30 + localRandom() * 90;
       const grd = g.createLinearGradient(0, 0, 0, h); grd.addColorStop(0, 'rgba(70,130,30,0.55)'); grd.addColorStop(1, 'rgba(70,130,30,0)');
-      g.fillStyle = grd; g.fillRect(x, Math.random() * 120, 4 + Math.random() * 10, h);
+      g.fillStyle = grd; g.fillRect(x, localRandom() * 120, 4 + localRandom() * 10, h);
     }
-    g.fillStyle = 'rgba(60,50,30,0.12)'; for (let i = 0; i < 300; i++) g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    g.fillStyle = 'rgba(60,50,30,0.12)'; for (let i = 0; i < 300; i++) g.fillRect(localRandom() * 256, localRandom() * 256, 2, 2);
   }, { wrap: true }),
   plaid_interflorado: () => canvasTex(128, 128, (g) => {
     g.fillStyle = '#6a4a30'; g.fillRect(0, 0, 128, 128);
@@ -1733,21 +1734,21 @@ export const MATERIAL_TEXTURES = {
     const fade = g.createRadialGradient(128, 150, 4, 128, 150, 80);
     fade.addColorStop(0, 'rgba(200,215,235,0.25)'); fade.addColorStop(1, 'rgba(200,215,235,0)');
     g.fillStyle = fade; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = 'rgba(70,130,30,0.35)'; for (let i = 0; i < 6; i++) g.fillRect(Math.random() * 256, Math.random() * 256, 6, 20 + Math.random() * 30);
+    g.fillStyle = 'rgba(70,130,30,0.35)'; for (let i = 0; i < 6; i++) g.fillRect(localRandom() * 256, localRandom() * 256, 6, 20 + localRandom() * 30);
   }, { wrap: true }),
   arms_interflorado: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#a8a88a'; g.fillRect(0, 0, 256, 256);
     // as VEIAS verdes saltadas subindo pelo antebraço, ramificando
     g.lineCap = 'round';
     for (let i = 0; i < 9; i++) {
-      let x = Math.random() * 256; let y = 256;
-      g.strokeStyle = `rgba(${40 + Math.random() * 30},${110 + Math.random() * 50},${30},0.85)`;
-      g.lineWidth = 2 + Math.random() * 2.5;
+      let x = localRandom() * 256; let y = 256;
+      g.strokeStyle = `rgba(${40 + localRandom() * 30},${110 + localRandom() * 50},${30},0.85)`;
+      g.lineWidth = 2 + localRandom() * 2.5;
       g.beginPath(); g.moveTo(x, y);
       for (let k = 0; k < 10; k++) {
-        x += (Math.random() - 0.5) * 30; y -= 20 + Math.random() * 10;
+        x += (localRandom() - 0.5) * 30; y -= 20 + localRandom() * 10;
         g.lineTo(x, y);
-        if (Math.random() < 0.3) { g.stroke(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 40, y - 20); g.stroke(); g.beginPath(); g.moveTo(x, y); }
+        if (localRandom() < 0.3) { g.stroke(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 40, y - 20); g.stroke(); g.beginPath(); g.moveTo(x, y); }
       }
       g.stroke();
     }
@@ -2008,9 +2009,9 @@ export const MATERIAL_TEXTURES = {
   arms_balu: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#c8946e'; g.fillRect(0, 0, 256, 256);
     // pelos escuros nos antebraços e veias leves
-    for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(30,20,14,0.3)'; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 2.5); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = 'rgba(30,20,14,0.3)'; g.fillRect(localRandom() * 256, localRandom() * 256, 1, 2.5); }
     g.strokeStyle = 'rgba(110,70,60,0.25)'; g.lineWidth = 2;
-    for (let i = 0; i < 6; i++) { const x = 20 + Math.random() * 216; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 20, 80, x - 20, 160, x + 10, 256); g.stroke(); }
+    for (let i = 0; i < 6; i++) { const x = 20 + localRandom() * 216; g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 20, 80, x - 20, 160, x + 10, 256); g.stroke(); }
   }, { wrap: true }),
   jeans_balu: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#7f9aa8'; g.fillRect(0, 0, 256, 256); // azul acinzentado da miniatura de Calamidade
@@ -2028,7 +2029,7 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = '#9a8e80'; g.fillRect(0, 0, 128, 128);
     // veias vermelhas e o Símbolo de Sangue
     g.strokeStyle = '#a01018'; g.lineWidth = 3; g.lineCap = 'round';
-    for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(64, 64); g.quadraticCurveTo(Math.random() * 128, Math.random() * 128, Math.random() * 128, Math.random() * 128); g.stroke(); }
+    for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(64, 64); g.quadraticCurveTo(localRandom() * 128, localRandom() * 128, localRandom() * 128, localRandom() * 128); g.stroke(); }
     g.strokeStyle = '#ff2a3d'; g.lineWidth = 4;
     g.beginPath(); g.arc(64, 64, 22, 0, Math.PI * 2); g.moveTo(64, 34); g.lineTo(64, 94); g.moveTo(40, 64); g.lineTo(88, 64); g.stroke();
   }),
@@ -2065,14 +2066,14 @@ export const MATERIAL_TEXTURES = {
     // trama do tecido e sujeira
     g.strokeStyle = 'rgba(10,20,40,0.18)'; g.lineWidth = 1;
     for (let y = 0; y < 256; y += 5) { g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke(); }
-    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,40,20,0.12)'; g.beginPath(); g.arc(Math.random() * 512, 150 + Math.random() * 100, 4 + Math.random() * 8, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,40,20,0.12)'; g.beginPath(); g.arc(localRandom() * 512, 150 + localRandom() * 100, 4 + localRandom() * 8, 0, Math.PI * 2); g.fill(); }
   }, { wrap: true }),
   arms_lirio: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#e8c0a2'; g.fillRect(0, 0, 256, 256);
     // pelos claros e várias cicatrizes de corte (riscos rosados com pontos de sutura)
-    for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(190,150,80,0.18)'; g.fillRect(Math.random() * 256, Math.random() * 256, 1, 2); }
+    for (let i = 0; i < 500; i++) { g.fillStyle = 'rgba(190,150,80,0.18)'; g.fillRect(localRandom() * 256, localRandom() * 256, 1, 2); }
     for (let i = 0; i < 11; i++) {
-      const x = 10 + Math.random() * 236; const y = 60 + Math.random() * 180; const len = 14 + Math.random() * 26; const a = -0.6 + Math.random() * 1.2;
+      const x = 10 + localRandom() * 236; const y = 60 + localRandom() * 180; const len = 14 + localRandom() * 26; const a = -0.6 + localRandom() * 1.2;
       g.strokeStyle = 'rgba(180,96,86,0.75)'; g.lineWidth = 2.2; g.lineCap = 'round';
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
       g.strokeStyle = 'rgba(120,60,50,0.6)'; g.lineWidth = 1;
@@ -2090,7 +2091,7 @@ export const MATERIAL_TEXTURES = {
   coat_lirio: () => canvasTex(256, 256, (g) => {
     // lã azul-escura grossa com desgaste nas bordas
     g.fillStyle = '#1c2a44'; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2600; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)'; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 1); }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = localRandom() < 0.5 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.08)'; g.fillRect(localRandom() * 256, localRandom() * 256, 2, 1); }
     const grd = g.createLinearGradient(0, 200, 0, 256);
     grd.addColorStop(0, 'rgba(0,0,0,0)'); grd.addColorStop(1, 'rgba(60,50,40,0.35)');
     g.fillStyle = grd; g.fillRect(0, 200, 256, 56);
@@ -2098,13 +2099,13 @@ export const MATERIAL_TEXTURES = {
   fur_white: () => canvasTex(128, 128, (g) => {
     g.fillStyle = '#e8e4dc'; g.fillRect(0, 0, 128, 128);
     g.strokeStyle = 'rgba(150,140,128,0.45)'; g.lineWidth = 1;
-    for (let i = 0; i < 600; i++) { const x = Math.random() * 128; const y = Math.random() * 128; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 6, y + 4 + Math.random() * 5); g.stroke(); }
+    for (let i = 0; i < 600; i++) { const x = localRandom() * 128; const y = localRandom() * 128; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 6, y + 4 + localRandom() * 5); g.stroke(); }
   }, { wrap: true, repeat: [3, 2] }),
   // pelo cinza-claro do sobretudo do Lírio (a miniatura de Sinais do Outro Lado)
   fur_lirio: () => canvasTex(128, 128, (g) => {
     g.fillStyle = '#d6d1c8'; g.fillRect(0, 0, 128, 128);
     g.strokeStyle = 'rgba(120,112,102,0.5)'; g.lineWidth = 1;
-    for (let i = 0; i < 600; i++) { const x = Math.random() * 128; const y = Math.random() * 128; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 6, y + 4 + Math.random() * 5); g.stroke(); }
+    for (let i = 0; i < 600; i++) { const x = localRandom() * 128; const y = localRandom() * 128; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 6, y + 4 + localRandom() * 5); g.stroke(); }
   }, { wrap: true, repeat: [3, 2] }),
 
   // ---------------- FERREIRO (Luzidio): pele cinza, olhos todo pretos, faixas pretas dos olhos às bochechas e do
@@ -2373,7 +2374,7 @@ export const MATERIAL_TEXTURES = {
   // embaixo; a barba cobre o alto do peito, então o que aparece é o meio do peito e a linha da barriga)
   skin_chest_minerador: () => canvasTex(256, 512, (g) => {
     g.fillStyle = '#8e9096'; g.fillRect(0, 0, 256, 512);
-    for (let i = 0; i < 900; i++) { g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'; g.fillRect(Math.random() * 256, Math.random() * 512, 3, 2); }
+    for (let i = 0; i < 900; i++) { g.fillStyle = localRandom() < 0.5 ? 'rgba(255,255,255,0.03)' : 'rgba(0,0,0,0.05)'; g.fillRect(localRandom() * 256, localRandom() * 512, 3, 2); }
     let sd = 41;
     const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     const hairs = (cx, cy, rx, ry, n) => {
@@ -2393,9 +2394,9 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = '#a8481f'; g.fillRect(0, 0, 128, 128);
     g.lineWidth = 1;
     for (let i = 0; i < 650; i++) {
-      g.strokeStyle = Math.random() < 0.5 ? 'rgba(90,30,12,0.5)' : 'rgba(240,150,90,0.35)';
-      const x = Math.random() * 128; const y = Math.random() * 128;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 6, y + 4 + Math.random() * 5); g.stroke();
+      g.strokeStyle = localRandom() < 0.5 ? 'rgba(90,30,12,0.5)' : 'rgba(240,150,90,0.35)';
+      const x = localRandom() * 128; const y = localRandom() * 128;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 6, y + 4 + localRandom() * 5); g.stroke();
     }
   }, { wrap: true, repeat: [3, 2] }),
   // braços inteiros marcados pelas queimaduras (nas artes: pele cinza toda manchada de placas marrom-avermelhadas
@@ -2458,7 +2459,7 @@ export const MATERIAL_TEXTURES = {
     // crânio exposto (osso amarelado), órbitas fundas, nariz triangular e dentes; faixas Luzidias no osso
     g.fillStyle = '#d8d0bc'; g.fillRect(0, 0, W, HT);
     g.fillStyle = 'rgba(150,140,120,0.5)';
-    for (let i = 0; i < 300; i++) g.fillRect(Math.random() * W, Math.random() * HT, 2, 2);
+    for (let i = 0; i < 300; i++) g.fillRect(localRandom() * W, localRandom() * HT, 2, 2);
     g.fillStyle = '#060506';
     for (const s of [-1, 1]) { g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 2, 22, 18, 0, 0, Math.PI * 2); g.fill(); }
     g.beginPath(); g.moveTo(CX, 140); g.lineTo(CX - 11, 170); g.lineTo(CX + 11, 170); g.closePath(); g.fill();
@@ -2579,7 +2580,7 @@ export const MATERIAL_TEXTURES = {
     g.beginPath(); g.moveTo(CX + 30, EYE_Y + 16); g.lineTo(CX + 50, EYE_Y + 44); g.stroke();
     g.beginPath(); g.moveTo(CX - 6, NOSE_Y - 18); g.lineTo(CX + 8, NOSE_Y - 6); g.stroke();
     g.fillStyle = 'rgba(20,10,8,0.35)';
-    for (let i = 0; i < 260; i++) { const a = Math.random() * Math.PI; const r = 34 + Math.random() * 12; g.fillRect(CX + Math.cos(a) * r * 1.2, MOUTH_Y - 6 + Math.sin(a) * r * 0.75, 1.5, 1.5); }
+    for (let i = 0; i < 260; i++) { const a = localRandom() * Math.PI; const r = 34 + localRandom() * 12; g.fillRect(CX + Math.cos(a) * r * 1.2, MOUTH_Y - 6 + Math.sin(a) * r * 0.75, 1.5, 1.5); }
   }, {
     skin: '#5a3a2a',
     eye: { iris: '#2a1a10', irisLight: '#4a3020', tilt: -0.04, w: 14, h: 6 },
@@ -2803,7 +2804,7 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = 'rgba(150,20,24,0.9)'; g.lineWidth = 7; g.lineCap = 'round';
     g.beginPath(); g.moveTo(CX + 32, EYE_Y - 34); g.lineTo(CX + 32, EYE_Y + 30); g.moveTo(CX + 8, EYE_Y - 6); g.lineTo(CX + 58, EYE_Y - 6); g.stroke();
     g.strokeStyle = 'rgba(120,10,14,0.6)'; g.lineWidth = 3;
-    for (const dx of [-6, 2, 9]) { g.beginPath(); g.moveTo(CX + 32 + dx, EYE_Y + 28); g.lineTo(CX + 33 + dx, EYE_Y + 52 + Math.random() * 18); g.stroke(); }
+    for (const dx of [-6, 2, 9]) { g.beginPath(); g.moveTo(CX + 32 + dx, EYE_Y + 28); g.lineTo(CX + 33 + dx, EYE_Y + 52 + localRandom() * 18); g.stroke(); }
     g.strokeStyle = '#c8c8d0'; g.lineWidth = 2;
     for (let k = 0; k < 5; k++) { const y = EYE_Y - 26 + k * 12; g.beginPath(); g.moveTo(CX + 25, y); g.lineTo(CX + 39, y + 3); g.stroke(); }
     // BOCA COSTURADA: grampos de metal verticais atravessando os lábios
@@ -2817,7 +2818,7 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = 'rgba(90,40,50,0.35)';
     g.beginPath(); g.ellipse(CX - 32, EYE_Y + 12, 16, 5, 0, 0, Math.PI * 2); g.fill();
     g.fillStyle = 'rgba(140,16,20,0.55)';
-    for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(CX - 80 + Math.random() * 160, 140 + Math.random() * 90, 1.5 + Math.random() * 2.5, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 14; i++) { g.beginPath(); g.arc(CX - 80 + localRandom() * 160, 140 + localRandom() * 90, 1.5 + localRandom() * 2.5, 0, Math.PI * 2); g.fill(); }
     // "psycho" tatuado na lateral da cabeça
     g.fillStyle = 'rgba(25,20,24,0.85)'; g.font = 'italic 16px serif';
     g.fillText('psycho', CX - 175, 70);
@@ -2842,8 +2843,8 @@ export const MATERIAL_TEXTURES = {
     }
     // cortes (vermelhos, alguns frescos)
     for (let i = 0; i < 22; i++) {
-      const x = Math.random() * 512; const y = Math.random() * 256; const len = 10 + Math.random() * 28; const a = -1 + Math.random() * 2;
-      g.strokeStyle = Math.random() < 0.5 ? 'rgba(170,30,34,0.85)' : 'rgba(120,50,46,0.7)'; g.lineWidth = 1.5 + Math.random() * 1.5;
+      const x = localRandom() * 512; const y = localRandom() * 256; const len = 10 + localRandom() * 28; const a = -1 + localRandom() * 2;
+      g.strokeStyle = localRandom() < 0.5 ? 'rgba(170,30,34,0.85)' : 'rgba(120,50,46,0.7)'; g.lineWidth = 1.5 + localRandom() * 1.5;
       g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len); g.stroke();
     }
   }, { wrap: true }),
@@ -2852,7 +2853,7 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = 'rgba(25,20,24,0.75)'; g.font = '10px serif';
     for (let y = 14; y < 256; y += 13) g.fillText('dor desejo liberdade sangue', (y * 3) % 40 - 20, y);
     g.fillStyle = 'rgba(140,16,20,0.5)';
-    for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 3, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 30; i++) { g.beginPath(); g.arc(localRandom() * 256, localRandom() * 256, 1 + localRandom() * 3, 0, Math.PI * 2); g.fill(); }
   }, { wrap: true }),
 
   // ---------------- O DIABO (Juan Portador do Trono): sorriso enorme e dentado, olho preto de íris amarela (o outro
@@ -2970,15 +2971,15 @@ export const MATERIAL_TEXTURES = {
     g.lineWidth = 2;
     // sigilos de círculo e linhas (tatuagens rituais)
     for (let i = 0; i < 9; i++) {
-      const x = 20 + Math.random() * 216;
-      const y = 20 + Math.random() * 216;
-      const r = 5 + Math.random() * 8; // sigilos menores e mais finos (a arte)
+      const x = 20 + localRandom() * 216;
+      const y = 20 + localRandom() * 216;
+      const r = 5 + localRandom() * 8; // sigilos menores e mais finos (a arte)
       g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
       g.beginPath(); g.moveTo(x - r, y); g.lineTo(x + r, y); g.moveTo(x, y - r); g.lineTo(x, y + r * 1.6); g.stroke();
     }
     for (let i = 0; i < 26; i++) {
-      const x = Math.random() * 256, y = Math.random() * 256;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() > 0.5 ? 18 : 0), y + (Math.random() > 0.5 ? 0 : 18)); g.stroke();
+      const x = localRandom() * 256, y = localRandom() * 256;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() > 0.5 ? 18 : 0), y + (localRandom() > 0.5 ? 0 : 18)); g.stroke();
     }
     // cicatrizes no antebraço
     g.strokeStyle = 'rgba(170,90,80,0.7)'; g.lineWidth = 1.5;
@@ -3041,11 +3042,11 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = 'rgba(22,20,26,0.85)';
     g.lineWidth = 2.2;
     for (let i = 0; i < 6; i++) { // escamas em arco
-      const x = 30 + Math.random() * 196, y = 30 + Math.random() * 196;
+      const x = 30 + localRandom() * 196, y = 30 + localRandom() * 196;
       for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + k * 9, y + k * 5, 7, Math.PI, 0); g.stroke(); }
     }
     for (let i = 0; i < 5; i++) { // a juba: raios curvos em volta de um centro
-      const x = 30 + Math.random() * 196, y = 30 + Math.random() * 196;
+      const x = 30 + localRandom() * 196, y = 30 + localRandom() * 196;
       for (let k = 0; k < 10; k++) {
         const a = (k / 10) * Math.PI * 2;
         g.beginPath(); g.moveTo(x + Math.cos(a) * 6, y + Math.sin(a) * 6);
@@ -3054,14 +3055,14 @@ export const MATERIAL_TEXTURES = {
     }
     g.fillStyle = 'rgba(22,20,26,0.85)';
     for (let i = 0; i < 8; i++) { // estrelas pequenas
-      const x = Math.random() * 256, y = Math.random() * 256, r = 3 + Math.random() * 3;
+      const x = localRandom() * 256, y = localRandom() * 256, r = 3 + localRandom() * 3;
       g.beginPath();
       for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, rr = k % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
       g.fill();
     }
     for (let i = 0; i < 18; i++) {
-      const x = Math.random() * 256, y = Math.random() * 256;
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + (Math.random() - 0.5) * 10); g.stroke();
+      const x = localRandom() * 256, y = localRandom() * 256;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14, y + (localRandom() - 0.5) * 10); g.stroke();
     }
   }, { wrap: true }),
   // BEATRICE PORTINARI: as SARDAS (rosto, mais nas bochechas e no nariz arrebitado), olhos castanhos, semblante gentil
@@ -3339,7 +3340,7 @@ export const MATERIAL_TEXTURES = {
   // a CAMISETA preta da PSIKOLERA: o logo na frente e o SETLIST nas costas (a arte de costas), desbotada
   tee_caito: () => canvasTex(256, 256, (g) => {
     g.fillStyle = '#18171a'; g.fillRect(0, 0, 256, 256);
-    g.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < 400; i++) g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+    g.fillStyle = 'rgba(255,255,255,0.04)'; for (let i = 0; i < 400; i++) g.fillRect(localRandom() * 256, localRandom() * 256, 2, 2);
     g.textAlign = 'center';
     // no UV do tronco a FRENTE é o meio da tela (u = 0,5) e as COSTAS ficam nas bordas; o alto da tela é a cintura
     const up = (t, x, y) => { g.save(); g.translate(x, y); g.scale(1, -1); g.fillText(t, 0, 0); g.restore(); }; // o UV é invertido na vertical
@@ -4094,7 +4095,7 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = '#2a2224'; g.lineWidth = 3; g.stroke();
     // manchas de uso
     g.fillStyle = 'rgba(120,100,90,0.18)';
-    for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(CX + (Math.random() - 0.5) * rx * 1.5, my + (Math.random() - 0.5) * ry * 1.5, 2 + Math.random() * 6, 0, Math.PI * 2); g.fill(); }
+    for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(CX + (localRandom() - 0.5) * rx * 1.5, my + (localRandom() - 0.5) * ry * 1.5, 2 + localRandom() * 6, 0, Math.PI * 2); g.fill(); }
     // três sulcos: dos dois olhos e da boca até a borda de baixo (folhas escuras com o veio claro no meio)
     const groove = (x0, y0, x1, y1, w) => {
       g.fillStyle = '#231c20';
@@ -4184,7 +4185,7 @@ export const MATERIAL_TEXTURES = {
     g.beginPath(); g.moveTo(CX - 26, MOUTH_Y + 18); g.quadraticCurveTo(CX, MOUTH_Y + 30, CX + 26, MOUTH_Y + 18); g.stroke();
     // arranhões e manchas
     g.strokeStyle = 'rgba(30,30,30,0.3)'; g.lineWidth = 1;
-    for (let i = 0; i < 40; i++) { const x = CX - 140 + Math.random() * 280, y = Math.random() * HT; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 18, y + Math.random() * 12); g.stroke(); }
+    for (let i = 0; i < 40; i++) { const x = CX - 140 + localRandom() * 280, y = localRandom() * HT; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 18, y + localRandom() * 12); g.stroke(); }
   }),
   face_desconjurado: () => {
     const map = face((g) => {
@@ -4346,7 +4347,7 @@ export const MATERIAL_TEXTURES = {
       g.fillStyle = grd; g.fillRect(x, 0, 32, 512);
     }
     g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 1;
-    for (let i = 0; i < 60; i++) { const x = Math.random() * 512, y = 420 + Math.random() * 92; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random() - 0.5) * 8, y + 10); g.stroke(); }
+    for (let i = 0; i < 60; i++) { const x = localRandom() * 512, y = 420 + localRandom() * 92; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 8, y + 10); g.stroke(); }
   }, { wrap: true }),
   // tranças pretas puxadas para trás: listras finas com brilho azulado
   hair_nubi: () => canvasTex(256, 256, (g) => {
@@ -4638,7 +4639,7 @@ export const MATERIAL_TEXTURES = {
       }
     }
     g.fillStyle = 'rgba(60,30,24,0.25)';
-    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 0, Math.PI * 2); g.fill(); } // pintas e poeira
+    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(localRandom() * w, localRandom() * h, 1 + localRandom() * 2, 0, Math.PI * 2); g.fill(); } // pintas e poeira
   }, { wrap: true }),
   // os braços: TATUAGENS TRIBAIS em faixas pontudas no alto do braço e no antebraço
   arms_cristopher: () => canvasTex(256, 256, (g, w, h) => {

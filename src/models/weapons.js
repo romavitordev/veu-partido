@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
 import { buildNpcModel } from './npcRig.js';
@@ -583,9 +584,9 @@ function bloodTexture() {
   const streak = (color, w, n) => {
     g.strokeStyle = color; g.lineWidth = w; g.lineCap = 'round';
     for (let i = 0; i < n; i++) {
-      let x = Math.random() * 128;
+      let x = localRandom() * 128;
       g.beginPath(); g.moveTo(x, -10);
-      for (let y = 0; y <= 266; y += 22) { x += (Math.random() - 0.5) * 14; g.lineTo(x, y); }
+      for (let y = 0; y <= 266; y += 22) { x += (localRandom() - 0.5) * 14; g.lineTo(x, y); }
       g.stroke();
     }
   };
@@ -637,7 +638,7 @@ function paintCoat(el) {
   const col = mk(); const glo = mk();
   const g = col.getContext('2d'); const e = glo.getContext('2d');
   e.fillStyle = '#000'; e.fillRect(0, 0, 256, 256);
-  const R_ = Math.random;
+  const R_ = localRandom;
   const wander = (ctx, x0, step, jit) => { let x = x0; ctx.beginPath(); ctx.moveTo(x, -10); for (let y = 0; y <= 266; y += step) { x += (R_() - 0.5) * jit; ctx.lineTo(x, y); } ctx.stroke(); };
   if (el === 'sangue') {
     const grd = g.createLinearGradient(0, 0, 256, 0);
@@ -1927,9 +1928,9 @@ export function energyFlames(color = 0x3ae8ff, { count = 5, radius = 0.08, heigh
   const outer = glowMat(new THREE.Color(color).multiplyScalar(0.62), 0.5);
   const innerMat = glowMat(inner, 0.32); // o miolo (turquesa por padrão; a Ordo passa o tom da aura de cada um)
   for (let i = 0; i < count; i++) {
-    const a = (i / count) * Math.PI * 2 + Math.random() * 0.6;
-    const r = radius * (0.6 + Math.random() * 0.4);
-    const h = height * (0.65 + Math.random() * 0.55);
+    const a = (i / count) * Math.PI * 2 + localRandom() * 0.6;
+    const r = radius * (0.6 + localRandom() * 0.4);
+    const h = height * (0.65 + localRandom() * 0.55);
     const tongue = new THREE.Group();
     tongue.position.set(Math.cos(a) * r, -h * 0.25, Math.sin(a) * r);
     const tilt = [Math.sin(a) * 0.3 + lean, -Math.cos(a) * 0.3]; // abre para fora do corpo
@@ -1939,8 +1940,8 @@ export function energyFlames(color = 0x3ae8ff, { count = 5, radius = 0.08, heigh
     const n = new THREE.Mesh(FLAME_GEO, innerMat);
     n.scale.set(width * 0.45, h * 0.6, width * 0.45);
     tongue.add(o, n);
-    const phase = Math.random() * 10;
-    const speed = 7 + Math.random() * 5;
+    const phase = localRandom() * 10;
+    const speed = 7 + localRandom() * 5;
     o.onBeforeRender = () => {
       // o fogo sobe sempre para cima, qualquer que seja a pose do osso (vale no quadro seguinte)
       if (i === 0 && g.parent) g.quaternion.copy(g.parent.getWorldQuaternion(_flameQ).invert());
@@ -2397,8 +2398,8 @@ export function neonWraps(radius, length, count = 4) {
   const g = new THREE.Group();
   for (let i = 0; i < count; i++) {
     const c = NEON[i % NEON.length];
-    const w = new THREE.Mesh(new THREE.TorusGeometry(radius * (0.95 + Math.random() * 0.15), 0.006, 4, 24), glowMat(c, 0.95));
-    w.rotation.set(Math.PI / 2 + (Math.random() - 0.5) * 0.7, 0, (Math.random() - 0.5) * 0.5);
+    const w = new THREE.Mesh(new THREE.TorusGeometry(radius * (0.95 + localRandom() * 0.15), 0.006, 4, 24), glowMat(c, 0.95));
+    w.rotation.set(Math.PI / 2 + (localRandom() - 0.5) * 0.7, 0, (localRandom() - 0.5) * 0.5);
     w.position.y = -length * (i + 0.5) / count;
     g.add(w);
   }
@@ -2535,10 +2536,10 @@ export function pulseEmitter() {
     x.strokeStyle = '#f2c230'; x.lineWidth = 3; x.lineCap = 'round';
     for (let k = 0; k < 6; k++) { // sigilos de Conhecimento (traços angulosos)
       x.beginPath();
-      let px = 20 + Math.random() * 88;
-      let py = 20 + Math.random() * 88;
+      let px = 20 + localRandom() * 88;
+      let py = 20 + localRandom() * 88;
       x.moveTo(px, py);
-      for (let j = 0; j < 4; j++) { px += (Math.random() - 0.5) * 40; py += (Math.random() - 0.5) * 40; x.lineTo(px, py); }
+      for (let j = 0; j < 4; j++) { px += (localRandom() - 0.5) * 40; py += (localRandom() - 0.5) * 40; x.lineTo(px, py); }
       x.stroke();
     }
     x.strokeRect(6, 6, 116, 116);
@@ -3525,7 +3526,7 @@ export function espadaMicrofone() {
     const p = pts[i];
     const barb = part(new THREE.ConeGeometry(0.004, 0.024, 4), WIRE, { outline: false });
     barb.position.copy(p);
-    barb.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+    barb.rotation.set(localRandom() * 3, localRandom() * 3, localRandom() * 3);
     g.add(barb);
   }
   g.userData.mic = mic;

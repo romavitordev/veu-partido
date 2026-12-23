@@ -2728,6 +2728,13 @@ export class Dungeon {
     this.pveHud.setRun(this.run, this.run.depth);
   }
 
+  // a vista de quem está olhando esta tela: o 2º jogador no online ou quando o 1º está no caixão. SÓ PARA O QUE SE VÊ
+  // (luz, som): muda de um computador para o outro
+  eye() {
+    const two = this.views[1];
+    return two && (this.local === 1 || (this.local === null && this.player.coffin && !two.p.coffin)) ? two : this.views[0];
+  }
+
   popup(i, text, color) {
     this.hud.popup(i, text, color);
   }
@@ -2866,7 +2873,7 @@ export class Dungeon {
       else if (this.minas) { if (!this.minas.departing) yellow.push(this.minas.target()); } // as MINAS: o Minerador (ou a Porta)
       else if (this.bunker) { if (!this.bunker.departing) yellow.push(this.bunker.target()); } // o BUNKER: o próximo documento
       else if (this.labirinto) { const tg = this.labirinto.target(); if (tg) yellow.push(tg); } // o LABIRINTO: o Thiago portador
-      else if (this.caverna && this.phase !== 'bossDown') { const tg = this.caverna.departing ? null : this.caverna.target(); if (tg) yellow.push(tg); } // a CAVERNA CENTRAL: o próximo passo
+      else if (this.caverna && this.phase !== 'bossDown') { const tg = this.caverna.departing ? null : this.caverna.target(p); if (tg) yellow.push(tg); } // a CAVERNA CENTRAL: o próximo passo
       else if (this.reward && this.reward.alive) yellow.push(this.reward.pos);
       else if (this.exitDoor.unlocked) yellow.push(v3.set(this.D.exit.door.x, 0, this.D.exit.door.z));
       else if (!this.maze) for (const d of this.doors) if (d.exit && !d.locked) yellow.push(d.target(new THREE.Vector3())); // no labirinto, achar a saída é o desafio
@@ -2953,7 +2960,7 @@ export class Dungeon {
       this.popup(V.i, V.lockOn ? 'MIRA TRAVADA' : 'MIRA LIVRE', '#f2c230');
     }
     V.lockBtnPrev = L.lockBtn;
-    this.pveHud.setLock(V.i, V.lockOn, V.p.input?.source === 'gamepad' ? 'R3' : 'F', this.views.length > 1);
+    if (this.local === null || this.local === V.i) this.pveHud.setLock(V.i, V.lockOn, V.p.input?.source === 'gamepad' ? 'R3' : 'F', this.views.length > 1 && !this.net); // online: só a minha mira
     const busy = this.bossIntro || this.transit || V.p.state === 'ko' || ['intro', 'dead', 'exit', 'over'].includes(this.phase);
     if (!V.lockOn || busy) { V.lockT = null; this.updateLockMark(dt, V); return; }
     if (!this.validLock(V.lockT, V.p)) V.lockT = this.pickLock(V);
@@ -3365,6 +3372,7 @@ export class Dungeon {
       // o quadro que abriu a cena ainda redesenha as setas do chão depois de startScene: some com elas aqui também
       for (const V of this.views || []) for (const m of [V.arrowChest, ...(V.arrowDoors || [])]) if (m) { m.visible = false; m.userData.k = 0; } // (k = 0: na volta ela não reaparece apontando para o alvo velho)
       if (this.talkShot) { const cam = this.world.camera; cam.position.copy(this.talkShot.pos); cam.lookAt(this.talkShot.look); }
+      if ((this.talkShot || this.talkWide) && this.eye().i) { placeLamp(this.lamp, this.player.pos, this.world.camera.position); this.caverna?.relight(this.player.pos); } // a cena é uma só: a luz do 2º jogador vai para ela
       this.bunker?.talkTick(dt);
       this.thiago?.talkTick(dt);
       this.caverna?.kenan?.talkTick(dt);
@@ -3432,7 +3440,9 @@ export class Dungeon {
     this.applyGates(dt);
     this.updateExitDoor(dt);
     if (this.D.mist) this.updateMist(dt);
-    placeLamp(this.lamp, p.pos, this.world.camera.position);
+    const eye = this.eye(); // a luz é de quem está olhando: no online o 2º jogador andava no escuro, com a lamparina no parceiro
+    placeLamp(this.lamp, eye.p.pos, eye.i ? eye.rig.camera.position : this.world.camera.position);
+    if (eye.i && this.world.arena.focus !== undefined) this.world.arena.focus = eye.p.pos;
     this.ambience && this.ambience.update(dt);
     this.inferno && this.inferno.update(dt);
     for (const V of this.views) { this.updateLock(dt, V); this.updateArrows(dt, V); }
@@ -3816,7 +3826,8 @@ export class Dungeon {
     const r = w.renderer;
     const size = r.getSize(v2);
     if (this.net) this.placeMate();
-    if (this.net && this.local === 1 && !(this.talkWide || this.bossIntro || this.phase === 'exit' || this.phase === 'over')) {
+    // (o especial também toma a tela do 2º jogador no online, como na tela dividida: ele via as faixas da cena com a câmera de sempre)
+    if (this.net && this.local === 1 && !(w.cinematic || w.cameraRig.shots || this.talkShot || this.talkWide || this.bossIntro || this.phase === 'exit' || this.phase === 'over')) {
       const cam = this.views[1].rig.camera;
       this.updateMazeDark(size, [this.views[1]], true);
       const asp = size.x / Math.max(1, size.y);
@@ -3834,7 +3845,7 @@ export class Dungeon {
     // cada metade segue o seu, com a câmera atrás olhando o caminho (chaseTarget)
     // as CARTAS de melhoria (e a recompensa) por cima da tela inteira: na tela dividida o menu ficava cortado
     const menu = !!this.choosing;
-    const full = !this.coop || this.net || this.talkWide || this.bossIntro || cine || menu || this.phase === 'exit' || this.phase === 'over' || !!solo;
+    const full = !this.coop || this.net || this.talkShot || this.talkWide || this.bossIntro || cine || menu || this.phase === 'exit' || this.phase === 'over' || !!solo;
     if (this.coop && !this.net && this.pveHud && this.pveHud.split === full) this.pveHud.setSplit(!full);
     if (this.coop && !this.net) this.hud.root.classList.toggle('pve-solo', full);
     this.updateMazeDark(size, full ? [solo && solo.i === 1 && !(this.bossIntro || cine) ? this.views[1] : this.views[0]] : this.views, full);

@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import { CAST_FX, emberBurst } from '../fx/vigiliaFx.js';
 import * as THREE from 'three';
 import { acaciaStorm, showPolaroid } from '../fx/acacia.js';
@@ -4985,8 +4986,8 @@ function groundMarkTexture(color, style = 'x') {
         g.strokeStyle = `rgba(${rgb},${0.25 + k * 0.12})`;
         g.lineWidth = 26 - k * 4;
         g.beginPath();
-        g.moveTo(x0 + (Math.random() - 0.5) * 6, y0 + (Math.random() - 0.5) * 6);
-        g.quadraticCurveTo(128 + (Math.random() - 0.5) * 18, 128 + (Math.random() - 0.5) * 18, x1, y1);
+        g.moveTo(x0 + (localRandom() - 0.5) * 6, y0 + (localRandom() - 0.5) * 6);
+        g.quadraticCurveTo(128 + (localRandom() - 0.5) * 18, 128 + (localRandom() - 0.5) * 18, x1, y1);
         g.stroke();
       }
     }

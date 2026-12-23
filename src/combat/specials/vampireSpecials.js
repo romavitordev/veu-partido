@@ -1,3 +1,4 @@
+import { localRandom } from '../../core/localRandom.js';
 import * as THREE from 'three';
 import { Timeline, yawTo, distXZ, forwardFromYaw } from '../../core/util.js';
 import { COMBAT } from '../../config/combat.js';
@@ -242,12 +243,12 @@ function silentScreen(world) {
       if (t < 0.05) return;
       t = 0;
       const calm = SETTINGS.reduceFx;
-      for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+      for (let i = 0; i < img.data.length; i += 4) { const v = localRandom() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
       g.putImageData(img, 0, 0);
       const lines = [];
-      for (let i = 0; i < 3; i++) if (Math.random() < 0.5) lines.push(`linear-gradient(90deg, transparent ${(Math.random() * 100).toFixed(1)}%, rgba(255,250,235,.55) 0, transparent ${(Math.random() * 0.15 + 0.1).toFixed(2)}%)`);
+      for (let i = 0; i < 3; i++) if (localRandom() < 0.5) lines.push(`linear-gradient(90deg, transparent ${(localRandom() * 100).toFixed(1)}%, rgba(255,250,235,.55) 0, transparent ${(localRandom() * 0.15 + 0.1).toFixed(2)}%)`);
       scratch.style.background = lines.join(',') || 'none';
-      if (!calm) iris.style.opacity = String(0.85 + Math.random() * 0.15);
+      if (!calm) iris.style.opacity = String(0.85 + localRandom() * 0.15);
     },
     remove() { root.remove(); },
   };

@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { ARENA_TEXTURES } from '../arena/arenaTextures.js';
 
@@ -43,9 +44,9 @@ export function rootSnap(world, target) {
   const group = new THREE.Group();
   const n = 7;
   for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
-    const r = 0.6 + Math.random() * 0.25;
-    const len = 0.95 + Math.random() * 0.4;
+    const a = (i / n) * Math.PI * 2 + localRandom() * 0.4;
+    const r = 0.6 + localRandom() * 0.25;
+    const len = 0.95 + localRandom() * 0.4;
     const geo = new THREE.CylinderGeometry(0.02, 0.095, len, 6, 1);
     geo.translate(0, len / 2, 0);
     const m = new THREE.Mesh(geo, rootMat);
@@ -53,7 +54,7 @@ export function rootSnap(world, target) {
     // inclinada para dentro, por cima do alvo
     m.rotation.order = 'YXZ';
     m.rotation.y = -a + Math.PI / 2;
-    m.rotation.x = -(0.55 + Math.random() * 0.35);
+    m.rotation.x = -(0.55 + localRandom() * 0.35);
     m.scale.y = 0.01;
     m.userData.delay = i * 0.02;
     group.add(m);
@@ -135,9 +136,9 @@ export function leafCall(world, f, a = {}) {
   const swirl = [];
   for (let i = 0; i < 36; i++) {
     const a0 = (i / 36) * Math.PI * 6;
-    const r0 = 0.7 + Math.random() * 0.3;
+    const r0 = 0.7 + localRandom() * 0.3;
     swirl.push({
-      color: LEAVES[i % LEAVES.length], delay: i * 0.012, life: 0.9 + Math.random() * 0.4, spin: 8 + Math.random() * 6, phase: i,
+      color: LEAVES[i % LEAVES.length], delay: i * 0.012, life: 0.9 + localRandom() * 0.4, spin: 8 + localRandom() * 6, phase: i,
       pos: (u) => {
         const k = Math.min(1, u / 0.7);
         const ang = a0 + u * 7;
@@ -151,11 +152,11 @@ export function leafCall(world, f, a = {}) {
   const dur = a.duration ?? 7;
   const fall = [];
   for (let i = 0; i < Math.round(dur * 5); i++) {
-    const ox = (Math.random() - 0.5) * 2;
-    const oz = (Math.random() - 0.5) * 2;
-    const sw = Math.random() * 6;
+    const ox = (localRandom() - 0.5) * 2;
+    const oz = (localRandom() - 0.5) * 2;
+    const sw = localRandom() * 6;
     fall.push({
-      color: LEAVES[i % LEAVES.length], delay: 0.5 + (i / 5) + Math.random() * 0.2, life: 1.8, spin: 3 + Math.random() * 3, phase: i, size: 1.3,
+      color: LEAVES[i % LEAVES.length], delay: 0.5 + (i / 5) + localRandom() * 0.2, life: 1.8, spin: 3 + localRandom() * 3, phase: i, size: 1.3,
       pos: (u) => new THREE.Vector3(f.pos.x + ox + Math.sin(u * 3 + sw) * 0.25, 2.3 - u * 1.25, f.pos.z + oz + Math.cos(u * 2.4 + sw) * 0.2),
     });
   }
@@ -183,7 +184,7 @@ export function protectionFlame(world, f, { color = FLAME } = {}) {
   // enquanto dura: a chama baixa lambendo a borda e as brasas subindo do corpo
   const edge = world.fx.emitter({
     rate: 26,
-    follow: () => { const a = Math.random() * Math.PI * 2; return new THREE.Vector3(f.pos.x + Math.cos(a) * R, 0.1, f.pos.z + Math.sin(a) * R); },
+    follow: () => { const a = localRandom() * Math.PI * 2; return new THREE.Vector3(f.pos.x + Math.cos(a) * R, 0.1, f.pos.z + Math.sin(a) * R); },
     particle: { color, speed: 0.3, up: 2.2, spread: 0.2, life: 0.45, size: 0.2 },
   });
   const embers = world.fx.emitter({ rate: 12, follow: () => f.chestPos(), particle: { color: EMBER, speed: 0.6, up: 1.6, spread: 0.6, life: 0.7, size: 0.08 } });

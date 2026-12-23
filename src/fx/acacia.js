@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 
 // DISSIPAR ESPÍRITOS "ACÁCIA" (Kaiser). Cânone (Ordem Paranormal Wiki, "Rituais e Habilidades"): com o Símbolo
@@ -71,15 +72,15 @@ export function acaciaStorm(world, o) {
 
   const spawn = (c) => {
     if (flowers.length >= MAX) return;
-    const a = Math.random() * Math.PI * 2;
-    const r = Math.sqrt(Math.random()) * radius;
+    const a = localRandom() * Math.PI * 2;
+    const r = Math.sqrt(localRandom()) * radius;
     flowers.push({
-      p: new THREE.Vector3(c.x + Math.sin(a) * r, c.y + 3.6 + Math.random() * 1.8, c.z + Math.cos(a) * r),
-      v: new THREE.Vector3(0, -(1.6 + Math.random() * 1.2), 0),
-      rot: new THREE.Euler(Math.random() * 6, Math.random() * 6, Math.random() * 6),
-      spin: new THREE.Vector3((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7),
-      sway: Math.random() * 6, s: size * (0.75 + Math.random() * 0.6),
-      phase: 'fall', ang: 0, rad: 0, h: 0, life: 0, swirlFor: 0.5 + Math.random() * 0.6, fade: 1,
+      p: new THREE.Vector3(c.x + Math.sin(a) * r, c.y + 3.6 + localRandom() * 1.8, c.z + Math.cos(a) * r),
+      v: new THREE.Vector3(0, -(1.6 + localRandom() * 1.2), 0),
+      rot: new THREE.Euler(localRandom() * 6, localRandom() * 6, localRandom() * 6),
+      spin: new THREE.Vector3((localRandom() - 0.5) * 7, (localRandom() - 0.5) * 7, (localRandom() - 0.5) * 7),
+      sway: localRandom() * 6, s: size * (0.75 + localRandom() * 0.6),
+      phase: 'fall', ang: 0, rad: 0, h: 0, life: 0, swirlFor: 0.5 + localRandom() * 0.6, fade: 1,
     });
   };
 
@@ -121,7 +122,7 @@ export function acaciaStorm(world, o) {
             fl.rad = Math.min(1.4, Math.hypot(dx, dz));
             fl.h = fl.p.y - w.pos.y;
             fl.life = 0;
-          } else if (fl.p.y <= c.y + 0.03) { fl.phase = 'ground'; fl.p.y = c.y + 0.02 + Math.random() * 0.01; fl.life = 0; fl.rot.set(-Math.PI / 2 + (Math.random() - 0.5) * 0.4, 0, Math.random() * 6); }
+          } else if (fl.p.y <= c.y + 0.03) { fl.phase = 'ground'; fl.p.y = c.y + 0.02 + localRandom() * 0.01; fl.life = 0; fl.rot.set(-Math.PI / 2 + (localRandom() - 0.5) * 0.4, 0, localRandom() * 6); }
         } else if (fl.phase === 'swirl') {
           // o redemoinho aperta em volta do corpo e desce em espiral
           const tgt = w || { pos: c };

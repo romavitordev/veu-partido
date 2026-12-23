@@ -1,3 +1,4 @@
+import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { toon, part } from './rig.js';
 
@@ -182,7 +183,7 @@ export function buildLupi() {
     parent = j;
   }
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  let clock = Math.random() * 10; // só visual (o balanço do rabo e da cabeça), fora da lógica da luta
+  let clock = localRandom() * 10; // só visual (o balanço do rabo e da cabeça), fora da lógica da luta
   return {
     root,
     head,

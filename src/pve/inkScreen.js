@@ -5,6 +5,7 @@
 //    respirando devagar (`boss`).
 // Só desenho: um canvas 2D no começo do #hud (embaixo das barras e do HUD do modo), em meia resolução. Não mexe na
 // simulação. A cena de entrada do Amigo (amigoInkIntro.js) tem a própria tinta, por cima de tudo.
+import { localRandom } from '../core/localRandom.js';
 const INK = [22, 8, 4];
 const SCALE = 0.5; // meia resolução: a tinta é borrada de propósito, e fica barato
 
@@ -24,12 +25,12 @@ export class InkScreen {
     this.wantDrip = 1;
     // os filetes: cada um aparece quando o nível passa do seu `u` e desce até `len` (fração da altura)
     this.drips = Array.from({ length: 34 }, (_, i) => ({
-      x: Math.random(),
-      u: (i / 34) * 0.95 + Math.random() * 0.05,
-      w: 0.004 + Math.random() * 0.011,
-      len: 0.06 + Math.random() * 0.42,
+      x: localRandom(),
+      u: (i / 34) * 0.95 + localRandom() * 0.05,
+      w: 0.004 + localRandom() * 0.011,
+      len: 0.06 + localRandom() * 0.42,
       cur: 0,
-      speed: 0.02 + Math.random() * 0.05,
+      speed: 0.02 + localRandom() * 0.05,
     }));
   }
 
