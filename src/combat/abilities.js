@@ -26,11 +26,13 @@ export const CURSE_ELEMENTS = {
 };
 
 // o elemento da maldição: a.adaptive escolhe o que SUPERA o adversário de agora (fora do ciclo: a.element)
+import { foeElement } from './foeWeak.js';
 export function pickCurseElement(f, a = {}) {
   let el = a.element || (a.adaptive ? 'sangue' : f.def.element) || 'sangue';
   const opp = f.opponent;
-  if (a.adaptive && opp && opp.def) {
-    const foe = opp.baseForm && opp.baseForm.def ? opp.baseForm.def.element : opp.def.element;
+  const near = a.adaptive ? foeElement(f) : null; // no Outro Lado: o bicho mais perto, ou o elemento da fase
+  if (a.adaptive && (near || (opp && opp.def))) {
+    const foe = near || (opp.baseForm && opp.baseForm.def ? opp.baseForm.def.element : opp.def.element);
     const beater = Object.keys(BEATS).find((k) => BEATS[k] === foe);
     if (beater) el = beater;
   }

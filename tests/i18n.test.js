@@ -67,3 +67,17 @@ test('i18n: combat and online alerts written in pt-BR are translated when displa
   setLanguage('pt-BR');
   assert.equal(tAlert('ERROU'), 'ERROU');
 });
+
+test('i18n: every text of the Other Side menus has a translation, and tables follow the language', async () => {
+  const { outroLadoTexts } = await import('../tools/i18n-outro-lado.mjs');
+  const { LOCALES, tl } = await import('../src/i18n/index.js');
+  setLanguage('pt-BR');
+  const known = new Set(Object.entries(LOCALES['pt-BR']).filter(([k]) => k.startsWith('ol.')).map(([, v]) => v));
+  assert.deepEqual((await outroLadoTexts()).filter((x) => !known.has(x)), [], 'texto do Outro Lado sem chave ol. (node tools/i18n-outro-lado.mjs)');
+  const { TREE } = await import('../src/pve/upgrades.js');
+  setLanguage('en');
+  assert.equal(tl('MELHORIAS PERMANENTES'), 'PERMANENT UPGRADES');
+  assert.ok(TREE.some((u) => u.name === 'Resurrection'));
+  setLanguage('pt-BR');
+  assert.ok(TREE.some((u) => u.name === 'Ressurreição'));
+});

@@ -10,6 +10,7 @@
 // Navegação (skill game-ui-ux): sempre há algo em foco ao abrir; ←↑→↓ andam pela POSIÇÃO na tela (vale para a tabela e
 // para a grade); L/R (pageL/pageR), Q/E ou Tab trocam de aba; o mouse foca ao passar.
 // Contrato das telas: update() → 'back' | 'backup' | 'restart' | 'wipe' | null; dispose().
+import { tl } from '../i18n/index.js';
 import { DUNGEONS, DUNGEON_ORDER } from './dungeons.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,20 +34,20 @@ export class PveAchievementsScreen {
     const el = document.createElement('div');
     el.className = 'screen pve-hub pve-ach';
     const pct = Math.round((done.length / Math.max(1, list.length)) * 100);
-    const tabs = [...TABS, ...(dados ? [{ id: 'dados', label: '⚙ DADOS', mini: true }] : [])];
+    const tabs = [...TABS, ...(dados ? [{ id: 'dados', label: `⚙ ${tl('DADOS')}`, mini: true }] : [])];
     this.tabIds = tabs.map((t) => t.id);
     el.innerHTML = `
       <div class="ph-wrap">
         <header class="ph-top">
-          <div><small>OUTRO LADO</small><h1>CONQUISTAS</h1></div>
+          <div><small>${tl('OUTRO LADO')}</small><h1>${tl('CONQUISTAS')}</h1></div>
           <div class="ach-total"><b>${done.length}<small> / ${list.length}</small></b><i style="--p:${pct}%"></i></div>
         </header>
-        <nav class="ach-tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" class="${t.mini ? 'mini' : ''}" data-tab="${i}">${t.label}${t.mini ? '' : ` <em>${this.countTab(t.id)}</em>`}</button>`).join('')}</nav>
+        <nav class="ach-tabs" role="tablist">${tabs.map((t, i) => `<button role="tab" class="${t.mini ? 'mini' : ''}" data-tab="${i}">${tl(t.label)}${t.mini ? '' : ` <em>${this.countTab(t.id)}</em>`}</button>`).join('')}</nav>
         <div class="ach-body">
           <section class="ach-main"></section>
           <aside class="ach-detail" aria-live="polite"></aside>
         </div>
-        <footer class="ph-foot"><span class="ach-hint">←↑→↓ escolhem · L/R trocam de aba</span><span class="ph-sm"><button data-back>VOLTAR</button></span></footer>
+        <footer class="ph-foot"><span class="ach-hint">${tl('←↑→↓ escolhem · L/R trocam de aba')}</span><span class="ph-sm"><button data-back>${tl('VOLTAR')}</button></span></footer>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -63,7 +64,7 @@ export class PveAchievementsScreen {
 
   medal(a, cls = '') {
     const secret = a.secret && !a.done;
-    return `<button class="md ${cls} ${a.done ? 'done' : ''} ${a.tier || ''} ${secret ? 'secret' : ''}" data-ach="${esc(a.id)}" aria-label="${esc(a.name)}${secret ? ', objetivo secreto' : ''}${a.done ? ', feita' : ''}"><i>${secret ? '?' : iconHtml(a.icon)}</i>${this.fresh.has(a.id) ? '<s class="dot"></s>' : ''}</button>`;
+    return `<button class="md ${cls} ${a.done ? 'done' : ''} ${a.tier || ''} ${secret ? 'secret' : ''}" data-ach="${esc(a.id)}" aria-label="${esc(a.name)}${secret ? `, ${tl('objetivo secreto')}` : ''}${a.done ? `, ${tl('feita')}` : ''}"><i>${secret ? '?' : iconHtml(a.icon)}</i>${this.fresh.has(a.id) ? '<s class="dot"></s>' : ''}</button>`;
   }
 
   setTab(i, quiet = false) {
@@ -75,7 +76,7 @@ export class PveAchievementsScreen {
     const detail = this.el.querySelector('.ach-detail');
     this.el.classList.toggle('is-data', id === 'dados');
     if (id === 'fases') {
-      const head = '<div class="ft-row ft-head"><span></span><b>VENCIDA</b><b>DIFÍCIL</b><b>ANIQUILAÇÃO</b></div>';
+      const head = `<div class="ft-row ft-head"><span></span><b>${tl('VENCIDA')}</b><b>${tl('DIFÍCIL')}</b><b>${tl('ANIQUILAÇÃO')}</b></div>`;
       const rows = DUNGEON_ORDER.map((ph) => {
         const D = DUNGEONS[ph];
         const [w, h, n] = ['win', 'hard', 'anni'].map((k) => this.byId[`${k}:${ph}`]);
@@ -86,16 +87,16 @@ export class PveAchievementsScreen {
     } else if (id === 'outras') {
       main.innerHTML = ['tarefas', 'geral'].map((g) => {
         const L = this.list.filter((a) => a.group === g);
-        return `<h3>${GROUP_NAME[g]} <em>${L.filter((a) => a.done).length}/${L.length}</em></h3><div class="mg">${L.map((a) => `<div class="mc">${this.medal(a)}<span>${esc(a.name)}</span></div>`).join('')}</div>`;
+        return `<h3>${tl(GROUP_NAME[g])} <em>${L.filter((a) => a.done).length}/${L.length}</em></h3><div class="mg">${L.map((a) => `<div class="mc">${this.medal(a)}<span>${esc(a.name)}</span></div>`).join('')}</div>`;
       }).join('');
     } else {
       const D = this.dados;
       main.innerHTML = `<div class="ach-acts">
-          <button data-act="backup"><b>⇩ BACKUP</b><small>Exportar o progresso para um arquivo, ou importar um backup salvo.</small></button>
-          <button data-act="restart" ${D.canRestart ? '' : 'disabled'}><b>↺ REINICIAR CAMPANHA</b><small>Zera profundidade, chefes, mortes e a tentativa. Moedas, personagens e melhorias ficam.</small></button>
-          <button data-act="wipe" class="danger"><b>✕ APAGAR TUDO</b><small>Apaga TODO o progresso do Outro Lado. Pede confirmação.</small></button>
+          <button data-act="backup"><b>⇩ ${tl('BACKUP')}</b><small>${tl('Exportar o progresso para um arquivo, ou importar um backup salvo.')}</small></button>
+          <button data-act="restart" ${D.canRestart ? '' : 'disabled'}><b>↺ ${tl('REINICIAR CAMPANHA')}</b><small>${tl('Zera profundidade, chefes, mortes e a tentativa. Moedas, personagens e melhorias ficam.')}</small></button>
+          <button data-act="wipe" class="danger"><b>✕ ${tl('APAGAR TUDO')}</b><small>${tl('Apaga TODO o progresso do Outro Lado. Pede confirmação.')}</small></button>
         </div>`;
-      detail.innerHTML = `<small class="dt-k">A CAMPANHA</small><dl>${D.stats.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+      detail.innerHTML = `<small class="dt-k">${tl('A CAMPANHA')}</small><dl>${D.stats.map(([k, v]) => `<div><dt>${esc(tl(k))}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
     }
     // os focáveis desta aba: as medalhas ou as ações dos DADOS
     this.cells = [...main.querySelectorAll(id === 'dados' ? '[data-act]' : '[data-ach]')];
@@ -125,9 +126,9 @@ export class PveAchievementsScreen {
     const p = a.progress && !a.done && !secret && a.progress.max > 0 ? a.progress : null;
     this.el.querySelector('.ach-detail').innerHTML = `
       <div class="dt-ic ${a.done ? 'done' : ''} ${a.tier || ''}">${secret ? '?' : iconHtml(a.icon)}</div>
-      <small class="dt-k ${a.done ? 'ok' : secret ? 'sec' : ''}">${a.done ? (this.fresh.has(a.id) ? 'NOVA · FEITA' : 'FEITA') : secret ? 'OBJETIVO SECRETO' : 'POR FAZER'}</small>
+      <small class="dt-k ${a.done ? 'ok' : secret ? 'sec' : ''}">${a.done ? tl(this.fresh.has(a.id) ? 'NOVA · FEITA' : 'FEITA') : tl(secret ? 'OBJETIVO SECRETO' : 'POR FAZER')}</small>
       <h2>${esc(a.name)}</h2>
-      <p>${secret ? 'O nome é a única pista. Descubra jogando.' : esc(a.desc)}</p>
+      <p>${secret ? tl('O nome é a única pista. Descubra jogando.') : esc(a.desc)}</p>
       ${p ? `<div class="dt-bar"><i style="width:${(p.cur / p.max) * 100}%"></i></div><small class="dt-n">${p.cur} / ${p.max}</small>` : ''}`;
   }
 

@@ -14,7 +14,7 @@ import { trimArenas } from '../arena/glbArena.js';
 import { ensureModels, isModelLoaded, trimModels } from '../models/index.js';
 import { modelsFor } from '../models/needs.js';
 import { gfxProfile } from '../config/settings.js';
-import { t } from '../i18n/index.js';
+import { t, tl, getLanguage } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
 import { buildAssombracao } from '../models/assombracao.js';
 import { Dungeon } from './Dungeon.js';
@@ -76,6 +76,10 @@ export function createPveFlow(ctx) {
   function menu(state, title, options, { subtitle = '', extra = '', panel = '', cols = 0, coins = true, carousel = false, random = null } = {}) {
     endMatch();
     setOverlay(null, null);
+    // o que chega escrito em pt-BR sai no idioma do jogo; o que já veio traduzido passa direto
+    title = tl(title); subtitle = tl(subtitle); extra = tl(extra);
+    options = options.map((o) => ({ ...o, label: typeof o.label === 'string' ? tl(o.label) : o.label, desc: tl(o.desc), tag: tl(o.tag) }));
+    if (random) random = { ...random, label: tl(random.label) };
     if (online() || state === 'pveonline') setScreen(state, new MenuScreen(screens, { title, subtitle, options, audio, extra, clear: false }));
     else setScreen(state, new PveChoiceScreen(screens, { title, subtitle, options, audio, extra, panel, cols, carousel, random, coins: coins ? data.coins || 0 : null }));
   }
@@ -107,9 +111,9 @@ export function createPveFlow(ctx) {
     const a = data.attempt;
     const d = a ? byId(a.charId) : null;
     let warn = '';
-    if (data.loadedFrom === 'prev') warn = '⚠ O save estava corrompido: o jogo voltou para a cópia automática. O arquivo quebrado ficou guardado.';
-    else if (data.loadedFrom === 'broken') warn = '⚠ O save estava corrompido e não havia cópia: o jogo começou do zero. Se tiver um BACKUP, importe em DADOS.';
-    else if (data.migratedCoins && !data.migrateSeen) { warn = `As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram ${coinSvg()} ${data.migratedCoins} moedas.`; data.migrateSeen = true; save(); }
+    if (data.loadedFrom === 'prev') warn = '⚠ ' + tl('O save estava corrompido: o jogo voltou para a cópia automática. O arquivo quebrado ficou guardado.');
+    else if (data.loadedFrom === 'broken') warn = '⚠ ' + tl('O save estava corrompido e não havia cópia: o jogo começou do zero. Se tiver um BACKUP, importe em DADOS.');
+    else if (data.migratedCoins && !data.migrateSeen) { warn = tl('As melhorias agora valem para TODOS os personagens. Os seus pontos antigos viraram {n} moedas.', { n: `${coinSvg()} ${data.migratedCoins}` }); data.migrateSeen = true; save(); }
     // v6.1.0 (etiqueta NOVO): save antigo sem a lista de vistas — o que já foi descoberto conta como visto a partir daqui
     if (!Array.isArray(data.seenFound)) { data.seenFound = [...(data.discovered || [])]; save(); }
     const info = {
@@ -133,7 +137,7 @@ export function createPveFlow(ctx) {
       attempt: a ? {
         name: d ? d.name : a.charId,
         portrait: portraits[a.charId] || '',
-        team: a.team && a.team.length ? a.team.map((id) => byId(id)?.name || id).join(' e ') : '',
+        team: a.team && a.team.length ? a.team.map((id) => byId(id)?.name || id).join(' + ') : '',
         p2: a.coop ? byId(a.coop.charId)?.name || a.coop.charId : '',
         depth: a.depth, level: a.level, diff: diffLabel(a),
       } : null,
@@ -210,7 +214,7 @@ export function createPveFlow(ctx) {
       if (!open) {
         return {
           id: `phase:${id}`,
-          label: `${i + 1}. ALÉM DO VÉU`,
+          label: `${i + 1}. ${tl('ALÉM DO VÉU')}`,
           icon: '🔒',
           desc: 'O Véu ainda cobre este lugar. Vença a fase anterior para descobrir o que existe do outro lado.',
           tag: 'VELADA',
@@ -221,10 +225,10 @@ export function createPveFlow(ctx) {
       }
       let desc = '';
       {
-        desc = D.waves ? `${D.aboutShort}` : `Chefe: ${D.bossName}`;
-        if (won.length) desc += ` · vencida no ${won.map((d) => PVE_DIFFICULTIES[d].label).join(', ')}`;
-        else if (!done) desc += ' · ainda não vencida';
-        if (recAll) desc += ` · recorde ${fmtTime(recAll)}`;
+        desc = D.waves ? `${D.aboutShort}` : tl('Chefe: {x}', { x: D.bossName });
+        if (won.length) desc += ` · ${tl('vencida no {x}', { x: won.map((d) => PVE_DIFFICULTIES[d].label).join(', ') })}`;
+        else if (!done) desc += ` · ${tl('ainda não vencida')}`;
+        if (recAll) desc += ` · ${tl('recorde {t}', { t: fmtTime(recAll) })}`;
       }
       return {
         id: `phase:${id}`,
@@ -289,7 +293,7 @@ export function createPveFlow(ctx) {
         id: `diff:${id}`,
         label: d.label.toUpperCase(),
         icon: !open ? '🔒' : rec ? '★' : '☠'.repeat(order.indexOf(id) + 1),
-        desc: open ? `${rec ? `VENCIDA · recorde ${fmtTime(rec)} · ` : ''}${DIFF_DESC[id] || ''}` : `Vença esta fase no ${below ? below.label : 'anterior'} para abrir.`,
+        desc: open ? `${rec ? `${tl('VENCIDA')} · ${tl('recorde {t}', { t: fmtTime(rec) })} · ` : ''}${tl(DIFF_DESC[id] || '')}` : tl('Vença esta fase no {x} para abrir.', { x: below ? below.label : '…' }),
         tagHtml: open ? `${rec ? '★ ' : ''}${coinSvg()} ×${esc(fmt(d.coin))} · XP ×${esc(fmt(d.xp || 1))}` : '', // moedas e experiência da dificuldade
         tag: open ? '' : 'TRANCADA',
         tone: !open ? '' : d.rage ? 'danger' : rec ? '' : id === 'normal' ? 'gold' : '',
@@ -301,7 +305,7 @@ export function createPveFlow(ctx) {
     menu('pvediff', 'DIFICULDADE', opts.concat([{ id: 'back', label: 'VOLTAR' }]), {
       random: openD > 1 ? { id: 'diff:random', label: 'DIFICULDADE ALEATÓRIA' } : null,
       cols: 1,
-      subtitle: (drawn ? '<b>FASE SORTEADA:</b> ' : '') + `<b>${D ? esc(D.place) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} Quanto mais difícil, mais ondas. ` : '') + 'Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).',
+      subtitle: (drawn ? `<b>${tl('FASE SORTEADA:')}</b> ` : '') + `<b>${D ? esc(D.place) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} ${tl('Quanto mais difícil, mais ondas.')} ` : '') + tl('Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).'),
     });
     // começa na última usada; senão, na mais fácil que ainda não venceu (senão, no Normal)
     const ok = (i) => i >= 0 && !opts[i].disabled;
@@ -369,7 +373,7 @@ export function createPveFlow(ctx) {
       if (!achievement.done || dungeon.achievementBaseline.has(achievement.id)
         || alreadySeen.has(achievement.id) || dungeon.achievementNotified.has(achievement.id)) continue;
       dungeon.achievementNotified.add(achievement.id);
-      hud.achievement && hud.achievement(`CONQUISTA · ${achievement.name.toUpperCase()}`);
+      hud.achievement && hud.achievement(`${tl('CONQUISTA')} · ${achievement.name.toUpperCase()}`);
     }
   }
 
@@ -639,27 +643,27 @@ export function createPveFlow(ctx) {
       segs.push(`<i class="${cls}"></i>`);
     }
     const bossCls = won ? 'done' : s.boss ? 'here' : '';
-    segs.push(`<i class="boss ${bossCls}" title="${esc(D.bossName || 'Chefe')}">☠</i>`);
-    const where = won ? (D.wonText ? esc(D.wonText) : s.farmLost ? 'A noite passou, mas a Jennifer não' : `${esc(D.bossName || 'O chefe')} caiu`) : s.villageLost ? `Nenhum aldeão sobreviveu (onda ${room} de ${rooms + 1})` : s.farmLost ? `A vaca Jennifer morreu (onda ${room} de ${rooms + 1})` : s.treeLost ? `A porta do arsenal caiu (onda ${s.treeWave} na Árvore Anciã)` : s.tree ? `Caiu defendendo a Árvore Anciã (onda ${s.treeWave})` : s.boss ? `Caiu diante de ${esc(D.bossName || 'o chefe')}` : room ? `Caiu na ${s.waves ? 'onda' : 'sala'} ${room} de ${rooms}` : s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada';
-    let recTxt = 'sem recorde ainda';
-    if (recordNew) recTxt = record ? `antes ${fmtTime(record)}` : 'primeira vitória';
-    else if (record) recTxt = `recorde ${fmtTime(record)}`;
-    const tile = (k, v, cls = '', sub = '') => `<div class="pr-tile ${cls}"><small>${k}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
+    segs.push(`<i class="boss ${bossCls}" title="${esc(D.bossName || tl('Chefe'))}">☠</i>`);
+    const where = won ? (D.wonText ? esc(D.wonText) : s.farmLost ? tl('A noite passou, mas a Jennifer não') : tl('{x} caiu', { x: esc(D.bossName || tl('O chefe')) })) : s.villageLost ? tl('Nenhum aldeão sobreviveu (onda {a} de {b})', { a: room, b: rooms + 1 }) : s.farmLost ? tl('A vaca Jennifer morreu (onda {a} de {b})', { a: room, b: rooms + 1 }) : s.treeLost ? tl('A porta do arsenal caiu (onda {a} na Árvore Anciã)', { a: s.treeWave }) : s.tree ? tl('Caiu defendendo a Árvore Anciã (onda {a})', { a: s.treeWave }) : s.boss ? tl('Caiu diante de {x}', { x: esc(D.bossName || tl('O chefe')) }) : room ? tl(s.waves ? 'Caiu na onda {a} de {b}' : 'Caiu na sala {a} de {b}', { a: room, b: rooms }) : tl(s.waves ? 'Caiu antes da 1ª onda' : 'Caiu na entrada');
+    let recTxt = tl('sem recorde ainda');
+    if (recordNew) recTxt = record ? tl('antes {t}', { t: fmtTime(record) }) : tl('primeira vitória');
+    else if (record) recTxt = tl('recorde {t}', { t: fmtTime(record) });
+    const tile = (k, v, cls = '', sub = '') => `<div class="pr-tile ${cls}"><small>${tl(k)}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</div>`;
     const tiles = [
       tile('TEMPO', fmtTime(s.time), `time ${recordNew ? 'rec' : ''}`, recTxt),
-      tile(esc((D.killsLabel || 'Devorados').toUpperCase()), s.kills || 0),
+      tile(esc((D.killsLabel || tl('Devorados')).toUpperCase()), s.kills || 0),
       ...(D.killsLabel ? [] : [tile('CÓPIAS', s.copias || 0)]),
-      ...(s.simbolo ? [tile('LEVA O SÍMBOLO', esc(s.simbolo), '', won ? 'o preço fica para a Caverna Central' : '')] : []), // D25: o portador paga no Ato 4
+      ...(s.simbolo ? [tile('LEVA O SÍMBOLO', esc(s.simbolo), '', won ? tl('o preço fica para a Caverna Central') : '')] : []), // D25: o portador paga no Ato 4
       tile('BAÚS', s.chests || 0),
       tile('MOEDAS', `+${s.coins || 0}`, 'coin'),
       tile('DANO', Math.round(s.damage || 0)),
       tile('NÍVEL', s.level || 1),
     ];
     return `<section class="pr-res ${won ? 'won' : 'lost'}">
-      <div class="pr-route"><div class="pr-rh"><span>ROTA</span><b>${where}</b></div><div class="pr-track">${segs.join('')}</div></div>
+      <div class="pr-route"><div class="pr-rh"><span>${tl('ROTA')}</span><b>${where}</b></div><div class="pr-track">${segs.join('')}</div></div>
       ${badges.length ? `<div class="pr-badges">${badges.map((b) => `<span>${b}</span>`).join('')}</div>` : ''}
       <div class="pr-tiles">${tiles.join('')}</div>
-      ${note ? `<p class="pr-note">${note}</p>` : ''}
+      ${note ? `<p class="pr-note">${tl(note)}</p>` : ''}
     </section>`;
   }
 
@@ -670,7 +674,7 @@ export function createPveFlow(ctx) {
     const time = fmtTime(s.time);
     const D = DUNGEONS[a?.dungeon] || DUNGEONS.espreitador;
     const titles = D.endTitle || ['VOCÊ FOI DEVORADO', 'VOCÊS FORAM DEVORADOS'];
-    const statLine = `Tempo ${time} · ${D.killsLabel || 'Devorados'} ${s.kills || 0}${D.killsLabel ? '' : ` · cópias ${s.copias || 0}`} · baús ${s.chests || 0} · moedas +${s.coins || 0} · dano causado ${Math.round(s.damage || 0)}`;
+    const statLine = `${tl('Tempo {t}', { t: time })} · ${D.killsLabel || tl('Devorados')} ${s.kills || 0}${D.killsLabel ? '' : ` · ${tl('cópias {n}', { n: s.copias || 0 })}`} · ${tl('baús {n}', { n: s.chests || 0 })} · ${tl('moedas +{n}', { n: s.coins || 0 })} · ${tl('dano causado {n}', { n: Math.round(s.damage || 0) })}`;
     if (online()) { onlineEnd(result, a, statLine, titles[1]); return; }
     // feitos que valem ganhando ou perdendo (as CONQUISTAS): o sino tocado 5 vezes numa tentativa
     if (a && (s.bells || 0) >= 5) recordFeat(data.campaign, 'bell5');
@@ -680,7 +684,7 @@ export function createPveFlow(ctx) {
       game.pveAgain = a ? { char: a.charId, team: a.team, coop: a.coop, difficulty: a.difficulty } : null;
       const who = a ? esc(byId(a.charId)?.name || a.charId) : '';
       menu('pveresult', titles[0], [
-        ...(a ? [{ id: `again:${a.dungeon}`, label: 'TENTAR DE NOVO', icon: '↻', desc: `${esc(D.place)} de novo, com ${who} e a mesma dificuldade.`, tone: 'gold', wide: true }] : []),
+        ...(a ? [{ id: `again:${a.dungeon}`, label: 'TENTAR DE NOVO', icon: '↻', desc: tl('{x} de novo, com {p} e a mesma dificuldade.', { x: esc(D.place), p: who }), tone: 'gold', wide: true }] : []),
         { id: 'new', label: 'NOVA TENTATIVA', icon: '✚', desc: 'Outro personagem, fase ou dificuldade.' },
         { id: 'hub', label: 'VOLTAR AO OUTRO LADO', icon: '⌂', desc: 'Gastar as moedas na loja e nas melhorias.' },
         { id: 'main', label: 'MENU PRINCIPAL', foot: true },
@@ -712,17 +716,17 @@ export function createPveFlow(ctx) {
       notifyNewAchievements(dungeon);
       const p = profileOf(data, done.charId);
       const badges = [];
-      if (record) badges.push('★ NOVO RECORDE');
-      if (firstClear && nextId) badges.push(`FASE NOVA ABERTA: ${esc(DUNGEONS[nextId].place.toUpperCase())}`);
+      if (record) badges.push(`★ ${tl('NOVO RECORDE')}`);
+      if (firstClear && nextId) badges.push(`${tl('FASE NOVA ABERTA:')} ${esc(DUNGEONS[nextId].place.toUpperCase())}`);
       game.pveAgain = { char: done.charId, team: done.team, coop: done.coop, difficulty: done.difficulty };
       const opts = [];
-      if (nextId) opts.push({ id: `again:${nextId}`, label: `PRÓXIMA FASE · ${DUNGEONS[nextId].place.toUpperCase()}`, icon: '▶', desc: clampDiff(data.campaign, nextId, done.difficulty) === done.difficulty ? 'Uma tentativa nova, do nível 1, com o mesmo personagem e a mesma dificuldade.' : `Uma tentativa nova, do nível 1, com o mesmo personagem, no ${PVE_DIFFICULTIES[clampDiff(data.campaign, nextId, done.difficulty)].label} (o ${PVE_DIFFICULTIES[done.difficulty].label} dela abre vencendo no de baixo).`, tone: 'gold', wide: true });
+      if (nextId) opts.push({ id: `again:${nextId}`, label: `${tl('PRÓXIMA FASE')} · ${DUNGEONS[nextId].place.toUpperCase()}`, icon: '▶', desc: clampDiff(data.campaign, nextId, done.difficulty) === done.difficulty ? 'Uma tentativa nova, do nível 1, com o mesmo personagem e a mesma dificuldade.' : tl('Uma tentativa nova, do nível 1, com o mesmo personagem, no {a} (o {b} dela abre vencendo no de baixo).', { a: PVE_DIFFICULTIES[clampDiff(data.campaign, nextId, done.difficulty)].label, b: PVE_DIFFICULTIES[done.difficulty].label }), tone: 'gold', wide: true });
       opts.push({ id: `again:${done.dungeon}`, label: 'JOGAR DE NOVO', icon: '↻', desc: 'A mesma fase, para bater o recorde.', tone: nextId ? '' : 'gold', wide: !nextId });
-      opts.push({ id: 'hub', label: 'VOLTAR AO OUTRO LADO', icon: '⌂', desc: `Gastar as moedas: ${data.coins} no total.`, wide: !nextId });
+      opts.push({ id: 'hub', label: 'VOLTAR AO OUTRO LADO', icon: '⌂', desc: tl('Gastar as moedas: {n} no total.', { n: data.coins }), wide: !nextId });
       opts.push({ id: 'main', label: 'MENU PRINCIPAL', foot: true });
       menu('pveresult', 'FASE CONCLUÍDA', opts, {
         cols: 2,
-        subtitle: `<b>${esc(DUNGEONS[done.dungeon].place)}</b> · ${esc(diffLabel(done))} · ${esc(byId(done.charId)?.name || done.charId)}, nível ${p.level} do Outro Lado`,
+        subtitle: `<b>${esc(DUNGEONS[done.dungeon].place)}</b> · ${esc(diffLabel(done))} · ${esc(byId(done.charId)?.name || done.charId)}, ${tl('nível {n} do Outro Lado', { n: p.level })}`,
         panel: resultPanel(s, D, { won: true, record: record ? prev : times[kd], recordNew: record, badges }),
       });
       return;
@@ -764,7 +768,7 @@ export function createPveFlow(ctx) {
     } else if (state === 'pvedata') {
       if (c === 'backup') toBackup();
       else if (c === 'restart') confirmBox('pverestart', 'REINICIAR CAMPANHA?', 'Zera a campanha (profundidade, chefes, mortes) e a tentativa atual. As moedas, os personagens comprados e as melhorias ficam.', 'SIM, REINICIAR');
-      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', `Apaga TODO o progresso do Outro Lado: ${coinSvg()} ${data.coins || 0} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).`, 'SIM, APAGAR TUDO');
+      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', tl('Apaga TODO o progresso do Outro Lado: {n} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).', { n: `${coinSvg()} ${data.coins || 0}` }), 'SIM, APAGAR TUDO');
       else toHub();
     } else if (state === 'pveconfirm') {
       if (c === 'yes') toPlayers();
@@ -819,7 +823,7 @@ export function createPveFlow(ctx) {
         const back = refundTree(data);
         save();
         audio.play('confirm');
-        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `${back.ingredients} ingredientes`) + (back.coins ? ` E ${back.coins} moedas das melhorias antigas.` : ''));
+        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `${back.ingredients} ${tl('ingredientes')}`) + (back.coins ? ` ${tl('E {n} moedas das melhorias antigas.', { n: back.coins })}` : ''));
         game.screen.render();
       }
       else if (c.startsWith('buy:')) {
@@ -838,7 +842,7 @@ export function createPveFlow(ctx) {
     } else if (state === 'pveach') {
       if (c === 'backup') toBackup();
       else if (c === 'restart') confirmBox('pverestart', 'REINICIAR CAMPANHA?', 'Zera a campanha (profundidade, chefes, mortes) e a tentativa atual. As moedas, os personagens comprados e as melhorias ficam.', 'SIM, REINICIAR');
-      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', `Apaga TODO o progresso do Outro Lado: ${coinSvg()} ${data.coins || 0} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).`, 'SIM, APAGAR TUDO');
+      else if (c === 'wipe') confirmBox('pvewipe', 'APAGAR TUDO?', tl('Apaga TODO o progresso do Outro Lado: {n} moedas, os personagens comprados, as melhorias, a campanha e a tentativa. Não dá para desfazer (a não ser com um BACKUP).', { n: `${coinSvg()} ${data.coins || 0}` }), 'SIM, APAGAR TUDO');
       else if (c === 'back') toHub();
     } else if (state === 'pveunlock') {
       if (c === 'back') toHub();
@@ -885,7 +889,7 @@ export function createPveFlow(ctx) {
       { id: 'back', label: 'VOLTAR' },
     ], {
       subtitle: 'Guarde o seu progresso do Outro Lado num arquivo (moedas, personagens comprados, níveis, árvore e a tentativa) e traga de volta neste ou em outro computador.',
-      extra: extraBox(`${msg ? `<b>${esc(msg)}</b><br>` : ''}Agora: ${coinSvg()} ${d.coins} moedas · ${d.unlocked} personagens comprados · ${d.levels} nível(is) ganhos · maior profundidade ${d.bestDepth} · ${d.attempt ? 'com tentativa salva' : 'sem tentativa'}<br><label class="pve-file">Ou escolha o arquivo aqui: <input type="file" accept=".json,application/json"></label>`),
+      extra: extraBox(`${msg ? `<b>${esc(tl(msg))}</b><br>` : ''}${tl('Agora: {a} moedas · {b} personagens comprados · {c} nível(is) ganhos · maior profundidade {d}', { a: `${coinSvg()} ${d.coins}`, b: d.unlocked, c: d.levels, d: d.bestDepth })} · ${tl(d.attempt ? 'com tentativa' : 'sem tentativa')}<br><label class="pve-file">${tl('Ou escolha o arquivo aqui:')} <input type="file" accept=".json,application/json"></label>`),
     });
     const inp = game.screen && game.screen.el && game.screen.el.querySelector('.pve-file input');
     if (inp) inp.addEventListener('change', () => readBackupFile(inp.files && inp.files[0]));
@@ -902,7 +906,7 @@ export function createPveFlow(ctx) {
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
       audio.play('confirm');
-      toBackup(`Arquivo ${a.download} baixado. Guarde-o: é ele que traz o progresso de volta.`);
+      toBackup(tl('Arquivo {x} baixado. Guarde-o: é ele que traz o progresso de volta.', { x: a.download }));
     } catch (e) {
       audio.play('denied');
       toBackup('Não foi possível gerar o arquivo neste navegador.');
@@ -929,8 +933,8 @@ export function createPveFlow(ctx) {
     }
     if (game.state !== 'pvebackup') { pendingImport = null; return; }
     const n = describePve(pendingImport.data);
-    const when = pendingImport.exportedAt ? new Date(pendingImport.exportedAt).toLocaleString() : 'data desconhecida';
-    confirmBox('pveimport', 'IMPORTAR ESTE BACKUP?', `Backup de ${esc(when)}: ${coinSvg()} ${n.coins} moedas · ${n.unlocked} personagens comprados · ${n.levels} nível(is) · maior profundidade ${n.bestDepth} · ${n.attempt ? 'com tentativa' : 'sem tentativa'}.<br>Ele SUBSTITUI todo o progresso do Outro Lado deste computador. O progresso atual fica como cópia automática.`, 'SIM, IMPORTAR');
+    const when = pendingImport.exportedAt ? new Date(pendingImport.exportedAt).toLocaleString(getLanguage()) : tl('data desconhecida');
+    confirmBox('pveimport', 'IMPORTAR ESTE BACKUP?', `${tl('Backup de {t}: {a} moedas · {b} personagens comprados · {c} nível(is) · maior profundidade {d}', { t: esc(when), a: `${coinSvg()} ${n.coins}`, b: n.unlocked, c: n.levels, d: n.bestDepth })} · ${tl(n.attempt ? 'com tentativa' : 'sem tentativa')}.<br>${tl('Ele SUBSTITUI todo o progresso do Outro Lado deste computador. O progresso atual fica como cópia automática.')}`, 'SIM, IMPORTAR');
   }
 
   // ------------------------------------------------ ONLINE: a sala de espera e a EXPEDIÇÃO ONLINE
@@ -951,8 +955,8 @@ export function createPveFlow(ctx) {
     const ready = !!session.peerData;
     const opts = host ? [{ id: 'start', label: ready ? 'COMEÇAR A EXPEDIÇÃO' : 'ESPERANDO O OUTRO JOGADOR…', disabled: !ready }, { id: 'leave', label: 'SAIR DA SALA' }] : [{ id: 'leave', label: 'SAIR DA SALA' }];
     menu('pveonline', 'SALA DO OUTRO LADO', opts, {
-      subtitle: `Sala ${esc(session.code || '')} · ${names.join(' e ') || 'conectados'}`,
-      extra: extraBox(`${host ? 'Você é o <b>P1</b>: quando os dois estiverem prontos, comece a expedição.' : 'Você é o <b>P2</b>: esperando o anfitrião começar a expedição.'}<br>Cada um joga no próprio monitor, com a própria câmera, e escolhe o próprio personagem (os liberados e as melhorias permanentes de cada um valem). A tentativa online não mexe na tentativa salva de cada um.`),
+      subtitle: `${tl('Sala {x}', { x: esc(session.code || '') })} · ${names.join(' + ') || tl('conectados')}`,
+      extra: extraBox(`${tl(host ? 'Você é o <b>P1</b>: quando os dois estiverem prontos, comece a expedição.' : 'Você é o <b>P2</b>: esperando o anfitrião começar a expedição.')}<br>${tl('Cada um joga no próprio monitor, com a própria câmera, e escolhe o próprio personagem (os liberados e as melhorias permanentes de cada um valem). A tentativa online não mexe na tentativa salva de cada um.')}`),
     });
   }
 
@@ -988,7 +992,7 @@ export function createPveFlow(ctx) {
       const depth = a ? a.depth : 1;
       net.attempt = null;
       menu('pveresult', title, [{ id: 'new', label: 'NOVA EXPEDIÇÃO' }, { id: 'main', label: 'SAIR DA SALA' }], {
-        subtitle: `A expedição acabou na profundidade ${depth}. O nível e os pontos de cada personagem ficam.`,
+        subtitle: tl('A expedição acabou na profundidade {n}. O nível e os pontos de cada personagem ficam.', { n: depth }),
         extra: extraBox(statLine),
       });
       return;
@@ -996,7 +1000,7 @@ export function createPveFlow(ctx) {
     if (result === 'clear' && a) {
       net.attempt = null;
       menu('pveresult', 'FASE CONCLUÍDA', [{ id: 'new', label: 'NOVA EXPEDIÇÃO' }, { id: 'main', label: 'SAIR DA SALA' }], {
-        subtitle: `${DUNGEONS[a.dungeon] ? DUNGEONS[a.dungeon].bossName : 'O chefe'} caiu. Cada um ganhou nível no próprio personagem.`,
+        subtitle: `${tl('{x} caiu', { x: DUNGEONS[a.dungeon] ? DUNGEONS[a.dungeon].bossName : tl('O chefe') })}. ${tl('Cada um ganhou nível no próprio personagem.')}`,
         extra: extraBox(statLine),
       });
       return;

@@ -9,6 +9,7 @@ import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
 import { t } from '../i18n/index.js';
 import { resolveBody } from '../combat/positioning.js';
+import { AllyAid } from './allyAid.js';
 
 export const THIAGO = {
   follow: 2.6,      // a distância que ele fica de quem joga
@@ -38,6 +39,7 @@ export class ThiagoAlly {
     this.slash = 0;
     this.moving = null;
     this.lowCd = 0;
+    this.aid = new AllyAid(this); // levantar quem caiu, jogar e guardar frascos (pve/allyAid.js)
     // quem a criatura "vê" bater: um alvo mínimo (hitBy usa só notify/pos)
     this.who = { id: 'thiago', name: 'Thiago', pos: this.pos, notify: () => {} };
     this.rig = null;
@@ -130,8 +132,10 @@ export class ThiagoAlly {
     }
     this.cd = Math.max(0, this.cd - dt);
     this.slash = Math.max(0, this.slash - dt);
-    const foe = this.errand ? null : this.target(lead); // errand: leva o detonador (pve/cavernaFights.js)
-    const round = foe && d.caverna ? d.caverna.steer(this.pos, foe.pos) : null; // há rocha no meio: dá a volta
+    const help = this.aid.update(dt);
+    const foe = this.errand || help ? null : this.target(lead); // errand: leva o detonador (pve/cavernaFights.js)
+    const to = help ? help.pos : foe?.pos;
+    const round = to && d.caverna ? d.caverna.steer(this.pos, to) : null; // há rocha no meio: dá a volta
     this.lowCd -= dt;
     if (foe && this.lowCd <= 0 && d.players.some((p) => p && p.state !== 'ko' && p.health < p.maxHealth * THIAGO.low)) {
       this.lowCd = THIAGO.lowEvery;
@@ -140,7 +144,11 @@ export class ThiagoAlly {
     let goal;
     let stopAt;
     let speed = THIAGO.walk;
-    if (foe) {
+    if (help) {
+      goal = round || help.pos;
+      stopAt = round ? 0.2 : help.kneel ? 9 : help.stop;
+      speed = THIAGO.run;
+    } else if (foe) {
       goal = round || foe.pos;
       stopAt = round ? 0.2 : THIAGO.reach * 0.8 + (foe.radius || 0.5);
       speed = THIAGO.run;
@@ -163,7 +171,7 @@ export class ThiagoAlly {
       this.pos.x += (dx / dist) * step;
       this.pos.z += (dz / dist) * step;
       this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 10);
-    } else if (foe) this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 12);
+    } else if (foe || help) this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 12);
     else this.yaw = turn(this.yaw, lead.yaw || 0, dt * 3);
     if (d.caverna) resolveBody(this.w.arena, this.pos, 0.35);
     this.ground();
@@ -182,7 +190,8 @@ export class ThiagoAlly {
       });
     }
     const loco = moving ? (speed > THIAGO.walk ? 'run' : 'walk') : 'idle';
-    if (this.slash <= 0 && loco !== this.moving) { this.anim.play(loco, { blend: 0.2 }); this.moving = loco; }
+    if (help?.kneel) this.moving = null;
+    else if (this.slash <= 0 && loco !== this.moving) { this.anim.play(loco, { blend: 0.2 }); this.moving = loco; }
     if (this.slash > 0) this.moving = null;
     this.anim.update(dt);
     this.rig.root.position.copy(this.pos);
@@ -190,6 +199,7 @@ export class ThiagoAlly {
   }
 
   dispose() {
+    this.aid.dispose();
     if (this.rig) this.w.scene.remove(this.rig.root);
     this.rig = null;
   }

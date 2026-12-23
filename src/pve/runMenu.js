@@ -15,6 +15,7 @@
 //   DIÁRIO DE DEUS  as receitas em linhas "A + B = Fusão", como o Grimório do VS: em uso, prontas, a caminho,
 //          descobertas e as secretas (???).
 // O jogo fica PAUSADO enquanto a tela está aberta (main.js abre como a pausa). Devolve 'back'.
+import { tl } from '../i18n/index.js';
 import { FUSIONS, getUpgrade, countOf, fusionProgress, isKit, isFusion, isRelic, MAX_KIT, MAX_PASSIVE, xpForLevel } from './upgrades.js';
 import { iconHtml } from '../ui/lootIcons.js';
 
@@ -86,7 +87,7 @@ export function statBlocks(m) {
 }
 
 const statCell = (v) => {
-  if ('yes' in v) return v.yes ? '<b class="up">SIM</b>' : '<b>—</b>';
+  if ('yes' in v) return v.yes ? `<b class="up">${tl('SIM')}</b>` : '<b>—</b>';
   if (!v.n) return '<b>—</b>';
   const good = v.n * v.better > 0;
   return `<b class="${good ? 'up' : 'down'}">${v.n > 0 ? '+' : '−'}${Math.abs(v.n)}%</b>`;
@@ -126,7 +127,7 @@ export function mapSvg(route = [], current = null) {
   const here = [...all].reverse().find((n) => n.r.id === current && (n.r.kind !== 'stash' || !n.r.returned)) || main[main.length - 1];
   const xs = all.map((n) => n.x);
   // os tocos das portas abertas para os lados também precisam caber
-  const xmin = Math.min(...xs) - 0.95, xmax = Math.max(...xs) + 0.6; // à esquerda cabe o "VOCÊ ▸"
+  const xmin = Math.min(...xs) - 0.95, xmax = Math.max(...xs) + 0.6; // à esquerda cabe o "${tl('VOCÊ')} ▸"
   const W = (xmax - xmin) * COLW + NW;
   const H = (rows + 0.7) * ROWH;
   const px = (x) => Math.round((x - xmin) * COLW + NW / 2);
@@ -141,7 +142,7 @@ export function mapSvg(route = [], current = null) {
       const nx = px(next.x), ny = py(next.row);
       const stairs = next.r.stairs;
       links += `<path d="M${x} ${y - NH / 2} C${x} ${y - NH / 2 - 22} ${nx} ${ny + NH / 2 + 22} ${nx} ${ny + NH / 2}" class="rm-link${stairs ? ' st' : ''}"/>`;
-      if (stairs) links += `<text x="${(x + nx) / 2 + 10}" y="${(y + ny) / 2 + 4}" class="rm-stair">▲ ESCADA · ${next.r.floor + 1}º ANDAR</text>`;
+      if (stairs) links += `<text x="${(x + nx) / 2 + 10}" y="${(y + ny) / 2 + 4}" class="rm-stair">▲ ${tl('ESCADA · {n}º ANDAR', { n: next.r.floor + 1 })}</text>`;
     }
     // as portas que esta sala ofereceu e não foram abertas (só o lado; nada do que havia atrás)
     const live = n === here;
@@ -171,9 +172,9 @@ export function mapSvg(route = [], current = null) {
     const num = n.r.kind === 'stash' ? '↺' : String(i);
     return `<g class="rm-node k-${esc(k)}${on ? ' on' : ''}" transform="translate(${x} ${y})">${on ? `<rect class="halo" x="-5" y="-5" width="${NW + 10}" height="${NH + 10}" rx="12"/>` : ''}<rect width="${NW}" height="${NH}" rx="8"/>`
       + `<text x="14" y="${NH / 2 + 5}" class="ic">${KIND_ICON[k] || '◆'}</text>`
-      + `<text x="30" y="16" class="tt">${esc(cut(n.r.title || 'Sala', 16))}</text>`
-      + `<text x="30" y="31" class="sb">${n.r.kind === 'start' ? 'ENTRADA' : n.r.kind === 'stash' ? 'DESVIO' : `SALA ${num}`}${n.r.kind === 'start' || n.r.kind === 'stash' ? '' : ` · ${(KIND_NAME[k] || '').toUpperCase()}`}</text>`
-      + `${on ? `<text x="-10" y="${NH / 2 + 4}" class="you">VOCÊ ▸</text>` : ''}</g>`;
+      + `<text x="30" y="16" class="tt">${esc(cut(n.r.title || tl('Sala'), 16))}</text>`
+      + `<text x="30" y="31" class="sb">${n.r.kind === 'start' ? tl('ENTRADA') : n.r.kind === 'stash' ? tl('DESVIO') : tl('SALA {n}', { n: num })}${n.r.kind === 'start' || n.r.kind === 'stash' ? '' : ` · ${tl(KIND_NAME[k] || '').toUpperCase()}`}</text>`
+      + `${on ? `<text x="-10" y="${NH / 2 + 4}" class="you">${tl('VOCÊ')} ▸</text>` : ''}</g>`;
   };
   let n = 0;
   const nodes = main.map((m) => node(m, m.r.kind === 'start' ? 0 : ++n)).join('') + side.map((s) => node(s, 0)).join('');
@@ -195,10 +196,10 @@ export class PveRunMenu {
       <div class="rm-panel">
         <aside class="rm-agent"></aside>
         <main class="rm-main">
-          <header><nav>${RUN_TABS.map((t, i) => `<button data-t="${i}">${t.label}</button>`).join('')}</nav><small>${esc(dungeon?.D?.name || '')}</small></header>
+          <header><nav>${RUN_TABS.map((t, i) => `<button data-t="${i}">${tl(t.label)}</button>`).join('')}</nav><small>${esc(dungeon?.D?.name || '')}</small></header>
           <section class="rm-body"></section>
         </main>
-        <footer><span class="rm-keys"><kbd>LB</kbd><kbd>RB</kbd> aba <i>·</i> <kbd>✛</kbd> navegar <i>·</i> <kbd>Select</kbd><kbd>B</kbd> fechar <i>·</i> teclado: Q / E, WASD ou setas, Tab</span><button class="rm-resume">VOLTAR À LUTA ▸</button></footer>
+        <footer><span class="rm-keys"><kbd>LB</kbd><kbd>RB</kbd> ${tl('aba')} <i>·</i> <kbd>✛</kbd> ${tl('navegar')} <i>·</i> <kbd>Select</kbd><kbd>B</kbd> ${tl('fechar')} <i>·</i> ${tl('teclado: Q / E, WASD ou setas, Tab')}</span><button class="rm-resume">${tl('VOLTAR À LUTA')} ▸</button></footer>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -235,12 +236,12 @@ export class PveRunMenu {
     const xp = Math.max(0, Math.min(1, (r.xp || 0) / need));
     const t = Math.floor((d.stats && d.stats.time) || 0);
     const time = `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}`;
-    const where = d.waves ? `Onda <b>${d.waves.n || 0}/${d.waves.total || 0}</b>` : `Sala <b>${d.step || 0}</b>`;
+    const where = d.waves ? `${tl('Onda')} <b>${d.waves.n || 0}/${d.waves.total || 0}</b>` : `${tl('Sala')} <b>${d.step || 0}</b>`;
     const m = this.owner === 1 && d.mods2 ? d.mods2 : d.mods;
-    const blocks = statBlocks(m).map((b) => `<div class="rm-sblock"><h4>${b.title}</h4>${b.rows.map(([k, v]) => `<p><span>${k}</span>${statCell(v)}</p>`).join('')}</div>`).join('');
+    const blocks = statBlocks(m).map((b) => `<div class="rm-sblock"><h4>${tl(b.title)}</h4>${b.rows.map(([k, v]) => `<p><span>${tl(k)}</span>${statCell(v)}</p>`).join('')}</div>`).join('');
     this.el.querySelector('.rm-agent').innerHTML = `
-      <div class="rm-who"><small>AGENTE</small><b>${esc((p && p.def && p.def.name) || '—')}</b></div>
-      <div class="rm-lv"><span>NÍVEL <b>${lv}</b></span><i><u style="width:${(xp * 100).toFixed(1)}%"></u></i></div>
+      <div class="rm-who"><small>${tl('AGENTE')}</small><b>${esc((p && p.def && p.def.name) || '—')}</b></div>
+      <div class="rm-lv"><span>${tl('NÍVEL')} <b>${lv}</b></span><i><u style="width:${(xp * 100).toFixed(1)}%"></u></i></div>
       <div class="rm-facts"><span>${where}</span><span>⏱ <b>${time}</b></span><span>${esc((d.diff && d.diff.label) || '')}</span></div>
       <div class="rm-stats">${blocks}</div>`;
   }
@@ -260,23 +261,23 @@ export class PveRunMenu {
     const char = p ? (p.kitChar || (p.def && p.def.id)) : null;
     const kit = b.kit.filter((x) => !char || x.u.id.split(':')[1] === char);
     const slots = (list, n, kind) => Array.from({ length: Math.max(n, list.length) }, (_, i) => this.tile(list[i], kind)).join('');
-    const row = (title, count, html, empty) => `<div class="rm-row"><h3>${title}${count != null ? ` <span>${count}</span>` : ''}</h3><div class="rm-tiles">${html || `<p class="rm-empty">${empty}</p>`}</div></div>`;
+    const row = (title, count, html, empty) => `<div class="rm-row"><h3>${tl(title)}${count != null ? ` <span>${count}</span>` : ''}</h3><div class="rm-tiles">${html || `<p class="rm-empty">${empty}</p>`}</div></div>`;
     return `<div class="rm-build">
       ${row('KIT', `${kit.length}/${MAX_KIT}`, slots(kit, MAX_KIT, 'kit'))}
       ${row('PASSIVAS', `${b.passive.length}/${MAX_PASSIVE}`, slots(b.passive, MAX_PASSIVE, 'pas'))}
-      ${row('FUSÕES', b.fusion.length || null, b.fusion.map((x) => this.tile(x, 'fus')).join(''), 'Nenhuma ainda — o Diário de Deus mostra o que falta.')}
+      ${row('FUSÕES', b.fusion.length || null, b.fusion.map((x) => this.tile(x, 'fus')).join(''), tl('Nenhuma ainda — o Diário de Deus mostra o que falta.'))}
       ${b.relic.length ? row('ACHADOS', b.relic.length, b.relic.map((x) => this.tile(x, 'rel')).join('')) : ''}
     </div><div class="rm-detail"></div>`;
   }
 
   buildDetail(id) {
     const u = getUpgrade(id);
-    if (!u) return '<p class="rm-empty">Escolha uma melhoria para ver o que ela faz.</p>';
+    if (!u) return `<p class="rm-empty">${tl('Escolha uma melhoria para ver o que ela faz.')}</p>`;
     const lv = Math.min(countOf(this.picks, id), u.max || 1);
-    const tag = isFusion(id) ? 'FUSÃO' : isRelic(id) ? 'ACHADO DA FASE' : isKit(id) ? `KIT${u.who ? ` · ${esc(u.who).toUpperCase()}` : ''}` : 'PASSIVA';
+    const tag = isFusion(id) ? tl('FUSÃO') : isRelic(id) ? tl('ACHADO DA FASE') : isKit(id) ? `KIT${u.who ? ` · ${esc(u.who).toUpperCase()}` : ''}` : tl('PASSIVA');
     // em que fusões descobertas esta passiva entra
     const inF = FUSIONS.filter((f) => (this.known.includes(f.id) || this.picks.includes(f.id)) && f.evolve.needs.some(([x]) => x === id));
-    const links = inF.length ? `<p class="rm-in">Entra em: ${inF.map((f) => `<b>${ico(f.icon)} ${esc(f.name)}</b>`).join(', ')}</p>` : '';
+    const links = inF.length ? `<p class="rm-in">${tl('Entra em:')} ${inF.map((f) => `<b>${ico(f.icon)} ${esc(f.name)}</b>`).join(', ')}</p>` : '';
     return `<i class="big">${ico(u.icon)}</i><div><small>${tag}</small><b>${esc(u.name)}${(u.max || 1) > 1 ? ` <em>nível ${lv}/${u.max}</em>` : ''}</b><p>${esc(u.desc || '')}</p>${links}</div>`;
   }
 
@@ -286,12 +287,12 @@ export class PveRunMenu {
     if (d.waves) {
       const n = d.waves.n || 0, tot = d.waves.total || 0;
       const dots = Array.from({ length: tot }, (_, i) => `<u class="${i < n - 1 ? 'done' : i === n - 1 ? 'on' : ''}${i === tot - 1 ? ' boss' : ''}">${i === tot - 1 ? '☠' : i + 1}</u>`).join('');
-      return `<div class="rm-map waves"><h3>ARENA ABERTA</h3><p>Esta fase não tem salas: as ondas chegam pela borda. A última traz o chefe.</p><div class="rm-wv">${dots}</div></div>`;
+      return `<div class="rm-map waves"><h3>${tl('ARENA ABERTA')}</h3><p>${tl('Esta fase não tem salas: as ondas chegam pela borda. A última traz o chefe.')}</p><div class="rm-wv">${dots}</div></div>`;
     }
     const svg = mapSvg(d.route || [], d.modId);
-    if (!svg) return '<div class="rm-map"><p class="rm-empty">Nenhuma sala ainda.</p></div>';
+    if (!svg) return `<div class="rm-map"><p class="rm-empty">${tl('Nenhuma sala ainda.')}</p></div>`;
     return `<div class="rm-map" data-f>${svg}</div>
-      <p class="rm-legend"><span><i class="lg on"></i>onde você está</span><span><i class="lg st"></i>escada</span><span><i class="lg door">?</i>porta não aberta (segredo)</span><span><i class="lg door">🔒</i>com cadeado</span></p>`;
+      <p class="rm-legend"><span><i class="lg on"></i>${tl('onde você está')}</span><span><i class="lg st"></i>${tl('escada')}</span><span><i class="lg door">?</i>${tl('porta não aberta (segredo)')}</span><span><i class="lg door">🔒</i>${tl('com cadeado')}</span></p>`;
   }
 
   // ---------------------------------------------------- DIÁRIO DE DEUS
@@ -320,17 +321,17 @@ export class PveRunMenu {
       }).join('<em>+</em>');
       return `<div class="rm-rcp ${st}" data-f>${parts}<em>=</em><span class="res"><i>${ico(f.icon)}</i><b>${esc(f.name)}</b></span></div>`;
     };
-    return `<div class="rm-dhead"><span><b>${using}</b> em uso</span><span><b>${found}/${FUSIONS.length}</b> descobertas</span><span class="k"><u class="on"></u>em uso <u class="ready"></u>pronta: o próximo baú traz <u class="half"></u>a caminho</span></div>
+    return `<div class="rm-dhead"><span><b>${using}</b> ${tl('em uso')}</span><span><b>${found}/${FUSIONS.length}</b> ${tl('descobertas')}</span><span class="k"><u class="on"></u>${tl('em uso')} <u class="ready"></u>${tl('pronta: o próximo baú traz')} <u class="half"></u>${tl('a caminho')}</span></div>
       <div class="rm-recipes">${list.map(rowHtml).join('')}</div><div class="rm-detail"></div>`;
   }
 
   diaryDetail(i) {
     const x = this.diary && this.diary[i];
     if (!x) return '';
-    if (x.st === 'locked') return '<i class="big">?</i><div><small>RECEITA SECRETA</small><b>???</b><p>Junte as melhorias certas numa tentativa e um baú revela esta fusão.</p></div>';
+    if (x.st === 'locked') return `<i class="big">?</i><div><small>${tl('RECEITA SECRETA')}</small><b>???</b><p>${tl('Junte as melhorias certas numa tentativa e um baú revela esta fusão.')}</p></div>`;
     const tag = { on: 'EM USO', ready: 'PRONTA — O PRÓXIMO BAÚ TRAZ', half: 'A CAMINHO', known: 'DESCOBERTA' }[x.st];
-    const needs = x.f.evolve.needs.map(([id, need]) => { const u = getUpgrade(id); return `${esc(u ? u.name : id)}${need > 1 ? ` nível ${need}` : ''}`; }).join(' + ');
-    return `<i class="big">${ico(x.f.icon)}</i><div><small class="st-${x.st}">${tag}</small><b>${esc(x.f.name)}</b><p>${esc(x.f.desc || '')}</p><p class="rm-in">Receita: ${needs}</p></div>`;
+    const needs = x.f.evolve.needs.map(([id, need]) => { const u = getUpgrade(id); return `${esc(u ? u.name : id)}${need > 1 ? ` ${tl('nível {n}', { n: need })}` : ''}`; }).join(' + ');
+    return `<i class="big">${ico(x.f.icon)}</i><div><small class="st-${x.st}">${tl(tag)}</small><b>${esc(x.f.name)}</b><p>${esc(x.f.desc || '')}</p><p class="rm-in">${tl('Receita:')} ${needs}</p></div>`;
   }
 
   // ---------------------------------------------------- render + cursor

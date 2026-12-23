@@ -87,7 +87,7 @@ Object.assign(ABILITY_TYPES, {
                 });
                 if (dealt > 0 && a.burn) igniteFighter(world, f, opp, a.burn);
               }
-              for (const n of world.npcs || []) if (n.alive && n.owner !== f && n.pos && inCone(n.pos)) n.hitBy(f, npcDamage(f, a.damage, 'ability', a.id), { kind: 'ability' });
+              for (const n of world.npcs || []) if (n.alive && n.owner !== f && n.pos && inCone(n.pos)) n.hitBy(f, npcDamage(f, a.damage, 'ability', a.id), { kind: 'ability', element: a.element, fire: true });
             }
           }
           if (t >= total) { end(); return true; }

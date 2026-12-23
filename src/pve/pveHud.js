@@ -3,6 +3,7 @@
 //    (classe .pve no #hud; ver styles.css);
 //  · nível e barra de experiência, as melhorias da tentativa (e as sinergias), o objetivo da sala, a dica do momento;
 //  · a escolha de melhoria ao subir de nível (3 cartas) — o jogo para enquanto escolhe.
+import { tl } from '../i18n/index.js';
 import { actionLabel } from '../ui/labels.js';
 import { SYNERGIES, activeSynergies, countOf, xpForLevel, MAX_KIT, MAX_PASSIVE, slotsOf, getUpgrade, fusionHint, fusionProgress, FUSIONS } from './upgrades.js';
 import { onHover } from '../ui/hover.js';
@@ -19,13 +20,13 @@ function fusionCardHint(picks, id, completes, known) {
     const parts = f.evolve.needs.map(([pid, need]) => ({ need, have: Math.min(need, countOf(after, pid)), u: getUpgrade(pid) }));
     return `<small class="fus${parts.every((p) => p.have >= p.need) ? ' ready' : ''}">⚗ ${esc(f.name)}: ${parts.map(partHtml).join(' + ')}</small>`;
   });
-  return (completes ? '<small class="fus ready">⚗ Completa uma FUSÃO: o próximo baú traz!</small>' : '') + rows.join('');
+  return (completes ? `<small class="fus ready">⚗ ${tl('Completa uma FUSÃO: o próximo baú traz!')}</small>` : '') + rows.join('');
 }
 // embaixo da build: as fusões à vista (as que já têm algum ingrediente), as prontas em destaque
 function fusionTrackHtml(picks, known) {
   const list = fusionProgress(picks, known).slice(0, 4);
   if (!list.length) return '';
-  return `<div class="pv-fusions"><span>FUSÕES À VISTA</span>${list.map(({ f, parts, ready }) => `<div class="${ready ? 'ready' : ''}"><b>${f.icon} ${esc(f.name)}</b>${ready ? '<em>PRONTA: o próximo baú traz</em>' : parts.map(partHtml).join(' + ')}</div>`).join('')}</div>`;
+  return `<div class="pv-fusions"><span>${tl('FUSÕES À VISTA')}</span>${list.map(({ f, parts, ready }) => `<div class="${ready ? 'ready' : ''}"><b>${f.icon} ${esc(f.name)}</b>${ready ? `<em>${tl('PRONTA: o próximo baú traz')}</em>` : parts.map(partHtml).join(' + ')}</div>`).join('')}</div>`;
 }
 
 // os graus como pontinhos (cheios até `n`; `was`: os que já tinha, o novo brilha)
@@ -83,7 +84,7 @@ export class PveHud {
     this.record = t || null;
     let el = this.q('.pv-rec');
     if (!el) { el = document.createElement('div'); el.className = 'pv-rec'; this.q('.pv-time').after(el); }
-    el.textContent = t ? `RECORDE ${fmtTime(t)}` : 'SEM RECORDE';
+    el.textContent = t ? `${tl('RECORDE')} ${fmtTime(t)}` : tl('SEM RECORDE');
   }
 
   // cronômetro de speedrun (mm:ss.cc); pausa com o jogo (cartas, pausa)
@@ -124,7 +125,7 @@ export class PveHud {
     const el = this.q('.pv-coins');
     let k = el.querySelector('.pv-clues');
     if (!k) { k = document.createElement('span'); k.className = 'pv-clues'; el.appendChild(k); }
-    k.textContent = total ? `  · PROVAS ${n}/${total}` : '';
+    k.textContent = total ? `  · ${tl('PROVAS')} ${n}/${total}` : '';
   }
 
   // o ESCUDO DE MEDO da Degolificada: uma segunda vida (azul-acinzentada, em terços) por cima da vida amarela DELA.
@@ -250,9 +251,9 @@ export class PveHud {
     el.dataset.st = st;
     el.classList.toggle('on', on);
     el.classList.toggle('split', split);
-    el.title = on ? 'Trava de mira LIGADA: a câmera segue o alvo' : 'Trava de mira DESLIGADA: câmera livre';
+    el.title = tl(on ? 'Trava de mira LIGADA: a câmera segue o alvo' : 'Trava de mira DESLIGADA: câmera livre');
     el.querySelector('i').textContent = on ? '◎' : '○';
-    el.querySelector('b').textContent = on ? 'MIRA TRAVADA' : 'MIRA LIVRE';
+    el.querySelector('b').textContent = tl(on ? 'MIRA TRAVADA' : 'MIRA LIVRE');
     el.querySelector('kbd').textContent = key;
     if (changed) { el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
   }
@@ -264,7 +265,7 @@ export class PveHud {
   }
 
   setRun(run, depth) {
-    this.q('.pv-lv').textContent = `NV ${run.level}`;
+    this.q('.pv-lv').textContent = `${tl('NV')} ${run.level}`;
     this.q('.pv-bar i').style.width = `${Math.min(100, (run.xp / xpForLevel(run.level)) * 100)}%`;
     this.q('.pv-depth').textContent = ''; // fases separadas (2026-11-14): a profundidade é a da fase, não aparece
     const key = run.picks.join(',');
@@ -294,7 +295,7 @@ export class PveHud {
     const panel = box.querySelector('.pv-panel') || box;
     const head = panel.querySelector('.pv-who') || panel.insertBefore(Object.assign(document.createElement('div'), { className: 'pv-who' }), panel.firstChild);
     head.hidden = !coop;
-    head.textContent = coop ? (mine ? `P${who + 1}: sua vez de escolher ${what} do grupo` : `O P${who + 1} está escolhendo ${what} do grupo…`) : '';
+    head.textContent = coop ? tl(mine ? 'P{n}: sua vez de escolher {x} do grupo' : 'O P{n} está escolhendo {x} do grupo…', { n: who + 1, x: tl(what) }) : '';
     panel.querySelector('h3').textContent = title;
     panel.querySelector('h3 + p').textContent = sub;
     this.q('.pv-cards').innerHTML = choices.map((u, i) => {
@@ -302,20 +303,20 @@ export class PveHud {
       const n = countOf(picks, u.id);
       const syn = SYNERGIES.filter((s) => s.needs.includes(u.id));
       const ready = syn.filter((s) => s.needs.every((x) => x === u.id || picks.includes(x)));
-      const tag = n ? `nv ${n + 1}` : u.chest ? 'NOVA DO BAÚ!' : 'NOVO!';
-      const kind = u.kind === 'kit' ? `<u class="act">${coop ? esc(u.who) : 'SEU KIT'}</u>` : '<u>PASSIVA</u>';
+      const tag = n ? `${tl('nv')} ${n + 1}` : u.chest ? tl('NOVA DO BAÚ!') : tl('NOVO!');
+      const kind = u.kind === 'kit' ? `<u class="act">${coop ? esc(u.who) : tl('SEU KIT')}</u>` : `<u>${tl('PASSIVA')}</u>`;
       // a PISTA DA FUSÃO (2026-11-20): a carta que entra numa receita avisa; a que completa, avisa mais forte
       const fh = u.kind === 'kit' ? null : fusionHint(picks, u.id, known);
       // e desde 2026-11-21 diz QUAL fusão e o que falta nela (dono: "mostre quais melhorias são necessárias")
       const fus = fh && fh.part ? fusionCardHint(picks, u.id, fh.completes, known) : '';
-      return `<div class="pv-card ${u.kind === 'kit' ? 'act' : ''}" data-i="${i}"><i>${u.icon}</i><div><b>${kind}${esc(u.name)}<em class="${n ? '' : 'new'}">${tag}</em></b><p>${esc(u.desc)}</p><s>${pipsHtml(n + 1, u.max, n)}</s>${ready.length ? `<small class="ready">★ Liga a sinergia ${ready.map((s) => esc(s.name)).join(', ')}!</small>` : syn.length ? `<small>Sinergia: ${syn.map((s) => esc(s.name)).join(', ')}</small>` : ''}${fus}</div></div>`;
+      return `<div class="pv-card ${u.kind === 'kit' ? 'act' : ''}" data-i="${i}"><i>${u.icon}</i><div><b>${kind}${esc(u.name)}<em class="${n ? '' : 'new'}">${tag}</em></b><p>${esc(u.desc)}</p><s>${pipsHtml(n + 1, u.max, n)}</s>${ready.length ? `<small class="ready">★ ${tl('Liga a sinergia')} ${ready.map((s) => esc(s.name)).join(', ')}!</small>` : syn.length ? `<small>${tl('Sinergia:')} ${syn.map((s) => esc(s.name)).join(', ')}</small>` : ''}${fus}</div></div>`;
     }).join('');
     const ids = buildIds(picks);
     const kitChar = choices.find((u) => u.kind === 'kit')?.char;
-    this.q('.pv-build').innerHTML = `<span>Build (nv ${run.level}) · kit ${slotsOf(picks, 'kit', kitChar)}/${MAX_KIT} · passivas ${slotsOf(picks, 'passive')}/${MAX_PASSIVE}</span>` + (ids.length ? ids.map((id) => {
+    this.q('.pv-build').innerHTML = `<span>Build (${tl('nv')} ${run.level}) · ${tl('kit')} ${slotsOf(picks, 'kit', kitChar)}/${MAX_KIT} · ${tl('passivas')} ${slotsOf(picks, 'passive')}/${MAX_PASSIVE}</span>` + (ids.length ? ids.map((id) => {
       const u = getUpgrade(id);
       return `<span class="pv-up ${u.kind === 'kit' ? 'act' : ''}" title="${esc(u.name)}"><i>${u.icon}</i><s>${pipsHtml(countOf(picks, id), u.max)}</s></span>`;
-    }).join('') : '<em>nenhuma melhoria ainda</em>') + fusionTrackHtml(picks, known);
+    }).join('') : `<em>${tl('nenhuma melhoria ainda')}</em>`) + fusionTrackHtml(picks, known);
     box.hidden = false;
     if (!noClick) box.querySelectorAll('.pv-card').forEach((c) => c.addEventListener('click', () => { if (!this.choice) return; this.choice.index = Number(c.dataset.i); this.pick(); }));
     if (!noClick) box.querySelectorAll('.pv-card').forEach((c) => onHover(c, () => { const i = Number(c.dataset.i); if (this.choice && this.choice.index !== i) { this.choice.index = i; this.renderChoice(); } }));
@@ -387,7 +388,7 @@ export class PveHud {
     this.choice = { tavern: true, rows, choices: rows, index: 0, who, onTake, onDone, intro, closed, t: 0, say: closed || intro, justSaid: true, net: noClick }; // abre com a saudação (ou o aviso da cozinha fechada)
     const first = rows.findIndex((r) => !r.bye && !r.taken && !r.blocked);
     this.choice.index = first < 0 ? rows.length - 1 : first;
-    box.querySelector('.pv-tv-hint').textContent = noClick ? '▲ ▼ escolhe · A/× pede' : '▲ ▼ escolhe · A/× ou Enter pede · Esc sai'; // sem teclado (P2, rede): sai pelo "Até mais"
+    box.querySelector('.pv-tv-hint').textContent = noClick ? tl('▲ ▼ escolhe · A/× pede') : tl('▲ ▼ escolhe · A/× ou Enter pede · Esc sai'); // sem teclado (P2, rede): sai pelo "Até mais"
     box.hidden = false;
     this.renderTavern(true);
     if (!noClick) {
@@ -550,7 +551,7 @@ export class PveHud {
     if (!c || !c.chest || !box) return;
     const r = c.rows[c.index] || {};
     box.querySelectorAll('.pv-cs-item').forEach((el, i) => el.classList.toggle('on', i === c.index));
-    box.querySelector('.pv-cs-lv').textContent = r.level ? `nível ${r.level}` : (r.tag || '');
+    box.querySelector('.pv-cs-lv').textContent = r.level ? tl('nível {n}', { n: r.level }) : (r.tag || '');
     box.querySelector('.pv-cs-name').textContent = r.name || '';
     box.querySelector('.pv-cs-n').textContent = `${c.index + 1}/${c.rows.length}`;
     const ic = box.querySelector('.pv-cs-icon');
@@ -680,15 +681,15 @@ export class PveHud {
       const b = actionLabel(0, 'physical');
       const rows = o.who.map((w) => `<span class="${w.ok ? 'ok' : 'no'}">${esc(w.name)} <b>${coinSvg()} ${w.coins}</b></span>`).join('');
       el.innerHTML = `<div class="pv-panel">
-        <small class="rv-k">VOCÊ CAIU</small>
-        <h3>VOLTAR À VIDA?</h3>
+        <small class="rv-k">${tl('VOCÊ CAIU')}</small>
+        <h3>${tl('VOLTAR À VIDA?')}</h3>
         <div class="rv-time"><i></i></div>
         <div class="pv-cards rv-cards">
-          <div class="pv-card rv-yes ${o.sel === 0 ? 'on' : ''} ${ok ? '' : 'off'}" data-rv="0"><i>✚</i><div><b>VOLTAR <em class="new">${coinSvg()} ${o.price}</em></b><p>${o.coop ? 'Os dois voltam' : 'Você volta'} de pé com metade da vida${o.coop ? ' (paga quem confirmar)' : ''}.</p></div><kbd>${esc(a)} / A</kbd></div>
-          <div class="pv-card rv-no ${o.sel === 1 ? 'on' : ''}" data-rv="1"><i>✕</i><div><b>DESISTIR</b><p>A tentativa acaba aqui e você vê o resultado.</p></div><kbd>${esc(b)} / B</kbd></div>
+          <div class="pv-card rv-yes ${o.sel === 0 ? 'on' : ''} ${ok ? '' : 'off'}" data-rv="0"><i>✚</i><div><b>${tl('VOLTAR')} <em class="new">${coinSvg()} ${o.price}</em></b><p>${tl(o.coop ? 'Os dois voltam de pé com metade da vida (paga quem confirmar).' : 'Você volta de pé com metade da vida.')}</p></div><kbd>${esc(a)} / A</kbd></div>
+          <div class="pv-card rv-no ${o.sel === 1 ? 'on' : ''}" data-rv="1"><i>✕</i><div><b>${tl('DESISTIR')}</b><p>${tl('A tentativa acaba aqui e você vê o resultado.')}</p></div><kbd>${esc(b)} / B</kbd></div>
         </div>
         <div class="rv-who">${rows}</div>
-        <small class="rv-hint">▲ ▼ escolhe · ${esc(a)} / A confirma · ${esc(b)} / B desiste</small>
+        <small class="rv-hint">${tl('▲ ▼ escolhe · {a} confirma · {b} desiste', { a: `${esc(a)} / A`, b: `${esc(b)} / B` })}</small>
       </div>`;
       el.querySelectorAll('[data-rv]').forEach((c) => c.addEventListener('click', () => { this.reviveClick = Number(c.dataset.rv); }));
     }

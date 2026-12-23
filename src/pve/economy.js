@@ -10,6 +10,7 @@
 // Renda (para calibrar os preços, PROPOSTA — medir com a bateria): no Normal uma dungeon rende ~40 moedas dos drops +
 // a recompensa do chefe (BOSS_BOUNTY, cresce com a profundidade e a dificuldade): ~80–100 por dungeon, ~300 numa
 // tentativa de 3 dungeons. Um giro ≈ 2–2,5 dungeons; um comum ≈ 3; um lendário ≈ 20 no Normal (menos no Aniquilação).
+import { trFields } from '../i18n/index.js';
 import { UNLOCK_TIERS, priceOf } from './unlocks.js';
 
 export const RARITIES = ['comum', 'raro', 'epico', 'lendario'];
@@ -19,6 +20,7 @@ export const RARITY_INFO = {
   epico: { label: 'Épico', color: '#b45cff', price: 900, slots: 1 },
   lendario: { label: 'Lendário', color: '#ffc23a', price: 1600, slots: 1 },
 };
+trFields(Object.values(RARITY_INFO), 'label');
 // o degrau de preço antigo → a raridade
 const TIER_RARITY = { 60: 'comum', 110: 'comum', 170: 'raro', 250: 'raro', 350: 'epico', 500: 'lendario', 700: 'lendario' };
 

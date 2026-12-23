@@ -3,6 +3,7 @@
 //   SPIN_PRICE e sorteia pelas chances (lendário 0,1%, 0,5% aos domingos). Repetido devolve moedas. Só moedas do jogo.
 //  COMPRAR: qualquer bloqueado direto, pelo preço da raridade — o caminho certo, porém mais caro que o giro.
 // Devolve para o flow.js: 'spin', 'buy:<id>' ou 'back'. O resultado do giro volta por showSpin().
+import { tl, getLanguage } from '../i18n/index.js';
 import { isUnlocked, pveBanned } from './unlocks.js';
 import { RARITY_INFO, RARITIES, SPIN_PRICE, DUP_INGREDIENTS, rarityOf, shopPrice, shopBanner, shopWindow, nextRefresh, spinOdds, PITY_SPINS, pityLeft } from './economy.js';
 import { onHover } from '../ui/hover.js';
@@ -11,7 +12,7 @@ import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 const COLS = 6;
 const GCOLS = 3;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pct = (x) => `${(x * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%`;
+const pct = (x) => `${(x * 100).toLocaleString(getLanguage(), { maximumFractionDigits: 1 })}%`;
 const clock = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
   return `${Math.floor(s / 3600)}h ${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}min ${String(s % 60).padStart(2, '0')}s`;
@@ -33,21 +34,21 @@ export class PveUnlockScreen {
     el.className = 'screen pve-tree pve-unlock';
     el.innerHTML = `
       <div class="pt-wrap">
-        <div class="pt-head"><h2>LOJA DE PERSONAGENS</h2><span class="pt-coins"></span></div>
-        <div class="pu-tabs"><button data-tab="gacha">GACHA</button><button data-tab="shop">COMPRAR DIRETO</button></div>
+        <div class="pt-head"><h2>${tl('LOJA DE PERSONAGENS')}</h2><span class="pt-coins"></span></div>
+        <div class="pu-tabs"><button data-tab="gacha">${tl('GACHA')}</button><button data-tab="shop">${tl('COMPRAR DIRETO')}</button></div>
         <div class="pu-gacha">
-          <div class="pu-gtop"><h3>VITRINE DO OUTRO LADO</h3><span>⏱ Troca em <b class="pu-clock"></b></span></div>
+          <div class="pu-gtop"><h3>${tl('VITRINE DO OUTRO LADO')}</h3><span>⏱ ${tl('Troca em')} <b class="pu-clock"></b></span></div>
           <div class="pu-bbody">
-            <div class="pu-hero"><img alt=""><div><span>LENDÁRIO EM DESTAQUE</span><b></b><small></small></div></div>
+            <div class="pu-hero"><img alt=""><div><span>${tl('LENDÁRIO EM DESTAQUE')}</span><b></b><small></small></div></div>
             <div class="pt-grid pu-grid pu-banner"></div>
           </div>
           <div class="pu-odds"></div>
-          <div class="pu-pity" title="Garantia: a cada ${PITY_SPINS} giros sem um lendário novo, o próximo traz o lendário da vitrine"><span>GARANTIA DE LENDÁRIO</span><div class="pu-pbar"><i></i></div><b></b></div>
+          <div class="pu-pity" title="${esc(tl('Garantia: a cada {n} giros sem um lendário novo, o próximo traz o lendário da vitrine', { n: PITY_SPINS }))}"><span>${tl('GARANTIA DE LENDÁRIO')}</span><div class="pu-pbar"><i></i></div><b></b></div>
           <div class="pu-result" hidden></div>
         </div>
         <div class="pu-shop"><div class="pt-grid pu-grid pu-all"></div></div>
-        <div class="pt-info"><img alt=""><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="action">COMPRAR</button></div>
-        <div class="pt-btns"><button data-i="back" class="pu-back">VOLTAR</button></div>
+        <div class="pt-info"><img alt=""><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="action">${tl('COMPRAR')}</button></div>
+        <div class="pt-btns"><button data-i="back" class="pu-back">${tl('VOLTAR')}</button></div>
         <p class="pt-tip"></p>
       </div>`;
     root.appendChild(el);
@@ -137,7 +138,7 @@ export class PveUnlockScreen {
   render() {
     const d = this.data;
     const coins = d.coins || 0;
-    this.el.querySelector('.pt-coins').innerHTML = `${coinSvg()} ${coins} moedas`;
+    this.el.querySelector('.pt-coins').innerHTML = `${coinSvg()} ${coins} ${tl('moedas')}`;
     this.el.querySelectorAll('[data-tab]').forEach((b) => {
       b.classList.toggle('sel', b.dataset.tab === this.tab);
       b.classList.toggle('on', this.focus === 'tabs' && b.dataset.tab === this.tab);
@@ -146,7 +147,7 @@ export class PveUnlockScreen {
     this.el.querySelector('.pu-shop').hidden = this.tab !== 'shop';
     const odds = spinOdds();
     const sunday = new Date().getDay() === 0;
-    this.el.querySelector('.pu-odds').innerHTML = RARITIES.map((r) => `<i style="color:${RARITY_INFO[r].color}">${RARITY_INFO[r].label} ${pct(odds[r])}</i>`).join(' · ') + (sunday ? ' <b class="pu-sun">DOMINGO: lendário ×5</b>' : '');
+    this.el.querySelector('.pu-odds').innerHTML = RARITIES.map((r) => `<i style="color:${RARITY_INFO[r].color}">${RARITY_INFO[r].label} ${pct(odds[r])}</i>`).join(' · ') + (sunday ? ' <b class="pu-sun">' + tl('DOMINGO: lendário ×5') + '</b>' : '');
     // o contador da garantia (pity): quantos giros faltam para o lendário da vitrine vir com certeza
     const left = pityLeft(d);
     const legend = this.banner.slots.find((x) => x.rarity === 'lendario');
@@ -154,8 +155,8 @@ export class PveUnlockScreen {
     pityEl.style.setProperty('--k', ((PITY_SPINS - left) / PITY_SPINS).toFixed(3));
     pityEl.classList.toggle('full', left <= 1);
     pityEl.querySelector('b').textContent = left <= 1
-      ? (legend && !isUnlocked(d, legend.id) ? 'O PRÓXIMO GIRO É LENDÁRIO!' : 'Garantia guardada: espera um lendário da vitrine que você não tem')
-      : `${left} giros para o lendário garantido`;
+      ? (legend && !isUnlocked(d, legend.id) ? tl('O PRÓXIMO GIRO É LENDÁRIO!') : tl('Garantia guardada: espera um lendário da vitrine que você não tem'))
+      : tl('{n} giros para o lendário garantido', { n: left });
     this.tick();
     const mark = (t, id) => {
       const own = isUnlocked(d, id);
@@ -171,7 +172,7 @@ export class PveUnlockScreen {
       const own = isUnlocked(d, c.id);
       t.classList.toggle('locked', !own);
       t.classList.toggle('on', this.tab === 'shop' && this.focus === 'grid' && i === this.index);
-      t.querySelector('em').innerHTML = own ? '✓ seu' : `${coinSvg()} ${shopPrice(c.id)}`;
+      t.querySelector('em').innerHTML = own ? `✓ ${tl('seu')}` : `${coinSvg()} ${shopPrice(c.id)}`;
     });
     this.el.querySelector('.pu-back').classList.toggle('on', this.focus === 'back');
     const buy = this.el.querySelector('.pt-buy');
@@ -189,16 +190,16 @@ export class PveUnlockScreen {
     info.querySelector('p').textContent = c.info?.tagline || c.origin || '';
     if (this.tab === 'gacha') {
       const missing = this.banner.slots.filter((s) => !isUnlocked(d, s.id)).length;
-      info.querySelector('small').innerHTML = own ? 'Já é seu: se sair no giro, devolve moedas.' : `Na vitrine agora · na loja direta custa ${coinSvg()} ${shopPrice(c.id)}`;
+      info.querySelector('small').innerHTML = own ? tl('Já é seu: se sair no giro, devolve ingredientes.') : tl('Na vitrine agora · na loja direta custa {p}', { p: `${coinSvg()} ${shopPrice(c.id)}` });
       buy.disabled = coins < SPIN_PRICE;
-      buy.innerHTML = `GIRAR ×1 · ${coinSvg()} ${SPIN_PRICE}`;
-      tip.innerHTML = `Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido rende ${ingrSvg()} ${DUP_INGREDIENTS.comum}–${DUP_INGREDIENTS.lendario} Ingredientes Ritualísticos (para as melhorias). ${missing ? `${missing} da vitrine ainda não são seus.` : 'Você já tem todos da vitrine: espere a próxima.'} Só moedas do jogo.`;
+      buy.innerHTML = `${tl('GIRAR ×1')} · ${coinSvg()} ${SPIN_PRICE}`;
+      tip.innerHTML = `${tl('Um giro sorteia a raridade pelas chances e depois um dos personagens da vitrine. Repetido rende {x} Ingredientes Ritualísticos (para as melhorias).', { x: `${ingrSvg()} ${DUP_INGREDIENTS.comum}–${DUP_INGREDIENTS.lendario}` })} ${missing ? tl('{n} da vitrine ainda não são seus.', { n: missing }) : tl('Você já tem todos da vitrine: espere a próxima.')} ${tl('Só moedas do jogo.')}`;
     } else {
       const price = shopPrice(c.id);
-      info.querySelector('small').innerHTML = own ? 'Liberado no Outro Lado' : `Custa ${coinSvg()} ${price}${coins < price ? ` (faltam ${price - coins})` : ''} · no gacha sai mais barato, com sorte`;
+      info.querySelector('small').innerHTML = own ? tl('Liberado no Outro Lado') : `${tl('Custa {p}', { p: `${coinSvg()} ${price}` })}${coins < price ? ` ${tl('(faltam {n})', { n: price - coins })}` : ''} · ${tl('no gacha sai mais barato, com sorte')}`;
       buy.disabled = own || coins < price;
-      buy.innerHTML = own ? 'LIBERADO' : `COMPRAR · ${coinSvg()} ${price}`;
-      tip.textContent = 'Comprar direto é garantido, mas custa mais que tentar no gacha. As moedas vêm dos baús, dos inimigos e dos chefes; a morte não leva as moedas.';
+      buy.innerHTML = own ? tl('LIBERADO') : `${tl('COMPRAR')} · ${coinSvg()} ${price}`;
+      tip.textContent = tl('Comprar direto é garantido, mas custa mais que tentar no gacha. As moedas vêm dos baús, dos inimigos e dos chefes; a morte não leva as moedas.');
     }
     const t = tiles[i];
     if (t && t.scrollIntoView && this.focus === 'grid') t.scrollIntoView({ block: 'nearest' });
@@ -267,7 +268,7 @@ export class PveUnlockScreen {
     box.hidden = false;
     box.style.setProperty('--c', info.color);
     box.className = `pu-result r-${res.rarity}`;
-    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? 'GARANTIA! ' : ''}${res.dup ? `Repetido: +${ingrSvg()} ${res.ingredients} Ingredientes Ritualísticos` : 'NOVO! Liberado no Outro Lado'}</small><em>clique ou aperte para continuar</em></div>`;
+    box.innerHTML = `<div><img src="${this.portraits[res.id] || ''}" alt=""><span>${info.label.toUpperCase()}</span><b>${esc(c ? c.name : res.id)}</b><small>${res.pity ? `${tl('GARANTIA!')} ` : ''}${res.dup ? tl('Repetido: +{x} Ingredientes Ritualísticos', { x: `${ingrSvg()} ${res.ingredients}` }) : tl('NOVO! Liberado no Outro Lado')}</small><em>${tl('clique ou aperte para continuar')}</em></div>`;
     this.resultT = performance.now();
     this.render();
   }

@@ -9,6 +9,7 @@
 // ←/→ giram (o VOLTAR do rodapé fica no ↓); `spinTo(i)` gira com calma até um cartão (a fase recém-liberada).
 // foot (vai para o rodapé pequeno, como VOLTAR), pic (a imagem em cima do cartão: { src, key }).
 // `panel` = HTML livre entre o subtítulo e os cartões (tela do fim).
+import { tl } from '../i18n/index.js';
 import { hoverIndex } from '../ui/hover.js';
 import { coinSvg } from '../ui/lootIcons.js';
 import { actionLabel } from '../ui/labels.js';
@@ -58,13 +59,13 @@ export class PveChoiceScreen {
     el.innerHTML = `
       <div class="ph-wrap">
         <header class="ph-top">
-          <div><small>${esc(kicker)}</small><h1>${esc(title)}</h1></div>
-          ${coins === null ? '' : `<div class="ph-coins" title="Moedas do Outro Lado"><i>${coinSvg()}</i><b>${coins}</b><small>moedas</small></div>`}
+          <div><small>${esc(tl(kicker))}</small><h1>${esc(title)}</h1></div>
+          ${coins === null ? '' : `<div class="ph-coins" title="${esc(tl('Moedas do Outro Lado'))}"><i>${coinSvg()}</i><b>${coins}</b><small>${tl('moedas')}</small></div>`}
         </header>
         ${subtitle ? `<p class="pc-sub">${subtitle}</p>` : ''}
         ${panel}
         ${extra ? `<div class="pc-note">${extra}</div>` : ''}
-        ${carousel ? '<div class="pc-stage"><div class="pc-fog" aria-hidden="true"><i></i><i></i><i></i></div><button class="pc-arrow l" data-dir="-1" aria-label="Anterior">‹</button>' : ''}
+        ${carousel ? `<div class="pc-stage"><div class="pc-fog" aria-hidden="true"><i></i><i></i><i></i></div><button class="pc-arrow l" data-dir="-1" aria-label="${esc(tl('Anterior'))}">‹</button>` : ''}
         <nav class="pc-grid ${carousel ? 'pc-carousel' : ''}" style="${cols ? `--cols:${cols}` : ''}">
           ${main.map(([o, i]) => `
             <button data-i="${i}" class="${o.tone || ''} ${o.wide ? 'wide' : ''} ${o.pic ? 'pic' : ''}">
@@ -75,7 +76,7 @@ export class PveChoiceScreen {
               ${o.tagHtml ? `<em>${o.tagHtml}</em>` : o.tag ? `<em>${esc(o.tag)}</em>` : ''}
             </button>`).join('')}
         </nav>
-        ${carousel ? `<button class="pc-arrow r" data-dir="1" aria-label="Próxima">›</button></div><div class="pc-dots">${main.map(([, i]) => `<i data-dot="${i}"></i>`).join('')}</div>` : ''}
+        ${carousel ? `<button class="pc-arrow r" data-dir="1" aria-label="${esc(tl('Próxima'))}">›</button></div><div class="pc-dots">${main.map(([, i]) => `<i data-dot="${i}"></i>`).join('')}</div>` : ''}
         ${foot.length || random ? `<footer class="ph-foot"><span>${random ? `<button class="pc-random" data-random>⚄ <kbd>${esc(actionLabel(0, 'carga', 'gamepad'))}</kbd> / <kbd>${esc(actionLabel(0, 'carga', 'keyboard'))}</kbd> ${esc(random.label)}</button>` : ''}</span><span class="ph-sm">${foot.map(([o, i]) => `<button data-i="${i}">${esc(label(o))}</button>`).join('')}</span></footer>` : ''}
       </div>`;
     root.appendChild(el);

@@ -3,6 +3,7 @@
 // painel da melhoria selecionada (descrição, grau, custo e o botão COMPRAR); e o botão VOLTAR.
 // 2026-11-12 (pedido do dono): a árvore é GLOBAL (vale para todos os personagens). Desde 2026-12-06 se compra com
 // INGREDIENTES RITUALÍSTICOS (save.js INGREDIENT), não com moedas. Devolve para o flow.js: 'buy:<id>' e 'back'.
+import { tl } from '../i18n/index.js';
 import { TREE } from './upgrades.js';
 import { treeCost, treeSpent, treeLegacyCoins } from './save.js';
 import { AGHATA_LINES, pickLine } from './aghataShop.js';
@@ -30,21 +31,21 @@ export class PveTreeScreen {
         <div class="ps-shelf s1">${'<i></i>'.repeat(7)}</div>
         <div class="ps-shelf s2">${'<i></i>'.repeat(6)}</div>
         <div class="ps-shelf s3">${'<i></i>'.repeat(8)}</div>
-        <div class="ps-sign">AGHATA · ARTIGOS DO OUTRO LADO</div>
+        <div class="ps-sign">${tl('AGHATA · ARTIGOS DO OUTRO LADO')}</div>
       </div>
       <div class="ps-clerk">
         <b>AGHATA</b>
         <p class="pt-say"></p>
-        <img src="${art}" alt="Aghata atrás do balcão" onerror="this.src='${portrait}'">
+        <img src="${art}" alt="${esc(tl('Aghata atrás do balcão'))}" onerror="this.src='${portrait}'">
       </div>
       <div class="ps-desk" aria-hidden="true"><span class="ps-candle c1"></span><span class="ps-candle c2"></span><span class="ps-candle c3"></span></div>
       <div class="pt-wrap ps-panel">
-        <div class="pt-head"><h2>MELHORIAS PERMANENTES</h2><span class="pt-coins"></span></div>
+        <div class="pt-head"><h2>${tl('MELHORIAS PERMANENTES')}</h2><span class="pt-coins"></span></div>
         <div class="pt-who"></div>
         <div class="pt-grid">${TREE.map((n, i) => `<div class="pt-tile" data-i="${i}"><i>${n.icon}</i><b>${esc(n.name)}</b><s></s></div>`).join('')}</div>
-        <div class="pt-info"><i></i><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="buy">COMPRAR</button></div>
-        <div class="pt-btns"><button data-i="${TREE.length}" class="pt-refund">DEVOLVER TUDO</button><button data-i="${TREE.length + 1}">VOLTAR</button></div>
-        <p class="pt-tip">Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. Pagas com ${ingrSvg()} INGREDIENTES RITUALÍSTICOS: raros nas fases (gavetas, barris, inimigos e baús), alguns na recompensa de cada chefe (mais nas dificuldades altas) e em cada personagem REPETIDO no gacha.</p>
+        <div class="pt-info"><i></i><div><b></b><p></p><small></small></div><button class="pt-buy" data-i="buy">${tl('COMPRAR')}</button></div>
+        <div class="pt-btns"><button data-i="${TREE.length}" class="pt-refund">${tl('DEVOLVER TUDO')}</button><button data-i="${TREE.length + 1}">${tl('VOLTAR')}</button></div>
+        <p class="pt-tip">${tl('Valem para TODOS os personagens, em todas as tentativas. Cada grau custa mais que o anterior. Pagas com {i} INGREDIENTES RITUALÍSTICOS: raros nas fases (gavetas, barris, inimigos e baús), alguns na recompensa de cada chefe (mais nas dificuldades altas) e em cada personagem REPETIDO no gacha.', { i: ingrSvg() })}</p>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -64,8 +65,8 @@ export class PveTreeScreen {
   render() {
     const tree = this.data.tree || {};
     const coins = this.data.ingredients || 0; // a moeda das melhorias: os INGREDIENTES (o nome ficou por ser o mesmo cálculo)
-    this.el.querySelector('.pt-coins').innerHTML = `${ingrSvg()} ${coins} ingredientes`;
-    this.el.querySelector('.pt-who').innerHTML = `Vale para todos os personagens · já investido: <b>${ingrSvg()} ${treeSpent(this.data)}</b>`;
+    this.el.querySelector('.pt-coins').innerHTML = `${ingrSvg()} ${coins} ${tl('ingredientes')}`;
+    this.el.querySelector('.pt-who').innerHTML = `${tl('Vale para todos os personagens · já investido:')} <b>${ingrSvg()} ${treeSpent(this.data)}</b>`;
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => {
       const n = TREE[i];
       const r = tree[n.id] || 0;
@@ -79,7 +80,7 @@ export class PveTreeScreen {
     btns[0].classList.toggle('on', this.index === TREE.length);
     btns[0].classList.toggle('armed', !!this.armed);
     btns[0].disabled = !spent;
-    btns[0].innerHTML = this.armed ? `CONFIRMAR: ${ingrSvg()} ${treeSpent(this.data)}${treeLegacyCoins(this.data) ? ` + ${coinSvg()} ${treeLegacyCoins(this.data)}` : ''} DE VOLTA` : 'DEVOLVER TUDO';
+    btns[0].innerHTML = this.armed ? tl('CONFIRMAR: {x} DE VOLTA', { x: `${ingrSvg()} ${treeSpent(this.data)}${treeLegacyCoins(this.data) ? ` + ${coinSvg()} ${treeLegacyCoins(this.data)}` : ''}` }) : tl('DEVOLVER TUDO');
     btns[1].classList.toggle('on', this.index === TREE.length + 1);
     this.el.querySelectorAll('.pt-tile').forEach((t, i) => t.classList.toggle('relic', TREE[i].cost >= 5000));
     const info = this.el.querySelector('.pt-info');
@@ -93,10 +94,10 @@ export class PveTreeScreen {
     info.querySelector('i').textContent = n.icon;
     info.querySelector('b').textContent = n.name;
     info.querySelector('p').textContent = n.desc;
-    info.querySelector('small').innerHTML = r >= n.ranks ? `Grau ${r}/${n.ranks} · no máximo` : `Grau ${r}/${n.ranks} · próximo grau: ${ingrSvg()} ${cc} ingredientes${coins < cc ? ` (faltam ${cc - coins})` : ''}`;
+    info.querySelector('small').innerHTML = r >= n.ranks ? tl('Grau {a}/{b} · no máximo', { a: r, b: n.ranks }) : tl('Grau {a}/{b} · próximo grau: {c} ingredientes', { a: r, b: n.ranks, c: `${ingrSvg()} ${cc}` }) + (coins < cc ? ` ${tl('(faltam {n})', { n: cc - coins })}` : '');
     const buy = info.querySelector('.pt-buy');
     buy.disabled = r >= n.ranks || coins < cc;
-    buy.innerHTML = r >= n.ranks ? 'MÁXIMO' : `COMPRAR · ${ingrSvg()} ${cc}`;
+    buy.innerHTML = r >= n.ranks ? tl('MÁXIMO') : `${tl('COMPRAR')} · ${ingrSvg()} ${cc}`;
   }
 
   // a fala da Aghata no balcão (o flow.js chama depois de cada compra)

@@ -75,6 +75,7 @@ export async function collect() {
   const { AGHATA_LINES } = await imp('src/pve/aghataShop.js');
   const all = (v) => (Array.isArray(v) ? v : Object.values(v).flatMap(all));
   for (const s of all(AGHATA_LINES)) add('aghata', s);
+  for (const [who, L] of Object.entries((await imp('src/pve/allyAid.js')).LINES)) for (const s of Object.values(L)) add(who, s);
   for (const k of [1, 2, 3]) add('fazendeira', pt[`farm.mourn.${k}`]);
   add('thiago', pt['farm.mourn.4']);
   add('thiago', pt['thiago.low']);

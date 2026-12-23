@@ -123,6 +123,23 @@ export function tPhrase(prefix, text) {
   return key ? t(key) : text;
 }
 
+// OS MENUS DO OUTRO LADO (dono, 2026-12-23: "coloquei em inglês, mas permanece em português"): o código escreve em pt-BR e
+// a tradução sai do grupo `ol.` (tools/i18n-outro-lado.mjs acha o que falta). {n} e os outros marcadores vêm em `params`
+export function tl(text, params) {
+  let s = tPhrase('ol.', text);
+  if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
+  return s;
+}
+// os textos das TABELAS (melhorias, dificuldades…): o campo vira uma leitura traduzida, no idioma do momento
+export function trFields(list, ...keys) {
+  for (const o of list) for (const k of keys) {
+    const v = o[k];
+    if (typeof v === 'string') Object.defineProperty(o, k, { get: () => tl(v), enumerable: true, configurable: true });
+    else if (Array.isArray(v)) Object.defineProperty(o, k, { get: () => v.map((x) => tl(x)), enumerable: true, configurable: true });
+  }
+  return list;
+}
+
 export function tAlert(text) {
   if (currentLang === DEFAULT_LANG || typeof text !== 'string') return text;
   if (!alertIndex) {

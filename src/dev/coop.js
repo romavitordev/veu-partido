@@ -275,6 +275,18 @@ export function* cave(X) {
     X.note(`${over() ? 'ok ' : 'FALHOU'} ${name} (${(k / 60).toFixed(0)} s)`);
   };
   yield* till(X, () => !!A.fight, 10, 'o Ferreiro');
+  // A AJUDA DO GRUPO: o parceiro está longe e não levanta ninguém: quem levanta é o Kenan. Depois, um frasco para quem está mal
+  yield* till(X, () => !m.dialogue, 20);
+  put(p1, O.x + 6, O.z - 20); put(p2, O.x - 4, O.z - 20);
+  yield* wait(20);
+  const had = A.kenan.aid?.flasks; // quem levanta com pouca vida já ganha o frasco
+  m.rescue.down(p2); p2.setState('ko');
+  let up = 0;
+  for (; up < 25 * 60 && p2.state === 'ko' && !p2.coffin; up++) { p1.health = p1.maxHealth; yield null; }
+  X.note(`${p2.state !== 'ko' && !p2.coffin ? 'ok ' : 'FALHOU'} o Kenan levantou o P2 (${(up / 60).toFixed(1)} s)`);
+  let sip = 0;
+  for (; sip < 25 * 60 && A.kenan.aid && A.kenan.aid.flasks >= had && had > 0; sip++) { p2.health = p2.maxHealth; p1.health = p1.maxHealth * 0.3; yield null; }
+  X.note(`${A.kenan.aid?.flasks < had ? 'ok ' : 'FALHOU'} o Kenan jogou um frasco (${had} → ${A.kenan.aid?.flasks}, ${(sip / 60).toFixed(1)} s)`);
   yield* fight('Ferreiro caiu', () => A.stage === 'deus', 200);
   yield* fight('Deus até o sacrifício do Kenan', () => A.stage === 'fim' && A.fight?.item, 200);
   X.note(`    portador P${A.carrier() === p1 ? 1 : 2}`);

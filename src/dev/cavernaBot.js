@@ -4,9 +4,8 @@ import { CpuController } from '../ai/CpuController.js';
 import { inShape } from '../pve/cavernaGolpes.js';
 import * as Bt from './boot.js';
 
-export async function bot(what = 'ferreiro', { react = 0.45, sec = 260, difficulty = null, level = 1 } = {}) {
-  const K = window.K = await Bt.boot(what), m = K.m, g = window.__game, A = m.caverna, P = m.player;
-  if (difficulty) m.run.difficulty = difficulty;
+export async function bot(what = 'ferreiro', { react = 0.45, sec = 260, difficulty = 'normal', level = 1, charId, who } = {}) {
+  const K = window.K = await Bt.boot(what, { difficulty, charId, who }), m = K.m, g = window.__game, A = m.caverna, P = m.player;
   for (let i = 1; i < level; i++) { m.openLevelUp(); if (m.pveHud.choice) m.pveHud.pick(); m.choosing = false; g.step(2); }
   P.health = P.maxHealth;
   const slot = m.input.players[0];
@@ -47,5 +46,6 @@ export async function bot(what = 'ferreiro', { react = 0.45, sec = 260, difficul
     if (f % 600 === 0) await new Promise((q) => setTimeout(q, 0));
   }
   slot.cpu = null;
+  r.ajuda = { bombas: A.kenan?.bombs || 0, frascos: { ...m.run.allyFlasks } };
   return { ...r, s: Math.round(f / 60), taken: +r.taken.toFixed(2), end: F0.phase || (F0.boss ? 'de pé' : 'caiu'), hp: F0.boss ? +(F0.boss.hp / F0.max).toFixed(2) : 0, armor: Math.round(F0.boss?.armor || 0), dif: m.run.difficulty, form: F0.form };
 }

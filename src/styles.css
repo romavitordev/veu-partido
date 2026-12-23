@@ -222,7 +222,8 @@ html.vp-fix canvas#game, html.vp-fix #hud, html.vp-fix .screen, html.vp-fix #tou
 @keyframes hbAsh { from { background-position: 0 6px; } to { background-position: 0 -14px; } }
 @keyframes hbChaos { from { background-position: 0 0; } to { background-position: 300% 0; } }
 @keyframes hbGlitch { 0% { transform: translateX(0); } 50% { transform: translateX(14%); } 100% { transform: translateX(-9%); } }
-.bar.energy { height: 11px; width: 78%; }
+.bar.energy { height: 11px; width: calc(78% * var(--san, 1)); transition: width .5s ease; }
+.bar.energy.shrunk { border-color: #2a1840; box-shadow: 0 0 0 1px #7a4ac8, 0 0 9px rgba(122,74,200,.75); }
 .panel.p2 .bar.energy { margin-left: auto; }
 .bar.energy .fill { background: linear-gradient(180deg, #b5ecff, var(--energy)); }
 .bar.energy[data-key]:not([data-key=''])::after { content: attr(data-key); position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 8px; font-weight: 800; letter-spacing: .08em; color: #0a2030; }
@@ -2053,7 +2054,7 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 .pve-hub > .ph-wrap { flex: none; margin: auto; }
 .pve-hub .ph-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
 .pve-hub .ph-top small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .3em; color: #b06a7a; }
-.pve-hub h1 { margin: 0; font-family: 'Bebas Neue', Impact, sans-serif; font-size: clamp(44px, 8vw, 72px); line-height: .9; letter-spacing: .06em; color: #f4ece0; text-shadow: 0 0 30px #e0204a55; }
+.pve-hub h1 { margin: .06em 0 0; font-family: 'Bebas Neue', Impact, sans-serif; font-size: clamp(44px, 8vw, 72px); line-height: .9; letter-spacing: .06em; color: #f4ece0; text-shadow: 0 0 30px #e0204a55; }
 .pve-hub .ph-coins { display: flex; align-items: baseline; gap: 6px; padding: 10px 16px; border-radius: 10px; background: #120a0ccc; border: 1px solid #8a7440; box-shadow: 0 0 24px #f2c23022; }
 .pve-hub .ph-coins i { font-style: normal; color: #ffc040; font-size: 20px; }
 .pve-hub .ph-coins b { font-size: 30px; font-weight: 800; color: #ffd84a; font-variant-numeric: tabular-nums; }
@@ -2232,7 +2233,7 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 @keyframes prPop { from { transform: scale(.4); opacity: 0; } }
 .pve-choice .pr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; }
 .pve-choice .pr-tile { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: #0a0608b3; border: 1px solid #ffffff12; min-width: 0; }
-.pve-choice .pr-tile small { font-size: 10px; font-weight: 800; letter-spacing: .14em; color: #8a8078; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pve-choice .pr-tile small { font-size: 10px; font-weight: 800; letter-spacing: .06em; overflow-wrap: anywhere; color: #8a8078; white-space: normal; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; }
 .pve-choice .pr-tile b { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 28px; line-height: 1; letter-spacing: .03em; color: #f4ece0; }
 .pve-choice .pr-tile em { font-style: normal; font-size: 11px; color: #a89c90; }
 .pve-choice .pr-tile.time { grid-column: span 2; }

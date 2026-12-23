@@ -48,6 +48,8 @@ import { DUNGEONS, PVE_DIFFICULTIES, BOSS_DIFF, depthScale, heatScale, diffXp, r
 import { RoomDoor, Drawer, InteractPrompt, makeArrow, aimArrow } from './roomDoors.js';
 import { computeMods, gainXp, rollChoices, chestUpgrades, chestCount, countOf, getUpgrade, rewardChoices, kitUpgrades, slotsOf, FUSIONS, evolutionReady, RARITY, rarityOf } from './upgrades.js';
 import { igniteFighter } from '../combat/burn.js';
+import { weakenFoe } from '../combat/foeWeak.js';
+import { tickSanity } from './cristalPreto.js';
 import { torreRoomCables, pulseCables, disposeCables } from './cables.js';
 import { devoradoDef, restyleDevorado, copiaOpts } from './devorado.js';
 import { Pickup, Chest } from './pickups.js';
@@ -212,6 +214,7 @@ export class Dungeon {
     // Dungeons usam a câmera de exploração do Outro Lado; a câmera de campo ativaria split-screen
     // ao afastar o jogador, confundindo o slot da CPU com um segundo jogador.
     this.world = new World({ renderer, audio, input, ui: hud, fieldCamera: false });
+    this.world.homeElement = this.D.element || null; // sem bicho por perto, a maldição do Xande escolhe por aqui
     if (net) { this.world.netplay = true; this.world.viewSlot = net.slot ? 2 : 0; }
     const devDef = devoradoDef(playerDef, { hp: Math.round(DEVORADO_HP * this.scale.hp) });
     this.devDef = devDef;
@@ -1940,6 +1943,7 @@ export class Dungeon {
     if (this.labirinto) this.labirinto.update(dt);
     if (this.caverna) this.caverna.update(dt);
     this.updateBossLife(dt);
+    for (const q of this.players) tickSanity(q, dt);
     // THIAGO acompanha o grupo em Santo Berço (pve/thiago.js; dono, 2026-12-14). No coop em rede ainda não (o convidado
     // não teria o corpo dele sincronizado)
     if (this.D.id === 'santo_berco' && !this.net && this.phase !== 'dead') {
@@ -2113,6 +2117,7 @@ export class Dungeon {
     else if (type === 'kerberos') z = new Kerberos(e, this.world, pos, opts);
     else z = new BloodZombie(e, this.world, pos, opts);
     z.foe = type;
+    weakenFoe(z); // o elemento da criatura vale no dano (combat/foeWeak.js)
     if (this.bossDiff.life > 0 && (type === 'mineradorChefe' || type === 'quibungo')) this.bossLife(z, type);
     // CAMPO COM ALTURA (Santo Berço): as criaturas batem nas casas, celeiros, sebes do Labirinto e rochedos (sem isso
     // os mobs atravessavam tudo — o `bounds` das invocações só tem o limite do mapa)

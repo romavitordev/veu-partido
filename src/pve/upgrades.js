@@ -16,6 +16,7 @@
 // RARIDADE das habilidades descobríveis (dono, 2026-12-13: "você pode criar diferentes raridades"): os ACHADOS DAS FASES
 // e as FUSÕES. A cor aparece no baú e na tela DESCOBERTAS; `chance` multiplica a vez do achado no baú (o comum sai mais,
 // o lendário quase nunca). As fusões são épicas (saem garantidas com a receita pronta). PROPOSTA: as cores e os números.
+import { tl, trFields } from '../i18n/index.js';
 export const RARITY = {
   comum: { label: 'Comum', color: '#c8c0b4', chance: 1.3 },
   incomum: { label: 'Incomum', color: '#7effc8', chance: 1 },
@@ -253,10 +254,10 @@ const pctTxt = (x) => `${Math.round(x * 100)}%`;
 function kitDesc(t, base, has = { dmg: true, cd: true, cost: true }) {
   const S = KIT_STEP[t];
   const bits = [];
-  if (S.cd && has.cd) bits.push(`recarga ${pctTxt(S.cd)} menor`);
-  if (S.cost && has.cost) bits.push(`${pctTxt(S.cost)} menos Sanidade`);
-  if (has.dmg) bits.push(t === 'ability' ? `+${pctTxt(S.dmg)} de dano no que acertar` : `+${pctTxt(S.dmg)} de dano`);
-  return `${base} Por nível: ${bits.join(', ')}.`;
+  if (S.cd && has.cd) bits.push(tl('recarga {n} menor', { n: pctTxt(S.cd) }));
+  if (S.cost && has.cost) bits.push(tl('{n} menos Sanidade', { n: pctTxt(S.cost) }));
+  if (has.dmg) bits.push(tl(t === 'ability' ? '+{n} de dano no que acertar' : '+{n} de dano', { n: pctTxt(S.dmg) }));
+  return `${tl(base)} ${tl('Por nível: {x}.', { x: bits.join(', ') })}`;
 }
 
 // a habilidade causa dano? procura um número de dano na ficha dela (o golpe, os tiros, as ondas, o sangramento...)
@@ -279,7 +280,7 @@ export function kitUpgrades(def) {
     const id = kitId(def.id, slot);
     let u = KIT.get(id);
     if (!u) {
-      u = { id, kind: 'kit', slot, type, char: def.id, who: def.name, name, icon, max: KIT_MAX, desc: kitDesc(type, base, has), apply: () => {} };
+      u = { id, kind: 'kit', slot, type, char: def.id, who: def.name, name, icon, max: KIT_MAX, get desc() { return kitDesc(type, base, has); }, apply: () => {} };
       KIT.set(id, u);
     }
     out.push(u);
@@ -401,8 +402,8 @@ export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = []
 // as duas recompensas quando não há mais o que subir (o jogador escolhe uma)
 export function rewardChoices(coins, healFrac) {
   return [
-    { id: 'reward:coins', reward: true, name: 'Moedas', icon: 'coin', desc: `+${coins} moedas (compram personagens).`, amount: coins },
-    { id: 'reward:heal', reward: true, name: 'Vida', icon: 'heal', desc: `Recupera ${Math.round(healFrac * 100)}% da vida.`, amount: healFrac },
+    { id: 'reward:coins', reward: true, name: tl('Moedas'), icon: 'coin', desc: tl('+{n} moedas (compram personagens).', { n: coins }), amount: coins },
+    { id: 'reward:heal', reward: true, name: tl('Vida'), icon: 'heal', desc: tl('Recupera {n}% da vida.', { n: Math.round(healFrac * 100) }), amount: healFrac },
   ];
 }
 
@@ -437,6 +438,10 @@ export function getUpgrade(id) { return byId(UPGRADES, id); }
 export function getTreeNode(id) { return byId(TREE, id); }
 
 // as FUSÕES (para a tela DESCOBERTAS e o HUD)
+trFields(UPGRADES, 'name', 'desc');
+trFields(TREE, 'name', 'desc');
+trFields(SYNERGIES, 'name', 'desc');
+trFields(Object.values(RARITY), 'label');
 export const FUSIONS = UPGRADES.filter((u) => u.kind === 'fusion');
 export const isFusion = (id) => FUSIONS.some((f) => f.id === id);
 // os ACHADOS DAS FASES (tela DESCOBERTAS)

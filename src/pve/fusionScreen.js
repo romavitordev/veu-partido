@@ -5,6 +5,7 @@
 // mostra a fase; a FUSÃO que falta não mostra a receita (dono, 2026-11-21: "só deve mostrar das quais você já
 // aprendeu") — ela vem do baú como surpresa, e só depois a receita fica à mostra aqui e na fase.
 // Devolve 'back'.
+import { tl } from '../i18n/index.js';
 import { FUSIONS, RELICS, getUpgrade, RARITY } from './upgrades.js';
 import { PVE_DIFFICULTIES } from './dungeons.js';
 import { DUNGEONS } from './dungeons.js';
@@ -14,7 +15,7 @@ const COLS = 6;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function recipeText(f) {
-  return f.needs.map(([id, lv]) => `${getUpgrade(id).name}${lv > 1 ? ` no nível ${lv}` : ''}`).join(' + ');
+  return f.needs.map(([id, lv]) => `${getUpgrade(id).name}${lv > 1 ? ` ${tl('no nível {n}', { n: lv })}` : ''}`).join(' + ');
 }
 
 // a fase ainda VELADA (não liberada) não entrega o nome aqui também
@@ -22,7 +23,7 @@ const VEILED = 'uma fase além do Véu';
 let phaseOpen = () => true;
 const phaseName = (r) => {
   const D = DUNGEONS[r.phase];
-  if (!phaseOpen(r.phase)) return VEILED;
+  if (!phaseOpen(r.phase)) return tl(VEILED);
   return D ? D.cardName || D.place : r.phase;
 };
 
@@ -57,23 +58,23 @@ export class PveFusionScreen {
     const nf = FUSIONS.filter((f) => this.found.has(f.id)).length;
     const nr = RELICS.filter((r) => this.found.has(r.id)).length;
     let k = 0;
-    const grid = (sec) => `<h3>${sec.title} <span>${sec.items.filter((u) => this.found.has(u.id)).length}/${sec.items.length}</span></h3>
+    const grid = (sec) => `<h3>${tl(sec.title)} <span>${sec.items.filter((u) => this.found.has(u.id)).length}/${sec.items.length}</span></h3>
       <div class="pf-grid">${sec.items.map((u) => {
         const ok = this.found.has(u.id);
         // a PISTA em cada quadrado: a receita da fusão JÁ DESCOBERTA (a nunca achada fica em segredo) ou a fase (achado)
-        const clue = sec.id === 'fus' ? (ok ? u.needs.map(([id, lv]) => `${esc(getUpgrade(id).name)}${lv > 1 ? ` ${lv}` : ''}`).join(' + ') : 'receita secreta') : esc(phaseName(u));
-        const nu = ok && this.fresh.has(u.id) ? '<em class="pf-new">NOVO</em>' : '';
+        const clue = sec.id === 'fus' ? (ok ? u.needs.map(([id, lv]) => `${esc(getUpgrade(id).name)}${lv > 1 ? ` ${lv}` : ''}`).join(' + ') : tl('receita secreta')) : esc(phaseName(u));
+        const nu = ok && this.fresh.has(u.id) ? `<em class="pf-new">${tl('NOVO')}</em>` : '';
         // a RARIDADE (v6.9.0): a cor do filete e o nome dela — aparece mesmo antes de achar (o lendário fica de isca)
         const R = RARITY[u.rarity] || RARITY.comum;
         return `<div class="pf-tile ${sec.id} ${ok ? 'ok' : ''} r-${u.rarity || 'comum'}" style="--rc:${R.color}" data-i="${k++}">${nu}<u class="pf-rar">${R.label}</u><i>${ok ? u.icon : '?'}</i><b>${ok ? esc(u.name) : '???'}</b><small>${clue}</small></div>`;
       }).join('')}</div>`;
     el.innerHTML = `
       <div class="pf-wrap">
-        <header><small>OUTRO LADO</small><h2>DESCOBERTAS</h2><span>${nf}/${FUSIONS.length} fusões · ${nr}/${RELICS.length} achados</span></header>
+        <header><small>${tl('OUTRO LADO')}</small><h2>${tl('DESCOBERTAS')}</h2><span>${tl('{a}/{b} fusões · {c}/{d} achados', { a: nf, b: FUSIONS.length, c: nr, d: RELICS.length })}</span></header>
         <div class="pf-list">${SECTIONS.map(grid).join('')}</div>
         <div class="pf-info"><i></i><div><b></b><p></p><small></small></div></div>
-        <p class="pf-tip">FUSÃO: certas melhorias juntas numa tentativa fazem um baú trazer uma fusão. Descubra cada uma e a receita passa a aparecer aqui e nas cartas de nível. ACHADO: cada fase esconde três nos baús dela (Treb Ciach guarda mais dois nas dificuldades altas). A cor é a RARIDADE: Comum, Incomum, Rara, Épica e Lendária — quanto mais rara, menos sai.</p>
-        <div class="pf-btns"><button data-i="back">VOLTAR</button></div>
+        <p class="pf-tip">${tl('FUSÃO: certas melhorias juntas numa tentativa fazem um baú trazer uma fusão. Descubra cada uma e a receita passa a aparecer aqui e nas cartas de nível. ACHADO: cada fase esconde três nos baús dela (Treb Ciach guarda mais dois nas dificuldades altas). A cor é a RARIDADE: Comum, Incomum, Rara, Épica e Lendária — quanto mais rara, menos sai.')}</p>
+        <div class="pf-btns"><button data-i="back">${tl('VOLTAR')}</button></div>
       </div>`;
     root.appendChild(el);
     this.el = el;
@@ -94,13 +95,13 @@ export class PveFusionScreen {
     info.querySelector('i').textContent = ok ? u.icon : '?';
     info.querySelector('b').textContent = ok ? u.name : '???';
     if (it.sec === 'fus') {
-      info.querySelector('p').textContent = ok ? u.desc : 'Ainda não descoberta. Junte as melhorias certas numa tentativa e um baú traz a fusão; descoberta, a receita aparece aqui.';
-      info.querySelector('small').textContent = ok ? `Épica · Receita: ${recipeText(u)} (as duas nas cartas de nível; depois, abra um baú)` : 'Receita: ???';
+      info.querySelector('p').textContent = ok ? u.desc : tl('Ainda não descoberta. Junte as melhorias certas numa tentativa e um baú traz a fusão; descoberta, a receita aparece aqui.');
+      info.querySelector('small').textContent = ok ? tl('Épica · Receita: {x} (as duas nas cartas de nível; depois, abra um baú)', { x: recipeText(u) }) : tl('Receita: ???');
     } else {
-      info.querySelector('p').textContent = ok ? u.desc : 'Ainda não achado. Não sai nas cartas de nível: cada baú aberto nesta fase tem uma chance de trazê-lo (um achado por baú).';
+      info.querySelector('p').textContent = ok ? u.desc : tl('Ainda não achado. Não sai nas cartas de nível: cada baú aberto nesta fase tem uma chance de trazê-lo (um achado por baú).');
       const R = RARITY[u.rarity] || RARITY.comum;
-      const min = u.minDiff ? ` · só do ${PVE_DIFFICULTIES[u.minDiff].label} para cima` : '';
-      info.querySelector('small').textContent = `${R.label} · Fase: ${phaseName(u)} · sai dos baús dela${min}${u.max > 1 ? ` · sobe até o nível ${u.max}` : ''}`;
+      const min = u.minDiff ? ` · ${tl('só do {x} para cima', { x: PVE_DIFFICULTIES[u.minDiff].label })}` : '';
+      info.querySelector('small').textContent = `${R.label} · ${tl('Fase: {x} · sai dos baús dela', { x: phaseName(u) })}${min}${u.max > 1 ? ` · ${tl('sobe até o nível {n}', { n: u.max })}` : ''}`;
     }
     const tile = this.el.querySelectorAll('.pf-tile')[this.index];
     if (tile && tile.scrollIntoView) tile.scrollIntoView({ block: 'nearest' });

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.14.0';
+export const VERSION = '7.15.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,20 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.15.0',
+    date: '2026-12-23',
+    title: "Ninguém Fica no Chão",
+    items: [
+      "AJUDA NO COOP: Thiago e Kenan levantam quem caiu. O parceiro ainda tem a vez primeiro.",
+      "POÇÕES: Os dois recolhem frascos de cura durante a fase e jogam para quem está mal.",
+      "EXPLOSIVOS: Kenan joga as bombas da bolsa no Ferreiro e no Deus da Morte.",
+      "LODO QUE CURA: Pisar no lodo da Caverna recupera vida em troca de sanidade.",
+      "CRISTAL PRETO: Encostar nele encolhe a barra de sanidade por 25 segundos; depois ela volta ao tamanho. O cristal verde não mexe mais na sanidade máxima.",
+      "FRAQUEZA: Fogo bate mais nas criaturas de Morte. Em Santo Berço, a maldição do Xande agora vem em Energia e também dói mais, até no Ferreiro.",
+      "13 IDIOMAS NO OUTRO LADO: Loja da Aghata, gacha, conquistas, descobertas, escolha de fase e resultado mudam com o idioma do jogo. Os avisos dentro das fases ainda estão em português.",
+    ],
+  },
   {
     v: '7.14.0',
     date: '2026-12-23',

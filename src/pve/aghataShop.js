@@ -1,6 +1,7 @@
 // OUTRO LADO — o BALCÃO DA AGHATA na tela de Melhorias permanentes (pedido do dono, 2026-11-12: "a página de melhorias
 // pode ter um balcão da loja dela no RPG; quem atende é a Aghata, perguntando o que ele vai querer hoje, e depois
 // comentando sobre o que ele escolheu"). PROPOSTA: todas as falas (escritas no tom dela: sorri antes de cortar).
+import { tl } from '../i18n/index.js';
 export const AGHATA_LINES = {
   hello: [
     'Moeda eu não aceito mais pra isso. Trouxe ingredientes ritualísticos?',
@@ -30,5 +31,5 @@ export const AGHATA_LINES = {
   max: ['Essa já está no máximo. Nem eu consigo melhorar mais.', 'Mais que isso, só transcendendo. E eu não recomendo.'],
 };
 
-export const pickLine = (list) => list[Math.floor(Math.random() * list.length)];
+export const pickLine = (list) => tl(list[Math.floor(Math.random() * list.length)]);
 export const buyLine = (id) => pickLine(AGHATA_LINES.buy[id] || AGHATA_LINES.buy._);

@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.15.0 — Ninguém Fica no Chão
+
+- Pedido do dono (2026-12-23): "está bem dificil esse Ferreiro e Deus da morte na dificuldade Super Dificil…" e "Coloquei em ingles, mas permanece em portugues… falta suporte de idiomas ainda nesses menus."
+- Ajuda dos companheiros em `pve/allyAid.js`; bombas do Kenan em `CAVERNA.bomb`; sanidade encolhida em `pve/cristalPreto.js`; fraqueza das criaturas em `combat/foeWeak.js`. O Ferreiro passou de Físico para Morte.
+- Menus do Outro Lado traduzidos pelo grupo `ol.*` (689 textos em 13 idiomas); `node tools/i18n-outro-lado.mjs` lista o que falta e um teste confere.
+- PROPOSTA, fora do cânone: a ajuda, as bombas na luta, a cura do lodo e todos os números.
+- Robô (0,45 s de reação, nível 12, Super Difícil): Ferreiro de 9 quedas em 180 s para 0 a 1 em 89 a 106 s; Deus da Morte de 3 a 6 quedas para 2 a 3. É uma amostra pequena: ajustar jogando.
+- Conferido: 229 testes, build e smoke; Caverna inteira no solo e nos três finais do coop online simulado, sem diferença entre os lados.
+- Falta: traduzir os avisos e as dicas dentro das fases e do carregamento (no TODO). Não testado: dois computadores de verdade, celular de verdade e revisão de nativos nas traduções.
+
 ## v7.14.0 — O Tempo Parado
 
 - Pedido do dono (2026-12-23): "Pisar no lodo deve tirar sanidade. A caverna com o coração deve ser maior… Deus da morte deve ter mecanicas de batalha proprias, ser bem dificil, só derrotavel com sacrificio com as bombas… ferreiro também deve ter suas mecanicas e uma armadura", mais os baús e poções por fase, o preso na cela e a câmera da Caverna.

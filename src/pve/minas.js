@@ -13,6 +13,7 @@
 // provisória contra o Minerador. A Labra, o enigma completo da Porta e o Porteiro ficam para implementação futura.
 // Tudo é montado aqui (three.js, sem .glb), longe dos outros mapas. PROPOSTA: as medidas das salas, as falas curtas
 // do Minerador (paráfrases do ep. 13, não citações) e as cores da névoa.
+import { shrinkSanity } from './cristalPreto.js';
 import * as THREE from 'three';
 import { DoorPuzzle, DOOR_PUZZLE } from './doorPuzzle.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -179,7 +180,7 @@ export function caveWaves(zone, difficulty = 'normal', players = 1) {
 export const CRYSTAL_FX = {
   reach: 1.2, // além do raio do cristal (dono, 2026-12-13: 4,2 m pegava quase a sala toda)
   blueReach: 2.5, // o frio dos azuis chega um pouco mais longe
-  green: { heal: 0.15, sanity: 0.04, floor: 0.5, every: 1.6 }, // cura 15% da vida; tira 4% da sanidade máxima (até metade)
+  green: { heal: 0.15, sanity: 0.16, every: 1.6 }, // cura 15% da vida e gasta 16% da sanidade (a MÁXIMA quem encolhe é o preto: dono, 2026-12-23)
   red: { dps: 0.06, water: 0.35, time: 1.6 }, // queima 6% da vida por segundo; com "água na água", 35% disso
   blue: { rise: 0.55, fall: 0.35, warm: 3.5, slow: 0.55, freeze: 1.4, damage: 0.035, every: 2.5 }, // o frio sobe perto; a luz do capacete aquece
   // PRETO = os "Cristais da Hipnose" (wiki, "Santo Berço" e "Minas de Santo Berço"): encostar na pele conecta a pessoa
@@ -1059,9 +1060,6 @@ export class MinasAct {
     this.food = this.foodSet();
     this.applyFood();
     this.applyForge();
-    // a sanidade máxima que os cristais verdes já levaram nesta tentativa (volta no "continuar")
-    const lost = (d.run && d.run.minasSanLost) || [];
-    d.players.forEach((p, i) => { p.minasBaseSan = p.maxEnergy; if (lost[i]) { p.maxEnergy = Math.max(p.maxEnergy * CRYSTAL_FX.green.floor, p.maxEnergy * (1 - lost[i])); p.energy = Math.min(p.energy, p.maxEnergy); } });
     // AS PAREDES DE PEDRA entre as salas (pve/minasWalls.js): o Minerador derruba uma de cada vez
     this.open = 0;
     this.wallTex = rockTexture();
@@ -1977,23 +1975,20 @@ export class MinasAct {
     const X = CRYSTAL_FX;
     const G = this.guide;
     const food = this.food;
-    this.d.players.forEach((p, idx) => {
+    this.d.players.forEach((p) => {
       if (p.state === 'ko') return;
       const near = {};
       for (const c of this.A.crystals) {
         const dd = Math.hypot(p.pos.x - c.x, p.pos.z - c.z) - c.r;
         if (dd < (c.zone === 'azul' ? X.blueReach : X.reach) && (!near[c.zone] || dd < near[c.zone].dd)) near[c.zone] = { c, dd };
       }
-      // VERDE: cura quem está ferido e leva um pouco da sanidade máxima
-      if (near.verde && p.health < p.maxHealth && this.t >= (p.minasGreenAt || 0)) {
+      // VERDE: cura quem está ferido e cobra em sanidade (sem sanidade para pagar, não cura)
+      if (near.verde && p.health < p.maxHealth && p.energy >= p.maxEnergy * X.green.sanity && this.t >= (p.minasGreenAt || 0)) {
         p.minasGreenAt = this.t + X.green.every;
-        const base = p.minasBaseSan || p.maxEnergy;
+        p.drainEnergy(p.maxEnergy * X.green.sanity);
         p.heal(p.maxHealth * X.green.heal);
-        p.maxEnergy = Math.max(base * X.green.floor, p.maxEnergy - base * X.green.sanity);
-        p.energy = Math.min(p.energy, p.maxEnergy);
-        p.notify(tm('CURADO · −SANIDADE MÁXIMA'));
-        if (this.d.run) { const L = this.d.run.minasSanLost || (this.d.run.minasSanLost = []); L[idx] = 1 - p.maxEnergy / base; }
-        this.warn('verde', 'O cristal verde fecha as feridas, mas leva um pouco da sua sanidade máxima.');
+        p.notify(tm('CURADO · −SANIDADE'));
+        this.warn('verde', 'O cristal verde fecha as feridas, mas leva um pouco da sua sanidade.');
       }
       // VERMELHO: queima (a "água na água" da Taverna protege)
       if (near.vermelha) {
@@ -2047,12 +2042,13 @@ export class MinasAct {
           p.minasTranceAt = this.t + X.black.every;
           p.minasTrance = { t: X.black.trance, c };
           p.addBuff({ type: 'minasTrance', name: tm('TRANSE'), time: X.black.trance, duration: X.black.trance, speedMult: 0.4 });
+          shrinkSanity(p); // encostou: a barra encolhe por um tempo (pve/cristalPreto.js)
           p.notify(tm('HIPNOSE ESPIRAL'));
           this.warn('transe', 'O cristal preto te hipnotiza: o corpo anda sozinho. Afaste-se assim que passar!');
         }
         if (!p.minasConsumed) p.notify(tm('O SANTO CHAMA A SUA MENTE'));
         p.minasConsumed = true;
-        this.warn('pretos', 'Perto do cristal preto a sua mente escorre para o Santo. Encostar nele hipnotiza.');
+        this.warn('pretos', 'Perto do cristal preto a sua mente escorre para o Santo. Encostar nele hipnotiza e encolhe a sua sanidade por um tempo.');
       } else p.minasConsumed = false;
       if (p.minasTrance) {
         const T = p.minasTrance;

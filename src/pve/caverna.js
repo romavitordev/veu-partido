@@ -19,6 +19,8 @@ import { Animator } from '../anim/Animator.js';
 import { tPhrase } from '../i18n/index.js';
 import { createGLBArena, isArenaLoaded, preloadArena } from '../arena/glbArena.js';
 import { ThiagoAlly } from './thiago.js';
+import { shrinkSanity } from './cristalPreto.js';
+import { blackCrystals } from './cristaisCaverna.js';
 import { DeusFight, FerreiroFight, runEnding } from './cavernaFights.js';
 
 const tb = (text) => tPhrase('sb3.', text);
@@ -37,7 +39,9 @@ export const CAVERNA = {
   wave: { every: 8, speed: 10, from: 3, to: 31, dmg: 0.09, first: 5 }, // a batida do coração que varre o chão: pule
   chests: [[-20.5, 31.4, Math.PI], [-21.4, 18.9, -Math.PI / 2], [-38.5, 23, Math.PI / 2], [20.5, -34, -2.24]], // os becos do labirinto, a câmara da mochila e a sala do Santo
   presses: 9,           // apertos para conter o Manancial (o parceiro ao lado conta como dois)
-  mud: { drain: 0.11, slow: 0.72, life: 12 }, // POÇA: a sanidade que some por segundo; zerada, o lodo prende o passo
+  mud: { drain: 0.11, heal: 0.05, slow: 0.72, life: 12 }, // POÇA: por segundo, a sanidade que some e a vida que volta (dono, 2026-12-23: "lodo do chão pode recuperar a vida em troca de sanidade"); zerada, o lodo prende o passo
+  // a MOCHILA (dono, 2026-12-23: "ela pode ajudar durante a luta, kenan pode ir jogando explosivos"): dmg em fração da vida do chefe
+  bomb: { first: 7, every: 13, range: 32, fly: 1.1, r: 3.4, dmg: 0.028 },
   hug: 0.025,           // de vida por meio segundo agarrado por ele
 };
 // quantos Zumbis de Lodo em cada emboscada, por dificuldade
@@ -72,6 +76,8 @@ export const PUDDLES = [
   [-7, -72.5, 2.3, 1.5], [8, -73.5, 1.9, 1.4], [4.5, -33, 1.5, 1], [-4.5, -60.5, 1.8, 1.3],
 ];
 export const BAG = { x: -35.4, z: 28.2 };
+// os CRISTAIS PRETOS [x, z, tamanho] (locais): encostar encolhe a sanidade máxima por um tempo (pve/cristalPreto.js)
+export const BLACKS = [[-22.6, -52.5, 1.1], [22.6, -43.5, 1.2], [22.5, -60.5, 1], [-14.8, -75, 1.2], [-39, 29.9, 1], [-27.2, 10.2, 0.8]];
 // as emboscadas do labirinto pequeno: [onde quem joga pisa: x, z, raio], [onde brotam]
 const AMBUSH = [
   { at: [-20, 25.5, 4], from: [[-25.5, 21.5], [-25.5, 17.5], [-16, 25.5]] },
@@ -159,7 +165,7 @@ export function createCaverna() {
     radius: 60,
     bounds: { rects: [] },
     local: [], // os mesmos retângulos em coordenadas locais (o caminho)
-    colliders: TENT.map(([x, z]) => ({ x: O.x + x, z: O.z + z, r: 1.15, h: 5 })),
+    colliders: [...TENT.map(([x, z]) => ({ x: O.x + x, z: O.z + z, r: 1.15, h: 5 })), ...BLACKS.map(([x, z, s]) => ({ x: O.x + x, z: O.z + z, r: 0.55 * s, h: 3 }))],
     boxes: [],
     occluders: [],
     solids: [],
@@ -333,6 +339,7 @@ function buildCave(g, arena) {
   sp.renderOrder = 1;
   g.add(sp);
   arena.spiral = sp;
+  g.add(blackCrystals(BLACKS));
   // AS LUZES: a caverna tem doze pontos de luz, mas só os LIT mais perto de quem joga acendem (cada luz pesa em toda a tela)
   const point = (c, i, d, x, y, z, k = 1.5) => { const L = new THREE.PointLight(c, i, d, k); L.position.set(x, y, z); g.add(L); return L; };
   const pool = Array.from({ length: LIT }, () => point(0xffffff, 0, 1, 0, 2, 0));
@@ -378,6 +385,7 @@ class KenanAlly extends ThiagoAlly {
   target() { return null; } // não luta: 36 anos numa cela
   update(dt) {
     super.update(dt);
+    this.bomb(dt);
     const o = this.d.thiago; // não fica dentro do Thiago (os dois seguem a mesma pessoa e aparecem no mesmo ponto)
     if (!this.rig || !o?.rig) return;
     const dx = this.pos.x - o.pos.x, dz = this.pos.z - o.pos.z, r = Math.hypot(dx, dz), gap = 0.95 - r;
@@ -387,6 +395,38 @@ class KenanAlly extends ThiagoAlly {
     this.pos.z += (r > 0.01 ? dz / r : -Math.sin(o.yaw)) * k;
     resolveBody(this.w.arena, this.pos, 0.35);
     this.rig.root.position.copy(this.pos);
+  }
+  // OS EXPLOSIVOS DA MOCHILA: na luta, de tempos em tempos, uma banana de dinamite voa até o chefe. Não machuca o grupo
+  bomb(dt) {
+    const act = this.d.caverna, F = act?.fight, B = F?.boss, X = CAVERNA.bomb, S = this.shot;
+    if (S) {
+      S.t += dt;
+      const k = Math.min(1, S.t / X.fly), P = S.m.position;
+      if (S.B.alive) { S.x = S.B.pos.x; S.z = S.B.pos.z; }
+      P.set(S.from.x + (S.x - S.from.x) * k, 1.5 - 0.7 * k + Math.sin(k * Math.PI) * 3.4, S.from.z + (S.z - S.from.z) * k);
+      S.m.rotation.x += dt * 11;
+      if (Math.random() < 0.6) this.w.fx.burst(P.clone(), { count: 2, color: 0xffc060, speed: 1, life: 0.25, size: 0.08 });
+      if (k < 1) return;
+      act.group.remove(S.m);
+      this.shot = null;
+      act.boom(P.clone(), X.r, 0, 0.75);
+      for (const z of [...(this.d.copias || [])]) {
+        if (!z.alive || z.state === 'die' || Math.hypot(z.pos.x - P.x, z.pos.z - P.z) > X.r) continue;
+        z.hitBy(this.who, z === S.B ? F?.max * X.dmg || 0 : 60, { kind: 'assist', fire: true, blast: true });
+      }
+      return;
+    }
+    if (!this.bag || !B?.alive || (F.phase && F.phase !== 'luta') || this.d.dialogue || this.aid.pl) { if (!B) this.bombT = X.first; return; }
+    this.bombT = (this.bombT ?? X.first) - dt;
+    if (this.bombT > 0 || this.slash > 0 || Math.hypot(B.pos.x - this.pos.x, B.pos.z - this.pos.z) > X.range) return;
+    this.bombT = X.every;
+    this.yaw = Math.atan2(B.pos.x - this.pos.x, B.pos.z - this.pos.z);
+    this.anim.play('throw_r', { restart: true, blend: 0.08 });
+    this.slash = 0.5;
+    this.w.audio.play('swing', { volume: 0.6, pitch: 0.8 });
+    this.shot = { m: act.stick(this.pos.clone().setY(1.5)), from: this.pos.clone(), B, x: B.pos.x, z: B.pos.z, t: 0 };
+    this.bombs = (this.bombs || 0) + 1;
+    if (this.bombs % 3 === 1) act.say('kenan', tb('Sai de perto dele! Vai explodir!'), 3);
   }
   wear(bag) { // a mochila nas costas
     if (!this.rig || !bag || this.bag) return;
@@ -800,7 +840,7 @@ export class CavernaAct {
     this.w.fx.burst(pos, { count: Math.round(46 * size), color: 0xff8a30, speed: 7 * size, life: 0.55, size: 0.5 * size });
     this.w.fx.burst(pos, { count: Math.round(34 * size), color: 0x2a221e, kind: 'smoke', speed: 3.4 * size, up: 1.4, life: 1.5, size: 1.1 * size, grow: 1 });
     this.w.fx.ring(pos, { color: 0xffb060, radius: r, life: 0.5 });
-    for (const p of this.d.players) {
+    if (dmg) for (const p of this.d.players) {
       if (p.state === 'ko' || p.isInvulnerable?.() || Math.hypot(p.pos.x - pos.x, p.pos.z - pos.z) > r) continue;
       p.takeDamage(Math.round(p.maxHealth * dmg));
       if (p.stun) p.stun(0.6, 'stagger');
@@ -869,7 +909,13 @@ export class CavernaAct {
       const wet = p.state !== 'ko' && !p.coffin && p.state !== 'grabbed' && p.pos.y < 0.15
         && (onPuddle(p.pos.x - O.x, p.pos.z - O.z) || this.mud.some((M) => M.t > 0.3 && Math.hypot(p.pos.x - M.x, (p.pos.z - M.z) / 0.9) < M.r * 0.95));
       if (!wet) { if (S.buff) { S.buff.time = 0; S.buff = null; } S.t = Math.max(0, S.t - dt); continue; }
-      p.drainEnergy(p.maxEnergy * X.drain * dt);
+      // em troca, fecha as feridas (só enquanto houver sanidade para pagar)
+      const paid = p.drainEnergy(p.maxEnergy * X.drain * dt);
+      const heals = paid > 0 && p.health < p.maxHealth && !p.findBuff('noHeal');
+      if (heals) {
+        S.heal = (S.heal || 0) + p.maxHealth * X.heal * dt;
+        if (S.heal >= 1) { const n = Math.floor(S.heal); S.heal -= n; p.heal(n); }
+      }
       if (p.energy <= 0 && !S.buff && !(p.def.passives || []).some((q) => q.type === 'noSanity')) { S.buff = { type: 'cavernaLodo', name: tb('PRESO NO LODO'), time: 999, duration: 999, speedMult: X.slow }; p.addBuff(S.buff); }
       S.t -= dt;
       if (S.t > 0) continue;
@@ -877,7 +923,19 @@ export class CavernaAct {
       this.w.audio.play('drain', { volume: 0.35, pitch: 1.25 });
       this.w.fx.burst(new THREE.Vector3(p.pos.x, 0.15, p.pos.z), { count: 14, color: 0x101216, speed: 1.3, up: 1.6, life: 0.7, size: 0.13, gravity: 3 });
       this.w.fx.burst(p.chestPos(), { count: 8, color: 0xb48aff, speed: 0.7, up: 1.2, life: 0.6, size: 0.12 });
-      this.d.popup(this.d.players.indexOf(p), tb('O LODO TIRA SANIDADE'), '#b48aff');
+      if (heals) this.w.fx.burst(p.chestPos(), { count: 10, color: 0x7dffb0, speed: 0.8, up: 1.4, life: 0.6, size: 0.12 });
+      this.d.popup(this.d.players.indexOf(p), heals ? tb('O LODO CURA E LEVA SANIDADE') : tb('O LODO TIRA SANIDADE'), heals ? '#7dffb0' : '#b48aff');
+    }
+  }
+
+  // ENCOSTAR NO CRISTAL PRETO encolhe a barra de sanidade por um tempo
+  touchBlacks() {
+    for (const p of this.d.players) {
+      if (p.state === 'ko' || p.coffin) continue;
+      const c = BLACKS.find(([x, z, s]) => Math.hypot(p.pos.x - O.x - x, p.pos.z - O.z - z) < 0.55 * s + (p.radius || 0.5) + 0.2);
+      if (!c || !shrinkSanity(p)) continue;
+      this.w.audio.play('ritual', { volume: 0.7, pitch: 0.5 });
+      this.w.fx.burst(p.chestPos(), { count: 22, color: 0x2a1840, kind: 'smoke', speed: 1.6, life: 0.9, size: 0.5, grow: 1 });
     }
   }
 
@@ -992,6 +1050,7 @@ export class CavernaAct {
     this.updateFuse(dt);
     this.updateWave(dt);
     this.updateMud(dt);
+    this.touchBlacks();
     if (this.fight) this.fight.update(dt);
     // as cenas de chegar a cada lugar
     const walk = d.players.filter((p) => p.state !== 'ko').map((p) => p.pos.z - O.z); // qualquer um dos dois abre a cena

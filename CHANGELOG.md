@@ -1,5 +1,16 @@
 # Changelog
 
+## v7.15.0 — Ninguém Fica no Chão
+
+- **AJUDA NO COOP:** Thiago e Kenan levantam quem caiu. O parceiro ainda tem a vez primeiro.
+- **POÇÕES:** Os dois recolhem frascos de cura durante a fase e jogam para quem está mal.
+- **EXPLOSIVOS:** Kenan joga as bombas da bolsa no Ferreiro e no Deus da Morte.
+- **LODO QUE CURA:** Pisar no lodo da Caverna recupera vida em troca de sanidade.
+- **CRISTAL PRETO:** Encostar nele encolhe a barra de sanidade por 25 segundos; depois ela volta ao tamanho. O cristal verde não mexe mais na sanidade máxima.
+- **FRAQUEZA:** Fogo bate mais nas criaturas de Morte. Em Santo Berço, a maldição do Xande agora vem em Energia e também dói mais, até no Ferreiro.
+- **13 IDIOMAS NO OUTRO LADO:** Loja da Aghata, gacha, conquistas, descobertas, escolha de fase e resultado mudam com o idioma do jogo. Os avisos dentro das fases ainda estão em português.
+
+
 ## v7.14.0 — O Tempo Parado
 
 - **O DEUS DA MORTE:** Uma luta só dele. Mãos saem do chão, correntes varrem a sala, cópias atacam em sequência e, quando ele para o tempo, só atrás dos tentáculos do coração é seguro.

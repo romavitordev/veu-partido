@@ -82,7 +82,7 @@ export class Golpes {
       if (o.t < o.wind) continue;
       this.drop(o);
       o.onFire?.(o);
-      if (!o.ghost) for (const p of this.act.d.players) if (inShape(o, p.pos) && this.hurt(p, o.dmg, o)) o.onHit?.(p);
+      if (!o.ghost) for (const p of this.act.d.players) if (!o.once?.has(p) && inShape(o, p.pos) && this.hurt(p, o.dmg, o)) { o.once?.add(p); o.onHit?.(p); } // once: as faixas de um leque se cruzam perto do chefe e contam um golpe só
     }
     for (const R of [...this.rings]) {
       R.r += R.speed * dt;

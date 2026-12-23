@@ -9,6 +9,7 @@
 // `secret` (dono, 2026-12-13: "algumas conquistas os objetivos devem ser secretos"): o NOME aparece (serve de pista), o
 // OBJETIVO e o progresso só depois de feita. Secretas = as de descoberta ou que contariam a história antes da hora; as
 // metas de progresso (fases, dificuldades, contagens, coop/equipe) ficam à vista. Os textos e os números são PROPOSTA.
+import { tl } from '../i18n/index.js';
 import { DUNGEONS, DUNGEON_ORDER, PVE_DIFFICULTIES } from './dungeons.js';
 
 const DIFFS = Object.keys(PVE_DIFFICULTIES);
@@ -24,9 +25,9 @@ export function buildAchievements() {
   // as FASES: vencer, no Difícil e no Aniquilação
   for (const id of DUNGEON_ORDER) {
     const n = phaseName(id);
-    list.push({ id: `win:${id}`, group: 'fases', icon: '★', name: n, desc: `Vença ${n} em qualquer dificuldade.`, check: ({ data }) => won(data.campaign, id) });
-    list.push({ id: `hard:${id}`, group: 'fases', icon: 'skull', name: `${n} — Difícil`, desc: `Vença ${n} no Difícil.`, check: ({ data }) => won(data.campaign, id, 'hard') || won(data.campaign, id, 'superhard') || won(data.campaign, id, 'annihilation') });
-    list.push({ id: `anni:${id}`, group: 'fases', icon: 'skull2', name: `${n} — Aniquilação`, desc: `Vença ${n} no Aniquilação.`, tier: 'gold', check: ({ data }) => won(data.campaign, id, 'annihilation') });
+    list.push({ id: `win:${id}`, group: 'fases', icon: '★', name: n, desc: tl('Vença {n} em qualquer dificuldade.', { n }), check: ({ data }) => won(data.campaign, id) });
+    list.push({ id: `hard:${id}`, group: 'fases', icon: 'skull', name: tl('{n} — Difícil', { n }), desc: tl('Vença {n} no Difícil.', { n }), check: ({ data }) => won(data.campaign, id, 'hard') || won(data.campaign, id, 'superhard') || won(data.campaign, id, 'annihilation') });
+    list.push({ id: `anni:${id}`, group: 'fases', icon: 'skull2', name: tl('{n} — Aniquilação', { n }), desc: tl('Vença {n} no Aniquilação.', { n }), tier: 'gold', check: ({ data }) => won(data.campaign, id, 'annihilation') });
   }
   list.push({ id: 'all_phases', group: 'fases', icon: '♛', name: 'Do outro lado do Véu', desc: 'Vença todas as fases.', tier: 'gold',
     check: ({ data }) => DUNGEON_ORDER.every((id) => won(data.campaign, id)), progress: ({ data }) => count(DUNGEON_ORDER.filter((id) => won(data.campaign, id)).length, DUNGEON_ORDER.length) });
@@ -50,13 +51,13 @@ export function buildAchievements() {
   // GERAL
   list.push({ id: 'first_run', group: 'geral', icon: '▼', name: 'A primeira descida', desc: 'Comece uma tentativa no Outro Lado.', check: ({ data }) => (data.campaign.runs || 0) > 0 || (data.campaign.deaths || 0) > 0 || (data.campaign.phases || []).length > 0 });
   for (const [n, nm] of [[1, 'Caçador'], [10, 'Exterminador'], [30, 'Pesadelo dos pesadelos']]) {
-    list.push({ id: `boss${n}`, group: 'geral', icon: '☗', name: nm, desc: `Derrote ${n === 1 ? 'um chefe' : `${n} chefes`}.`, tier: n >= 30 ? 'gold' : '', check: ({ data }) => (data.campaign.bossKills || 0) >= n, progress: ({ data }) => count(data.campaign.bossKills || 0, n) });
+    list.push({ id: `boss${n}`, group: 'geral', icon: '☗', name: nm, desc: n === 1 ? tl('Derrote um chefe.') : tl('Derrote {n} chefes.', { n }), tier: n >= 30 ? 'gold' : '', check: ({ data }) => (data.campaign.bossKills || 0) >= n, progress: ({ data }) => count(data.campaign.bossKills || 0, n) });
   }
   list.push({ id: 'coop', group: 'geral', icon: '⚇', name: 'Lado a lado', desc: 'Vença uma fase em dois na mesma tela.', check: ({ data }) => feat(data.campaign, 'coop') });
   list.push({ id: 'team', group: 'geral', icon: '◆◆◆', name: 'Assistência', desc: 'Vença uma fase EM EQUIPE (líder + 2).', check: ({ data }) => feat(data.campaign, 'team') });
   list.push({ id: 'solo_anni', group: 'geral', icon: '◆', name: 'Sozinho no escuro', desc: 'Vença uma fase sozinho no Aniquilação.', tier: 'gold', secret: true, check: ({ data }) => feat(data.campaign, 'solo_annihilation') });
   for (const n of [5, 15]) {
-    list.push({ id: `winners${n}`, group: 'geral', icon: '☺', name: n === 5 ? 'Elenco variado' : 'Todo mundo desce', desc: `Vença fases com ${n} personagens diferentes.`, check: ({ data }) => (data.campaign.winners || []).length >= n, progress: ({ data }) => count((data.campaign.winners || []).length, n) });
+    list.push({ id: `winners${n}`, group: 'geral', icon: '☺', name: n === 5 ? 'Elenco variado' : 'Todo mundo desce', desc: tl('Vença fases com {n} personagens diferentes.', { n }), check: ({ data }) => (data.campaign.winners || []).length >= n, progress: ({ data }) => count((data.campaign.winners || []).length, n) });
   }
   list.push({ id: 'found5', group: 'geral', icon: '✦', name: 'Curioso', desc: 'Descubra 5 fusões ou achados.', check: (x) => x.found >= 5, progress: (x) => count(x.found, 5) });
   list.push({ id: 'found_all', group: 'geral', icon: '✦', name: 'Enciclopédia do Outro Lado', desc: 'Descubra todas as fusões e achados.', tier: 'gold', check: (x) => x.foundTotal > 0 && x.found >= x.foundTotal, progress: (x) => count(x.found, x.foundTotal) });
@@ -79,7 +80,7 @@ export const ACH_GROUPS = [
 
 // a lista com o estado de cada uma: { ...a, done, progress }
 export function evaluate(ctx) {
-  return buildAchievements().map((a) => ({ ...a, done: !!a.check(ctx), progress: a.progress ? a.progress(ctx) : null }));
+  return buildAchievements().map((a) => ({ ...a, name: tl(a.name), desc: tl(a.desc), done: !!a.check(ctx), progress: a.progress ? a.progress(ctx) : null }));
 }
 
 // os feitos de uma vitória (flow.js, fase vencida): ficam em campaign.feats/winners

@@ -3,6 +3,7 @@
 // Em cima: as MOEDAS e o resumo da campanha. No meio: o cartão da TENTATIVA (quem, profundidade, nível, dificuldade) com
 // o botão principal (CONTINUAR ou COMEÇAR). Embaixo: LOJA, MELHORIAS e, pequeno no canto, DADOS (backup, reiniciar e
 // apagar ficam lá dentro, atrás de confirmação). Devolve: 'continue' | 'new' | 'unlock' | 'tree' | 'found' | 'ach' | 'back' (os DADOS ficam numa mini aba das CONQUISTAS).
+import { tl } from '../i18n/index.js';
 import { SPIN_PRICE } from './economy.js';
 import { hoverIndex } from '../ui/hover.js';
 import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
@@ -22,36 +23,36 @@ export class PveHubScreen {
     el.innerHTML = `
       <div class="ph-wrap">
         <header class="ph-top">
-          <div><small>MODO HISTÓRIA</small><h1>OUTRO LADO</h1></div>
-          <div class="ph-purse"><div class="ph-coins" title="Moedas do Outro Lado: gacha e loja"><i>${coinSvg()}</i><b>${info.coins}</b><small>moedas</small></div><div class="ph-coins ph-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata"><i>${ingrSvg()}</i><b>${info.ingredients || 0}</b><small>ingredientes</small></div></div>
+          <div><small>${tl('MODO HISTÓRIA')}</small><h1>${tl('OUTRO LADO')}</h1></div>
+          <div class="ph-purse"><div class="ph-coins" title="${esc(tl('Moedas do Outro Lado: gacha e loja'))}"><i>${coinSvg()}</i><b>${info.coins}</b><small>${tl('moedas')}</small></div><div class="ph-coins ph-ingr" title="${esc(tl('Ingredientes Ritualísticos: as melhorias da Aghata'))}"><i>${ingrSvg()}</i><b>${info.ingredients || 0}</b><small>${tl('ingredientes')}</small></div></div>
         </header>
         ${info.warn ? `<p class="ph-warn">${info.warn}</p>` : ''}
         <section class="ph-card ${a ? '' : 'empty'}">
           ${a ? `
             ${a.portrait ? `<img src="${a.portrait}" alt="">` : ''}
             <div class="ph-run">
-              <small>TENTATIVA EM ANDAMENTO</small>
+              <small>${tl('TENTATIVA EM ANDAMENTO')}</small>
               <b>${esc(a.name)}</b>
-              ${a.team ? `<span>+ ${esc(a.team)} (assistências)</span>` : ''}${a.p2 ? `<span>P2: ${esc(a.p2)}</span>` : ''}
-              <div class="ph-tags"><em>Profundidade ${a.depth}</em><em>Nível ${a.level}</em><em class="d">${esc(a.diff)}</em></div>
+              ${a.team ? `<span>+ ${esc(a.team)} ${tl('(assistências)')}</span>` : ''}${a.p2 ? `<span>P2: ${esc(a.p2)}</span>` : ''}
+              <div class="ph-tags"><em>${tl('Profundidade {n}', { n: a.depth })}</em><em>${tl('Nível {n}', { n: a.level })}</em><em class="d">${esc(a.diff)}</em></div>
             </div>
-            <button class="ph-main" data-id="continue">CONTINUAR ▸</button>` : `
+            <button class="ph-main" data-id="continue">${tl('CONTINUAR ▸')}</button>` : `
             <div class="ph-run">
-              <small>${played ? 'NENHUMA TENTATIVA EM ANDAMENTO' : 'PRIMEIRA VEZ AQUI?'}</small>
-              <b>${played ? 'Pronto para descer de novo?' : 'Entre, sobreviva, derrote o chefe e desça mais fundo.'}</b>
-              <span>${played ? 'As moedas, os personagens e as melhorias ficam. A morte só leva a tentativa.' : 'As moedas dos baús e dos chefes compram personagens e melhorias que valem para sempre.'}</span>
+              <small>${tl(played ? 'NENHUMA TENTATIVA EM ANDAMENTO' : 'PRIMEIRA VEZ AQUI?')}</small>
+              <b>${tl(played ? 'Pronto para descer de novo?' : 'Entre, sobreviva, derrote o chefe e desça mais fundo.')}</b>
+              <span>${tl(played ? 'As moedas, os personagens e as melhorias ficam. A morte só leva a tentativa.' : 'As moedas dos baús e dos chefes compram personagens e melhorias que valem para sempre.')}</span>
             </div>
-            <button class="ph-main" data-id="new">COMEÇAR ▸</button>`}
+            <button class="ph-main" data-id="new">${tl('COMEÇAR ▸')}</button>`}
         </section>
         <nav class="ph-grid">
-          ${a ? '<button data-id="new"><b>NOVA TENTATIVA</b><small>abandona a atual</small></button>' : ''}
-          <button data-id="unlock"><b>LOJA · GACHA</b><small>${info.owned}/${info.total} personagens · giro ${coinSvg()} ${SPIN_PRICE}</small></button>
-          <button data-id="tree"><b>MELHORIAS</b><small>${info.treeRanks} grau(s) · balcão da Aghata</small></button>
-          <button data-id="found"><b>DESCOBERTAS${info.foundNew ? ` <em class="ph-new">${info.foundNew} NOVO${info.foundNew > 1 ? 'S' : ''}</em>` : ''}</b><small>${info.found || 0}/${info.foundTotal || 0} fusões e achados</small></button>
+          ${a ? `<button data-id="new"><b>${tl('NOVA TENTATIVA')}</b><small>${tl('abandona a atual')}</small></button>` : ''}
+          <button data-id="unlock"><b>${tl('LOJA · GACHA')}</b><small>${tl('{a}/{b} personagens · giro {c}', { a: info.owned, b: info.total, c: `${coinSvg()} ${SPIN_PRICE}` })}</small></button>
+          <button data-id="tree"><b>${tl('MELHORIAS')}</b><small>${tl('{n} grau(s) · balcão da Aghata', { n: info.treeRanks })}</small></button>
+          <button data-id="found"><b>${tl('DESCOBERTAS')}${info.foundNew ? ` <em class="ph-new">${tl(info.foundNew > 1 ? '{n} NOVOS' : '{n} NOVO', { n: info.foundNew })}</em>` : ''}</b><small>${tl('{a}/{b} fusões e achados', { a: info.found || 0, b: info.foundTotal || 0 })}</small></button>
         </nav>
         <footer class="ph-foot">
-          <span>${played ? `Recorde: profundidade ${c.bestDepth} · chefes ${c.bossKills} · mortes ${c.deaths}` : 'Nenhuma descida ainda'}</span>
-          <span class="ph-sm"><button data-id="ach" title="Conquistas (${info.achDone || 0}/${info.achTotal || 0}) e os DADOS do save">CONQUISTAS ${info.achDone || 0}/${info.achTotal || 0}${info.achNew ? ` <em class="ph-new">${info.achNew} NOVA${info.achNew > 1 ? 'S' : ''}</em>` : ''}</button><button data-id="back">VOLTAR</button></span>
+          <span>${played ? tl('Recorde: profundidade {a} · chefes {b} · mortes {c}', { a: c.bestDepth, b: c.bossKills, c: c.deaths }) : tl('Nenhuma descida ainda')}</span>
+          <span class="ph-sm"><button data-id="ach" title="${esc(tl('Conquistas ({a}/{b}) e os DADOS do save', { a: info.achDone || 0, b: info.achTotal || 0 }))}">${tl('CONQUISTAS')} ${info.achDone || 0}/${info.achTotal || 0}${info.achNew ? ` <em class="ph-new">${tl(info.achNew > 1 ? '{n} NOVAS' : '{n} NOVA', { n: info.achNew })}</em>` : ''}</button><button data-id="back">${tl('VOLTAR')}</button></span>
         </footer>
       </div>`;
     root.appendChild(el);

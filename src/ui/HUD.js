@@ -205,6 +205,15 @@ export class HUD {
         if (lbl) lbl.remove();
       }
       e.en.style.width = `${(f.energy / f.maxEnergy) * 100}%`;
+      // o cristal preto encolheu a barra (pve/cristalPreto.js): ela fica menor de verdade até voltar
+      const cut = f.sanCut ? f.maxEnergy / f.sanCut.base : 1;
+      if (e.sanCut !== cut) {
+        e.sanCut = cut;
+        const bar = e.en.parentNode;
+        bar.style.setProperty('--san', cut);
+        bar.classList.toggle('shrunk', cut < 1);
+        bar.querySelector('.mark').style.left = `${(f.specialCost() / f.maxEnergy) * 100}%`;
+      }
       const noSanity = hasPassive(f, 'noSanity');
       e.en.parentNode.classList.toggle('locked', noSanity); // Erin/Existida sem sanidade: barra travada
       e.en.parentNode.classList.toggle('knowledge', noSanity && (f.def.element === 'conhecimento' || f.def.color === '#f2c230'));
@@ -316,7 +325,7 @@ export class HUD {
         const extra = b.shots !== undefined ? `${b.shots} tiro(s) amaldiçoado(s)`
           : b.mult ? `${b.mult > 1 ? '+' : '−'}${Math.round(Math.abs(b.mult - 1) * 100)}% dano${b.type === 'mist' ? ' · esquiva melhor' : ''}`
           : b.rangeBonus ? 'mais alcance · sangramento' : b.noRegen ? 'sem regenerar sanidade' : '';
-        return `${b.name} — ${extra} — ${Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : 'até o fim do round'}`;
+        return [b.name, extra, Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : 'até o fim do round'].filter(Boolean).join(' — ');
       }).join(' | ');
       e.msg.textContent = f.message ? f.message.text : '';
     });

@@ -23,6 +23,14 @@ import { Pickup } from './pickups.js';
 import { buildNpcModel } from '../models/npcRig.js';
 
 const tb = (text) => tPhrase('sb3.', text);
+// A DIFICULDADE DESTES DOIS (dono, 2026-12-23, depois de jogar no Super Difícil: "tive que reviver duas vezes pra chegar no Deus
+// da Morte e já morrer no começo"). Medido com o robô (src/dev/cavernaBot.js): 9 quedas no Ferreiro. Os golpes próprios já tiram
+// uma fração grande da vida, então a dificuldade pesa menos neles do que nas criaturas das Minas. PROPOSTA: os números
+export const cavernaRage = (d) => {
+  const R = bossRage(caveRage(d)), soft = (v, k) => (v > 1 ? 1 + (v - 1) * k : v);
+  return { ...R, pct: soft(R.pct, 0.4), every: R.every < 1 ? 1 - (1 - R.every) * 0.5 : R.every, windup: R.windup < 1 ? 1 - (1 - R.windup) * 0.6 : R.windup };
+};
+const calmWarn = (k) => (k < 1 ? 1 - (1 - k) * 0.7 : k); // os avisos também encurtam menos
 const lz = (p) => p.z - CAVERNA.origin.z; // o z local (lido na hora: caverna.js e este arquivo se importam)
 
 export const FERREIRO = {
@@ -43,10 +51,11 @@ export const DEUS = {
   height: 3.7,
   floor: 0.35, time: 80,          // cada uma das duas formas: até este piso de vida, ou este tempo (s)
   open: 1.4,                      // o golpe nele durante a brecha
-  first: 2.5, every: 3.2, fast: 0.72, // o 1º golpe próprio, o intervalo e o quanto encurta na 2ª forma
-  hand: { mark: 1.1, windup: 0.72, r: 2.7, miss: 1.5, need: 4, time: 1.15, slips: { easy: 3, normal: 2, hard: 2, superhard: 1, annihilation: 1 }, breakDmg: 0.035, free: 2.6 },
-  old: { mult: 0.7, speed: 0.78, dmg: 0.12, time: { easy: 16, normal: 24, hard: 32, superhard: 40, annihilation: 60 } },
-  dust: { easy: 0.35, normal: 0.55, hard: 0.8, superhard: 1, annihilation: 1 }, // envelhecido DE NOVO: a vida que vai embora
+  dmgK: 0.88, // (o robô ainda caía 2 a 5 vezes no Super Difícil: os golpes dele tiram um pouco menos, em todas as dificuldades)
+  first: 4, every: 3.2, fast: 0.72, // o 1º golpe próprio, o intervalo e o quanto encurta na 2ª forma
+  hand: { mark: 1.1, windup: 0.72, r: 2.7, miss: 1.5, need: 4, time: 1.15, slips: { easy: 3, normal: 2, hard: 2, superhard: 2, annihilation: 1 }, breakDmg: 0.035, free: 2.6 },
+  old: { mult: 0.7, speed: 0.78, dmg: 0.12, time: { easy: 16, normal: 24, hard: 28, superhard: 32, annihilation: 50 } },
+  dust: { easy: 0.35, normal: 0.55, hard: 0.65, superhard: 0.75, annihilation: 1 }, // envelhecido DE NOVO: a vida que vai embora
   echo: { away: 4.2, windup: 0.85, gap: 0.55, len: 8.5, half: 1.15, dmg: 0.15 },
   hands: { n: 3, windup: 0.8, gap: 0.6, r: 1.6, dmg: 0.08, stun: 0.6, drain: 0.15, dead: 2 },
   chain: { windup: 1, len: 8.5, time: 1.25, dmg: 0.17 },
@@ -114,7 +123,7 @@ class BossFight {
     this.act = act;
     this.d = act.d;
     this.w = act.w;
-    this.k = warnK(this.d);
+    this.k = calmWarn(warnK(this.d));
     this.boss = null;
     this.done = false;
     this.golpes = null;
@@ -146,7 +155,7 @@ class BossFight {
 
   spawn(type, name, G) {
     const B = this.d.spawnFoe(type, G.pos.clone());
-    enrage(B, bossRage(caveRage(this.d)));
+    enrage(B, cavernaRage(this.d));
     B.name = B.barName = tb(name);
     B.bossBar = true;
     B.barOwner = '';
@@ -239,13 +248,14 @@ export class FerreiroFight extends BossFight {
     B.onDestroyed = () => { destroyed(); this.boss = null; if (!this.done) this.death(); };
     // A SOBREVIDA: a armadura é outra barra, cinza, por cima da vida (ui/HUD.js). Fechado ela segura parte do golpe; na
     // brecha (espada presa, batida no tentáculo) leva tudo e mais um pouco
-    const hit = B.hitBy.bind(B);
+    const hit = B.rawHit;
     B.armor = B.armorMax = Math.round(this.max * FERREIRO.armor);
     B.hitBy = (who, dmg, info) => {
       if (!B.alive || dmg <= 0) return;
+      dmg *= B.weak(who, info);
       if (this.open > 0) dmg *= FERREIRO.open;
       if (B.armor <= 0) return hit(who, dmg, info);
-      this.chip(this.open > 0 ? dmg : dmg * FERREIRO.closed);
+      this.chip(this.open > 0 || info?.blast ? dmg : dmg * FERREIRO.closed); // a dinamite racha a armadura fechada
       if (this.lodoOn && info?.kind === 'melee' && who?.drainEnergy) who.drainEnergy(who.maxEnergy * FERREIRO.lodoTouch); // encostou no lodo
     };
     this.golpes = new Golpes(this.act, B.rage?.pct || 1);
@@ -357,7 +367,8 @@ export class FerreiroFight extends BossFight {
   // O TALHO: faixas no chão; a Consumidora entra na pedra e fica presa. É a brecha
   * talho(p) {
     const X = FERREIRO.strike, G = this.guide, wind = X.windup * this.k;
-    const S = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => ({ a, o: this.golpes.add({ shape: 'strip', x: G.pos.x, z: G.pos.z, yaw: G.yaw + a, len: X.len, half: X.half, wind, dmg: X.dmg, onFire: (o) => this.sparks(o) }) }));
+    const once = new Set();
+    const S = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => ({ a, o: this.golpes.add({ shape: 'strip', once, x: G.pos.x, z: G.pos.z, yaw: G.yaw + a, len: X.len, half: X.half, wind, dmg: X.dmg, onFire: (o) => this.sparks(o) }) }));
     this.play('charge');
     this.w.audio.play('chargeHum', { volume: 0.6 });
     for (let t = 0; t < wind; t += this.dt) {
@@ -595,23 +606,30 @@ export class DeusFight extends BossFight {
 
   start() {
     const B = this.spawn('deusMorteChefe', 'O DEUS DA MORTE', this.guide);
-    const hit = B.hitBy.bind(B);
+    const hit = B.rawHit;
     // não morre na mão: a vida para no piso; e quem bate no crânio durante o agarrão solta quem está preso
     B.hitBy = (who, dmg, info) => {
+      dmg *= B.weak(who, info);
       if (this.open > 0) dmg *= DEUS.open;
       const cap = Math.max(0, B.hp - this.floor());
       if (this.grab?.held && who !== this.grab.who) this.grab.dmg += dmg;
       this.slowT = DEUS.slowT;
       return hit(who, Math.min(dmg, cap), info);
     };
-    this.golpes = new Golpes(this.act, B.rage?.pct || 1);
+    this.golpes = new Golpes(this.act, (B.rage?.pct || 1) * DEUS.dmgK);
     this.ghosts = [0, 1].map(() => this.ghost());
     this.phase = 'luta';
     this.form = 1;
     this.moveT = DEUS.first;
+    this.flasks(); // quem saiu do Ferreiro no fim da vida respira antes
+    this.bag = ['agarrao', 'maos', 'correntes', 'ecos']; // (sai do fim) ninguém é agarrado logo de cara
     this.act.callout('O DEUS DA MORTE', '#c8c4d4');
     this.act.hint('Não fique no círculo quando ele aparecer: agarrado, você envelhece', 8);
     this.d.waveObjective();
+  }
+  // um frasco por pessoa, espalhado pelas bordas
+  flasks() {
+    this.d.players.forEach((_, i) => { const v = at((i ? 1 : -1) * 15, -37); this.d.pickups.push(new Pickup(this.w, { kind: 'heal', skin: 'caverna', pos: { x: v.x, z: v.z }, amount: DEUS.remake.heal })); });
   }
   floor() { return this.max * (this.phase === 'luta' ? DEUS.floor : 0.1); }
   tune(table) { return table[this.d.run?.difficulty] ?? table.normal; }
@@ -681,7 +699,7 @@ export class DeusFight extends BossFight {
   // PRESO: um botão por vez. Quem está perto e bate no crânio também solta
   * clutch(p, need) {
     const B = this.boss, X = DEUS.hand;
-    const E = this.escape = new Escape(this.act, p, { need: need + (B.rage?.pct > 1.3 ? 1 : 0), miss: this.tune(X.slips), time: X.time * Math.min(1.1, this.k), min: 0.48 });
+    const E = this.escape = new Escape(this.act, p, { need: need + (B.rage?.pct > 1.15 ? 1 : 0), miss: this.tune(X.slips), time: X.time * Math.min(1.1, this.k), min: 0.48 });
     this.grab = { held: true, dmg: 0, who: p };
     p.cancelAction?.();
     p.setState('grabbed');
@@ -841,8 +859,9 @@ export class DeusFight extends BossFight {
     this.look(p.pos);
     this.play('dm_cast');
     this.w.audio.play('ritual', { volume: 0.7, pitch: 0.7 });
+    const once = new Set();
     for (let i = -2; i <= 2; i++) this.golpes.add({
-      shape: 'strip', x: B.pos.x, z: B.pos.z, yaw: B.yaw + i * X.fan, len: X.len, half: X.half, wind: X.windup * this.k, dmg: X.dmg, color: 0x8a5cff,
+      shape: 'strip', once, x: B.pos.x, z: B.pos.z, yaw: B.yaw + i * X.fan, len: X.len, half: X.half, wind: X.windup * this.k, dmg: X.dmg, color: 0x8a5cff,
       onFire: (o) => { if (i % 2 === 0) for (const f of [6, 11]) { const x = o.x + Math.sin(o.yaw) * f, z = o.z + Math.cos(o.yaw) * f; if (this.act.inside(x, z)) this.act.splat(x, z, 1.8, 9); } this.lodo({ x: o.x + Math.sin(o.yaw) * 4, z: o.z + Math.cos(o.yaw) * 4 }, 12, 0.4); },
     });
     yield* this.wait(X.windup * this.k);
@@ -895,8 +914,7 @@ export class DeusFight extends BossFight {
       yield;
     }
     B.hp = this.max * T.hp;
-    // um frasco por pessoa antes da segunda metade, espalhado pelas bordas
-    this.d.players.forEach((_, i) => { const v = at((i ? 1 : -1) * 15, -37); this.d.pickups.push(new Pickup(this.w, { kind: 'heal', skin: 'caverna', pos: { x: v.x, z: v.z }, amount: DEUS.remake.heal })); });
+    this.flasks(); // antes da segunda metade
     this.form = 2;
     this.t = 0;
     this.n = 0;

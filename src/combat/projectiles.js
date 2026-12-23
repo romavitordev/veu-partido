@@ -977,7 +977,7 @@ export class Projectiles {
           if (a.explode) this.explode(p);
           else {
             const nd = npcDamage(p.owner, a.damage, a.kind || 'ranged');
-            npc.hitBy(p.owner, nd, { kind: 'ranged' });
+            npc.hitBy(p.owner, nd, { kind: 'ranged', element: a.element, fire: !!a.burn });
             if (p.owner && p.owner.pveMods && p.owner.pveMods.onNpcHit) p.owner.pveMods.onNpcHit(npc, nd, a.kind || 'ranged');
             w.fx.impact(p.pos.clone(), a.color ?? 0xffffff, a.impactScale || 1);
             if (a.hitSound) w.audio.play(a.hitSound, { volume: 0.8 });
@@ -1024,7 +1024,7 @@ export class Projectiles {
         const npc = w.npcs.find((n) => n.alive && n.owner !== p.owner && n.hitTest(p.pos, p.r ?? a.radius));
         if (npc) {
           const nd = npcDamage(p.owner, a.damage, a.kind || 'ranged');
-          npc.hitBy(p.owner, nd, { kind: 'ranged' });
+          npc.hitBy(p.owner, nd, { kind: 'ranged', element: a.element, fire: !!a.burn });
           if (p.owner && p.owner.pveMods && p.owner.pveMods.onNpcHit) p.owner.pveMods.onNpcHit(npc, nd, a.kind || 'ranged'); // Ricochete (v6.2.0)
           w.fx.impact(p.pos.clone(), a.color ?? 0xffffff, 0.8);
           this.applyOnHitNpc(p, npc);
@@ -1198,7 +1198,7 @@ export class Projectiles {
         }
       }
     }
-    for (const n of w.npcs) if (n.alive && n.owner !== p.owner && n.hitTest(c, E.radius)) n.hitBy(p.owner, npcDamage(p.owner, E.damage || 0, a.kind || 'ranged'), { kind: 'ranged' });
+    for (const n of w.npcs) if (n.alive && n.owner !== p.owner && n.hitTest(c, E.radius)) n.hitBy(p.owner, npcDamage(p.owner, E.damage || 0, a.kind || 'ranged'), { kind: 'ranged', element: a.element, fire: E.fire !== false });
   }
 
   // o chão embaixo do projétil em arco: 0 nas arenas planas; no Campo, o terreno e o que for pisável (telhados)

@@ -92,7 +92,8 @@ export const LODO_BEAST = {
   // DEUS DA MORTE, que anda devagar e não para. PROPOSTA: os números
   ferreiro: {
     name: 'O FERREIRO', hp: 620, duration: 12, speed: 4.4, radius: 0.65, height: 2.2,
-    element: 'fisico', fxColor: 0xffa040, poolColor: 0x4a3a30, noPool: true,
+    element: 'morte', fxColor: 0xffa040, // vive do Lodo do coração: Energia e fogo batem mais nele (combat/foeWeak.js)
+    poolColor: 0x4a3a30, noPool: true,
     attacks: {
       bite: { windup: 0.46, active: 0.18, recovery: 0.55, range: 2.8, arc: 150, damage: 24, cd: 1.6, knockback: 3 },
       pounce: { windup: 0.6, active: 0.32, recovery: 0.8, range: 2.6, arc: 110, damage: 32, cd: 5.2, knockback: 4.5, dash: 13, knockdown: true },

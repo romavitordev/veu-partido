@@ -5,12 +5,12 @@ import { FARM } from '../pve/santoBercoFarmLayout.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open({ team = [], charId = 'arthur' } = {}) {
+async function open({ team = [], charId = 'arthur', difficulty = 'normal' } = {}) {
   const g = window.__game;
   const log = [];
   window.__sb = log;
   window.addEventListener('error', (e) => log.push(`ERRO ${e.message}`));
-  g.pve.data.attempt = newAttempt({ charId, team, difficulty: 'normal', dungeon: 'santo_berco' });
+  g.pve.data.attempt = newAttempt({ charId, team, difficulty, dungeon: 'santo_berco' });
   g.pve.startDungeon();
   for (let w = 0; w < 400 && !(g.state === 'fight' && g.match?.isDungeon && g.match.player); w++) {
     if (g.state === 'loading' && g.screen?.go) { try { g.screen.go(); } catch { /* ainda carregando */ } }
@@ -169,8 +169,8 @@ export async function simbolo({ who = 'p1', win = true, team = ['cristopher', 'r
 
 // A CAVERNA CENTRAL inteira (Ato 4): `who` leva o Símbolo ('p1' | 'thiago'), `end` escolhe o final ('saida' | 'sacrificio').
 // Quem joga é teleportado para cada passo e usa os itens de verdade; os chefes apanham num ritmo de gente.
-export async function caverna({ who = 'p1', end = 'saida', stage = null, team = ['cristopher', 'rubens'], stop = null } = {}) {
-  const { g, m, log, until, note } = await open({ team });
+export async function caverna({ who = 'p1', end = 'saida', stage = null, team = ['cristopher', 'rubens'], stop = null, charId, difficulty } = {}) {
+  const { g, m, log, until, note } = await open({ team, charId, difficulty });
   await until(() => m.phase !== 'intro' && m.farm);
   m.waves.n = m.waves.total;
   m.run.simbolo = who;
@@ -232,9 +232,9 @@ export async function caverna({ who = 'p1', end = 'saida', stage = null, team = 
 }
 
 // fotos da Caverna Central: deixa o jogo no momento pedido. `const K = await B.photo('jovem')`
-export async function photo(what, { who = 'p1', team = [] } = {}) {
+export async function photo(what, { who = 'p1', team = [], charId, difficulty } = {}) {
   const st = { mochila: 'mochila', cargas: 'cargas', ferreiro: 'ferreiro', deus: 'deus' }[what] || null;
-  const K = await caverna({ who, team, stop: true, stage: st });
+  const K = await caverna({ who, team, stop: true, stage: st, charId, difficulty });
   const { m, A, O } = K;
   const g = window.__game;
   K.at = (x, z, yaw) => { const p = m.player; p.pos.set(O.x + x, 0, O.z + z); p.yaw = yaw; for (const v of m.views) v.rig?.update(0, [v.p], true); };

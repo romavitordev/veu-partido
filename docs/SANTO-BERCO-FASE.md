@@ -347,6 +347,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   que varre o chão (pular), a raiz que fecha o corredor, conter o fugitivo sem machucar (golpe + pulo), os outros quatro
   moradores das celas e todas as falas. O que vem depois na história: a volta pela floresta (as falas do fim já apontam para ela).
 
+- **A ajuda na Caverna (v7.15.0; pedido do dono, 2026-12-23; números PROPOSTA):** Thiago e Kenan levantam quem caiu no coop (o parceiro tem
+  a vez primeiro; depois há uma espera por dificuldade) e jogam frascos de cura, que também recolhem do chão. O Kenan joga
+  explosivos da mochila nos dois chefes. O Lodo cura em troca de sanidade. O **cristal preto** encolhe a barra de sanidade em 40%
+  por 25 s, aqui e nas Minas (complementa a D18); o verde só gasta sanidade. Fogo e a maldição de Energia batem mais em quem é de Morte, e o
+  Ferreiro conta como Morte.
 - **As lutas da Caverna (v7.14.0; pedido do dono, golpes e números PROPOSTA):**
   - **Lodo:** a poça tira 11% da sanidade por segundo; zerada, prende o passo.
   - **Ferreiro:** sobrevida de 45% da vida (a armadura). Fechado, só passa 55% do golpe; na brecha, 150%. A investida que

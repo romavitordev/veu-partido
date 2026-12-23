@@ -6,6 +6,7 @@
 //   drops      chance e quantidade de cura dos inimigos menores (TODO §4.3: configurável, sem mexer no inimigo)
 //   minDepth   a partir de que profundidade ela pode ser sorteada
 //   storyOrder ordem cronológica da história, seguindo o lançamento da série; novas fases recebem a posição correta
+import { trFields } from '../i18n/index.js';
 export const DUNGEONS = {
   espreitador: {
     id: 'espreitador',
@@ -725,6 +726,7 @@ export const DUNGEONS = {
   // PROPOSTA: as quantidades, a vida da vaca, o XP e os textos das cenas.
   santo_berco: {
     id: 'santo_berco',
+    element: 'morte', // o Lodo Preto (as armas amaldiçoadas escolhem Energia)
     storyOrder: 5, // a fase mais nova: abre ao vencer Treb Ciach (a ordem de lançamento, não a da série)
     name: 'Santo Berço', // o dono, 2026-12-13: "Adicione como 'Santo Berço' mesmo" (o Ato 1 é a Noite na Fazenda)
     place: 'Santo Berço',
@@ -1312,3 +1314,7 @@ export function rollHeal(dungeonId, rng = Math.random, mult = 1) {
   if (!h) return 0;
   return rng() < Math.min(1, h.chance * mult) ? h.amount : 0;
 }
+
+// os textos que os MENUS mostram (cartão da fase, dificuldade, tela do fim), no idioma do momento; nomes próprios ficam
+trFields(Object.values(DUNGEONS), 'about', 'aboutShort', 'killsLabel', 'wonText', 'endTitle');
+trFields(Object.values(PVE_DIFFICULTIES), 'label');

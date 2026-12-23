@@ -155,7 +155,7 @@ export function parseBackup(text) {
   let o;
   try { o = JSON.parse(String(text || '')); } catch { throw new Error('O arquivo não é um backup do Véu Partido (não é JSON).'); }
   if (!o || o.kind !== BACKUP_KIND) throw new Error('Esse arquivo não é um backup do Outro Lado.');
-  if (!(Number.isInteger(o.version) && o.version <= SAVE_VERSION)) throw new Error(`O backup é de uma versão mais nova do save (${o.version}); este jogo usa a ${SAVE_VERSION}. Atualize o jogo.`);
+  if (!(Number.isInteger(o.version) && o.version <= SAVE_VERSION)) throw new Error('O backup é de uma versão mais nova do save. Atualize o jogo.');
   const d = normalizePve(o.data);
   if (!d) throw new Error('O backup está incompleto ou corrompido.');
   return { data: d, exportedAt: typeof o.exportedAt === 'string' ? o.exportedAt : null };
