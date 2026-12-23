@@ -12,7 +12,7 @@ FANTASIADO (Herói da Vigília, a Transformação): o MESMO modelo ligando prop_
 GALHOS como chifres), prop_leafCollar (a gola de FOLHAS secas) e prop_heroCloak (a capa verde-oliva ESFARRAPADA em duas
 camadas); o cabelo, o dread e a coroa somem por baixo. A machadinha é montada em código (models/vigiliaProps.js).
   node tools/blender/build.mjs mael   → public/models/mael.glb (+ tools/blender/fonte/mael.blend)
-  ao vivo (MCP): exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("mael")
+  ao vivo (MCP): exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("mael")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

@@ -3,7 +3,7 @@ Roda um char_*.py DENTRO do Blender ao vivo (Blender MCP), como manda a regra do
 feitos via mcp" — o build.mjs em segundo plano sozinho não vale, porque ninguém olha o resultado antes de exportar.
 
 Uso pelo MCP (mcp__blender__execute_blender_code):
-    import runpy; runpy.run_path(r'E:/arena paranormal/tools/blender/mcp_run.py', run_name='__main__',
+    import runpy; runpy.run_path(r'C:/Users/Vitor/veu-partido/tools/blender/mcp_run.py', run_name='__main__',
                                  init_globals={'CHAR': 'caito'})
 Depois: mcp__blender__look (front/back/three_quarter/left em shading 'material'; de perto na cabeça para o cabelo),
 comparar com as artes oficiais, corrigir o script e rodar de novo. O .glb sai em public/models/<id>.glb.
@@ -15,7 +15,7 @@ comparar com as artes oficiais, corrigir o script e rodar de novo. O .glb sai em
 import sys, runpy, importlib, io, contextlib
 import bpy
 
-D = r'E:/arena paranormal/tools/blender'
+D = r'C:/Users/Vitor/veu-partido/tools/blender'
 if D not in sys.path:
     sys.path.insert(0, D)
 import lib
@@ -36,7 +36,7 @@ def run(char):
     for m in ('sculpt_lib', 'calisto_hair'):
         if m in sys.modules:
             importlib.reload(sys.modules[m])
-    sys.argv = ['blender', '--', rf'E:/arena paranormal/public/models/{char}.glb']
+    sys.argv = ['blender', '--', rf'C:/Users/Vitor/veu-partido/public/models/{char}.glb']
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         runpy.run_path(f'{D}/char_{char}.py', run_name='__main__')

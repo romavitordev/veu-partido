@@ -11,7 +11,7 @@ Referências (wiki "Eileen", artes de frente e de costas, normal, apicultora e f
 FANTASIADA (a Transformação): o MESMO modelo ligando prop_sackMask (a máscara de SACO costurada, os olhos fundos e a
 boca de dentes pontudos costurada), prop_twigs (os GALHOS secos como chifres) e prop_blackHood (o capuz PRETO com a
 capa esfarrapada até a cintura); o capuz amarelo some (prop_hood). As tranças continuam aparecendo.
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("eileen")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("eileen")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

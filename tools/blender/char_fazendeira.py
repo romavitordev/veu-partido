@@ -10,7 +10,7 @@ AZUL-ESCURO (o peitilho com bolso e as alças com fivelas) sobre a camiseta BEGE
 MARRONS. Na miniatura ela segura um FORCADO de madeira na mão direita. Rabugenta (a boca fechada e caída).
 TÉCNICA (a do Boris/Ivete): corpo pelo Builder; macacão, mangas, botas, cabelo e chapéu por ESCULTURA de metaballs com
 relevo; peitilho e aba do chapéu como CASCA (shell_grid).
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("fazendeira")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("fazendeira")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

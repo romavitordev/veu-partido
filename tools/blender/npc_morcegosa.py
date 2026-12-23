@@ -12,7 +12,7 @@ células cinza, nervuras escuras e o "olho" quadrado na ponta.
 Juntas (src/models/beasts.js → combat/beasts.js, a mesma interface do provisório): J_body, J_torso (a 1,05 m: ela voa),
 J_head, J_jaw, J_legFL/FR (os braços, com J_knee*) e J_wingL/J_wingR (a asa abre girando em z).
 PROPOSTA: o tamanho (~1,6 m de asa a asa) e as cores exatas.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("morcegosa", kind="npc")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("morcegosa", kind="npc")
 """
 import sys
 import os

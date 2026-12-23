@@ -23,7 +23,7 @@ Medidas tiradas do busto (em larguras de cabeça, W):
 Exagero do estilo (um só, como pede a sculpting): a MASSA de baixo do rosto + o bigode; o resto segue o elenco.
 Orçamento: o dos NPCs do elenco (Minerador 41k, Porteiro 57k, Doutor 76k triângulos): alvo 40–60k; toon com contorno.
 Inferido (as artes não mostram): as costas do colete e do avental, a calça e as botas (só a miniatura, pequena).
-Pelo MCP: import runpy; runpy.run_path(r'E:/arena paranormal/tools/blender/mcp_run.py', run_name='__main__',
+Pelo MCP: import runpy; runpy.run_path(r'C:/Users/Vitor/veu-partido/tools/blender/mcp_run.py', run_name='__main__',
 init_globals={'CHAR': 'taverneiro'})
 """
 import sys, os, math, random

@@ -11,7 +11,7 @@ Referências (wiki "Fergus", arte de frente e a da Assombração; notas em lore/
   - o MANTO PRETO com CAPUZ (caído nas costas, enrolado no pescoço), as FRANJAS na barra e na borda, o BROCHE de
     argola no ombro direito dele e o REMENDO XADREZ azul no ombro esquerdo; vai até a canela.
 A Assombração de Fergus (a Transformação) é o MESMO modelo sem o manto (prop_cloak) e com o material trocado em código.
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("fergus")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("fergus")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

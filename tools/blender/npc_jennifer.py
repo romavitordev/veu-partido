@@ -14,7 +14,7 @@ Escala do jogo: ~2,3 m no alto do dorso (um lutador tem ~1,8 m). PROPOSTA: o tam
 
 Juntas no padrão do InkBeast (src/combat/beasts.js): body, torso, head, jaw, as quatro pernas (legFL/FR/BL/BR com o
 joelho knee*) e tail. Coordenadas do jogo: x = esquerda, y = cima, z = frente.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("jennifer", kind="npc")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("jennifer", kind="npc")
 """
 import sys
 import os

@@ -17,7 +17,7 @@ Cabelo: o texto diz castanho; a arte colorida da HQ mostra ruivo — fica o RUIV
 A picareta vem no modelo, presa à mão direita (como o forcado da Fazendeira), pendurada como na miniatura.
 TÉCNICA: a do Ferreiro (char_ferreiro.py) — tronco pela tabela de perfil, peças em rod/ellipsoid/grid; acabamento do
 sculpt_lib (dobras da calça, fios da barba).
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("minerador")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("minerador")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

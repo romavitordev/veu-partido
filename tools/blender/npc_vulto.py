@@ -11,7 +11,7 @@ línguas pontudas pareciam folhas. O corpo agora é uma REDE: fios de fumaça on
 FUROS de verdade entre eles; das bordas saem fiapos finos que se enrolam (sem contorno preto: src/models/beasts.js).
 Translúcido (alfa no material). Juntas no padrão do Zumbi (src/models/bloodZombie.js): body, chest, neck, jaw,
 sh/el/hand L e R, hip/knee L e R — a mesma animação de andar.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("vulto", kind="npc")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("vulto", kind="npc")
 """
 import sys
 import os

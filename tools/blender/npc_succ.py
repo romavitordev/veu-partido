@@ -11,7 +11,7 @@ REGRAS que o dono mandou (2026-12-13), conferida com a miniatura de O Segredo na
 Juntas do InkBeast (src/combat/beasts.js): J_body, J_torso, J_head (a base do pescoço: o pescoço, a cabeça e a
 língua-tubo vão nela, então o bote abaixa tudo), J_jaw (a mandíbula de baixo), J_tail, J_legFL/FR/BL/BR com J_knee*.
 PROPOSTA: o tamanho (~2,3 m com o pescoço erguido) e as cores exatas.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("succ", kind="npc")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("succ", kind="npc")
 """
 import sys
 import os

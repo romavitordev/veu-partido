@@ -8,7 +8,7 @@ oficial vista na wiki (2026-12-13, "Miniatura Labra em O Segredo na Floresta") e
 Mesmas juntas da Cobra de Lodo (npc_cobra_lodo.py → combat/lodoBeasts.js, LodoSnake): J_body, J_seg0 … J_seg9 em
 cadeia (0,33 m cada, ao longo de -z), J_head (filha do seg0) e J_jaw — a mesma ondulação de serpente.
 PROPOSTA: a grossura (0,36 m de raio) e as cores exatas.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("labra", kind="npc")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("labra", kind="npc")
 """
 import sys
 import os

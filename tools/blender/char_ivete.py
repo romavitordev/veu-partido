@@ -9,7 +9,7 @@ Pt. 1", a miniatura com a escopeta e "Ivete de costas em Hexatombe". Entre 50 e 
   - CALÇA JEANS ESCURA, SAPATOS PRETOS, uma pulseira simples, e o CIGARRO na boca (o vício em fumar).
 A espingarda com o cinto de cartuchos é montada em código (props.js addIveteProps: nas costas e na mão).
 Feito e conferido no Blender aberto pelo MCP (regra do dono, 2026-11-09):
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("ivete")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("ivete")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

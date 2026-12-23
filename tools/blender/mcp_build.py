@@ -3,7 +3,7 @@ Roda um char_*.py DENTRO do Blender aberto (pelo Blender MCP), como pede a regra
 é feito e conferido no Blender vivo — o script continua sendo a fonte reproduzível, mas o resultado é inspecionado ali
 (look nas 4 vistas) e exportado da própria sessão.
 Uso pelo MCP (execute_blender_code):
-    exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("tristan")
+    exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("tristan")
     invocações (npc_*.py → public/npcs): mcp_build("rastropoda", kind="npc")
 Diferença para o build.mjs (headless): o lib.py chama wm.read_factory_settings ao importar, o que derruba o servidor do
 addon do MCP; aqui essa chamada vira uma limpeza manual da cena. O .glb vai para public/models/<nome>.glb e o .blend
@@ -11,7 +11,7 @@ para tools/blender/fonte/<nome>.blend, como no build.mjs.
 """
 import bpy, sys, os, runpy
 
-ROOT = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else r"E:/arena paranormal/tools/blender"
+ROOT = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else r"C:/Users/Vitor/veu-partido/tools/blender"
 
 
 def _clear(**kw):
@@ -33,7 +33,7 @@ class _WM:
         return _clear if n in ('read_factory_settings', 'read_homefile') else getattr(self._real, n)
 
 
-def mcp_build(name, root=r"E:/arena paranormal/tools/blender", kind="char"):
+def mcp_build(name, root=r"C:/Users/Vitor/veu-partido/tools/blender", kind="char"):
     """kind: 'char' (public/models) ou 'npc' (invocações em peças rígidas, public/npcs)"""
     if root not in sys.path:
         sys.path.insert(0, root)

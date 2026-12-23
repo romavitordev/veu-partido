@@ -12,11 +12,11 @@ diferente: é o mesmo Minerador (char_minerador.py). PROPOSTA (o que muda, tudo 
   - o rosto sem o sorriso: sobrancelhas fechadas e a boca torta (textura face_minerador_furia);
   - a cabeça da picareta suja de sangue.
 Reaproveita o script do Minerador inteiro (troca só os números e os materiais) e acrescenta as peças da fúria.
-Pelo MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("minerador_furia")
+Pelo MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("minerador_furia")
 """
 import os, sys, math, random
 
-HERE = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else r"E:/arena paranormal/tools/blender"
+HERE = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else r"C:/Users/Vitor/veu-partido/tools/blender"
 SRC = os.path.join(HERE, 'char_minerador.py')
 src = open(SRC, encoding='utf-8').read()
 

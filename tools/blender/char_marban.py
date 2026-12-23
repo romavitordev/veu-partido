@@ -18,7 +18,7 @@ Referências: as duas artes da wiki "Marban" (FRENTE e COSTAS, mandadas pelo don
   - o CAJADO torto com o castão, o pano branco e a ametista pendurada fica em código (vigiliaProps.js → addMarbanProps).
 MARBAN — TUATHA DÉ DANANN (a Transformação, a forma real do ep. 2) é o MESMO modelo: tudo desbota em preto e cinza, o
 cabelo e a barba ficam brancos, mais alto e os dedos longos — trocado em código (addMarbanTuathaProps).
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("marban")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("marban")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

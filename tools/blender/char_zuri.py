@@ -12,7 +12,7 @@ Referências (wiki "Zuri", artes de frente e de costas, normal e fantasiada; not
 FANTASIADA (a Transformação): o MESMO modelo ligando prop_deerMask (o CRÂNIO DE CERVO coberto de musgo, com as
 GALHADAS amarradas com fio), prop_cowl (o capuz enorme verde-oliva enrolado no pescoço e nos ombros) e prop_robe (a capa
 verde-oliva longa e ESFARRAPADA até os tornozelos); somem o cabelo e o manto marrom (prop_hair, prop_mantle).
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("zuri")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("zuri")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

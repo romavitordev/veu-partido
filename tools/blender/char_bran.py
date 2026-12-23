@@ -13,7 +13,7 @@ FANTASIADO (O Inquebrável, a Transformação): o MESMO modelo ligando as peças
 CORVO de bico longo) e prop_feathers (a GOLA ENORME de penas cinza-azuladas até a cintura); o cabelo some por baixo.
 A lança "Justiça", as azagaias e o broquel são montados em código (models/props.js).
   node tools/blender/build.mjs bran   → public/models/bran.glb (+ tools/blender/fonte/bran.blend)
-  ao vivo (MCP): exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("bran")
+  ao vivo (MCP): exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("bran")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

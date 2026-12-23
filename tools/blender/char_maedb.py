@@ -12,7 +12,7 @@ Referências (wiki "Maedb", artes de frente e de costas e a da Assombração; no
   - dois CORDÕES dourados no pescoço.
 A Assombração de Maedb (a Transformação) é o MESMO modelo com o material trocado em código (addMaedbAssombracaoProps).
 O Din, o cão dela, é montado em código (models/din.js).
-  exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("maedb")
+  exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py", encoding="utf-8").read()); mcp_build("maedb")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))

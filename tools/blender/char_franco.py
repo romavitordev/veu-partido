@@ -12,7 +12,7 @@ frente e de costas) e "Arte Franco sem Máscara":
     CANELEIRAS cheias de ESPINHOS de metal;
   - o ARNÊS nas costas segurando o TANQUE (o tanque é peça de código: tanqueFranco).
 A máscara de gás, o tanque e a Guitarra Lança-Chamas ficam em código (src/models/weapons.js; props.js → addFrancoProps).
-  pelo Blender MCP: exec(open(r"E:/arena paranormal/tools/blender/mcp_build.py").read()); mcp_build("franco")
+  pelo Blender MCP: exec(open(r"C:/Users/Vitor/veu-partido/tools/blender/mcp_build.py").read()); mcp_build("franco")
 """
 import sys, os, math, random
 sys.path.insert(0, os.path.dirname(__file__))
