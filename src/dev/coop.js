@@ -203,7 +203,7 @@ export function* chase(X) {
   yield* wait(120);
 }
 
-// A CAVERNA CENTRAL (Ato 4) a dois. opts: carrier 'p1' | 'p2', end 'saida' | 'sacrificio'
+// A CAVERNA CENTRAL (Ato 4) a dois. opts: carrier 'p1' | 'p2', end 'saida' | 'sacrificio' | 'bomba' (acende em si; o parceiro teima um pouco no círculo e corre)
 export function* cave(X) {
   const { m } = X, O = { x: 640, z: -700 };
   yield* till(X, () => m.farm && m.phase !== 'intro' && !m.dialogue, 40, 'a fazenda');
@@ -296,8 +296,23 @@ export function* cave(X) {
     yield* till(X, () => A.carrier() === who, 5, 'a marca passou para o parceiro');
   } else X.note(`${A.fight.items(mate).length ? 'FALHOU' : 'ok '} o parceiro não pega o detonador`);
   yield* use(who, A.fight.item, () => A.fight?.phase === 'fuga', 'o portador pega o detonador');
+  if (X.opts.end === 'bomba') {
+    const B = () => A.fight.boss.pos, dist = (p) => Math.hypot(p.pos.x - B().x, p.pos.z - B().z);
+    let b = 0, lit = 0;
+    for (; b < 90 * 60 && !A.departing && A.fight?.phase !== 'fim'; b++) {
+      kill();
+      const F = A.fight, on = F.phase === 'bomba';
+      if (on && !lit) { lit = b; X.note(`ok  a bomba acesa (${(b / 60).toFixed(1)} s) · parceiro a ${dist(mate).toFixed(1)} m`); }
+      if (!m.dialogue && !on && dist(who) > 3) step(who, B(), 0.075, 2.4);
+      if (!m.dialogue && !on) step(mate, B(), 0.075, 3); // o parceiro fica dentro
+      if (on && b - lit > 180) step(mate, { x: O.x, z: O.z + 30 }, 0.08, 0.1);
+      const w = F.grab?.held && !on ? qte(m.players.indexOf(who), null) : K({ held: on ? {} : { interact: true } });
+      yield who === p1 ? [w, IDLE()] : [IDLE(), w];
+    }
+    X.note(`${A.fight?.byBomb ? 'ok ' : 'FALHOU'} a explosão (${((b - lit) / 60).toFixed(1)} s de pavio) · parceiro a ${dist(mate).toFixed(1)} m, vida ${Math.round((100 * mate.health) / mate.maxHealth)}%`);
+  }
   let k = 0, held = 0;
-  for (; k < 150 * 60 && !A.departing; k++) {
+  for (; k < 150 * 60 && !A.departing && m.phase !== 'bossDown'; k++) {
     const F = A.fight, G = F?.grab?.held;
     if (X.opts.end !== 'sacrificio') kill();
     if (G) held++;
@@ -308,7 +323,7 @@ export function* cave(X) {
     }
     yield X.opts.end === 'sacrificio' ? null : [qte(0, null), qte(1, null)];
   }
-  X.note(`${A.departing ? 'ok ' : 'FALHOU'} a fuga (${(k / 60).toFixed(0)} s) · preso ${(held / 60).toFixed(1)} s`);
+  X.note(`${A.departing || m.phase === 'bossDown' ? 'ok ' : 'FALHOU'} a fuga (${(k / 60).toFixed(0)} s) · preso ${(held / 60).toFixed(1)} s`);
   yield* till(X, () => m.phase === 'bossDown', 90, 'o final');
   X.note(`    acabou em ${A.ended}`);
   yield* wait(240);

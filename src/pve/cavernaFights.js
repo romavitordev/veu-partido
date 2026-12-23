@@ -1468,7 +1468,7 @@ export function runEnding(act, kind) {
     const near = orbitShot(act, c, 0.35, 2.6, 1.5, 1.45), stay = L && L !== c ? orbitShot(act, L, -0.35, 2.6, 1.5, 1.45, [c]) : near, wide = { pos: at(-2.6, 26.8, 1.9), look: at(0.6, 38, 1.7) };
     const burnAt = kind === 'saida' ? 1 : -1;
     // no sacrifício, quem não levava a marca sai correndo da caverna que desaba, vivo
-    const RUN = 2.7, run = kind === 'sacrificio' && L ? (left === 'thiago' ? d.thiago : left === 'team2' ? d.players[1] : d.player) : null, goal = run?.pos.clone();
+    const RUN = 1.9, run = kind === 'sacrificio' && L ? (left === 'thiago' ? d.thiago : left === 'team2' ? d.players[1] : d.player) : null, goal = run?.pos.clone();
     run?.anim?.play('run', { blend: 0, restart: true });
     cutscene(act, () => {
       const cut = new MinasCutscene(act, {
@@ -1484,9 +1484,9 @@ export function runEnding(act, kind) {
       cut.tick = (dt, t) => {
         if (run?.rig) {
           const k = Math.min(1, t / RUN), was = cut.ran || 0;
-          run.rig.root.position.set(goal.x, goal.y, goal.z - 13 * (1 - k));
+          run.rig.root.position.set(goal.x, goal.y, goal.z - 7.5 * (1 - k));
           if (k >= 1 && was < 1) run.anim?.play('idle', { blend: 0.25, restart: true });
-          if (k < 1 && Math.random() < 0.6) w.fx.burst(at((Math.random() - 0.5) * 4, lz(goal) - 13 * (1 - k) - 2.5, 2.6), { count: 5, color: 0x4a3c30, kind: 'smoke', speed: 1.4, up: -1.6, life: 0.9, size: 0.6, grow: 1 });
+          if (k < 1 && Math.random() < 0.6) w.fx.burst(at((Math.random() - 0.5) * 4, lz(goal) - 7.5 * (1 - k) - 2.5, 2.6), { count: 5, color: 0x4a3c30, kind: 'smoke', speed: 1.4, up: -1.6, life: 0.9, size: 0.6, grow: 1 });
           cut.ran = k;
           run.anim?.update(dt);
         }

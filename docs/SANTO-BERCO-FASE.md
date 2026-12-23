@@ -245,6 +245,16 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
     (como os Luzidios, que pegam fogo sozinhos no fim do ep. 16, por estar ligado ao Santo pelo Símbolo). O outro
     jogador (coop) sai vivo. No solo, o portador é o Thiago (D26) e o jogador sai vivo.
 
+- **D32 (2026-12-23) — O Deus da Morte e a bomba (dono; revista a D25 e a D27):**
+  - O Kenan enlouquece, corre para se explodir com ele e **FALHA** (o Deus para o tempo e o pavio apaga). A bomba fica.
+  - Quem tem o Símbolo pode **acender a bomba em si mesmo** e explodir junto com o Deus; o outro jogador mantém distância e
+    **foge com vida**. Continuam valendo a fuga com o detonador e o sacrifício de quem não escapa do agarrão.
+  - O Deus da Morte tem um **momento de fraqueza**, como todo chefe, e a vida dele é **preta, pingando lodo**.
+  - Ao nascer: lodos se arrastam até o corpo do Ferreiro, e as laterais da tela ficam tomadas por lodo e tentáculos.
+  - Quem leva o Símbolo enxerga **tudo esbranquiçado**, com contorno nos mobs, baús e itens (`pve/carrierSight.js`).
+- **D33 (2026-12-23) — A fase se chama "O Segredo na Floresta"** (dono). Será a PARTE 2; a parte 1 é a luta contra a aranha gigante.
+  Santo Berço continua sendo o nome do lugar.
+
 - **D26 (2026-12-13) — No SOLO, o THIAGO FRITZ acompanha o jogador** (aliado controlado pelo jogo) e faz o papel do
   segundo jogador do coop: recebe o Símbolo no bunker, guia pelo Labirinto e é quem morre no fim (é o portador do
   cânone). Assim, no solo, o jogador SOBREVIVE. PROPOSTA a fechar: desde quando ele acompanha (desde a Fazenda, como
@@ -360,6 +370,10 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   - **Deus da Morte:** duas formas, cada uma até 35% da vida ou 80 s; depois, a cena do Kenan e o detonador. Agarrão = botões na
     hora (4 acertos); falhar envelhece (dano 70%, passo 78%, 24 s no normal). Tempo Parado: 4 s para chegar atrás de um tentáculo.
     Entre as formas aparece um frasco de cura por pessoa.
+  - **Fraqueza do Deus (números PROPOSTA, `DEUS.weak`):** a cada 4 golpes dele, e sempre depois do Tempo Parado, o lodo se esgota: 4,6 s de
+    joelhos (menos nas dificuldades altas), sem se refazer e com o dobro do dano; levanta com uma onda.
+  - **Bomba no portador (`DEUS.bomb`):** a menos de 6 m dele, segurar interagir 1,1 s. Círculo de 10 m, pavio de 7 s que espera até 10 s
+    pelos outros; quem insiste em ficar sai com 10% da vida.
   - **Fuga:** com um jogador levando o Símbolo, ele surge na frente e dá o bote; no solo, o Thiago solta uma vez. A segunda
     pegada é o final do sacrifício.
   - **Baús:** 4 na Caverna, em lugares fixos (`CAVERNA.chests`); o que foi aberto não volta no "continuar".

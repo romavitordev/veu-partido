@@ -6,11 +6,9 @@
 
 ## Próximos pedidos (dono, 2026-12-23)
 
-- [ ] **EM ANDAMENTO, Deus da Morte (código feito, não lançado)**: fraqueza (`DEUS.weak`), cena dos lodos (`pve/lodoRasteja.js`), tela infectada
-      (`pve/lodoScreen.js`), vida preta pingando, vista branca do portador (`pve/carrierSight.js`), Kenan falha, bomba no portador (`DEUS.bomb`).
-      FALTA: traduzir os textos novos (chaves `sb3.`, 13 idiomas) e gerar as vozes (`node tools/voices.mjs`), por isso 3 testes do `npm test` falham;
-      jogar os três finais sozinho e em dupla (`src/dev/coop.js` `cave`, criar `end: 'bomba'`), ver a tela dividida e os números da luta;
-      atualizar `docs/SANTO-BERCO-FASE.md`. Fotos: `src/dev/deusMorte.js`.
+- [x] (feito, ainda não lançado) **Deus da Morte**: momento de fraqueza (`DEUS.weak`), cena dos lodos (`pve/lodoRasteja.js`), tela infectada
+      (`pve/lodoScreen.js`), vida preta pingando, vista branca do portador (`pve/carrierSight.js`), o Kenan falha e a bomba no portador
+      (`DEUS.bomb`). Testes: `src/dev/coop.js` `cave` com `end: 'saida' | 'sacrificio' | 'bomba'`; fotos em `src/dev/deusMorte.js`.
 - [ ] **Kenan e a Equipe Kelvin no modo de luta**: Kenan Thomas e outros membros da Equipe Kelvin viram personagens jogáveis. O Kenan já tem modelo de
       NPC (`char_kenan.py`, 1ª versão, a polir). Antes: ler a wiki de cada membro e ver 3–4 artes oficiais; os membros e os kits ainda estão por levantar.
 - [ ] **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.

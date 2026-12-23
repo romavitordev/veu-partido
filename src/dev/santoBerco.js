@@ -5,12 +5,12 @@ import { FARM } from '../pve/santoBercoFarmLayout.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open({ team = [], charId = 'arthur', difficulty = 'normal' } = {}) {
+async function open({ team = [], charId = 'arthur', difficulty = 'normal', coop = null } = {}) {
   const g = window.__game;
   const log = [];
   window.__sb = log;
   window.addEventListener('error', (e) => log.push(`ERRO ${e.message}`));
-  g.pve.data.attempt = newAttempt({ charId, team, difficulty, dungeon: 'santo_berco' });
+  g.pve.data.attempt = newAttempt({ charId, team, coop, difficulty, dungeon: 'santo_berco' });
   g.pve.startDungeon();
   for (let w = 0; w < 400 && !(g.state === 'fight' && g.match?.isDungeon && g.match.player); w++) {
     if (g.state === 'loading' && g.screen?.go) { try { g.screen.go(); } catch { /* ainda carregando */ } }
@@ -169,8 +169,8 @@ export async function simbolo({ who = 'p1', win = true, team = ['cristopher', 'r
 
 // A CAVERNA CENTRAL inteira (Ato 4): `who` leva o Símbolo ('p1' | 'thiago'), `end` escolhe o final ('saida' | 'sacrificio').
 // Quem joga é teleportado para cada passo e usa os itens de verdade; os chefes apanham num ritmo de gente.
-export async function caverna({ who = 'p1', end = 'saida', stage = null, team = ['cristopher', 'rubens'], stop = null, charId, difficulty } = {}) {
-  const { g, m, log, until, note } = await open({ team, charId, difficulty });
+export async function caverna({ who = 'p1', end = 'saida', stage = null, team = ['cristopher', 'rubens'], stop = null, charId, difficulty, coop } = {}) {
+  const { g, m, log, until, note } = await open({ team, charId, difficulty, coop });
   await until(() => m.phase !== 'intro' && m.farm);
   m.waves.n = m.waves.total;
   m.run.simbolo = who;
@@ -221,6 +221,7 @@ export async function caverna({ who = 'p1', end = 'saida', stage = null, team = 
     if (end === 'saida') kill(); // no sacrifício ninguém abre caminho para o Thiago
     const F = A.fight;
     if (F?.grab?.held) { held++; if (end === 'saida' && who === 'thiago') F.boss.hitBy(p, F.max * 0.02, { kind: 'melee' }); }
+    if (who === 'p1' && end === 'bomba' && F?.phase === 'fuga' && !F.grab?.held && !m.dialogue && t > 3) { go({ x: F.boss.pos.x + 3, z: F.boss.pos.z }); note('acender a bomba em si', !!F.items(p)[0]?.strict); F.items(p)[0]?.fire(p); }
     if (who === 'p1' && end === 'saida' && F && !F.grab?.held) { const q = A.steer(p.pos, { x: O.x, z: O.z + 35 }) || { x: O.x, z: O.z + 35 }; const dx = q.x - p.pos.x, dz = q.z - p.pos.z, L = Math.hypot(dx, dz) || 1; p.pos.x += dx / L * Math.min(L, 0.55); p.pos.z += dz / L * Math.min(L, 0.55); }
     g.step(6);
     if (Math.round(t * 10) % 15 === 0) await pause(4);
@@ -232,9 +233,9 @@ export async function caverna({ who = 'p1', end = 'saida', stage = null, team = 
 }
 
 // fotos da Caverna Central: deixa o jogo no momento pedido. `const K = await B.photo('jovem')`
-export async function photo(what, { who = 'p1', team = [], charId, difficulty } = {}) {
+export async function photo(what, { who = 'p1', team = [], charId, difficulty, coop } = {}) { // coop: { charId: 'aguiar', team: [] } = tela dividida
   const st = { mochila: 'mochila', cargas: 'cargas', ferreiro: 'ferreiro', deus: 'deus' }[what] || null;
-  const K = await caverna({ who, team, stop: true, stage: st, charId, difficulty });
+  const K = await caverna({ who, team, stop: true, stage: st, charId, difficulty, coop });
   const { m, A, O } = K;
   const g = window.__game;
   K.at = (x, z, yaw) => { const p = m.player; p.pos.set(O.x + x, 0, O.z + z); p.yaw = yaw; for (const v of m.views) v.rig?.update(0, [v.p], true); };
