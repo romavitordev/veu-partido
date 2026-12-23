@@ -7,7 +7,7 @@ import { toon } from './rig.js';
 // O EXISTIDO DE MORTE (invocação do Deus da Morte, tools/blender/npc_existido_morte.py): mesmo esqueleto dos Zumbis de
 // Sangue, então a pose (combat/npcs.js BloodZombie.pose) serve igual. Sem o .glb, usa o zumbi provisório.
 export function buildExistido(kind = 'existido_morte') {
-  const m = buildNpcModel(kind, { outline: 0.012, noOutline: ['lodo_existido', 'dente', 'fumaca'] });
+  const m = buildNpcModel(kind, { outline: 0.012, noOutline: ['lodo_existido', 'dente', 'fumaca', 'lodo_fio', 'garganta', 'brilho'] });
   if (!m) return buildBloodZombie(true);
   const J = m.joint;
   return {

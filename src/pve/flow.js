@@ -489,6 +489,12 @@ export function createPveFlow(ctx) {
       try { Object.assign(portraits, renderPortraits([{ id: 'taverneiro', name: 'O Taverneiro', model: 'taverneiro', color: '#e0a060' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Taverneiro', e); }
     }
+    // a CAVERNA CENTRAL: o Kenan e os presos das celas
+    for (const [id, name, color] of [['kenan', 'Kenan', '#a8b070'], ['manancial', 'Manancial', '#b8bcc4']]) {
+      if (!(D.models || []).includes(id) || portraits[id] || !isModelLoaded(id)) continue;
+      try { Object.assign(portraits, renderPortraits([{ id, name, model: id, color, portrait: { zoom: 0.6 } }], renderer, { turn: 0.35 })); }
+      catch (e) { console.warn('Outro Lado: retrato', id, e); }
+    }
     if ((D.models || []).includes('thiago') && !portraits.thiago && isModelLoaded('thiago')) {
       try { Object.assign(portraits, renderPortraits([{ id: 'thiago', name: 'Thiago', model: 'thiago', color: '#e0b84a' }], renderer, { turn: 0.35 })); }
       catch (e) { console.warn('Outro Lado: retrato do Thiago', e); }

@@ -14,6 +14,7 @@ import { Animator } from '../anim/Animator.js';
 import { resolveBody } from '../combat/positioning.js';
 import { distXZ, yawTo } from '../core/util.js';
 import { FARM } from './santoBercoFarmLayout.js';
+import { HollowTree, ManancialChase } from './manancial.js';
 import { t, tPhrase } from '../i18n/index.js';
 
 const tb = (text) => tPhrase('sb3.', text);
@@ -104,6 +105,8 @@ export class FarmAct {
     this.say = null; // { scene, main }
     this.buildMarker();
     this.buildBarn();
+    this.tree = new HollowTree(this.w, (x, z) => this.groundAt(x, z));
+    this.chase = null; // a perseguição do Manancial, antes da onda final (pve/manancial.js)
     this.talker = { isTalker: true, id: 'fazendeira', name: 'a Fazendeira', pos: new THREE.Vector3(FARM.fazendeira.x, 0, FARM.fazendeira.z) };
   }
 
@@ -191,7 +194,17 @@ export class FarmAct {
     } else if (this.say && !this.say.main) {
       this.say = null; // a onda seguinte começou e ninguém foi ouvir: o conselho passou
     }
+    if (this.d.waves && n === this.d.waves.total - 1 && !this.chase) this.chase = new ManancialChase(this);
   }
+
+  // o MANANCIAL feriu a Jennifer: perde um pouco de vida (sem passar da metade: a tarefa "sb_metade" é de quem joga) e fica
+  // com a cicatriz da wiki
+  wound(k) {
+    const c = this.cow;
+    c.hp = Math.min(c.hp, Math.max(c.hp - c.maxHp * k, c.maxHp * 0.5 + 1));
+    this.scar();
+  }
+  scar() { if (this.scarMesh) this.scarMesh.visible = true; }
 
   // a NÉVOA GROSSA vencida: a história só anda falando com ela
   awaitEnd(onDone) {
@@ -221,7 +234,8 @@ export class FarmAct {
       m.root.position.set(C.x, this.groundAt(C.x, C.z), C.z);
       m.root.rotation.y = C.yaw;
       const scar = m.joint('cicatriz');
-      if (scar) scar.visible = false; // a cicatriz é de depois do ataque do Manancial (ainda não neste ato)
+      if (scar) scar.visible = false; // a cicatriz é de depois do ataque do Manancial (scar(), abaixo)
+      this.scarMesh = scar;
       this.group.add(m.root);
       this.J = { torso: m.joint('torso'), head: m.joint('head'), tail: m.joint('tail'), jaw: m.joint('jaw') };
       this.rest0 = Object.fromEntries(Object.entries(this.J).filter(([, o]) => o).map(([k, o]) => [k, o.rotation.clone()]));
@@ -331,6 +345,10 @@ export class FarmAct {
     const frame = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.9), white);
     frame.position.set(-B.hw - 0.05, 2.12, 0);
     g.add(frame, hinge);
+    // o escuro de dentro, que só aparece com a porta escancarada ou caída
+    const inside = new THREE.Mesh(new THREE.BoxGeometry(0.02, 2.0, 1.66), new THREE.MeshBasicMaterial({ color: 0x050304 }));
+    inside.position.set(-B.hw - 0.012, 1.0, 0);
+    g.add(inside);
     this.barnGroup = g;
     this.doorHinge = hinge;
     this.doorMat = doorM;
@@ -355,7 +373,9 @@ export class FarmAct {
   // a onda n começa: na metade da noite ela entra; na final, a névoa grossa arromba e ela sai (no "continuar" o estado
   // vem das ondas: quem retoma depois da metade já começa com ela lá dentro)
   onWaveStart(n, kind, total) {
+    if (this.chase && kind === 'lodoFinal') this.chase.back = false; // a seta do pasto já cumpriu o papel
     if (this.day || !this.cow.alive) return;
+    if (kind === 'lodoFinal') this.scar(); // quem retoma na onda final também a vê ferida
     if (kind === 'lodoFinal') { if (this.barn === 'in') this.release(true); return; }
     const at = Math.max(1, Math.floor((total - 1) * FARM.barn.shelterAt));
     if (this.barn === 'open' && n > at && !this.d.run?.santoBercoDoorBroken) this.shelter(n > at + 1);
@@ -433,7 +453,7 @@ export class FarmAct {
       const hit = this.t - D.hitAt < 0.25;
       this.doorRingMat.color.setHex(hit ? 0xff4a3a : D.k > 0 ? 0x7dffb0 : 0xffb04a);
       // a porta apanhando treme e escurece; consertando, a luz verde
-      this.doorHinge.rotation.y = hit ? Math.sin(this.t * 50) * 0.05 : (1 - k) * 0.12;
+      this.doorHinge.rotation.y = this.ajar ? -1.75 : hit ? Math.sin(this.t * 50) * 0.05 : (1 - k) * 0.12;
       this.doorMat.color.setHex(0x6a2219).lerp(new THREE.Color(0x24100c), (1 - k) * 0.7);
     } else if (this.barn === 'out' && this.doorFall != null && this.doorFall < 1) {
       this.doorFall = Math.min(1, this.doorFall + dt * 2.2);
@@ -478,6 +498,7 @@ export class FarmAct {
     this.ringMat.opacity = this.calming ? 0.6 + Math.sin(this.t * 6) * 0.2 : 0.6;
     this.animateCow(dt, hit);
     this.updateBarn(dt);
+    this.chase?.update(dt);
     if (this.fazAnim) this.fazAnim.update(dt);
     if (this.tasks && k < 0.5) this.tasks.fail('sb_metade');
     // o "!" flutuando em cima dela
@@ -569,6 +590,7 @@ export class FarmAct {
 
   label() {
     const C = this.cow;
+    if (this.chase?.on || this.chase?.back) return this.chase.text();
     if (!C.alive) return t('farm.survive');
     if (this.barn === 'in' && this.door) return `${tb('Porta do celeiro')} (${Math.ceil((this.door.hp / this.door.maxHp) * 100)}%)`;
     return `Proteja a Jennifer (${Math.ceil((C.hp / C.maxHp) * 100)}%)`;
@@ -589,6 +611,8 @@ export class FarmAct {
 
   dispose() {
     const A = this.w.arena;
+    this.chase?.dispose();
+    this.tree?.dispose();
     if (A?.boxes && this.barnBox) { const i = A.boxes.indexOf(this.barnBox); if (i >= 0) A.boxes.splice(i, 1); }
     if (this.fazRig) { try { disposeClonedRig(this.fazRig.root); } catch { /* já liberado */ } }
     this.w.scene.remove(this.group);

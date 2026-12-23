@@ -59,8 +59,8 @@ Berço" e "Santo Berço" (lidas em 2026-12-13). ✅ = está na wiki com essas pa
   Lodo; a Fazendeira abre a noite e conversa pelo botão de interagir (`Dungeon.talkTo`, a caixa de fala esconde toda a
   outra interface); tarefas no canto (`pve/tasks.js`: proteger a Jennifer, não deixar cair da metade, o conselho
   escondido sobre as cobras, falar com ela no fim) que também viram conquistas; retrato das Criaturas do Lodo no VS e
-  no Sobre. **Falta do Ato 1:** a perseguição do Manancial até a árvore oca, a sirene, o celeiro-refúgio e a cena do
-  Ferreiro (TODO, "Ato 1, o resto").
+  no Sobre. **A perseguição do Manancial e a sirene entraram em 2026-12-23** (`pve/manancial.js`). A Jennifer já se
+  abriga no celeiro desde a v7.5.0. **Falta do Ato 1:** a cena do Ferreiro (TODO, "Ato 1, o resto").
 
 ## 2. Possibilidades de adaptação (PROPOSTAS, nada decidido)
 
@@ -147,6 +147,9 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   lá (fraco e confuso, como na série). A morte dele faz **tocar a sirene** de Santo Berço (wiki: "Sempre que algum
   deles morre, Santo Berço emite um barulho estridente, como uma sirene, e a noite chega com grande intensidade")
   e começa a onda final.
+  **Feito em 2026-12-23** (`pve/manancial.js`, caminho em `FARM.chase`): a cena no celeiro, 77 m de fuga com três
+  emboscadas de Vultos, a árvore oca riscada, a luta e a sirene. PROPOSTA: a Fazendeira cuida do pasto durante a
+  perseguição (a Jennifer só perde 12% no ferimento); ele espera quem fica para trás; a última onda só vem na volta.
   PROPOSTA do resto do ato (a confirmar): ondas de névoa contra a vaca (Vultos nas primeiras, Cobras de Lodo no meio;
   ~6 no Normal, escala de Treb Ciach); o **celeiro é refúgio** (as criaturas de névoa não entram, cânone ep. 11) mas
   dali não se defende a vaca; onda final na Fazenda com **Nidere e Cavalo de Lodo**; cena com o Ferreiro no fim.
@@ -338,6 +341,11 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
 - O Porteiro como companheiro do solo (D26).
 - Escolha do final num menu na tela (D27).
 - Moedas como pagamento na vila (D29: favores, fiel ao cânone).
+
+- **Estado do Ato 4 (2026-12-23):** jogável do Labirinto aos dois finais (`pve/caverna.js`, `pve/cavernaFights.js`), em sete
+  etapas: celas, mochila, raiz, cargas, Ferreiro, Deus da Morte e fim. PROPOSTA (não está no cânone): a batida do coração
+  que varre o chão (pular), a raiz que fecha o corredor, conter o fugitivo sem machucar (golpe + pulo), os outros quatro
+  moradores das celas e todas as falas. O que vem depois na história: a volta pela floresta (as falas do fim já apontam para ela).
 
 ## 4. Fluxograma oficial (só decisões confirmadas)
 

@@ -4,14 +4,14 @@ import * as THREE from 'three';
 import { preloadNpcModels } from '../models/npcRig.js';
 import { Marionette, BloodZombie, InkZombie } from '../combat/npcs.js';
 import { ExistidoMorte, InkBeast, InkSnake } from '../combat/beasts.js';
-import { Vulto, LodoBeast, LodoSnake } from '../combat/lodoBeasts.js';
+import { Vulto, ZumbiLodo, LodoBeast, LodoSnake } from '../combat/lodoBeasts.js';
 import { AraraBeast, FelinoBeast, FelinoInfernal } from '../combat/sertaoBeasts.js';
 import { Assombracao } from '../combat/assombracao.js';
 import { Rastropoda, Bilu } from '../combat/alheios.js';
 
 const MAKE = {
   zumbi: [BloodZombie], forte: [BloodZombie, { strong: true }], tinta: [InkZombie, { kind: 'camisa' }], tintaB: [InkZombie, { kind: 'regata' }], javali: [InkBeast, { kind: 'javali' }], cao: [InkBeast, { kind: 'cao' }],
-  cobra: [InkSnake], vulto: [Vulto], cobraLodo: [LodoSnake], labra: [LodoSnake, { kind: 'labra' }], nidere: [LodoBeast, { kind: 'nidere' }],
+  cobra: [InkSnake], vulto: [Vulto], zumbiLodo: [ZumbiLodo], cobraLodo: [LodoSnake], labra: [LodoSnake, { kind: 'labra' }], nidere: [LodoBeast, { kind: 'nidere' }],
   cavalo: [LodoBeast, { kind: 'cavalo' }], toupeira: [LodoBeast, { kind: 'toupeira' }], morcegosa: [LodoBeast, { kind: 'morcegosa' }], succ: [LodoBeast, { kind: 'succ' }],
   arara: [AraraBeast, { kind: 'devorada' }], araraInfernal: [AraraBeast, { kind: 'infernal' }], felino: [FelinoBeast], felinoInfernal: [FelinoInfernal],
   assombracao: [Assombracao], existido: [ExistidoMorte], marionete: [Marionette], rastropoda: [Rastropoda], bilu: [Bilu],

@@ -1092,6 +1092,32 @@ export const ARENA_TEXTURES = {
     g.fillStyle = grd; g.fillRect(0, 0, s, s);
   }, { roughness: 0.85 }),
 
+  // ---------------- A CAVERNA CENTRAL (Santo Berço, Ato 4): rocha escura e marrom, úmida, com lascas; a terra batida
+  cave_rock: () => tex(512, 3.2, (g, s) => {
+    g.fillStyle = '#4c4038'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 230; i++) { // lascas: um plano claro e a sombra do lado de baixo (dá a volta na borda)
+      const x = rnd(0, s), y = rnd(0, s), r = rnd(14, 58), k = 4 + (i % 3), a0 = rnd(0, 6);
+      const P = Array.from({ length: k }, (_, j) => [Math.cos(a0 + (j / k) * 6.283) * r * rnd(0.6, 1.1), Math.sin(a0 + (j / k) * 6.283) * r * rnd(0.4, 0.8)]);
+      const v = rnd(0.62, 1.3);
+      for (const ox of [-s, 0, s]) for (const oy of [-s, 0, s]) {
+        if (x + ox < -70 || x + ox > s + 70 || y + oy < -70 || y + oy > s + 70) continue;
+        const shape = (dx, dy, c) => { g.fillStyle = c; g.beginPath(); P.forEach(([px, py], j) => (j ? g.lineTo : g.moveTo).call(g, x + ox + px + dx, y + oy + py + dy)); g.closePath(); g.fill(); };
+        shape(3, 5, 'rgba(14,10,8,0.42)');
+        shape(0, 0, `rgba(${84 * v | 0},${70 * v | 0},${60 * v | 0},0.62)`);
+      }
+    }
+    noise(g, s, ['#1c1614', '#7c6c5e', '#2e2622'], 9000, [1, 4], 0.35);
+  }, { roughness: 0.92 }),
+  cave_stone: () => tex(256, 1.6, (g, s) => {
+    g.fillStyle = '#40362f'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#1c1614', '#6c5e52', '#2e2622', '#554840'], 6000, [1, 9], 0.4);
+  }, { roughness: 0.95 }),
+  cave_dirt: () => tex(512, 3.6, (g, s) => {
+    g.fillStyle = '#54432f'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${rnd(0, 1) < 0.5 ? '34,25,18' : '112,92,68'},${rnd(0.06, 0.2)})`; g.beginPath(); g.ellipse(rnd(0, s), rnd(0, s), rnd(16, 70), rnd(10, 40), rnd(0, 3), 0, Math.PI * 2); g.fill(); }
+    noise(g, s, ['#2a1f16', '#86705a', '#3c2e22'], 11000, [1, 4], 0.42);
+    for (let i = 0; i < 90; i++) { const x = rnd(0, s), y = rnd(0, s), r = rnd(2, 6); g.fillStyle = 'rgba(18,13,10,0.6)'; g.beginPath(); g.ellipse(x + 1.5, y + 2, r, r * 0.7, 0, 0, 7); g.fill(); g.fillStyle = `rgba(${rnd(96, 140) | 0},${rnd(82, 116) | 0},${rnd(66, 94) | 0},0.85)`; g.beginPath(); g.ellipse(x, y, r, r * 0.7, 0, 0, 7); g.fill(); }
+  }, { roughness: 1 }),
   // ---- CIRCO DOS PSIKOLERA (Hexatombe): terra clara de sol, tábuas pintadas e gastas, a lona listrada
   // ---------------- Acampamento dos Pássaros (Hexatombe)
   // o pano das barracas: vermelho escuro TRANÇADO (o modelo 3D da wiki), com manchas de sangue e de chuva

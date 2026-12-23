@@ -25,6 +25,7 @@ export const ACOUSTICS = {
   santo_berco: OUTDOOR,
   santo_berco_noite: { time: 0.8, wet: 0.08, damp: 0.55 }, // a névoa abafa e prolonga
   santo_berco_campo: OUTDOOR, // o vilarejo aberto
+  santo_berco_caverna: { time: 2.4, wet: 0.24, damp: 0.4 }, // rocha alta e funda: o eco do coração
   santo_berco_campo_noite: { time: 0.8, wet: 0.08, damp: 0.55 }, // a névoa abafa e prolonga (como a Noite da praça)
   tipora: OUTDOOR,
   treb_ciach: OUTDOOR,

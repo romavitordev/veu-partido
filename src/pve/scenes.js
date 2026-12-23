@@ -33,6 +33,8 @@ export const SPEAKERS = {
   // o BUNKER (pve/bunker.js): a voz da Eva van Gloss nas fitas e o documento do Eric Jour (sem retrato: só o nome)
   eva: { name: 'npc.eva', color: '#e0c040' },
   diario: { name: 'npc.diario', color: '#c8b890' },
+  kenan: { name: 'npc.kenan', color: '#a8b070' }, // a Caverna Central (pve/caverna.js): 36 anos numa cela; retrato do kenan.glb
+  manancial: { name: 'npc.manancial', color: '#b8bcc4' }, // os outros presos das celas
 };
 
 export const SCENES = [
@@ -344,6 +346,68 @@ export const SCENES = [
     { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.3' },
     { who: 'thiago', key: 'scene.santo_berco_labirinto_caverna.b1', if: 'thiagoBears' },
     { who: 'bearer', key: 'scene.santo_berco_labirinto_caverna.b2', if: 'playerBears' },
+  ] },
+  // A CAVERNA CENTRAL (Ato 4, ep. 15 e 16; pve/caverna.js): a boca, as seis celas, o Kenan, a mochila e o coração.
+  // Falas PROPOSTA (paráfrases da situação, não citações)
+  { id: 'santo_berco_caverna_entrada', dungeon: 'santo_berco', after: { kind: 'sb3', count: 70 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_caverna_entrada.1' },
+    { who: 'thiago', key: 'scene.santo_berco_caverna_entrada.2' },
+    { who: 'player', key: 'scene.santo_berco_caverna_entrada.3' },
+    { who: 'bearer', key: 'scene.santo_berco_caverna_entrada.4', if: 'playerBears' },
+    { who: 'thiago', key: 'scene.santo_berco_caverna_entrada.5', if: 'thiagoBears' },
+  ] },
+  { id: 'santo_berco_caverna_celas', dungeon: 'santo_berco', after: { kind: 'sb3', count: 71 }, lines: [
+    { who: 'thiago', key: 'scene.santo_berco_caverna_celas.1' },
+    { who: 'player', key: 'scene.santo_berco_caverna_celas.2' },
+    { who: 'kenan', key: 'scene.santo_berco_caverna_celas.3' },
+  ] },
+  { id: 'santo_berco_cela_vazia', dungeon: 'santo_berco', after: { kind: 'sb3', count: 72 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_cela_vazia.1' },
+  ] },
+  { id: 'santo_berco_cela_jovem', dungeon: 'santo_berco', after: { kind: 'sb3', count: 73 }, lines: [
+    { who: 'manancial', key: 'scene.santo_berco_cela_jovem.1' },
+    { who: 'player', key: 'scene.santo_berco_cela_jovem.2' },
+    { who: 'manancial', key: 'scene.santo_berco_cela_jovem.3' },
+    { who: 'thiago', key: 'scene.santo_berco_cela_jovem.4' },
+  ] },
+  { id: 'santo_berco_cela_velho', dungeon: 'santo_berco', after: { kind: 'sb3', count: 74 }, lines: [
+    { who: 'manancial', key: 'scene.santo_berco_cela_velho.1' },
+    { who: 'player', key: 'scene.santo_berco_cela_velho.2' },
+    { who: 'manancial', key: 'scene.santo_berco_cela_velho.3' },
+    { who: 'thiago', key: 'scene.santo_berco_cela_velho.4' },
+  ] },
+  { id: 'santo_berco_cela_catatonico', dungeon: 'santo_berco', after: { kind: 'sb3', count: 75 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_cela_catatonico.1' },
+    { who: 'thiago', key: 'scene.santo_berco_cela_catatonico.2' },
+  ] },
+  { id: 'santo_berco_cela_ataque', dungeon: 'santo_berco', after: { kind: 'sb3', count: 76 }, lines: [
+    { who: 'manancial', key: 'scene.santo_berco_cela_ataque.1' },
+    { who: 'thiago', key: 'scene.santo_berco_cela_ataque.2' },
+  ] },
+  { id: 'santo_berco_cela_kenan', dungeon: 'santo_berco', after: { kind: 'sb3', count: 77 }, lines: [
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.1' },
+    { who: 'player', key: 'scene.santo_berco_cela_kenan.2' },
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.3' },
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.4' },
+    { who: 'player', key: 'scene.santo_berco_cela_kenan.5' },
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.6' },
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.7' },
+    { who: 'thiago', key: 'scene.santo_berco_cela_kenan.8' },
+    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.9' },
+  ] },
+  { id: 'santo_berco_caverna_mochila', dungeon: 'santo_berco', after: { kind: 'sb3', count: 78 }, lines: [
+    { who: 'kenan', key: 'scene.santo_berco_caverna_mochila.1' },
+    { who: 'thiago', key: 'scene.santo_berco_caverna_mochila.2' },
+    { who: 'player', key: 'scene.santo_berco_caverna_mochila.3' },
+    { who: 'kenan', key: 'scene.santo_berco_caverna_mochila.4' },
+    { who: 'player', key: 'scene.santo_berco_caverna_mochila.5' },
+    { who: 'thiago', key: 'scene.santo_berco_caverna_mochila.6' },
+  ] },
+  { id: 'santo_berco_caverna_coracao', dungeon: 'santo_berco', after: { kind: 'sb3', count: 79 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_caverna_coracao.1' },
+    { who: 'kenan', key: 'scene.santo_berco_caverna_coracao.2' },
+    { who: 'thiago', key: 'scene.santo_berco_caverna_coracao.3' },
+    { who: 'kenan', key: 'scene.santo_berco_caverna_coracao.4' },
   ] },
 ];
 

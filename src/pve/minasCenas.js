@@ -55,6 +55,7 @@ export function descentScene(m, S, done) {
       put(c.q, S.x + c.dx, m.floorAt(S.x + c.dx, z), z, 0);
     }
   };
+  if (T) T.posed = true; // ele anda nesta cena (thiago.js talkTick o deixaria parado)
   for (const c of cast) if (c.q.anim) c.q.anim.play('walk', { blend: 0.15 });
   G.clip = null;
   const yTop = m.floorAt(S.x, S.z0 - 0.5), yBot = m.floorAt(S.x, S.z1);
@@ -74,7 +75,7 @@ export function descentScene(m, S, done) {
     onEnd: () => {
       place(999);
       for (const p of d.players) if (alive(p)) { p.anim?.play('idle', { blend: 0.1 }); if (p.setState) p.setState('idle'); }
-      if (T) { T.anim.play('idle', { blend: 0.1 }); T.moving = null; }
+      if (T) { T.posed = false; T.anim.play('idle', { blend: 0.1 }); T.moving = null; }
       G.anim?.play('idle', { blend: 0.1 });
       G.moving = false;
       done();

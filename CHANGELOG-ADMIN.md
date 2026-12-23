@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.13.0 — O Coração de Santo Berço
+
+- Pedido do dono (2026-12-23): "Agora foque em melhorar o santo berço adicionar mais partes, veja oque planejamos, veja o canone, veja oque pode melhorar e qual será a proxima parte da história."
+- Ato 4 em `pve/caverna.js` e `pve/cavernaFights.js` (sete etapas, retoma por etapa); perseguição do Ato 1 (D12) em `pve/manancial.js`, com o caminho em `FARM.chase`.
+- Modelos novos, primeiras versões (no TODO para polir): Kenan, Zumbi de Lodo, coração do Santo, mochila do Kenan e árvore oca; cenário `santo_berco_caverna.glb`.
+- PROPOSTA, fora do cânone: a batida do coração que se pula, a raiz do corredor, os outros moradores das celas, conter sem machucar e todas as falas.
+- 143 textos novos em 13 idiomas e as falas novas com voz sintética (`tools/voices.mjs`).
+- Os dois atos foram jogados por roteiro no navegador (dois finais, com o jogador e com o Thiago levando o Símbolo; com e sem a Jennifer viva); 219 testes, checagem, build e smoke.
+- Não testado: coop online nos atos novos e celular de verdade. As vozes não foram ouvidas uma a uma e as traduções não tiveram revisão de nativos.
+
 ## v7.12.1 — Fases de Cara Nova
 
 - Pedido do dono (2026-12-23): "O site sobre precisa ser atualizado e algumas imagens na seleção de fases do outro lado também".

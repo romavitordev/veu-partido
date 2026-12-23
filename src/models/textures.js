@@ -2253,6 +2253,31 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 3, thick: 5, color: '#1c1a1a' },
     mouth: { mouthW: 14, smile: -0.6 },
   }),
+  // ---------------- O KENAN VELHO (Santo Berço, a cela da Caverna Central — a miniatura e a HQ Parte 2): ~65 anos, pele
+  // pálida de quem não vê o sol, olhos castanhos cansados e arregalados, olheiras fundas e rugas
+  face_kenan: face((g) => {
+    g.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      const ring = g.createRadialGradient(CX + s * 32, EYE_Y + 12, 4, CX + s * 32, EYE_Y + 12, 30);
+      ring.addColorStop(0, 'rgba(110,70,72,0.42)'); ring.addColorStop(1, 'rgba(110,70,72,0)');
+      g.fillStyle = ring; g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 14, 28, 15, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(96,62,52,0.6)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(CX + s * 15, EYE_Y + 17); g.quadraticCurveTo(CX + s * 32, EYE_Y + 27, CX + s * 50, EYE_Y + 16); g.stroke(); // a bolsa do olho
+      for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(CX + s * 56, EYE_Y + 2 + k * 5); g.lineTo(CX + s * 69, EYE_Y + 3 + k * 10); g.stroke(); } // pés de galinha
+      g.lineWidth = 2.6;
+      g.beginPath(); g.moveTo(CX + s * 14, NOSE_Y + 4); g.quadraticCurveTo(CX + s * 32, MOUTH_Y - 12, CX + s * 34, MOUTH_Y + 10); g.stroke();
+      g.strokeStyle = 'rgba(96,62,52,0.3)'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(CX + s * 58, EYE_Y + 32); g.quadraticCurveTo(CX + s * 54, MOUTH_Y - 14, CX + s * 46, MOUTH_Y + 14); g.stroke();
+    }
+    g.strokeStyle = 'rgba(96,62,52,0.5)'; g.lineWidth = 2;
+    for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(CX - 44 + k * 3, EYE_Y - 38 - k * 9); g.quadraticCurveTo(CX, EYE_Y - 46 - k * 9, CX + 44 - k * 3, EYE_Y - 38 - k * 9); g.stroke(); }
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 5, EYE_Y - 8); g.lineTo(CX + s * 7, EYE_Y - 24); g.stroke(); }
+  }, {
+    skin: '#cdb7a0',
+    eye: { iris: '#5a4030', irisLight: '#8a6a4c', sclera: '#e6dccb', tilt: -0.05 },
+    brow: { angry: -3, thick: 6, color: '#a8a49c' },
+    mouth: { mouthW: 13, smile: 0.35 },
+  }),
   // ---------------- O PORTEIRO (Luzidio, Santo Berço — a arte do Livro de Regras e a graphic novel): pele cinza, olhos
   // todo pretos, uma faixa de cada olho descendo meio curva para a bochecha e uma terceira da boca até o queixo (wiki);
   // simpático: o sorriso de canto

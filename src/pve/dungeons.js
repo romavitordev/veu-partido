@@ -731,7 +731,7 @@ export const DUNGEONS = {
     cardName: 'Santo Berço',
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
-    models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
+    models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro', 'manancial', 'kenan', 'deus_morte'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
     boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
     bossName: 'AS CRIATURAS DO LODO',
     restricted: [],
@@ -750,18 +750,20 @@ export const DUNGEONS = {
       'O <b>anel no chão</b> em volta da Jennifer mostra quanto ela aguenta. Use um fardo de feno encontrado nos baús para recuperar parte da vida dela.',
       'Os <b>VULTOS</b> são fumaça e caem rápido; as <b>COBRAS DE LODO</b> dão o bote de longe.',
       'As <b>TOUPEIRAS DE LODO</b> emergem da terra e avançam com as garras; esquive do bote quando elas recuam para escavar.',
+      'Antes da última onda alguém foge do celeiro: siga a <b>seta amarela</b>. Ele espera quem fica para trás, e a Fazendeira cuida da Jennifer enquanto isso.',
+      '<b>Caverna Central:</b> quem sai das celas está com medo, não é inimigo. Segure sem machucar e abra as seis portas. Quando o coração bater, <b>pule o anel vermelho</b>.',
       'Na última onda a névoa engrossa: vêm o <b>NIDERE</b>, o cão do Lodo, e o <b>CAVALO DE LODO</b>, que dispara e derruba.',
     ],
     minDepth: 3,
     minions: 'zumbi',
     drops: { heal: { chance: 0.16, amount: 0.18 } },
-    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, boss: 160 },
+    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, zumbiLodo: 32, ferreiroChefe: 170, deusMorteChefe: 0, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],
     killsLabel: 'Criaturas do Lodo',
     bossDownText: 'A NÉVOA RECUOU',
-    wonText: 'A Equipe E chegou à Caverna Central', // a fase acaba na boca da caverna, depois do Labirinto
+    wonText: 'O Santo Berço acabou', // o fim da Caverna Central (pve/cavernaFights.js)
     exitCallout: null, // sem o "SANTO BERÇO SOBREVIVEU" (Dungeon.unlockExit)
     route: { rooms: [0, 0], monsters: [0, 0] },
     start: 'fazenda',
@@ -780,7 +782,7 @@ export const DUNGEONS = {
     exit: { door: { x: 80, z: 0, hidden: true } },
     chests: { chance: { waves: 0 }, coinsBoss: 18 },
     // quanto da recompensa do chefe cada parte vencida paga na passagem para a próxima (PROPOSTA)
-    partBounty: { fazenda: 0.4, minas: 0.5, bunker: 0.3 },
+    partBounty: { fazenda: 0.4, minas: 0.5, bunker: 0.3, labirinto: 0.4 },
   },
 
 };

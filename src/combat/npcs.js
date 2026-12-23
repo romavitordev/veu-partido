@@ -443,8 +443,10 @@ export class Marionette {
       } else if (d > 1.4) {
         // anda em direção ao alvo, contornando um pouco
         const sp = this.stepSpeed(d);
-        this.pos.x += Math.sin(face + 0.25) * sp * dt;
-        this.pos.z += Math.cos(face + 0.25) * sp * dt;
+        const g = this.route ? this.route(this.pos, tg.pos) : null; // há parede no meio (pve/caverna.js): o próximo ponto do caminho
+        const go = g ? yawTo(this.pos, g) : face + 0.25;
+        this.pos.x += Math.sin(go) * sp * dt;
+        this.pos.z += Math.cos(go) * sp * dt;
       }
     } else if (this.state === 'attack' && this.atk.name === 'strings') {
       this.updateStrings(dt, tg, face);

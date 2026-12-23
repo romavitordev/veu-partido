@@ -28,6 +28,19 @@ export const VULTO = {
   firstCd: { claw: 0.3, bite: 1 },
 };
 
+// O ZUMBI DE LODO (Ato 4, a Caverna Central; tools/blender/npc_zumbi_lodo.py): atarracado e lento, com a boca enorme — a
+// garra comprida e a MORDIDA que avança pouco e pesa muito. PROPOSTA: os números e os golpes
+export const ZUMBI_LODO = {
+  name: 'ZUMBI DE LODO', hp: 170, duration: 12, speed: 3.7, radius: 0.55, height: 1.9,
+  element: 'morte', fxColor: 0x4a5054, poolColor: LODO, noPool: true,
+  leg: [0.44, 0.42], crouch: { hip: -0.5, knee: 0.75, chest: 0.42, neck: -0.78 },
+  attacks: {
+    claw: { windup: 0.4, active: 0.14, recovery: 0.5, range: 2.2, arc: 130, damage: 16, cd: 1.5, knockback: 1.8 },
+    bite: { windup: 0.55, active: 0.24, recovery: 0.75, range: 1.8, arc: 110, damage: 26, cd: 4.6, knockback: 3, dash: 9 },
+  },
+  firstCd: { claw: 0.5, bite: 1.4 },
+};
+
 export const LODO_BEAST = {
   nidere: {
     name: 'NIDERE', hp: 130, duration: 12, speed: 6.4, radius: 0.55, height: 1.4,
@@ -74,6 +87,33 @@ export const LODO_BEAST = {
       bite: { windup: 0.42, active: 0.16, recovery: 0.55, range: 2.3, arc: 130, damage: 22, cd: 1.5, knockback: 2.6 },
       pounce: { windup: 0.5, active: 0.35, recovery: 0.75, range: 2.0, arc: 100, damage: 28, cd: 5, knockback: 4, dash: 12, knockdown: true },
     }, firstCd: { bite: 0.6, pounce: 2 },
+  },
+  // os dois chefes do Ato 4 (pve/caverna.js anima o corpo por cima, como o Minerador): o FERREIRO com a Consumidora e o
+  // DEUS DA MORTE, que anda devagar e não para. PROPOSTA: os números
+  ferreiro: {
+    name: 'O FERREIRO', hp: 620, duration: 12, speed: 4.4, radius: 0.65, height: 2.2,
+    element: 'fisico', fxColor: 0xffa040, poolColor: 0x4a3a30, noPool: true,
+    attacks: {
+      bite: { windup: 0.46, active: 0.18, recovery: 0.55, range: 2.8, arc: 150, damage: 24, cd: 1.6, knockback: 3 },
+      pounce: { windup: 0.6, active: 0.32, recovery: 0.8, range: 2.6, arc: 110, damage: 32, cd: 5.2, knockback: 4.5, dash: 13, knockdown: true },
+    }, firstCd: { bite: 0.7, pounce: 2.2 },
+  },
+  // o MANANCIAL da perseguição do Ato 1 (pve/manancial.js): fraco e confuso, arranha e se joga. PROPOSTA: os números
+  manancial: {
+    name: 'O MANANCIAL', hp: 420, duration: 12, speed: 4.2, radius: 0.5, height: 1.8,
+    element: 'morte', fxColor: 0xb8b4ac, poolColor: LODO, noPool: true,
+    attacks: {
+      bite: { windup: 0.42, active: 0.14, recovery: 0.75, range: 1.8, arc: 130, damage: 15, cd: 1.7, knockback: 1.6 },
+      pounce: { windup: 0.6, active: 0.3, recovery: 1.1, range: 1.9, arc: 100, damage: 20, cd: 4.5, knockback: 3, dash: 10 },
+    }, firstCd: { bite: 0.8, pounce: 1.8 },
+  },
+  deusMorte: {
+    name: 'O DEUS DA MORTE', hp: 900, duration: 12, speed: 2.5, radius: 1.0, height: 3.6,
+    element: 'morte', fxColor: 0x6a6670, poolColor: LODO, noPool: true,
+    attacks: {
+      bite: { windup: 0.62, active: 0.2, recovery: 0.7, range: 3.6, arc: 150, damage: 30, cd: 2.0, knockback: 4.5 },
+      pounce: { windup: 0.9, active: 0.2, recovery: 0.9, range: 3.8, arc: 360, damage: 36, cd: 6.5, knockback: 5.5, knockdown: true }, // a pisada (sem avanço: ele não corre)
+    }, firstCd: { bite: 1, pounce: 3 },
   },
   succ: {
     // "ágil e pouco resistente" (wiki, página Succ): menos vida que a Labra, mais rápido. O bote, a sucção e a ventosa no
@@ -135,6 +175,40 @@ export class Vulto extends BloodZombie {
   attackSound(name) { return name === 'claw' ? 'swing' : 'fearGaze'; }
 }
 
+// o ZUMBI DE LODO: brota do chão numa bolha de lodo, arrasta os braços e volta a ser poça quando morre
+export class ZumbiLodo extends Vulto {
+  configFor() { return { ...ZUMBI_LODO, attacks: Object.fromEntries(Object.entries(ZUMBI_LODO.attacks).map(([k, v]) => [k, { ...v }])) }; }
+  buildModel() {
+    this.strong = false;
+    this.isMarionette = false;
+    return buildExistido('zumbi_lodo');
+  }
+  bob() { return Math.abs(Math.sin(this.t * 2.2 + this.seed)) * 0.03; }
+  // a boca nunca fecha: fica escancarada, e na mordida abre mais ainda antes de bater
+  pose() {
+    super.pose();
+    const bite = this.state === 'attack' && this.atk?.name === 'bite' ? this.atk : null;
+    this.model.joints.jaw.rotation.x = bite ? (this.stateT < bite.windup ? 0.62 + 0.35 * Math.min(1, this.stateT / bite.windup) : 0.12) : 0.62 + Math.sin(this.t * 1.7 + this.seed) * 0.07;
+  }
+  riseTime() { return 1.1; }
+  risePose(k, restY) {
+    const root = this.model.root;
+    root.position.set(this.pos.x, restY - (1 - k) * 0.5, this.pos.z);
+    root.scale.set(1.35 - 0.35 * k, Math.max(0.05, k), 1.35 - 0.35 * k);
+    if (Math.random() < 0.3) lodoPuff(this.world, this.pos, 0.35);
+  }
+  vanishPose(k, restY) {
+    const root = this.model.root;
+    if (this.state !== 'die') { root.position.y = restY - k * 2; return; }
+    root.scale.set(1 + k * 0.5, Math.max(0.05, 1 - k * 0.95), 1 + k * 0.5);
+    if (!this.melted) { this.melted = true; lodoPuff(this.world, this.pos, 1.1); }
+  }
+  swingFx(a) {
+    this.world.fx.slash(new THREE.Vector3(this.pos.x, this.pos.y + 1.0, this.pos.z), this.yaw, { color: 0x3a3e42, radius: a.range, arc: 2.2, life: 0.22, width: 0.3, roll: -0.2 });
+  }
+  attackSound() { return 'swing'; }
+}
+
 export class LodoBeast extends InkBeast {
   configFor(o) {
     const c = LODO_BEAST[o.kind] || LODO_BEAST.nidere;
@@ -144,8 +218,9 @@ export class LodoBeast extends InkBeast {
     this.kind = LODO_BEAST[o.kind] ? o.kind : 'nidere';
     this.isMarionette = false;
     this.isInkBeast = true;
-    if (this.kind === 'minerador') this.noLeave = true; // o chefe só sai lutando
-    const m = buildInkBeast(this.kind === 'minerador' ? 'succ' : this.kind);
+    const guided = ['minerador', 'ferreiro', 'deusMorte', 'manancial'].includes(this.kind); // o corpo que aparece é o do guia (a fase anima)
+    if (guided) this.noLeave = true; // o chefe só sai lutando
+    const m = buildInkBeast(guided ? (this.kind === 'manancial' ? 'nidere' : 'succ') : this.kind);
     return m;
   }
   pickAttack(d) {

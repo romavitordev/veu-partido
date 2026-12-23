@@ -48,6 +48,7 @@ const BLENDER_MODELS = {
   thiago: { url: 'models/thiago.glb', props: null }, // Thiago Fritz (Equipe E): acompanha o grupo em Santo Berço (pve/thiago.js)
   porteiro: { url: 'models/porteiro.glb', props: null }, // o Luzidio que foi Manancial: aparece nas Minas depois da luta (pve/minas.js)
   thiago_luzidio: { url: 'models/thiago_luzidio.glb', props: null }, // o Thiago depois que leva o Símbolo (pve/thiago.js becomeLuzidio)
+  kenan: { url: 'models/kenan.glb', props: null }, // o Kenan velho: a cela da Caverna Central de Santo Berço (pve/caverna.js); a mochila entra pelo jogo
   doutor: { url: 'models/doutor.glb', props: null }, // NPC de conversa da vila de Santo Berço: na porta do consultório (pve/vila.js)
   taverneiro: { url: 'models/taverneiro.glb', props: null }, // NPC da Taverna de Santo Berço: atrás do balcão, serve os pratos (pve/vila.js)
   minerador: { url: 'models/minerador.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: espera na Taverna (a picareta vem no modelo)

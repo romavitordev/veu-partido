@@ -25,6 +25,8 @@ export const CAST = {
   doutor: { voice: 'en-US-AndrewMultilingualNeural', rate: '-16%', size: 0.92 }, // vive com sono
   fazendeira: { voice: FRANCISCA, rate: '+4%', size: 0.87 },
   thiago: { voice: ANTONIO, rate: '+4%', size: 0.98 },
+  kenan: { voice: 'en-US-BrianMultilingualNeural', rate: '+2%', size: 0.93, fx: 'highpass=f=90,treble=g=2:f=3200' }, // velho, seco e irônico
+  manancial: { voice: 'en-US-AndrewMultilingualNeural', rate: '-14%', size: 1.05, fx: 'tremolo=f=6:d=0.25,aecho=0.8:0.5:60:0.2' }, // assustado, longe daqui
   // as FITAS não são IA: são as gravações ORIGINAIS da série (dono, 2026-12-22: "tinha elas na própria wiki"), em TAPES
   eva: { original: true },
   // o documento do Eric Jour, "ouvido" na cabeça de quem lê: baixo, abafado e com eco
@@ -60,7 +62,7 @@ export async function collect() {
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'scenes.js')) {
     const src = readFileSync(join(dir, f), 'utf8').replace(/(^|[\s;,{])\/\/ .*$/gm, '$1'); // sem os comentários
     for (const m of src.matchAll(/who: '(\w+)', text: '((?:[^'\\]|\\.)*)'/g)) add(m[1], un(m[2])); // as cenas filmadas
-    for (const m of src.matchAll(/bark\('(\w+)', (.+)/g)) for (const s of m[2].matchAll(/t[bm]\('((?:[^'\\]|\\.)*)'\)/g)) add(m[1], un(s[1]));
+    for (const m of src.matchAll(/(?:bark|say)\('(\w+)', (.+)/g)) for (const s of m[2].matchAll(/t[bm]\('((?:[^'\\]|\\.)*)'\)/g)) add(m[1], un(s[1]));
     for (const m of src.matchAll(/['`][^'`]*?Minerador: ((?:[^'`\\$]|\\.)+)['`]/g)) add('minerador', un(m[1])); // minas.js say()
     // as listas que o Minerador sorteia: `Minerador: ${[...]…}` e o L[…] da luta dele
     for (const m of src.matchAll(/Minerador: (?:\$\{|' \+ )(\[[^\]]+\])/g)) for (const s of m[1].matchAll(str)) add('minerador', un(s[1]));

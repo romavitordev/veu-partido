@@ -2,6 +2,16 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.13.0 — O Coração de Santo Berço
+
+- **ATO 4: A CAVERNA CENTRAL:** Santo Berço agora tem fim. Abra as seis celas, encontre o Kenan, pegue os explosivos e chegue ao coração do Santo.
+- **DOIS CHEFES, DOIS FINAIS:** O Ferreiro implora e luta, e depois vem o Deus da Morte. O final muda se quem leva o Símbolo escapa ou é agarrado.
+- **A PERSEGUIÇÃO DO MANANCIAL:** Antes da última onda da Fazenda, alguém foge do celeiro. Siga-o pela névoa até a árvore oca; quando ele cai, a sirene toca.
+- **VOZES E IDIOMAS:** As falas novas têm voz em português e legenda nos 13 idiomas.
+- **CONQUISTAS:** Três novas em Santo Berço, uma delas escondida.
+- **CORREÇÃO:** As dicas do Outro Lado não cobrem mais a barra de vida em janelas menores.
+
+
 ## v7.12.1 — Fases de Cara Nova
 
 - **ESCOLHA DE FASE:** As sete fases do Outro Lado têm imagem nova, com o cenário e as criaturas como estão hoje no jogo.

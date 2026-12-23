@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
 import { t } from '../i18n/index.js';
+import { resolveBody } from '../combat/positioning.js';
 
 export const THIAGO = {
   follow: 2.6,      // a distância que ele fica de quem joga
@@ -108,6 +109,13 @@ export class ThiagoAlly {
     return best;
   }
 
+  // na conversa o mundo para: ele só respira, parado (antes congelava no meio do passo)
+  talkTick(dt) {
+    if (!this.rig || this.posed) return;
+    if (this.moving !== 'idle') { this.anim.play('idle', { blend: 0.2 }); this.moving = 'idle'; }
+    this.anim.update(dt);
+  }
+
   update(dt) {
     if (!this.rig) return;
     const d = this.d;
@@ -116,13 +124,14 @@ export class ThiagoAlly {
     const lead = this.leader();
     if (!lead) return;
     // ficou longe (porta, troca de parte, interior): aparece atrás de quem joga
-    if (Math.hypot(lead.pos.x - this.pos.x, lead.pos.z - this.pos.z) > THIAGO.teleport || Math.abs(lead.pos.y - this.pos.y) > 4) {
+    if (!this.errand && (Math.hypot(lead.pos.x - this.pos.x, lead.pos.z - this.pos.z) > THIAGO.teleport || Math.abs(lead.pos.y - this.pos.y) > 4)) {
       const back = (lead.yaw || 0) + Math.PI;
       this.pos.set(lead.pos.x + Math.sin(back) * 1.6, lead.pos.y, lead.pos.z + Math.cos(back) * 1.6);
     }
     this.cd = Math.max(0, this.cd - dt);
     this.slash = Math.max(0, this.slash - dt);
-    const foe = this.target(lead);
+    const foe = this.errand ? null : this.target(lead); // errand: leva o detonador (pve/cavernaFights.js)
+    const round = foe && d.caverna ? d.caverna.steer(this.pos, foe.pos) : null; // há rocha no meio: dá a volta
     this.lowCd -= dt;
     if (foe && this.lowCd <= 0 && d.players.some((p) => p && p.state !== 'ko' && p.health < p.maxHealth * THIAGO.low)) {
       this.lowCd = THIAGO.lowEvery;
@@ -132,15 +141,15 @@ export class ThiagoAlly {
     let stopAt;
     let speed = THIAGO.walk;
     if (foe) {
-      goal = foe.pos;
-      stopAt = THIAGO.reach * 0.8 + (foe.radius || 0.5);
+      goal = round || foe.pos;
+      stopAt = round ? 0.2 : THIAGO.reach * 0.8 + (foe.radius || 0.5);
       speed = THIAGO.run;
     } else if (d.thiagoGuide && (goal = d.thiagoGuide(this))) {
       // o LABIRINTO com ele de portador do Símbolo (pve/labirinto.js): vai na frente, pelo caminho que só ele sente
       stopAt = 0.25;
     } else {
       // atrás e um pouco ao lado de quem joga
-      const side = (lead.yaw || 0) + Math.PI * 0.8;
+      const side = (lead.yaw || 0) + Math.PI * (this.side ?? 0.8); // o Kenan (caverna.js) anda do outro lado
       goal = new THREE.Vector3(lead.pos.x + Math.sin(side) * THIAGO.follow, lead.pos.y, lead.pos.z + Math.cos(side) * THIAGO.follow);
       stopAt = 0.6;
       if (Math.hypot(goal.x - this.pos.x, goal.z - this.pos.z) > THIAGO.follow * 2.5) speed = THIAGO.run;
@@ -156,9 +165,10 @@ export class ThiagoAlly {
       this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 10);
     } else if (foe) this.yaw = turn(this.yaw, Math.atan2(dx, dz), dt * 12);
     else this.yaw = turn(this.yaw, lead.yaw || 0, dt * 3);
+    if (d.caverna) resolveBody(this.w.arena, this.pos, 0.35);
     this.ground();
     // o GOLPE de espada
-    if (foe && dist <= THIAGO.reach + (foe.radius || 0.5) && this.cd <= 0) {
+    if (foe && !round && dist <= THIAGO.reach + (foe.radius || 0.5) && this.cd <= 0) {
       this.cd = THIAGO.every;
       this.slash = 0.32;
       this.anim.play(SLASHES[Math.floor(Math.random() * SLASHES.length)], { restart: true, blend: 0.05 });

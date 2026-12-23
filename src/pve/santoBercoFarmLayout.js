@@ -36,6 +36,22 @@ export const FARM = {
     door: { hp: 0.6, holdTime: 1.0, repair: 0.22, reach: 2.2, ring: [0.85, 1.0] }, // vida = 60% da vaca; cada segurada conserta 22%
   },
 
+  // A PERSEGUIÇÃO DO MANANCIAL (D12; pve/manancial.js): da porta do celeiro, por trás do Hotel (norte), em volta do Labirinto e pelo arco
+  // até a árvore oca no Bosque. 77 m; o caminho tem pelo menos 1,8 m livres de cada lado (tests/manancial.test.js mede).
+  chase: {
+    route: [[45.2, -8.4], [44.6, -1.8], [38, -2.6], [25, -2.8], [17.5, 2], [13.4, 8.6], [8, 14.2], [0, 17], [-5.5, 22], [-8.5, 26.5], [-8.9, 31.5]],
+    speed: { run: 7.1, close: 8.6, far: 5.4 }, // quem joga corre a 7,5: dá para seguir, não para alcançar
+    close: 4, far: 11, wait: 17, resume: 12, // distâncias de quem está mais perto dele (m)
+    wound: 0.12, // o que ele tira da Jennifer (nunca a derruba abaixo da metade)
+    pack: { easy: 1, normal: 1, hard: 2, superhard: 2, annihilation: 3 },
+    ambush: [{ leg: 3, at: [28.5, -3] }, { leg: 6, at: [11.6, 10.6] }, { leg: 9, at: [-6.5, 23.4] }], // ao chegar a este ponto do caminho
+    tree: { x: -9, z: 35.6, yaw: Math.PI, r: 1.45 }, // o oco virado para o sul, de onde o grupo chega
+    den: [-9.1, 34.85], stand: [-9, 32.6], // encolhido na boca do oco; onde a luta começa
+    meet: 7.5,
+    daze: { at: 0.5, time: 3 },
+    returnTime: 15, // o tempo de voltar os 77 m antes da onda final
+  },
+
   // Props, indicador de vida e câmera ficam neste mesmo layout para uma futura troca de pasto coerente.
   stake: { forward: 2.6, height: 0.65, radiusTop: 0.09, radiusBottom: 0.11, length: 1.3 },
   chain: { neckForward: 1.5, neckHeight: 1.35, stakeTop: 1.0, segments: 7, sag: 0.35, linkRadius: 0.05, tubeRadius: 0.016 },
