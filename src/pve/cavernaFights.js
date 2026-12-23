@@ -1,6 +1,10 @@
 // AS LUTAS E OS FINAIS DA CAVERNA CENTRAL (pve/caverna.js; docs/SANTO-BERCO-FASE.md D6, D11, D25 e D27).
-// O FERREIRO implora pela vila (cânone), luta e, pela metade da vida, implora de novo; o talho dele avisa com faixas no chão.
-// O DEUS DA MORTE se refaz de tudo: não cai na mão. Aguentando ou batendo até o piso, o KENAN enlouquece com os explosivos,
+// O FERREIRO implora pela vila (cânone) e luta com a ARMADURA que forjou, uma segunda vida por cima da dele: ela cede nas
+// brechas (a espada presa na pedra, a investida que acaba num tentáculo). Na metade da vida implora de novo e o lodo costura
+// a armadura de volta, com golpes novos (PROPOSTA).
+// O DEUS DA MORTE se refaz de tudo: não cai na mão. Agarra e ENVELHECE quem não escapa (cânone: a Espiral Descendente), está
+// em mais de um instante, manda nos mortos e para o tempo; na 1ª vez que chega ao piso, refaz o corpo inteiro e fica mais
+// rápido. Aguentando ou batendo até o piso de novo, o KENAN enlouquece com os explosivos,
 // joga um nele e morre. Aí o portador do Símbolo leva o DETONADOR até a boca da caverna, com o Deus andando atrás (nunca
 // corre: para o tempo e já está perto). Agarrado: quem bate no crânio solta; se ninguém soltar, o portador fica no tempo
 // parado e detona com ele (sacrifício). Se chegar à boca, a explosão pega só o Deus (saída) — e o portador, ligado ao
@@ -12,44 +16,55 @@ import { t, tPhrase } from '../i18n/index.js';
 import { resolveBody } from '../combat/positioning.js';
 import { MinasCutscene, orbitShot as orbit, warnK } from './minasFights.js';
 import { bossRage, caveRage, enrage } from './minas.js';
-import { at, CAVERNA, TENT } from './caverna.js';
+import { at, CAVERNA, HEART, TENT } from './caverna.js';
+import { alive, dist2, Escape, floorMark, freeMark, Golpes, inShape } from './cavernaGolpes.js';
+import { ageVictim } from '../combat/specials/ageGrab.js';
+import { Pickup } from './pickups.js';
+import { buildNpcModel } from '../models/npcRig.js';
 
 const tb = (text) => tPhrase('sb3.', text);
 const lz = (p) => p.z - CAVERNA.origin.z; // o z local (lido na hora: caverna.js e este arquivo se importam)
 
 export const FERREIRO = {
   plea: 0.5, // implora de novo nesta fração da vida
-  strike: { first: 4, every: 6.5, windup: 1.0, lock: 0.65, recover: 0.7, len: 11, half: 0.95, dmg: 0.2, near: 12 },
-  fury: { speed: 1.15, every: 0.7, fan: [-0.5, 0, 0.5] }, // depois do pedido: três talhos em leque
+  armor: 0.45, relodo: 0.3, // a ARMADURA e a que o lodo costura depois do pedido, em fração da vida
+  closed: 0.55, open: 1.5,  // o quanto do golpe passa com ele fechado, e na brecha
+  lodoTouch: 0.035,         // sanidade perdida por golpe corpo a corpo na armadura de lodo
+  broken: 4.5,              // s atordoado quando ela rompe
+  first: 3, every: 3.6,     // o 1º golpe próprio e o intervalo entre eles
+  strike: { windup: 1.0, lock: 0.65, stuck: 1.7, len: 12, half: 1, dmg: 0.2, near: 11 },
+  rush: { windup: 1.05, speed: 17, len: 30, half: 1.1, dmg: 0.22, crack: 0.35, crash: 3.4, wall: 1.5 },
+  leap: { windup: 1.25, r: 3.1, dmg: 0.24, ring: 11, ringDmg: 0.1, recover: 1 },
+  mud: { n: 2, windup: 0.95, r: 1.9, dmg: 0.1 },
+  pull: { time: 2.6, reach: 16, force: 2.7, r: 5, dmg: 0.32, recover: 2 },
+  fury: { speed: 1.15, every: 0.75, fan: [-0.5, 0, 0.5] }, // depois do pedido: três talhos em leque
 };
 export const DEUS = {
   height: 3.7,
-  floor: 0.35, time: 80,          // a luta "sem fim": até este piso de vida, ou este tempo (s)
+  floor: 0.35, time: 80,          // cada uma das duas formas: até este piso de vida, ou este tempo (s)
+  open: 1.4,                      // o golpe nele durante a brecha
+  first: 2.5, every: 3.2, fast: 0.72, // o 1º golpe próprio, o intervalo e o quanto encurta na 2ª forma
+  hand: { mark: 1.1, windup: 0.72, r: 2.7, miss: 1.5, need: 4, time: 1.15, slips: { easy: 3, normal: 2, hard: 2, superhard: 1, annihilation: 1 }, breakDmg: 0.035, free: 2.6 },
+  old: { mult: 0.7, speed: 0.78, dmg: 0.12, time: { easy: 16, normal: 24, hard: 32, superhard: 40, annihilation: 60 } },
+  dust: { easy: 0.35, normal: 0.55, hard: 0.8, superhard: 1, annihilation: 1 }, // envelhecido DE NOVO: a vida que vai embora
+  echo: { away: 4.2, windup: 0.85, gap: 0.55, len: 8.5, half: 1.15, dmg: 0.15 },
+  hands: { n: 3, windup: 0.8, gap: 0.6, r: 1.6, dmg: 0.08, stun: 0.6, drain: 0.15, dead: 2 },
+  chain: { windup: 1, len: 8.5, time: 1.25, dmg: 0.17 },
+  flood: { windup: 1.2, fan: 0.42, len: 17, half: 1, dmg: 0.18 },
+  still: { each: 5, windup: 4, r: 2.2, dmg: 0.25, tired: 3.2 },
+  remake: { time: 2.6, hp: 0.9, speed: 1.2, heal: 0.35 },
   regen: { every: 8, amount: 0.07 },
   walk: 2.7, slow: 0.35, slowT: 0.8, // (fuga) o passo dele; apanhando, anda mais devagar
-  skip: { first: 6, every: 8.5, windup: 1.1, leave: 5.5, min: 8 }, // para o tempo e reaparece a `leave` m do portador
-  grab: { r: 2.7, windup: 0.8, hold: 4.5, breakDmg: 0.045, cd: 5 },
+  skip: { first: 6, every: 8.5, chase: 5.5, windup: 1.1, leave: 5.5, ahead: 6, min: 8 }, // para o tempo e reaparece a `leave` m do portador
+  grab: { r: 2.7, windup: 0.8, hold: 4.5, breakDmg: 0.045, cd: 5, need: 5 },
 };
+// as placas que caem juntas, da primeira para a última
+const SETS = [['legL', 'legR'], ['armL', 'armR'], ['shL', 'shR'], ['hips', 'chest']];
+// atrás de cada tentáculo, do lado de fora do coração
+export const shelter = () => TENT.map(([x, z]) => { const L = Math.hypot(x - HEART.x, z - HEART.z); return [x + ((x - HEART.x) / L) * 2.7, z + ((z - HEART.z) / L) * 2.7]; });
 
 // os planos de câmera daqui desviam também dos tentáculos do coração (da base até onde o arco passa da altura da câmera)
-const orbitShot = (act, c, yaw, dist, h, lookH, avoid = []) => orbit(act, c, yaw, dist, h, lookH, [...avoid, ...TENT.flatMap(([x, z]) => [at(x, z), at(x * 0.78, z * 0.78 - 8.4)])]);
-
-const alive = (p) => p && p.state !== 'ko';
-const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-
-function floorMark(group, geo, color) {
-  geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide }));
-  m.renderOrder = 3;
-  group.add(m);
-  return m;
-}
-function freeMark(m) {
-  if (!m) return;
-  m.parent?.remove(m);
-  m.geometry.dispose();
-  m.material.dispose();
-}
+const orbitShot = (act, c, yaw, dist, h, lookH, avoid = []) => orbit(act, c, yaw, dist, h, lookH, [...avoid, ...TENT.flatMap(([x, z]) => [at(x, z), at(x * 0.78, z * 0.78 + HEART.z * 0.22)])]);
 
 // ninguém na frente da câmera
 const crowd = (act) => [...act.d.players, act.kenan, act.d.thiago].filter(Boolean).map((q) => q.pos);
@@ -71,10 +86,11 @@ function cutscene(act, make) {
 }
 
 // o corpo que se vê (o da criatura fica escondido): o modelo do elenco, animado aqui
-function body(act, model, pos, yaw, height = 0) {
+function body(act, model, pos, yaw, height = 0, dress = null) {
   const G = { pos: pos.clone(), yaw, rig: null, anim: null, clip: '' };
   if (isModelLoaded(model)) {
     G.rig = buildModel(model);
+    dress?.(G.rig); // (ainda de pé, em repouso)
     if (height) {
       const h = new THREE.Box3().setFromObject(G.rig.root).getSize(new THREE.Vector3()).y;
       G.scale = height / (h || height);
@@ -101,7 +117,32 @@ class BossFight {
     this.k = warnK(this.d);
     this.boss = null;
     this.done = false;
+    this.golpes = null;
+    this.move = null; // o golpe próprio da vez (um gerador: cada `yield` é um quadro)
+    this.open = 0;    // s de brecha
+    this.lift = 0;
+    this.dt = 0;
   }
+
+  // ------------------------------------------------------------------ os golpes próprios
+  begin(move) { this.boss.frozen = true; this.move = move; }
+  runMove(dt) {
+    this.dt = dt;
+    if (!this.move.next().done) return;
+    this.move = null;
+    this.lift = 0;
+    this.moveT = this.rest();
+    if (this.boss) this.boss.frozen = false;
+  }
+  stopMove() {
+    this.move = null;
+    this.lift = 0;
+    this.golpes?.clear();
+    if (this.boss) this.boss.frozen = false;
+  }
+  * wait(t) { while (t > 0) { t -= this.dt; yield; } }
+  look(p) { this.guide.yaw = this.boss.yaw = Math.atan2(p.x - this.boss.pos.x, p.z - this.boss.pos.z); }
+  playOn(G, name) { if (G.anim && G.clip !== name) { G.clip = name; G.anim.play(name, { blend: 0.12, restart: true }); } }
 
   spawn(type, name, G) {
     const B = this.d.spawnFoe(type, G.pos.clone());
@@ -119,7 +160,7 @@ class BossFight {
     return B;
   }
 
-  play(name) { const G = this.guide; if (G.anim && G.clip !== name) { G.clip = name; G.anim.play(name, { blend: 0.12, restart: true }); } }
+  play(name) { this.playOn(this.guide, name); }
 
   // todos olham para o chefe quando a cena abre; quem está colado dá uns passos para trás
   face(pos, away = 3) {
@@ -136,6 +177,7 @@ class BossFight {
 
   dispose() {
     this.done = true;
+    this.stopMove();
     if (this.boss) { this.boss.onDestroyed = () => {}; this.boss.dispose?.(); this.boss = null; }
     if (this.guide?.rig) this.w.scene.remove(this.guide.rig.root);
     if (this.act.guide === this.guide) this.act.guide = null;
@@ -148,10 +190,8 @@ export class FerreiroFight extends BossFight {
     super(act);
     const p = this.d.player.pos;
     // entra pelo corredor; se alguém está bem ali, aparece do outro lado do coração
-    const pos = lz(p) > -32 ? at(0, -44) : at(0, -28.5);
-    this.guide = act.guide = body(act, 'ferreiro', pos, Math.atan2(p.x - pos.x, p.z - pos.z));
-    this.strikeT = FERREIRO.strike.first;
-    this.marks = [];
+    const pos = lz(p) > -42 ? at(0, -56) : at(0, -34);
+    this.guide = act.guide = body(act, 'ferreiro', pos, Math.atan2(p.x - pos.x, p.z - pos.z), 0, (rig) => this.dress(rig));
     cutscene(act, () => {
       this.face(pos, 4);
       const G = this.guide, yaw = G.yaw;
@@ -177,87 +217,274 @@ export class FerreiroFight extends BossFight {
     });
   }
 
+  // veste as placas (public/npcs/armadura_ferreiro.glb): cada junta presa no osso certo
+  dress(rig) {
+    const A = buildNpcModel('armadura_ferreiro', { outline: 0.008 });
+    if (!A) return;
+    const J = rig.joints, bones = { chest: rig.sockets.chest?.parent, shL: J.sL, shR: J.sR, armL: J.eL, armR: J.eR, legL: J.kL, legR: J.kR, hips: J.hips };
+    rig.root.updateMatrixWorld(true);
+    A.root.updateMatrixWorld(true);
+    this.armor = {};
+    for (const [k, bone] of Object.entries(bones)) {
+      const o = A.joint(k);
+      if (!o || !bone) continue;
+      bone.attach(o);
+      this.armor[k] = { o, bone, pos: o.position.clone(), rot: o.quaternion.clone(), scale: o.scale.clone(), off: null };
+    }
+  }
+
   start() {
     const B = this.spawn('ferreiroChefe', 'O FERREIRO', this.guide);
     const destroyed = B.onDestroyed;
     B.onDestroyed = () => { destroyed(); this.boss = null; if (!this.done) this.death(); };
+    // A SOBREVIDA: a armadura é outra barra, cinza, por cima da vida (ui/HUD.js). Fechado ela segura parte do golpe; na
+    // brecha (espada presa, batida no tentáculo) leva tudo e mais um pouco
+    const hit = B.hitBy.bind(B);
+    B.armor = B.armorMax = Math.round(this.max * FERREIRO.armor);
+    B.hitBy = (who, dmg, info) => {
+      if (!B.alive || dmg <= 0) return;
+      if (this.open > 0) dmg *= FERREIRO.open;
+      if (B.armor <= 0) return hit(who, dmg, info);
+      this.chip(this.open > 0 ? dmg : dmg * FERREIRO.closed);
+      if (this.lodoOn && info?.kind === 'melee' && who?.drainEnergy) who.drainEnergy(who.maxEnergy * FERREIRO.lodoTouch); // encostou no lodo
+    };
+    this.golpes = new Golpes(this.act, B.rage?.pct || 1);
+    this.moveT = FERREIRO.first;
     this.act.callout('O FERREIRO', '#ff8a3a');
-    this.act.hint('As faixas no chão mostram o talho: saia de cima delas', 7);
+    this.act.hint('A armadura segura os golpes: bata quando a espada dele ficar presa, ou faça ele correr contra um tentáculo', 9);
     this.d.waveObjective();
   }
 
-  guideFor(T) { return T === this.act.kenan ? (this.act.steer(T.pos, at(-12.5, -34)) || at(-12.5, -34)) : null; }
+  // ------------------------------------------------------------------ a armadura
+  chip(n) {
+    const B = this.boss;
+    B.armor = Math.max(0, B.armor - n);
+    B.flash = 0.1;
+    this.w.fx.burst(new THREE.Vector3(B.pos.x, 1.5, B.pos.z), { count: 8, color: this.lodoOn ? 0x15161c : 0xffc890, speed: 3.5, life: 0.25, size: 0.1 });
+    this.w.audio.play('blockHit', { volume: 0.55, pitch: this.lodoOn ? 0.6 : 0.85 });
+    this.plates();
+    if (B.armor > 0) return;
+    this.lodoOn = false;
+    this.act.callout('ARMADURA ROMPIDA', '#c8ccd4');
+    this.w.audio.play('metalPunch', { volume: 1, pitch: 0.7 });
+    this.w.cameraRig?.shake?.(0.35, 0.4);
+    this.stopMove();
+    this.move = this.stagger(FERREIRO.broken);
+  }
+  // as placas caem aos pares conforme a barra desce: pernas, braços, ombros e, por fim, o peito
+  plates() {
+    const A = this.armor;
+    if (!A) return;
+    const left = Math.ceil((this.boss.armor / this.boss.armorMax) * SETS.length);
+    SETS.forEach((set, i) => { if (SETS.length - i > left) for (const k of set) this.fling(A[k]); });
+  }
+  fling(P) {
+    if (!P || P.off) return;
+    P.off = { t: 0, vx: (Math.random() - 0.5) * 5, vz: (Math.random() - 0.5) * 5, vy: 3 + Math.random() * 2 };
+    this.act.group.attach(P.o);
+  }
+  stepPlates(dt) {
+    for (const P of Object.values(this.armor || {})) {
+      const F = P.off;
+      if (!F || !P.o.visible) continue;
+      F.t += dt;
+      F.vy -= 14 * dt;
+      P.o.position.x += F.vx * dt;
+      P.o.position.y += F.vy * dt;
+      P.o.position.z += F.vz * dt;
+      P.o.rotation.x += F.vz * dt * 0.8;
+      if (F.t > 1.1) P.o.visible = false;
+    }
+  }
+  // o lodo costura a armadura de volta, preta (PROPOSTA; o Santo segura quem luta por ele)
+  relodo() {
+    const B = this.boss;
+    B.armor = B.armorMax = Math.round(this.max * FERREIRO.relodo);
+    this.lodoOn = true;
+    for (const P of Object.values(this.armor || {})) {
+      P.bone.add(P.o);
+      P.o.position.copy(P.pos); P.o.quaternion.copy(P.rot); P.o.scale.copy(P.scale);
+      P.o.visible = true;
+      P.off = null;
+      P.o.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.material.color) { o.material = this.lodoMat ||= new THREE.MeshStandardMaterial({ color: 0x17191f, roughness: 0.4, metalness: 0.15 }); } });
+    }
+    this.lodo(B.pos, 30, 1.2);
+  }
+
+  guideFor(T) { return T === this.act.kenan ? (this.act.steer(T.pos, at(-20, -36)) || at(-20, -36)) : null; }
   target() { return null; }
 
   update(dt) {
     const G = this.guide, B = this.boss;
     if (G.anim) { G.anim.speed = 1; G.anim.update(dt); }
+    this.stepPlates(dt);
     if (!B) return;
-    if (!B.alive || B.state === 'die') { this.clear(); this.play('ko'); return; }
-    if (!this.pleaded && B.hp <= this.max * FERREIRO.plea && !this.strike && !this.d.dialogue) { this.plea(); return; }
+    if (!B.alive || B.state === 'die') { this.stopMove(); this.play('ko'); return; }
+    this.open = Math.max(0, this.open - dt);
+    if (!this.pleaded && B.hp <= this.max * FERREIRO.plea && !this.d.dialogue) { this.stopMove(); this.plea(); return; }
+    this.golpes.update(dt);
+    if (!B.alive || !this.boss) return;
     const moved = dist2(B.pos, G.pos) > 0.01;
-    G.pos.set(B.pos.x, 0, B.pos.z);
-    if (this.strike) this.stepStrike(dt);
+    if (this.move) this.runMove(dt);
     else {
       G.yaw = B.yaw;
-      this.play(B.state === 'attack' && B.atk ? (B.atk.name === 'pounce' ? 'dash_slash' : 'slash_h') : B.flash > 0 ? 'stagger' : moved ? 'walk' : 'idle');
-      this.strikeT -= dt;
+      this.play(B.state === 'attack' && B.atk ? (B.atk.name === 'pounce' ? 'dash_slash' : 'slash_h') : B.flash > 0 && B.armor <= 0 ? 'stagger' : moved ? 'walk' : 'idle');
+      this.moveT -= dt;
       const n = this.act.nearestPlayer(B.pos);
-      if (this.strikeT <= 0 && B.state === 'chase' && n.p && n.d < FERREIRO.strike.near) this.startStrike(n.p);
+      if (this.moveT <= 0 && B.state === 'chase' && n.p) this.choose(this.d.players.filter(alive)[Math.floor(Math.random() * this.d.players.filter(alive).length)] || n.p);
     }
+    G.pos.set(B.pos.x, this.lift, B.pos.z);
     place(G);
   }
 
-  startStrike(p) {
-    const X = FERREIRO.strike;
-    this.boss.frozen = true;
-    this.strike = { t: 0, p, hit: false };
-    this.guide.yaw = Math.atan2(p.pos.x - this.guide.pos.x, p.pos.z - this.guide.pos.z);
-    this.marks = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => {
-      const geo = new THREE.PlaneGeometry(X.half * 2, X.len);
-      const m = floorMark(this.act.group, geo, 0xff3a20);
-      geo.translate(0, 0, X.len / 2);
-      m.userData.a = a;
-      return m;
-    });
+  choose(p) {
+    const d = dist2(p.pos, this.boss.pos);
+    const pool = [d < FERREIRO.strike.near && 'talho', d < FERREIRO.strike.near && 'talho', d > 4 && 'investida', d > 3 && 'salto', this.pleaded && 'lama', this.pleaded && d < 14 && 'espiral'].filter((k) => k && k !== this.last);
+    const k = pool[Math.floor(Math.random() * pool.length)];
+    if (!k) { this.last = null; this.moveT = 0.6; return; }
+    this.last = k;
+    this.begin(this[k](p));
+  }
+  rest() { return FERREIRO.every * (this.boss?.rage?.every || 1) * (this.pleaded ? FERREIRO.fury.every : 1); }
+
+  * stagger(t) {
+    this.open = t;
+    this.play('stagger');
+    let k = 0.9;
+    while (t > 0) { t -= this.dt; k -= this.dt; if (k <= 0) { k = 0.9; this.guide.clip = ''; this.play('stagger'); } yield; }
+  }
+
+  // O TALHO: faixas no chão; a Consumidora entra na pedra e fica presa. É a brecha
+  * talho(p) {
+    const X = FERREIRO.strike, G = this.guide, wind = X.windup * this.k;
+    const S = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => ({ a, o: this.golpes.add({ shape: 'strip', x: G.pos.x, z: G.pos.z, yaw: G.yaw + a, len: X.len, half: X.half, wind, dmg: X.dmg, onFire: (o) => this.sparks(o) }) }));
     this.play('charge');
     this.w.audio.play('chargeHum', { volume: 0.6 });
-  }
-  stepStrike(dt) {
-    const X = FERREIRO.strike, S = this.strike, G = this.guide, wind = X.windup * this.k;
-    S.t += dt;
-    if (S.t < wind * X.lock && alive(S.p)) G.yaw = Math.atan2(S.p.pos.x - G.pos.x, S.p.pos.z - G.pos.z);
-    this.boss.yaw = G.yaw;
-    for (const m of this.marks) {
-      m.position.set(G.pos.x, 0.07, G.pos.z);
-      m.rotation.y = G.yaw + m.userData.a;
-      m.material.opacity = S.t < wind ? 0.22 + 0.4 * (S.t / wind) : Math.max(0, 0.6 - (S.t - wind) * 2);
+    for (let t = 0; t < wind; t += this.dt) {
+      if (t < wind * X.lock && alive(p)) this.look(p.pos);
+      for (const s of S) { s.o.yaw = G.yaw + s.a; this.golpes.draw(s.o); }
+      yield;
     }
-    if (!S.hit && S.t >= wind) {
-      S.hit = true;
-      this.play('slash_finisher');
-      this.w.audio.play('slashFinal', { volume: 0.9 });
-      this.w.cameraRig?.shake?.(0.25, 0.3);
-      for (const m of this.marks) {
-        const a = G.yaw + m.userData.a, sx = Math.sin(a), cz = Math.cos(a);
-        for (let k = 1.5; k < X.len; k += 1.6) this.w.fx.burst(new THREE.Vector3(G.pos.x + sx * k, 0.3, G.pos.z + cz * k), { count: 5, color: 0xff8a30, speed: 2.6, up: 1.6, life: 0.4, size: 0.2 });
-        for (const p of this.d.players) {
-          if (!alive(p) || p.isInvulnerable?.() || S.struck?.has(p)) continue;
-          const dx = p.pos.x - G.pos.x, dz = p.pos.z - G.pos.z, f = dx * sx + dz * cz;
-          if (f < 0 || f > X.len || Math.abs(dx * cz - dz * sx) > X.half + 0.25) continue;
-          (S.struck ||= new Set()).add(p);
-          p.takeDamage(Math.round(p.maxHealth * X.dmg * (this.boss.rage?.pct || 1)));
-          if (p.stun) p.stun(0.5, 'stagger');
-        }
+    this.play('slash_finisher');
+    this.w.audio.play('slashFinal', { volume: 0.9 });
+    this.w.cameraRig?.shake?.(0.25, 0.3);
+    yield* this.wait(0.35);
+    this.open = X.stuck; // a lâmina presa na pedra
+    if (!this.toldStuck) { this.toldStuck = true; this.act.callout('A ESPADA PRENDEU', '#ffd84a'); }
+    if (G.anim) G.anim.speed = 0;
+    for (let t = 0; t < X.stuck; t += this.dt) { if (G.anim) G.anim.speed = 0; yield; }
+  }
+  sparks(o) {
+    for (let k = 1.5; k < o.len; k += 1.6) this.w.fx.burst(new THREE.Vector3(o.x + Math.sin(o.yaw) * k, 0.3, o.z + Math.cos(o.yaw) * k), { count: 5, color: 0xff8a30, speed: 2.6, up: 1.6, life: 0.4, size: 0.2 });
+  }
+
+  // A INVESTIDA DE OMBRO: não para até bater. Num tentáculo, a armadura racha e o coração sente
+  * investida(p) {
+    const X = FERREIRO.rush, G = this.guide, B = this.boss, wind = X.windup * this.k;
+    const o = this.golpes.add({ shape: 'strip', ghost: true, x: G.pos.x, z: G.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, color: 0xffa040 });
+    this.play('charge');
+    this.w.audio.play('fearGaze', { volume: 0.5, pitch: 0.7 });
+    for (let t = 0; t < wind; t += this.dt) {
+      if (t < wind * 0.6 && alive(p)) this.look(p.pos);
+      o.yaw = G.yaw;
+      this.golpes.draw(o);
+      yield;
+    }
+    this.play('shoulder_charge');
+    this.w.audio.play('steps', { volume: 1, pitch: 0.6 });
+    const sx = Math.sin(G.yaw), cz = Math.cos(G.yaw), hit = new Set();
+    let gone = 0, wall = null;
+    while (gone < X.len && !wall) {
+      const s = X.speed * this.dt, nx = B.pos.x + sx * s, nz = B.pos.z + cz * s;
+      gone += s;
+      const T = TENT.findIndex(([x, z]) => Math.hypot(nx - at(x, z).x, nz - at(x, z).z) < 1.95);
+      if (T >= 0) wall = 'tentaculo';
+      else if (!this.act.inside(nx, nz)) wall = 'pedra';
+      else { B.pos.x = nx; B.pos.z = nz; }
+      for (const q of this.d.players) if (!hit.has(q) && dist2(q.pos, B.pos) < 1.55 && this.golpes.hurt(q, X.dmg, { stun: 0.8 })) hit.add(q);
+      if (Math.random() < 0.5) this.w.fx.burst(new THREE.Vector3(B.pos.x, 0.2, B.pos.z), { count: 3, color: 0x4a3c30, kind: 'smoke', speed: 1, life: 0.6, size: 0.4 });
+      yield;
+    }
+    if (!wall) { yield* this.wait(0.5); return; }
+    this.w.cameraRig?.shake?.(0.5, 0.5);
+    this.w.audio.play('metalPunch', { volume: 1, pitch: 0.6 });
+    this.w.fx.burst(new THREE.Vector3(B.pos.x + sx, 1.3, B.pos.z + cz), { count: 26, color: wall === 'pedra' ? 0x6a5a48 : 0xff4a30, speed: 4, life: 0.6, size: 0.18 });
+    if (wall === 'tentaculo') {
+      this.act.A.pulse = 1;
+      this.w.audio.play('scream', { volume: 0.5, pitch: 0.4 });
+      if (!this.toldCrash) { this.toldCrash = true; this.act.callout('ELE BATEU NO TENTÁCULO', '#ffd84a'); }
+      if (B.armor > 0) { this.chip(B.armorMax * X.crack); if (B.armor <= 0) return; }
+    }
+    yield* this.stagger(wall === 'tentaculo' ? X.crash : X.wall);
+  }
+
+  // O SALTO: cai em cima do círculo, e a pancada corre pelo chão
+  * salto(p) {
+    const X = FERREIRO.leap, G = this.guide, B = this.boss, wind = X.windup * this.k;
+    const o = this.golpes.add({ shape: 'circle', x: p.pos.x, z: p.pos.z, r: X.r, wind, dmg: X.dmg, stun: 0.8 });
+    const from = { x: B.pos.x, z: B.pos.z };
+    this.play('charge');
+    for (let t = 0; t < wind; t += this.dt) {
+      const k = Math.max(0, (t / wind - 0.45) / 0.55);
+      if (k === 0 && alive(p)) { o.x = p.pos.x; o.z = p.pos.z; this.look(p.pos); }
+      if (k > 0) {
+        if (!this.lift) { this.play('slash_v'); this.w.audio.play('jump', { volume: 0.8, pitch: 0.6 }); }
+        B.pos.x = from.x + (o.x - from.x) * k;
+        B.pos.z = from.z + (o.z - from.z) * k;
+        this.lift = Math.max(0.01, Math.sin(k * Math.PI) * 3.4);
       }
+      yield;
     }
-    if (S.t >= wind + X.recover) {
-      this.clear();
-      this.strikeT = X.every * (this.boss.rage?.every || 1) * (this.pleaded ? FERREIRO.fury.every : 1);
-      this.boss.frozen = false;
-    }
+    this.lift = 0;
+    B.pos.set(o.x, 0, o.z);
+    resolveBody(this.act.A, B.pos, 0.65);
+    this.w.audio.play('shockwave', { volume: 0.9, pitch: 0.8 });
+    this.w.cameraRig?.shake?.(0.45, 0.4);
+    this.golpes.ring({ x: o.x, z: o.z, from: X.r * 0.7, to: X.ring, speed: 11, dmg: X.ringDmg });
+    this.w.fx.burst(new THREE.Vector3(o.x, 0.3, o.z), { count: 30, color: 0x5a4a3a, kind: 'smoke', speed: 3, life: 0.9, size: 0.7, grow: 1 });
+    this.open = X.recover;
+    yield* this.wait(X.recover);
   }
-  clear() { for (const m of this.marks) freeMark(m); this.marks = []; this.strike = null; }
+
+  // (com o lodo) ARREMESSA o lodo do chão: vira poça onde cai
+  * lama() {
+    const X = FERREIRO.mud;
+    for (let n = 0; n < X.n; n++) {
+      this.guide.clip = '';
+      this.play('throw_r');
+      this.w.audio.play('swing', { volume: 0.7, pitch: 0.6 });
+      for (const p of this.d.players.filter(alive)) {
+        this.look(p.pos);
+        const x = p.pos.x + (p.vel?.x || 0) * 0.45, z = p.pos.z + (p.vel?.z || 0) * 0.45;
+        this.golpes.add({ shape: 'circle', x, z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: 0.4, color: 0x8a5cff, onFire: (o) => { this.act.splat(o.x, o.z, X.r); this.lodo(o, 12, 0.3); } });
+      }
+      yield* this.wait(0.55);
+    }
+    yield* this.wait(0.6);
+  }
+
+  // (com o lodo) A ESPIRAL debaixo do peitoral puxa todo mundo para perto dele; corra para fora do círculo
+  * espiral() {
+    const X = FERREIRO.pull, B = this.boss;
+    this.golpes.add({ shape: 'circle', x: B.pos.x, z: B.pos.z, r: X.r, wind: X.time, dmg: X.dmg, stun: 0.9, color: 0xff5ad0 });
+    this.play('charge');
+    this.act.callout('A ESPIRAL PUXA', '#ff4a3a');
+    this.w.audio.play('ritual', { volume: 0.7, pitch: 0.6 });
+    for (let t = 0; t < X.time; t += this.dt) {
+      for (const p of this.d.players) {
+        const dd = dist2(p.pos, B.pos);
+        if (!alive(p) || dd < 1.6 || dd > X.reach) continue;
+        p.pos.x += ((B.pos.x - p.pos.x) / dd) * X.force * this.dt;
+        p.pos.z += ((B.pos.z - p.pos.z) / dd) * X.force * this.dt;
+        resolveBody(this.act.A, p.pos, 0.45);
+      }
+      yield;
+    }
+    this.act.A.pulse = 1;
+    this.w.audio.play('explosion', { volume: 0.7, pitch: 1.2 });
+    this.lodo(B.pos, 40, 0.8);
+    yield* this.stagger(X.recover);
+  }
 
   plea() {
     this.pleaded = true;
@@ -280,15 +507,19 @@ export class FerreiroFight extends BossFight {
         onEnd: () => {
           B.cfg.speed *= FERREIRO.fury.speed;
           B.frozen = false;
-          this.strikeT = 1.5;
-          this.act.callout('O FERREIRO NÃO RECUA', '#ff4a2a');
+          this.moveT = 1.5;
+          this.relodo();
+          this.act.callout('O LODO VESTE O FERREIRO', '#ff4a2a');
+          this.act.hint('A armadura de lodo tira sanidade de quem bate de perto', 6);
         },
       });
     });
   }
 
   death() {
-    this.clear();
+    this.golpes?.clear();
+    this.move = null;
+    for (const P of Object.values(this.armor || {})) if (P.off) P.o.visible = false;
     const G = this.guide;
     this.act.deadAt = { pos: G.pos.clone(), yaw: G.yaw };
     this.play('ko');
@@ -314,14 +545,18 @@ export class FerreiroFight extends BossFight {
     });
   }
 
-  dispose() { this.clear(); super.dispose(); }
+  dispose() {
+    for (const P of Object.values(this.armor || {})) P.o.removeFromParent();
+    this.lodoMat?.dispose();
+    super.dispose();
+  }
 }
 
 // ================================================================================================== O DEUS DA MORTE
 export class DeusFight extends BossFight {
   constructor(act, { resumed = false } = {}) {
     super(act);
-    const D = act.deadAt || { pos: at(0, -31), yaw: 0 };
+    const D = act.deadAt || { pos: at(0, -56), yaw: 0 };
     this.guide = act.guide = body(act, 'deus_morte', D.pos, D.yaw, DEUS.height);
     this.phase = 'nasce';
     this.t = 0;
@@ -361,18 +596,322 @@ export class DeusFight extends BossFight {
   start() {
     const B = this.spawn('deusMorteChefe', 'O DEUS DA MORTE', this.guide);
     const hit = B.hitBy.bind(B);
-    // não morre na mão: a vida para no piso; e quem bate no crânio durante o agarrão solta o portador
+    // não morre na mão: a vida para no piso; e quem bate no crânio durante o agarrão solta quem está preso
     B.hitBy = (who, dmg, info) => {
+      if (this.open > 0) dmg *= DEUS.open;
       const cap = Math.max(0, B.hp - this.floor());
-      if (this.grab?.held && who !== this.act.carrier()) this.grab.dmg += dmg;
+      if (this.grab?.held && who !== this.grab.who) this.grab.dmg += dmg;
       this.slowT = DEUS.slowT;
       return hit(who, Math.min(dmg, cap), info);
     };
+    this.golpes = new Golpes(this.act, B.rage?.pct || 1);
+    this.ghosts = [0, 1].map(() => this.ghost());
     this.phase = 'luta';
+    this.form = 1;
+    this.moveT = DEUS.first;
     this.act.callout('O DEUS DA MORTE', '#c8c4d4');
+    this.act.hint('Não fique no círculo quando ele aparecer: agarrado, você envelhece', 8);
     this.d.waveObjective();
   }
   floor() { return this.max * (this.phase === 'luta' ? DEUS.floor : 0.1); }
+  tune(table) { return table[this.d.run?.difficulty] ?? table.normal; }
+
+  // um eco dele em outro instante: o mesmo corpo, desbotado
+  ghost() {
+    const E = body(this.act, 'deus_morte', at(0, HEART.z), 0, DEUS.height);
+    if (!E.rig) return E;
+    E.rig.root.visible = false;
+    E.rig.root.traverse((o) => {
+      if (!o.isMesh) return;
+      o.castShadow = false;
+      if (o.userData.isOutline) { o.visible = false; return; }
+      o.material = [].concat(o.material).map((m) => { const c = m.clone(); c.transparent = true; c.opacity = 0.5; c.color?.lerp(new THREE.Color(0xb8b4d0), 0.55); return c; });
+      if (o.material.length === 1) o.material = o.material[0];
+    });
+    return E;
+  }
+
+  // ------------------------------------------------------------------ OS GOLPES
+  choose() {
+    const up = this.d.players.filter(alive);
+    if (!up.length) return;
+    this.n = (this.n || 0) + 1;
+    if (this.form === 2 && this.n % DEUS.still.each === 1) { this.begin(this.parado()); return; }
+    if (!this.bag?.length) {
+      this.bag = ['agarrao', 'ecos', 'maos', 'correntes', ...(this.form === 2 ? ['onda', 'agarrao'] : [])];
+      for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; }
+    }
+    this.begin(this[this.bag.pop()](up[Math.floor(Math.random() * up.length)]));
+  }
+  rest() { return DEUS.every * (this.boss?.rage?.every || 1) * (this.form === 2 ? DEUS.fast : 1); }
+
+  // ele não corre: some de um instante e está em outro
+  blink(x, z, look) {
+    const B = this.boss;
+    this.lodo(B.pos, 22, 1.4);
+    B.pos.set(x, 0, z);
+    resolveBody(this.act.A, B.pos, 1);
+    if (look) this.look(look);
+    this.guide.pos.set(B.pos.x, 0, B.pos.z);
+    this.lodo(B.pos, 22, 1.4);
+    this.w.audio.play('blink', { volume: 0.8, pitch: 0.6 });
+  }
+
+  // A ESPIRAL DESCENDENTE (cânone: agarra, para o tempo da pessoa e ela envelhece na mão dele)
+  * agarrao(p) {
+    const X = DEUS.hand, B = this.boss;
+    this.play('dm_point');
+    this.w.audio.play('fearGaze', { volume: 0.7, pitch: 0.5 });
+    this.act.callout('ELE ESCOLHEU ALGUÉM', '#d8d4e4');
+    const m = this.golpes.add({ shape: 'circle', ghost: true, x: p.pos.x, z: p.pos.z, r: 0.95, wind: X.mark * this.k, color: 0xd8d4e4 });
+    for (let t = 0; t < X.mark * this.k; t += this.dt) { m.x = p.pos.x; m.z = p.pos.z; yield; }
+    if (!alive(p)) return;
+    const a = p.yaw + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6); // de lado, mas à vista: nas costas ele tapava a câmera
+    this.blink(p.pos.x + Math.sin(a) * 2, p.pos.z + Math.cos(a) * 2, p.pos);
+    this.guide.clip = '';
+    this.play('dm_grab');
+    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: X.r, wind: X.windup * this.k, color: 0xe8e4f4 });
+    yield* this.wait(X.windup * this.k);
+    const q = this.d.players.filter((o) => alive(o) && dist2(o.pos, B.pos) <= X.r && !o.isInvulnerable()).sort((u, v) => dist2(u.pos, B.pos) - dist2(v.pos, B.pos))[0];
+    if (!q) { this.open = X.miss; yield* this.wait(X.miss); return; } // errou: a brecha
+    const free = yield* this.clutch(q, X.need);
+    if (free) yield* this.dazed(X.free); else yield* this.wait(1);
+  }
+
+  // PRESO: um botão por vez. Quem está perto e bate no crânio também solta
+  * clutch(p, need) {
+    const B = this.boss, X = DEUS.hand;
+    const E = this.escape = new Escape(this.act, p, { need: need + (B.rage?.pct > 1.3 ? 1 : 0), miss: this.tune(X.slips), time: X.time * Math.min(1.1, this.k), min: 0.48 });
+    this.grab = { held: true, dmg: 0, who: p };
+    p.cancelAction?.();
+    p.setState('grabbed');
+    p.anim?.play('hit', { restart: true });
+    this.time.classList.add('on');
+    this.w.audio.play('ritual', { volume: 0.8, pitch: 0.5 });
+    this.act.callout('ESCAPE', '#ffd84a');
+    if (this.d.players.length > 1) this.act.hint('Bata no crânio dele para soltar!', 4);
+    let r = null, tick = 0;
+    while (!r) {
+      this.hold(p);
+      r = !alive(p) ? 'lost' : this.grab.dmg >= this.max * X.breakDmg ? 'free' : E.step(this.dt);
+      tick -= this.dt;
+      if (tick <= 0) { tick = 0.35; this.w.fx.burst(p.chestPos(), { count: 5, color: 0x9a948a, kind: 'smoke', speed: 0.7, up: 0.8, life: 0.8, size: 0.3 }); this.w.fx.ring(new THREE.Vector3(p.pos.x, 1.5, p.pos.z), { color: 0x6a6670, radius: 1.5, life: 0.4, vertical: true, yaw: B.yaw }); }
+      if (!r) yield;
+    }
+    this.release();
+    if (r === 'free') { this.act.callout('SOLTOU', '#7dffb0'); p.invuln = Math.max(p.invuln || 0, 0.8); return true; }
+    this.age(p);
+    return false;
+  }
+  hold(p) {
+    const B = this.boss, y = B.yaw;
+    if (!alive(p)) return;
+    if (p.state !== 'grabbed') p.setState('grabbed');
+    p.stateTime = 0;
+    p.vel.set(0, 0, 0);
+    p.pos.set(B.pos.x + Math.sin(y) * 1.7, 0.85, B.pos.z + Math.cos(y) * 1.7);
+    p.yaw = y + Math.PI;
+    // a câmera de quem está preso dá a volta: a pessoa de costas e ele inteiro por cima
+    const V = this.d.views.find((o) => o.p === p);
+    if (V) { const t = y + 0.45 - V.rig.yaw; V.rig.yaw += Math.atan2(Math.sin(t), Math.cos(t)) * Math.min(1, (this.dt || 0.016) * 6); }
+  }
+  // larga quem está na mão, do jeito que estiver
+  release() {
+    const p = this.grab?.who;
+    this.escape?.close();
+    this.escape = null;
+    this.grab = null;
+    this.time.classList.remove('on');
+    if (!p) return;
+    p.pos.y = 0;
+    p.buffered = null; // os botões do escape não viram golpe
+    if (p.state === 'grabbed') p.setState('idle');
+  }
+
+  // VELHO: cabelo branco, curvado e fraco por um tempo. Já velho, vira pó
+  age(p) {
+    if (!alive(p)) return;
+    this.w.fx.burst(p.chestPos(), { count: 46, color: 0x8a8478, kind: 'smoke', speed: 3, life: 1, size: 0.6, grow: 1 });
+    this.w.audio.play('drain', { volume: 1, pitch: 0.45 });
+    if (p.findBuff('aged')) {
+      this.act.callout('VIRANDO PÓ', '#ff5a3a');
+      this.golpes.hurt(p, this.tune(DEUS.dust) / this.golpes.pct, { stun: 0.9, sure: true });
+      return;
+    }
+    ageVictim(this.w, p, { aged: { mult: DEUS.old.mult, speedMult: DEUS.old.speed }, note: tb('VOCÊ ENVELHECEU') });
+    const b = p.findBuff('aged');
+    if (b) b.time = b.duration = this.tune(DEUS.old.time);
+    this.golpes.hurt(p, DEUS.old.dmg, { stun: 0.7, sure: true });
+  }
+
+  * dazed(t) {
+    this.open = t;
+    this.w.audio.play('guardBreak', { volume: 0.8 });
+    this.lodo(this.boss.pos, 20, 3);
+    this.guide.clip = '';
+    this.play('dm_hit');
+    yield* this.wait(t);
+  }
+
+  // ECOS (cânone: anda pelo tempo e está em mais de um lugar): três dele, um golpe depois do outro
+  * ecos(p) {
+    const X = DEUS.echo, B = this.boss, bodies = [this.guide, ...this.ghosts], side = Math.random() < 0.5 ? -1 : 1;
+    this.act.callout('ECOS DO TEMPO', '#d8d4e4');
+    const spots = bodies.map((_, i) => {
+      const a = p.yaw + (i - 1) * 1.25 * side, v = at(0, 0).set(p.pos.x + Math.sin(a) * X.away, 0, p.pos.z + Math.cos(a) * X.away);
+      resolveBody(this.act.A, v, 1);
+      return v;
+    });
+    for (let i = 0; i < bodies.length; i++) {
+      if (!alive(p)) break;
+      const E = bodies[i], v = spots[i], yaw = Math.atan2(p.pos.x - v.x, p.pos.z - v.z);
+      if (i) { E.pos.copy(v); E.yaw = yaw; place(E); if (E.rig) E.rig.root.visible = true; this.lodo(v, 14, 1.4); } else this.blink(v.x, v.z, p.pos);
+      const wind = X.windup * this.k;
+      E.clip = '';
+      this.playOn(E, 'dm_charge');
+      this.golpes.add({ shape: 'strip', x: v.x, z: v.z, yaw, len: X.len, half: X.half, wind, dmg: X.dmg, stun: 0.45, color: 0xb8b0e0, onFire: () => { this.playOn(E, 'dm_hook'); this.w.audio.play('swing', { volume: 0.8, pitch: 0.5 }); } });
+      yield* this.wait(X.gap * this.k);
+    }
+    yield* this.wait(X.windup * this.k);
+    for (const E of this.ghosts) if (E.rig) { this.lodo(E.pos, 10, 1.4); E.rig.root.visible = false; }
+    this.open = 0.8;
+    yield* this.wait(0.8);
+  }
+
+  // OS MORTOS OBEDECEM (cânone): mãos de lodo debaixo dos pés, e quem ficou naquele chão levanta
+  * maos() {
+    const X = DEUS.hands;
+    this.play('dm_cast');
+    this.act.callout('OS MORTOS OBEDECEM', '#b48aff');
+    for (let n = 0; n < X.n + (this.form === 2 ? 1 : 0); n++) {
+      for (const p of this.d.players.filter(alive)) this.golpes.add({
+        shape: 'circle', x: p.pos.x, z: p.pos.z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: X.stun, jump: true, color: 0x8a5cff,
+        onHit: (q) => q.drainEnergy(q.maxEnergy * X.drain),
+        onFire: (o) => { this.lodo(o, 10, 0.4); this.w.audio.play('drain', { volume: 0.5, pitch: 0.8 }); if (n % 2) this.act.splat(o.x, o.z, X.r, 8); },
+      });
+      yield* this.wait(X.gap * this.k);
+    }
+    if (this.form === 2) {
+      const up = (this.d.copias || []).filter((z) => z !== this.boss && z.alive).length;
+      for (let i = up; i < X.dead; i++) { const a = Math.random() * 6.28, v = this.boss.pos.clone().add(new THREE.Vector3(Math.sin(a) * 4, 0, Math.cos(a) * 4)); resolveBody(this.act.A, v, 0.6); this.d.spawnFoe('zumbiLodo', v); }
+    }
+    yield* this.wait(0.7);
+  }
+
+  // AS CORRENTES da cintura: uma volta inteira rente ao chão; pule quando ela passar
+  * correntes() {
+    const X = DEUS.chain, B = this.boss, turns = this.form === 2 ? 2 : 1;
+    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: X.len, wind: X.windup * this.k, color: 0x9aa0b0 });
+    this.play('dm_charge');
+    this.w.audio.play('chargeHum', { volume: 0.6, pitch: 0.7 });
+    yield* this.wait(X.windup * this.k);
+    const C = this.chain = new THREE.Group(), link = new THREE.TorusGeometry(0.17, 0.055, 6, 10), iron = new THREE.MeshStandardMaterial({ color: 0x9aa0aa, metalness: 0.6, roughness: 0.4 });
+    for (let i = 0; i < X.len / 0.26; i++) { const l = new THREE.Mesh(link, iron); l.position.z = 0.6 + i * 0.26; l.rotation.set(0, Math.PI / 2, (i % 2) * Math.PI / 2, 'YXZ'); C.add(l); }
+    C.position.set(B.pos.x, 0.42, B.pos.z);
+    this.act.group.add(C);
+    for (let n = 0; n < turns; n++) {
+      const dir = n % 2 ? -1 : 1, a0 = B.yaw + Math.PI * 0.75 * dir, hit = new Set();
+      this.guide.clip = '';
+      this.play('dm_hook');
+      this.w.audio.play('swing', { volume: 1, pitch: 0.45 });
+      for (let k = 0, was = 0; k < 1; was = k) {
+        k = Math.min(1, k + this.dt / X.time);
+        C.rotation.y = a0 + dir * k * Math.PI * 2;
+        for (const p of this.d.players) {
+          const dd = dist2(p.pos, B.pos);
+          if (hit.has(p) || dd > X.len + 0.3 || dd < 0.7) continue;
+          const at0 = (((Math.atan2(p.pos.x - B.pos.x, p.pos.z - B.pos.z) - a0) * dir) % 6.2832 + 6.2832) % 6.2832 / 6.2832;
+          if (at0 < was || at0 > k) continue;
+          hit.add(p);
+          this.golpes.hurt(p, X.dmg, { stun: 0.7, jump: true });
+        }
+        yield;
+      }
+      yield* this.wait(0.35);
+    }
+    this.dropChain();
+    this.open = 1;
+    yield* this.wait(1);
+  }
+  dropChain() { if (this.chain) { this.act.group.remove(this.chain); this.chain.children[0]?.geometry.dispose(); this.chain.children[0]?.material.dispose(); this.chain = null; } }
+
+  // (2ª forma) A ONDA DE LODO: faixas que saem dele e deixam o chão preto
+  * onda(p) {
+    const X = DEUS.flood, B = this.boss;
+    this.look(p.pos);
+    this.play('dm_cast');
+    this.w.audio.play('ritual', { volume: 0.7, pitch: 0.7 });
+    for (let i = -2; i <= 2; i++) this.golpes.add({
+      shape: 'strip', x: B.pos.x, z: B.pos.z, yaw: B.yaw + i * X.fan, len: X.len, half: X.half, wind: X.windup * this.k, dmg: X.dmg, color: 0x8a5cff,
+      onFire: (o) => { if (i % 2 === 0) for (const f of [6, 11]) { const x = o.x + Math.sin(o.yaw) * f, z = o.z + Math.cos(o.yaw) * f; if (this.act.inside(x, z)) this.act.splat(x, z, 1.8, 9); } this.lodo({ x: o.x + Math.sin(o.yaw) * 4, z: o.z + Math.cos(o.yaw) * 4 }, 12, 0.4); },
+    });
+    yield* this.wait(X.windup * this.k);
+    this.guide.clip = '';
+    this.play('dm_smash');
+    this.w.cameraRig?.shake?.(0.35, 0.4);
+    this.open = 1.2;
+    yield* this.wait(1.2);
+  }
+
+  // (2ª forma) O TEMPO PARADO: para tudo o que não estiver atrás de um tentáculo, onde o coração faz sombra
+  * parado() {
+    const X = DEUS.still, B = this.boss, wind = X.windup * Math.max(0.85, this.k);
+    this.blink(at(0, 0).x, at(0, HEART.z + 7).z, this.act.nearestPlayer(B.pos).p?.pos);
+    this.play('dm_lift');
+    this.time.classList.add('on');
+    this.act.callout('O TEMPO VAI PARAR', '#ff5a3a');
+    this.act.hint('Corra para os círculos verdes, atrás dos tentáculos', 4);
+    this.w.audio.play('scream', { volume: 0.7, pitch: 0.35 });
+    const safe = shelter().map(([x, z]) => ({ shape: 'circle', ghost: true, x: at(x, z).x, z: at(x, z).z, r: X.r, wind, color: 0x3aff9a }));
+    for (const s of safe) {
+      this.golpes.add(s);
+      // a coluna: o abrigo fica atrás do tentáculo e o círculo sozinho some de longe
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(X.r, X.r, 5, 28, 1, true), new THREE.MeshBasicMaterial({ color: 0x3aff9a, transparent: true, opacity: 0.32, depthWrite: false, fog: false, side: THREE.DoubleSide }));
+      c.position.y = 2.5;
+      s.m.add(c);
+    }
+    let beat = 0;
+    for (let t = 0; t < wind; t += this.dt) { beat -= this.dt; if (beat <= 0) { beat = 0.75 - 0.45 * (t / wind); this.act.A.pulse = 1; this.w.audio.play('heartbeat', { volume: 1, pitch: 0.7 + t / wind * 0.6 }); } yield; }
+    this.guide.clip = '';
+    this.play('dm_smash');
+    this.w.cameraRig?.shake?.(0.7, 0.7);
+    this.w.audio.play('shockwave', { volume: 1, pitch: 0.5 });
+    this.w.fx.ring(new THREE.Vector3(B.pos.x, 0.3, B.pos.z), { color: 0xd8d4e4, radius: 30, life: 0.7 });
+    for (const p of this.d.players) if (alive(p) && !safe.some((s) => inShape(s, p.pos, 0.35))) { this.golpes.hurt(p, X.dmg, { stun: 0.8, sure: true }); this.age(p); }
+    this.time.classList.remove('on');
+    yield* this.dazed(X.tired);
+  }
+
+  // CHEGOU AO PISO a 1ª vez: ele costura o corpo inteiro de volta e muda de passo
+  * refaz() {
+    const B = this.boss, from = B.hp, T = DEUS.remake;
+    this.act.callout('ELE SE REFAZ INTEIRO', '#ff5a3a');
+    this.act.say('kenan', tb('Não adianta! Ele costura tudo de volta! Eu vi! Trinta e seis anos vendo!'), 5);
+    this.play('dm_lift');
+    this.w.audio.play('rebirth', { volume: 1, pitch: 0.6 });
+    for (let t = 0; t < T.time; t += this.dt) {
+      B.hp = from + (this.max * T.hp - from) * (t / T.time);
+      if (Math.random() < 0.5) { const a = Math.random() * 6.28, r = 1 + Math.random() * 4; this.lodo({ x: B.pos.x + Math.sin(a) * r, z: B.pos.z + Math.cos(a) * r }, 2, 0.3); }
+      yield;
+    }
+    B.hp = this.max * T.hp;
+    // um frasco por pessoa antes da segunda metade, espalhado pelas bordas
+    this.d.players.forEach((_, i) => { const v = at((i ? 1 : -1) * 15, -37); this.d.pickups.push(new Pickup(this.w, { kind: 'heal', skin: 'caverna', pos: { x: v.x, z: v.z }, amount: DEUS.remake.heal })); });
+    this.form = 2;
+    this.t = 0;
+    this.n = 0;
+    this.bag = null;
+    B.cfg.speed *= T.speed;
+    this.golpes.ring({ x: B.pos.x, z: B.pos.z, from: 1, to: 14, speed: 12, dmg: 0.1, color: 0xd8d4e4 });
+    this.w.cameraRig?.shake?.(0.5, 0.6);
+    this.moveT = 1;
+  }
+  stopMove() {
+    super.stopMove();
+    if (this.phase === 'luta' || !this.grab?.m) this.release();
+    this.dropChain();
+    for (const E of this.ghosts || []) if (E.rig) E.rig.root.visible = false;
+  }
 
   objective() {
     if (this.phase === 'detonador') return tb('Quem tem o Símbolo pega o detonador');
@@ -387,7 +926,7 @@ export class DeusFight extends BossFight {
 
   // quem anda com o grupo: o Kenan fica longe; o Thiago com o Símbolo vai ao detonador e depois à saída
   guideFor(T) {
-    if (T === this.act.kenan) return this.act.steer(T.pos, at(-12.5, -36)) || at(-12.5, -36);
+    if (T === this.act.kenan) return this.act.steer(T.pos, at(-20, -38)) || at(-20, -38);
     if (!T.errand) return null;
     if (this.grab?.held || this.blocked(T)) return T.pos.clone();
     const goal = this.phase === 'detonador' ? this.item.pos : at(0, CAVERNA.exitZ + 1.5);
@@ -397,22 +936,32 @@ export class DeusFight extends BossFight {
 
   update(dt) {
     const G = this.guide, B = this.boss;
-    if (G.anim) { G.anim.speed = this.grab?.held ? 0.15 : 1; G.anim.update(dt); }
+    if (G.anim) { G.anim.speed = this.grab?.held ? 0.15 : 1; for (const E of this.ghosts || []) if (E.rig?.root.visible) E.anim.update(dt); G.anim.update(dt); }
     if (!B || this.done) return;
     this.t += dt;
     this.slowT = Math.max(0, this.slowT - dt);
+    this.open = Math.max(0, this.open - dt);
+    this.golpes.update(dt);
     if (this.phase === 'luta') {
       this.regenT -= dt;
       if (this.regenT <= 0) {
         this.regenT = DEUS.regen.every;
-        if (B.hp < this.max * 0.97) {
+        if (B.hp < this.max * 0.97 && this.open <= 0) {
           B.hp = Math.min(this.max, B.hp + this.max * DEUS.regen.amount);
           this.lodo(B.pos, 18, 1.8);
           this.w.audio.play('rebirth', { volume: 0.5, pitch: 0.7 });
-          if (!this.told) { this.told = true; this.act.callout('ELE SE REFAZ', '#c8c4d4'); this.act.say('kenan', tb('Não adianta! Ele costura tudo de volta! Eu vi! Trinta e seis anos vendo!'), 5); }
+          if (!this.told) { this.told = true; this.act.callout('ELE SE REFAZ', '#c8c4d4'); }
         }
       }
-      if (B.hp <= this.floor() + 1 || this.t > DEUS.time) { this.madness(); return; }
+      if ((B.hp <= this.floor() + 1 || this.t > DEUS.time) && !this.remaking && !this.grab) {
+        if (this.form === 2) { this.madness(); return; }
+        this.remaking = true;
+        this.stopMove();
+        this.begin(this.refaz());
+      }
+      if (this.move) { this.runMove(dt); if (this.form === 2) this.remaking = false; G.pos.set(B.pos.x, 0, B.pos.z); place(G); return; }
+      this.moveT -= dt;
+      if (this.moveT <= 0 && B.state === 'chase') { this.choose(); place(G); return; }
       const moved = dist2(B.pos, G.pos) > 0.004;
       G.pos.set(B.pos.x, 0, B.pos.z);
       G.yaw = B.yaw;
@@ -423,6 +972,7 @@ export class DeusFight extends BossFight {
 
   // O KENAN ENLOUQUECE (cânone, D25): a dinamite toda, aos risos. Só cai depois de jogar
   madness() {
+    this.stopMove();
     this.phase = 'kenan';
     const B = this.boss, G = this.guide, act = this.act, K = act.kenan;
     B.frozen = true;
@@ -431,7 +981,7 @@ export class DeusFight extends BossFight {
     cutscene(act, () => {
       this.face(G.pos, 6);
       this.play('idle_hunch');
-      const from = at(-7, -30), yaw = Math.atan2(G.pos.x - from.x, G.pos.z - from.z);
+      const from = at(-9, -36), yaw = Math.atan2(G.pos.x - from.x, G.pos.z - from.z);
       if (K) { K.pos.copy(from); K.yaw = yaw; K.rig?.root.position.copy(from); if (K.rig) K.rig.root.rotation.y = yaw; }
       const kp = K ? K.pos : from;
       let blown = false;
@@ -501,10 +1051,11 @@ export class DeusFight extends BossFight {
     if (this.phase !== 'detonador') return;
     this.phase = 'fuga';
     this.act.group.remove(this.box);
-    this.skipT = DEUS.skip.first;
+    this.skipT = this.act.carrierIsThiago() ? DEUS.skip.first : DEUS.skip.chase * 0.5;
+    this.grabCd = Math.min(this.grabCd, 2.5); // o respiro da explosão acaba quando a corrida começa
     this.w.audio.play('confirm', { volume: 0.7 });
     this.act.callout('PARA A BOCA DA CAVERNA', '#ff5a3a');
-    this.act.hint(this.act.carrierIsThiago() ? 'Abra caminho para o Thiago; se o Deus da Morte agarrar, bata nele' : 'Não deixe que ele agarre você; saia do círculo quando ele parar', 8);
+    this.act.hint(this.act.carrierIsThiago() ? 'Abra caminho para o Thiago; se o Deus da Morte agarrar, bata nele' : 'Saia do círculo quando ele parar; agarrado, aperte os botões ou será o sacrifício', 8);
     this.d.waveObjective();
   }
 
@@ -541,15 +1092,19 @@ export class DeusFight extends BossFight {
       this.play('dm_point');
       if (this.skip.t < X.skip.windup * this.k) return;
       this.skip = null;
-      this.skipT = X.skip.every * (B.rage?.every || 1);
+      this.skipT = (C === this.d.thiago ? X.skip.every : X.skip.chase) * (B.rage?.every || 1);
       this.time.classList.remove('on');
-      const to = act.along(B.pos, cp, X.skip.leave);
+      // um sim, um não, ele já está NA FRENTE de quem corre (cânone: está em mais de um instante): espere o bote passar
+      this.skips = (this.skips || 0) + 1;
+      const ahead = this.skips % 2 === 1 && C !== this.d.thiago;
+      const to = ahead ? act.along(at(0, CAVERNA.exitZ + 1), cp, X.skip.ahead) : act.along(B.pos, cp, X.skip.leave);
       if (to) {
         this.lodo(B.pos, 24, 1.4);
         B.pos.set(to.x, 0, to.z);
         this.lodo(B.pos, 24, 1.4);
         this.w.audio.play('blink', { volume: 0.8, pitch: 0.6 });
       }
+      if (ahead && to && this.grabCd <= 0) { this.look(cp); G.pos.set(B.pos.x, 0, B.pos.z); this.startGrab(); return; } // o bote já vem: seguir reto é cair na mão dele
       this.grabCd = Math.max(this.grabCd, 0.8);
     } else if (this.phase === 'fuga' && this.skipT <= 0 && dd > X.skip.min) {
       this.skip = { t: 0 };
@@ -580,7 +1135,7 @@ export class DeusFight extends BossFight {
     const m = floorMark(this.act.group, new THREE.RingGeometry(0.9, 1, 48), 0xd8d4e4);
     m.position.set(this.boss.pos.x, 0.07, this.boss.pos.z);
     m.scale.setScalar(DEUS.grab.r);
-    this.grab = { t: 0, m, held: false, dmg: 0, tick: 0 };
+    this.grab = { t: 0, m, held: false, dmg: 0, tick: 0, who: this.act.carrier() };
     this.play('dm_grab');
     this.w.audio.play('chargeHum', { volume: 0.7, pitch: 0.6 });
   }
@@ -595,8 +1150,13 @@ export class DeusFight extends BossFight {
       R.t = 0;
       this.time.classList.add('on');
       this.w.audio.play('ritual', { volume: 0.8, pitch: 0.5 });
-      if (isPlayer) { R.buff = { type: 'cavernaTempo', name: tb('TEMPO PARADO'), time: 30, duration: 30, speedMult: 0.02 }; C.addBuff(R.buff); }
-      this.grabs = (this.grabs || 0) + 1;
+      if (isPlayer) {
+        this.escape = new Escape(this.act, C, { need: X.need, miss: this.tune(DEUS.hand.slips), time: DEUS.hand.time * Math.min(1.1, this.k), min: 0.48 });
+        C.cancelAction?.();
+        this.look(C.pos);
+        this.hold(C);
+        C.anim?.play('hit', { restart: true });
+      }
       this.act.callout('O TEMPO PAROU', '#d8d4e4');
       if (!isPlayer || this.d.players.length > 1) this.act.hint('Bata no crânio dele para soltar!', 4);
       return;
@@ -604,20 +1164,25 @@ export class DeusFight extends BossFight {
     R.tick -= dt;
     if (R.tick <= 0) {
       R.tick = 0.4;
-      if (isPlayer && C.stun) C.stun(0.5, 'stagger');
       this.w.fx.ring(new THREE.Vector3(C.pos.x, 1.2, C.pos.z), { color: 0x6a6670, radius: 1.6, life: 0.4, vertical: true, yaw: B.yaw });
     }
-    // sozinho e com o Símbolo: o Thiago solta uma vez. Na segunda, ninguém chega a tempo
-    const saved = isPlayer && this.d.thiago && this.grabs === 1 && R.t > 2.4;
-    if (saved) this.act.say('thiago', tb('Solta! Corre, eu seguro ele um segundo!'), 3.5);
-    if (saved || R.dmg >= this.max * X.breakDmg) { this.endGrab(true); return; }
+    // com o Símbolo na mão de quem joga: os botões. Falhou, o Thiago ainda solta uma vez; na segunda, ninguém chega a tempo
+    if (R.dmg >= this.max * X.breakDmg) { this.endGrab(true); return; }
+    if (isPlayer) {
+      this.hold(C);
+      const r = alive(C) ? this.escape.step(dt) : 'lost';
+      if (!r) return;
+      const saved = r === 'lost' && this.d.thiago && !this.saved && alive(C);
+      if (saved) { this.saved = true; this.act.say('thiago', tb('Solta! Corre, eu seguro ele um segundo!'), 3.5); }
+      if (saved || r === 'free') this.endGrab(true); else this.finish('sacrificio');
+      return;
+    }
     if (R.t >= X.hold) this.finish('sacrificio');
   }
   endGrab(broke) {
     const R = this.grab;
     freeMark(R.m);
-    if (R.buff) R.buff.time = 0;
-    this.grab = null;
+    this.release();
     this.grabCd = DEUS.grab.cd;
     this.time.classList.remove('on');
     if (!broke) return;
@@ -628,7 +1193,11 @@ export class DeusFight extends BossFight {
   }
 
   finish(kind) {
-    if (this.grab) { freeMark(this.grab.m); if (this.grab.buff) this.grab.buff.time = 0; this.grab = null; }
+    if (this.grab) freeMark(this.grab.m);
+    const stopped = this.time.classList.contains('on');
+    this.release();
+    if (stopped) this.time.classList.add('on'); // o sacrifício acontece no tempo parado
+    this.golpes.clear();
     this.skip = null;
     if (kind === 'saida') this.time.classList.remove('on');
     this.phase = 'fim';
@@ -636,7 +1205,10 @@ export class DeusFight extends BossFight {
   }
 
   dispose() {
-    if (this.grab) { freeMark(this.grab.m); if (this.grab.buff) this.grab.buff.time = 0; this.grab = null; }
+    if (this.grab?.m) freeMark(this.grab.m);
+    this.release();
+    for (const E of this.ghosts || []) if (E.rig) this.w.scene.remove(E.rig.root);
+    for (const p of this.d.players) { const b = p.findBuff?.('aged'); if (b) b.time = 0; } // a velhice acaba com ele
     this.time.remove();
     if (this.d.thiago) this.d.thiago.errand = false;
     super.dispose();

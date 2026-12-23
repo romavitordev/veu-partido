@@ -421,7 +421,9 @@ export class CameraRig {
       if (this.pos.y < floor) this.pos.y = floor;
     }
     this.look.copy(this.target);
-    this.camera.fov += (K.fov - this.camera.fov) * (snap ? 1 : Math.min(1, dt * 5));
+    // sem espaço para recuar, a lente abre: o corpo inteiro continua no quadro
+    const tight = this.world.arena?.camMargin !== undefined ? 20 * clamp(1 - (this.chaseFree ?? 1) / 0.75, 0, 1) : 0;
+    this.camera.fov += (K.fov + tight - this.camera.fov) * (snap ? 1 : Math.min(1, dt * 5));
   }
 
   // a câmera da 3ª pessoa NUNCA sai da dungeon (pedido do dono). Paredes e cantos (pedido do dono, 2026-11-06):
@@ -433,7 +435,7 @@ export class CameraRig {
   keepInside(p, K) {
     const arena = this.world.arena;
     const rects = arena.bounds.rects;
-    const m = K.wallMargin;
+    const m = arena.camMargin ?? K.wallMargin; // (a rocha da Caverna recua para fora do retângulo: dá para encostar mais)
     const ox = p.pos.x;
     const oz = p.pos.z;
     const inRect = (r, x, z, mm) => x > r.minX + mm && x < r.maxX - mm && z > r.minZ + mm && z < r.maxZ - mm;
@@ -456,6 +458,16 @@ export class CameraRig {
       for (let i = 1; i <= steps; i++) if (!insideAll(ox + ((tx - ox) * i) / steps, oz + ((tz - oz) * i) / steps)) return false;
       return true;
     };
+    // CAVERNA (dono, 2026-12-23: "nos túneis menores a câmera mostra a parede"): na emenda de dois corredores vale o que
+    // deixa a câmera mais longe, não o primeiro da lista
+    if (arena.camMargin !== undefined && R) {
+      let far = -1;
+      for (const r of rects) {
+        if (!inRect(r, ox, oz, m)) continue;
+        const dd = Math.hypot(clamp(x, r.minX + m, r.maxX - m) - ox, clamp(z, r.minZ + m, r.maxZ - m) - oz);
+        if (dd > far + 0.05) { far = dd; R = r; }
+      }
+    }
     if (!segOk(x, z) && R) {
       x = clamp(x, R.minX + m, R.maxX - m);
       z = clamp(z, R.minZ + m, R.maxZ - m);

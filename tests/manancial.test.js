@@ -64,7 +64,7 @@ test('Caverna Central: os corredores se ligam, das celas ao coração', () => {
 test('Santo Berço: todo texto dos dois atos existe nos 13 idiomas', async () => {
   const pt = (await import('../src/i18n/locales/pt-BR.js')).default;
   const known = new Set(Object.values(pt));
-  for (const f of ['manancial', 'caverna', 'cavernaFights']) {
+  for (const f of ['manancial', 'caverna', 'cavernaFights', 'cavernaGolpes']) {
     const src = readFileSync(new URL(`../src/pve/${f}.js`, import.meta.url), 'utf8').replace(/(^|[\s;,{])\/\/ .*$/gm, '$1');
     for (const m of src.matchAll(/(?:text: |tb\(|callout\(|hint\()'((?:[^'\\]|\\.)*)'/g)) assert.ok(known.has(m[1].replace(/\\'/g, "'")), `${f}: "${m[1]}" sem chave`);
   }

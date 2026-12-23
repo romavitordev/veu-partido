@@ -29,6 +29,7 @@ export const BUNKER = {
   origin: O,
   start: { x: O.x, z: O.z + HD - 2.2, yaw: Math.PI }, // ao pé da escada, olhando para dentro (−z)
   reach: 1.6,
+  chests: [{ x: O.x - 6.2, z: O.z + 5, yaw: 2.2 }], // ao lado da escada
   required: ['fita_amarela', 'fita_vermelha', 'fita_azul', 'diario'],
 };
 // onde fica cada coisa (local à sala)

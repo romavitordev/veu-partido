@@ -45,6 +45,7 @@ export const NPC_MODELS = {
   zumbi_lodo: 'npcs/zumbi_lodo.glb', // sobre as juntas do Zumbi de Sangue
   mochila_kenan: 'npcs/mochila_kenan.glb', // a mochila de explosivos (pve/caverna.js)
   coracao_santo: 'npcs/coracao_santo.glb', // o coração suspenso: J_heart bate; J_tent0…3 recebem as cargas
+  armadura_ferreiro: 'npcs/armadura_ferreiro.glb', // a armadura do Ferreiro chefe (tools/blender/npc_armadura_ferreiro.py): J_* em cada osso, sai voando ao quebrar
   arvore_oca: 'npcs/arvore_oca.glb', // o esconderijo do Manancial no Ato 1 (tools/blender/npc_arvore_oca.py; pve/manancial.js)
   kerberos: 'npcs/kerberos.glb', // a 2ª forma do Quibungo no Aniquilação: 6 patas e 3 cabeças (tools/blender/npc_kerberos.py)
   // ARMAS feitas no Blender (peças rígidas, mesmo carregador): models/weapons.js usa o .glb e, sem ele, a versão em código

@@ -30,7 +30,8 @@ export function stateOf(g) {
     o.presos = A.folk.map((P) => (P ? `${n2(P.pos.x)} ${n2(P.pos.z)} ${P.moving} ${!!P.gone}` : '-')).join(' | ');
     if (A.kenan) o.kenan = `${n2(A.kenan.pos.x)} ${n2(A.kenan.pos.z)}`;
     const F = A.fight;
-    if (F) o.chefe = [F.constructor.name, F.phase, n2(F.boss?.hp), n2(F.boss?.pos.x), n2(F.boss?.pos.z), F.grab ? `${n2(F.grab.t)} ${F.grab.held}` : '', n2(F.skipT || 0), n2(F.stunT || 0)].join(' ');
+    if (F) o.chefe = [F.constructor.name, F.phase, n2(F.boss?.hp), n2(F.boss?.pos.x), n2(F.boss?.pos.z), F.grab ? `${n2(F.grab.t)} ${F.grab.held}` : '', n2(F.skipT || 0), n2(F.stunT || 0), !!F.move, F.form || '', n2(F.open), n2(F.moveT), n2(F.boss?.armor || 0), F.golpes?.list.length, F.golpes?.rings.length, F.escape ? `${F.escape.R.want} ${F.escape.R.hits} ${F.escape.R.misses} ${n2(F.escape.R.left)}` : ''].join(' ');
+    o.lodo = A.mud.map((M) => `${n2(M.x)} ${n2(M.z)}`).join(' | ');
   }
   return o;
 }
@@ -241,7 +242,12 @@ export function* cave(X) {
       let k = 0;
       for (; k < 900 && A.hug; k++) { step(q, A.hug.p.pos, 0.1, 1.6); yield [K({ held: btn(X.f, 14, 'physical') }), K({ held: btn(X.f, 18, 'jump') })]; }
       X.note(`${A.hug ? 'FALHOU' : 'ok '} os dois soltaram (${(k / 60).toFixed(1)} s)`);
+      put(p1, O.x - 6, O.z - 13); // ainda lá dentro quando ele volta para o canto
       yield* till(X, () => !A.folk[4].moving, 12, 'voltou para a cela');
+      yield* wait(120);
+      X.note(`${A.A.open.cells.has(4) ? 'ok ' : 'FALHOU'} a grade espera quem está dentro`);
+      put(p1, O.x, O.z - 12);
+      yield* till(X, () => !A.A.open.cells.has(4), 3, 'a grade fechou depois que saiu');
     }
     if (A.talkItems[i] && A.folk[i] && !A.folk[i].said) { yield* use(p, A.talkItems[i], () => !!A.folk[i].said, `conversa ${i + 1}`, 40); yield* till(X, () => !m.dialogue, 40); }
   }
@@ -251,16 +257,20 @@ export function* cave(X) {
   yield* use(p2, A.bagItem, () => A.stage === 'raiz' && !m.dialogue, 'a mochila', 40);
   yield* use(p1, A.rootItem, () => !!A.fuse, 'o pavio');
   yield* till(X, () => A.stage === 'cargas', 10, 'a raiz');
-  put(p2, O.x, O.z - 27);
+  put(p2, O.x, O.z - 31);
   yield* wait(90); kill();
   for (let i = 0; i < A.tentItems.length; i++) { yield* use(i % 2 ? p1 : p2, A.tentItems[i], () => A.charges.has(i), `carga ${i + 1}`); yield* wait(20); yield* till(X, () => !m.dialogue, 40); }
   X.note(`    a cena do coração ${A.seenHeart ? 'passou' : 'NÃO passou'}`);
+  // quem está preso aperta o botão que a tela pede (o P2 erra tudo na primeira vez: envelhece)
+  let old = 0;
+  const qte = (i, alt) => { const E = A.fight?.escape; if (!E || E.p !== m.players[i]) return alt; return K({ held: btn(X.f, 12, i && !old ? (E.R.want === 'jump' ? 'block' : 'jump') : E.R.want) }); };
   const fight = function* (name, over, sec) {
     let k = 0;
     for (; k < sec * 60 && !over(); k++) {
       const B = A.fight?.boss;
       if (B?.alive && !m.dialogue) m.players.forEach((p, i) => { if (step(p, B.pos, 0.075, 2.4) < 3.6 && X.f % 50 === i * 25) B.hitBy(p, A.fight.max * 0.02, { kind: 'melee' }); });
-      yield [K({ held: btn(X.f, 24, 'physical') }), K({ held: btn(X.f, 32, 'physical', 7) })];
+      m.players.forEach((p, i) => { p.health = p.maxHealth; if (i && !old && p.findBuff('aged')) { old = 1; X.note('    o P2 envelheceu'); } });
+      yield [qte(0, K({ held: btn(X.f, 24, 'physical') })), qte(1, K({ held: btn(X.f, 32, 'physical', 7) }))];
     }
     X.note(`${over() ? 'ok ' : 'FALHOU'} ${name} (${(k / 60).toFixed(0)} s)`);
   };
@@ -284,7 +294,7 @@ export function* cave(X) {
       step(mate, F.boss.pos, 0.1, 2);
       if (G && X.opts.end !== 'sacrificio' && X.f % 30 === 0) F.boss.hitBy(mate, F.max * 0.02, { kind: 'melee' });
     }
-    yield null;
+    yield X.opts.end === 'sacrificio' ? null : [qte(0, null), qte(1, null)];
   }
   X.note(`${A.departing ? 'ok ' : 'FALHOU'} a fuga (${(k / 60).toFixed(0)} s) · preso ${(held / 60).toFixed(1)} s`);
   yield* till(X, () => m.phase === 'bossDown', 90, 'o final');

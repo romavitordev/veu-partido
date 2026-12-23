@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.14.0 — O Tempo Parado
+
+- Pedido do dono (2026-12-23): "Pisar no lodo deve tirar sanidade. A caverna com o coração deve ser maior… Deus da morte deve ter mecanicas de batalha proprias, ser bem dificil, só derrotavel com sacrificio com as bombas… ferreiro também deve ter suas mecanicas e uma armadura", mais os baús e poções por fase, o preso na cela e a câmera da Caverna.
+- Golpes telegrafados e o quick time event em `pve/cavernaGolpes.js`; as duas lutas em `pve/cavernaFights.js` (números em `FERREIRO` e `DEUS`).
+- Armadura do Ferreiro modelada no Blender (`npc_armadura_ferreiro.py`); sala do Santo maior (`arena_santo_berco_caverna.py`).
+- Baús fixos por parte (`Dungeon.placeChests`), com os abertos guardados no "continuar"; cinco baús e frascos novos em `lootModels.js`.
+- PROPOSTA, fora do cânone: a armadura, os golpes dos dois chefes e seus números, os abrigos do Tempo Parado, os baús da Caverna e o Thiago soltar o portador uma vez na fuga solo.
+- Dificuldade medida com um robô que reage em 0,45 s (`src/dev/cavernaBot.js`, normal, nível 12): Ferreiro em 81 s com 2 quedas; Deus da Morte entre 90 e 183 s com 1 a 3 quedas. É uma amostra pequena: ajustar jogando.
+- Conferido: 225 testes; Caverna inteira no solo com os dois portadores; coop online simulado em três roteiros, sem diferença entre os lados. 19 textos novos em 13 idiomas.
+- Não testado: dois computadores de verdade, celular de verdade, tela dividida na câmera nova e revisão de nativos nas traduções.
+
 ## v7.13.1 — Lado a Lado
 
 - Pedido do dono (2026-12-23): "Testar o coop".

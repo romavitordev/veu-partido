@@ -26,10 +26,11 @@ WT = 2.4  # a altura da parede; daí para cima é abóbada
 RECTS = [
     (-7, 7, 22, 38), (-6, 6, 10, 23),  # a boca e a bifurcação
     (5.5, 13, 13, 17),  # o beco dos riscos (leste)
-    (-2.5, 2.5, -24, 11),  # o corredor das celas
-    (-17, -5.5, 13.5, 16.5), (-17, -14, 13.5, 27), (-27, -14, 24, 27), (-27, -24, 10, 27), (-23.5, -18.5, 17.5, 20.5) , (-24.5, -22, 17.5, 20.5),
-    (-36, -24, 10, 13), (-30, -27, 3.5, 10.5), (-36, -33, 10, 22), (-22, -19, 26.5, 33), (-40, -30, 21, 31),
-    (-15, 15, -46, -29), (-11, 11, -51, -24),  # a Área do Santo
+    (-2.5, 2.5, -25.5, 11),  # o corredor das celas
+    # o labirinto pequeno: passagens de 4 m (com 3 m a câmera ficava colada na rocha; dono, 2026-12-23)
+    (-18, -5.5, 13, 17), (-18, -14, 13, 27.5), (-28, -14, 23.5, 27.5), (-28, -24, 9.5, 27.5), (-24.5, -20, 17, 21),
+    (-37, -24, 9.5, 13.5), (-31, -27, 3, 13.5), (-37, -33, 9.5, 22), (-22.5, -18.5, 26.5, 33), (-40, -30, 21, 31),
+    (-24, 24, -70, -31), (-17, 17, -77, -25),  # a Área do Santo (dono, 2026-12-23: "deve ser maior, ter mais espaço para batalha")
 ]
 CELLS = [(s, z) for z in (5, -3.5, -12) for s in (-1, 1)]
 CX0, CX1, CHW, CH = 3.3, 7.7, 2.2, 3.0  # cela: do batente ao fundo, meia largura, altura
@@ -160,7 +161,7 @@ def height(x, z):
     h = 3.7
     h += 3.0 * s(20, 28, z) * s(-9, -7, x)
     h += 1.0 * s(10, 14, z) * (1 - s(20, 24, z)) * s(-8, -5, x)
-    h += 6.8 * s(-24, -31, z)
+    h += 11.2 * s(-25, -34, z)
     if x < -29 and z > 20:
         h += 1.4
     return h
@@ -169,7 +170,7 @@ def height(x, z):
 def dome(c):
     x, z = c[0] * G, c[1] * G
     d = dist[c] or 0.0
-    D = 9.0 if z < -24 else 5.0 if z > 21 and x > -9 else 2.4
+    D = 12.0 if z < -25 else 5.0 if z > 21 and x > -9 else 2.4
     k = 1 - (1 - min(1, d / D)) ** 2
     y = WT + (height(x, z) - WT) * k
     if d > 0:
@@ -270,21 +271,21 @@ def free(x, z, m=0.0):
 
 # ================================================================ entulho junto das paredes, estalactites e as poças
 big = [e for e in edges if door_near((e[0][0]) * G, (e[0][1]) * G) > 1.4]
-for a, b, d in random.sample(big, 210):
+for a, b, d in random.sample(big, 260):
     x, z = a[0] * G + d[0] * R(0.0, 0.3), a[1] * G + d[1] * R(0.0, 0.3)
     if z > 37 and abs(x) < 3.2:
         continue
     r = R(0.12, 0.42)
     s = sphere(nm('pedra'), (x, r * 0.25, z), (r * R(0.8, 1.4), r * R(0.5, 0.9), r * R(0.8, 1.3)), M['stone'], seg=7, rings=5)
     s.rotation_euler = (R(0, 3), R(0, 3), R(0, 3))
-for c in random.sample([c for c in corners if (dist[c] or 0) >= 1.0], 150):
+for c in random.sample([c for c in corners if (dist[c] or 0) >= 1.0], 260):
     x, z = c[0] * G, c[1] * G
     y = dome(c)
-    L = R(0.25, 0.9) * (2.0 if z < -26 else 1.4 if z > 23 and x > -8 else 0.75)
+    L = R(0.25, 0.9) * (3.0 if z < -28 else 1.4 if z > 23 and x > -8 else 0.75)
     if y - L < 2.5:
         continue
     lod = R(0, 1) < (0.75 if z < -14 or x < -28 else 0.3)
-    w = R(0.05, 0.16) * (1.7 if z < -26 else 1)
+    w = R(0.05, 0.16) * (2.2 if z < -28 else 1)
     hose('lodo' if lod else 'stone', [(x, y + 0.25, z), (x + R(-.05, .05), y - L * 0.4, z + R(-.05, .05)), (x + R(-.08, .08), y - L * 0.8, z), (x, y - L, z)], [w * 1.8, w, w * 0.45, 0.012], 7)
 
 
@@ -302,8 +303,9 @@ def puddle(cx, cz, rx, rz, seed):
     mesh('lodo', P, f, recalc=True).name = nm('DECAL_poca')
 
 
-for i, (x, z, a, c) in enumerate([(-4.6, 30, 1.2, 0.7), (4.8, 12.2, 0.9, 0.7), (-1.7, 1, 0.6, 1.1), (1.7, -8, 0.6, 1.3), (-1.5, -16, 0.8, 1.2), (1.2, -20.5, 1.1, 1.4), (-15.4, 21, 0.9, 1.2), (-21, 25.4, 1.3, 0.8),
-                                  (-25.4, 15, 0.8, 1.4), (-31, 11.4, 1.5, 0.8), (-34.4, 18, 0.9, 1.3), (-36, 25, 1.9, 1.5), (-32.4, 29, 1.2, 1.0), (-10, -31, 1.8, 1.2), (9.5, -47, 1.9, 1.3), (-8, -47.5, 1.6, 1.2), (11.6, -34, 1.3, 1.9), (4, -27, 1.4, 0.9)]):
+# as POÇAS (= PUDDLES em src/pve/caverna.js, que tiram sanidade de quem pisa; tests/caverna.test.js compara as duas listas)
+PUDDLES = [(-4.6, 30, 1.2, 0.7), (4.8, 12.2, 0.9, 0.7), (-1.7, 1, 0.6, 1.1), (1.7, -8, 0.6, 1.3), (-1.5, -16, 0.8, 1.2), (-15.4, 21, 0.9, 1.2), (-21, 25.4, 1.3, 0.8), (-25.8, 15, 0.9, 1.4), (-31, 11.4, 1.5, 0.8), (-35, 18, 0.9, 1.3), (-36, 25, 1.9, 1.5), (-32.4, 29, 1.2, 1), (-12.5, -33.5, 2.2, 1.5), (13.5, -35.5, 1.7, 2.3), (-20, -45, 1.8, 2.6), (20, -52, 2, 2.4), (-19.5, -61, 2.2, 1.8), (17.5, -65.5, 2.4, 1.7), (-7, -72.5, 2.3, 1.5), (8, -73.5, 1.9, 1.4), (4.5, -33, 1.5, 1), (-4.5, -60.5, 1.8, 1.3)]
+for i, (x, z, a, c) in enumerate(PUDDLES):
     puddle(x, z, a, c, i * 3.7)
 
 # raízes de lodo que correm pelo chão e sobem as paredes, todas vindo do Santo
@@ -392,7 +394,7 @@ def zone(o):
     c = sum((Vector(v) for v in o.bound_box), Vector()) / 8
     p = o.matrix_world @ c
     x, z = p.x, -p.y
-    return 'santo' if z < -24 else 'lab' if x < -9 else 'celas' if z < 10 else 'boca'
+    return 'santo' if z < -25 else 'lab' if x < -9 else 'celas' if z < 10 else 'boca'
 
 
 finalize(OUT, cell=zone)

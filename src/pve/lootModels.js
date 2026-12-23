@@ -69,6 +69,36 @@ const POTIONS = {
     glass: [[0, 0], [0.06, 0.02], [0.19, 0.16], [0.06, 0.3], [0.045, 0.37], [0.065, 0.385], [0.065, 0.4], [0, 0.4]],
     liquid: [[0, 0.02], [0.05, 0.035], [0.16, 0.155], [0.12, 0.2], [0, 0.2]],
   },
+  // SANTO BERÇO, um por parte (dono, 2026-12-23). A garrafa de leite da Fazenda: boca larga, tampa de papel
+  fazenda: {
+    tint: 0xf4f8f0, opacity: 0.38, cap: [0.062, 0xf0ead8],
+    glass: [[0, 0], [0.12, 0], [0.13, 0.02], [0.13, 0.2], [0.075, 0.28], [0.065, 0.36], [0.08, 0.375], [0.08, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.115, 0.018], [0.118, 0.19], [0, 0.19]],
+  },
+  // o cantil de lata do Minerador, amassado e com a alça
+  minas: {
+    seg: 8, tint: 0xa89878, opacity: 0.6, ring: 0x6a5a48,
+    glass: [[0, 0], [0.1, 0], [0.17, 0.05], [0.18, 0.14], [0.15, 0.23], [0.06, 0.27], [0.06, 0.36], [0.075, 0.37], [0.075, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.09, 0.018], [0.155, 0.06], [0.165, 0.14], [0.14, 0.2], [0, 0.2]],
+  },
+  // o frasco de remédio do Bunker: vidro âmbar, rótulo branco com a cruz
+  bunker: {
+    tint: 0xd89a4a, opacity: 0.42, label: true, cap: [0.075, 0xe8e6e0],
+    glass: [[0, 0], [0.13, 0], [0.14, 0.015], [0.14, 0.26], [0.12, 0.3], [0.075, 0.32], [0.07, 0.39], [0.07, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.125, 0.018], [0.128, 0.22], [0, 0.22]],
+  },
+  // o vidro leitoso do Labirinto, torcido: tudo lá dentro é branco
+  labirinto: {
+    seg: 5, tint: 0xffffff, opacity: 0.5, cap: [0.055, 0xdfe4ea],
+    glass: [[0, 0], [0.09, 0], [0.15, 0.08], [0.1, 0.16], [0.15, 0.24], [0.06, 0.31], [0.045, 0.37], [0.065, 0.385], [0.065, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.08, 0.02], [0.135, 0.08], [0.09, 0.16], [0.12, 0.21], [0, 0.21]],
+  },
+  // a Caverna Central: uma gota de vidro escuro presa por garras de lodo com veias acesas
+  caverna: {
+    tint: 0x4a4458, opacity: 0.5, claws: true, cap: [0.05, 0x15161c],
+    glass: [[0, 0], [0.05, 0.005], [0.14, 0.06], [0.18, 0.14], [0.15, 0.22], [0.08, 0.29], [0.04, 0.34], [0.05, 0.385], [0.05, 0.4], [0, 0.4]],
+    liquid: [[0, 0.012], [0.045, 0.016], [0.125, 0.065], [0.163, 0.14], [0.14, 0.2], [0, 0.2]],
+  },
 };
 export function pickupModel(kind, skin = null) {
   const g = new THREE.Group();
@@ -90,6 +120,26 @@ export function pickupModel(kind, skin = null) {
     cork.position.y = 0.42;
     const body = new THREE.Group();
     body.add(liquid, surface, glass, cord, cork);
+    if (P.cap) {
+      const [r, c] = P.cap;
+      const cap = sharedMesh(once(`g:cap:${k}`, () => new THREE.CylinderGeometry(r, r, 0.05, P.seg || 14)), toon(`cap:${k}`, { color: c }));
+      cap.position.y = 0.41;
+      body.remove(cork, cord);
+      body.add(cap);
+    }
+    if (P.ring) { const r = sharedMesh(once('g:canteen', () => new THREE.TorusGeometry(0.07, 0.014, 6, 12, Math.PI)), toon(`ring:${k}`, { color: P.ring })); r.position.y = 0.42; body.add(r); }
+    if (P.label) {
+      const tag = sharedMesh(once('g:tag', () => new THREE.CylinderGeometry(0.143, 0.143, 0.11, 18, 1, true, -0.8, 1.6)), toon('tag', { color: 0xf2efe6, side: THREE.DoubleSide }));
+      tag.position.y = 0.13;
+      body.add(tag);
+      for (const [w, h] of [[0.06, 0.018], [0.018, 0.06]]) { const m = sharedMesh(once(`g:cross${w}`, () => new THREE.BoxGeometry(w, h, 0.01)), toon('cross', { color: 0xc02a2a })); m.position.set(0, 0.13, 0.143); body.add(m); }
+    }
+    if (P.claws) for (let i = 0; i < 4; i++) {
+      const claw = sharedMesh(once('g:claw', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -0.02, 0.05], [0, 0.03, 0.16], [0, 0.14, 0.195], [0, 0.23, 0.155], [0.02, 0.28, 0.1]].map((v) => new THREE.Vector3(...v))), 14, 0.018, 6)), toon('lodo', { color: 0x15161c }));
+      const vein = sharedMesh(once('g:vein', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.01, 0.03, 0.182], [0.004, 0.14, 0.216], [0.012, 0.22, 0.178]].map((v) => new THREE.Vector3(...v))), 8, 0.005, 5)), basic('vein', { color: 0xff4a2a }));
+      claw.rotation.y = vein.rotation.y = (i / 4) * Math.PI * 2;
+      body.add(claw, vein);
+    }
     body.position.y = -0.2;
     g.add(body, halo(0x7dffb0, 0.34));
   } else if (kind === 'coins') {
@@ -157,6 +207,17 @@ const SKINS = {
   sertao: { body: 0x8a4a22, lid: 0x7a3e1a, metal: 0xd8b060, metalE: 0x2a1a00, studs: true, star: true },
   // Torre da TV Varminho: o case de equipamento — corpo de metal escuro, quinas de alumínio, fechos e a faixa zebrada
   torre: { body: 0x2e3238, lid: 0x353a40, metal: 0xb0b8c0, metalE: 0x101418, caseEdges: true, hazard: true },
+  // SANTO BERÇO, um por parte (dono, 2026-12-23: "poderia ter algo relacionado à caverna").
+  // Fazenda: o caixote de ração de pinho claro, com feno saindo e a ferradura na frente
+  fazenda: { body: 0xa07a48, lid: 0xac8652, metal: 0x4a4644, straps: 0x6a4426, hay: true, shoe: true },
+  // Minas: a caixa de ferro e tábua queimada, com os cristais das três minas brotando
+  minas: { body: 0x4e4236, lid: 0x5a4c3c, metal: 0x7a4a2c, metalE: 0x180a04, corners: true, crystals: true },
+  // Bunker: a caixa militar verde-oliva dos Cinco Guardiões, com a cruz do posto e os fechos
+  bunker: { body: 0x4c5638, lid: 0x545f3e, metal: 0x8a8e84, metalE: 0x0c0e0a, caseEdges: true, medic: true },
+  // Labirinto: a arca branca, gasta, com a Espiral vermelha que só o portador enxerga no chão
+  labirinto: { body: 0xd8dade, lid: 0xe6e8ea, metal: 0xaab0b8, metalE: 0x14161a, feet: true, spiral: 0xd02a1c },
+  // Caverna Central: a arca que o lodo engoliu: tentáculos abraçando a madeira preta, veias acesas e a Espiral na tampa
+  caverna: { body: 0x241e22, lid: 0x1c181c, metal: 0x3a3238, metalE: 0x0c0608, lodo: true, spiral: 0xff4a2a },
 };
 
 // o baú: devolve as peças que a animação do Chest mexe (a tampa, a luz de dentro e o brilho)
@@ -164,7 +225,7 @@ export function chestModel(skin) {
   const S = SKINS[skin] || SKINS.mansao;
   const g = new THREE.Group();
   const T = (o) => new THREE.MeshToonMaterial(o);
-  const map = S.caseEdges || S.studs ? null : woodGrainMap(); // o case da Torre e o baú de couro não são de madeira
+  const map = S.caseEdges || S.studs || S.spiral ? null : woodGrainMap(); // o case da Torre e o baú de couro não são de madeira
   const tint = (c) => (map ? new THREE.Color(c).multiplyScalar(1.35) : c); // o veio escurece um pouco
   const body = T({ color: tint(S.body), map });
   const lidMat = T({ color: tint(S.lid), map });
@@ -216,6 +277,45 @@ export function chestModel(skin) {
     tex.colorSpace = THREE.SRGBColorSpace;
     add(g, new THREE.PlaneGeometry(0.8, 0.07), new THREE.MeshBasicMaterial({ map: tex }), 0, 0.13, 0.302);
     for (const x of [-0.25, 0.25]) box(g, 0.08, 0.06, 0.03, metal, x, 0.44, 0.31); // os fechos
+  }
+  if (S.hay) {
+    const hay = T({ color: 0xd8b860 });
+    for (let i = 0; i < 12; i++) { const h = box(g, 0.012, 0.24, 0.012, hay, -0.4 + i * 0.073, 0.49, 0.3 + (i % 3) * 0.012); h.rotation.set(0.9 + (i % 4) * 0.2, 0, ((i % 5) - 2) * 0.35); }
+  }
+  if (S.shoe) { const h = add(g, new THREE.TorusGeometry(0.085, 0.02, 6, 16, Math.PI * 1.45), metal, 0, 0.22, 0.31); h.rotation.z = -Math.PI * 0.225; }
+  if (S.crystals) {
+    const gem = new THREE.OctahedronGeometry(0.07, 0);
+    for (const [x, y, z, c, s, r] of [[-0.46, 0.16, 0.2, 0x3dff72, 1.3, 0.7], [-0.44, 0.1, 0.3, 0x3dff72, 0.8, 0.4], [0.47, 0.2, 0.1, 0x4aa8ff, 1.3, -0.7], [0.44, 0.08, 0.28, 0x4aa8ff, 0.9, -0.4], [0.06, 0.1, 0.33, 0xff3a22, 1, 0.2], [-0.05, 0.08, 0.32, 0xff3a22, 0.7, -0.5]]) {
+      const m = add(g, gem, T({ color: c, emissive: c, emissiveIntensity: 0.35 }), x, y, z);
+      m.scale.set(s, s * 2.1, s); m.rotation.z = r;
+    }
+  }
+  if (S.medic) {
+    add(g, new THREE.CircleGeometry(0.12, 20), T({ color: 0xe8e6da }), 0, 0.24, 0.303);
+    const red = T({ color: 0xb02424 });
+    box(g, 0.15, 0.045, 0.01, red, 0, 0.24, 0.306); box(g, 0.045, 0.15, 0.01, red, 0, 0.24, 0.306);
+    for (const x of [-0.27, 0.27]) box(g, 0.08, 0.09, 0.03, metal, x, 0.43, 0.31);
+  }
+  if (S.spiral) {
+    // a ESPIRAL do Santo na frente
+    const pts = [];
+    for (let a = 0.4; a < Math.PI * 5; a += 0.22) pts.push(new THREE.Vector3(Math.cos(a) * a * 0.0088, Math.sin(a) * a * 0.0088, 0));
+    add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 90, 0.0075, 5), new THREE.MeshBasicMaterial({ color: S.spiral }), 0, 0.23, 0.312);
+  }
+  if (S.lodo) {
+    // os TENTÁCULOS sobem do chão e abraçam o corpo; a tampa fica livre para abrir
+    const goo = new THREE.MeshStandardMaterial({ color: 0x101116, roughness: 0.35, metalness: 0.15 }), vein = new THREE.MeshBasicMaterial({ color: 0xff4a2a });
+    const tube = (list, r, m, n = 24) => add(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map((v) => new THREE.Vector3(...v))), n, r, 7), m, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      tube([[s * 0.75, 0, 0.42], [s * 0.52, 0.06, 0.4], [s * 0.36, 0.2, 0.34], [s * 0.3, 0.38, 0.335], [s * 0.17, 0.45, 0.33], [s * 0.13, 0.38, 0.35]], 0.042, goo);
+      tube([[s * 0.5, 0.11, 0.425], [s * 0.36, 0.23, 0.385], [s * 0.3, 0.37, 0.38]], 0.008, vein, 12);
+      tube([[s * 0.72, 0, -0.3], [s * 0.52, 0.12, -0.2], [s * 0.5, 0.32, 0], [s * 0.49, 0.4, 0.2], [s * 0.47, 0.3, 0.3]], 0.05, goo);
+      tube([[s * 0.56, 0.14, -0.17], [s * 0.553, 0.32, 0], [s * 0.54, 0.41, 0.19]], 0.008, vein, 12);
+    }
+    const pool = add(g, new THREE.CircleGeometry(0.85, 24).rotateX(-Math.PI / 2), goo, 0, 0.012, 0.05);
+    pool.scale.z = 0.8;
+    // o lodo escorrendo da tampa
+    for (const [x, h] of [[-0.36, 0.16], [-0.05, 0.1], [0.22, 0.2], [0.4, 0.12]]) { const m = add(g, new THREE.CapsuleGeometry(0.028, h, 4, 8), goo, x, 0.5 - h / 2, 0.3); m.scale.z = 0.6; }
   }
   if (S.vigilia) {
     const rope = T({ color: 0xb89a62 });

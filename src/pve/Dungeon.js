@@ -26,7 +26,7 @@ import { VilaAct, VILA } from './vila.js';
 import { createInterior, INTERIORS } from './vilaInteriors.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
 import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
-import { createLabirinto, LabirintoAct, labMaze } from './labirinto.js';
+import { createLabirinto, LabirintoAct, labChests, labMaze } from './labirinto.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
 const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
 import { ARENAS, preloadPveArena } from '../arena/index.js';
@@ -700,7 +700,7 @@ export class Dungeon {
     let r = lucky ? { kind: 'ingr', amount: 1 } : rollLoot(source, Math.random, this.run.depth, mult * (this.mods?.dropMult || 1));
     if (!r || (this.tree && r.kind === 'xp')) return null; // na Árvore Anciã não cai XP
     const at = { x: pos.x + (Math.random() - 0.5) * 0.6, z: pos.z + (Math.random() - 0.5) * 0.6 };
-    const k = new Pickup(this.world, { kind: r.kind, skin: this.D.chestSkin, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
+    const k = new Pickup(this.world, { kind: r.kind, skin: this.lootSkin, pos: at, amount: r.amount, onTake: r.kind === 'heal' ? null : () => (r.kind === 'ingr' ? this.giveIngredients(r.amount) : r.kind === 'coins' ? this.giveCoins(r.amount) : this.giveXp(r.amount)) });
     this.pickups.push(k);
     return k;
   }
@@ -1455,11 +1455,13 @@ export class Dungeon {
     if (part === 'minas') r.minas = this.minas ? this.minas.saveState() : this.minasSaved || null; // onde na caverna (pve/minas.js)
     if (part === 'bunker') r.bunker = this.bunker ? this.bunker.saveState() : this.bunkerSaved || null; // o que já foi lido (pve/bunker.js)
     if (part === 'caverna') r.caverna = this.caverna ? this.caverna.saveState() : this.cavernaSaved || null; // em que etapa (pve/caverna.js)
+    if (this.openedChests?.size) r.chests = [...this.openedChests];
     this.run.resume = r;
     if (this.onCheckpoint) this.onCheckpoint();
   }
 
   applyResume(R) {
+    if (R.chests) this.openedChests = new Set(R.chests);
     const S = this.waves;
     if (R.houses && this.village) {
       R.houses.forEach(([hp, vil, vis, ko], i) => {
@@ -1704,6 +1706,7 @@ export class Dungeon {
       if (this.enemy) this.enemy.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * WAVE_FOES.dealt, taken: 1 };
       this.minas = new MinasAct(this);
       this.minas.setupTasks(this.tasks);
+      this.placeChests('minas', MINAS.chests);
       const back = resume ? this.minas.restore(this.minasSaved) : null; // volta para onde parou na caverna
       const S = back || MINAS.start;
       this.placePlayers(S.x, 0, S.z, S.yaw);
@@ -1777,6 +1780,7 @@ export class Dungeon {
       this.swapArena(createBunker, 'Bunker');
       this.bunker = new BunkerAct(this);
       this.bunker.setupTasks(this.tasks);
+      this.placeChests('bunker', BUNKER.chests);
       this.bunker.restore(this.bunkerSaved);
       const S = BUNKER.start;
       this.placePlayers(S.x, 0, S.z, S.yaw);
@@ -1816,6 +1820,7 @@ export class Dungeon {
       this.swapArena(() => createLabirinto(M), 'Labirinto');
       this.labirinto = new LabirintoAct(this, M);
       this.labirinto.setupTasks(this.tasks);
+      this.placeChests('labirinto', labChests(M));
       const sp = this.world.arena.spawns[0];
       this.placePlayers(sp.x, 0, sp.z, Math.PI);
       for (const p of this.players) p.pos.y = 0;
@@ -1852,6 +1857,7 @@ export class Dungeon {
       this.swapArena(createCaverna, 'Caverna Central');
       this.caverna = new CavernaAct(this);
       this.caverna.setupTasks(this.tasks);
+      this.placeChests('caverna', CAVERNA.chests.map(([x, z, yaw]) => ({ x: CAVERNA.origin.x + x, z: CAVERNA.origin.z + z, yaw })));
       if (this.enemy) this.enemy.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT * WAVE_FOES.dealt, taken: 1 };
       const S = { ...CAVERNA.start, ...this.caverna.restore(this.cavernaSaved) };
       this.placePlayers(CAVERNA.origin.x + S.x, 0, CAVERNA.origin.z + S.z, S.yaw);
@@ -2513,10 +2519,25 @@ export class Dungeon {
   }
 
   // ------------------------------------------------ baús (abrem pelo botão de interagir)
+  // o desenho do baú e do frasco de cura (pve/lootModels.js): um por fase; em Santo Berço, um por parte da história
+  get lootSkin() {
+    if (this.D.chestSkin) return this.D.chestSkin;
+    return ['caverna', 'labirinto', 'bunker', 'minas'].find((k) => this[k]) || (this.farm || this.vila ? 'fazenda' : null);
+  }
+
+  // OS BAÚS FIXOS de uma parte de Santo Berço: os da parte anterior ficam para trás, e o que já foi aberto não volta no
+  // "continuar" (run.resume.chests)
+  placeChests(part, spots, luck = 0.5) {
+    for (const k of this.pickups) if (k instanceof Chest && k.dispose) k.dispose();
+    this.pickups = this.pickups.filter((k) => !(k instanceof Chest));
+    this.openedChests ||= new Set();
+    spots.forEach((s, i) => { const id = `${part}:${i}`; if (!this.openedChests.has(id)) this.spawnChest(s, luck, { fixed: true }).spotId = id; });
+  }
+
   spawnChest(s, luck = 0, o = {}) {
     const pos = new THREE.Vector3(s.x, 0, s.z);
-    resolveBody(this.world.arena, pos, 0.6);
-    const c = new Chest(this.world, { pos, yaw: Math.random() * Math.PI * 2, manual: true, luck, light: this.chestLight, skin: this.D.chestSkin || null, fadeAfter: o.fadeAfter || (this.D.waves ? this.D.waves.chestFade || 6 : 0), onOpen: (pp, ch) => this.openChest(ch) });
+    if (!o.fixed) resolveBody(this.world.arena, pos, 0.6); // (fixo: o lugar já foi medido, e nas Minas a sala pode estar fechada ainda)
+    const c = new Chest(this.world, { pos, yaw: s.yaw ?? Math.random() * Math.PI * 2, manual: true, luck, light: this.chestLight, skin: this.lootSkin, fadeAfter: o.fadeAfter || (this.D.waves ? this.D.waves.chestFade || 6 : 0), onOpen: (pp, ch) => this.openChest(ch) });
     this.pickups.push(c);
     return c;
   }
@@ -2526,6 +2547,10 @@ export class Dungeon {
   // moedas. Devolve os ícones que saem do baú (a animação em pickups.js Chest)
   openChest(c) {
     this.stats.chests++;
+    if (c.spotId) {
+      this.openedChests.add(c.spotId);
+      if (this.run.resume && !this.net) { this.run.resume.chests = [...this.openedChests]; this.world.after(0.1, () => this.onCheckpoint?.()); } // (depois do prêmio entrar na build)
+    }
     if (this.farm) this.farm.dropHay(c.pos);
     const n = chestCount(Math.random, (c.luck || 0) + (this.mods?.chestLuck || 0)); // + Baú Farto (loja da Aghata)
     // A BUILD COMEÇA VAZIA (pedido do dono, 2026-11-13): o baú só sobe habilidades que o jogador ESCOLHEU ao subir de
@@ -2716,7 +2741,7 @@ export class Dungeon {
     // no máximo 2 curas esperando no chão (v6.1.0: com a sorte alta o chão virava um tapete de poções)
     const waiting = this.pickups.filter((k) => k.alive && k.kind === 'heal').length;
     const amount = waiting < 2 ? rollHeal(this.D.id, Math.random, mult * this.diff.drop * (this.mods.dropMult || 1)) : 0;
-    if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.D.chestSkin, pos: { x: pos.x, z: pos.z }, amount }));
+    if (amount) this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.lootSkin, pos: { x: pos.x, z: pos.z }, amount }));
     this.dropLoot({ x: pos.x + 0.7, z: pos.z }, 'monster', mult * this.diff.drop);
   }
 
@@ -2857,8 +2882,9 @@ export class Dungeon {
     if (!hide) {
       let bd = Infinity;
       for (const k of this.pickups) {
-        if (!(k instanceof Chest) || k.opened) continue;
+        if (!(k instanceof Chest) || k.opened || this.caverna?.fight) continue; // (contra o Ferreiro e o Deus da Morte, sem distração)
         const d = distXZ(k.pos, p);
+        if (k.spotId && d > 16) continue; // os de Santo Berço: só de perto (o mais longe pode estar numa sala fechada)
         if (d < bd) { bd = d; chest = k.pos; }
       }
       // as CÁPSULAS DE LOOT da Torre também são loot opcional: a seta azul aponta a mais perto (pedido do dono,
@@ -3256,7 +3282,7 @@ export class Dungeon {
         this.world.fx.burst(new THREE.Vector3(o.spot.x, (o.spot.y ?? 0.6) + 0.2, o.spot.z), { count: 12, color: 0x6ad1ff, speed: 2, life: 0.5, size: 0.1, up: 1.4 });
         this.giveXp(c.amount);
       } else if (c.kind === 'heal') {
-        this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.D.chestSkin, pos: { x: p.pos.x, z: p.pos.z }, amount: c.amount }));
+        this.pickups.push(new Pickup(this.world, { kind: 'heal', skin: this.lootSkin, pos: { x: p.pos.x, z: p.pos.z }, amount: c.amount }));
       }
     }
   }

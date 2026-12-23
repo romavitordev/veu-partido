@@ -92,6 +92,25 @@ export function labMaze(rng = Math.random, difficulty = null) {
   return { m, dist, total: dist[entry.r][entry.c], entry, exit, cfg: cfg || LAB_DIFF.easy };
 }
 
+// O BAÚ do Labirinto: num beco sem saída perto do caminho do portador (até 2 células: longe disso, quem vai buscar é
+// puxado de volta — LAB.pull). O mais fundo dos que servem
+export function labChests(M) {
+  const { m, dist } = M, near = (c, r) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < m.cols && b < m.rows && !wallOn(m, wallBetween([c, r], [a, b])));
+  const route = new Set();
+  for (let at = [M.entry.c, M.entry.r]; at; at = near(...at).find(([a, b]) => dist[b][a] < dist[at[1]][at[0]])) route.add(`${at}`);
+  const ends = [];
+  for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) {
+    if (route.has(`${[c, r]}`) || near(c, r).length !== 1) continue;
+    const a = near(c, r)[0], far = route.has(`${a}`) ? 1 : near(...a).some((b) => route.has(`${b}`)) ? 2 : 9;
+    if (far < 9) ends.push({ c, r, far });
+  }
+  const E = ends.sort((a, b) => b.far - a.far || a.r - b.r || a.c - b.c)[0];
+  if (!E) return [];
+  const [oc, or] = near(E.c, E.r)[0]; // de frente para a única entrada
+  const P = cellPos(E.c, E.r, M);
+  return [{ x: P.x, z: P.z, yaw: Math.atan2(oc - E.c, or - E.r) }];
+}
+
 // todas as células alcançam a saída?
 function connected(m, exit) {
   const d = mazeDistances(m, exit.c, exit.r);

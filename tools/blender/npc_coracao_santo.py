@@ -49,7 +49,7 @@ def tentacle(j, name, P, rs, target, n=26):
     return T.build(j, flesh, target, res=0.065, smooth=2, disp=lambda p: 0.05 * (kk(p) - 0.4) + 0.05 * n3(p, 2.5), color=lambda p, _: K.lerp(G, max(0, min(1, kk(p)))))
 
 
-# os quatro que descem ao chão (= TENT em src/pve/caverna.js), a raiz aberta
+# os quatro que descem ao chão (= TENT em src/pve/caverna.js, que põe o modelo em escala HEART.k), a raiz aberta
 for i, (x, z) in enumerate(((-7.5, 5.5), (7.5, 5.5), (-8.5, -5.5), (8.5, -5.5))):
     j = joint(f'J_tent{i}', (x, 0, z), root)
     sx, sz = -x, -z

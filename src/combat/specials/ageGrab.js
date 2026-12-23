@@ -3,6 +3,7 @@ import { yawTo, distXZ, forwardFromYaw } from '../../core/util.js';
 import { applyHit } from '../damage.js';
 import { faceClose, orbit, twoShot } from '../../camera/shots.js';
 import { TELEGRAPH } from './telegraph.js';
+import { localRandom } from '../../core/localRandom.js';
 
 // ENVELHECIMENTO (Deus da Morte — o especial dele): avança, agarra o adversário PELO PESCOÇO, ergue e o envelhece.
 // O alvo muda de aparência (cabelo branco, pele acinzentada, corpo curvado) e fica fraco até o fim do round:
@@ -136,7 +137,7 @@ export function ageVictim(world, opp, sp) {
   if (body) { body.scale.set(oldScale.x, oldScale.y * 0.9, oldScale.z); body.rotation.x = oldRot + 0.18; }
   const ash = world.fx.emitter({
     rate: 6,
-    follow: () => new THREE.Vector3(opp.pos.x + (Math.random() - 0.5) * 0.6, opp.pos.y + 0.4 + Math.random() * 1.3, opp.pos.z + (Math.random() - 0.5) * 0.6),
+    follow: () => new THREE.Vector3(opp.pos.x + (localRandom() - 0.5) * 0.6, opp.pos.y + 0.4 + localRandom() * 1.3, opp.pos.z + (localRandom() - 0.5) * 0.6),
     particle: { color: 0x9a948a, kind: 'smoke', speed: 0.2, up: -0.3, spread: 0.2, life: 0.8, size: 0.14 },
   });
   opp.addBuff({
@@ -152,5 +153,5 @@ export function ageVictim(world, opp, sp) {
       if (body) { body.scale.copy(oldScale); body.rotation.x = oldRot; }
     },
   });
-  opp.notify('ENVELHECIDO ATÉ O FIM DO ROUND', true);
+  opp.notify(sp.note || 'ENVELHECIDO ATÉ O FIM DO ROUND', true);
 }

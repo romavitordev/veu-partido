@@ -230,6 +230,7 @@ export const MINAS = {
   reach: 2.8,
   lead: 6.5, // o Minerador só segue quando alguém chega a esta distância dele
   speed: 3.3,
+  chests: [{ x: O.x + 51.2, z: O.z + 22.6, yaw: -0.78 }, { x: O.x + 24.5, z: O.z + 48.5, yaw: 0.78 }, { x: O.x + 80, z: O.z + 41.5, yaw: -2.35 }], // fora do caminho: a verde, a vermelha e o fundo
 };
 
 const W = (x, z) => ({ x: O.x + x, z: O.z + z });

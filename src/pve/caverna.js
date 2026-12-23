@@ -27,15 +27,17 @@ const O = { x: 640, z: -700 }; // longe do bunker (0) e do Labirinto (320)
 export const STAGES = ['celas', 'mochila', 'raiz', 'cargas', 'ferreiro', 'deus', 'fim'];
 export const CAVERNA = {
   origin: O,
-  start: { x: 0, z: 35, yaw: Math.PI },
+  start: { x: 0, z: 31.5, yaw: Math.PI }, // (em z 35 a câmera nascia dentro das pedras da boca)
   reach: 1.7,
   exitZ: 33.5,          // (local) o portador passou daqui: longe o bastante
   bars: 1.3,            // s segurando para forçar uma grade
   plant: 1.6,           // s para prender uma carga no tentáculo
   fuse: 3,              // s do pavio da raiz
   blast: { r: 5, dmg: 0.18 },
-  wave: { every: 8, speed: 8.5, from: 2.4, to: 15, dmg: 0.09, first: 5 }, // a batida do coração que varre o chão: pule
+  wave: { every: 8, speed: 10, from: 3, to: 31, dmg: 0.09, first: 5 }, // a batida do coração que varre o chão: pule
+  chests: [[-20.5, 31.4, Math.PI], [-21.4, 18.9, -Math.PI / 2], [-38.5, 23, Math.PI / 2], [20.5, -34, -2.24]], // os becos do labirinto, a câmara da mochila e a sala do Santo
   presses: 9,           // apertos para conter o Manancial (o parceiro ao lado conta como dois)
+  mud: { drain: 0.11, slow: 0.72, life: 12 }, // POÇA: a sanidade que some por segundo; zerada, o lodo prende o passo
   hug: 0.025,           // de vida por meio segundo agarrado por ele
 };
 // quantos Zumbis de Lodo em cada emboscada, por dificuldade
@@ -45,19 +47,30 @@ export const PACKS = { easy: [1, 1, 2, 1], normal: [2, 2, 3, 2], hard: [2, 3, 4,
 // entra um pouco no vizinho: um corpo de 1 m de raio (o Deus da Morte) precisa caber na emenda
 export const RECTS = [
   [-7, 7, 22, 38], [-6, 6, 10, 26], [2.5, 12.6, 13, 17],
-  [-17, -2.5, 13.5, 16.5], [-17, -14, 13.5, 27], [-27, -14, 24, 27], [-27, -24, 10, 27], [-26.5, -18.5, 17.5, 20.5],
-  [-36, -24, 10, 13], [-30, -27, 3.5, 13], [-36, -33, 10, 25], [-22, -19, 24, 33], [-40, -30, 21, 31],
+  [-18, -2.5, 13, 17], [-18, -14, 13, 27.5], [-28, -14, 23.5, 27.5], [-28, -24, 9.5, 27.5], [-27, -20, 17, 21],
+  [-37, -24, 9.5, 13.5], [-31, -27, 3, 13.5], [-37, -33, 9.5, 25], [-22.5, -18.5, 23.5, 33], [-40, -30, 21, 31],
 ];
 export const HALL = [-2.5, 2.5, -18, 14]; // o corredor das celas, até a raiz
 export const PAST = [-2.5, 2.5, -29, -19.8]; // do outro lado dela
-export const SANTO = [[-15, 15, -46, -29], [-11, 11, -51, -24.5]];
+export const SANTO = [[-24, 24, -70, -31], [-17, 17, -77, -25]]; // 48 × 52 m (dono, 2026-12-23: "mais espaço para batalha")
 export const CELLS = [
   { id: 'vazia', s: -1, z: 5 }, { id: 'jovem', s: 1, z: 5 },
   { id: 'velho', s: -1, z: -3.5 }, { id: 'catatonico', s: 1, z: -3.5 },
   { id: 'ataque', s: -1, z: -12 }, { id: 'kenan', s: 1, z: -12 },
 ];
-export const TENT = [[-7.5, -32.5], [7.5, -32.5], [-8.5, -43.5], [8.5, -43.5]];
-export const HEART = { x: 0, z: -38 };
+// em cima de uma poça (locais). A borda desenhada treme uns 35%: conta um pouco para dentro
+export const onPuddle = (x, z, list = PUDDLES) => list.some(([px, pz, rx, rz]) => ((x - px) / rx) ** 2 + ((z - pz) / rz) ** 2 < 0.92);
+// dentro da cela ou no vão da grade (2 = o corredor menos o corpo de quem está encostado)
+export const inCell = (i, x, z) => CELLS[i].s * x > 2 && CELLS[i].s * x < 8 && Math.abs(z - CELLS[i].z) < 2.4;
+export const HEART = { x: 0, z: -50, k: 1.4 }; // k: a escala do modelo (tools/blender/npc_coracao_santo.py)
+export const TENT = [[-10.5, -42.3], [10.5, -42.3], [-11.9, -57.7], [11.9, -57.7]]; // (±7,5; +5,5) e (±8,5; −5,5) × k
+// as POÇAS DE LODO [x, z, raio x, raio z] (as mesmas de tools/blender/arena_santo_berco_caverna.py). Pisar tira SANIDADE
+export const PUDDLES = [
+  [-4.6, 30, 1.2, 0.7], [4.8, 12.2, 0.9, 0.7], [-1.7, 1, 0.6, 1.1], [1.7, -8, 0.6, 1.3], [-1.5, -16, 0.8, 1.2], [-15.4, 21, 0.9, 1.2],
+  [-21, 25.4, 1.3, 0.8], [-25.8, 15, 0.9, 1.4], [-31, 11.4, 1.5, 0.8], [-35, 18, 0.9, 1.3], [-36, 25, 1.9, 1.5], [-32.4, 29, 1.2, 1],
+  [-12.5, -33.5, 2.2, 1.5], [13.5, -35.5, 1.7, 2.3], [-20, -45, 1.8, 2.6], [20, -52, 2, 2.4], [-19.5, -61, 2.2, 1.8], [17.5, -65.5, 2.4, 1.7],
+  [-7, -72.5, 2.3, 1.5], [8, -73.5, 1.9, 1.4], [4.5, -33, 1.5, 1], [-4.5, -60.5, 1.8, 1.3],
+];
 export const BAG = { x: -35.4, z: 28.2 };
 // as emboscadas do labirinto pequeno: [onde quem joga pisa: x, z, raio], [onde brotam]
 const AMBUSH = [
@@ -72,7 +85,8 @@ const SPOTS = [ // [cor, força, alcance, x, y, z, queda]
   [0xeaf0ff, 5.5, 11, 0, 2.7, 5, 1.2], [0xeaf0ff, 5.5, 11, 0, 2.7, -3.5, 1.2], [0xeaf0ff, 5.5, 11, 0, 2.7, -12, 1.2], // as celas
   [0x98a890, 8, 14, -15.5, 2.8, 19, 1.1], [0x98a890, 8, 14, -22, 2.8, 25.5, 1.1], [0x98a890, 8, 14, -25.5, 2.8, 15, 1.1], [0x98a890, 8, 14, -34.5, 2.8, 14, 1.1], // o labirinto pequeno
   [0xa8c89a, 14, 18, -35, 2.8, 26, 1.5], // a câmara da mochila
-  [0xffa078, 17, 20, 0, 5.6, -30.5, 1.1], // recorta o coração contra o escuro
+  [0xffa078, 22, 24, 0, 6.6, -38.5, 1.1], // recorta o coração contra o escuro
+  [0xff8a60, 20, 26, -17, 5.5, -40, 1.1], [0xff8a60, 20, 26, 17, 5.5, -40, 1.1], [0xff7050, 20, 26, -17, 5.5, -62, 1.1], [0xff7050, 20, 26, 17, 5.5, -62, 1.1], // os cantos da sala
 ];
 const GLB = { id: 'santo_berco_caverna', name: 'A Caverna Central', glb: 'arenas/santo_berco_caverna.glb', sky: 0x070504, bounds: {}, lights: [] };
 export const preloadCaverna = () => preloadArena(GLB);
@@ -82,7 +96,7 @@ const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness
 
 // O CAMINHO dentro da caverna (sem tela; tests/caverna.test.js): largura em grade de 0,5 m a partir do destino
 export function pathField(rects, goal, r = 0.5) {
-  const S = 0.5, X0 = -41, Z0 = -52, W = 116, H = 184;
+  const S = 0.5, X0 = -41, Z0 = -78, W = 134, H = 236;
   const ok = new Uint8Array(W * H);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
     const x = X0 + i * S, z = Z0 + j * S;
@@ -145,11 +159,12 @@ export function createCaverna() {
     radius: 60,
     bounds: { rects: [] },
     local: [], // os mesmos retângulos em coordenadas locais (o caminho)
-    colliders: TENT.map(([x, z]) => ({ x: O.x + x, z: O.z + z, r: 0.85, h: 4 })),
+    colliders: TENT.map(([x, z]) => ({ x: O.x + x, z: O.z + z, r: 1.15, h: 5 })),
     boxes: [],
     occluders: [],
     solids: [],
-    spawns: [at(0, 35), at(1, 35)],
+    spawns: [at(0, 31.5), at(1, 31.5)],
+    camMargin: 0.1, // a câmera encosta mais na parede (camera/CameraRig.js keepInside)
     terrain: null, movement: null, throwables: null, fireZones: [], dressing: null,
     pulse: 0, // 1 = o coração acabou de bater (CavernaAct manda)
     open: { cells: new Set(), wall: false },
@@ -184,7 +199,7 @@ export function createCaverna() {
     blocksPoint(p, r = 0) { return blocksPointGeneric(arena, p, r); },
     clampCamera(p) {
       if (!inBounds(arena, p.x, p.z, 0.3)) resolveBody({ bounds: arena.bounds, colliders: [], boxes: [], radius: 60 }, p, 0.3);
-      p.y = Math.max(0.5, Math.min(p.z < O.z - 24 ? 6.4 : p.z > O.z + 22 && p.x > O.x - 8 ? 3.6 : 2.75, p.y));
+      p.y = Math.max(0.5, Math.min(p.z < O.z - 26 ? 9 : p.z > O.z + 22 && p.x > O.x - 8 ? 3.6 : 2.75, p.y));
     },
     dispose(scene) {
       if (!arena.group) return;
@@ -240,8 +255,8 @@ function lodoBump() {
 }
 function wetLodo(m) {
   m.color.setHex(0x1c1f26);
-  m.roughness = 0.4;
-  m.metalness = 0.15;
+  m.roughness = 0.58; // (0,4 estourava de branco com a lanterna a 1 m: nos túneis a parede era um clarão)
+  m.metalness = 0.05;
   m.bumpMap = lodoBump();
   m.bumpMap.repeat.set(0.22, 0.22);
   m.bumpScale = 2.2;
@@ -306,12 +321,13 @@ function buildCave(g, arena) {
   const H = buildNpcModel('coracao_santo', { outline: 0, noOutline: [] });
   if (H) {
     H.root.position.set(HEART.x, 0, HEART.z);
+    H.root.scale.setScalar(HEART.k);
     g.add(H.root);
     arena.heart = H.root;
     arena.muscle = H.joint('heart');
     arena.veins = [...new Set(H.meshes.filter((m) => /glow/.test(m.material.name)).map((m) => m.material))];
   }
-  const sp = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshBasicMaterial({ map: spiralFloor(), transparent: true, opacity: 0.8, depthWrite: false }));
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(34, 34), new THREE.MeshBasicMaterial({ map: spiralFloor(), transparent: true, opacity: 0.8, depthWrite: false }));
   sp.rotation.x = -Math.PI / 2;
   sp.position.set(HEART.x, 0.055, HEART.z);
   sp.renderOrder = 1;
@@ -330,7 +346,7 @@ function buildCave(g, arena) {
     });
   };
   arena.light(0, 34);
-  arena.red = point(0xff3a20, 60, 34, HEART.x, 2.4, HEART.z, 1.25);
+  arena.red = point(0xff3a20, 60, 46, HEART.x, 3.2, HEART.z, 1.25);
   arena.lamp = point(0xffd2a0, 3, 17, 0, 2.9, 34, 0.6); // a lanterna do grupo: anda com quem joga
   g.add(new THREE.AmbientLight(0x8a7c74, 0.9));
   g.add(new THREE.HemisphereLight(0xb8aca4, 0x2a1e18, 0.9));
@@ -341,7 +357,7 @@ function buildCave(g, arena) {
     const p = arena.pulse;
     if (arena.muscle) arena.muscle.scale.set(1 + p * 0.09, 1 + p * 0.06, 1 + p * 0.09);
     for (const m of arena.veins || []) m.emissiveIntensity = 0.7 + p * 2.6;
-    arena.red.intensity = 46 + p * 60;
+    arena.red.intensity = 70 + p * 80;
     sp.material.opacity = 0.62 + p * 0.38;
     for (const B of arena.bars) {
       B.open += (B.goal - B.open) * Math.min(1, dt * 6);
@@ -407,6 +423,7 @@ export class CavernaAct {
     this.charges = new Set();
     this.sprung = new Set(); // as emboscadas que já saíram
     this.beatT = 1;
+    this.mud = []; // as poças que os chefes deixam (somem sozinhas)
     this.fields = new Map();
     this.fight = null;
     this.guide = null; // o corpo do chefe da vez (as cenas de minasFights.js MinasCutscene o animam)
@@ -419,7 +436,7 @@ export class CavernaAct {
     if (this.bag) { this.bag.position.copy(at(BAG.x, BAG.z, 0.86)); this.bag.rotation.set(-0.5, 2.2, 0); this.w.scene.add(this.bag); }
     this.bagItem = this.hold(at(BAG.x + 1.4, BAG.z - 1.1), tb('Segure: puxar a mochila do lodo'), 1.2, () => this.takeBag());
     this.rootItem = this.hold(at(0, -16.9), tb('Segure: prender a dinamite na raiz'), CAVERNA.plant, () => this.blowRoot());
-    this.tentItems = TENT.map(([x, z], i) => this.hold(at(x + (x < 0 ? 1.5 : -1.5), z + (z > -38 ? -0.4 : 0.4)), tb('Segure: prender a carga no tentáculo'), CAVERNA.plant, () => this.plant(i)));
+    this.tentItems = TENT.map(([x, z], i) => this.hold(at(x + (x < 0 ? 1.75 : -1.75), z + (z > HEART.z ? -0.5 : 0.5)), tb('Segure: prender a carga no tentáculo'), CAVERNA.plant, () => this.plant(i)));
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.5, 24), new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.7, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2;
     this.mark = ring;
@@ -428,7 +445,7 @@ export class CavernaAct {
     this.dropCeiling(true);
   }
 
-  dropCeiling(on) { this.w.camCeiling = on ? 7 : null; } // o limite de verdade é o clampCamera de cada zona
+  dropCeiling(on) { this.w.camCeiling = on ? 9.5 : null; } // o limite de verdade é o clampCamera de cada zona
 
   piece(id) { const m = buildNpcModel(id, { outline: 0.006 }); return m ? m.root : null; }
 
@@ -543,7 +560,7 @@ export class CavernaAct {
     if (n >= 2) this.wearBag();
     if (n >= 3) this.openRoot();
     this.setStage(S.stage || 'celas', true);
-    if (n >= 4) return { x: 0, z: -27, yaw: Math.PI, after: () => (S.stage === 'ferreiro' ? this.startFerreiro() : this.startDeus(true)) };
+    if (n >= 4) return { x: 0, z: -30, yaw: Math.PI, after: () => (S.stage === 'ferreiro' ? this.startFerreiro() : this.startDeus(true)) };
     if (n >= 3) return { x: 0, z: -22, yaw: Math.PI };
     return n >= 1 ? { x: 0, z: -9, yaw: n === 1 ? 0 : Math.PI } : null;
   }
@@ -654,12 +671,7 @@ export class CavernaAct {
         P.moving = null;
         P.play = 'fear';
         P.yaw = Math.atan2(-P.c.s, 0);
-        const i = CELLS.indexOf(P.c);
-        this.A.bars[i].goal = 0; // a grade volta a fechar com ele dentro, vivo
-        this.w.audio.play('axeHit', { volume: 0.5, pitch: 0.6 });
-        this.A.open.cells.delete(i);
-        this.A.area();
-        for (const q of this.d.players) resolveBody(this.A, q.pos, q.radius || 0.45);
+        this.closing = CELLS.indexOf(P.c);
       }
       if (P.play && P.play !== P.clip) { P.clip = P.play; P.anim.play(P.play, { blend: 0.15, restart: true }); }
       P.anim.update(dt);
@@ -667,6 +679,19 @@ export class CavernaAct {
       P.rig.root.rotation.y = P.yaw;
     }
     if (this.hug) this.stepHug(dt);
+    this.closeCell();
+  }
+
+  // a grade volta a fechar com ele dentro, vivo, mas só depois que TODOS saíram (dono, 2026-12-23: "quando eu contive o
+  // manancial fiquei preso na cela com ele"). O caixão e quem está caído também seguram a grade aberta
+  closeCell() {
+    const i = this.closing;
+    if (i === undefined || [...this.d.players, this.d.thiago, this.kenan].some((q) => q && inCell(i, q.pos.x - O.x, q.pos.z - O.z))) return;
+    this.closing = undefined;
+    this.A.bars[i].goal = 0;
+    this.w.audio.play('axeHit', { volume: 0.5, pitch: 0.6 });
+    this.A.open.cells.delete(i);
+    this.A.area();
   }
 
   // AGARROU: quem está preso aperta golpe e pulo; o parceiro ao lado ajuda em dobro. Ninguém morre
@@ -805,7 +830,7 @@ export class CavernaAct {
   putCharge(i) {
     this.charges.add(i);
     const [x, z] = TENT[i];
-    this.stick(at(x + (x < 0 ? 0.62 : -0.62), z, 1.25));
+    this.stick(at(x + (x < 0 ? 0.85 : -0.85), z, 1.3));
   }
   plant(i) {
     this.putCharge(i);
@@ -816,15 +841,55 @@ export class CavernaAct {
     if (this.charges.size === TENT.length) { this.endWave(); this.setStage('ferreiro'); this.w.after(1.2, () => this.startFerreiro()); return; }
     this.d.checkpoint('caverna');
     this.d.waveObjective();
-    if (this.charges.size === 2) this.pack(0, [[-3, -30], [3, -46], [3, -30]]);
-    if (this.charges.size === 3) this.pack(1, [[-3, -46], [4, -31], [0, -48]]);
+    if (this.charges.size === 2) this.pack(0, [[-5, -36], [6, -63], [6, -36]]);
+    if (this.charges.size === 3) this.pack(1, [[-7, -63], [8, -37], [0, -66]]);
+  }
+
+  // ------------------------------------------------------------------ O LODO NO CHÃO
+  // pisar tira SANIDADE (dono, 2026-12-23; cânone: encostar no lodo hipnotiza). No ar não conta. Sem sanidade, o passo pesa
+  splat(x, z, r = 1.7, life = CAVERNA.mud.life) {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 26).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x15171d, roughness: 0.4, metalness: 0.1 }));
+    m.position.set(x, 0.05, z);
+    m.scale.setScalar(0.01);
+    this.group.add(m);
+    this.mud.push({ x, z, r, life, t: 0, m });
+    if (this.mud.length > 14) this.mud[0].life = Math.min(this.mud[0].life, this.mud[0].t + 0.4);
+  }
+  dropMud(M) { this.group.remove(M.m); M.m.geometry.dispose(); M.m.material.dispose(); this.mud.splice(this.mud.indexOf(M), 1); }
+  updateMud(dt) {
+    for (const M of [...this.mud]) {
+      M.t += dt;
+      const k = Math.min(1, M.t / 0.35, Math.max(0.01, (M.life - M.t) / 0.6));
+      M.m.scale.set(M.r * k, 1, M.r * 0.9 * k);
+      if (M.t >= M.life) this.dropMud(M);
+    }
+    const X = CAVERNA.mud;
+    for (const p of this.d.players) {
+      const S = (p.mudS ||= { t: 0, buff: null });
+      const wet = p.state !== 'ko' && !p.coffin && p.state !== 'grabbed' && p.pos.y < 0.15
+        && (onPuddle(p.pos.x - O.x, p.pos.z - O.z) || this.mud.some((M) => M.t > 0.3 && Math.hypot(p.pos.x - M.x, (p.pos.z - M.z) / 0.9) < M.r * 0.95));
+      if (!wet) { if (S.buff) { S.buff.time = 0; S.buff = null; } S.t = Math.max(0, S.t - dt); continue; }
+      p.drainEnergy(p.maxEnergy * X.drain * dt);
+      if (p.energy <= 0 && !S.buff && !(p.def.passives || []).some((q) => q.type === 'noSanity')) { S.buff = { type: 'cavernaLodo', name: tb('PRESO NO LODO'), time: 999, duration: 999, speedMult: X.slow }; p.addBuff(S.buff); }
+      S.t -= dt;
+      if (S.t > 0) continue;
+      S.t = 1.1;
+      this.w.audio.play('drain', { volume: 0.35, pitch: 1.25 });
+      this.w.fx.burst(new THREE.Vector3(p.pos.x, 0.15, p.pos.z), { count: 14, color: 0x101216, speed: 1.3, up: 1.6, life: 0.7, size: 0.13, gravity: 3 });
+      this.w.fx.burst(p.chestPos(), { count: 8, color: 0xb48aff, speed: 0.7, up: 1.2, life: 0.6, size: 0.12 });
+      this.d.popup(this.d.players.indexOf(p), tb('O LODO TIRA SANIDADE'), '#b48aff');
+    }
   }
 
   // A BATIDA que varre o chão: um anel sai de baixo do coração; quem está no ar passa por cima
   updateWave(dt) {
-    if (this.stage !== 'cargas' || !this.seenHeart) return;
+    // na luta também (dono, 2026-12-23: "coração deve continuar soltando aquelas pulsações mesmo no meio da batalha")
+    const fight = !!this.fight?.boss && !this.fight.calm;
+    if (!fight && (this.stage !== 'cargas' || !this.seenHeart)) { this.endWave(); return; }
     const X = CAVERNA.wave;
-    this.waveT = (this.waveT ?? X.first) - dt;
+    const was = this.waveT ?? X.first;
+    this.waveT = was - dt;
+    if (was > 0.9 && this.waveT <= 0.9) { this.A.pulse = 0.85; this.w.audio.play('heartbeat', { volume: 0.9, pitch: 0.6 }); } // o músculo incha antes
     if (!this.pulseRing && this.waveT <= 0) {
       this.waveT = X.every;
       const m = new THREE.Mesh(new THREE.RingGeometry(0.93, 1, 72), new THREE.MeshBasicMaterial({ color: 0xff3018, transparent: true, opacity: 0.85, depthWrite: false, side: THREE.DoubleSide }));
@@ -911,7 +976,7 @@ export class CavernaAct {
     if (d.phase === 'dead') return;
     // o coração bate a fase inteira: mais alto e mais depressa perto dele
     const lead = d.eye().p.pos; // só luz e som: cada computador usa o seu jogador
-    const far = Math.min(1, Math.hypot(lead.x - O.x - HEART.x, lead.z - O.z - HEART.z) / 75);
+    const far = Math.min(1, Math.hypot(lead.x - O.x - HEART.x, lead.z - O.z - HEART.z) / 88);
     this.beatT -= dt;
     if (this.beatT <= 0) {
       this.beatT = (this.stage === 'fim' ? 0.55 : 0.85) + far * 0.9;
@@ -926,12 +991,13 @@ export class CavernaAct {
     this.updateAmbush();
     this.updateFuse(dt);
     this.updateWave(dt);
+    this.updateMud(dt);
     if (this.fight) this.fight.update(dt);
     // as cenas de chegar a cada lugar
     const walk = d.players.filter((p) => p.state !== 'ko').map((p) => p.pos.z - O.z); // qualquer um dos dois abre a cena
     const free = !d.dialogue && !d.sceneQ && !d.partSwap && !this.hug && !this.fight;
     if (free && this.stage === 'celas' && !this.seenCells && walk.some((z) => z < 11)) { this.seenCells = true; if (!this.opened.size) d.playSceneById('santo_berco_caverna_celas', () => this.say('kenan', tb('Ei! Aqui no fundo! Última porta à direita! Quem tem juízo vira as costas e vai embora!'), 6)); }
-    if (free && this.stage === 'cargas' && !this.seenHeart && walk.some((z) => z < -23.5) && !this.fighting()) {
+    if (free && this.stage === 'cargas' && !this.seenHeart && walk.some((z) => z < -27.5) && !this.fighting()) {
       this.seenHeart = true;
       if (!this.charges.size) d.playSceneById('santo_berco_caverna_coracao', () => this.hint('Quando o anel vermelho vier pelo chão, pule por cima', 7));
     }
@@ -948,6 +1014,7 @@ export class CavernaAct {
     this.fallen?.dispose();
     this.fight?.dispose?.();
     this.endWave();
+    for (const p of this.d.players) if (p.mudS?.buff) { p.mudS.buff.time = 0; p.mudS = null; }
     if (this.hug) this.hug.buff.time = 0;
     for (const P of this.folk) if (P?.rig) this.w.scene.remove(P.rig.root);
     this.kenan?.dispose();

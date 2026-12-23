@@ -347,6 +347,18 @@ escolher o ARCO jogável (o confronto) e contar o resto em cenas.
   que varre o chão (pular), a raiz que fecha o corredor, conter o fugitivo sem machucar (golpe + pulo), os outros quatro
   moradores das celas e todas as falas. O que vem depois na história: a volta pela floresta (as falas do fim já apontam para ela).
 
+- **As lutas da Caverna (v7.14.0; pedido do dono, golpes e números PROPOSTA):**
+  - **Lodo:** a poça tira 11% da sanidade por segundo; zerada, prende o passo.
+  - **Ferreiro:** sobrevida de 45% da vida (a armadura). Fechado, só passa 55% do golpe; na brecha, 150%. A investida que
+    bate num tentáculo racha as placas. Na metade da vida ele implora, e o lodo costura outra armadura (30%), que tira
+    sanidade de quem bate de perto.
+  - **Deus da Morte:** duas formas, cada uma até 35% da vida ou 80 s; depois, a cena do Kenan e o detonador. Agarrão = botões na
+    hora (4 acertos); falhar envelhece (dano 70%, passo 78%, 24 s no normal). Tempo Parado: 4 s para chegar atrás de um tentáculo.
+    Entre as formas aparece um frasco de cura por pessoa.
+  - **Fuga:** com um jogador levando o Símbolo, ele surge na frente e dá o bote; no solo, o Thiago solta uma vez. A segunda
+    pegada é o final do sacrifício.
+  - **Baús:** 4 na Caverna, em lugares fixos (`CAVERNA.chests`); o que foi aberto não volta no "continuar".
+
 ## 4. Fluxograma oficial (só decisões confirmadas)
 
 ```

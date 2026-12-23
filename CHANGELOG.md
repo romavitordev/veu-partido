@@ -1,5 +1,17 @@
 # Changelog
 
+## v7.14.0 — O Tempo Parado
+
+- **O DEUS DA MORTE:** Uma luta só dele. Mãos saem do chão, correntes varrem a sala, cópias atacam em sequência e, quando ele para o tempo, só atrás dos tentáculos do coração é seguro.
+- **ELE TE ENVELHECE:** Fuja do agarrão ou acerte os botões na hora. Quem falha fica velho: cabelo branco, mais lento e mais fraco.
+- **SEM VITÓRIA FÁCIL:** Golpes não matam o Deus da Morte: ele se refaz e volta pior. Só as bombas e um sacrifício acabam com ele. Na fuga, ele surge na sua frente.
+- **O FERREIRO:** Ganhou uma armadura com barra de sobrevida e golpes próprios: o talho que prende a espada, a investida e o salto. Faça-o bater nos tentáculos para rachar as placas.
+- **SALA DO CORAÇÃO:** Ficou maior, e o coração continua pulsando durante as lutas. Pule os anéis vermelhos.
+- **LODO:** Pisar nas poças da Caverna tira sanidade. Sem sanidade, o lodo prende o passo.
+- **BAÚS E POÇÕES:** A Fazenda, as Minas, o Bunker, o Labirinto e a Caverna têm baús e frascos de cura com visual próprio. Agora há baús escondidos nas quatro últimas.
+- **CORREÇÕES:** A câmera não entra mais na parede no começo da Caverna e nos túneis, e a cela do Manancial não fecha com você dentro.
+
+
 ## v7.13.1 — Lado a Lado
 
 - **COOP ONLINE EM SINCRONIA:** Som, efeitos e idioma diferentes em cada computador podiam separar as duas partidas. Corrigido.
