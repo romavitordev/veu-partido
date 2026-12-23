@@ -367,7 +367,10 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
 - [ ] **1ªs versões da v7.9.0, a polir**: Liz de Iniciação (`char_liz_iniciacao.py`) e Liz de Desconjuração (`char_liz_desconjuracao.py`).
 - [x] (v7.10.0) **Estrangeiro** e os mobs do **Sertão** (Araras, Felinos e os Infernais) e de **Santo Berço** (Nidere, Cavalo, Toupeira, Cobra de
   Lodo, Vulto, Labra, Morcegosa, Succ) refeitos pelas artes e miniaturas oficiais.
-- [ ] **1ªs versões da v7.7.0, a polir**: Cobra de Tinta e a Mansão.
+- [ ] ⭐ **PRÓXIMA ATUALIZAÇÃO: os bichos de Tipora** (dono, 2026-12-23): refazer olhando as artes oficiais, como os do Sertão e de
+  Santo Berço na v7.10.0: Zumbi de Tinta (`npc_zumbi_tinta.py`), Javali (`npc_javali_tinta.py`), Cão (`npc_cao_tinta.py`) e Cobra de
+  Tinta (`npc_cobra_tinta.py`). Peças comuns prontas em `npc_fera_lib.py`; conferir na fase com `dev/mobSheet.js`.
+- [ ] **1ªs versões da v7.7.0, a polir**: a Mansão.
 - [ ] **Minerador em fúria** (`char_minerador_furia.py`, 2026-12-22): a wiki e as artes não mostram um corpo diferente; a
   versão é o mesmo Minerador maior, com veias vermelhas acesas, o cristal do capacete vermelho-sangue, o caco no olho
   direito e a picareta suja. O rosto quase não aparece (elmo + barba): o caco do olho pode crescer; veias mais fortes.
