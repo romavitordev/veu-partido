@@ -4,6 +4,21 @@
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
+## Próximos pedidos (dono, 2026-12-23)
+
+- [ ] **EM ANDAMENTO, Deus da Morte (código feito, não lançado)**: fraqueza (`DEUS.weak`), cena dos lodos (`pve/lodoRasteja.js`), tela infectada
+      (`pve/lodoScreen.js`), vida preta pingando, vista branca do portador (`pve/carrierSight.js`), Kenan falha, bomba no portador (`DEUS.bomb`).
+      FALTA: traduzir os textos novos (chaves `sb3.`, 13 idiomas) e gerar as vozes (`node tools/voices.mjs`), por isso 3 testes do `npm test` falham;
+      jogar os três finais sozinho e em dupla (`src/dev/coop.js` `cave`, criar `end: 'bomba'`), ver a tela dividida e os números da luta;
+      atualizar `docs/SANTO-BERCO-FASE.md`. Fotos: `src/dev/deusMorte.js`.
+- [ ] **Kenan e a Equipe Kelvin no modo de luta**: Kenan Thomas e outros membros da Equipe Kelvin viram personagens jogáveis. O Kenan já tem modelo de
+      NPC (`char_kenan.py`, 1ª versão, a polir). Antes: ler a wiki de cada membro e ver 3–4 artes oficiais; os membros e os kits ainda estão por levantar.
+- [ ] **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
+- [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (fase futura). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
+- [ ] **Melhorar o modelo do Deus da Morte** (dono: a cena ficou muito boa, falta só o modelo). Ver as artes oficiais antes de refazer.
+- [x] (feito, ainda não lançado) **A fase "Santo Berço" agora se chama "O Segredo na Floresta"** no cartão, nos menus, nas conquistas e no Sobre. Santo Berço segue
+      como nome do LUGAR (a vila, a arena de luta e a equipe).
+
 ## Lançado na v7.15.0 e o que ficou (pedido do dono, 2026-12-23)
 
 - [x] (v7.15.0) **Ferreiro e Deus da Morte mais justos no Super Difícil**: Thiago e Kenan levantam quem caiu no coop e jogam frascos de cura que
@@ -18,9 +33,13 @@
       `src/dev/avisosIdioma.js` joga as fases num idioma e mostra o que sobrou em português e o que estoura a tela.
 - [x] 🐞 (v7.15.1) **"Voltar à vida?" não abria jogando sozinho**: erro que saiu na v7.15.0 (`tl` sem import em `pve/Dungeon.js`).
       `tests/nomes-sem-import.test.js` agora acusa qualquer nome usado sem importar.
-- [ ] **Falas dos poderes de cada personagem ainda em português** (jogo inteiro, não só o Outro Lado): umas 400 linhas curtas de `src/combat`
-      (`abilities.js`, `chaos.js`, `hostAbilities.js`, `ordoCalamitas.js`, `*Powers.js`, `teamSpecials`…), a Esfinge (enigma) e a Marionete.
-      Os NOMES dos poderes ficam em português de propósito.
+- [x] (feito, ainda não lançado) **Falas dos poderes nos 13 idiomas**: ~800 linhas (`av.567` em diante) — avisos, gritos (`shout`), frases dos
+      especiais, falas dos especiais em equipe, elementos e a roleta do Anfitrião; os 52 enigmas da Esfinge em `src/i18n/riddles.js`
+      (trocadilho que só existe em português virou outro enigma). Os NOMES dos poderes ficam em português de propósito.
+      Conferir: `node tools/i18n-poderes.mjs` (está no `npm test`) e `src/dev/poderesIdioma.js` (CPU × CPU no idioma).
+      O cartaz grande (`HUD.callout`) encolhe a letra até caber. 🐞 De quebra: Alvira/Velisar pediam a animação `stun`, que não existe.
+- [ ] **Ainda em português em todas as línguas**: as falas do narrador no Palco do Anfitrião (`config/palcoLines.js`), a frase de
+      apresentação e a descrição dos personagens na seleção, a lista de golpes e os diálogos de entrada/vitória (`config/dialogues.js`).
 
 ## Lançado na v7.14.0 e o que ficou (Caverna Central, dono, 2026-12-23)
 
@@ -76,7 +95,7 @@
 - [x] (v7.9.0) **Versões da Liz** (dono, 2026-12-22): Iniciação (jaleco) e Desconjuração (mais velha, de casaco), cada uma com o seu
   kit, especial, falas e transformação (`liz_iniciacao.js`, `liz_desconjuracao.js`, `specials/lizVersoes.js`). PROPOSTA: usar a
   Faca Sanguinária em luta (na série ela não chega a ser usada).
-- [ ] **Versões por temporada, os outros**: Arthur, Joui e Kaiser mais novos (o especial da Equipe E usa a aparência de agora), e outros.
+- [ ] **Versões por temporada, os outros** (ver "Próximos pedidos"): Arthur, Joui e Kaiser mais novos (o especial da Equipe E usa a aparência de agora), e outros.
 - [ ] Voz gravada para as falas das duas Liz e da Equipe E (hoje só texto).
 - [x] (v7.7.0) Mansão, Ferraria e Taverna refeitas; Tipora e Sertão seguem na lista da v7.7.0. A Escola e Samhain estão bons.
 - [ ] Testar com gente: dois controles de verdade e online entre dois computadores (a luta do Minerador foi até o fim por roteiro,

@@ -1,5 +1,7 @@
 // Textos da INTERFACE (menus, HUD, pausa, online). Os 13 arquivos têm exatamente as mesmas chaves (teste em
 // tests/). Conteúdo dos personagens, falas e novidades continuam em português.
+import { RIDDLES } from '../config/riddles.js';
+import { RIDDLES_I18N } from './riddles.js';
 import ptBR from './locales/pt-BR.js';
 import ptPT from './locales/pt-PT.js';
 import en from './locales/en.js';
@@ -170,6 +172,11 @@ function hudText(text, miss) {
     const k = upperIndex.get(text);
     if (k) return t(k).toLocaleUpperCase(currentLang);
   }
+  // "CHOQUE!" é o mesmo texto de "CHOQUE" com ponto de exclamação: cada língua põe o seu
+  if (/[^!]!$/.test(text)) {
+    const base = text.slice(0, -1), lost = [], s = hudText(base, lost);
+    if (!lost.length && s !== base) return currentLang === 'es' ? `¡${s}!` : currentLang === 'ja' || currentLang === 'zh' ? `${s}！` : currentLang === 'fr' ? `${s} !` : `${s}!`;
+  }
   for (const r of hudRules) {
     const m = r.re.exec(text);
     if (m) return t(r.key, Object.fromEntries(r.names.map((n, i) => [n, hudText(m[i + 1], miss)])));
@@ -181,6 +188,12 @@ function hudText(text, miss) {
   if (m) return `${hudText(m[1], miss)}: ${hudText(m[2], miss)}`;
   if (miss) miss.push(text);
   return text;
+}
+// O enigma da Esfinge na língua de quem lê: devolve a função que troca cada texto (pergunta ou resposta) daquele enigma.
+export function tRiddle(idx) {
+  const line = RIDDLES_I18N[currentLang]?.[idx], R = RIDDLES[idx];
+  const pt = R ? [R.q, R.a, ...R.w] : [];
+  return (text) => (line && line[pt.indexOf(text)]) || text;
 }
 export function tHud(text, miss = null) {
   if (currentLang === DEFAULT_LANG || typeof text !== 'string' || !text) return text;

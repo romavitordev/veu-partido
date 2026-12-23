@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { t, setLanguage, getLanguage, initLanguage, SUPPORTED_LANGUAGES } from '../src/i18n/index.js';
+import { t, setLanguage, getLanguage, initLanguage, SUPPORTED_LANGUAGES, LOCALES } from '../src/i18n/index.js';
 
 test('i18n supports all 13 priority languages defined in TODO', () => {
   const ids = SUPPORTED_LANGUAGES.map((l) => l.id);
@@ -94,4 +94,34 @@ test('i18n: every notice, hint and tip inside the Other Side phases is translate
   assert.equal(tHud('RARA · NOVO ACHADO: RESSURREIÇÃO'), 'RARE · NEW FIND: RESURRECTION'); // o nome vem em maiúsculas
   setLanguage('pt-BR');
   assert.equal(tHud('ONDA 3: OS VULTOS'), 'ONDA 3: OS VULTOS');
+});
+
+test('i18n: what the powers say and show in a fight is translated; power names stay in Portuguese', async () => {
+  const { poderesMissing } = await import('../tools/i18n-poderes.mjs');
+  const { tHud } = await import('../src/i18n/index.js');
+  assert.deepEqual(poderesMissing(), [], 'fala de poder sem chave av. (node tools/i18n-poderes.mjs)');
+  setLanguage('en');
+  assert.equal(tHud('MARIONETE!'), 'MARIONETTE!');
+  assert.equal(tHud('Orpheu, agora!'), 'Orpheu, now!');
+  assert.equal(tHud('TRANSCENDÊNCIA'), 'TRANSCENDÊNCIA');
+  setLanguage('es');
+  assert.equal(tHud('MARIONETE!'), '¡MARIONETA!');
+  setLanguage('pt-BR');
+  assert.equal(tHud('MARIONETE!'), 'MARIONETE!');
+});
+
+test('i18n: every Sphinx riddle exists in every language, with 4 different answers', async () => {
+  const { RIDDLES } = await import('../src/config/riddles.js');
+  const { RIDDLES_I18N } = await import('../src/i18n/riddles.js');
+  const { tRiddle } = await import('../src/i18n/index.js');
+  for (const lang of Object.keys(LOCALES).filter((l) => !l.startsWith('pt'))) {
+    assert.equal(RIDDLES_I18N[lang]?.length, RIDDLES.length, lang);
+    RIDDLES_I18N[lang].forEach((r, i) => assert.ok(r.length === 5 && r.every(Boolean) && new Set(r.slice(1)).size === 4, `${lang} ${i}`));
+  }
+  RIDDLES.forEach((R, i) => assert.equal(new Set([R.a, ...R.w]).size, 4, `pt ${i}`));
+  setLanguage('en');
+  const said = tRiddle(3), R = RIDDLES[3];
+  assert.deepEqual([R.q, R.a, ...R.w].map(said), RIDDLES_I18N.en[3]);
+  setLanguage('pt-BR');
+  assert.equal(tRiddle(3)(R.q), R.q);
 });

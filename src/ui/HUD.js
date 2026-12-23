@@ -1,7 +1,7 @@
 import { localRandom } from '../core/localRandom.js';
 import { COMBAT } from '../config/combat.js';
 import { actionLabel } from './labels.js';
-import { t, tHud } from '../i18n/index.js';
+import { t, tHud, tRiddle } from '../i18n/index.js';
 import { SETTINGS } from '../config/settings.js';
 import { ELEMENTS } from '../config/elements.js';
 import { hasPassive } from '../combat/passives.js';
@@ -123,7 +123,7 @@ export class HUD {
       abil.push({ key: 'dodge', action: 'dodge', name: def.dodge?.name || t('remap.a.dodge'), cost: 0 });
       p.style.setProperty('--c', def.color);
       p.innerHTML = `
-        <div class="name"><span class="tag">${this.names && this.names[i] ? escapeHtml(this.names[i]) : `P${i + 1}`}</span><span>${def.name}</span>${ELEMENTS[def.element] ? `<span class="el" style="color:${ELEMENTS[def.element].color}">${ELEMENTS[def.element].name}</span>` : ''}</div>
+        <div class="name"><span class="tag">${this.names && this.names[i] ? escapeHtml(this.names[i]) : `P${i + 1}`}</span><span>${def.name}</span>${ELEMENTS[def.element] ? `<span class="el" style="color:${ELEMENTS[def.element].color}">${tHud(ELEMENTS[def.element].name)}</span>` : ''}</div>
         <div class="bar health"><div class="trail"></div><div class="fill"></div><div class="fx"></div></div>
         <div class="bar energy" title="Sanidade (PE): gasta em rituais, habilidades e especial"><div class="fill"></div><div class="mark" style="left:${(f.specialCost() / f.maxEnergy) * 100}%"></div></div>
         <div class="bar guard" title="Resistência da defesa"><div class="fill"></div></div>
@@ -199,7 +199,8 @@ export class HUD {
           lbl.className = 'bar-lbl';
           e.hp.appendChild(lbl);
         }
-        if (lbl.textContent !== bar.label) lbl.textContent = bar.label;
+        const barText = tHud(bar.label);
+        if (lbl.textContent !== barText) lbl.textContent = barText;
       } else {
         const lbl = e.hp.querySelector('.bar-lbl');
         if (lbl) lbl.remove();
@@ -307,8 +308,8 @@ export class HUD {
         if (dyn && el._dyn !== dyn) {
           el._dyn = dyn;
           const n = el.querySelector('.n');
-          n.textContent = dyn;
-          n.classList.toggle('long', isLongName(dyn));
+          n.textContent = tHud(dyn);
+          n.classList.toggle('long', isLongName(n.textContent));
         }
         const cd = f.cooldowns[a.key] || 0;
         const max = f.cooldownMax[a.key] || 1;
@@ -341,6 +342,9 @@ export class HUD {
     this.npcBar.classList.toggle('sig', !!(mar && mar.barStyle === 'signal'));
     this.npcBar.classList.toggle('lost', !!(mar && mar.barLost));
     this.npcBar.classList.toggle('blood', !!(mar && mar.barStyle === 'blood')); // o Quibungo (Sertão): a barra de sangue
+    const lodo = !!(mar && mar.barStyle === 'lodo'); // o Deus da Morte: a vida preta, pingando
+    this.npcBar.classList.toggle('lodo', lodo);
+    if (lodo && !this.npcBar.querySelector('.pingo')) this.npcBar.querySelector('.fill').innerHTML = Array.from({ length: 11 }, (_, i) => `<i class="pingo" style="left:${(3 + i * 9.3 + (i % 3) * 1.4).toFixed(1)}%;--w:${4 + (i * 5) % 6}px;--h:${10 + (i * 7) % 15}px;--s:${(2.4 + (i * 0.53) % 1.7).toFixed(2)}s;--d:-${((i * 0.77) % 3).toFixed(2)}s"></i>`).join('');
     if (mar) {
       // barOwner '' = só o nome (os chefes de fase, como o Quibungo: não são invocação de ninguém)
       const own = mar.barOwner === '' ? '' : tHud(mar.barOwner) || mar.owner.def.name;
@@ -419,7 +423,7 @@ export class HUD {
     text.style.borderColor = s.color;
     el.classList.toggle('right', s.side === 1);
     this.subtitleState = {
-      words: s.text.trim().split(/\s+/).filter(Boolean),
+      words: tHud(s.text).trim().split(/\s+/).filter(Boolean),
       elapsed: 0,
       shown: 0,
       // hold: segundos que a frase fica inteira na tela antes de sumir sozinha (sem hold, quem chamou é que limpa)
@@ -499,7 +503,14 @@ export class HUD {
     el.textContent = text;
     el.style.color = color;
     el.classList.remove('show');
-    void el.offsetWidth;
+    // aviso longo (outra língua ou tela estreita): a letra encolhe até caber, em vez de sair pelas bordas
+    el.style.fontSize = '';
+    for (let k = 0; k < 5; k++) {
+      const w = el.clientWidth / el.scrollWidth, h = (innerHeight * 0.5) / el.offsetHeight;
+      if (w > 0.99 && h >= 1) break;
+      const px = parseFloat(getComputedStyle(el).fontSize);
+      el.style.fontSize = `${Math.max(13, Math.floor(px * Math.min(w * 0.97, Math.sqrt(h), 0.97)))}px`;
+    }
     el.classList.add('show');
   }
 
@@ -604,8 +615,9 @@ export class HUD {
     if (!r) return;
     const inp = r.victim.input || {};
     const src = inp.source === 'cpu' ? 'gamepad' : inp.source;
-    el.querySelector('small').textContent = `${r.sphinx.name} · ${r.victim.def.name} RESPONDE`;
-    el.querySelector('p').textContent = r.q;
+    el.querySelector('small').textContent = tHud(`${r.sphinx.name} · ${r.victim.def.name} RESPONDE`);
+    const said = tRiddle(r.idx); // a partida guarda o texto em português; a troca é só aqui, na tela
+    el.querySelector('p').textContent = said(r.q);
     const box = el.querySelector('.ropts');
     box.innerHTML = '';
     for (const o of r.opts) {
@@ -615,7 +627,7 @@ export class HUD {
       b.dataset.key = o.key;
       b.innerHTML = `<kbd></kbd><span></span>`;
       b.querySelector('kbd').textContent = actionLabel(inp.index ?? 0, o.key, src);
-      b.querySelector('span').textContent = o.text;
+      b.querySelector('span').textContent = said(o.text);
       b.addEventListener('pointerdown', (e) => { e.preventDefault(); this.onRiddleTap && this.onRiddleTap(o.key, r.victim); });
       box.appendChild(b);
     }
@@ -633,7 +645,7 @@ export class HUD {
         b.classList.toggle('right', o.right);
         b.classList.toggle('picked', o.key === r.chosen);
       });
-      el.querySelector('small').textContent = r.right ? 'RESPOSTA CERTA — A ESFINGE PARALISA' : r.chosen ? 'RESPOSTA ERRADA — DEVORADO' : 'SEM RESPOSTA — DEVORADO';
+      el.querySelector('small').textContent = tHud(r.right ? 'RESPOSTA CERTA — A ESFINGE PARALISA' : r.chosen ? 'RESPOSTA ERRADA — DEVORADO' : 'SEM RESPOSTA — DEVORADO');
     }
   }
 

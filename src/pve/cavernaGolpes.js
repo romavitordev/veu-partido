@@ -9,7 +9,7 @@ export const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 export function floorMark(group, geo, color, opacity = 0.4) {
   geo.rotateX(-Math.PI / 2);
-  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide, fog: false }));
   m.renderOrder = 3;
   group.add(m);
   return m;

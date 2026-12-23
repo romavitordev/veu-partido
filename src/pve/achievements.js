@@ -35,14 +35,14 @@ export function buildAchievements() {
     check: ({ data }) => DUNGEON_ORDER.every((id) => won(data.campaign, id, 'annihilation')), progress: ({ data }) => count(DUNGEON_ORDER.filter((id) => won(data.campaign, id, 'annihilation')).length, DUNGEON_ORDER.length) });
 
   // SANTO BERÇO: as tarefas do Ato 1 (pve/fazenda.js)
-  list.push({ id: 'sb_jennifer', group: 'tarefas', icon: '♥', name: 'A Pequenina está viva', desc: 'Santo Berço: proteja a Jennifer até a névoa recuar.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_jennifer') });
-  list.push({ id: 'sb_metade', group: 'tarefas', icon: '♥', name: 'Nem um arranhão', desc: 'Santo Berço: a Jennifer nunca cai abaixo da metade da vida.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_metade') });
-  list.push({ id: 'sb_conselho', group: 'tarefas', icon: '✎', name: 'Ouvidos atentos', desc: 'Santo Berço: ouça o conselho da Fazendeira sobre as cobras.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_conselho') });
-  list.push({ id: 'sb_fazendeira', group: 'tarefas', icon: '✎', name: 'Para a Ferraria', desc: 'Santo Berço: fale com a Fazendeira depois da névoa grossa.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_fazendeira') });
-  list.push({ id: 'sb_manancial', group: 'tarefas', icon: '✦', name: 'O céu tem fundo', desc: 'Santo Berço: siga o Manancial até a árvore oca.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_manancial') });
+  list.push({ id: 'sb_jennifer', group: 'tarefas', icon: '♥', name: 'A Pequenina está viva', desc: 'O Segredo na Floresta: proteja a Jennifer até a névoa recuar.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_jennifer') });
+  list.push({ id: 'sb_metade', group: 'tarefas', icon: '♥', name: 'Nem um arranhão', desc: 'O Segredo na Floresta: a Jennifer nunca cai abaixo da metade da vida.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_metade') });
+  list.push({ id: 'sb_conselho', group: 'tarefas', icon: '✎', name: 'Ouvidos atentos', desc: 'O Segredo na Floresta: ouça o conselho da Fazendeira sobre as cobras.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_conselho') });
+  list.push({ id: 'sb_fazendeira', group: 'tarefas', icon: '✎', name: 'Para a Ferraria', desc: 'O Segredo na Floresta: fale com a Fazendeira depois da névoa grossa.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_fazendeira') });
+  list.push({ id: 'sb_manancial', group: 'tarefas', icon: '✦', name: 'O céu tem fundo', desc: 'O Segredo na Floresta: siga o Manancial até a árvore oca.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_manancial') });
   // o Ato 4, a Caverna Central (pve/caverna.js)
-  list.push({ id: 'sb_cav_seis', group: 'tarefas', icon: '⚿', name: 'Nenhuma porta fechada', desc: 'Santo Berço: abra as seis celas da Caverna Central.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_seis') });
-  list.push({ id: 'sb_cav_fim', group: 'tarefas', icon: '☼', name: 'O último nome', desc: 'Santo Berço: leve o detonador e acabe com o Santo.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_fim') });
+  list.push({ id: 'sb_cav_seis', group: 'tarefas', icon: '⚿', name: 'Nenhuma porta fechada', desc: 'O Segredo na Floresta: abra as seis celas da Caverna Central.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_seis') });
+  list.push({ id: 'sb_cav_fim', group: 'tarefas', icon: '☼', name: 'O último nome', desc: 'O Segredo na Floresta: leve o detonador e acabe com o Santo.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_fim') });
 
   // TREB CIACH (v6.9.0; dono, 2026-12-13: "mais ideias de conquistas")
   list.push({ id: 'treb_all', group: 'tarefas', icon: '♨', name: 'Nenhuma vela apagada', desc: 'Treb Ciach: vença com todos os aldeões vivos ao deixar a vila.', tier: 'gold', check: ({ data }) => feat(data.campaign, 'treb_all') });

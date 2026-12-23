@@ -27,6 +27,7 @@ import { createInterior, INTERIORS } from './vilaInteriors.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
 import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
 import { createLabirinto, LabirintoAct, labChests, labMaze } from './labirinto.js';
+import { CarrierSight } from './carrierSight.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
 const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
 import { ARENAS, preloadPveArena } from '../arena/index.js';
@@ -3138,7 +3139,7 @@ export class Dungeon {
     // a sala em luta (onda, encontro) só o BAÚ abre, e só segurando o interagir — o golpe físico continua sendo golpe
     const enc = this.encounter;
     const fighting = !!enc && !enc.done;
-    const interactionHeld = !!held.interact || (!fighting && !!held.physical);
+    const interactionHeld = !!held.interact || (!fighting && !!held.physical && !V.chestHoldTarget?.strict);
     // o botão apertado para interagir não vira defesa nem golpe até ser solto
     if (V.interactLatch) {
       if (!interactionHeld) V.interactLatch = false;
@@ -3210,6 +3211,7 @@ export class Dungeon {
       V.prompt.hide();
       return;
     }
+    if (best.o.strict && !held.interact) { V.chestHoldT = 0; V.chestHoldTarget = best.o; V.prompt.show(best.o.pos, best.y, `${actionLabel(V.i, 'interact', deviceOf(inp.source))}|${best.verb}`); V.prompt.progress?.(0); return; }
     const isChest = best.o instanceof Chest || !!best.o.isAltar || !!best.o.isHold; // o altar e a porta do celeiro também são de SEGURAR (com o próprio tempo)
     const holdTime = best.o.holdTime || CHEST_INTERACT_HOLD_TIME;
     if (!isChest) {
@@ -3856,6 +3858,7 @@ export class Dungeon {
     const w = this.world;
     const r = w.renderer;
     const size = r.getSize(v2);
+    this.caverna?.lodoTela?.draw(); // aqui, e não no passo do jogo: ela também anda durante as cenas
     if (this.net) this.placeMate();
     // (o especial também toma a tela do 2º jogador no online, como na tela dividida: ele via as faixas da cena com a câmera de sempre)
     if (this.net && this.local === 1 && !(w.cinematic || w.cameraRig.shots || this.talkShot || this.talkWide || this.bossIntro || this.phase === 'exit' || this.phase === 'over')) {
@@ -3863,7 +3866,7 @@ export class Dungeon {
       this.updateMazeDark(size, [this.views[1]], true);
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(cam.aspect - asp) > 1e-3) { cam.aspect = asp; cam.updateProjectionMatrix(); }
-      r.render(w.scene, cam);
+      this.sightOf(this.views[1], cam, size.x, size.y, () => r.render(w.scene, cam));
       return;
     }
     // TELA DIVIDIDA: um ESPECIAL (cinematic do mundo ou planos na câmera principal) toma a tela toda — tira a divisão e
@@ -3886,13 +3889,15 @@ export class Dungeon {
       const cam = solo.rig.camera;
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(cam.aspect - asp) > 1e-3) { cam.aspect = asp; cam.updateProjectionMatrix(); }
-      r.render(w.scene, cam);
+      this.sightOf(solo, cam, size.x, size.y, () => r.render(w.scene, cam));
       return;
     }
     if (full) {
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(w.camera.aspect - asp) > 1e-3) { w.camera.aspect = asp; w.camera.updateProjectionMatrix(); }
-      w.render();
+      // a tela inteira só é de alguém fora das cenas e dos menus
+      const mine = cine || this.talkShot || this.talkWide || this.bossIntro || (this.coop && !this.net && !solo) ? null : solo || (this.net && this.local === 1 ? this.views[1] : this.views?.[0]);
+      this.sightOf(mine, w.camera, size.x, size.y, () => w.render());
       return;
     }
     // LADO A LADO (pedido do dono, 2026-11-20: "a tela dividida deve ser lateral agora e nao cima e em baixo, um player
@@ -3909,10 +3914,36 @@ export class Dungeon {
       const x = i === 0 ? 0 : half;
       r.setViewport(x, 0, wd, size.y);
       r.setScissor(x, 0, wd, size.y);
-      r.render(w.scene, cam);
+      if (this.carrierView() === V || !this.sight?.k) this.sightOf(V, cam, wd, size.y, () => r.render(w.scene, cam));
+      else r.render(w.scene, cam);
     });
     r.setScissorTest(false);
     r.setViewport(0, 0, size.x, size.y);
+  }
+
+  // a vista de quem leva o Símbolo (pve/carrierSight.js), do Labirinto ao fim da Caverna
+  carrierView() {
+    const A = this.caverna || this.labirinto, i = { p1: 0, p2: 1 }[this.run?.simbolo];
+    if (!A || i === undefined || this.caverna?.departing || ['dead', 'exit', 'over', 'bossDown'].includes(this.phase)) return null;
+    return this.views?.[i] || this.views?.[0] || null;
+  }
+  sightOf(V, cam, wd, hg, draw) {
+    const C = this.carrierView(), on = !!C && C === V && !this.dialogue && !C.p.coffin;
+    // a tela inteira é dele: sem as bordas escuras do HUD (na tela dividida elas são dos dois)
+    const all = on && (!this.coop || !!this.net);
+    if (all !== !!this.sightAll) { this.sightAll = all; document.body.classList.toggle('pve-blind', all); }
+    if (!on && !this.sight?.k) { draw(); return; }
+    this.sight ||= new CarrierSight(this.world);
+    this.sight.around(on, cam, wd, hg, () => this.sightBodies(C), draw);
+  }
+  sightBodies(C) {
+    const A = this.caverna, F = A?.fight, rig = (o) => o?.rig?.root || o?.model?.root || null, all = (l) => l.filter(Boolean);
+    return {
+      mob: all([...(this.copias || []).filter((z) => z.alive).map(rig), rig(F?.guide), ...(F?.ghosts || []).map(rig)]),
+      chest: this.pickups.filter((k) => k instanceof Chest && !k.opened).map((k) => k.group),
+      item: all([...this.pickups.filter((k) => !(k instanceof Chest)).map((k) => k.group), F?.phase === 'detonador' ? F.box : null]),
+      friend: all([...this.players.filter((q) => q !== C?.p).map(rig), rig(this.thiago), rig(A?.kenan), ...(A?.folk || []).map(rig)]),
+    };
   }
 
   // o ESCURO do labirinto (pve/mazeDark.js): um círculo de luz em volta de cada jogador, só nos Becos

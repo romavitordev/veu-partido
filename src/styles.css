@@ -444,6 +444,15 @@ img.img-lost { opacity: 0; }
 #npcbar.sig .bar { background: #06120a; box-shadow: 0 0 0 1px rgba(90,255,106,.45), 0 0 12px rgba(90,255,106,.35); overflow: hidden; }
 #npcbar.blood b { color: #ffb0a0; }
 #npcbar.blood .fill { background: repeating-linear-gradient(118deg, rgba(255,150,140,.25) 0 1px, transparent 1px 4px, rgba(60,0,6,.4) 4px 5px, transparent 5px 7px), repeating-linear-gradient(62deg, transparent 0 22px, rgba(255,210,190,.2) 22px 24px, transparent 24px 51px), linear-gradient(180deg, #ff5a4a, #a0101a 55%, #4a0008); box-shadow: inset 0 0 6px rgba(255,120,90,.5); animation: hbFlesh 2.4s ease-in-out infinite; } /* a carne (o Quibungo e o Kerberos) */
+/* o DEUS DA MORTE (dono, 2026-12-23: "a vida dele deve ser preta pingando lodo"): lodo preto sobre osso, com pingos que se soltam */
+#npcbar.lodo b { color: #dcd8e4; }
+#npcbar.lodo .bar { height: 15px; overflow: visible; background: linear-gradient(180deg, #b7ae9d, #8b8374); border-color: #0a0a0d; box-shadow: 0 0 0 1px rgba(200,196,214,.4); }
+#npcbar.lodo .fill { position: relative; background: linear-gradient(180deg, rgba(190,192,214,.38) 0 2px, transparent 5px), #08090c; border-radius: 0 7px 9px 0 / 0 5px 10px 0; box-shadow: none; }
+#npcbar .pingo { display: none; }
+#npcbar.lodo .pingo { display: block; position: absolute; top: calc(100% - 3px); width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); background: linear-gradient(90deg, #08090c 55%, #3a3c48 70%, #08090c); border-radius: 0 0 50% 50% / 0 0 40% 40%; transform-origin: top; animation: lodoFio var(--s) var(--d) ease-in infinite; }
+#npcbar.lodo .pingo::after { content: ''; position: absolute; left: 50%; bottom: -3px; width: calc(var(--w) + 3px); height: calc(var(--w) + 5px); margin-left: calc((var(--w) + 3px) / -2); background: radial-gradient(circle at 65% 35%, #5a5c6c 0 12%, #08090c 30%); border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; animation: lodoGota var(--s) var(--d) ease-in infinite; }
+@keyframes lodoFio { 0% { transform: scaleY(.25); } 62% { transform: scaleY(1); } 70%, 100% { transform: scaleY(.25); } }
+@keyframes lodoGota { 0% { transform: scaleY(1.6); opacity: 1; } 62% { transform: none; opacity: 1; } 92% { transform: translateY(46px) scaleY(1.4); opacity: 0; } 100% { transform: scaleY(1.6); opacity: 0; } }
 #npcbar.sig .fill { background: linear-gradient(180deg, #c8ffc8, #3adf5a 55%, #0a6a1e); box-shadow: none; animation: hbFlicker 2.4s steps(1) infinite; }
 #npcbar.sig .bar::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0,0,0,.4) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, transparent 0 40px, rgba(220,255,220,.45) 40px 42px, transparent 42px 70px); background-size: 100% 100%, 110px 100%; animation: hbScan .7s linear infinite; }
 #npcbar.sig.lost .fill { transition: none; background: repeating-linear-gradient(90deg, #d8ffd8 0 2px, #2a6a34 2px 5px, #9adfa4 5px 6px, #0a2a10 6px 9px); animation: sigSnow .12s steps(2) infinite; }
@@ -2810,7 +2819,7 @@ body.touch-ui .pv-house-arrow { font-size: 28px; }
 .pf-tile.r-lendaria { box-shadow: inset 0 -3px 0 var(--rc), 0 0 12px #ffb02e44; }
 /* DIÁLOGO NA TELA (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na tela"): só a caixa
    de fala fica — o HUD da luta, as tarefas, os avisos, o selo da mira e as placas de interagir somem até a cena acabar */
-body.pve-talking #hud > :not(#dialoguebox):not(#letterbox):not(#vignette),
+body.pve-talking #hud > :not(#dialoguebox):not(#letterbox):not(#vignette):not(.lodo-screen),
 body.pve-talking #pvehud, body.pve-talking #pvetasks, body.pve-talking #npcbar, body.pve-talking #subtitle,
 body.pve-talking #hostline, body.pve-talking #banner { visibility: hidden !important; }
 body.pve-talking .pv-house-arrow { visibility: hidden !important; }
@@ -2866,6 +2875,8 @@ body.touch-capable #update-hint { max-width: min(64vw, 560px); }
 
 /* quem levou o Símbolo perde a vista (pve/luzidio.js): o branco toma a tela */
 .luz-white { position: fixed; inset: 0; z-index: 55; background: #f1f2ef; opacity: 0; pointer-events: none; }
+body.pve-blind #pvehud, body.pve-blind #pvetasks { filter: drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 0 3px rgba(0,0,0,.55)); }
+body.pve-blind #npcbar.lodo b { text-shadow: 0 0 3px #000, 0 0 6px #000; }
 body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blind #hud .dread { display: none !important; }
 
 /* ===== SANTO BERÇO: quem leva o Símbolo (pve/simbolo.js) — os cartões da escolha e o duelo com o Thiago ===== */

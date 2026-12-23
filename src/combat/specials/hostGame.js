@@ -1,3 +1,4 @@
+import { tHud } from '../../i18n/index.js';
 import * as THREE from 'three';
 import { Timeline, yawTo, distXZ, forwardFromYaw } from '../../core/util.js';
 import { COMBAT } from '../../config/combat.js';
@@ -63,7 +64,10 @@ function buildWheel() {
     g.font = 'bold 30px sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    const txt = s.label.replace('!', '');
+    const txt = tHud(s.label).replace(/[!¡！]/g, '').trim();
+    // a casa tem ~170 px do centro à borda: palavra mais longa (outra língua) diminui em vez de vazar
+    const w = g.measureText(txt).width;
+    if (w > 170) g.font = `bold ${Math.floor((30 * 170) / w)}px sans-serif`;
     g.strokeText(txt, 150, 0);
     g.fillText(txt, 150, 0);
     g.restore();

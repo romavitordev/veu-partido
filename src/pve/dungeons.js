@@ -728,9 +728,9 @@ export const DUNGEONS = {
     id: 'santo_berco',
     element: 'morte', // o Lodo Preto (as armas amaldiçoadas escolhem Energia)
     storyOrder: 5, // a fase mais nova: abre ao vencer Treb Ciach (a ordem de lançamento, não a da série)
-    name: 'Santo Berço', // o dono, 2026-12-13: "Adicione como 'Santo Berço' mesmo" (o Ato 1 é a Noite na Fazenda)
+    name: 'O Segredo na Floresta', // o dono, 2026-12-23 (era "Santo Berço"). Será a PARTE 2: a parte 1, a luta contra a aranha gigante, vem depois
     place: 'Santo Berço',
-    cardName: 'Santo Berço',
+    cardName: 'O Segredo na Floresta', // o lugar segue Santo Berço (HUD da luta)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
     models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro', 'manancial', 'kenan', 'deus_morte'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)

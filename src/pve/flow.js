@@ -37,6 +37,8 @@ import { AGHATA_LINES, pickLine, buyLine } from './aghataShop.js';
 import { emptyData, loadPve, savePve, clearPve, profileOf, buyRank, refundTree, newAttempt, rewardBoss, endAttemptByDeath, discover, exportPve, parseBackup, describePve } from './save.js';
 import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 
+const phaseTitle = (D) => D.cardName || D.place; // cardName: quando o lugar não é o nome da fase
+
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const byId = (id) => ROSTER.find((c) => c.id === id);
 const BOSS_DEFS = { espreitador: espreitadorDef, degolificada: degolificadaDef, estrangeiro: estrangeiroDef, amigo: amigoBossDef };
@@ -232,7 +234,7 @@ export function createPveFlow(ctx) {
       }
       return {
         id: `phase:${id}`,
-        label: `${i + 1}. ${(D.cardName || D.place).toUpperCase()}`, // cardName: quando o lugar não é o nome da fase (o Sertão)
+        label: `${i + 1}. ${phaseTitle(D).toUpperCase()}`, // cardName: quando o lugar não é o nome da fase (o Sertão)
         icon: done ? '★' : '▶',
         desc,
         tag: done ? `★ ${won.length || 1}/${DIFF_IDS().length}` : D.waves ? 'ONDAS' : 'NOVA',
@@ -305,7 +307,7 @@ export function createPveFlow(ctx) {
     menu('pvediff', 'DIFICULDADE', opts.concat([{ id: 'back', label: 'VOLTAR' }]), {
       random: openD > 1 ? { id: 'diff:random', label: 'DIFICULDADE ALEATÓRIA' } : null,
       cols: 1,
-      subtitle: (drawn ? `<b>${tl('FASE SORTEADA:')}</b> ` : '') + `<b>${D ? esc(D.place) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} ${tl('Quanto mais difícil, mais ondas.')} ` : '') + tl('Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).'),
+      subtitle: (drawn ? `<b>${tl('FASE SORTEADA:')}</b> ` : '') + `<b>${D ? esc(phaseTitle(D)) : ''}</b> · ` + (D && D.waves ? `${esc(D.about)} ${tl('Quanto mais difícil, mais ondas.')} ` : '') + tl('Muda a força dos inimigos e do chefe, a chance de cura e as MOEDAS que você ganha. Fácil e Normal sempre abertos; cada uma acima abre ao vencer esta fase na de baixo. ★ = já venceu esta fase nessa dificuldade (com o recorde).'),
     });
     // começa na última usada; senão, na mais fácil que ainda não venceu (senão, no Normal)
     const ok = (i) => i >= 0 && !opts[i].disabled;
@@ -684,13 +686,13 @@ export function createPveFlow(ctx) {
       game.pveAgain = a ? { char: a.charId, team: a.team, coop: a.coop, difficulty: a.difficulty } : null;
       const who = a ? esc(byId(a.charId)?.name || a.charId) : '';
       menu('pveresult', titles[0], [
-        ...(a ? [{ id: `again:${a.dungeon}`, label: 'TENTAR DE NOVO', icon: '↻', desc: tl('{x} de novo, com {p} e a mesma dificuldade.', { x: esc(D.place), p: who }), tone: 'gold', wide: true }] : []),
+        ...(a ? [{ id: `again:${a.dungeon}`, label: 'TENTAR DE NOVO', icon: '↻', desc: tl('{x} de novo, com {p} e a mesma dificuldade.', { x: esc(phaseTitle(D)), p: who }), tone: 'gold', wide: true }] : []),
         { id: 'new', label: 'NOVA TENTATIVA', icon: '✚', desc: 'Outro personagem, fase ou dificuldade.' },
         { id: 'hub', label: 'VOLTAR AO OUTRO LADO', icon: '⌂', desc: 'Gastar as moedas na loja e nas melhorias.' },
         { id: 'main', label: 'MENU PRINCIPAL', foot: true },
       ], {
         cols: 2,
-        subtitle: a ? `<b>${esc(D.place)}</b> · ${esc(diffLabel(a))} · ${who}` : '',
+        subtitle: a ? `<b>${esc(phaseTitle(D))}</b> · ${esc(diffLabel(a))} · ${who}` : '',
         panel: resultPanel(s, D, { won: false, record: a ? phaseRecord(data.campaign, a.dungeon, a.difficulty) : null, note: 'As melhorias da tentativa se perderam; o nível e os pontos do personagem ficam.' }),
       });
       return;
@@ -717,16 +719,16 @@ export function createPveFlow(ctx) {
       const p = profileOf(data, done.charId);
       const badges = [];
       if (record) badges.push(`★ ${tl('NOVO RECORDE')}`);
-      if (firstClear && nextId) badges.push(`${tl('FASE NOVA ABERTA:')} ${esc(DUNGEONS[nextId].place.toUpperCase())}`);
+      if (firstClear && nextId) badges.push(`${tl('FASE NOVA ABERTA:')} ${esc(phaseTitle(DUNGEONS[nextId]).toUpperCase())}`);
       game.pveAgain = { char: done.charId, team: done.team, coop: done.coop, difficulty: done.difficulty };
       const opts = [];
-      if (nextId) opts.push({ id: `again:${nextId}`, label: `${tl('PRÓXIMA FASE')} · ${DUNGEONS[nextId].place.toUpperCase()}`, icon: '▶', desc: clampDiff(data.campaign, nextId, done.difficulty) === done.difficulty ? 'Uma tentativa nova, do nível 1, com o mesmo personagem e a mesma dificuldade.' : tl('Uma tentativa nova, do nível 1, com o mesmo personagem, no {a} (o {b} dela abre vencendo no de baixo).', { a: PVE_DIFFICULTIES[clampDiff(data.campaign, nextId, done.difficulty)].label, b: PVE_DIFFICULTIES[done.difficulty].label }), tone: 'gold', wide: true });
+      if (nextId) opts.push({ id: `again:${nextId}`, label: `${tl('PRÓXIMA FASE')} · ${phaseTitle(DUNGEONS[nextId]).toUpperCase()}`, icon: '▶', desc: clampDiff(data.campaign, nextId, done.difficulty) === done.difficulty ? 'Uma tentativa nova, do nível 1, com o mesmo personagem e a mesma dificuldade.' : tl('Uma tentativa nova, do nível 1, com o mesmo personagem, no {a} (o {b} dela abre vencendo no de baixo).', { a: PVE_DIFFICULTIES[clampDiff(data.campaign, nextId, done.difficulty)].label, b: PVE_DIFFICULTIES[done.difficulty].label }), tone: 'gold', wide: true });
       opts.push({ id: `again:${done.dungeon}`, label: 'JOGAR DE NOVO', icon: '↻', desc: 'A mesma fase, para bater o recorde.', tone: nextId ? '' : 'gold', wide: !nextId });
       opts.push({ id: 'hub', label: 'VOLTAR AO OUTRO LADO', icon: '⌂', desc: tl('Gastar as moedas: {n} no total.', { n: data.coins }), wide: !nextId });
       opts.push({ id: 'main', label: 'MENU PRINCIPAL', foot: true });
       menu('pveresult', 'FASE CONCLUÍDA', opts, {
         cols: 2,
-        subtitle: `<b>${esc(DUNGEONS[done.dungeon].place)}</b> · ${esc(diffLabel(done))} · ${esc(byId(done.charId)?.name || done.charId)}, ${tl('nível {n} do Outro Lado', { n: p.level })}`,
+        subtitle: `<b>${esc(phaseTitle(DUNGEONS[done.dungeon]))}</b> · ${esc(diffLabel(done))} · ${esc(byId(done.charId)?.name || done.charId)}, ${tl('nível {n} do Outro Lado', { n: p.level })}`,
         panel: resultPanel(s, D, { won: true, record: record ? prev : times[kd], recordNew: record, badges }),
       });
       return;

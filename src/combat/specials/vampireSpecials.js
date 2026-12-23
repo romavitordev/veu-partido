@@ -1,3 +1,4 @@
+import { tHud } from '../../i18n/index.js';
 import { localRandom } from '../../core/localRandom.js';
 import * as THREE from 'three';
 import { Timeline, yawTo, distXZ, forwardFromYaw } from '../../core/util.js';
@@ -162,7 +163,7 @@ export const bellAbsolution = {
     });
     tl.add(2.9, () => {
       f.anim.play('raziel_feast', { restart: true, duration: 0.7 });
-      if (opp.state !== 'ko') opp.anim.play('stun', { restart: true });
+      if (opp.state !== 'ko') opp.anim.play('stagger', { restart: true });
       const dealt = hit(world, f, opp, parts[1 + rods], { color, sound: 'clawHit' });
       heal(world, f, dealt, sp.drain ?? 1.5);
       gore(world, opp, color);
@@ -236,7 +237,7 @@ function silentScreen(world) {
     off() { root.style.opacity = '0'; },
     // a cartela cobre a tela INTEIRA, por cima de todo o HUD (nenhum outro texto aparece junto com ela)
     card(text) {
-      if (text) { box.textContent = text; card.style.display = 'flex'; root.style.zIndex = '9000'; } else { card.style.display = 'none'; root.style.zIndex = '40'; }
+      if (text) { box.textContent = tHud(text); card.style.display = 'flex'; root.style.zIndex = '9000'; } else { card.style.display = 'none'; root.style.zIndex = '40'; }
     },
     tick(dt) {
       t += dt;
@@ -335,7 +336,7 @@ export const silentFilm = {
       f.pos.set(opp.pos.x + F.x * 0.9, f.pos.y, opp.pos.z + F.z * 0.9);
       f.yaw = yawTo(f.pos, opp.pos);
       f.anim.play('raziel_bite', { restart: true, duration: 0.6 });
-      if (opp.state !== 'ko') opp.anim.play('stun', { restart: true });
+      if (opp.state !== 'ko') opp.anim.play('stagger', { restart: true });
       const dealt = hit(world, f, opp, parts[1 + cuts], { color, sound: 'clawHit' });
       heal(world, f, dealt, sp.drain ?? 1);
       gore(world, opp, color);

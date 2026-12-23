@@ -4,8 +4,10 @@
 // a armadura de volta, com golpes novos (PROPOSTA).
 // O DEUS DA MORTE se refaz de tudo: não cai na mão. Agarra e ENVELHECE quem não escapa (cânone: a Espiral Descendente), está
 // em mais de um instante, manda nos mortos e para o tempo; na 1ª vez que chega ao piso, refaz o corpo inteiro e fica mais
-// rápido. Aguentando ou batendo até o piso de novo, o KENAN enlouquece com os explosivos,
-// joga um nele e morre. Aí o portador do Símbolo leva o DETONADOR até a boca da caverna, com o Deus andando atrás (nunca
+// rápido. O lodo que o sustenta SE ESGOTA depois de alguns golpes, e sempre que ele para o tempo: é a fraqueza (dono,
+// 2026-12-23). Aguentando ou batendo até o piso de novo, o KENAN enlouquece, corre para explodir com ele e FALHA: o Deus para
+// até o fogo do pavio. Aí o portador do Símbolo pega a BOMBA: ou a acende em si mesmo, agarrado ao Deus, enquanto o parceiro
+// foge do círculo; ou leva o DETONADOR até a boca da caverna, com o Deus andando atrás (nunca
 // corre: para o tempo e já está perto). Agarrado: quem bate no crânio solta; se ninguém soltar, o portador fica no tempo
 // parado e detona com ele (sacrifício). Se chegar à boca, a explosão pega só o Deus (saída) — e o portador, ligado ao
 // Santo, morre junto com o Santo Berço. PROPOSTA: os números e as falas.
@@ -21,6 +23,7 @@ import { alive, dist2, Escape, floorMark, freeMark, Golpes, inShape } from './ca
 import { ageVictim } from '../combat/specials/ageGrab.js';
 import { Pickup } from './pickups.js';
 import { buildNpcModel } from '../models/npcRig.js';
+import { Rastejantes } from './lodoRasteja.js';
 
 const tb = (text) => tPhrase('sb3.', text);
 // A DIFICULDADE DESTES DOIS (dono, 2026-12-23, depois de jogar no Super Difícil: "tive que reviver duas vezes pra chegar no Deus
@@ -51,6 +54,10 @@ export const DEUS = {
   height: 3.7,
   floor: 0.35, time: 80,          // cada uma das duas formas: até este piso de vida, ou este tempo (s)
   open: 1.4,                      // o golpe nele durante a brecha
+  // A FRAQUEZA: a cada `after` golpes próprios (e sempre depois do Tempo Parado) o lodo borbulha `warn` s e se esgota: ele cai de
+  // joelhos com o peito aberto, não se refaz e leva `taken` vezes o dano
+  weak: { after: 4, warn: 1.1, time: 4.6, taken: 2, ring: 7, ringDmg: 0.06 },
+  bomb: { near: 6, hold: 1.1, fuse: 7, r: 10, wait: 10, left: 0.1 }, // a bomba no portador: o pavio só corre com o grupo fora do círculo (espera até `wait` s)
   dmgK: 0.88, // (o robô ainda caía 2 a 5 vezes no Super Difícil: os golpes dele tiram um pouco menos, em todas as dificuldades)
   first: 4, every: 3.2, fast: 0.72, // o 1º golpe próprio, o intervalo e o quanto encurta na 2ª forma
   hand: { mark: 1.1, windup: 0.72, r: 2.7, miss: 1.5, need: 4, time: 1.15, slips: { easy: 3, normal: 2, hard: 2, superhard: 2, annihilation: 1 }, breakDmg: 0.035, free: 2.6 },
@@ -60,7 +67,7 @@ export const DEUS = {
   hands: { n: 3, windup: 0.8, gap: 0.6, r: 1.6, dmg: 0.08, stun: 0.6, drain: 0.15, dead: 2 },
   chain: { windup: 1, len: 8.5, time: 1.25, dmg: 0.17 },
   flood: { windup: 1.2, fan: 0.42, len: 17, half: 1, dmg: 0.18 },
-  still: { each: 5, windup: 4, r: 2.2, dmg: 0.25, tired: 3.2 },
+  still: { each: 5, windup: 4, r: 2.2, dmg: 0.25 },
   remake: { time: 2.6, hp: 0.9, speed: 1.2, heal: 0.35 },
   regen: { every: 8, amount: 0.07 },
   walk: 2.7, slow: 0.35, slowT: 0.8, // (fuga) o passo dele; apanhando, anda mais devagar
@@ -536,22 +543,27 @@ export class FerreiroFight extends BossFight {
     this.play('ko');
     for (let k = 0; k < 30; k++) G.anim?.update(0.1); // a cena já abre com ele no chão
     cutscene(this.act, () => {
-      this.face(G.pos, 3.2);
-      const cut = new MinasCutscene(this.act, {
+      this.face(G.pos, 5);
+      const act = this.act;
+      const cut = new MinasCutscene(act, {
         lines: [
           { who: 'ferreiro', text: 'Apaguem... a forja. Alguém tem que apagar a forja.' },
           { who: 'kenan', text: 'Adeus, Miguel. Ei. O lodo. Por que o lodo está indo para ele?' },
+          { who: 'kenan', text: 'Vem de todo canto! Não pisa neles! Eles não querem a gente, querem o corpo!' },
         ],
-        shots: [orbitShot(this.act, G.pos, G.yaw + 0.6, 3.4, 1.9, 0.4, crowd(this.act)), orbitShot(this.act, G.pos, G.yaw - 0.5, 5.5, 2.2, 0.8, crowd(this.act))],
-        beats: { 1: () => { this.w.audio.play('drain', { volume: 1, pitch: 0.6 }); this.w.cameraRig?.shake?.(0.3, 1); } },
-        onEnd: () => this.act.startDeus(false),
+        hush: { 1: 1.6 }, // o primeiro lodo aparece antes de alguém falar
+        shots: [
+          orbitShot(act, G.pos, G.yaw + 0.6, 3.4, 1.9, 0.4, crowd(act)),
+          orbitShot(act, G.pos, G.yaw - 0.5, 8.5, 1.5, 0.5, crowd(act)), // rente ao chão: eles passam pela câmera
+          orbitShot(act, G.pos, G.yaw + 1.3, 7, 5.2, 0.2, crowd(act)),
+        ],
+        beats: {
+          1: () => { act.nasce ||= new Rastejantes(act, G.pos); act.infect(0.7); this.w.audio.play('drain', { volume: 1, pitch: 0.6 }); this.w.cameraRig?.shake?.(0.3, 1); },
+          2: () => { act.infect(0.9); this.w.audio.play('drain', { volume: 1, pitch: 0.4 }); },
+        },
+        onEnd: () => act.startDeus(false),
       });
-      // o lodo da sala escorre para o corpo
-      cut.tick = () => {
-        if (cut.i < 1) return;
-        const a = Math.random() * 6.28, r = 1 + Math.random() * 4;
-        this.lodo({ x: G.pos.x + Math.sin(a) * r, z: G.pos.z + Math.cos(a) * r }, 2, 0.2);
-      };
+      cut.tick = (dt) => act.nasce?.update(dt);
       return cut;
     });
   }
@@ -576,41 +588,56 @@ export class DeusFight extends BossFight {
     this.time = document.createElement('div'); // o tempo parado: a cor some da tela
     this.time.className = 'sb-cav-time';
     (this.d.pveHud?.root || document.body).appendChild(this.time);
+    this.spent = 0;
     if (resumed) { this.start(); return; }
-    const G = this.guide, base = G.rig ? G.rig.root.scale.clone() : null;
-    if (base) G.rig.root.scale.copy(base).multiplyScalar(0.3);
+    // NASCE DO MONTE DE LODO que cobriu o Ferreiro: primeiro o monte pulsa em silêncio, depois ele se ergue de dentro
+    const G = this.guide, deep = -DEUS.height - 0.3, N = act.nasce ||= new Rastejantes(act, G.pos);
+    G.pos.y = deep;
+    act.infect(1);
     cutscene(act, () => {
       const p = this.d.player.pos;
-      const yaw = G.yaw = Math.atan2(p.x - G.pos.x, p.z - G.pos.z);
-      this.face(G.pos, 5);
+      const yaw = G.yaw = Math.atan2(p.x - G.pos.x, p.z - G.pos.z), c = G.pos.clone().setY(0);
+      this.face(G.pos, 5.5);
       place(G);
+      N.finish();
+      let up = 0, roar = false;
       const cut = new MinasCutscene(act, {
-        anim: 'idle',
+        anim: 'dm_charge',
         lines: [
           { who: 'player', text: 'Isso não é mais o Ferreiro.' },
           { who: 'kenan', text: 'É ele. O que eles rezam. O Santo sem o coração em volta.' },
           { who: 'player', text: 'Atirem nele até ele parar!' },
         ],
-        shots: [[0.5, 6.5, 1.1, 1.8], [-0.2, 5, 0.9, 2.9], [0.9, 7.5, 2.4, 2]].map(([a, far, h, look]) => orbitShot(act, G.pos, yaw + a, far, h, look, crowd(act))),
-        onEnd: () => { if (base) G.rig.root.scale.copy(base); this.start(); },
+        hush: { 0: 4.4 },
+        shots: [[0.35, 7.6, 1.3, 1.7], [-0.2, 5, 0.9, 2.9], [0.9, 7.5, 2.4, 2]].map(([a, far, h, look]) => orbitShot(act, c, yaw + a, far, h, look, crowd(act))),
+        onEnd: () => { G.pos.y = 0; this.start(); },
       });
-      this.w.audio.play('scream', { volume: 0.8, pitch: 0.4 });
+      this.w.audio.play('heartbeat', { volume: 1, pitch: 0.5 });
       cut.tick = (dt, t) => {
-        const k = Math.min(1, t / 2.4);
-        if (base) G.rig.root.scale.copy(base).multiplyScalar(0.3 + 0.7 * k * k * (3 - 2 * k));
-        if (k < 1) this.lodo(G.pos, 3, 0.5 + k * 2);
+        N.update(dt);
+        up = cut.i > 0 ? 1 : Math.max(0, Math.min(1, (t - 1) / 2.6));
+        G.pos.y = deep * (1 - up * up * (3 - 2 * up));
+        N.open(Math.max(0, (up - 0.35) / 0.65));
+        place(G);
+        if (up > 0 && up < 1) this.lodo(c, 3, 0.4 + up * 2);
+        if (up > 0.45 && !roar) { roar = true; this.w.audio.play('scream', { volume: 0.9, pitch: 0.4 }); this.w.cameraRig?.shake?.(0.5, 1.4); act.A.pulse = 1; }
       };
       return cut;
     });
   }
 
   start() {
+    this.act.nasce?.dispose();
+    this.act.nasce = null;
+    this.guide.pos.y = 0;
+    this.act.infect(0.34);
     const B = this.spawn('deusMorteChefe', 'O DEUS DA MORTE', this.guide);
+    B.barStyle = 'lodo'; // a vida preta, pingando (ui/HUD.js)
     const hit = B.rawHit;
     // não morre na mão: a vida para no piso; e quem bate no crânio durante o agarrão solta quem está preso
     B.hitBy = (who, dmg, info) => {
       dmg *= B.weak(who, info);
-      if (this.open > 0) dmg *= DEUS.open;
+      if (this.weak) dmg *= DEUS.weak.taken; else if (this.open > 0) dmg *= DEUS.open;
       const cap = Math.max(0, B.hp - this.floor());
       if (this.grab?.held && who !== this.grab.who) this.grab.dmg += dmg;
       this.slowT = DEUS.slowT;
@@ -653,6 +680,8 @@ export class DeusFight extends BossFight {
   choose() {
     const up = this.d.players.filter(alive);
     if (!up.length) return;
+    if (this.spent >= DEUS.weak.after) { this.begin(this.fraqueza()); return; }
+    this.spent++;
     this.n = (this.n || 0) + 1;
     if (this.form === 2 && this.n % DEUS.still.each === 1) { this.begin(this.parado()); return; }
     if (!this.bag?.length) {
@@ -662,6 +691,66 @@ export class DeusFight extends BossFight {
     this.begin(this[this.bag.pop()](up[Math.floor(Math.random() * up.length)]));
   }
   rest() { return DEUS.every * (this.boss?.rage?.every || 1) * (this.form === 2 ? DEUS.fast : 1); }
+
+  // A FRAQUEZA: o lodo que o sustenta se esgota. Borbulha antes; depois ele cai de joelhos e o peito abre com o que sobrou do
+  // Ferreiro aceso lá dentro. A tela limpa junto. No fim ele se levanta com uma onda: saia de perto
+  * fraqueza() {
+    const X = DEUS.weak, B = this.boss, k = 1 / Math.sqrt(B.rage?.pct || 1); // mais curta nas dificuldades altas
+    this.spent = 0;
+    this.guide.clip = '';
+    this.play('dm_charge');
+    this.w.audio.play('drain', { volume: 0.9, pitch: 0.5 });
+    for (let t = 0; t < X.warn; t += this.dt) { this.lodo(B.pos, 2, 0.3 + 2.4 * (t / X.warn)); yield; }
+    this.weak = true;
+    this.open = X.time * k;
+    this.showCore();
+    this.act.infect(0.08);
+    this.w.audio.play('guardBreak', { volume: 1, pitch: 0.7 });
+    this.w.cameraRig?.shake?.(0.3, 0.4);
+    this.lodo(B.pos, 46, 1.6);
+    this.guide.clip = '';
+    this.play('forced_kneel');
+    this.act.callout('O LODO SE ESGOTOU: ATAQUE!', '#ffd84a');
+    if (!this.toldWeak) { this.toldWeak = true; this.act.hint('Depois de alguns golpes o lodo dele acaba. Parar o tempo gasta tudo de uma vez', 6); }
+    let beat = 0;
+    for (let t = 0; t < X.time * k; t += this.dt) {
+      beat -= this.dt;
+      if (beat <= 0) { beat = 0.7; this.w.audio.play('heartbeat', { volume: 0.8, pitch: 1.2 }); }
+      this.moveCore(t, X.time * k);
+      yield;
+    }
+    this.endWeak();
+    this.guide.clip = '';
+    this.play('dm_smash');
+    this.lodo(B.pos, 30, 1);
+    this.golpes.ring({ x: B.pos.x, z: B.pos.z, from: 1, to: X.ring, speed: 9, dmg: X.ringDmg, color: 0xd8d4e4 });
+    yield* this.wait(0.5);
+  }
+  showCore() {
+    const g = this.core = new THREE.Group(), hot = new THREE.MeshBasicMaterial({ color: 0xff8a3a, fog: false }), halo = new THREE.MeshBasicMaterial({ color: 0xffc050, transparent: true, opacity: 0.32, depthWrite: false, fog: false });
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 2), hot), new THREE.Mesh(new THREE.SphereGeometry(0.42, 20, 14), halo));
+    this.coreMark = floorMark(this.act.group, new THREE.RingGeometry(0.92, 1, 56), 0xffd84a, 0.9);
+    this.act.w.scene.add(g);
+    this.moveCore(0, 1);
+  }
+  moveCore(t, total) {
+    const G = this.guide, B = this.boss, c = G.rig?.sockets?.chest, v = this.core.position;
+    if (c) c.getWorldPosition(v); else v.set(G.pos.x, 1.9, G.pos.z);
+    v.x += Math.sin(G.yaw) * 0.42; v.z += Math.cos(G.yaw) * 0.42;
+    this.core.scale.setScalar(1 + 0.16 * Math.sin(t * 9));
+    this.coreMark.position.set(B.pos.x, 0.08, B.pos.z);
+    this.coreMark.scale.setScalar(1.2 + 1.7 * (1 - t / total)); // o anel fecha conforme o tempo acaba
+  }
+  endWeak() {
+    this.weak = false;
+    if (!this.core) return;
+    this.core.removeFromParent();
+    this.core.children.forEach((m) => { m.geometry.dispose(); m.material.dispose(); });
+    this.core = null;
+    freeMark(this.coreMark);
+    this.act.infect(this.form === 2 ? 0.46 : 0.34);
+    this.open = 0;
+  }
 
   // ele não corre: some de um instante e está em outro
   blink(x, z, look) {
@@ -898,7 +987,7 @@ export class DeusFight extends BossFight {
     this.w.fx.ring(new THREE.Vector3(B.pos.x, 0.3, B.pos.z), { color: 0xd8d4e4, radius: 30, life: 0.7 });
     for (const p of this.d.players) if (alive(p) && !safe.some((s) => inShape(s, p.pos, 0.35))) { this.golpes.hurt(p, X.dmg, { stun: 0.8, sure: true }); this.age(p); }
     this.time.classList.remove('on');
-    yield* this.dazed(X.tired);
+    yield* this.fraqueza(); // parar o tempo gasta todo o lodo
   }
 
   // CHEGOU AO PISO a 1ª vez: ele costura o corpo inteiro de volta e muda de passo
@@ -916,6 +1005,8 @@ export class DeusFight extends BossFight {
     B.hp = this.max * T.hp;
     this.flasks(); // antes da segunda metade
     this.form = 2;
+    this.spent = 0;
+    this.act.infect(0.46);
     this.t = 0;
     this.n = 0;
     this.bag = null;
@@ -928,23 +1019,35 @@ export class DeusFight extends BossFight {
     super.stopMove();
     if (this.phase === 'luta' || !this.grab?.m) this.release();
     this.dropChain();
+    this.endWeak();
     for (const E of this.ghosts || []) if (E.rig) E.rig.root.visible = false;
   }
 
   objective() {
-    if (this.phase === 'detonador') return tb('Quem tem o Símbolo pega o detonador');
-    if (this.phase === 'fuga') return tb(this.act.carrierIsThiago() ? 'Proteja o Thiago até a boca da caverna' : 'Leve o detonador até a boca da caverna');
+    if (this.phase === 'detonador') return tb('Quem tem o Símbolo pega a bomba do Kenan');
+    if (this.phase === 'fuga') return tb(this.act.carrierIsThiago() ? 'Proteja o Thiago até a boca da caverna' : 'Exploda junto com ele, ou leve o detonador até a boca da caverna');
+    if (this.phase === 'bomba') return tb(this.others().length ? 'Saia do círculo: a bomba vai explodir' : 'Segure o Deus da Morte até a bomba explodir');
     return tb('Resista ao Deus da Morte');
   }
   target() {
     if (this.phase === 'detonador') return this.item?.pos || null;
-    return this.phase === 'fuga' ? at(0, CAVERNA.exitZ + 1) : null;
+    return this.phase === 'fuga' || (this.phase === 'bomba' && this.others().length) ? at(0, CAVERNA.exitZ + 1) : null;
   }
-  items(p) { return this.phase === 'detonador' && this.item && !this.act.carrierIsThiago() && p === this.act.carrier() ? [this.item] : []; }
+  items(p) {
+    if (this.act.carrierIsThiago() || p !== this.act.carrier()) return [];
+    if (this.phase === 'detonador' && this.item) return [this.item];
+    if (this.phase !== 'fuga' || this.grab?.held || dist2(p.pos, this.boss.pos) > DEUS.bomb.near) return [];
+    // A BOMBA EM SI MESMO, com ele por perto. strict: só o botão de interagir (o de bater segue sendo golpe)
+    if (this.self?.pos !== p.pos) this.self = Object.assign(this.act.hold(p.pos, tb('Segure: acender a bomba em você'), DEUS.bomb.hold, () => this.ignite()), { strict: true });
+    return [this.self];
+  }
+  // quem não leva a marca: o parceiro e o Thiago
+  others() { const C = this.act.carrier(); return [...this.d.players.filter((q) => alive(q) && !q.coffin), this.d.thiago].filter((q) => q && q !== C); }
 
   // quem anda com o grupo: o Kenan fica longe; o Thiago com o Símbolo vai ao detonador e depois à saída
   guideFor(T) {
     if (T === this.act.kenan) return this.act.steer(T.pos, at(-20, -38)) || at(-20, -38);
+    if (this.phase === 'bomba') return this.act.steer(T.pos, at(0, -8)) || at(0, -8);
     if (!T.errand) return null;
     if (this.grab?.held || this.blocked(T)) return T.pos.clone();
     const goal = this.phase === 'detonador' ? this.item.pos : at(0, CAVERNA.exitZ + 1.5);
@@ -964,7 +1067,7 @@ export class DeusFight extends BossFight {
       this.regenT -= dt;
       if (this.regenT <= 0) {
         this.regenT = DEUS.regen.every;
-        if (B.hp < this.max * 0.97 && this.open <= 0) {
+        if (B.hp < this.max * 0.97 && this.open <= 0 && !this.weak) {
           B.hp = Math.min(this.max, B.hp + this.max * DEUS.regen.amount);
           this.lodo(B.pos, 18, 1.8);
           this.w.audio.play('rebirth', { volume: 0.5, pitch: 0.7 });
@@ -985,10 +1088,12 @@ export class DeusFight extends BossFight {
       G.yaw = B.yaw;
       this.play(B.state === 'attack' && B.atk ? (B.atk.name === 'pounce' ? 'dm_stomp' : 'dm_hook') : moved ? 'dm_walk' : 'idle_hunch');
     } else if (this.phase === 'detonador' || this.phase === 'fuga') this.chase(dt);
+    else if (this.phase === 'bomba') this.stepBomb(dt);
     place(G);
   }
 
-  // O KENAN ENLOUQUECE (cânone, D25): a dinamite toda, aos risos. Só cai depois de jogar
+  // O KENAN ENLOUQUECE (cânone, D25): acende a dinamite toda no próprio peito e corre para cima dele. FALHA (dono, 2026-12-23):
+  // o Deus para o tempo, o pavio apaga, e ele só cai depois de cumprir o papel: a bomba fica para quem tem a marca
   madness() {
     this.stopMove();
     this.phase = 'kenan';
@@ -999,43 +1104,64 @@ export class DeusFight extends BossFight {
     cutscene(act, () => {
       this.face(G.pos, 6);
       this.play('idle_hunch');
-      const from = at(-9, -36), yaw = Math.atan2(G.pos.x - from.x, G.pos.z - from.z);
-      if (K) { K.pos.copy(from); K.yaw = yaw; K.rig?.root.position.copy(from); if (K.rig) K.rig.root.rotation.y = yaw; }
-      const kp = K ? K.pos : from;
-      let blown = false;
+      const from = at(-9, -36), yaw = Math.atan2(G.pos.x - from.x, G.pos.z - from.z), L = dist2(from, G.pos);
+      const reach = from.clone().lerp(G.pos.clone().setY(0), Math.max(0, 1 - 1.9 / L)), fell = from.clone().lerp(reach, Math.max(0, 1 - 4.5 / Math.max(5, L)));
+      const put = (v) => { if (!K) return; K.pos.copy(v); K.yaw = yaw; if (K.rig) { K.rig.root.position.copy(v); K.rig.root.rotation.y = yaw; } };
+      put(from);
+      G.yaw = B.yaw = yaw + Math.PI;
+      place(G);
+      let run = -1, stop = -1, hit = false, lit = true;
+      const chest = () => new THREE.Vector3(K?.pos.x ?? from.x, 1.25, K?.pos.z ?? from.z);
+      const strike = () => {
+        if (hit) return;
+        hit = true;
+        this.play('dm_hook');
+        this.w.audio.play('metalPunch', { volume: 1, pitch: 0.6 });
+        this.w.cameraRig?.shake?.(0.4, 0.4);
+        K?.anim?.play('ko', { restart: true });
+      };
       const cut = new MinasCutscene(act, {
         lines: [
           { who: 'kenan', text: 'Trinta e seis anos contando os tijolos. Sabe quantos são? Nenhum! É tudo almofada!' },
           { who: 'player', text: 'Kenan, larga isso. Kenan!' },
           { who: 'kenan', text: 'Mariana, tampa o ouvido!' },
-          { who: 'kenan', text: 'O detonador... quem tem a marca. Só ela aguenta o tempo dele. Vão...' },
+          { who: 'kenan', text: 'Apagou. Ele parou... até o fogo. Pega. Quem tem a marca. Só ela aguenta o tempo dele.' },
+          { who: 'kenan', text: 'De longe, é o botão. De perto... é só não soltar ele.' },
         ],
+        hush: { 3: 2.4 },
         shots: [
-          orbitShot(act, kp, yaw + 0.4, 2.3, 1.45, 1.4, [G.pos]), orbitShot(act, this.d.player.pos, this.d.player.yaw + 0.5, 2.6, 1.5, 1.35, [G.pos, kp]),
-          orbitShot(act, kp, yaw + Math.PI - 0.5, 4.5, 2, 1.5), orbitShot(act, kp, yaw + 0.8, 2.4, 1.3, 0.4, [G.pos]),
+          orbitShot(act, from, yaw + 0.4, 2.3, 1.45, 1.4, [G.pos]), orbitShot(act, this.d.player.pos, this.d.player.yaw + 0.5, 2.6, 1.5, 1.35, [G.pos, from]),
+          orbitShot(act, from.clone().lerp(reach, 0.7), yaw + 1.2, 6.5, 1.7, 1.5), orbitShot(act, reach, yaw + 1.35, 5.2, 1.5, 1.7, crowd(act)),
+          orbitShot(act, fell, yaw + 0.8, 2.4, 1.3, 0.4, [G.pos]),
         ],
         beats: {
           0: () => { K?.anim?.play('victory', { restart: true }); this.w.audio.play('heartbeat', { volume: 0.9, pitch: 1.3 }); },
-          2: () => { K?.anim?.play('throw_r', { restart: true }); },
+          2: () => { run = 0; K?.anim?.play('run', { restart: true }); this.w.audio.play('steps', { volume: 1, pitch: 1.2 }); },
           3: () => {
-            blown = true;
-            this.blast(G.pos, 1.3);
-            this.play('dm_hit');
-            K?.anim?.play('ko', { restart: true });
+            run = 9;
+            stop = 0;
+            lit = false;
+            put(reach);
+            this.time.classList.add('on');
+            this.play('dm_point');
+            this.w.audio.play('ritual', { volume: 1, pitch: 0.45 });
           },
+          4: strike,
         },
-        onEnd: () => { if (!blown) this.blast(G.pos, 1); this.afterMadness(from); },
+        onEnd: () => { strike(); this.time.classList.remove('on'); put(fell); this.afterMadness(fell); },
       });
-      cut.tick = (dt) => { K?.anim?.update(dt); };
+      cut.tick = (dt) => {
+        if (run >= 0 && run < 9) { run = Math.min(1, run + (dt * 5.2) / Math.max(2, L)); put(from.clone().lerp(reach, run)); }
+        if (lit && cut.i >= 1 && Math.random() < 0.7) this.w.fx.burst(chest(), { count: 3, color: 0xffc060, speed: 1.4, up: 0.8, life: 0.3, size: 0.09 });
+        if (stop >= 0) {
+          stop += dt;
+          if (stop > 1.3) strike();
+          if (hit) { this.time.classList.remove('on'); put(reach.clone().lerp(fell, Math.min(1, Math.max(0, stop - 1.3) * 2.6))); }
+        }
+        if (stop < 0 || hit) K?.anim?.update(dt); // no tempo parado ele não se mexe
+      };
       return cut;
     });
-  }
-  blast(pos, size) {
-    this.w.audio.play('explosion', { volume: 1 });
-    this.w.cameraRig?.shake?.(0.6, 0.8);
-    const c = new THREE.Vector3(pos.x, 1.6, pos.z);
-    this.w.fx.burst(c, { count: 50, color: 0xff8a30, speed: 7 * size, life: 0.6, size: 0.55 * size });
-    this.w.fx.burst(c, { count: 36, color: 0x2a221e, kind: 'smoke', speed: 3.2, up: 1.4, life: 1.6, size: 1.2, grow: 1 });
   }
 
   afterMadness(from) {
@@ -1047,18 +1173,22 @@ export class DeusFight extends BossFight {
     this.phase = 'detonador';
     act.setStage('fim');
     const box = new THREE.Group();
+    // o colete de dinamite do Kenan com o detonador preso nele
     const b = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.1, 0.24), new THREE.MeshStandardMaterial({ color: 0x3a3630, roughness: 0.6 }));
     const l = new THREE.Mesh(new THREE.SphereGeometry(0.03, 8, 6), new THREE.MeshBasicMaterial({ color: 0xff3a20 }));
-    l.position.set(0, 0.07, 0.06);
+    b.position.y = 0.1;
+    l.position.set(0, 0.17, 0.06);
+    const red = new THREE.MeshStandardMaterial({ color: 0x9a2c1c, roughness: 0.6 }), rod = new THREE.CylinderGeometry(0.045, 0.045, 0.4, 9).rotateX(Math.PI / 2);
+    for (let i = 0; i < 5; i++) { const m = new THREE.Mesh(rod, red); m.position.x = (i - 2) * 0.1; box.add(m); }
     box.add(b, l);
     const spot = from.clone().add(new THREE.Vector3(1.1, 0, 0.5));
     box.position.copy(spot).setY(0.12);
     act.group.add(box);
     this.box = box;
-    this.item = act.hold(spot, tb('Segure: pegar o detonador'), 0.6, () => this.take());
-    if (act.carrierIsThiago()) { this.d.thiago.errand = true; act.say('thiago', tb('O Símbolo está comigo. O detonador também tem que estar.'), 5); }
-    act.callout('PEGUEM O DETONADOR', '#ff5a3a');
-    this.grabCd = 6; // um respiro: atordoado com a explosão
+    this.item = act.hold(spot, tb('Segure: pegar a bomba do Kenan'), 0.6, () => this.take());
+    if (act.carrierIsThiago()) { this.d.thiago.errand = true; act.say('thiago', tb('O Símbolo está comigo. A bomba também tem que estar.'), 5); }
+    act.callout('PEGUEM A BOMBA', '#ff5a3a');
+    this.grabCd = 6; // um respiro: parar o tempo gastou o lodo dele
     this.skipT = DEUS.skip.first;
     this.stunT = 4;
     this.rockT = 2;
@@ -1072,8 +1202,9 @@ export class DeusFight extends BossFight {
     this.skipT = this.act.carrierIsThiago() ? DEUS.skip.first : DEUS.skip.chase * 0.5;
     this.grabCd = Math.min(this.grabCd, 2.5); // o respiro da explosão acaba quando a corrida começa
     this.w.audio.play('confirm', { volume: 0.7 });
-    this.act.callout('PARA A BOCA DA CAVERNA', '#ff5a3a');
-    this.act.hint(this.act.carrierIsThiago() ? 'Abra caminho para o Thiago; se o Deus da Morte agarrar, bata nele' : 'Saia do círculo quando ele parar; agarrado, aperte os botões ou será o sacrifício', 8);
+    const T = this.act.carrierIsThiago();
+    this.act.callout(T ? 'PARA A BOCA DA CAVERNA' : 'EXPLODA COM ELE OU FUJA', '#ff5a3a');
+    this.act.hint(T ? 'Abra caminho para o Thiago; se o Deus da Morte agarrar, bata nele' : 'Perto dele, segure interagir para acender a bomba em você. Ou corra até a boca da caverna e detone de longe', 10);
     this.d.waveObjective();
   }
 
@@ -1098,7 +1229,7 @@ export class DeusFight extends BossFight {
       if (!this.p1 && z > -20) { this.p1 = true; act.pack(1, [[-1.2, -4], [1.2, -8], [0, -1]]); }
       if (!this.p2 && z > 4) { this.p2 = true; act.pack(3, [[-3, 18], [3, 19], [0, 24]]); }
     }
-    if (this.stunT > 0) { this.stunT -= dt; this.play('dm_hit'); return; }
+    if (this.stunT > 0) { this.stunT -= dt; this.play(this.phase === 'detonador' ? 'forced_kneel' : 'dm_hit'); return; }
     if (this.grab) { this.stepGrab(dt, C); return; }
     this.grabCd -= dt;
     this.skipT -= dt;
@@ -1210,7 +1341,57 @@ export class DeusFight extends BossFight {
     this.act.callout('SOLTOU', '#7dffb0');
   }
 
+  // A BOMBA ACESA NO PORTADOR: ele agarra o Deus e não solta. O pavio só corre com os outros fora do círculo; quem insiste em
+  // ficar é atingido e sai com o fim da vida
+  ignite() {
+    if (this.phase !== 'fuga') return;
+    const X = DEUS.bomb, C = this.act.carrier(), B = this.boss;
+    if (this.grab?.m) freeMark(this.grab.m);
+    this.release();
+    this.skip = null;
+    this.time.classList.remove('on');
+    this.phase = 'bomba';
+    const m = floorMark(this.act.group, new THREE.RingGeometry(0.965, 1, 72), 0xff3a20, 0.95);
+    m.position.set(B.pos.x, 0.08, B.pos.z);
+    m.scale.setScalar(X.r);
+    const fill = floorMark(m, new THREE.CircleGeometry(1, 64), 0xff3a20, 0.16);
+    this.fuse = { t: X.fuse, wait: X.wait, beat: 0, warn: 0, m, fill };
+    this.look(C.pos);
+    this.guide.pos.set(B.pos.x, 0, B.pos.z);
+    C.cancelAction?.();
+    this.play('dm_grab');
+    this.hold(C);
+    C.anim?.play('hit', { restart: true });
+    this.w.audio.play('chargeHum', { volume: 0.9, pitch: 1.2 });
+    this.act.callout('A BOMBA ESTÁ ACESA', '#ff5a3a');
+    if (this.others().length) this.act.hint('Quem não tem o Símbolo sai do círculo vermelho! O pavio espera por você', 7);
+    this.d.waveObjective();
+  }
+  stepBomb(dt) {
+    const F = this.fuse, X = DEUS.bomb, C = this.act.carrier(), B = this.boss;
+    B.frozen = true;
+    C.invuln = Math.max(C.invuln || 0, 0.5);
+    this.hold(C);
+    const near = this.others().filter((q) => dist2(q.pos, B.pos) < X.r);
+    if (near.length && F.wait > 0) {
+      F.wait -= dt;
+      F.warn -= dt;
+      if (F.warn <= 0) { F.warn = 3; this.act.callout('SAIA DO CÍRCULO!', '#ffd84a'); }
+    } else F.t -= dt;
+    F.fill.material.opacity = 0.12 + 0.14 * (1 - F.t / X.fuse) + 0.06 * Math.sin(this.t * 10);
+    F.beat -= dt;
+    if (F.beat <= 0) { F.beat = 0.22 + 0.7 * Math.max(0, F.t / X.fuse); this.w.audio.play('select', { volume: 0.8, pitch: 1.5 }); this.act.A.pulse = 1; }
+    this.w.fx.burst(C.chestPos(), { count: 2, color: 0xffc060, speed: 1.6, up: 0.6, life: 0.3, size: 0.1 });
+    if (F.t > 0) return;
+    for (const q of near) if (q !== this.d.thiago) q.health = Math.max(1, Math.min(q.health, Math.round(q.maxHealth * X.left)));
+    this.byBomb = true;
+    this.finish('sacrificio');
+  }
+  dropFuse() { if (this.fuse) { freeMark(this.fuse.m); this.fuse = null; } }
+
   finish(kind) {
+    this.dropFuse();
+    this.act.infect(0);
     if (this.grab) freeMark(this.grab.m);
     const stopped = this.time.classList.contains('on');
     this.release();
@@ -1223,6 +1404,9 @@ export class DeusFight extends BossFight {
   }
 
   dispose() {
+    this.dropFuse();
+    this.endWeak();
+    this.act.infect(0);
     if (this.grab?.m) freeMark(this.grab.m);
     this.release();
     for (const E of this.ghosts || []) if (E.rig) this.w.scene.remove(E.rig.root);
@@ -1276,17 +1460,21 @@ export function runEnding(act, kind) {
     if (kind === 'saida') {
       lines.push({ who, text: 'Acabou. Olha só. Dá para ver a vila daqui.' }, { who, text: 'Está quente. Engraçado. Eu achei que ia doer.' });
       if (left) lines.push({ who: left, text: 'Não. Não, não. Fica comigo. Fica!' });
-    } else if (left) lines.push({ who: left, text: 'Para ele foram décadas. Para nós, uma corrida até a porta.' });
+    } else if (left) lines.push({ who: left, text: F.byBomb ? 'Deu tempo. Por causa de quem ficou lá dentro, deu tempo.' : 'Para ele foram décadas. Para nós, uma corrida até a porta.' });
     if (left) lines.push({ who: left, text: 'Os Luzidios queimaram todos na mesma hora. Ninguém gritou.' }, { who: left, text: 'Vamos pela floresta. E ninguém olha para trás.' });
     if (!lines.length) lines.push({ who, text: 'Agora. Que seja o último nome que este lugar come.' });
     const c = kind === 'saida' ? S.pos : (left === 'thiago' ? d.thiago.pos : d.player === C ? d.players[1]?.pos || C.pos : d.player.pos);
     const L = left === 'thiago' ? d.thiago?.pos : left === 'team2' ? d.players[1]?.pos : left ? d.player.pos : null; // quem fica
     const near = orbitShot(act, c, 0.35, 2.6, 1.5, 1.45), stay = L && L !== c ? orbitShot(act, L, -0.35, 2.6, 1.5, 1.45, [c]) : near, wide = { pos: at(-2.6, 26.8, 1.9), look: at(0.6, 38, 1.7) };
     const burnAt = kind === 'saida' ? 1 : -1;
+    // no sacrifício, quem não levava a marca sai correndo da caverna que desaba, vivo
+    const RUN = 2.7, run = kind === 'sacrificio' && L ? (left === 'thiago' ? d.thiago : left === 'team2' ? d.players[1] : d.player) : null, goal = run?.pos.clone();
+    run?.anim?.play('run', { blend: 0, restart: true });
     cutscene(act, () => {
       const cut = new MinasCutscene(act, {
         lines,
-        shots: lines.map((_, i) => (i === lines.length - 1 || (i === 0 && kind === 'saida') ? wide : i > 1 ? stay : near)),
+        shots: lines.map((_, i) => (i === lines.length - 1 || i === 0 ? wide : i > 1 ? stay : near)),
+        hush: run ? { 0: RUN } : {},
         onEnd: () => {
           if (corpse) corpse.visible = false;
           act.ended = kind;
@@ -1294,6 +1482,14 @@ export function runEnding(act, kind) {
         },
       });
       cut.tick = (dt, t) => {
+        if (run?.rig) {
+          const k = Math.min(1, t / RUN), was = cut.ran || 0;
+          run.rig.root.position.set(goal.x, goal.y, goal.z - 13 * (1 - k));
+          if (k >= 1 && was < 1) run.anim?.play('idle', { blend: 0.25, restart: true });
+          if (k < 1 && Math.random() < 0.6) w.fx.burst(at((Math.random() - 0.5) * 4, lz(goal) - 13 * (1 - k) - 2.5, 2.6), { count: 5, color: 0x4a3c30, kind: 'smoke', speed: 1.4, up: -1.6, life: 0.9, size: 0.6, grow: 1 });
+          cut.ran = k;
+          run.anim?.update(dt);
+        }
         if (Math.random() < 0.5) w.fx.burst(at((Math.random() - 0.5) * 5, 38.5, 0.3 + Math.random() * 2), { count: 2, color: 0xff7a20, speed: 0.8, up: 1.6, life: 0.7, size: 0.3 });
         // a marca se apaga em fogo, e ele com ela
         if (burnAt >= 0 && cut.i >= burnAt && corpse?.visible) {
@@ -1311,7 +1507,12 @@ export function runEnding(act, kind) {
     // agarrado, no tempo parado: para ele passam décadas; para os outros, a corrida até a saída
     cutscene(act, () => {
       const cut = new MinasCutscene(act, {
-        lines: [
+        lines: F.byBomb ? [
+          { who, text: 'Você me marcou para me achar em qualquer lugar. Achou.' },
+          { who, text: 'Para o tempo. Pode parar. Em mim ele já não pega.' },
+          { who, text: left ? 'Corre e não olha para trás! Eu seguro ele!' : 'Isto é pelo Kenan.' },
+          { who, text: 'Pronto. Agora.' },
+        ] : [
           { who, text: 'Ele parou tudo. Só eu e ele. Vocês estão correndo tão devagar.' },
           { who, text: 'Já contei uns dez invernos. O meu cabelo ficou branco. Vocês deram três passos.' },
           { who, text: 'Sem pressa. Eu espero vocês saírem.' },

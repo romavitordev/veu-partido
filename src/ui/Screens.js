@@ -111,7 +111,7 @@ export class HomeScreen {
           <div class="wm shard" data-text="PARTIDO" aria-hidden="true">PARTIDO</div>
           <svg class="rift" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="riftG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d1122e" /><stop offset=".25" stop-color="#9b4dff" /><stop offset=".5" stop-color="#f3e9ff" /><stop offset=".75" stop-color="#9b4dff" /><stop offset="1" stop-color="#d1122e" /></linearGradient></defs><path class="r-tear" d="M4 60.5 L31 54 L36 57 L62 46 L67 48 L96 38.6 L67 52.5 L62 51 L36 62.5 L31 59.5 Z" /><path class="r-edge" d="M4 60.5 L31 54 L36 57 L62 46 L67 48 L96 38.6" /><path class="r-crack" d="M31 54 L29.5 45 M62 46 L64 40 M36 62.5 L38.5 70 M67 52.5 L70 60" /></svg>
         </div>
-        <div class="elements"><i class="ln"></i>${Object.values(ELEMENTS).map((e) => `<b style="--c:${e.color}" title="${e.name}"></b>`).join('')}<i class="ln"></i></div>
+        <div class="elements"><i class="ln"></i>${Object.values(ELEMENTS).map((e) => `<b style="--c:${e.color}" title="${tHud(e.name)}"></b>`).join('')}<i class="ln"></i></div>
         <div class="tag">${Object.entries(TEAM_COLORS).filter(([name]) => ROSTER.some((c) => defTeams(c).includes(name))).map(([name, col]) => `<span style="--tc:${col}">${name}</span>`).join('')}</div>
 
         <div class="fanmade">${t('menu.fanmade')}</div>
@@ -583,7 +583,7 @@ export class SelectScreen {
       }).join('')}</div>${this.teamLinkLine(p)}${this.duoLine(p)}` : '';
       this.plates[p].innerHTML = `
         <div class="pn"><span class="ptag">${this.M.slots[p]}</span><b style="--c:${front.color}">${front.cardName || front.name}</b></div>
-        <div class="po">${defTeams(front).join(' / ')} · <span style="color:${ELEMENTS[front.element].color}">${ELEMENTS[front.element].name}</span></div>
+        <div class="po">${defTeams(front).join(' / ')} · <span style="color:${ELEMENTS[front.element].color}">${tHud(ELEMENTS[front.element].name)}</span></div>
         <div class="pt">“${front.info.tagline}”</div>${this.versionLine(p, front)}${teamLine}`;
       // nome longo (dono, 2026-11-27: "GWAYNE — O MORTO QUE CAM..." "poderia aparecer inteiro"): a fonte encolhe até o
       // nome caber na placa, em vez de cortar com reticências

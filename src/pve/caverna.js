@@ -11,6 +11,7 @@
 // Os DOIS FINAIS saem do que acontece, sem menu (D27): o Deus da Morte agarra o portador e ninguém solta = o sacrifício; o
 // portador chega à boca da caverna = a explosão pega só o Deus. Nos dois o portador morre (a ligação com o Santo).
 // PROPOSTA: a planta, os números de CAVERNA e todas as falas (paráfrases, não citações).
+import { LodoScreen } from './lodoScreen.js';
 import * as THREE from 'three';
 import { blocksPointGeneric, inBounds, resolveBody } from '../combat/positioning.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
@@ -246,7 +247,7 @@ function spiralFloor() {
 
 // a pedra mais clara que as luzes (o corpo dos lutadores, em toon, estourava de branco com luz bastante para a rocha) e o
 // LODO com relevo: preto liso lia como um buraco na parede. O .glb fica no cache: uma vez só
-function lodoBump() {
+export function lodoBump() {
   const N = 128, c = document.createElement('canvas');
   c.width = c.height = N;
   const x = c.getContext('2d'), im = x.createImageData(N, N), w = (2 * Math.PI) / N;
@@ -1021,6 +1022,8 @@ export class CavernaAct {
   }
   // sem carta de nível no meio do agarrão, da fuga ou do fim
   busy() { return !!this.hug || this.departing || (!!this.fight && this.stage !== 'ferreiro'); }
+  // o lodo e os tentáculos nas laterais da tela (pve/lodoScreen.js): 0..1
+  infect(k) { if (k > 0 || this.lodoTela) (this.lodoTela ||= new LodoScreen(this.d.hud.root)).set(k); }
   hideMarks() { this.mark.visible = false; }
   // a lamparina e as luzes mais próximas de quem está olhando
   relight(p, near = true) {
@@ -1069,9 +1072,12 @@ export class CavernaAct {
     this.dropCeiling(false);
     this.d.thiagoGuide = null;
     this.flash?.remove();
+    this.nasce?.dispose();
     if (this.fire) this.w.scene.remove(this.fire);
     this.fallen?.dispose();
     this.fight?.dispose?.();
+    this.lodoTela?.dispose();
+    this.lodoTela = null;
     this.endWave();
     for (const p of this.d.players) if (p.mudS?.buff) { p.mudS.buff.time = 0; p.mudS = null; }
     if (this.hug) this.hug.buff.time = 0;
