@@ -1,7 +1,7 @@
 import { localRandom } from '../core/localRandom.js';
 import { COMBAT } from '../config/combat.js';
 import { actionLabel } from './labels.js';
-import { t } from '../i18n/index.js';
+import { t, tHud } from '../i18n/index.js';
 import { SETTINGS } from '../config/settings.js';
 import { ELEMENTS } from '../config/elements.js';
 import { hasPassive } from '../combat/passives.js';
@@ -120,7 +120,7 @@ export class HUD {
       if (def.ranged) abil.push({ key: 'ranged', action: 'ranged', name: def.ranged.name, cost: def.ranged?.energyCost || 0 });
       for (const a of def.abilities || []) abil.push({ key: a.id, action: a.input, name: a.name, cost: a.energyCost || 0 });
       if (def.special) abil.push({ key: 'special', action: 'special', name: def.special.name, cost: f.specialCost() });
-      abil.push({ key: 'dodge', action: 'dodge', name: def.dodge?.name || 'Esquiva', cost: 0 });
+      abil.push({ key: 'dodge', action: 'dodge', name: def.dodge?.name || t('remap.a.dodge'), cost: 0 });
       p.style.setProperty('--c', def.color);
       p.innerHTML = `
         <div class="name"><span class="tag">${this.names && this.names[i] ? escapeHtml(this.names[i]) : `P${i + 1}`}</span><span>${def.name}</span>${ELEMENTS[def.element] ? `<span class="el" style="color:${ELEMENTS[def.element].color}">${ELEMENTS[def.element].name}</span>` : ''}</div>
@@ -287,12 +287,13 @@ export class HUD {
       }
       const simple = !!f.simpleKeys && source === 'keyboard'; // Outro Lado com teclado + mouse: uma tecla por habilidade
       // a tecla da sanidade na própria barra (pedido do dono, 2026-11-06: uma tecla no teclado para carregar)
-      if (e.en && e.en.parentNode.dataset.key !== (simple ? 'segure C' : '')) e.en.parentNode.dataset.key = simple ? 'segure C' : '';
+      const holdC = simple ? tHud('segure C') : '';
+      if (e.en && e.en.parentNode.dataset.key !== holdC) e.en.parentNode.dataset.key = holdC;
       const srcKey = simple ? 'simple' : source;
       let qi = 0;
       e.abil.forEach((a, k) => {
         const el = e.abEls[k];
-        const quick = simple ? (a.key === 'ranged' ? 'Clique dir.' : a.key === 'special' ? 'Z' : a.key === 'dodge' ? 'Shift' : String(++qi)) : null;
+        const quick = simple ? (a.key === 'ranged' ? tHud('Clique dir.') : a.key === 'special' ? 'Z' : a.key === 'dodge' ? 'Shift' : String(++qi)) : null;
         if (e.lastSource !== srcKey) el.querySelector('.k').textContent = a.none ? '' : quick || this.keyText(i, a.action, source);
         if (a.none) return;
         if (a.key === 'special' && f.specialUsedUp()) {
@@ -325,7 +326,7 @@ export class HUD {
         const extra = b.shots !== undefined ? `${b.shots} tiro(s) amaldiçoado(s)`
           : b.mult ? `${b.mult > 1 ? '+' : '−'}${Math.round(Math.abs(b.mult - 1) * 100)}% dano${b.type === 'mist' ? ' · esquiva melhor' : ''}`
           : b.rangeBonus ? 'mais alcance · sangramento' : b.noRegen ? 'sem regenerar sanidade' : '';
-        return [b.name, extra, Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : 'até o fim do round'].filter(Boolean).join(' — ');
+        return [tHud(b.name), tHud(extra), Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : tHud('até o fim do round')].filter(Boolean).join(' — ');
       }).join(' | ');
       e.msg.textContent = f.message ? f.message.text : '';
     });
@@ -342,8 +343,8 @@ export class HUD {
     this.npcBar.classList.toggle('blood', !!(mar && mar.barStyle === 'blood')); // o Quibungo (Sertão): a barra de sangue
     if (mar) {
       // barOwner '' = só o nome (os chefes de fase, como o Quibungo: não são invocação de ninguém)
-      const own = mar.barOwner === '' ? '' : mar.barOwner || mar.owner.def.name;
-      const lbl = own ? `${mar.barName || mar.name} · ${own}` : mar.barName || mar.name;
+      const own = mar.barOwner === '' ? '' : tHud(mar.barOwner) || mar.owner.def.name;
+      const lbl = own ? `${tHud(mar.barName || mar.name)} · ${own}` : tHud(mar.barName || mar.name);
       const nb = this.npcBar.querySelector('b');
       if (nb.textContent !== lbl) nb.textContent = lbl;
       let k = Math.max(0, mar.hp / mar.maxHp);
@@ -486,6 +487,7 @@ export class HUD {
   }
 
   callout(text, color = '#fff') {
+    text = tHud(text);
     const el = this.callEl;
     // FRASE no Outro Lado (dono, 2026-12-22: "confira esses huds das cenas"): o aviso grande, de letras espalhadas e 1,2 s,
     // não dava tempo de ler uma frase. A partir de LONG letras ela sai numa faixa menor e fica o tempo da leitura
@@ -538,6 +540,7 @@ export class HUD {
   }
 
   banner(name, color) {
+    name = tHud(name);
     const el = this.bannerEl;
     const txt = el.querySelector('.txt');
     txt.textContent = name;
@@ -659,7 +662,7 @@ export class HUD {
     const p = this.panels[i];
     const el = document.createElement('div');
     el.className = 'popup';
-    el.textContent = text;
+    el.textContent = tHud(text);
     el.style.color = color;
     el.style.top = '64px';
     el.style[i === 0 ? 'left' : 'right'] = `${30 + localRandom() * 120}px`;

@@ -6,6 +6,7 @@
 // (um abate a cada 3 s ou menos) segura a febre a sala inteira, e quem para de lutar perde em meio minuto.
 import * as THREE from 'three';
 import { Pickup } from './pickups.js';
+import { tHud } from '../i18n/index.js';
 
 export const FEVER = {
   chance: 0.04, // por baú aberto (bem raro); não sai enquanto já houver uma febre
@@ -117,7 +118,7 @@ export class GoldFever {
       coins += `<span style="left:${left.toFixed(1)}%;width:${size.toFixed(0)}px;height:${size.toFixed(0)}px;animation-duration:${dur.toFixed(2)}s,${spin.toFixed(2)}s;animation-delay:${delay.toFixed(2)}s,0s"></span>`;
     }
     el.innerHTML = `<div class="gf-glow"></div><div class="gf-rain">${coins}</div>
-      <div class="gf-box"><b>FEBRE DO OURO</b><div class="gf-bar"><i></i></div><small class="gf-sec"></small><em>moedas ×${FEVER.coinMult}</em></div>`;
+      <div class="gf-box"><b>${tHud('FEBRE DO OURO')}</b><div class="gf-bar"><i></i></div><small class="gf-sec"></small><em>${tHud(`moedas ×${FEVER.coinMult}`)}</em></div>`;
     root.appendChild(el);
     this.el = el;
   }

@@ -6,7 +6,7 @@
 //  - hidden: não aparece até ser cumprida — aí entra já marcada (a surpresa de ter achado);
 // Cada tarefa cumprida vai para `run.tasksDone` e chama `onDone(id)` (pve/flow.js grava no save da campanha por fase:
 // é dali que as CONQUISTAS vão ler).
-import { t as tr } from '../i18n/index.js';
+import { t as tr, tHud } from '../i18n/index.js';
 
 const CSS = `
 #pvetasks{position:absolute;right:14px;top:118px;width:250px;pointer-events:none;font:600 12px/1.35 system-ui,sans-serif;color:#e8e4dc;text-shadow:0 1px 2px #000}
@@ -66,7 +66,7 @@ export class TaskList {
     t.done = true;
     if (!this.isDone(id)) this.run.tasksDone = [...(this.run.tasksDone || []), id];
     this.render(id);
-    if (this.onNotice) this.onNotice(tr('tasks.done', { task: t.text.toUpperCase() }));
+    if (this.onNotice) this.onNotice(tr('tasks.done', { task: tHud(t.text).toUpperCase() }));
     if (this.onDone) this.onDone(id);
     return true;
   }
@@ -84,7 +84,7 @@ export class TaskList {
     const order = [...this.tasks.filter((q) => q.kind === 'main'), ...this.tasks.filter((q) => q.kind !== 'main')];
     this.el.innerHTML = `<div class="tk-h">${esc(tr('tasks.title'))}</div>` + order.map((q) =>
       `<div class="tk ${q.kind === 'main' ? 'main' : ''} ${q.done ? 'done' : ''} ${q.id === fresh ? 'new' : ''}" data-id="${esc(q.id)}">` +
-      `<span class="tk-b">${q.done ? '✓' : ''}</span><span class="tk-t">${esc(q.text)}</span></div>`).join('');
+      `<span class="tk-b">${q.done ? '✓' : ''}</span><span class="tk-t">${esc(tHud(q.text))}</span></div>`).join('');
     if (fresh) requestAnimationFrame(() => { const n = this.el.querySelector('.tk.new'); if (n) n.classList.remove('new'); });
   }
 

@@ -14,7 +14,7 @@ import { trimArenas } from '../arena/glbArena.js';
 import { ensureModels, isModelLoaded, trimModels } from '../models/index.js';
 import { modelsFor } from '../models/needs.js';
 import { gfxProfile } from '../config/settings.js';
-import { t, tl, getLanguage } from '../i18n/index.js';
+import { t, tl, tHud, getLanguage } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
 import { buildAssombracao } from '../models/assombracao.js';
 import { Dungeon } from './Dungeon.js';
@@ -429,9 +429,9 @@ export function createPveFlow(ctx) {
       p1: def,
       p2: { id: D.boss, name: D.bossName || 'O ESPREITADOR', color: D.color },
       pvePlayers: coopDef ? [{ def, slot: 'P1' }, { def: coopDef, slot: 'P2' }] : null,
-      arena: { name: D.name.includes(D.place) ? D.name : `${D.name} — ${D.place}` },
+      arena: { name: D.name.includes(D.place.split(' ').pop()) ? D.name : `${D.name} — ${D.place}` },
       cpu: true, mode: 'pve', portraits,
-      tips: [...(D.tips || []), ...PVE_TIPS],
+      tips: [...(D.tips || []), ...PVE_TIPS].map((x) => tHud(x)),
     });
     loading.el.classList.add('pve-loading');
     setScreen('loading', loading);

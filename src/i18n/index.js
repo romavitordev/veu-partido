@@ -127,6 +127,7 @@ export function tPhrase(prefix, text) {
 // a tradução sai do grupo `ol.` (tools/i18n-outro-lado.mjs acha o que falta). {n} e os outros marcadores vêm em `params`
 export function tl(text, params) {
   let s = tPhrase('ol.', text);
+  if (s === text) s = tPhrase('av.', text);
   if (params) for (const [k, v] of Object.entries(params)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }
@@ -138,6 +139,57 @@ export function trFields(list, ...keys) {
     else if (Array.isArray(v)) Object.defineProperty(o, k, { get: () => v.map((x) => tl(x)), enumerable: true, configurable: true });
   }
   return list;
+}
+
+// OS AVISOS DE DENTRO DAS FASES (dono, 2026-12-23): callout, dica, objetivo, popup, botão… O código das fases escreve em pt-BR
+// e a tradução acontece AQUI, na hora de desenhar (HUD.js, pveHud.js, InteractPrompt), nunca na simulação (coop online).
+// 1) o texto inteiro; 2) os modelos do grupo `av.` ("ONDA {n}: {x}": n, a, b são números; x, y qualquer texto, traduzido
+// também); 3) as partes: "A · B", "A (B)", "A: B". O que não está na tabela passa como veio (nomes próprios, texto já
+// traduzido). tools/i18n-outro-lado.mjs acha o que falta
+const HUD_GROUPS = ['av.', 'ol.', 'sb3.', 'minas.', 'farm.'];
+let hudRules = null;
+let upperIndex = null;
+let hudMemo = new Map();
+let hudMemoLang = null;
+function buildHudRules() {
+  return Object.entries(LOCALES[DEFAULT_LANG]).filter(([k, v]) => k.startsWith('av.') && v.includes('{')).sort((a, b) => b[1].length - a[1].length).map(([key, v]) => {
+    const names = [];
+    const src = v.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\{(\w+)\}/g, (_, n) => { names.push(n); return /^[nab]$/.test(n) ? '([-+−]?\\d[\\d.,:]*)' : '(.+?)'; });
+    return { key, names, re: new RegExp(`^${src}$`, 's') };
+  });
+}
+function hudText(text, miss) {
+  if (!/\p{L}{2}/u.test(text)) return text;
+  for (const g of HUD_GROUPS) { const s = tPhrase(g, text); if (s !== text || phraseIndex.get(g)?.has(text)) return s; }
+  // os avisos escrevem nomes em MAIÚSCULAS (`NOVA FUSÃO: ${nome.toUpperCase()}`): acha o texto normal e devolve em maiúsculas
+  if (text === text.toUpperCase()) {
+    if (!upperIndex) {
+      upperIndex = new Map();
+      for (const [k, v] of Object.entries(LOCALES[DEFAULT_LANG])) if (HUD_GROUPS.some((g) => k.startsWith(g)) && !v.includes('{') && !upperIndex.has(v.toUpperCase())) upperIndex.set(v.toUpperCase(), k);
+    }
+    const k = upperIndex.get(text);
+    if (k) return t(k).toLocaleUpperCase(currentLang);
+  }
+  for (const r of hudRules) {
+    const m = r.re.exec(text);
+    if (m) return t(r.key, Object.fromEntries(r.names.map((n, i) => [n, hudText(m[i + 1], miss)])));
+  }
+  if (text.includes(' · ')) return text.split(' · ').map((x) => hudText(x, miss)).join(' · ');
+  let m = /^(.+) \(([^()]+)\)$/s.exec(text);
+  if (m) return `${hudText(m[1], miss)} (${hudText(m[2], miss)})`;
+  m = /^([^:]+): (.+)$/s.exec(text);
+  if (m) return `${hudText(m[1], miss)}: ${hudText(m[2], miss)}`;
+  if (miss) miss.push(text);
+  return text;
+}
+export function tHud(text, miss = null) {
+  if (currentLang === DEFAULT_LANG || typeof text !== 'string' || !text) return text;
+  if (!hudRules) hudRules = buildHudRules();
+  if (miss) return hudText(text, miss);
+  if (hudMemoLang !== currentLang || hudMemo.size > 1500) { hudMemo = new Map(); hudMemoLang = currentLang; }
+  let s = hudMemo.get(text);
+  if (s === undefined) { s = hudText(text, null); hudMemo.set(text, s); }
+  return s;
 }
 
 export function tAlert(text) {
@@ -156,5 +208,5 @@ export function tAlert(text) {
   if (m) return t('net.version', { a: m[1], b: m[2] });
   m = text.match(/^(.+): RECARREGANDO$/);
   if (m) return t('combat.cooldown', { name: m[1] });
-  return text;
+  return tHud(text);
 }

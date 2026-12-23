@@ -89,7 +89,7 @@ import { pickScene, sceneById, SPEAKERS } from './scenes.js';
 import { playerVoice } from '../audio/voices.js';
 import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
-import { t, tPhrase } from '../i18n/index.js';
+import { t, tl, tPhrase } from '../i18n/index.js';
 import { ThiagoAlly } from './thiago.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
@@ -828,7 +828,7 @@ export class Dungeon {
   reviveLines() {
     const o = this.reviveOffer;
     const names = this.hud.names || [];
-    const who = this.players.map((q, i) => ({ name: (this.coop && names[i]) || (this.coop ? `P${i + 1}` : 'Você'), coins: this.coinsOf(i), ok: this.coinsOf(i) >= o.price }));
+    const who = this.players.map((q, i) => ({ name: (this.coop && names[i]) || (this.coop ? `P${i + 1}` : tl('Você')), coins: this.coinsOf(i), ok: this.coinsOf(i) >= o.price }));
     return { price: o.price, t: o.t, left: o.t / o.t0, sel: o.sel, who, coop: this.coop };
   }
 

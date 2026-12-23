@@ -2,6 +2,12 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.15.1 — Cada Um na Sua Língua
+
+- **VOLTAR À VIDA:** Jogando sozinho, a tela que oferece voltar à vida com moedas não abria. Agora abre.
+- **AVISOS EM 13 IDIOMAS:** Dentro das fases do Outro Lado, os avisos, dicas, objetivos, tarefas e cartas de nível mudam com o idioma do jogo. Os nomes dos poderes e algumas falas dos personagens continuam em português.
+- **DICAS NA TELA:** As dicas mais longas não saem mais por cima em telas baixas.
+
 ## v7.15.0 — Ninguém Fica no Chão
 
 - **AJUDA NO COOP:** Thiago e Kenan levantam quem caiu. O parceiro ainda tem a vez primeiro.

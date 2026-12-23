@@ -3,7 +3,7 @@
 //    (classe .pve no #hud; ver styles.css);
 //  · nível e barra de experiência, as melhorias da tentativa (e as sinergias), o objetivo da sala, a dica do momento;
 //  · a escolha de melhoria ao subir de nível (3 cartas) — o jogo para enquanto escolhe.
-import { tl } from '../i18n/index.js';
+import { tl, tHud } from '../i18n/index.js';
 import { actionLabel } from '../ui/labels.js';
 import { SYNERGIES, activeSynergies, countOf, xpForLevel, MAX_KIT, MAX_PASSIVE, slotsOf, getUpgrade, fusionHint, fusionProgress, FUSIONS } from './upgrades.js';
 import { onHover } from '../ui/hover.js';
@@ -31,6 +31,8 @@ function fusionTrackHtml(picks, known) {
 
 // os graus como pontinhos (cheios até `n`; `was`: os que já tinha, o novo brilha)
 const pipsHtml = (n, max, was = n) => Array.from({ length: max }, (_, i) => `<b class="${i < was ? 'on' : i < n ? 'new' : ''}"></b>`).join('');
+// a linha do baú no idioma do momento (o nome e a descrição das melhorias já vêm traduzidos: passam como estão)
+const trRow = (r) => ({ ...r, name: tHud(r.name), tag: tHud(r.tag), desc: tHud(r.desc) });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function fmtTime(t) {
@@ -61,7 +63,7 @@ export class PveHud {
       <div class="pv-coins" title="Moedas: compram os personagens bloqueados">${coinSvg()} <b>0</b></div>
       <div class="pv-ingr" title="Ingredientes Ritualísticos: as melhorias da Aghata no hub">${ingrSvg()} <b>0</b></div>
       <div class="pv-hint"></div>
-      <div class="pv-choose" hidden><div class="pv-panel"><h3>SUBIU DE NÍVEL!</h3><p>Escolha uma melhoria para esta tentativa</p><div class="pv-cards"></div><div class="pv-build"></div><small class="pv-choose-hint">▲ ▼ escolhe · A/× ou Enter confirma · clique/toque também</small></div></div>
+      <div class="pv-choose" hidden><div class="pv-panel"><h3></h3><p></p><div class="pv-cards"></div><div class="pv-build"></div><small class="pv-choose-hint"></small></div></div>
       <div class="pv-fade"></div>`;
     this.root.appendChild(el);
     this.el = el;
@@ -71,12 +73,12 @@ export class PveHud {
   }
 
   setPlace(place, room) {
-    this.q('.pv-place').textContent = place || '';
-    this.q('.pv-room').textContent = room || '';
+    this.q('.pv-place').textContent = tHud(place) || '';
+    this.q('.pv-room').textContent = tHud(room) || '';
   }
 
   setObjective(text) {
-    this.q('.pv-obj').textContent = text || '';
+    this.q('.pv-obj').textContent = tHud(text) || '';
   }
 
   // o recorde da fase (embaixo do cronômetro; null = ainda não tem)
@@ -179,10 +181,11 @@ export class PveHud {
 
   // o que saiu do BAÚ: um cartão discreto (título + linhas ícone · nome · nível), some sozinho
   loot(title, rows, tier = 1) {
+    rows = rows.map(trRow);
     let el = this.q('.pv-loot');
     if (!el) { el = document.createElement('div'); el.className = 'pv-loot'; this.el.appendChild(el); }
     el.dataset.tier = String(Math.min(3, tier));
-    el.innerHTML = `<small>${esc(title)}</small>` + rows.map((r) => `<div><i>${iconHtml(r.icon, esc)}</i><b>${esc(r.name)}</b><em>${esc(r.tag)}</em></div>`).join('');
+    el.innerHTML = `<small>${esc(tHud(title))}</small>` + rows.map((r) => `<div><i>${iconHtml(r.icon, esc)}</i><b>${esc(r.name)}</b><em>${esc(r.tag)}</em></div>`).join('');
     el.classList.remove('on');
     void el.offsetWidth;
     el.classList.add('on');
@@ -201,7 +204,7 @@ export class PveHud {
       this.el.appendChild(el);
     }
     const pct = Math.max(0, Math.min(1, k));
-    el.querySelector('small').textContent = label;
+    el.querySelector('small').textContent = tHud(label);
     el.querySelector('i').style.width = `${(pct * 100).toFixed(1)}%`;
     el.querySelector('b').textContent = `${Math.ceil(pct * 100)}%`;
     el.dataset.lv = pct > 0.5 ? 'ok' : pct > 0.25 ? 'warn' : 'low';
@@ -215,11 +218,11 @@ export class PveHud {
     if (!el) {
       el = document.createElement('div');
       el.className = 'pv-survive';
-      el.innerHTML = '<small>AGUENTE O KERBEROS</small><b></b><span></span>';
+      el.innerHTML = `<small>${tHud('AGUENTE O KERBEROS')}</small><b></b><span></span>`;
       this.el.appendChild(el);
     }
     el.querySelector('b').textContent = time;
-    el.querySelector('span').textContent = sub;
+    el.querySelector('span').textContent = tHud(sub);
     el.dataset.rage = rage >= 1.36 ? '3' : rage > 1.1 ? '2' : rage > 1 ? '1' : '0';
   }
 
@@ -227,7 +230,7 @@ export class PveHud {
   moveName(text) {
     let el = this.q('.pv-move');
     if (!el) { el = document.createElement('div'); el.className = 'pv-move'; this.el.appendChild(el); }
-    el.textContent = text;
+    el.textContent = tHud(text);
     el.classList.remove('on');
     void el.offsetWidth;
     el.classList.add('on');
@@ -260,7 +263,7 @@ export class PveHud {
 
   hint(text) {
     const h = this.q('.pv-hint');
-    h.textContent = text || '';
+    h.textContent = tHud(text) || '';
     h.classList.toggle('on', !!text);
   }
 
@@ -296,8 +299,9 @@ export class PveHud {
     const head = panel.querySelector('.pv-who') || panel.insertBefore(Object.assign(document.createElement('div'), { className: 'pv-who' }), panel.firstChild);
     head.hidden = !coop;
     head.textContent = coop ? tl(mine ? 'P{n}: sua vez de escolher {x} do grupo' : 'O P{n} está escolhendo {x} do grupo…', { n: who + 1, x: tl(what) }) : '';
-    panel.querySelector('h3').textContent = title;
-    panel.querySelector('h3 + p').textContent = sub;
+    panel.querySelector('h3').textContent = tHud(title);
+    panel.querySelector('h3 + p').textContent = tHud(sub);
+    panel.querySelector('.pv-choose-hint').textContent = tHud('▲ ▼ escolhe · A/× ou Enter confirma · clique/toque também');
     this.q('.pv-cards').innerHTML = choices.map((u, i) => {
       if (u.reward) return `<div class="pv-card" data-i="${i}"><i>${iconHtml(u.icon, (s) => s)}</i><div><b>${esc(u.name)}</b><p>${esc(u.desc)}</p></div></div>`;
       const n = countOf(picks, u.id);
@@ -329,6 +333,7 @@ export class PveHud {
   // Usa o mesmo `this.choice` das cartas (o jogo fica parado enquanto está aberta). rows: { icon, name, tag, desc,
   // level, max, color }
   openChestShow(rows, { title = 'Baú', tier = 1, onDone, who = 0, noClick = false } = {}) {
+    rows = rows.map(trRow);
     let box = this.q('.pv-chestshow');
     if (!box) {
       box = document.createElement('div');
@@ -337,7 +342,8 @@ export class PveHud {
       this.el.appendChild(box);
     }
     box.dataset.tier = String(Math.min(3, tier));
-    box.querySelector('.pv-cs-title').textContent = title;
+    box.querySelector('.pv-cs-title').textContent = tHud(title);
+    box.querySelector('.pv-cs-hint').textContent = tHud('◀ ▶ vê cada item · A/× ou Enter fecha');
     const n = rows.length;
     // o arco: do item da esquerda ao da direita, mais alto no meio
     box.querySelector('.pv-cs-items').innerHTML = rows.map((r, i) => {
@@ -417,7 +423,7 @@ export class PveHud {
       el.classList.toggle('off', !!r.blocked);
       el.setAttribute('aria-selected', String(i === c.index));
       const tag = el.querySelector('em');
-      if (tag) tag.textContent = r.taken ? 'SERVIDO' : r.blocked ? (r.need ? 'FAVOR' : 'SEM') : 'PEDIR';
+      if (tag) tag.textContent = tHud(r.taken ? 'SERVIDO' : r.blocked ? (r.need ? 'FAVOR' : 'SEM') : 'PEDIR');
     });
     // a fala: a do prato em foco (ainda não servido); senão a última coisa que ele disse
     const r = c.rows[c.index];
@@ -630,6 +636,7 @@ export class PveHud {
   // Na tela dividida (coop local) a barra aparece nas DUAS metades (pedido do dono, 2026-11-06): .pv-enemy na da esquerda e
   // .pv-enemy.low na da direita (lado a lado desde 2026-11-20); o escudo da Degolificada vai nas duas (ensureShield)
   setEnemy(name, frac, sig = false) {
+    name = tHud(name);
     const els = [this.enemyBar('pv-enemy', true)];
     if (this.split) els.push(this.enemyBar('pv-enemy low', true));
     else this.q('.pv-enemy.low')?.remove();
@@ -656,6 +663,7 @@ export class PveHud {
 
   // EXPEDIÇÃO ONLINE: o nome do parceiro em cima do personagem dele (x, y em pixels da tela; null esconde)
   setMate(name, x, y, color = '#7ec8ff') {
+    if (name) name = name.replace(' (caído)', () => ` (${tHud('caído')})`); // o nome é do jogador: só o estado traduz
     let el = this.q('.pv-mate');
     if (!el) { el = document.createElement('div'); el.className = 'pv-mate'; this.el.appendChild(el); }
     if (name === null || x === null) { el.hidden = true; return; }

@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.15.1 — Cada Um na Sua Língua
+
+- Pedido do dono (2026-12-23): traduzir os avisos de dentro das fases.
+- 🐞 Erro que saiu na v7.15.0: `tl` sem import em `pve/Dungeon.js` impedia a tela "Voltar à vida?" de quem joga sozinho. `tests/nomes-sem-import.test.js` acusa qualquer nome usado sem importar.
+- Avisos no grupo `av.*` (566 textos em 13 idiomas), traduzidos na hora de desenhar por `tHud` (`src/i18n/index.js`). `node tools/i18n-outro-lado.mjs` lista o que falta e um teste confere, incluindo mobs e chefes em `src/combat`.
+- `src/dev/avisosIdioma.js` joga as fases num idioma, mostra o que sobrou em português e mede o que estoura a tela.
+- Conferido: 231 testes, build e smoke; cerca de 20 s de cada uma das sete fases em inglês; perseguição do Santo Berço no coop simulado (japonês e alemão), sem diferença entre os lados.
+- Falta: umas 400 falas dos poderes dos personagens, a Esfinge e a Marionete (no TODO). Não testado: revisão de nativos nas traduções e celular de verdade.
+
 ## v7.15.0 — Ninguém Fica no Chão
 
 - Pedido do dono (2026-12-23): "está bem dificil esse Ferreiro e Deus da morte na dificuldade Super Dificil…" e "Coloquei em ingles, mas permanece em portugues… falta suporte de idiomas ainda nesses menus."

@@ -5,6 +5,7 @@
 // As setas no chão em volta do jogador: AMARELAS para as portas (e a recompensa / a saída), AZUL para o baú (opcional).
 import * as THREE from 'three';
 import { makeCable } from './cables.js';
+import { tHud } from '../i18n/index.js';
 import { panelLeaf, woodBlocks, woodGrainMap } from './marcenaria.js';
 
 const WOOD = 0x8a5e3a;
@@ -515,10 +516,12 @@ export class InteractPrompt {
   }
 
   show(pos, y, text) {
-    if (text !== this.key) {
+    if (text !== this.raw || !this.sprite) {
       this.hide();
-      this.key = text;
-      const [btn, verb] = text.split('|');
+      this.raw = text;
+      const [btn, pt] = text.split('|');
+      const verb = tHud(pt);
+      this.key = `${btn}|${verb}`; // o botão de toque lê o verbo daqui (ui/touchControls.js)
       this.sprite = promptSprite(btn, verb);
       this.sprite.material.depthTest = false; // o aviso aparece mesmo atrás do móvel
       this.sprite.renderOrder = 9;

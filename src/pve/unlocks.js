@@ -3,6 +3,8 @@
 // desbloqueios ficam no save do Outro Lado (não voltam com REINICIAR CAMPANHA; só com APAGAR DADOS).
 // A ordem e o preço seguem a força no cânone (PROPOSTA): primeiro gente comum dos Cinco, depois os agentes, os
 // Mascarados e os Portadores, e por último as Relíquias e as entidades do Outro Lado.
+import { tl } from '../i18n/index.js';
+
 export const UNLOCK_TIERS = [
   { price: 0, ids: ['chico', 'dara', 'guizo', 'lirio'] },
   { price: 60, ids: ['morato', 'xande', 'cristopher', 'balu'] },
@@ -52,8 +54,8 @@ export function buyChar(data, id) {
 // Map id → texto de como desbloquear, só dos bloqueados
 export function lockedMap(data, roster) {
   const out = new Map();
-  for (const c of roster) if (pveBanned(c)) out.set(c.id, 'é da equipe Outro Lado: não entra neste modo');
-  for (const c of roster) if (!pveBanned(c) && !isUnlocked(data, c.id)) out.set(c.id, `custa ${priceOf(c.id)} moedas (você tem ${data.coins || 0}) · compre na LOJA ou tente a sorte no GACHA`);
+  for (const c of roster) if (pveBanned(c)) out.set(c.id, tl('é da equipe Outro Lado: não entra neste modo'));
+  for (const c of roster) if (!pveBanned(c) && !isUnlocked(data, c.id)) out.set(c.id, tl('custa {n} moedas (você tem {a}) · compre na LOJA ou tente a sorte no GACHA', { n: priceOf(c.id), a: data.coins || 0 }));
   return out;
 }
 

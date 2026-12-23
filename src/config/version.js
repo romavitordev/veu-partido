@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.15.0';
+export const VERSION = '7.15.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.15.1',
+    date: '2026-12-23',
+    title: "Cada Um na Sua Língua",
+    items: [
+      "VOLTAR À VIDA: Jogando sozinho, a tela que oferece voltar à vida com moedas não abria. Agora abre.",
+      "AVISOS EM 13 IDIOMAS: Dentro das fases do Outro Lado, os avisos, dicas, objetivos, tarefas e cartas de nível mudam com o idioma do jogo. Os nomes dos poderes e algumas falas dos personagens continuam em português.",
+      "DICAS NA TELA: As dicas mais longas não saem mais por cima em telas baixas.",
+    ],
+  },
   {
     v: '7.15.0',
     date: '2026-12-23',

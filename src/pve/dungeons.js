@@ -1316,5 +1316,5 @@ export function rollHeal(dungeonId, rng = Math.random, mult = 1) {
 }
 
 // os textos que os MENUS mostram (cartão da fase, dificuldade, tela do fim), no idioma do momento; nomes próprios ficam
-trFields(Object.values(DUNGEONS), 'about', 'aboutShort', 'killsLabel', 'wonText', 'endTitle');
+trFields(Object.values(DUNGEONS), 'name', 'bossName', 'about', 'aboutShort', 'killsLabel', 'wonText', 'endTitle');
 trFields(Object.values(PVE_DIFFICULTIES), 'label');

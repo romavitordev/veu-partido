@@ -72,7 +72,7 @@ test('i18n: every text of the Other Side menus has a translation, and tables fol
   const { outroLadoTexts } = await import('../tools/i18n-outro-lado.mjs');
   const { LOCALES, tl } = await import('../src/i18n/index.js');
   setLanguage('pt-BR');
-  const known = new Set(Object.entries(LOCALES['pt-BR']).filter(([k]) => k.startsWith('ol.')).map(([, v]) => v));
+  const known = new Set(Object.entries(LOCALES['pt-BR']).filter(([k]) => /^(ol|av)\./.test(k)).map(([, v]) => v));
   assert.deepEqual((await outroLadoTexts()).filter((x) => !known.has(x)), [], 'texto do Outro Lado sem chave ol. (node tools/i18n-outro-lado.mjs)');
   const { TREE } = await import('../src/pve/upgrades.js');
   setLanguage('en');
@@ -80,4 +80,18 @@ test('i18n: every text of the Other Side menus has a translation, and tables fol
   assert.ok(TREE.some((u) => u.name === 'Resurrection'));
   setLanguage('pt-BR');
   assert.ok(TREE.some((u) => u.name === 'Ressurreição'));
+});
+
+test('i18n: every notice, hint and tip inside the Other Side phases is translated when drawn', async () => {
+  const { avisosMissing } = await import('../tools/i18n-outro-lado.mjs');
+  const { tHud } = await import('../src/i18n/index.js');
+  assert.deepEqual(await avisosMissing(), [], 'aviso de fase sem chave av. (node tools/i18n-outro-lado.mjs)');
+  setLanguage('en');
+  assert.equal(tHud('ONDA 3: OS VULTOS'), 'WAVE 3: THE SHADES');
+  assert.equal(tHud('P2 CAIU'), 'P2 IS DOWN');
+  assert.equal(tHud('Onda 3 de 8 (FINAL) · Aldeões 4/9'), 'Wave 3 of 8 (FINAL) · Villagers 4/9');
+  assert.equal(tHud('UM ALDEÃO TRAZ: TOCHA'), 'A VILLAGER BRINGS: TORCH');
+  assert.equal(tHud('RARA · NOVO ACHADO: RESSURREIÇÃO'), 'RARE · NEW FIND: RESURRECTION'); // o nome vem em maiúsculas
+  setLanguage('pt-BR');
+  assert.equal(tHud('ONDA 3: OS VULTOS'), 'ONDA 3: OS VULTOS');
 });

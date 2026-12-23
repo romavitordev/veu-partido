@@ -7,7 +7,7 @@ import { ARENAS, ARENA_ORDER } from '../arena/index.js';
 import { actionLabel, moveLabel } from './labels.js';
 import { moveListHTML, specialBlurb, passiveNames } from './moves.js';
 import { VERSION, VERSION_LABEL, CHANGELOG, formatVersion } from '../config/version.js';
-import { t, getLanguage } from '../i18n/index.js';
+import { t, tHud, getLanguage } from '../i18n/index.js';
 import { roundKey } from '../game/tournament.js';
 import { getTeamLink, recommendNext, matchesEntry } from '../config/teamLinks.js';
 import { HOVER, onHover, hoverIndex } from './hover.js';
@@ -328,9 +328,9 @@ export const MODES = {
   get tutorial() { return { title: t('menu.tutorial'), slots: ['P1', t('mode.target')], single: true }; },
   get tower() { return { title: t('menu.tower'), slots: ['P1', 'CPU'], single: true, soloPick: true }; },
   get tournament() { return { title: t('menu.tournament'), slots: ['P1', 'CPU'], single: true, soloPick: true }; },
-  get pve() { return { title: t('menu.pve'), slots: ['P1', 'CHEFE'], single: true, soloPick: true }; },
+  get pve() { return { title: t('menu.pve'), slots: ['P1', tHud('CHEFE')], single: true, soloPick: true }; },
   // OUTRO LADO com 2 jogadores no mesmo PC: os dois escolhem
-  get pvecoop() { return { title: `${t('menu.pve')} · 2 JOGADORES`, slots: ['P1', 'P2'], single: false }; },
+  get pvecoop() { return { title: `${t('menu.pve')} · ${tHud('2 JOGADORES')}`, slots: ['P1', 'P2'], single: false }; },
 };
 
 // Seleção de personagem no estilo Storm 4: a grade do P1 fica à esquerda e a do P2 à direita;
