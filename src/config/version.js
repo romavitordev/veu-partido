@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.10.0';
+export const VERSION = '7.11.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.11.0',
+    date: '2026-12-23',
+    title: "As Feras da Ilha",
+    items: [
+      "JAVALI INFECTADO REFEITO: Corcunda de pelo eriçado, boca rasgada com presas para todo lado, costelas e veias à mostra no flanco e cascos fendidos, como na miniatura oficial.",
+      "CÃO SELVAGEM INFECTADO REFEITO: Magro, de juba espetada, com a boca escancarada, as costelas soltas em gancho e o rabo cheio.",
+      "COBRA INFECTADA REFEITA: Corpo camuflado, carne derretendo em fios e duas presas longas na ponta do focinho.",
+      "DOIS ZUMBIS DE TINTA: As ondas agora misturam dois moradores: um de camisa e colete rasgados, descalço, e outro largo, de regata e botas, com os braços cheios de veias. Os dois continuam sem rosto.",
+      "PRAÇA DE TIPORA: As bandeirinhas tapavam a tela no começo da fase. Agora ficam acima da câmera.",
+    ],
+  },
   {
     v: '7.10.0',
     date: '2026-12-23',

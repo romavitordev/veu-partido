@@ -44,7 +44,7 @@ export function buildSphinx() {
   return b;
 }
 
-// ANIMAIS INFECTADOS PELA TINTA (invocação do Amigo Imaginário, tools/blender/npc_bicho_lib.py — escultura de
+// ANIMAIS INFECTADOS PELA TINTA (invocação do Amigo Imaginário, tools/blender/npc_javali_tinta.py e npc_cao_tinta.py — escultura de
 // npc_sculpt_lib.py pelas miniaturas de O Segredo na Ilha: pelo eriçado, veias saltadas, flanco aberto com as costelas):
 // javali e cão selvagem de quatro patas. Juntas: body, torso, head, jaw, legs[FL, FR, BL, BR] (+ joelho) e tail.
 // a COBRA INFECTADA (tools/blender/npc_cobra_tinta.py): J_body, os 10 segmentos em cadeia (seg0 = o pescoço), a cabeça

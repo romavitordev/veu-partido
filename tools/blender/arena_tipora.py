@@ -558,12 +558,17 @@ for k in range(34):
 
 # as BANDEIRINHAS do churrasco da igreja, de poste em poste (o churrasco é da wiki; as bandeirinhas são PROPOSTA)
 FLAGS = [M['canvas'], M['cloth2'], M['cloth3']]
+MASTROS = set()
 for k in range(7):
     (x0, z0), (x1, z1) = LAMPS[k], LAMPS[(k + 1) % 7]
     if in_gap(math.atan2((x0 + x1) / 2, (z0 + z1) / 2), 0.5):
         continue  # o lado do mar e do farol fica limpo
     n = 14
-    sag = lambda t: 2.72 - 0.62 * 4 * t * (1 - t)
+    sag = lambda t: 4.15 - 0.6 * 4 * t * (1 - t)  # acima da câmera (a 2,7 m as bandeirinhas tapavam a tela no nascimento)
+    for m, (px, pz) in ((k, (x0, z0)), ((k + 1) % 7, (x1, z1))):
+        if m not in MASTROS:
+            MASTROS.add(m)
+            box(f'flag_mast{m}', (px, 3.5, pz), (0.08, 1.45, 0.08), M['wood_d'])
     ry = math.atan2(-(z1 - z0), x1 - x0)
     for i in range(n):
         t0, t1 = i / n, (i + 1) / n

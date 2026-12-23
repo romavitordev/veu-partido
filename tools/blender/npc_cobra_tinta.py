@@ -1,14 +1,10 @@
 """
-COBRA INFECTADA PELA TINTA — O Segredo na Ilha (wiki "Cobras Infectadas"; a miniatura enviada pelo dono em 2026-11-19:
-"essas são as criaturas da ilha"). Como os outros animais da ilha (npc_bicho_lib.py): cadáver que anda, as escamas
-ocre e marrons com faixas escuras, partes da carne derretida com as COSTELAS à mostra, as VEIAS marrom-avermelhadas
-saindo de dentro do corpo, os olhos pequenos e vermelhos e a boca escancarada com as presas compridas.
-Comprida (≈ 3,3 m) e grossa; ergue a frente do corpo para dar o bote (a arte mostra a cabeça alta, a boca aberta).
-
-JUNTAS (animadas em código, src/combat/beasts.js → InkSnake): J_body (a raiz no chão), J_seg0 … J_seg9 em cadeia (seg0
-é o pescoço, logo atrás da cabeça; cada um é filho do anterior e fica 0,33 m atrás dele, ao longo de -z), J_head (filha
-do seg0, na frente) e J_jaw (filha da cabeça). Modelada esticada e reta, olhando para +z; o jogo ondula e ergue.
-PROPOSTA: o tamanho e as faixas (a miniatura não dá escala).
+COBRA INFECTADA PELA TINTA — O Segredo na Ilha (wiki "Cobras Infectadas"). REFEITA em 2026-12-23 pela miniatura oficial: o
+pescoço alto em S, o corpo camuflado (oliva, ocre e marrom em manchas que correm ao longo dele) com carne vermelha derretendo
+em fios e laços, a cabeça CHATA e comprida de boca aberta quase até o pescoço, as duas presas longas saindo da ponta do
+focinho e curvando para trás, e o olho vermelho com os raios pálidos.
+JUNTAS (src/combat/beasts.js → InkSnake): J_body, J_seg0 … J_seg9 em cadeia (seg0 é o pescoço; cada um 0,33 m atrás do
+anterior, em -z), J_head (filha do seg0) e J_jaw. Modelada reta, olhando para +z; o jogo ergue, ondula e enrola.
 """
 import sys
 import os
@@ -18,59 +14,39 @@ import random
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 
-from lib import reset, material, export_glb, hex_rgb
-from npc_lib import rod, curve, joint, add, finish
-from npc_sculpt_lib import Sculpt, vcol_material, ridge, n3, white_vcols
+from lib import reset, export_glb
+from npc_lib import rod, joint, add, finish
+from npc_sculpt_lib import Sculpt, ridge, n3, white_vcols
+from npc_fera_lib import pal, clamp01, smooth, radii, tube, claw, drips
+from npc_tinta_lib import juntar, mats, veia, olho, fio_carne, inclina, on_surface
 
 random.seed(31)
 reset()
-M = {
-    'skin': vcol_material('pele_cobra', 0.6),
-    'tooth': material('tooth_cobra', '#e0d2ac', 0.35),
-    'maw': material('maw_cobra', '#1a0604', 0.8),
-    'eye': material('glow_cobra', '#ff3a20', 0.3, emission='#ff3a20', strength=2.5),
-    'goo': material('goo_cobra', '#5a1c10', 0.3),
-    'tongue': material('flesh_lingua_cobra', '#8a2a30', 0.45),
-}
-C = {k: Vector(hex_rgb(v)) for k, v in {
-    'ochre': '#6a4e26', 'band': '#33200e', 'belly': '#9a7c4c', 'dark': '#1a1008',
-    'flesh': '#6a1e18', 'vein': '#8a2414', 'bone': '#c8b48c',
-}.items()}
-
-N = 10  # segmentos
-SEG = 0.33
-# o raio ao longo do corpo: o pescoço um pouco mais fino, o meio grosso, a cauda afinando até a ponta
-R = [0.085, 0.1, 0.112, 0.118, 0.118, 0.112, 0.1, 0.082, 0.058, 0.032, 0.008]
-FLESH = {2: 1, 5: -1}  # os segmentos com a carne aberta e as costelas (o lado de cada um)
+M = mats('cobra')
+C = pal(oliva='#5e522c', ocre='#988048', marrom='#3c2e1a', barriga='#77663c', dark='#130d07', carne='#6e231a', raw='#98452f')
+N, SEG = 10, 0.33
+R = [0.098, 0.112, 0.118, 0.122, 0.124, 0.118, 0.104, 0.085, 0.06, 0.036, 0.008]
+RASGO = {1: -1, 3: 1, 5: -1, 7: 1}  # segmentos com a carne aberta (e o lado)
 
 
-def scales(p):
-    """as escamas: um losango em relevo baixo (duas cristas cruzadas)"""
-    x, y, z = p
-    a = ridge((z * 0.9 + x * 1.2) * 70, 2)
-    b = ridge((z * 0.9 - x * 1.2) * 70, 2)
-    return 0.006 * (min(a, b) - 0.3) + 0.004 * n3(p, 9)
+def escamas(p):
+    a, b = ridge((p.z * 0.9 + p.x * 1.2) * 75, 2), ridge((p.z * 0.9 - p.x * 1.2) * 75, 2)
+    anel = ridge(p.z * 38, 3)  # as dobras em volta do corpo
+    return 0.004 * (min(a, b) - 0.3) - 0.003 * anel + 0.004 * n3(p, 8)
 
 
-def color_for(i0):
-    """a cor: ocre por cima com FAIXAS marrons atravessadas (mais claras na barriga); carne, veias e ossos por tag"""
-    def f(p, sc):
-        fld = sc.field(p)
-        if fld.get('vein', 0) > 0.25:
-            return C['vein'].lerp(C['dark'], max(0.0, n3(p, 14)) * 0.5)
-        if fld.get('bone', 0) > 0.3:
-            return C['bone']
-        if fld.get('flesh', 0) > 0.25:
-            return C['flesh'].lerp(C['dark'], max(0.0, n3(p, 9)) * 0.6)
-        x, y, z = p
-        zz = i0 * SEG - z  # distância da cabeça
-        band = 0.5 + 0.5 * math.sin(zz * 9.5 + n3(p, 3) * 1.5)
-        base = C['ochre'].lerp(C['band'], max(0.0, band - 0.45) * 1.6)
-        if y < -0.03:  # a barriga clara
-            base = base.lerp(C['belly'], min(1.0, (-y - 0.03) * 14))
-        k = max(0.0, scales(p) / 0.006 + 0.3)
-        return C['dark'].lerp(base, min(1.0, 0.55 + k * 0.6))
-    return f
+def pele(p, zz, rasgo=0.0):
+    q = Vector((p.x * 1.0, p.y * 1.0, zz * 0.45))
+    m = n3(q, 11) + n3(q, 23) * 0.5
+    c = C['oliva'].lerp(C['ocre'], clamp01(m * 2.4)).lerp(C['marrom'], clamp01(-m * 2.4))
+    c = c.lerp(C['barriga'], clamp01((-p.y - 0.05) * 12))
+    c = C['dark'].lerp(c, clamp01(0.6 + escamas(p) / 0.006 * 0.5))
+    v = clamp01(n3(Vector((p.x, p.y, zz * 0.7)), 5) * 2.2 - 0.55)  # a vermelhidão da infecção por baixo da pele
+    c = c.lerp(C['carne'], max(v * 0.8, 0))
+    if rasgo > 0:
+        k = ridge(p.z * 55 + n3(p, 9) * 2, 2)
+        c = c.lerp(C['dark'].lerp(C['carne'], clamp01(k * 1.6)).lerp(C['raw'], clamp01(k - 0.5)), clamp01(rasgo))
+    return c
 
 
 body = joint('J_body', (0, R[3], 0))
@@ -81,79 +57,69 @@ for i in range(N):
     segs.append(jnt)
     S = Sculpt(f'seg{i}_cobra')
     r0, r1 = R[i], R[i + 1]
-    # o tubo do segmento, com sobra nas duas pontas (sem fresta quando ondula)
-    S.chain([(0, 0, 0.06), (0, 0, -SEG * 0.5), (0, 0, -SEG - 0.04)], [r0 * 1.02, (r0 + r1) * 0.5, r1], step=0.4)
-    if i in FLESH:
-        sd = FLESH[i]
-        # o FLANCO DERRETIDO: a carne exposta e as costelas saltando
-        S.ell((sd * r0 * 0.75, 0.0, -SEG * 0.5), (r0 * 0.35, r0 * 0.7, SEG * 0.45), 'flesh')
-        for k in range(4):
-            z = -SEG * (0.2 + k * 0.2)
-            S.chain([(sd * r0 * 0.55, r0 * 0.75, z), (sd * r0 * 1.02, 0.0, z + 0.01), (sd * r0 * 0.6, -r0 * 0.75, z)], 0.011, 'bone', step=0.5)
-    if i < 8:
-        # as VEIAS serpenteando por cima das escamas, saindo de dentro do corpo
-        for s in (1, -1, 1, -1):
-            if random.random() < 0.85:
-                a0 = random.uniform(0.3, 1.6)
-                pts = []
-                for k in range(4):
-                    a = a0 + random.uniform(-0.25, 0.25)
-                    rr = r0 + (r1 - r0) * k / 3
-                    pts.append((s * math.sin(a) * rr * 1.02, math.cos(a) * rr * 1.02, -SEG * (0.05 + k * 0.3)))
-                S.chain(pts, [0.02, 0.017, 0.015, 0.01], 'vein', step=0.6)
-    S.build(jnt, M['skin'], 900 if i < 8 else 500, res=0.008, smooth=3, disp=scales, color=color_for(i))
-    if i in FLESH:
-        sd = FLESH[i]
-        for k in range(3):  # a gosma pingando da ferida
-            z = -SEG * (0.25 + k * 0.22)
-            add(jnt, f'goo{k}', rod([(sd * r0 * 0.8, -r0 * 0.4, z), (sd * r0 * 0.85, -r0 * 0.75, z), (sd * r0 * 0.85, -r0 * 1.05, z)], [0.014, 0.009, 0.002], seg=5), M['goo'])
+    S.chain([(0, 0, 0.07), (0, 0, -SEG * 0.5), (0, 0, -SEG - 0.05)], [r0 * 1.02, (r0 + r1) * 0.5, r1], step=0.35)
+    sd = RASGO.get(i, 0)
+    if sd:  # a beirada inchada da ferida
+        for k in range(5):
+            S.ell((sd * r0 * 0.75, -r0 * (0.1 + 0.25 * (k % 2)), -SEG * (0.15 + k * 0.17)), r0 * 0.42)
+    ab = lambda p, sd=sd, r0=r0: clamp01((p.x * sd / r0 - 0.25 - p.y / r0 * 0.5) * 2.2 + n3(p, 12) * 1.2) if sd else 0.0
+    ob = S.build(jnt, M['fur'], 720 if i < 8 else 380, res=0.0095, smooth=2, disp=escamas, color=lambda p, _, i=i, ab=ab: pele(p, i * SEG - p.z, ab(p)))
+    if i < 9:
+        for k in range(2):
+            s = 1 if k else -1
+            a = random.uniform(0.2, 1.5)
+            veia(jnt, f'veia{k}', ob, [(s * math.sin(a + t) * r0 * 1.3, math.cos(a + t) * r0 * 1.3, 0.04 - SEG * u) for t, u in ((0, 0), (0.5, 0.35), (-0.2, 0.7), (0.3, 1.05))], 0.012 if i < 7 else 0.007, M['vein'], 11, 0.015, lado=False)
+    if sd:
+        # a carne DERRETIDA pendurada: um laço e dois pingos
+        a, b = Vector((sd * r0 * 0.5, -r0 * 0.85, -SEG * 0.2)), Vector((sd * r0 * 0.4, -r0 * 0.85, -SEG * 0.75))
+        if i < 4:
+            fio_carne(jnt, 'laco', a, b, 0.022, M['goo'], 0.13)
+            m = a.lerp(b, 0.55) - Vector((0, 0.11, 0))
+            claw(jnt, 'gota', [m, m - Vector((0, 0.05, 0)), m - Vector((0, 0.11, 0))], 0.02, M['goo'], n=5)
+        drips(jnt, [tuple(a + Vector((0, 0.03, -0.04))), tuple(b + Vector((0, 0.03, 0.05)))], M['goo'], 0.05, 0.12, 0.011)
     prev = jnt
 
-# ================================================================ CABEÇA (a da cobra: larga atrás, focinho chato)
+# ================================================================ CABEÇA: chata, comprida, a boca rasgada
 head = joint('J_head', (0, 0.0, 0.05), segs[0])
-head.scale = (1.5, 1.5, 1.5)  # (2026-12-22) a cabeça era do tamanho do pescoço; na miniatura ela domina, com as presas de fora
-HL = 0.26
-Hs = Sculpt('cabeca_cobra')
-Hs.ell((0, 0.01, 0.06), (0.1, 0.07, 0.1))  # a parte de trás, larga (as glândulas)
-Hs.ell((0, 0.015, HL * 0.62), (0.075, 0.05, 0.1))
-Hs.ell((0, 0.02, HL * 0.95), (0.05, 0.035, 0.05))  # o focinho
+q = inclina(0.12)
+H = Sculpt('cabeca_cobra')
+H.chain([q(0, 0.02, -0.06), q(0, 0.04, 0.08), q(0, 0.045, 0.24), q(0, 0.05, 0.38), q(0, 0.055, 0.47)], [0.11, 0.1, 0.082, 0.066, 0.055], step=0.4)
 for s in (1, -1):
-    Hs.ell((s * 0.065, 0.05, HL * 0.55), (0.022, 0.022, 0.022), 'flesh', neg=True)  # a órbita funda
-    Hs.ell((s * 0.072, 0.06, HL * 0.55), (0.03, 0.012, 0.03))  # a escama grossa por cima do olho
-    for k in range(3):  # as veias irradiando do olho
-        a = k * 2.1 + 0.3
-        Hs.chain([(s * 0.07, 0.05 + math.sin(a) * 0.015, HL * 0.55 + math.cos(a) * 0.015),
-                  (s * 0.085, 0.05 + math.sin(a) * 0.06, HL * 0.55 + math.cos(a) * 0.07 - 0.02)], [0.008, 0.005], 'vein', step=0.5)
-Hs.build(head, M['skin'], 1100, res=0.006, smooth=3, disp=scales, color=color_for(0))
+    H.chain([q(s * 0.075, 0.03, 0.0), q(s * 0.085, 0.035, 0.14), q(s * 0.05, 0.04, 0.34), q(s * 0.032, 0.05, 0.47)], [0.07, 0.066, 0.05, 0.042], step=0.45)
+    H.chain([q(s * 0.055, 0.1, 0.12), q(s * 0.05, 0.105, 0.25)], [0.032, 0.024])  # a crista em cima do olho
+    H.ell(q(s * 0.022, 0.085, 0.51), (0.01, 0.01, 0.018), neg=True)
+hd = H.build(head, M['fur'], 1500, res=0.0085, smooth=2, disp=escamas, color=lambda p, _: pele(p, -p.z, clamp01((q(0, 0.012, 0).y - p.y + p.z * 0.12) * 30)))
 for s in (1, -1):
-    add(head, f'eye{s}', rod([(s * 0.062, 0.05, HL * 0.54), (s * 0.068, 0.05, HL * 0.565)], 0.017, seg=8), M['eye'])
-    add(head, f'tear{s}', rod([(s * 0.075, 0.035, HL * 0.58), (s * 0.08, 0.0, HL * 0.62), (s * 0.08, -0.05, HL * 0.6)], [0.009, 0.006, 0.0015], seg=5), M['goo'])
-# o céu da boca e as PRESAS compridas (curvas para trás), mais a fileira de dentes
-add(head, 'mawU', rod([(0, -0.02, 0.0), (0, -0.025, HL * 0.55), (0, -0.015, HL * 0.95)], [0.07, 0.055, 0.03], seg=10, flat=0.5), M['maw'])
-for s in (1, -1):
-    add(head, f'fang{s}', rod(curve((s * 0.035, -0.03, HL * 0.9), (s * 0.045, -0.13, HL * 1.08), (s * 0.03, -0.2, HL * 0.84), 6), [0.016, 0.015, 0.012, 0.009, 0.005, 0.001], seg=6), M['tooth'])
-    for k in range(5):
-        z = HL * (0.25 + k * 0.12)
-        x = s * (0.06 - k * 0.005)
-        add(head, f'toothU{s}{k}', rod([(x, -0.025, z), (x, -0.055, z - 0.01), (x, -0.075, z - 0.025)], [0.007, 0.004, 0.001], seg=5), M['tooth'])
+    olho(head, f'olho{s}', hd, q(s * 0.25, 0.085, 0.2), 0.024, M, 10, 0.08)
+    # as PRESAS compridas na ponta do focinho, com a gengiva grossa
+    tube(head, f'gengiva{s}', [q(s * 0.045, 0.02, 0.38), q(s * 0.05, 0.0, 0.47), q(s * 0.052, -0.04, 0.5)], [0.03, 0.04, 0.026], M['vein'], n=6)
+    claw(head, f'presa{s}', [q(s * 0.05, 0.0, 0.49), q(s * 0.06, -0.12, 0.55), q(s * 0.055, -0.25, 0.53), q(s * 0.045, -0.36, 0.45)], 0.03, M['costela'], n=11, seg=7)
+    for k in range(6):
+        b = q(s * (0.09 - k * 0.007), 0.0, 0.08 + k * 0.05)
+        claw(head, f'dente{s}{k}', [b, b + Vector((0, -0.03, 0)), b + Vector((0, -0.055, -0.015))], 0.01, M['tooth'], n=3, seg=5)
+add(head, 'ceu', rod([q(0, -0.01, -0.02), q(0, -0.005, 0.2), q(0, 0.01, 0.45)], [0.1, 0.085, 0.045], seg=9, flat=0.4), M['maw'])
+for s in (1, 0, -1):  # as pregas de carne do céu da boca
+    tube(head, f'prega{s}', [q(s * 0.05, -0.04, 0.02), q(s * 0.042, -0.035, 0.2), q(s * 0.02, -0.012, 0.42)], [0.012, 0.013, 0.007], M['vein'], n=6, seg=5)
 
-jaw = joint('J_jaw', (0, -0.03, 0.02), head)
-Js = Sculpt('mandibula_cobra')
-Js.chain([(0, -0.01, 0.0), (0, -0.02, HL * 0.5), (0, -0.015, HL * 0.92)], [0.075, 0.055, 0.03], step=0.5)
-Js.build(jaw, M['skin'], 500, res=0.006, smooth=2, disp=scales, color=color_for(0))
-add(jaw, 'mawL', rod([(0, 0.012, 0.02), (0, 0.016, HL * 0.85)], [0.055, 0.025], seg=8, flat=0.5), M['maw'])
+jaw = joint('J_jaw', (0, -0.03, 0.0), head)
+j = inclina(-0.6)
+Jw = Sculpt('mandibula_cobra')
+Jw.chain([j(0, -0.01, -0.05), j(0, -0.015, 0.12), j(0, -0.012, 0.28), j(0, -0.005, 0.4)], [0.088, 0.066, 0.052, 0.046], step=0.4)
+Jw.build(jaw, M['fur'], 700, res=0.0085, smooth=2, disp=escamas, color=lambda p, _: pele(p, -p.z, clamp01(p.dot(j(0, 1, 0)) * 25 + 0.2)))
+add(jaw, 'chao_boca', rod([j(0, 0.04, -0.02), j(0, 0.036, 0.38)], [0.07, 0.034], seg=8, flat=0.45), M['maw'])
 for s in (1, -1):
+    tube(jaw, f'prega{s}', [j(s * 0.045, 0.06, 0.0), j(s * 0.035, 0.055, 0.2), j(s * 0.018, 0.045, 0.37)], [0.014, 0.013, 0.008], M['vein'], n=6, seg=5)
     for k in range(5):
-        z = HL * (0.2 + k * 0.14)
-        x = s * (0.05 - k * 0.006)
-        add(jaw, f'toothL{s}{k}', rod([(x, 0.015, z), (x, 0.04, z - 0.01), (x, 0.06, z - 0.02)], [0.006, 0.0035, 0.001], seg=5), M['tooth'])
-# a língua bífida pendendo para fora
-add(jaw, 'tongue', rod(curve((0, 0.01, HL * 0.3), (0, 0.0, HL * 1.0), (0, -0.05, HL * 1.25), 6), [0.012, 0.012, 0.011, 0.01, 0.008, 0.006], seg=6, flat=0.4), M['tongue'])
+        b = j(s * (0.06 - k * 0.006), 0.03, 0.08 + k * 0.07)
+        claw(jaw, f'dente{s}{k}', [b, b + j(0, 0.035, 0), b + j(0, 0.065, -0.012)], 0.0105, M['tooth'], n=3, seg=5)
+    for k in range(4):  # a pele do canto da boca, esticada
+        b = Vector(q(s * (0.105 - k * 0.008), 0.0, 0.0 + k * 0.045)) + Vector((0, 0.03, 0))
+        fio_carne(jaw, f'fio{s}{k}', b, j(s * (0.08 - k * 0.006), 0.01, 0.0 + k * 0.045), 0.018 - k * 0.002, M['vein'], -0.006)
+tube(jaw, 'lingua', [j(0, 0.05, 0.04), j(0, 0.075, 0.24), j(0.01, 0.06, 0.42), j(0.0, 0.1, 0.55)], [0.02, 0.018, 0.013, 0.008], M['lingua'], n=9, seg=6, flat=0.45)
 for s in (1, -1):
-    add(jaw, f'fork{s}', rod([(0, -0.05, HL * 1.25), (s * 0.02, -0.07, HL * 1.36)], [0.005, 0.001], seg=5, flat=0.5), M['tongue'])
-add(jaw, 'drool', rod([(0, -0.02, HL * 0.5), (0, -0.07, HL * 0.52), (0, -0.12, HL * 0.5)], [0.012, 0.007, 0.002], seg=5), M['goo'])
+    claw(jaw, f'lingua_f{s}', [j(0, 0.1, 0.545), j(s * 0.02, 0.13, 0.6), j(s * 0.05, 0.14, 0.64)], 0.008, M['lingua'], n=4, seg=5)
 
+juntar('cobra')
 white_vcols()
 finish()
-out = sys.argv[sys.argv.index('--') + 1]
-export_glb(out)
+export_glb(sys.argv[sys.argv.index('--') + 1])

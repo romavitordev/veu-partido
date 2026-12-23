@@ -8,8 +8,9 @@ import { buildMarionetteProcedural } from './marionette.js';
 // de músculo, quase de quatro, o crânio partido ao meio e a mandíbula enorme). Sem o .glb, usa a Marionete tingida.
 // o ZUMBI DE TINTA (O Segredo na Ilha; tools/blender/npc_zumbi_tinta.py): um morador tomado pela Tinta, com as mesmas
 // juntas do Zumbi de Sangue fraco (a mesma pose curvada). Sem o .glb, o Zumbi de Sangue fraco.
-export function buildInkZombie() {
-  const m = buildNpcModel('zumbi_tinta', { outline: 0.011, noOutline: ['tooth', 'claw', 'maw', 'olho', 'iris', 'pupila', 'ink', 'cabelo'] });
+// `kind`: 'camisa' (colete e camisa rasgados, descalço) ou 'regata' (largo, braços de veias, botas); sem ele, sorteia
+export function buildInkZombie(kind = Math.random() < 0.5 ? 'camisa' : 'regata') {
+  const m = buildNpcModel(kind === 'regata' ? 'zumbi_tinta_b' : 'zumbi_tinta', { outline: 0.011, noOutline: ['tooth', 'claw', 'vein', 'ink', 'cabelo'] });
   if (!m) return buildBloodZombie(false);
   const J = m.joint;
   return {

@@ -10,7 +10,7 @@ import { Assombracao } from '../combat/assombracao.js';
 import { Rastropoda, Bilu } from '../combat/alheios.js';
 
 const MAKE = {
-  zumbi: [BloodZombie], forte: [BloodZombie, { strong: true }], tinta: [InkZombie], javali: [InkBeast, { kind: 'javali' }], cao: [InkBeast, { kind: 'cao' }],
+  zumbi: [BloodZombie], forte: [BloodZombie, { strong: true }], tinta: [InkZombie, { kind: 'camisa' }], tintaB: [InkZombie, { kind: 'regata' }], javali: [InkBeast, { kind: 'javali' }], cao: [InkBeast, { kind: 'cao' }],
   cobra: [InkSnake], vulto: [Vulto], cobraLodo: [LodoSnake], labra: [LodoSnake, { kind: 'labra' }], nidere: [LodoBeast, { kind: 'nidere' }],
   cavalo: [LodoBeast, { kind: 'cavalo' }], toupeira: [LodoBeast, { kind: 'toupeira' }], morcegosa: [LodoBeast, { kind: 'morcegosa' }], succ: [LodoBeast, { kind: 'succ' }],
   arara: [AraraBeast, { kind: 'devorada' }], araraInfernal: [AraraBeast, { kind: 'infernal' }], felino: [FelinoBeast], felinoInfernal: [FelinoInfernal],

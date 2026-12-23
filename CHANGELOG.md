@@ -1,5 +1,14 @@
 # Changelog
 
+## v7.11.0 — As Feras da Ilha
+
+- **JAVALI INFECTADO REFEITO:** Corcunda de pelo eriçado, boca rasgada com presas para todo lado, costelas e veias à mostra no flanco e cascos fendidos, como na miniatura oficial.
+- **CÃO SELVAGEM INFECTADO REFEITO:** Magro, de juba espetada, com a boca escancarada, as costelas soltas em gancho e o rabo cheio.
+- **COBRA INFECTADA REFEITA:** Corpo camuflado, carne derretendo em fios e duas presas longas na ponta do focinho.
+- **DOIS ZUMBIS DE TINTA:** As ondas agora misturam dois moradores: um de camisa e colete rasgados, descalço, e outro largo, de regata e botas, com os braços cheios de veias. Os dois continuam sem rosto.
+- **PRAÇA DE TIPORA:** As bandeirinhas tapavam a tela no começo da fase. Agora ficam acima da câmera.
+
+
 ## v7.10.0 — O Bestiário Refeito
 
 - **SANTO BERÇO SEM CAIXAS CINZA:** As casas, os celeiros e as cercas da vila apareciam como blocos cinza desde a v7.8.0. A vila voltou ao normal.

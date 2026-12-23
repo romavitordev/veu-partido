@@ -1190,7 +1190,7 @@ export class InkZombie extends BloodZombie {
     this.spitter = !!(o && o.spitter);
     this.globs = [];
     this.isMarionette = false;
-    return buildInkZombie();
+    return buildInkZombie(o && o.kind);
   }
   strike(a, tg, d) {
     const ok = super.strike(a, tg, d);

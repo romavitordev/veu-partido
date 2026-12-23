@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.11.0 — As Feras da Ilha
+
+- Pedido do dono (2026-12-23): "os bichos de tipora também precisam ser atualizados".
+- Modelos: `tools/blender/npc_tinta_lib.py` (novo: pelo em mechas, veias, olho com raios, `juntar` para dividir materiais), `npc_javali_tinta.py`, `npc_cao_tinta.py`, `npc_cobra_tinta.py` e `npc_zumbi_tinta_lib.py` (`zumbi_tinta` = camisa, `zumbi_tinta_b` = regata, sorteados em `buildInkZombie`). `npc_bicho_lib.py` saiu: ninguém usava mais.
+- De 16 a 23 mil triângulos e de 22 a 24 malhas por bicho. Onda com cerca de 12 bichos: 6,1 ms por quadro no PC do dono; não medido no celular.
+- PROPOSTA (não está na série): os dois moradores genéricos, com roupas inspiradas nas miniaturas.
+- Vida, dano e golpes não mudaram.
+- Conferido: fumaça nas 7 fases e numa luta, 40 s de cada bicho andando e atacando, testes e build. A fase não foi jogada até o Amigo.
+
 ## v7.10.0 — O Bestiário Refeito
 
 - Pedidos do dono (2026-12-23): o Estrangeiro não estava fiel às referências, faltavam as melhorias dos mobs (Sertão e Santo Berço primeiro) e "as casas parecem ter bugado em santo berço".
