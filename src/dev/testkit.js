@@ -33,8 +33,8 @@ export const T = {
     return [wx * b.right.x + wz * b.right.z, wx * b.forward.x + wz * b.forward.z];
   },
   // antes: await __game.load([p1, p2]) (os modelos vêm sob demanda)
-  setup(p1, p2, dist = 1.5) {
-    const m = window.__game.quick(p1, p2);
+  setup(p1, p2, dist = 1.5, arena = undefined) {
+    const m = window.__game.quick(p1, p2, false, arena);
     T.set(0);
     T.set(1);
     T.sec(3.1); // ROUND → 3, 2, 1 → LUTE!

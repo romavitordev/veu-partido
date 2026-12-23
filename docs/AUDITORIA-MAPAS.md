@@ -10,7 +10,7 @@ Feita com o modo Explorar (v4.52.0): uma vista aérea na diagonal e uma de chão
 
 | Mapa | Criado | Estado | O que falta |
 | --- | --- | --- | --- |
-| Tipora | 2026-11-01 | v5.8.0: borda vestida (poço, banca do peixe, redes, covos, lenha, varal, mural, cocho, bote) e chão com pedrinhas, sulcos e tufos | o centro da praça segue liso (a luta precisa); referências da wiki para mais peças da vila |
+| Tipora | 2026-11-01 | v5.8.0: borda vestida (poço, banca do peixe, redes, covos, lenha, varal, mural, cocho, bote) e chão com pedrinhas, sulcos e tufos · v7.9.0: caminhos pisados, grama invadindo a borda, bandeirinhas, cerca e lampiões mais fortes | referências da wiki para mais peças da vila |
 | Palco do Anfitrião | 2026-11-01 | disco roxo com a cruz de luz; bonito de longe, vazio de perto | cortinas, plateia, cenário de palco, luzes de ribalta |
 | Santo Berço | 2026-11-29 | v5.59.0: calçamento e Lodo Preto no chão; variante A Noite (a névoa do Labirinto, cristais e espiral acesos) | criaturas de Morte na borda da Noite; casas variadas (hoje todas iguais do kit) |
 | Coliseu | 2026-10-01 | areia lisa, três pedras e duas pilastras no meio | marcas de luta na areia, armas e escudos caídos, sangue velho, arquibancada mais próxima |

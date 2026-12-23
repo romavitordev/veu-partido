@@ -85,6 +85,8 @@ import { inscribe } from './kianPowers.js';
 import { teamScene } from './teamSpecials.js';
 import { AMIGO_TYPES } from './amigoPowers.js';
 import { MIA_TYPES } from './miaPowers.js';
+import { collectEvidence } from './lizPowers.js';
+import { CANON_TYPES } from './canonPowers.js';
 import { VERISSIMO_TYPES } from './verissimoPowers.js';
 import { BORIS_TYPES, linkBoris } from './borisPowers.js';
 import { ERIN_TYPES, linkErin } from './erinPowers.js';
@@ -3035,6 +3037,7 @@ Object.assign(ABILITY_TYPES, {
         if (cam) {
           cam.visible = on;
           if (f.rig.props.karambit) f.rig.props.karambit.visible = !on;
+          if (a.hideProp) f.rig.showProp(a.hideProp, !on);
         } else if (lantern) {
           if (on && lantern.userData && lantern.userData.lens) lantern.userData.lens.material.color.setHex(flashColor);
           f.rig.showProp('lanternHand', on);
@@ -3080,6 +3083,7 @@ Object.assign(ABILITY_TYPES, {
             blindFighter(world, opp, a.blind);
             opp.stun(stunT, 'stagger');
             opp.notify('OFUSCADO!', true);
+            if (a.evidence) collectEvidence(world, f, opp, 'photo'); // a foto da perita vale como vestígio
             world.fx.flash(opp.headPos ? opp.headPos() : opp.chestPos(), { color: flashColor, size: 2.4, life: 0.25 });
             hits++;
           }
@@ -4761,7 +4765,7 @@ export function applySelfBuff(f, a, world) {
 
 // REJEITAR NÉVOA (Kian): o que não é ritual não passa pela conjuração contínua — técnicas de arma, granadas, armadilhas
 // mecânicas, golpes de força e o Especial em Equipe. `a.ritual === false` numa habilidade também tira ela da regra.
-const NOT_RITUAL = new Set(['throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper', 'ritualCopy', 'latchBite']);
+const NOT_RITUAL = new Set(['brutalCharge', 'alienFlight', 'throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper', 'ritualCopy', 'latchBite']);
 
 // os estados ruins que o Mateo (Joui com a Shi no Kage) fecha na hora
 const CLEANSE = new Set(['silenced', 'bleed', 'noHeal', 'dying', 'aging', 'burn', 'blind', 'deaf', 'ritualWeak', 'curseSlow', 'lodoWeak', 'withered', 'deathMark', 'impaled', 'grabSlow', 'chaosSlow']);
@@ -5302,6 +5306,7 @@ export const DALMO_TYPES = {
 Object.assign(ABILITY_TYPES, DALMO_TYPES);
 Object.assign(ABILITY_TYPES, AMIGO_TYPES);
 Object.assign(ABILITY_TYPES, MIA_TYPES);
+Object.assign(ABILITY_TYPES, CANON_TYPES); // Quibungo, Estrangeiro e Jaser: os poderes da wiki que faltavam
 Object.assign(ABILITY_TYPES, VERISSIMO_TYPES);
 Object.assign(ABILITY_TYPES, BORIS_TYPES); // o Boris: Ataque Volátil carregado, Salto do Trapezista e o Elmo Sangrento (combat/borisPowers.js)
 linkBoris(ABILITY_TYPES);

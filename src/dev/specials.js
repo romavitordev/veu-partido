@@ -2,9 +2,13 @@
 // fotos da cena. No console: const S = await import('/src/dev/specials.js'); await S.film('liz'); await S.audit(['liz'])
 import { T } from './testkit.js';
 import { transform } from '../combat/forms.js';
+import { Assist } from '../combat/assists.js';
+import { ROSTER } from '../characters/index.js';
+import { TEAM_LINKS, linkId } from '../config/teamLinks.js';
+import { COMBAT } from '../config/combat.js';
 
 // formas que só existem no meio da luta: começam no personagem de base e trocam antes do especial
-const BASE = { cathal: 'aed', tadg: 'aed', carina_leone: 'carina' };
+const BASE = { cathal: 'aed', tadg: 'aed', carina_leone: 'carina', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', quibungo_kerberos: 'quibungo' };
 
 const errors = [];
 for (const k of ['error', 'warn']) {
@@ -12,8 +16,8 @@ for (const k of ['error', 'warn']) {
   console[k] = (...a) => { errors.push(a.map((x) => (x && x.stack) || String(x)).join(' ').slice(0, 300)); orig.apply(console, a); };
 }
 
-function ready(id, foe, dist) {
-  const [m, a, b] = T.setup(BASE[id] || id, foe, dist);
+function ready(id, foe, dist, arena) {
+  const [m, a, b] = T.setup(BASE[id] || id, foe, dist, arena);
   if (BASE[id]) transform(a, id);
   a.energy = a.maxEnergy;
   a.cooldowns.special = 0;
@@ -21,9 +25,9 @@ function ready(id, foe, dist) {
 }
 
 // mode: 'hit' (parado), 'dodge' (o alvo esquiva o tempo todo), 'attack' (o alvo ataca na postura), 'block', 'interrupt'
-export function run(id, { foe = 'arthur', dist = 3, mode = 'hit', onFrame, sp } = {}) {
+export function run(id, { foe = 'arthur', dist = 3, mode = 'hit', arena, onFrame, sp } = {}) {
   errors.length = 0;
-  const [m, a, b] = ready(id, foe, dist);
+  const [m, a, b] = ready(id, foe, dist, arena);
   if (sp) a.def = { ...a.def, special: { ...a.def.special, ...sp } };
   const nodes = m.world.scene.children.length;
   const hp = b.health;
@@ -86,4 +90,50 @@ export async function sheet(ids, o = {}) {
     box.appendChild(row);
     await new Promise((r) => setTimeout(r, 0));
   }
+}
+
+// ESPECIAL EM EQUIPE: team = [líder, assistência, assistência]. Antes: loadTeam(team) (baixa também os convidados do grupo)
+export const loadTeam = (team, { foe = 'doutor', arena = 'sertao_dia' } = {}) => {
+  const guests = Object.values(TEAM_LINKS).filter((l) => l.group && team.every((id) => l.group.includes(linkId(ROSTER.find((c) => c.id === id))))).flatMap((l) => l.group);
+  return window.__game.load([...new Set([...team, foe, ...guests])].filter((id) => ROSTER.some((c) => c.id === id)), arena);
+};
+export function runTeam(team, { foe = 'doutor', arena = 'sertao_dia', dist = 3, onFrame } = {}) {
+  errors.length = 0;
+  const m = window.__game.quick(team[0], foe, false, arena);
+  T.set(0); T.set(1);
+  T.sec(3.1);
+  const [a, b] = m.fighters;
+  a.assists = team.slice(1).map((id, slot) => new Assist(ROSTER.find((c) => c.id === id), a, m.world, slot));
+  a.pos.set(0, 0, 0); b.pos.set(0, 0, dist); a.yaw = 0; b.yaw = Math.PI;
+  a.teamGauge = COMBAT.teamGauge.max;
+  a.energy = a.maxEnergy;
+  a.cooldowns.special = 0;
+  const nodes = m.world.scene.children.length;
+  const hp = b.health;
+  a.tryTeamSpecial();
+  let frames = 0, cine = 0;
+  while (frames < 1500 && (frames < 30 || m.world.cinematic || !cine) && b.state !== 'ko') {
+    window.__game.step(1);
+    frames++;
+    if (m.world.cinematic) cine++;
+    if (onFrame) onFrame({ m, a, b, frames, cine });
+  }
+  T.sec(3);
+  return { team: team.join('+'), dmg: Math.round(hp - b.health), cine: +(cine / 60).toFixed(2), end: a.state, foe: b.state, stuck: !!m.world.cinematic, extra: m.world.scene.children.length - nodes, y: +b.pos.y.toFixed(2), errors: [...new Set(errors)] };
+}
+// a tira de quadros do especial em equipe (de `from` segundos em diante)
+export async function sheetTeam(team, { n = 24, w = 300, h = 190, every = 0.3, from = 0, ...o } = {}) {
+  const box = document.getElementById('spx') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'spx' }));
+  box.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#111;overflow:auto;display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start';
+  box.innerHTML = '';
+  let next = from * 60;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  return runTeam(team, { ...o, onFrame({ m, cine }) {
+    if (!cine || cine < next || box.children.length >= n) return;
+    next += every * 60;
+    m.render();
+    c.getContext('2d').drawImage(m.world.renderer.domElement, 0, 0, w, h);
+    const i = new Image(); i.src = c.toDataURL('image/jpeg', 0.85); box.appendChild(i);
+  } });
 }

@@ -125,6 +125,8 @@ export function addVictoryClips(CLIPS, k) {
     vic_veritus_rancor: pose({ sp: [-0.15, 0, 0], hd: [-0.5, 0, 0], sR: [-0.5, 0, -1.15], eR: [-0.4, 0, 0], sL: [-0.5, 0, 1.15], eL: [-0.4, 0, 0], lL: [-0.08, 0, 0.18], lR: [0.08, 0, -0.18] }),
     // SANTO BERÇO (2026-12-18) — Thiago: a espada no ombro e a mão esquerda chamando a equipe — "podem vir"
     vic_thiago: pose({ sp: [-0.04, 0.12, 0], hd: [-0.06, -0.2, 0], sR: [-1.1, 0.2, -0.3], eR: [-2.0, 0, 0], sL: [-1.3, 0.2, 0.45], eL: [-0.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.1] }),
+    vic_liz_iniciacao: pose({ sp: [0.06, 0.1, 0], hd: [0.16, -0.05, 0.05], sR: [-1.3, -0.35, -0.2], eR: [-1.7, 0, 0], sL: [-1.3, 0.35, 0.2], eL: [-1.7, 0, 0], lL: [-0.05, 0, 0.1], lR: [0.06, 0, -0.08] }), // as duas mãos na altura do rosto: enquadra a cena para a foto
+    vic_liz_desconjuracao: pose({ sp: [-0.03, -0.14, 0], hd: [0.02, 0.3, 0], sR: [0.15, 0, -0.2], eR: [-0.3, 0, 0], sL: [-0.75, -0.55, 0.15], eL: [-1.55, 0, 0], lL: [0.03, 0, 0.12], lR: [-0.05, 0, -0.08] }), // a faca baixa e a mão esquerda fechando o sobretudo
     vic_liz: pose({ sp: [-0.02, -0.18, 0], hd: [-0.02, 0.28, 0.06], sR: [-0.5, 0.1, -0.12], eR: [-1.75, 0, 0], sL: [0.12, 0, 0.32], eL: [-0.35, 0, 0], lL: [0.04, 0, 0.1], lR: [-0.05, 0, -0.06] }), // a Liz: uma foice erguida na frente dos olhos, conferindo o fio; a outra baixa
     // Minerador: a picareta no chão na mão direita, a outra na barriga e a cabeça para trás — a risada
     vic_minerador: pose({ sp: [-0.16, 0, 0], hd: [-0.4, 0, 0.06], sR: [-0.5, 0.1, -0.45], eR: [-0.5, 0, 0], sL: [-0.5, -0.5, 0.35], eL: [-1.7, 0, 0], lL: [-0.06, 0, 0.18], lR: [0.06, 0, -0.18] }),

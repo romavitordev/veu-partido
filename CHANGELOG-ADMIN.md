@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.9.0 — As Três Vidas de Liz
+
+- Pedidos do dono (2026-12-22): "siga o TODO e busque mais coisas pra resolver", "faça as outras duas skins da liz e faça o especial em equipe da equipe E" e, depois, que cada Liz tivesse o próprio kit, conforme a wiki.
+- As duas Liz: `characters/liz_iniciacao.js` e `liz_desconjuracao.js`, com `combat/lizPowers.js` (vestígios), `specials/lizVersoes.js`, `config/falasLiz.js` e `models/lizVersoesProps.js`. Modelos em `tools/blender/liz_common.py`. `ownBalance` em `config/balance.js`: versão com kit próprio tem o próprio ajuste.
+- PROPOSTA (não está na série): usar a Faca Sanguinária em luta, os nomes dos golpes e todos os números.
+- Equipe E (`combat/equipeE.js`): usa Arthur, Kaiser e Joui com a aparência de agora, porque as versões jovens não existem. Os três sozinhos continuam sendo a Força D (`anchor` em `teamLinks.js`).
+- Bug achado antes de lançar: `apply_modifiers` levava junto o ARMATURE da blusa, e ela ficava parada enquanto o corpo dobrava.
+- As falas novas são só texto, sem áudio.
+- Balanço (CPU contra CPU): Estrangeiro vencia 97% das lutas, Quibungo 69% e Beatrice 3% depois dos poderes novos; depois do ajuste, 54%, 57% e 55%. Guizo: 49%, sem mudança. As duas Liz ficaram no ponto do meio entre duas medições (58% e 40%; 67% e 31%), sem uma bateria própria com o valor final.
+
 ## v7.8.0 — Mais Leve e no Seu Bolso
 
 - Lançamento preparado em 2026-12-22. Pedido do dono: "o pc se esforça muito pra um jogo web" e "é quase impossível jogar num celular" (HUD, controles, desempenho e mecânicas).

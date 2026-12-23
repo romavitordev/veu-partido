@@ -83,6 +83,8 @@ import marban from './marban.js';
 import aed from './aed.js';
 import thiago from './thiago.js';
 import liz from './liz.js';
+import lizIniciacao from './liz_iniciacao.js';
+import lizDesconjuracao from './liz_desconjuracao.js';
 import minerador from './minerador.js';
 import porteiro from './porteiro.js';
 import doutor from './doutor.js';
@@ -100,7 +102,7 @@ import { portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, liz, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, liz, lizIniciacao, lizDesconjuracao, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
@@ -143,6 +145,7 @@ export const VERSION_GROUPS = [
   ['aed', 'aed_assombracao'], // Aed · Cathal · Tadg → a Assombração de Aed (só o Aed se transforma)
   ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
   ['marban', 'marban_tuatha'],
+  ['liz', 'liz_iniciacao', 'liz_desconjuracao'], // Liz (Santo Berço) → Iniciação → Desconjuração: três fases, três kits
   ['calisto', 'calisto_enigma'], // Calisto (SDOL, 22 anos) → Calisto, o Obcecado (Enigma do Medo, 47 anos) // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
 ];
 

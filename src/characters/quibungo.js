@@ -205,6 +205,24 @@ export default {
       affects: ['melee'],
       color: BLOOD,
     },
+    {
+      // R2 + × INVESTIDA BRUTAL (cânone, wiki "Quibungo": corre e dá dois golpes; combat/canonPowers.js)
+      id: 'investidaBrutal',
+      name: 'Investida Brutal',
+      input: 'block+jump',
+      type: 'brutalCharge',
+      description: 'Dispara em linha reta e, ao alcançar a presa, rasga duas vezes: o segundo golpe derruba. Não faz curva: quem sai da frente vê ele passar direto e ficar aberto.',
+      energyCost: 24,
+      cooldown: 12,
+      windup: 0.35,
+      recovery: 0.75,
+      distance: 9,
+      speed: 17,
+      range: 1.7,
+      damage: [30, 44],
+      element: 'sangue',
+      color: BLOOD,
+    },
   ],
 
   // BANQUETE DA BOCARRA (PROPOSTA): avança, as quatro garras rasgam, a língua das costas enrola a presa e a joga na
@@ -225,7 +243,7 @@ export default {
       { t: 0.86, anim: 'db_claw_l', dur: 0.26, share: 0.1, fx: { kind: 'claw', flip: true, color: BLOOD }, sound: 'clawHit' },
       { t: 1.12, anim: 'db_claw_r', dur: 0.26, share: 0.1, fx: { kind: 'claw', color: BONE }, sound: 'clawHit' },
       { t: 1.38, anim: 'db_claw_l', dur: 0.26, share: 0.1, fx: { kind: 'claw', flip: true, color: BONE }, sound: 'clawHit', call: 'QUATRO BRAÇOS' },
-      { t: 1.8, anim: 'raziel_feast', dur: 0.5, share: 0.18, fx: { kind: 'punch', color: TONGUE }, sound: 'clawHit', victimAnim: 'stun', drain: 0.5, bleed: { dps: 5, duration: 2.5 } },
+      { t: 1.8, anim: 'raziel_feast', dur: 0.5, share: 0.18, fx: { kind: 'punch', color: TONGUE }, sound: 'clawHit', victimAnim: 'stagger', drain: 0.5, bleed: { dps: 5, duration: 2.5 } },
       { t: 2.45, anim: 'db_rend', dur: 0.55, share: 0.42, fx: { kind: 'cross', big: true, color: BLOOD, color2: BONE }, sound: 'slashFinal', final: true, call: 'BANQUETE' },
     ],
     bannerAt: 0.2,
@@ -253,13 +271,14 @@ export default {
   },
 
   passives: [
+    { type: 'beastInstinct', name: 'Instintos Bestiais', cooldown: 8 }, // INSTINTOS BESTIAIS (wiki): esquiva de um tiro a cada 8 s
     // PELE GROSSA (o gigante de carne): empurrões e golpes de raspão pegam menos
     { type: 'thickSkin', knockback: 0.7, chip: 0.75, guard: 0.8 },
     // a fome de Sangue: cada garra devolve um pouco de vida
     { type: 'lifesteal', ratio: 0.04 },
     // REGENERAÇÃO ACELERADA e DILACERAR (wiki "Quibungo"; v7.7.0): os números são PROPOSTA
     { type: 'fastRegen', delay: 4, deathDelay: 9, perSecond: 5 },
-    { type: 'lacerate', window: 1.6, cooldown: 5, bleed: { dps: 5, duration: 3 } },
+    { type: 'lacerate', window: 1.6, cooldown: 7, bleed: { dps: 4, duration: 3 } },
     { type: 'elementalAffinity', element: 'sangue', mult: 1.1, resist: 0.85 },
   ],
 };

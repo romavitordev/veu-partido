@@ -135,7 +135,7 @@ export default {
       { t: 0.88, anim: 'kb_claw_l', dur: 0.28, share: 0.1, fx: { kind: 'claw', flip: true, color: BLOOD }, sound: 'clawHit' },
       { t: 1.2, anim: 'kb_bite', dur: 0.4, share: 0.14, fx: { kind: 'punch', color: BONE }, sound: 'clawHit', call: 'O VERME' },
       { t: 1.6, anim: 'kb_bite', dur: 0.4, share: 0.14, fx: { kind: 'punch', color: BONE }, sound: 'clawHit', call: 'O CÃO' },
-      { t: 2.0, anim: 'kb_bite', dur: 0.4, share: 0.14, fx: { kind: 'punch', color: BONE }, sound: 'clawHit', call: 'O INSETO', victimAnim: 'stun', drain: 0.5, bleed: { dps: 5, duration: 2.5 } },
+      { t: 2.0, anim: 'kb_bite', dur: 0.4, share: 0.14, fx: { kind: 'punch', color: BONE }, sound: 'clawHit', call: 'O INSETO', victimAnim: 'stagger', drain: 0.5, bleed: { dps: 5, duration: 2.5 } },
       { t: 2.55, anim: 'kb_tail', dur: 0.6, share: 0.38, fx: { kind: 'cross', big: true, color: BLOOD, color2: BONE }, sound: 'slashFinal', final: true, call: 'BANQUETE' },
     ],
   },

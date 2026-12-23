@@ -39,6 +39,7 @@ import { UpdateHint } from './ui/updateHint.js';
 import { pinPrograms } from './core/programPin.js';
 import { createPacer } from './core/pacer.js';
 import { createAdaptive, pixelRatioFor } from './render/adaptive.js';
+import { watchImages } from './ui/imgRetry.js';
 
 const touchDevice = isTouchDevice();
 document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
@@ -97,6 +98,7 @@ const screens = document.getElementById('screens');
 // RETRATOS E PRÉVIAS PRONTOS (2026-12-22): antes o jogo montava os 105 lutadores e os 25 cenários em 3D só para fotografar cada
 // um ao abrir. Agora são imagens (public/retratos e public/previas), refeitas com `src/dev/bakeImages.js` quando um modelo muda
 // (tests/retratos.test.js avisa). Os chefes do Outro Lado continuam fotografados na hora (pve/flow.js).
+watchImages(); // retrato que não baixou tenta de novo sozinho
 const IMG = import.meta.env.BASE_URL;
 const portraits = Object.fromEntries([...VILLAINS, ...ROSTER.map((c) => c.id)].map((id) => [id, `${IMG}retratos/${id}.webp`]));
 hud.portraits = portraits; // a cinemática da transformação em equipe usa os retratos (preenchidos depois do carregamento)

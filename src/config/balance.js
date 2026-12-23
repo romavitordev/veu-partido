@@ -42,7 +42,7 @@ export const BALANCE = {
   arnaldo: { dealt: 1.08, taken: 0.94 }, // 42 → 32 → 56 → 46%
   amigo: { dealt: 1.14, taken: 0.91 }, // 40 → 30 → 62 → 44% | v4.13: 25% → 43% → 34% → 39%
   aghata: { dealt: 1.19, taken: 0.88 }, // 28 → 28 → 57 → 46% | v4.13: 32% → 50% → 46% → 41%
-  estrangeiro: { dealt: 1.06, taken: 0.92 }, // 30 → 28 → 46 → 48% | v4.13: 61 → 67% → 67% → 46%
+  estrangeiro: { dealt: 0.77, taken: 1.26 }, // v7.9 (Voo e Apagar Memória): 97% com 1.06/0.92, 83% com 0.85/1.15, 40% com 0.74/1.3, 54% assim (104 lutas) | 30 → 28 → 46 → 48% | v4.13: 61 → 67% → 67% → 46%
   arthur: { dealt: 1.16, taken: 0.9 }, // 25 → 24 → 48 → 52%
   caito: { dealt: 1.16, taken: 0.86 }, // novo (2026-12-12, Sacrifício da PSIKOLERA): 13% com 1.0/1.0 → 79% com 1.35/0.8 → 50% (186 lutas)
   damir_hexatombe: { dealt: 1.15, taken: 0.87 }, // novo (2026-12-12, Sacrifício dos Vampiros): 17% com 1.0/1.0 → 78% com 1.32/0.8 → 46% (183 lutas)
@@ -82,9 +82,12 @@ export const BALANCE = {
   sabara: { dealt: 1.08, taken: 0.95 }, // 31% (sem ajuste) → 40%
   velisar: { dealt: 1.12, taken: 0.92 }, // 25% (sem ajuste, 44 lutas focadas) → 66% (1.2/0.88) → meio-termo
   zefero: { dealt: 1.06, taken: 0.96 }, // 34% (sem ajuste, 44 lutas focadas)
-  quibungo: { dealt: 1.2, taken: 0.86 }, // 11% (sem ajuste e com size 1.15, 109 lutas focadas; o dano do Kerberos conta para ele) → 69% (1.3/0.8, size 1, 128) → 32% (1.12/0.9, 111) → 49% (1.2/0.86 com a língua nova: □ só chicote, △→□ puxa e morde; 74 lutas)
+  quibungo: { dealt: 1.1, taken: 0.92 }, // v7.9 (poderes da wiki): 69% com 1.2/0.86, 63% com 1.14/0.89, 57% assim (104 lutas) | 11% (sem ajuste e com size 1.15, 109 lutas focadas; o dano do Kerberos conta para ele) → 69% (1.3/0.8, size 1, 128) → 32% (1.12/0.9, 111) → 49% (1.2/0.86 com a língua nova: □ só chicote, △→□ puxa e morde; 74 lutas)
   artemis: { dealt: 1.08, taken: 0.95 }, // v7.6: 65% com 1.12/0.93 e o especial próprio | 24% (sem ajuste) → 37%
   boris: { dealt: 1.18, taken: 0.89 }, // 10% (sem ajuste) → 32% (1.2/0.88) → 51% | v6.5.0 (kit refeito, focada): 73% → 28% (1.12/0.92) → meio-termo
+  beatrice: { dealt: 1.38, taken: 0.78 }, // v7.9 (Descarnar): 3% sem ajuste, 25% com 1.24/0.86, 55% assim (70 lutas)
+  liz_iniciacao: { dealt: 1.08, taken: 0.95 }, // nova (v7.9), 104 lutas cada: 58% com 1.1/0.93, 40% com 1.06/0.97 → ponto do meio
+  liz_desconjuracao: { dealt: 1.035, taken: 0.99 }, // nova (v7.9): 67% com 1.06/0.96 (104 lutas), 31% com 1.01/1.02 (65) → ponto do meio
   liz: { dealt: 1.12, taken: 0.92 }, // nova (v7.6): 34% sem ajuste (204 lutas) → 60% (52 lutas)
   damir: { dealt: 1.22, taken: 0.87 }, // v7.6: 49% com o especial próprio | 5% (sem ajuste; + Força Paranormal 1.08 no físico) → 40%
   eloy: { dealt: 1.28, taken: 0.85 }, // 3% (sem ajuste) → 42%
@@ -124,6 +127,7 @@ export const BALANCE = {
 export function balanceOf(f) {
   if (!f || !f.def) return null;
   if (f.def.selectableForm && !f.baseForm) return BALANCE[f.def.id] || null;
+  if (!f.baseForm && f.def.ownBalance) return BALANCE[f.def.id] || null; // versão com kit próprio (as Liz)
   const id = f.baseForm && f.baseForm.def ? f.baseForm.def.id : f.def.baseId || f.def.id;
   return BALANCE[id] || null;
 }

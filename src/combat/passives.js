@@ -7,6 +7,8 @@ import { companionStrike } from './companion.js';
 import { crowdOnHit, crowdTick } from './dalmoPowers.js';
 import { drumTick } from './kemiPowers.js';
 import { endorphinOnHit } from './celestinePowers.js';
+import { downAttackTick } from './canonPowers.js';
+import { LIZ_PASSIVES } from './lizPowers.js';
 
 /**
  * Regra do Injustiça (determinística, sem aleatoriedade):
@@ -85,6 +87,7 @@ export const PASSIVES = {
   dedicacao: {},
   // MORATO — LINHA DE FRENTE (PROPOSTA pelo cânone: avançou contra o Estrangeiro para proteger o grupo): o que vem de
   // FRENTE dói menos — ele encara
+  ...LIZ_PASSIVES, // Vestígios (Liz de Iniciação): lizPowers.js
   frontLine: {
     damageTakenMod({ attacker, victim, kind, passive }) {
       if (!attacker || attacker === victim || kind === 'status' || kind === 'burn') return 1;
@@ -382,6 +385,47 @@ export const PASSIVES = {
       if (j) world.fx.cutMark(j, { color: 0x8a0010, life: passive.bleed.duration, size: 0.4 });
       victim.notify('DILACERADO', true);
     },
+  },
+  // Quibungo — INSTINTOS BESTIAIS (cânone: esquiva de tiros): de tempos em tempos sai da frente de um projétil (damage.js)
+  beastInstinct: {},
+  // Estrangeiro — APAGAR MEMÓRIA (cânone): a habilidade que acerta faz o alvo esquecer a última que ele usou (a recarga
+  // dela sobe). Os números são PROPOSTA
+  eraseMemory: {
+    onHitDealt({ attacker, victim, kind, dealt, passive, world }) {
+      if (kind !== 'ability' || !(dealt > 0) || !victim.cooldowns || world.time < (attacker.eraseReady || 0)) return;
+      const last = victim.lastAbilityId && (victim.def.abilities || []).find((x) => x.id === victim.lastAbilityId);
+      if (!last) return;
+      attacker.eraseReady = world.time + (passive.cooldown ?? 10);
+      victim.cooldowns[last.id] = Math.max(0, victim.cooldowns[last.id] || 0) + (passive.add ?? 3);
+      victim.notify(`ESQUECEU: ${last.name.toUpperCase()}`, true);
+    },
+  },
+  // Kemi — ANALÍTICA (cânone: gasta PD para somar um dado na perícia treinada): cada tiro que acerta gasta um pouco de
+  // sanidade e bate mais; sem sanidade, o tiro é o de sempre
+  analytic: {
+    damageMod({ attacker, kind, passive }) {
+      return kind === 'ranged' && attacker.energy >= (passive.cost ?? 4) ? passive.mult ?? 1.12 : 1;
+    },
+    onHitDealt({ attacker, kind, dealt, passive }) {
+      if (kind === 'ranged' && dealt > 0 && attacker.energy >= (passive.cost ?? 4)) attacker.energy -= passive.cost ?? 4;
+    },
+  },
+  // Joui — ATAQUE DESTRUIDOR (cânone: põe PE no Ataque Poderoso e ganha dados de dano): o golpe final do combo gasta
+  // sanidade e bate mais forte
+  destroyerBlow: {
+    damageMod({ attacker, kind, passive, o }) {
+      return kind === 'melee' && o && o.strike && o.strike.finisher && attacker.energy >= (passive.cost ?? 8) ? passive.mult ?? 1.2 : 1;
+    },
+    onMeleeHit({ attacker, strike, dealt, passive }) {
+      if (!(dealt > 0) || !strike || !strike.finisher || attacker.energy < (passive.cost ?? 8)) return;
+      attacker.energy -= passive.cost ?? 8;
+      attacker.notify('ATAQUE DESTRUIDOR', true);
+    },
+  },
+  // Gal — DERRUBAR E ATACAR (cânone): derrubou com golpe físico, ataca mais uma vez na mesma ação
+  downAttack: {
+    onMeleeHit({ attacker, dealt, world }) { if (dealt > 0) attacker.lastMeleeHitAt = world.time; },
+    tick(f, passive) { downAttackTick(f, passive); },
   },
   // Juan — Masoquista: gosta da dor; cada golpe recebido devolve sanidade
   masochist: {

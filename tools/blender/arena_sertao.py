@@ -75,6 +75,45 @@ def strut(name, a, b, r, mat, seg=6, r2=None):
     return o
 
 
+def ground_blob(name, x, z, rx, rz, mat, y=0.02, seg=18, rough=0.22, rot=0.0):
+    """mancha de chão de borda irregular (um leque fino, sem colisão)"""
+    bm = bmesh.new()
+    c = bm.verts.new(B(x, y, z))
+    ph = [random.uniform(0, TAU) for _ in range(3)]
+    ring = []
+    for i in range(seg):
+        a = i / seg * TAU
+        k = 1 + rough * (0.5 * math.sin(2 * a + ph[0]) + 0.35 * math.sin(3 * a + ph[1]) + 0.3 * math.sin(5 * a + ph[2]))
+        u, v = math.cos(a) * rx * k, math.sin(a) * rz * k
+        ring.append(bm.verts.new(B(x + u * math.cos(rot) + v * math.sin(rot), y, z - u * math.sin(rot) + v * math.cos(rot))))
+    for i in range(seg):
+        f = bm.faces.new((c, ring[i], ring[(i + 1) % seg]))
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    return _obj_from_bmesh(name, bm, mat)
+
+
+def ground_ribbon(name, pts, w, mat, y=0.025):
+    """faixa de chão ao longo de pts [(x, z)], com a largura variando (trilha pisada)"""
+    bm = bmesh.new()
+    L, R = [], []
+    for i, (x, z) in enumerate(pts):
+        x0, z0 = pts[max(0, i - 1)]
+        x1, z1 = pts[min(len(pts) - 1, i + 1)]
+        d = math.hypot(x1 - x0, z1 - z0) or 1
+        nx, nz = -(z1 - z0) / d, (x1 - x0) / d
+        a, b = w * random.uniform(0.78, 1.15), w * random.uniform(0.78, 1.15)
+        L.append(bm.verts.new(B(x + nx * a, y, z + nz * a)))
+        R.append(bm.verts.new(B(x - nx * b, y, z - nz * b)))
+    for i in range(len(pts) - 1):
+        f = bm.faces.new((L[i], L[i + 1], R[i + 1], R[i]))
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    return _obj_from_bmesh(name, bm, mat)
+
+
 class Acc:
     def __init__(self):
         self.bm = bmesh.new()
@@ -110,6 +149,13 @@ for k in range(26):
     a = k / 26 * TAU + random.uniform(-0.1, 0.1)
     x, z = at(a, random.uniform(15.5, 18.5))
     cyl(f'GROUND_sand{k}', (x, 0.006, z), random.uniform(1.4, 2.6), 0.01, M['trail'], seg=9)
+
+# v7.9.0 — O CHÃO COM HIERARQUIA: a clareira é terra batida mais escura e a TRILHA clara (episódio) atravessa ela de ponta
+# a ponta (as manchas ficam com os decalques do jogo, arena/groundDecals.js)
+M['clearing'] = material('caatinga_clearing', '#75624c', 1)
+M['mud'] = material('caatinga_mud', '#574534', 1)
+ground_blob('GROUND_clearing', 0, 0, 16.2, 16.2, M['clearing'], y=0.018, seg=64, rough=0.1)
+ground_ribbon('GROUND_trailAcross', [(trail_x(z * 1.1), z * 1.1) for z in range(-18, 19)], 1.75, M['trail'], y=0.032)
 # ================================================================ a PLACA de madeira com as setas e a lamparina vermelha
 PX, PZ = -12.5, -9.0
 P = [box('sign_post', (0, 1.4, 0), (0.22, 2.8, 0.22), M['darkwood'])]
@@ -274,6 +320,67 @@ for k in range(40):
     x, z = at(a, random.uniform(18.5, 45))
     if free(x, z, 2.2):
         xiquexique(f'xique{k}', x, z)
+
+
+# v7.9.0 — O PRIMEIRO PLANO: a mata dos prints fica logo ali; antes a névoa engolia tudo. Árvores grossas de tronco torcido
+# e raiz exposta no anel r 19–24 (fora da luta), cupinzeiros, a cerca de varas caída e a ossada de boi. PROPOSTA (caatinga)
+def old_tree(name, x, z, h):
+    y = hy(x, z)
+    P, p, r = [], (x, y - 0.3, z), 0.46
+    lean = random.uniform(0, TAU)
+    for s in range(5):  # o tronco em pedaços, cada um torto para um lado
+        lean += random.uniform(-1.3, 1.3)
+        q = (p[0] + math.sin(lean) * h * 0.075, p[1] + h * 0.2, p[2] + math.cos(lean) * h * 0.075)
+        P.append(strut(f'{name}_t{s}', p, q, r, M['darkwood'], seg=7, r2=r * 0.78))
+        if s >= 1:
+            for j in range(2):
+                ang, L = random.uniform(0, TAU), random.uniform(1.6, 3.4) * (1.15 - s * 0.12)
+                e = (q[0] + math.sin(ang) * L, q[1] + L * random.uniform(0.15, 0.6), q[2] + math.cos(ang) * L)
+                P.append(strut(f'{name}_b{s}{j}', q, e, r * 0.42, M['darkwood'], seg=5, r2=0.05))
+                for i in range(3):
+                    a2, l2 = ang + random.uniform(-1.3, 1.3), random.uniform(0.7, 1.6)
+                    P.append(strut(f'{name}_w{s}{j}{i}', e, (e[0] + math.sin(a2) * l2, e[1] + random.uniform(-0.4, 0.9), e[2] + math.cos(a2) * l2), 0.045, M['darkwood'], seg=3, r2=0.008))
+        p, r = q, r * 0.78
+    for j in range(5):  # as raízes
+        ang = j / 5 * TAU + random.uniform(-0.3, 0.3)
+        P.append(strut(f'{name}_r{j}', (x, y + 0.45, z), (x + math.sin(ang) * 1.25, y - 0.08, z + math.cos(ang) * 1.25), 0.17, M['darkwood'], seg=5, r2=0.04))
+    join_objs(P, name)
+
+
+for k, (deg, r, h) in enumerate(((28, 20.5, 7.5), (58, 22, 9), (96, 20.2, 8), (131, 21.5, 9.5), (158, 22.5, 7), (207, 21, 9), (238, 20.4, 7.5), (283, 22, 9.5), (312, 20.6, 8), (338, 22.5, 8.5))):
+    x, z = at(math.radians(deg), r)
+    if abs(x - trail_x(z)) > 2.6:
+        old_tree(f'oldTree{k}', x, z, h)
+for k, deg in enumerate((14, 77, 112, 224, 262, 300)):
+    x, z = at(math.radians(deg), 19.3 + (k % 3) * 0.8)
+    hh = random.uniform(0.9, 1.7)
+    P = [cyl(f'cupim{k}_a', (x, hy(x, z) - 0.1, z), 0.62, hh, M['mud'], seg=9, r_top=0.2)]
+    for j in range(3):
+        a2 = random.uniform(0, TAU)
+        P.append(cyl(f'cupim{k}_{j}', (x + math.sin(a2) * 0.4, hy(x, z) - 0.1, z + math.cos(a2) * 0.4), 0.3, hh * random.uniform(0.4, 0.75), M['mud'], seg=7, r_top=0.1))
+    join_objs(P, f'cupim{k}')
+P = []
+for k in range(22):  # a cerca de varas, com vãos e estacas tortas, a leste
+    a = math.radians(66 + k * 2.6)
+    if k in (6, 7, 14):
+        continue
+    x, z = at(a, 18.9)
+    P.append(strut(f'fence{k}', (x, -0.1, z), (x + random.uniform(-0.18, 0.18), random.uniform(0.9, 1.35), z + random.uniform(-0.18, 0.18)), 0.055, M['deadwood'], seg=5, r2=0.035))
+    if k + 1 not in (6, 7, 14, 22):
+        x1, z1 = at(math.radians(66 + (k + 1) * 2.6), 18.9)
+        for yy in (0.45, 0.85):
+            P.append(strut(f'rail{k}{yy}', (x, yy + random.uniform(-0.08, 0.08), z), (x1, yy + random.uniform(-0.08, 0.08), z1), 0.03, M['deadwood'], seg=4))
+join_objs(P, 'oldFence')
+M['bone'] = material('old_bone', '#c8bca0', 0.9)
+bx, bz = at(math.radians(193), 18.6)
+P = [sphere('skull_a', (bx, 0.2, bz), (0.2, 0.17, 0.24), M['bone'], seg=9, rings=6), box('skull_b', (bx + 0.05, 0.14, bz + 0.32), (0.18, 0.15, 0.34), M['bone'], rot_y=0.15)]
+for s in (-1, 1):
+    P.append(strut(f'horn{s}', (bx + s * 0.16, 0.28, bz), (bx + s * 0.5, 0.4, bz - 0.06), 0.05, M['bone'], seg=6, r2=0.035))
+    P.append(strut(f'hornT{s}', (bx + s * 0.5, 0.4, bz - 0.06), (bx + s * 0.62, 0.68, bz + 0.02), 0.035, M['bone'], seg=6, r2=0.008))
+for j in range(5):  # as costelas
+    for s in (-1, 1):
+        P.append(strut(f'rib{j}{s}', (bx - 0.9 - j * 0.24, 0.03, bz - 0.2 + s * 0.08), (bx - 0.95 - j * 0.24, 0.5 - j * 0.04, bz - 0.2 + s * 0.4), 0.028, M['bone'], seg=4, r2=0.012))
+join_objs(P, 'bones')
 
 # o CAPIM SECO alto em volta, e tufos baixos dentro da clareira
 GRASS, GRASS_D = Acc(), Acc()

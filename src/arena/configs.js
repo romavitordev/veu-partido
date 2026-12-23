@@ -347,7 +347,7 @@ export const TIPORA = {
     // os lampiões em volta da praça (r = 14, os mesmos do .glb)
     ...Array.from({ length: 7 }, (_, k) => {
       const a = ((k + 0.5) / 7) * Math.PI * 2;
-      return { type: 'point', color: 0xffa850, intensity: 9, distance: 11, decay: 1.6, pos: [Math.sin(a) * 13.7, 2.4, Math.cos(a) * 13.7], flicker: true };
+      return { type: 'point', color: 0xffa850, intensity: 20, distance: 13, decay: 1.5, pos: [Math.sin(a) * 13.7, 2.4, Math.cos(a) * 13.7], flicker: true };
     }),
     // a igreja acesa no morro (ao norte) e a churrasqueira
     { type: 'point', color: 0xffb060, intensity: 16, distance: 14, pos: [19, 5, -4.5] }, // a igreja ao norte da praça
@@ -958,7 +958,7 @@ export const SERTAO = {
   spawns: [{ x: 0, z: -8 }, { x: 0, z: 8 }],
   sky: 0x1c2448,
   skyGradient: [[0, '#0a0e22'], [0.45, '#1c2448'], [0.8, '#34407a'], [1, '#4a5490']],
-  fog: { color: 0x2a3466, density: 0.028 },
+  fog: { color: 0x2a3466, density: 0.019 }, // densa ao longe, mas a mata da borda (r 19–24) aparece
   lights: [
     { type: 'hemi', sky: 0x8a98e0, ground: 0x2a2430, intensity: 1.1 },
     { type: 'ambient', color: 0x4a5490, intensity: 0.45 },

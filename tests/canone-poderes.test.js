@@ -40,3 +40,39 @@ test('Dilacerar: a 2ª garrada seguida abre o corte, com recarga', () => {
   claw(2); claw(2.5); assert.equal(bleeds, 1);
   claw(7); claw(7.5); assert.equal(bleeds, 2);
 });
+
+// v7.9.0 — o segundo lote: Apagar Memória (Estrangeiro), Analítica (Kemi), Ataque Destruidor (Joui)
+test('Apagar Memória: só habilidade que acerta, sobe a recarga da última do alvo e tem recarga', () => {
+  const P = PASSIVES.eraseMemory;
+  const attacker = { eraseReady: 0 };
+  const victim = { lastAbilityId: 'a', cooldowns: { a: 2 }, def: { abilities: [{ id: 'a', name: 'Golpe' }] }, notify() {} };
+  const go = (kind, time, dealt = 10) => P.onHitDealt({ attacker, victim, kind, dealt, passive: { add: 3, cooldown: 10 }, world: { time } });
+  go('melee', 1); assert.equal(victim.cooldowns.a, 2);
+  go('ability', 1, 0); assert.equal(victim.cooldowns.a, 2);
+  go('ability', 1); assert.equal(victim.cooldowns.a, 5);
+  go('ability', 5); assert.equal(victim.cooldowns.a, 5);
+  go('ability', 11.5); assert.equal(victim.cooldowns.a, 8);
+});
+
+test('Analítica: o tiro que acerta gasta sanidade e bate mais; sem sanidade é o de sempre', () => {
+  const P = PASSIVES.analytic;
+  const attacker = { energy: 5 };
+  const passive = { cost: 4, mult: 1.12 };
+  assert.equal(P.damageMod({ attacker, kind: 'ranged', passive }), 1.12);
+  assert.equal(P.damageMod({ attacker, kind: 'melee', passive }), 1);
+  P.onHitDealt({ attacker, kind: 'ranged', dealt: 20, passive });
+  assert.equal(attacker.energy, 1);
+  assert.equal(P.damageMod({ attacker, kind: 'ranged', passive }), 1);
+});
+
+test('Ataque Destruidor: só o golpe final do combo', () => {
+  const P = PASSIVES.destroyerBlow;
+  const attacker = { energy: 20, notify() {} };
+  const passive = { cost: 14, mult: 1.2 };
+  const mod = (finisher) => P.damageMod({ attacker, kind: 'melee', passive, o: { strike: { finisher } } });
+  assert.equal(mod(false), 1);
+  assert.equal(mod(true), 1.2);
+  P.onMeleeHit({ attacker, strike: { finisher: true }, dealt: 10, passive });
+  assert.equal(attacker.energy, 6);
+  assert.equal(mod(true), 1);
+});

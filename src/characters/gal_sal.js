@@ -270,6 +270,7 @@ export default {
   },
 
   passives: [
+    { type: 'downAttack', name: 'Derrubar e Atacar', damage: 16, cooldown: 8 }, // DERRUBAR E ATACAR (wiki): derrubou com golpe físico, ataca de novo
     { type: 'bulletDodge' }, // Desviar de Balas: esquivar de projéteis não gasta carga
     // auditoria 3.7 (wiki "Gal"): Resistente (armadura natural contra dano físico) e, de Calamidade, Precognição (sente
     // os arredores mesmo cego: não leva bônus pelas costas)

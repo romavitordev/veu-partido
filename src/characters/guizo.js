@@ -196,6 +196,7 @@ export const GUIZO_KIT = {
   },
 
   passives: [
+    { type: 'ritualFocus', name: 'Grimório Ritualístico', mult: 0.9 }, // GRIMÓRIO RITUALÍSTICO (wiki): os rituais à mão custam 10% menos sanidade (o efeito é PROPOSTA)
     { type: 'slowImpact', mult: 0.85 }, // Desacelerar Impacto: projéteis chegam mais devagar nele (−15% de dano)
     { type: 'iKnewIt', mult: 0.85 }, // Eu Já Sabia: resistência mental (−15% de dano de Conhecimento)
   ],

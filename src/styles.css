@@ -381,6 +381,8 @@ body.pve-talking #npcbark { display: none; }
 #select h2 { font-family: 'Bebas Neue', sans-serif; font-size: 44px; margin: 0 0 10px; letter-spacing: .1em; text-shadow: 3px 3px 0 #000; }
 .card { position: relative; aspect-ratio: 3 / 4; background: #15111c; border: 3px solid #2a2433; border-radius: 6px; overflow: hidden; }
 .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* retrato que não baixou: some o ícone quebrado e o nome gigante enquanto tenta de novo (ui/imgRetry.js) */
+img.img-lost { opacity: 0; }
 .card .cn { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 6px 6px; background: linear-gradient(transparent, rgba(0,0,0,.9)); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: .06em; text-align: center; }
 .card .cn b { display: block; font-weight: 400; }
 .card .cn .co, .card .cn .ce { display: block; font-family: system-ui, sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .06em; line-height: 1.35; }

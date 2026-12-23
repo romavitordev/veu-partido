@@ -205,24 +205,12 @@ export default {
   special: {
     name: 'Ritual de Imersão',
     banner: 'Apenas você pode fazer isso.',
-    type: 'cinematicCombo',
+    type: 'imersao', // specials/imersao.js
+    range: 10,
     energyCost: 50,
     cooldown: 14,
     color: LANTERN_GREEN,
     sound: 'ritual',
-    prepare: { anim: 'concentrate', time: 0.45 },
-    dash: { speed: 22, maxTime: 0.5, contact: 2.0 },
-    standOff: 1.4,
-    hits: [
-      { t: 0.25, anim: 'point', dur: 0.4, share: 0.12, fx: { kind: 'punch' }, sound: 'bark', companion: 'O LUPI SEGUIU O CHEIRO', call: 'PRESO NA MEMÓRIA', victimAnim: 'stagger', push: 0.02 },
-      { t: 0.7, anim: 'slash_h', dur: 0.34, share: 0.15, fx: { kind: 'smash' }, sound: 'metalPunch', push: 0.06 },
-      { t: 1.05, anim: 'slash_h_back', dur: 0.34, share: 0.15, fx: { kind: 'smash' }, sound: 'metalPunch', push: 0.06 },
-      { t: 1.45, anim: 'point', dur: 0.3, share: 0.14, fx: { kind: 'punch' }, sound: 'rifleShot', props: [['crowbar', false], ['pistol', true]], push: 0.08 },
-      { t: 1.75, anim: 'point', dur: 0.3, share: 0.14, fx: { kind: 'punch' }, sound: 'rifleShot', push: 0.08 },
-      { t: 2.2, anim: 'slash_finisher', dur: 0.5, share: 0.3, fx: { kind: 'smash', big: true }, sound: 'slashFinal', props: [['pistol', false], ['crowbar', true]], closeIn: true, quake: true, final: true, shout: 'A GENTE NÃO DESISTE!' },
-    ],
-    bannerAt: 0.2,
-    length: 3.1,
   },
 
   // A TRANSFORMAÇÃO — O OUTRO FINAL (cânone, "Profecia do Desassombrado"): as duas mãos gigantes do Enigma do Medo a

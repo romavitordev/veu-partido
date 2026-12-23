@@ -70,8 +70,8 @@ test('team select recommends the next member of the linked team (Storm 4)', () =
   // Kaiser está na Força D (3) e na dupla com o Cristopher: a equipe de 3 ganha
   assert.equal(recommendNext(['kaiser'], has), 'arthur');
   assert.equal(recommendNext(['kaiser', 'arthur'], has), 'joui');
-  // Kaiser + Cristopher já fecha a dupla: ninguém mais a recomendar (o cursor fica no Cristopher)
-  assert.equal(recommendNext(['kaiser', 'cristopher'], has), null);
+  // Kaiser + Cristopher fecha a dupla, mas com o Joui vira a Equipe E (v7.9.0)
+  assert.equal(recommendNext(['kaiser', 'cristopher'], has), 'joui');
   // dupla com ordem: Arnaldo → Veríssimo
   assert.equal(recommendNext(['arnaldo'], has), 'verissimo');
   assert.equal(recommendNext(['amalia'], has), 'celestine');
@@ -86,4 +86,17 @@ test('team links identify Balu and Rubens duo', () => {
   assert.equal(link.id, 'balu_rubens');
   assert.equal(link.choreo, 'balu_rubens');
   assert.deepEqual(link.order, ['balu', 'rubens']);
+});
+
+test('a Equipe E pede 3 membros e a Liz, o Thiago ou o Cristopher no meio', () => {
+  const ini = { id: 'liz_iniciacao', baseId: 'liz' };
+  const des = { id: 'liz_desconjuracao', baseId: 'liz' };
+  for (const team of [['liz', 'thiago', 'cristopher'], ['kaiser', 'joui', 'liz'], [ini, 'arthur', 'joui'], ['thiago', des, 'kaiser'], ['cristopher', 'kaiser', 'arthur']]) {
+    assert.equal(getTeamLink(team)?.id, 'equipe_e', JSON.stringify(team));
+  }
+  // sem um dos três, o trio de Desconjuração continua Força D; duas Liz contam como uma pessoa
+  assert.equal(getTeamLink(['arthur', 'kaiser', 'joui']).id, 'forca_d');
+  assert.equal(getTeamLink(['liz', ini, 'thiago']), null);
+  assert.equal(recommendNext(['liz']), 'thiago');
+  assert.equal(recommendNext(['liz', 'thiago']), 'cristopher');
 });

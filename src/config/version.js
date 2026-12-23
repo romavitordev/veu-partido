@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.8.0';
+export const VERSION = '7.9.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,22 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.9.0',
+    date: '2026-12-22',
+    title: "As Três Vidas de Liz",
+    items: [
+      "LIZ, INICIAÇÃO: A perita do começo da história, de jaleco: faca de cozinha, pistola, o M16A1 da varredura no bunker e a câmera. Cada golpe diferente que acerta vira um vestígio, e a pista fechada deixa o adversário mais frágil. Tem especial, falas e transformação próprios.",
+      "LIZ, DESCONJURAÇÃO: A Liz de cabelo branco, vinte e dois anos depois: Glock com lanterna, a faca de sobrevivência, o último sinalizador, que deixa fogo no chão, e a Faca Sanguinária. Também com especial, falas e transformação próprios.",
+      "ESPECIAL DA EQUIPE E: Liz marca os pontos fracos, Cristopher segura, Kaiser dispara, Joui corta com a katana em chamas, Arthur atira de longe e Thiago termina. Vale com três da equipe, e um deles precisa ser a Liz, o Thiago ou o Cristopher.",
+      "PODERES QUE FALTAVAM: Estrangeiro: Voo e Apagar Memória. Quibungo: Investida Brutal e Instintos Bestiais. Jaser: Imersão, a lápide que guarda a lembrança de um golpe. Beatrice: Descarnar. Joui, Kemi, Gal e Guizo ganharam uma passiva nova cada um.",
+      "MIA, ESPECIAL NOVO: O Ritual de Imersão agora tem uma cena só dele.",
+      "TIPORA E SERTÃO: A praça ganhou caminhos pisados, bandeirinhas, cerca e lampiões que iluminam. O Sertão tem uma trilha clara, mata em primeiro plano, cupinzeiros e ossada.",
+      "EQUILÍBRIO: Estrangeiro, Quibungo e Beatrice foram reajustados depois dos poderes novos.",
+      "RETRATOS QUE NÃO BAIXAVAM: Se a internet falhar, o retrato ou a prévia do cenário tenta de novo sozinho, sem recarregar a página.",
+      "FALAS DE ABERTURA: O Calisto do Enigma e o Veritus Rancor tinham conversas próprias que nunca tocavam. Agora tocam.",
+    ],
+  },
   {
     v: '7.8.0',
     date: '2026-12-22',

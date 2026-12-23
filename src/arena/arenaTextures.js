@@ -446,6 +446,11 @@ export const ARENA_TEXTURES = {
     }
     noise(g, s, ['#5a6a2a', '#4a5a22'], 260, [2, 5], 0.6);
   }, { roughness: 1 }),
+  // a terra PISADA dos caminhos da praça (v7.9.0): a mesma terra, só mais escura e lisa
+  dirt_worn: () => tex(512, 7, (g, s) => {
+    g.fillStyle = '#97805f'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#846c4e', '#a8906c', '#78624a'], 11000, [1, 3], 0.4);
+  }, { roughness: 1 }),
   wood_grey: () => tex(256, 1.2, (g, s) => {
     g.fillStyle = '#5a5248'; g.fillRect(0, 0, s, s);
     for (let i = 0; i < s; i += 26) { g.fillStyle = 'rgba(20,16,12,0.55)'; g.fillRect(i, 0, 2, s); }
@@ -1188,6 +1193,11 @@ export const ARENA_TEXTURES = {
     noise(g, s, ['#36281e', '#5a4836', '#6a5a44', '#2e2218'], 14000, [1, 4], 0.45);
     g.strokeStyle = 'rgba(120,104,80,0.35)'; g.lineWidth = 1; // folhas e gravetos secos
     for (let i = 0; i < 700; i++) { const x = rnd(0, s), y = rnd(0, s), a = rnd(0, Math.PI * 2), L = rnd(2, 7); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
+  }, { roughness: 1 }),
+  // a terra batida da clareira (v7.9.0): entre a mata escura e a trilha clara
+  caatinga_clearing: () => tex(512, 6, (g, s) => {
+    g.fillStyle = '#75624c'; g.fillRect(0, 0, s, s);
+    noise(g, s, ['#5e4d3a', '#867259', '#6a5743', '#948066'], 14000, [1, 4], 0.4);
   }, { roughness: 1 }),
   trail_sand: () => tex(512, 6, (g, s) => {
     g.fillStyle = '#9a8468'; g.fillRect(0, 0, s, s);

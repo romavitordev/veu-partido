@@ -7,6 +7,7 @@ import { twoShot, orbit, pullBack, overShoulder, lowAngle, faceClose, impactClos
 import { ROSTER } from '../characters/index.js';
 import { bateriaEloy } from '../models/weapons.js';
 import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry } from '../config/teamLinks.js';
+import { equipeE } from './equipeE.js';
 import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
 // ESPECIAL EM EQUIPE = CINEMÁTICA DA EQUIPE INTEIRA (pedido do dono, 2026-11-01: "não são apenas assistências atacando no
@@ -24,6 +25,19 @@ import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
 // GOLPES DA LIGAÇÃO: (ctx de Assist.enter) → Timeline
 const LINK_MOVES = {
+  // LIZ (qualquer fase) — dois tiros no ponto fraco que ela leu: o alvo fica aberto
+  liz: (c) => {
+    const tl = shoot(c, 'point', 2, 25, 'rifleShot');
+    tl.add(0.55, () => {
+      if (c.opp.state === 'ko' || c.opp.isInvulnerable()) return;
+      c.opp.stun(0.8, 'stagger');
+      c.opp.notify('PONTO FRACO', true);
+      c.world.fx.ring(c.opp.chestPos(), { color: 0x8fd4a8, radius: 0.6, life: 0.4, vertical: true, yaw: c.as.yaw });
+    });
+    return tl;
+  },
+  // THIAGO — vai na frente: a estocada e o corte grande da espada da ferraria
+  thiago: (c) => rushStrike(c, 'slash_finisher', [[0.24, 20], [0.42, 35]], 'slashFinal', { knockback: 1.2 }),
   // KAISER — rajada de Balas Amaldiçoadas da M4 (o tiro do filho)
   kaiser: (c) => {
     const tl = shoot(c, 'shoot_rifle', 5, 30, c.def.ranged && c.def.ranged.sound);
@@ -544,6 +558,8 @@ function splitDamage(total, count) {
 
 // COREOGRAFIAS PRÓPRIAS DAS LIGAÇÕES (link.choreo). Recebem a cena e devolvem o instante do golpe final.
 const CHOREO = {
+  // ESPERANÇA (a Equipe E): combat/equipeE.js
+  equipe_e: (ctx) => equipeE(ctx, { choreographyTools, sayer, propSwapper, splitDamage }),
   forca_d({ tl, S, f, opp, world, crew, guests, color, crewTotal, live }) {
     const tools = choreographyTools({ f, opp, world, crew, guests, live, end: S + 8.3 });
     const kaiser = tools.get('kaiser'), joui = tools.get('joui'), dante = tools.get('dante'), arthur = tools.get('arthur');

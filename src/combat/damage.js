@@ -125,6 +125,16 @@ export function applyHit(world, attacker, victim, o) {
     }
   }
 
+  // INSTINTOS BESTIAIS (Quibungo): o bicho sente o tiro vindo e sai da frente (só projétil; com recarga)
+  if (!o.ignoreInvuln && o.kind === 'ranged' && !o.grab && hasPassive(victim, 'beastInstinct') && world.time >= (victim.instinctReady || 0)
+    && ['idle', 'walk', 'run', 'charging', 'attack'].includes(victim.state)) {
+    const P = victim.def.passives.find((p) => p.type === 'beastInstinct');
+    if (P && victim.trySubstitution({ free: true, label: 'INSTINTOS BESTIAIS' })) {
+      victim.instinctReady = world.time + (P.cooldown ?? 8);
+      return 0;
+    }
+  }
+
   // DESVIO IMPERTURBÁVEL (Nubi): na janela de calma, o golpe (não especial) é desviado com a Substituição do jogo
   const ce = victim.calmEvade;
   if (ce && world.time <= ce.until && o.kind !== 'special' && !o.ignoreInvuln && !o.grab) {

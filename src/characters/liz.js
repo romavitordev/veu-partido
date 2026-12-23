@@ -5,8 +5,8 @@
 // culpa por quem não salvou. Em Santo Berço: a roupa do Tecelão e as DUAS FOICES de espirais no fio, alternativa às armas de
 // fogo; Desert Eagle .50 AE de 7 tiros e o SINALIZADOR com "E.W." no cabo. No fim, o Deus da Morte a prendeu num transe
 // de VINTE E DOIS ANOS: ela saiu viva, de cabelo branco.
-// EQUIPE: a "Equipe E" é a versão jovem (config/teamLinks.js, correção do dono): aqui ela entra como lutadora da Ordem, sem
-// ligação de equipe, igual ao Thiago. PROPOSTA: o elemento, os nomes dos golpes e todos os números.
+// EQUIPE: Equipe E (config/teamLinks.js, combat/equipeE.js), com qualquer uma das três versões dela. As outras roupas têm
+// kit próprio: liz_iniciacao.js e liz_desconjuracao.js. PROPOSTA: o elemento, os nomes dos golpes e todos os números.
 // Modelo: public/models/liz.glb (tools/blender/char_liz.py); as armas em models/lizProps.js.
 const SAGE = 0x9db8a4; // a túnica
 const STEEL = 0xd4dade;

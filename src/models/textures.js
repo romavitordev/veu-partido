@@ -1021,6 +1021,26 @@ function caitoFace(g, odio) {
   for (const s of [-1, 1]) { g.strokeStyle = 'rgba(200,10,20,0.7)'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(CX + s * 32, EYE_Y + 9); g.lineTo(CX + s * 33, EYE_Y + 44); g.stroke(); } // lágrimas de sangue
 }
 
+// linhas de texto manuscrito tatuadas (rabiscos, sem letras legíveis): sempre as mesmas
+function inkText(g, x0, y0, w, lines, step) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.save();
+  g.strokeStyle = 'rgba(38,30,34,0.72)'; g.lineWidth = 1.5; g.lineCap = 'round';
+  for (let l = 0; l < lines; l++) {
+    const y = y0 + l * step;
+    let x = x0 + rnd() * 5;
+    while (x < x0 + w - 4) {
+      const len = 6 + rnd() * 12;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < len; k += 2.2) g.lineTo(x + k, y + (rnd() - 0.5) * step * 0.55);
+      g.stroke();
+      x += len + 3.5;
+    }
+  }
+  g.restore();
+}
+
 export const MATERIAL_TEXTURES = {
   // ---------------- KAISER: queimadura no lado ESQUERDO (x > 256)
   // KAISER depois do orfanato (wiki): a metade ESQUERDA do rosto queimada, sem barba e sem a sobrancelha esquerda; com
@@ -2146,6 +2166,49 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 1, thick: 4, color: '#1c1716' },
     mouth: { mouthW: 12, smile: -0.15 },
   }),
+  // A LIZ DE INICIAÇÃO (28 anos): as mesmas olheiras, mais leves, e a pinta
+  face_lizini: face((g) => {
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(112,72,84,0.34)'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 2, 17, 0.5, Math.PI - 0.5); g.stroke();
+    }
+    g.fillStyle = '#4a2c26';
+    g.beginPath(); g.arc(CX + 20, MOUTH_Y + 11, 2.4, 0, Math.PI * 2); g.fill();
+  }, {
+    skin: '#ecccb6',
+    eye: { iris: '#33211a', irisLight: '#6a4632', w: 18, h: 11.5, lid: 3.8, tilt: 0.03 },
+    brow: { angry: 0.6, thick: 4, color: '#1c1716' },
+    mouth: { mouthW: 12, smile: -0.05 },
+  }),
+  // A LIZ DE DESCONJURAÇÃO (o corpo com 50): as olheiras fundas, os pés de galinha, os sulcos do nariz à boca, a sobrancelha
+  // grisalha e o TEXTO tatuado pelos Escriptas na bochecha esquerda dela (x > CX), descendo para o pescoço (ink_lizdes)
+  face_lizdes: face((g) => {
+    inkText(g, CX + 46, EYE_Y + 24, 74, 7, 8.5);
+    g.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(98,62,72,0.55)'; g.lineWidth = 5.5;
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 3, 18, 0.4, Math.PI - 0.4); g.stroke();
+      g.strokeStyle = 'rgba(120,78,66,0.5)'; g.lineWidth = 1.8;
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 4, 24, 0.7, Math.PI - 0.7); g.stroke();
+      for (const d of [-7, 0, 7]) { g.beginPath(); g.moveTo(CX + s * 54, EYE_Y + d * 0.4); g.lineTo(CX + s * 66, EYE_Y + d); g.stroke(); }
+      g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(CX + s * 15, NOSE_Y - 2); g.quadraticCurveTo(CX + s * 27, NOSE_Y + 10, CX + s * 25, MOUTH_Y + 6); g.stroke();
+    }
+    g.strokeStyle = 'rgba(120,78,66,0.35)'; g.lineWidth = 1.8;
+    for (const y of [-50, -41]) { g.beginPath(); g.moveTo(CX - 34, EYE_Y + y); g.quadraticCurveTo(CX, EYE_Y + y - 5, CX + 34, EYE_Y + y); g.stroke(); }
+    g.fillStyle = '#4a2c26';
+    g.beginPath(); g.arc(CX + 20, MOUTH_Y + 11, 2.4, 0, Math.PI * 2); g.fill();
+  }, {
+    skin: '#dcb9a2',
+    eye: { iris: '#33211a', irisLight: '#5e3d2c', w: 16.5, h: 9, lid: 4.8, tilt: 0.0 },
+    brow: { angry: 0.4, thick: 4, color: '#77736e' },
+    mouth: { mouthW: 12, smile: 0.02 },
+  }),
+  // a pele do pescoço dela, coberta de linhas de texto
+  ink_lizdes: () => canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#dcb9a2'; g.fillRect(0, 0, w, h);
+    inkText(g, 0, 10, w, Math.floor(h / 13), 13);
+  }, { wrap: true }),
   // ---------------- THIAGO LUZIDIO (as duas artes da wiki): pele cinza-esverdeada, olhos todo pretos e a CRUZ escura — uma
   // faixa da linha do cabelo até a ponta do nariz e outra atravessando a testa; a cicatriz da orelha continua
   face_thiago_luzidio: face((g) => {

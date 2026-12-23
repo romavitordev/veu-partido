@@ -10,6 +10,7 @@ import { VICTORY_SUCC } from './victorySucc.js';
 import { VICTORY_DOUTOR } from './victoryDoutor.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
 import { HOST_VICTORY, VICTORY_VS_HOST, BATTLE_EXTRA, BATTLE_REPLIES_EXTRA } from './hostLines.js';
+import { LIZ_VERSION_NAMES, LIZ_VERSION_VOICES, LIZ_VERSION_EXCHANGES, LIZ_VERSION_VICTORY, LIZ_VERSION_DEFAULT, LIZ_VERSION_SKIP, VS_LIZ_FALLBACK } from './falasLiz.js';
 import { BATTLE_RECENT, BATTLE_REPLIES_RECENT } from './battleRecent.js';
 import { defTeams } from './teams.js';
 import { ROSTER } from '../characters/index.js';
@@ -101,11 +102,12 @@ export const CHARACTER_NAMES = {
   fergus: 'Fergus',
   marban: 'Marban',
   aed: 'Aed',
+  ...LIZ_VERSION_NAMES, // a Liz nas outras duas fases (config/falasLiz.js)
   zuri: 'Zuri',
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
+export const BASE_CHARACTER = { liz_iniciacao: 'liz', liz_desconjuracao: 'liz', caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -134,8 +136,8 @@ const pick = (list, k) => list[k % list.length];
 // as duas cenas de um confronto sem cena do cânone: a 1ª é sobre QUEM o outro é (colega ou a equipe dele); a 2ª é da
 // personalidade de cada um
 export function voiceScenes(first, second) {
-  const vA = VOICES[first];
-  const vB = VOICES[second];
+  const vA = VOICES[first] || LIZ_VERSION_VOICES[first];
+  const vB = VOICES[second] || LIZ_VERSION_VOICES[second];
   const ally = sameTeam(first, second);
   const k = pairSeed(first, second);
   const sB = seen(second, first);
@@ -147,6 +149,7 @@ export function voiceScenes(first, second) {
 }
 
 const INTRO_EXCHANGES = {
+  ...LIZ_VERSION_EXCHANGES,
   // RELAÇÕES DO CÂNONE (pedido do dono, 2026-11-15: "polir relações entre personagens"). Antes estes pares caíam na
   // fala genérica de rival (a Ivete chamava o Arthur, o filho dela, de "alguém da Ordem"). Fatos dos cabeçalhos de
   // cânone de cada characters/<id>.js; o texto é PROPOSTA.
@@ -5578,8 +5581,8 @@ function victoryLinesRaw(winner, loser, loserName = CHARACTER_NAMES[loser] || lo
   if (winner !== 'anfitriao' && !VICTORY_LINES[winner]?.[BASE_CHARACTER[loser] || loser]) winner = BASE_CHARACTER[winner] || winner;
   // quem derruba o ANFITRIÃO (o das Relíquias ou o Amphitruo) fala com ele — não com o Arnaldo nem com o Gaius
   if ((loser === 'anfitriao' || loser === 'amphitruo') && winner !== 'anfitriao' && VICTORY_VS_HOST[winner]) return VICTORY_VS_HOST[winner];
-  loser = BASE_CHARACTER[loser] || loser;
   const w = VICTORY_LINES[winner] || {};
+  if (!w[loser]) loser = BASE_CHARACTER[loser] || loser; // a versão com falas próprias contra ela fica com as dela
   const matchup = w[loser];
   const lines = Array.isArray(matchup) && matchup.length ? matchup : w.default;
   if (Array.isArray(lines) && lines.length) return lines;
@@ -6964,8 +6967,10 @@ export function introLines(idA, idB) {
       ? [['o_diabo', 'Que cena curiosa. O pacto veio cobrar o Diabo?'], ['diabo', 'Eu não assinei nada. Eu me sentei no Trono.']]
       : [['diabo', 'Você tem o meu rosto. Devolva.'], ['o_diabo', 'Emprestado, querido. Tudo em você é emprestado.']];
   }
-  idA = BASE_CHARACTER[idA] || idA;
-  idB = BASE_CHARACTER[idB] || idB;
+  // a versão com cenas próprias (o Calisto de Enigma do Medo, o Sacrifício do Rancor, as Liz) fala por ela
+  const own = (id) => (INTRO_DIALOGUES[id] ? id : BASE_CHARACTER[id] || id);
+  idA = own(idA);
+  idB = own(idB);
   const variations = INTRO_DIALOGUES[idA]?.[idB];
   if (!variations?.length) throw new Error(`Fala de introdução não registrada: ${idA} vs ${idB}`);
   const scene = variations[Math.floor(Math.random() * variations.length)];
@@ -7161,5 +7166,20 @@ for (const winner of ORDO_IDS) {
     const name = CHARACTER_NAMES[loser] || loser;
     const pool = ORDO_NEW.includes(winner) ? ORDO_WIN_POOL[winner] : ORDO_MUTE_WIN[winner] || ORDO_LOSE_POOL[loser];
     table[loser] = twoOf(pool, winner, loser, name);
+  }
+}
+
+// AS OUTRAS DUAS LIZ (config/falasLiz.js): as falas próprias primeiro; o resto vem da Liz, menos o que aquela fase não viveu
+// (as foices, os vinte e dois anos). Sempre duas por confronto, como todas.
+for (const v of Object.keys(LIZ_VERSION_NAMES)) {
+  const own = LIZ_VERSION_VICTORY[v];
+  const two = (lines, spare) => [...new Set([...(lines || []).filter((l) => !LIZ_VERSION_SKIP[v].test(l)), ...spare])].slice(0, 2);
+  const table = (VICTORY_LINES[v] = {});
+  for (const id of INTRO_IDS) {
+    if (id === v) continue;
+    const spare = LIZ_VERSION_DEFAULT[v];
+    const k = pairSeed(v, id) % spare.length;
+    table[id] = own[id] || two((VICTORY_LINES.liz || {})[id], [...spare.slice(k), ...spare.slice(0, k)]);
+    if (!LIZ_VERSION_VICTORY[id]) VICTORY_LINES[id] = { ...(VICTORY_LINES[id] || {}), [v]: two((VICTORY_LINES[id] || {}).liz, VS_LIZ_FALLBACK) };
   }
 }

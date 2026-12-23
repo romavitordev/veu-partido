@@ -211,6 +211,7 @@ export default {
   },
 
   passives: [
+    { type: 'destroyerBlow', name: 'Ataque Destruidor', cost: 14, mult: 1.2 }, // ATAQUE DESTRUIDOR (wiki): o golpe final do combo gasta 14 de sanidade (o Um por Um devolve 8) e bate 20% mais
     { type: 'decepar', threshold: 0.2, mult: 1.3 }, // Decepar: finalizador +30% em quem está com menos de 20% de vida
     // golpes físicos pelas costas do inimigo (ex.: após o teleporte) causam +25%
     { type: 'backstab', mult: 1.25, kinds: ['melee'] },

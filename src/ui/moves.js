@@ -68,6 +68,12 @@ export function moveListHTML(c) {
     if (p.type === 'slowImpact') html += row('Passiva', 'Desacelerar Impacto', `-${Math.round((1 - p.mult) * 100)}% de dano de projéteis`);
     if (p.type === 'iKnewIt') html += row('Passiva', 'Eu Já Sabia', `resistência mental: -${Math.round((1 - p.mult) * 100)}% de dano de Conhecimento`);
     if (p.type === 'mindRead') html += row('Passiva', 'Leitura', `cada golpe físico lê o alvo: +${Math.round((p.takenMult - 1) * 100)}% de dano recebido por ${p.time}s`);
+    if (p.type === 'vestigios') html += row('Passiva', p.name, `cada jeito diferente de acertar (golpe, tiro, habilidade, foto) deixa um vestígio numerado; com 3, o adversário recebe +${Math.round((p.takenMult - 1) * 100)}% de dano por ${p.duration}s`);
+    if (p.type === 'beastInstinct') html += row('Passiva', p.name, `sente o tiro vindo e sai da frente (recarga ${p.cooldown}s)`);
+    if (p.type === 'eraseMemory') html += row('Passiva', p.name, `a habilidade que acerta faz o adversário esquecer a última que usou: +${p.add}s de recarga nela (a cada ${p.cooldown}s)`);
+    if (p.type === 'analytic') html += row('Passiva', p.name, `cada tiro que acerta gasta ${p.cost} de sanidade e bate +${Math.round((p.mult - 1) * 100)}%`);
+    if (p.type === 'destroyerBlow') html += row('Passiva', p.name, `o golpe final do combo gasta ${p.cost} de sanidade e bate +${Math.round((p.mult - 1) * 100)}%`);
+    if (p.type === 'downAttack') html += row('Passiva', p.name, `derrubou com golpe físico: ataca de novo na hora (${p.damage} de dano, recarga ${p.cooldown}s)`);
     if (p.type === 'bulletDodge') html += row('Passiva', 'Desviar de Balas', 'esquivar de um projétil não gasta carga de esquiva');
     if (p.type === 'aggressorGaze') html += row('Passiva', 'Olhar ao Agressor', `${Math.round(p.chance * 100)}% de chance ao sofrer golpe corpo a corpo: transe de ${p.trance}s e um golpe de ${p.damage} (recarga ${p.cooldown}s; PROPOSTA de jogo)`);
   }
@@ -125,7 +131,7 @@ export function specialBlurb(c) {
 }
 
 // os nomes das passivas (a lista de comandos detalha; a ficha só nomeia)
-const PASSIVE_NAMES = { meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', cursedClaws: 'Amaldiçoar Arma', hatesElement: 'Decepar Máscara', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', cursedBlade: 'Lâmina Maldita', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor', cursedBlessing: 'Bênção Maldita Discente', immortality: 'Imortalidade', stigma: 'O Estigma' };
+const PASSIVE_NAMES = { devilWish: 'Desejo Diabólico', fastRegen: 'Regeneração Acelerada', lacerate: 'Dilacerar', meleeDrain: 'Cura que cobra sanidade', backstab: 'Golpe pelas costas', decepar: 'Decepar', cursedClaws: 'Amaldiçoar Arma', hatesElement: 'Decepar Máscara', resistant: 'Resistente', macabreId: 'Identificação Macabra', bloodNecklace: 'Colar Banhado em Sangue', precognition: 'Precognição', kianScript: 'A Escrita', slowImpact: 'Desacelerar Impacto', iKnewIt: 'Eu Já Sabia', cursedBlade: 'Lâmina Maldita', mindRead: 'Leitura', bulletDodge: 'Desviar de Balas', aggressorGaze: 'Olhar ao Agressor', cursedBlessing: 'Bênção Maldita Discente', immortality: 'Imortalidade', stigma: 'O Estigma' };
 export function passiveNames(c) {
   return (c.passives || []).map((p) => p.name || PASSIVE_NAMES[p.type]).filter(Boolean);
 }

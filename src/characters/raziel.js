@@ -180,8 +180,8 @@ export const RAZIEL_KIT = {
     hits: [
       { t: 0.6, anim: 'db_claw_r', dur: 0.28, share: 0.12, fx: { kind: 'cross', color: CRIMSON }, sound: 'clawHit' },
       { t: 0.9, anim: 'db_claw_l', dur: 0.28, share: 0.12, fx: { kind: 'cross', color: CRIMSON }, sound: 'clawHit' },
-      { t: 1.25, anim: 'raziel_feast', dur: 0.45, share: 0.16, fx: { kind: 'punch', color: BLOOD }, sound: 'clawHit', victimAnim: 'stun', drain: 0.6, bleed: { dps: 4, duration: 2 } },
-      { t: 1.75, anim: 'raziel_feast', dur: 0.45, share: 0.16, fx: { kind: 'punch', color: BLOOD }, sound: 'clawHit', victimAnim: 'stun', drain: 0.6 },
+      { t: 1.25, anim: 'raziel_feast', dur: 0.45, share: 0.16, fx: { kind: 'punch', color: BLOOD }, sound: 'clawHit', victimAnim: 'stagger', drain: 0.6, bleed: { dps: 4, duration: 2 } },
+      { t: 1.75, anim: 'raziel_feast', dur: 0.45, share: 0.16, fx: { kind: 'punch', color: BLOOD }, sound: 'clawHit', victimAnim: 'stagger', drain: 0.6 },
       { t: 2.3, anim: 'db_rend', dur: 0.55, share: 0.44, fx: { kind: 'cross', big: true, color: BLOOD, color2: CRIMSON }, sound: 'slashFinal', final: true },
     ],
     bannerAt: 0.2,

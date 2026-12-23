@@ -154,6 +154,28 @@ export default {
       color: LED,
       ai: { when: 'far', min: 2 },
     },
+    {
+      // R2 + × DESCARNAR (cânone: o ritual que ela aprendeu na transcendência, ligado ao ódio pela injustiça; pede sangue
+      // para manchar o símbolo — nunca o usou em vida)
+      id: 'descarnarBeatrice',
+      name: 'Descarnar',
+      input: 'block+jump',
+      type: 'ritualCuts',
+      description: 'O ritual da transcendência: mancha o símbolo com sangue e a carne do adversário se abre em três cortes (até 8 m à frente); no último, fica sangrando. Dá para interromper na preparação.',
+      energyCost: 26,
+      cooldown: 15,
+      windup: 0.55,
+      range: 8,
+      arc: 50,
+      cuts: 3,
+      interval: 0.12,
+      damage: 50,
+      bleed: { dps: 5, duration: 4 },
+      label: 'CARNE VIVA',
+      element: 'sangue',
+      color: 0xc01828,
+      ritual: true,
+    },
   ],
 
   // A MENINA DO PÁSSARO (PROPOSTA; o apelido que o Sidney deu a ela): o Orpheu voa no rosto do alvo, ela dispara dois

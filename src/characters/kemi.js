@@ -171,6 +171,7 @@ export default {
   },
 
   passives: [
+    { type: 'analytic', name: 'Analítica', cost: 4, mult: 1.12 }, // ANALÍTICA (wiki): o tiro que acerta gasta 4 de sanidade e bate 12% mais
     { type: 'revenge', below: 0.3, duration: 8, mult: 1.2, speedMult: 1.1, energy: 35 }, // Sede de Vingança
     { type: 'revolverDrum' }, // o tambor do .38 recarrega (combat/kemiPowers.js)
   ],

@@ -493,6 +493,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Joga a moeda. CARA: por 6 s bate 25% mais forte e anda mais rápido. COROA: bate 35% mais forte, mas recebe 20% a mais de dano.
 - **Clarão dos LEDs** — R2 + △ / RT + Y · custo 18 · cooldown 13 s · alcance 9 m
   Acende os LEDs da balestra na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,5 s e ATORDOADO por 0,9 s, e todo inimigo menor no clarão fica parado.
+- **Descarnar** — R2 + × / RT + A · custo 26 · cooldown 15 s · dano 50 · alcance 8 m
+  O ritual da transcendência: mancha o símbolo com sangue e a carne do adversário se abre em três cortes (até 8 m à frente); no último, fica sangrando. Dá para interromper na preparação.
 - **Passiva — Merintofobia:** o medo de ser amarrada: cordas, raízes e veias a prendem 40% mais tempo
 
 ### Especial: Menina do Pássaro
@@ -911,6 +913,101 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: A Obstinada
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −6% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
+
+---
+
+## LIZ · INICIAÇÃO
+
+*A cientista forense no primeiro caso dela para a Ordem* · arma: A faca de cozinha da Escola Nostradamus, a pistola padrão, o M16A1 e a câmera da perícia
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte curto | 22 | 1.75 m |  |
+| ○ 2 | Corte de volta | 22 | 1.75 m |  |
+| ○ 3 | Chute no joelho | 26 | 1.75 m |  |
+| ○ 4 | Estocada | 29 | 2 m |  |
+| ○ 5 | Laudo Final | 53 | 2.1 m | finalizador: lança |
+| Frente + ○ | Corrida com a faca | 30 | 2 m |  |
+| Trás + ○ | Chuta e recua | 27 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Corte de lado | 27 | 1.9 m |  |
+| No ar + ○ | Facada do alto | 31 | 1.95 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte de baixo | 33 | 1.85 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 34 | 1.85 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola padrão
+
+- Dano 13 × 3 · alcance 28 m · cooldown 2 s · custo 0
+
+### Habilidades
+
+- **Sai de Cima Dele** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 46 · alcance 1.9 m
+  Corre até o adversário e crava a faca de cozinha: abre a guarda e afasta.
+- **Varredura** — △ + □ / Y + X · custo 22 · cooldown 11 s · dano 5 · alcance 16 m
+  SEGURE: rajada do M16A1. Quem está na mira anda devagar, e uma rajada longa prende no lugar. O carregador dura 1,3 s.
+- **Fotografar a Cena** — △ + L2 / Y + LT · custo 16 · cooldown 12 s · alcance 8 m
+  Dispara o flash da câmera: quem estiver de frente e olhando fica CEGO por 1,2 s, e a foto vale como um vestígio.
+- **Linguagem Corporal** — R2 + × / RT + A · custo 14 · cooldown 9 s
+  Lê o ombro, o pé, o olhar: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
+- **Ninguém Fica Aqui** — R2 + △ / RT + Y · custo 26 · cooldown 22 s
+  Primeiros socorros: recupera vida por 2 s e fica PROTEGIDA por 5 s. O golpe que derrubaria deixa com 1 de vida, uma vez por round.
+
+### Especial: Varredura no Bunker
+
+250 de dano; três fotos numeram os vestígios antes da rajada do M16A1; o alvo sai com o CASO RESOLVIDO (+15% de dano por 4 s) · custo 50 · cooldown 14 s.
+
+### Transformação: Perita Criminal
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −5% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
+
+---
+
+## LIZ · DESCONJURAÇÃO
+
+*A investigadora de cabelo branco que foi atrás da Desconjuração sozinha* · arma: A Glock G17 com lanterna, a faca de sobrevivência, a Faca Sanguinária e o último cartucho do sinalizador E.W.
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte seco | 26 | 1.8 m |  |
+| ○ 2 | Cotovelada | 25 | 1.6 m |  |
+| ○ 3 | Corte de volta | 27 | 1.85 m |  |
+| ○ 4 | Estocada | 31 | 2.05 m |  |
+| ○ 5 | Um Ano por Corte | 58 | 2.15 m | finalizador: lança |
+| Frente + ○ | Fecha a distância | 32 | 2.05 m |  |
+| Trás + ○ | Empurra e abre | 29 | 1.95 m | invulnerável no começo |
+| Lado + ○ | Corte de passagem | 28 | 1.95 m |  |
+| No ar + ○ | Lâmina do alto | 33 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Lâmina para cima | 36 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Faca no chão | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Glock G17
+
+- Dano 20 × 2 · alcance 30 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **Luz na Cara** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 48 · alcance 2.4 m
+  Encosta a Glock, acende a lanterna e atira: só funciona de perto e joga longe.
+- **Último Sinalizador** — △ + □ / Y + X · custo 24 · cooldown 13 s
+  Atira o sinalizador para o alto: ele cai onde o adversário está e deixa o CHÃO em chamas por 4 s.
+- **Faca Sanguinária** — △ + L2 / Y + LT · custo 22 · cooldown 19 s
+  Empunha a lâmina amaldiçoada que o Joui entregou: por 7 s, todo golpe físico faz sangrar.
+- **Ninguém Encosta Neles** — R2 + × / RT + A · custo 15 · cooldown 10 s · dano 44
+  Se põe na frente por até 1 s: quem avançar até ela leva o corte primeiro e cai. Não segura golpe parado.
+- **Mãos Firmes** — R2 + △ / RT + Y · custo 26 · cooldown 22 s
+  Trata os próprios ferimentos por 2,5 s e limpa os efeitos ruins. Parada, recupera mais.
+- **Passiva — Resistência a Morte:** −12% de dano de Morte
+
+### Especial: Queime Tudo
+
+250 de dano; as páginas da investigação cercam o alvo e o sinalizador acende todas; ele sai QUEIMANDO · custo 50 · cooldown 14 s.
+
+### Transformação: Mais Forte que o Ódio
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +10% de dano (físico, distância, habilidades), −10% de dano recebido, +8% de velocidade, recargas 35% mais rápidas, cura 10% na hora.
 
 ---
 
@@ -2085,6 +2182,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
 - **A Marca do Medo** — R2 + × / RT + A · custo 18 · cooldown 13 s · dano 28
   Corta a própria mão e risca a Marca do Medo com sangue no chão à frente (custa um pouco de vida). Quem pisar nela toma dano de Medo e fica PARALISADO de pavor por 1 s. Uma Marca por vez.
+- **Imersão** — Trás + □ / Trás + X · custo 22 · cooldown 15 s · dano 44
+  Ergue uma Marca de lápide que guarda ele naquele lugar por 14 s. Quem chegar perto acorda a lembrança, que repete o corte uma vez. Uma Marca por vez.
 
 ### Especial: Esse Final... Mais Uma Vez
 
@@ -2132,6 +2231,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Encara com os olhos verdes e pergunta: quem estiver à frente (até 6 m) leva dano, fica ATORDOADO por 0,7 s e, por 5 s, bate 20% mais fraco.
 - **A Marca do Medo** — R2 + × / RT + A · custo 18 · cooldown 9.8 s · dano 28
   Corta a própria mão e risca a Marca do Medo com sangue no chão à frente (custa um pouco de vida). Quem pisar nela toma dano de Medo e fica PARALISADO de pavor por 1 s. Uma Marca por vez.
+- **Imersão** — Trás + □ / Trás + X · custo 22 · cooldown 11.3 s · dano 44
+  Ergue uma Marca de lápide que guarda ele naquele lugar por 14 s. Quem chegar perto acorda a lembrança, que repete o corte uma vez. Uma Marca por vez.
 
 ### Especial: A Escolha Impossível
 
@@ -2448,6 +2549,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Endurece o próprio sangue numa crosta rígida por cima das vestes: por 6 s recebe bem menos dano de tudo e aguenta golpes sem recuar.
 - **Maldição Sanguínea** — △ + L2 / Y + LT · custo 25 · cooldown 14 s · dano 18 · alcance 13 m
   Aponta e APODRECE o sangue do adversário: ele fica ABALADO por 6 s (bate 20% mais fraco e apanha 10% mais), pingando sangue podre. Quem estiver defendendo resiste a metade do tempo.
+- **Fazer Sangrar** — Trás + □ / Trás + X · custo 22 · cooldown 12 s · dano 30 · alcance 11 m
+  Fecha a mão e OBRIGA o sangue a sair do corpo do adversário, de longe: dano de Sangue e um sangramento forte. Quem estiver defendendo sangra só metade do tempo.
 - **Passiva — Turno Extra:** o finalizador do combo que acerta abre 2 s em que a próxima habilidade não entra em recarga (uma vez a cada 10 s)
 - **Passiva — Afinidade com Sangue:** rituais de Sangue +10%; −15% de dano de rituais desse elemento
 
@@ -4523,6 +4626,8 @@ Agarra pelo pescoço e envelhece o alvo até o fim do round (40% menos dano, 30%
   A aura dourada se abre e os Sigilos giram em volta: por 5 s o lado dela recebe METADE do dano e aguenta 1 golpe sem recuar. Na batalha em equipe a aura fica com quem entrar em campo (no cânone, ela protege os aliados).
 - **Levitação** — R2 + △ / RT + Y · custo 30 · cooldown 15 s · dano 16 · alcance 18 m
   Ergue a mão livre e as pedras do chão flutuam em volta dela; depois voam uma a uma contra o alvo (dá para defender ou sair da frente).
+- **Portal das Sombras** — Trás + □ / Trás + X · custo 24 · cooldown 14 s · dano 54 · alcance 12 m
+  A bengala some na sombra dela e SOBE de um portal debaixo do adversário, batendo e lançando para o alto (não dá para defender: saia de cima do portal). Depois volta para a mão por outro portal.
 - **Passiva — Precognição:** não é pego desprevenido (sem bônus de costas nem susto de teleporte)
 
 ### Especial: Prisão das Sombras
@@ -4773,6 +4878,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Abre aos pés do adversário um NINHO de Interflorados (o limo verde com raízes e olhos). Por 40 s, enquanto ele estiver dentro do anel, um INTERFLORADO aflorado brota dele — corpo de gente comum, a cabeça estourada em dedos verdes cheios de olhos: fraco e com pouca vida, mas atrapalha. Até 3 em campo; o ninho pode ser destruído.
 - **Toque Sutil** — △ + L2 / Y + LT · custo 35 · cooldown 30 s · dano 40 · alcance 1.6 m
   Um toque de um dedo: o sangue do alvo borbulha e ele derrete por dentro — dano contínuo, lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
+- **Voo** — Frente + □ / Frente + X · custo 24 · cooldown 18 s · dano 58 · alcance 9 m
+  Sobe e flutua por cima dos golpes de perto; um círculo no chão mostra onde ele vai cair, e ele desce com as garras. No alto, projéteis e golpes aéreos ainda acertam.
 
 ### Especial: Tortura Mental
 
@@ -5013,6 +5120,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Se achata no chão e a língua das costas enrola a presa (até ~7 m à frente), PUXA até a bocarra e MORDE: sangra e devolve parte do dano como vida. Não dá para defender depois de pego; esquivar a língua evita tudo.
 - **Urro do Sertão** — R2 + △ / RT + Y · custo 20 · cooldown 16 s
   Urra com a língua de fora: por 6 s os golpes físicos ficam 20% mais fortes e ele anda 15% mais rápido.
+- **Investida Brutal** — R2 + × / RT + A · custo 24 · cooldown 12 s · dano 30,44 · alcance 1.7 m
+  Dispara em linha reta e, ao alcançar a presa, rasga duas vezes: o segundo golpe derruba. Não faz curva: quem sai da frente vê ele passar direto e ficar aberto.
 - **Passiva — Afinidade com Sangue:** rituais de Sangue +10%; −15% de dano de rituais desse elemento
 
 ### Especial: Banquete da Bocarra

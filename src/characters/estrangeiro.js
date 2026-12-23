@@ -221,6 +221,26 @@ export default {
       slow: 0.85,
       color: GREEN,
     },
+    {
+      // → + □ VOO (cânone, wiki "Estrangeiro"; combat/canonPowers.js)
+      id: 'vooEstrangeiro',
+      name: 'Voo',
+      input: 'ranged+forward',
+      type: 'alienFlight',
+      description: 'Sobe e flutua por cima dos golpes de perto; um círculo no chão mostra onde ele vai cair, e ele desce com as garras. No alto, projéteis e golpes aéreos ainda acertam.',
+      energyCost: 24,
+      cooldown: 18,
+      rise: 0.35,
+      hover: 0.8,
+      height: 2.6,
+      glide: 5,
+      range: 9,
+      radius: 1.9,
+      damage: 58,
+      recovery: 0.45,
+      element: 'transmissao',
+      color: GREEN,
+    },
   ],
 
   // TORTURA MENTAL — a cena do fim de Sinais do Outro Lado (o Xande se sacrifica pelos Cinco): o Estrangeiro entra
@@ -263,6 +283,7 @@ export default {
   },
 
   passives: [
+    { type: 'eraseMemory', name: 'Apagar Memória', add: 2, cooldown: 14 }, // APAGAR MEMÓRIA (wiki): a habilidade que acerta faz esquecer a última usada
     // a larva: acertar com as garras deixa o alvo exposto à mente dele (recebe um pouco mais de dano por instantes)
     { type: 'mindRead', takenMult: 1.08, time: 3, color: GREEN },
   ],

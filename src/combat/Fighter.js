@@ -157,6 +157,7 @@ export class Fighter {
     this.nullWindow = null; // Anular (Gaius): a janela aberta (gaiusPowers.js)
     this.jacketUsed = false; // Jaqueta de Veríssimo: uma vez por round (damage.js)
     this.secretRound = false; // Segredo de Veríssimo contra o Kian: uma vez por round
+    this.vestigios = null; // Análise de Pistas (Liz de Iniciação): os tipos de golpe já registrados (lizPowers.js)
     this.escapedDeath = false; // Escapar da Morte (Boris): uma vez por round
     this.blessingUsed = 0; // Bênção Maldita (Gal): os 5 primeiros acertos de cada round
     if (this.baseMaxHealth != null) { this.maxHealth = this.baseMaxHealth; this.health = this.maxHealth; this.baseMaxHealth = null; } // Sugada Mortal (Gal): só até o fim do round
@@ -169,6 +170,9 @@ export class Fighter {
     resetCompanion(this); // o Gambá da Artemis volta para o ombro
     this.trail = null; // o rastro do Déjà Vu (Mia) recomeça a cada round
     this.extraTurnReady = 0; // Turno Extra (Raziel): recarga interna da janela
+    this.instinctReady = 0; // Instintos Bestiais (Quibungo)
+    this.eraseReady = 0; // Apagar Memória (Estrangeiro)
+    this.downReady = 0; // Derrubar e Atacar (Gal)
     this.wishUsed = false; // Desejo Diabólico (Henri): o crítico garantido, uma vez por round
     this.regenAt = 0; // Regeneração Acelerada (Quibungo)
     this.clawAt = null; // Dilacerar (Quibungo)

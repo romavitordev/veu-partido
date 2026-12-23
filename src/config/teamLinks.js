@@ -4,6 +4,7 @@
 // fica em combat/teamSpecials.js.
 //   members  os personagens da ligação (trio ou dupla; todos precisam estar na equipe)
 //   group + min  grupo: vale com `min` membros na equipe e aparecem TODOS os membros, mesmo os de fora da equipe
+//   anchor  (opcional) a ligação só vale se um destes estiver na equipe (desempata grupos com membros em comum)
 //   unreleased  (opcional) a ligação está pronta mas ainda não vale no jogo (espera o resto da equipe entrar no elenco)
 //   priority  (opcional) desempate manual quando duas ligações valem para a mesma equipe (maior ganha)
 //
@@ -19,8 +20,9 @@ export const MASCARADOS = ['dalmo', 'aguiar', 'jae', 'kemi', 'labirinto', 'juan'
 // FORÇA D (Desconjuração): Arthur, Kaiser, Joui, Dante, Erin (v4.19.1, pedido do dono) e a Beatrice (v4.19.0). Elizabeth e
 // Fernando entram quando estiverem no elenco. A Equipe Abutres é a equipe de Calamidade (sem o Kaiser) — outra
 // ligação. (2026-11-02, correção do dono) THIAGO e LIZ NÃO são da Força D: são da EQUIPE E (Segredo na Floresta), com o
-// Arthur, o Kaiser e o Joui MAIS NOVOS. O especial da Equipe E só entra quando existirem essas versões jovens; até lá o
-// Thiago e a Liz podem entrar no elenco como lutadores da Ordem, sem ligação de equipe.
+// Arthur, o Kaiser e o Joui MAIS NOVOS. (2026-12-22, pedido do dono) O especial da Equipe E entrou com a aparência de agora
+// deles; quando existirem as versões jovens, elas entram na cena pelo baseId.
+// Arthur + Kaiser + Joui sozinhos continuam Força D: a Equipe E pede a Liz, o Thiago ou o Cristopher (`anchor`).
 export const FORCA_D = ['arthur', 'kaiser', 'joui', 'dante', 'erin', 'beatrice', 'fernando', 'tristan']; // o Fernando (e o Luciano, a outra ficha) desde 2026-11-08; o Tristan desde 2026-11-09
 // ORDO CALAMITAS (Calamidade, 67 d.C.): no especial em equipe só entram os que tiveram JOGADORES nos episódios (Celestine,
 // Gaius, Amalia, Faustus, Marius e Remus) e os dois líderes, o Veritus e o Nero (pedido do dono, 2026-11-20). Cascadia,
@@ -56,6 +58,18 @@ export const TEAM_LINKS = {
     color: 0x4a90e2,
     choreo: 'forca_d',
     sceneProps: { arthur: { show: ['bloodBlade'] }, beatrice: { show: ['crossbow'], hide: ['knife'] }, fernando: { show: ['glock'], hide: ['knife'] }, tristan: { show: ['flameLance', 'flameTanks'] } },
+  },
+  // EQUIPE E (O Segredo na Floresta): vale com 3 da equipe, um deles a Liz (qualquer fase), o Thiago ou o Cristopher
+  equipe_e: {
+    id: 'equipe_e',
+    kind: 'group',
+    name: 'ESPERANÇA',
+    banner: 'Equipe E!',
+    group: ['liz', 'thiago', 'cristopher', 'joui', 'kaiser', 'arthur'],
+    min: 3,
+    anchor: ['liz', 'thiago', 'cristopher'],
+    color: 0x8fd4a8,
+    choreo: 'equipe_e',
   },
   os_cinco: {
     id: 'os_cinco',
@@ -265,6 +279,9 @@ export const matchesEntry = (entry, m) => { const d = defOf(m); return d.id === 
 // a ficha faz parte da ligação?
 export const inLink = (link, m) => (link.group || link.members).some((e) => matchesEntry(e, m));
 
+// a equipe tem um dos membros que a ligação exige? (sem `anchor`, sempre)
+const anchored = (link, defs) => !link.anchor || link.anchor.some((e) => defs.some((d) => matchesEntry(e, d)));
+
 // quantas entradas da ligação a equipe cobre, e quantas por versão exata
 function coverage(link, defs) {
   let hit = 0;
@@ -291,7 +308,8 @@ export function recommendNext(members, available = () => true) {
     if (!defs.every((d) => inLink(l, d))) return;
     const list = l.group || l.members;
     const ordered = l.order ? [...l.order, ...list.filter((e) => !l.order.includes(e))] : list;
-    const next = ordered.find((e) => !defs.some((d) => matchesEntry(e, d)) && available(e));
+    const need = anchored(l, defs) ? ordered : ordered.filter((e) => l.anchor.includes(e));
+    const next = (defs.length === 2 ? need : ordered).find((e) => !defs.some((d) => matchesEntry(e, d)) && available(e));
     if (!next) return;
     const three = (l.group ? l.min : l.members.length) >= 3 ? 1 : 0;
     best.push({ next, three, order, pr: l.priority || 0 });
@@ -309,7 +327,7 @@ export function getTeamLink(members) {
   const leader = defs[0];
   const ok = [];
   Object.values(TEAM_LINKS).forEach((l, order) => {
-    if (l.unreleased) return;
+    if (l.unreleased || !anchored(l, defs)) return;
     const c = coverage(l, defs);
     const entries = (l.group || l.members).length;
     const valid = l.group ? c.hit >= l.min && people >= l.min && new Set(defs.filter((d) => inLink(l, d)).map(linkId)).size >= l.min : c.hit === entries;

@@ -309,6 +309,45 @@ for k, (a, r) in enumerate(((1.9, 38.0), (2.6, 36.0), (-2.55, 35.0), (-2.3, 34.0
         continue
     house(f'village_house{k}', (x, 0, z), 4.0 + (k % 2) * 0.5, 3.8, 2.5, face_center(x, z), roof='tile' if k % 2 else 'shingle', porch=k % 2 == 0)
 
+def ground_blob(name, x, z, rx, rz, mat, y=0.02, seg=18, rough=0.22, rot=0.0):
+    """mancha de chão de borda irregular (um leque fino, sem colisão)"""
+    bm = bmesh.new()
+    c = bm.verts.new(B(x, y, z))
+    ph = [random.uniform(0, TAU) for _ in range(3)]
+    ring = []
+    for i in range(seg):
+        a = i / seg * TAU
+        k = 1 + rough * (0.5 * math.sin(2 * a + ph[0]) + 0.35 * math.sin(3 * a + ph[1]) + 0.3 * math.sin(5 * a + ph[2]))
+        u, v = math.cos(a) * rx * k, math.sin(a) * rz * k
+        ring.append(bm.verts.new(B(x + u * math.cos(rot) + v * math.sin(rot), y, z - u * math.sin(rot) + v * math.cos(rot))))
+    for i in range(seg):
+        f = bm.faces.new((c, ring[i], ring[(i + 1) % seg]))
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    return _obj_from_bmesh(name, bm, mat)
+
+
+def ground_ribbon(name, pts, w, mat, y=0.025):
+    """faixa de chão ao longo de pts [(x, z)], com a largura variando (trilha pisada)"""
+    bm = bmesh.new()
+    L, R = [], []
+    for i, (x, z) in enumerate(pts):
+        x0, z0 = pts[max(0, i - 1)]
+        x1, z1 = pts[min(len(pts) - 1, i + 1)]
+        d = math.hypot(x1 - x0, z1 - z0) or 1
+        nx, nz = -(z1 - z0) / d, (x1 - x0) / d
+        a, b = w * random.uniform(0.78, 1.15), w * random.uniform(0.78, 1.15)
+        L.append(bm.verts.new(B(x + nx * a, y, z + nz * a)))
+        R.append(bm.verts.new(B(x - nx * b, y, z - nz * b)))
+    for i in range(len(pts) - 1):
+        f = bm.faces.new((L[i], L[i + 1], R[i + 1], R[i]))
+        f.normal_update()
+        if f.normal.z < 0:
+            f.normal_flip()
+    return _obj_from_bmesh(name, bm, mat)
+
+
 # ================================================================ LAMPIÕES nos postes de madeira (a ilha não tem luz elétrica)
 LAMPS = []
 for k in range(7):
@@ -493,6 +532,65 @@ for i in range(70):
         continue
     x, z = at(a, random.uniform(14.9, 16.6))
     cyl(f'tuft{i}', (x, 0, z), random.uniform(0.14, 0.26), random.uniform(0.18, 0.34), M['grass'] if i % 2 else M['slope'], seg=5, r_top=0.02)
+
+
+# v7.9.0 — O CHÃO COM CAMINHO: a terra pisada liga a igreja, o mar e o porto passando pelo meio da praça, e a
+# grama invade a borda (acabou o disco perfeito). Só no chão, sem colisão
+WORN = material('dirt_worn', '#97805f', 1)
+CA = math.atan2(*CHURCH)
+def walk(name, a0, a1, w, bend, y):
+    (x0, z0), (x1, z1) = at(a0, 17.5), at(a1, 17.5)
+    pts = []
+    for i in range(23):
+        t = i / 22
+        mx, mz = bend
+        pts.append(((1 - t) ** 2 * x0 + 2 * t * (1 - t) * mx + t * t * x1, (1 - t) ** 2 * z0 + 2 * t * (1 - t) * mz + t * t * z1))
+    ground_ribbon(name, pts, w, WORN, y)
+walk('GROUND_walkSea', CA, SEA_GAP - 0.15, 1.25, (1.5, 1.0), 0.028)
+walk('GROUND_walkPort', CA, 0.0, 1.05, (2.5, 2.0), 0.031)
+walk('GROUND_walkWest', -math.pi / 2, CA, 0.85, (0.0, -3.5), 0.034)
+for k in range(34):
+    a = (k + random.uniform(-0.3, 0.3)) / 34 * TAU
+    if in_gap(a, 0.16) or abs(math.atan2(math.sin(a), math.cos(a))) < 0.13 or abs(a - CA) < 0.14:
+        continue
+    x, z = at(a, random.uniform(14.9, 16.1))
+    ground_blob(f'GROUND_edge{k}', x, z, random.uniform(1.5, 2.6), random.uniform(0.8, 1.7), M['grass'], y=0.044 + (k % 5) * 0.0006, rot=a, rough=0.4)
+
+# as BANDEIRINHAS do churrasco da igreja, de poste em poste (o churrasco é da wiki; as bandeirinhas são PROPOSTA)
+FLAGS = [M['canvas'], M['cloth2'], M['cloth3']]
+for k in range(7):
+    (x0, z0), (x1, z1) = LAMPS[k], LAMPS[(k + 1) % 7]
+    if in_gap(math.atan2((x0 + x1) / 2, (z0 + z1) / 2), 0.5):
+        continue  # o lado do mar e do farol fica limpo
+    n = 14
+    sag = lambda t: 2.72 - 0.62 * 4 * t * (1 - t)
+    ry = math.atan2(-(z1 - z0), x1 - x0)
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        a, b = Vector(B(x0 + (x1 - x0) * t0, sag(t0), z0 + (z1 - z0) * t0)), Vector(B(x0 + (x1 - x0) * t1, sag(t1), z0 + (z1 - z0) * t1))
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=False, segments=3, radius1=0.014, radius2=0.014, depth=(b - a).length)
+        o = _obj_from_bmesh(f'flagRope{k}_{i}', bm, M['rope'])
+        o.rotation_mode = 'QUATERNION'
+        o.rotation_quaternion = (b - a).to_track_quat('Z', 'Y')
+        o.location = (a + b) / 2
+        tm = (t0 + t1) / 2
+        cyl(f'flag{k}_{i}', (x0 + (x1 - x0) * tm, sag(tm) - 0.3, z0 + (z1 - z0) * tm), 0.02, 0.29, FLAGS[(i + k) % 3], seg=4, r_top=0.15, rot_y=ry)
+
+# a CERCA baixa de ripas entre as casas, e pinheiros mais perto (r 19–20), para a borda ter altura
+for k in range(64):
+    a = k / 64 * TAU
+    if in_gap(a, 0.55) or abs(math.atan2(math.sin(a), math.cos(a))) < 0.2 or abs(a - CA) < 0.5:
+        continue
+    x, z = at(a, 20.0)
+    if any((x - ex) ** 2 + (z - ez) ** 2 < (er + 0.4) ** 2 for ex, ez, er in EDGE) or any((x - hx) ** 2 + (z - hz) ** 2 < 20 for hx, hz in [at(h[1], h[2]) for h in HOUSES]):
+        continue
+    ry = face_center(x, z)
+    for u in (-0.75, -0.25, 0.25, 0.75):
+        px, pz = local(x, z, ry, u)
+        box(f'picket{k}_{u}', (px, 0.42 + random.uniform(-0.05, 0.05), pz), (0.13, 0.95, 0.04), M['wood_g'], rot_y=ry, rot_z=random.uniform(-0.06, 0.06))
+    for yy in (0.28, 0.66):
+        box(f'pickrail{k}_{yy}', (x, yy, z), (2.0, 0.07, 0.04), M['wood'], rot_y=ry)
 
 # ================================================================ a MATA fechada em volta (com a abertura para o mar e o farol)
 k = 0

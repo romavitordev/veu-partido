@@ -177,6 +177,21 @@ export default {
       color: 0x9a1020,
       ai: { when: 'close' },
     },
+    {
+      // ← + □ IMERSÃO (cânone, wiki "Jaser": a memória guardada por uma Marca de lápide; combat/canonPowers.js)
+      id: 'imersaoJaser',
+      name: 'Imersão',
+      input: 'ranged+back',
+      type: 'memoryStone',
+      description: 'Ergue uma Marca de lápide que guarda ele naquele lugar por 14 s. Quem chegar perto acorda a lembrança, que repete o corte uma vez. Uma Marca por vez.',
+      energyCost: 22,
+      cooldown: 15,
+      life: 14,
+      radius: 2.4,
+      damage: 44,
+      element: 'medo',
+      color: GREEN,
+    },
   ],
 
   // ESSE FINAL... MAIS UMA VEZ (PROPOSTA; cânone: a frase e a luta que se repete na Catedral): ele avança como em todas

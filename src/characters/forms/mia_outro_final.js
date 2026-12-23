@@ -56,14 +56,7 @@ export default {
     name: 'Ritual de Imersão',
     banner: 'Eu ainda lembro de tudo.',
     color: LANTERN_GREEN,
-    hits: [
-      { t: 0.25, anim: 'point', dur: 0.4, share: 0.12, fx: { kind: 'punch' }, sound: 'bark', companion: 'O LUPI SEGUIU O CHEIRO', call: 'PRESO NA MEMÓRIA', victimAnim: 'stagger', push: 0.02 },
-      { t: 0.7, anim: 'slash_h', dur: 0.34, share: 0.15, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.06 },
-      { t: 1.05, anim: 'slash_h_back', dur: 0.34, share: 0.15, fx: { kind: 'slash' }, sound: 'bladeHit', push: 0.06 },
-      { t: 1.45, anim: 'point', dur: 0.3, share: 0.14, fx: { kind: 'punch' }, sound: 'rifleShot', props: [['pistol', true]], push: 0.08 },
-      { t: 1.75, anim: 'point', dur: 0.3, share: 0.14, fx: { kind: 'punch' }, sound: 'rifleShot', push: 0.08 },
-      { t: 2.2, anim: 'slash_finisher', dur: 0.5, share: 0.3, fx: { kind: 'slash', big: true }, sound: 'slashFinal', props: [['pistol', false]], closeIn: true, quake: true, final: true, shout: 'A GENTE NÃO DESISTE!' },
-    ],
+    blade: true, // os ecos cortam com o Interventus
   },
 
   awakening: null,

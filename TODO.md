@@ -1,6 +1,6 @@
 # TODO — VÉU PARTIDO (antes Arena Paranormal)
 
-**Versão de referência atual:** v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
+**Versão de referência atual:** v7.9.0 (As Três Vidas de Liz). Antes: v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
 
@@ -9,6 +9,7 @@
 - [x] (v7.8.0) PC mais leve: sombra de contato própria, limite de 60 quadros, resolução automática, malhas juntas, lutadores sob demanda.
 - [x] 🐞 (v7.8.0) O jogo congelava ao girar o celular na luta (laço sem fim em `fitLabel`).
 - [x] (v7.8.0) Outro Lado no toque: câmera, interagir, mira, mapa e pular; opções de tamanho, opacidade, lado e câmera; telas baixas.
+- [x] (v7.9.0) Retrato ou prévia que não baixou tenta de novo sozinho (`ui/imgRetry.js`, com teste).
 - [ ] Testar num celular de verdade (o dono): quadros por segundo, aquecimento, tela cheia e giro. Só foi visto em emulação.
 - [ ] Consertar o `npm run smoke`: `playwright-core` instalado com um arquivo vazio (0 bytes); reinstalar o pacote.
 - [ ] Peças miúdas de Santo Berço sem sombra (opcional, ganho pequeno).
@@ -38,8 +39,11 @@
 - [x] (v7.6.0) **Cenas das Minas**: a descida, o cartão no painel, a chegada e a morte do Succ, a Porta abrindo; legendas legíveis.
 - [x] (v7.6.0) **Bunker** e **Torre da TV Varminho** refeitos no Blender.
 - [x] (v7.6.0) Santo Berço paga por parte (`partBounty`, PROPOSTA); `tools/pve-economy.mjs` passou a contar os mobs das ondas.
-- [ ] **Versões por temporada** (dono, 2026-12-22): a Liz de Iniciação (jaleco) e a de Desconjuração, mais velha (casaco, conferir na wiki);
-  o mesmo para Arthur, Joui, Kaiser e outros. As versões jovens dos três também destravam o especial da Equipe E.
+- [x] (v7.9.0) **Versões da Liz** (dono, 2026-12-22): Iniciação (jaleco) e Desconjuração (mais velha, de casaco), cada uma com o seu
+  kit, especial, falas e transformação (`liz_iniciacao.js`, `liz_desconjuracao.js`, `specials/lizVersoes.js`). PROPOSTA: usar a
+  Faca Sanguinária em luta (na série ela não chega a ser usada).
+- [ ] **Versões por temporada, os outros**: Arthur, Joui e Kaiser mais novos (o especial da Equipe E usa a aparência de agora), e outros.
+- [ ] Voz gravada para as falas das duas Liz e da Equipe E (hoje só texto).
 - [x] (v7.7.0) Mansão, Ferraria e Taverna refeitas; Tipora e Sertão seguem na lista da v7.7.0. A Escola e Samhain estão bons.
 - [ ] Testar com gente: dois controles de verdade e online entre dois computadores (a luta do Minerador foi até o fim por roteiro,
   `dev/santoBerco.js`, mas ninguém a jogou inteira à mão).
@@ -360,6 +364,7 @@
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ªs versões da v7.9.0, a polir**: Liz de Iniciação (`char_liz_iniciacao.py`) e Liz de Desconjuração (`char_liz_desconjuracao.py`).
 - [ ] **1ªs versões da v7.7.0, a polir**: Estrangeiro, Vulto, Cobra de Lodo, Cobra de Tinta, Cavalo de Lodo, Morcegosa, Nidere e a Mansão.
 - [ ] **Minerador em fúria** (`char_minerador_furia.py`, 2026-12-22): a wiki e as artes não mostram um corpo diferente; a
   versão é o mesmo Minerador maior, com veias vermelhas acesas, o cristal do capacete vermelho-sangue, o caco no olho
@@ -475,13 +480,13 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
   automático) → passiva: uma vez por round a 1ª habilidade/especial que acerta é crítico garantido.
 - [x] (v7.7.0, sem o Vampirismo) **Raziel — Fazer Sangrar** (obriga o sangue a sair do corpo: dano de Sangue + sangramento) e **Vampirismo**
   (amaldiçoa um corpo; quem o devora absorve as intenções — narrativo).
-- [ ] (Regeneração e Dilacerar feitos na v7.7.0; faltam os outros) **Quibungo** — **Regeneração Acelerada** (fecha feridas rápido, mas NÃO cura dano de Morte), **Dilacerar** (o 2º
+- [x] (v7.7.0 e v7.9.0: Investida Brutal em R2 + ×, Instintos Bestiais esquiva só TIROS; a Bocarra é a cena de agarrão dele) **Quibungo** — **Regeneração Acelerada** (fecha feridas rápido, mas NÃO cura dano de Morte), **Dilacerar** (o 2º
   acerto de garra no mesmo alvo abre o corte fundo), **Agarrão** depois da garra, **Investida Brutal** (corre e dá dois
   golpes), **Instintos Bestiais** (esquiva tiros/áreas) e **Bocarra Torturadora** (mastiga quem agarrou).
 - [x] (v7.7.0) **Magistrada — Portal das Sombras** (a bengala atravessa).
-- [ ] **Estrangeiro — Voo** e **Apagar Memória**.
-- [ ] Menores: **Joui — Ataque Destruidor**, **Kemi — Analítica**, **Jaser — Imersão** (memória da lápide),
-  **Beatrice — Descarnar**, **Guizo — Grimório Ritualístico**, **Gal — Arremessar / Derrubar e Atacar**.
+- [x] (v7.9.0) **Estrangeiro — Voo** (→ + □) e **Apagar Memória** (passiva).
+- [x] (v7.9.0, números PROPOSTA) Menores: **Joui — Ataque Destruidor**, **Kemi — Analítica**, **Jaser — Imersão** (memória da lápide),
+  **Beatrice — Descarnar**, **Guizo — Grimório Ritualístico**, **Gal — Derrubar e Atacar** (o Arremessar fica de fora: o agarrão comum já arremessa).
 - Falsos alarmes conferidos: os rituais com apelido (Rebirth, Dystopia, Templo do Ódio, Cinerária, Blackout) já estão
   nos kits com o nome curto; Amaldiçoar Balas da Aghata é serviço que ela vende.
 
@@ -574,7 +579,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
   costas; agora aponta para a frente (`inFist(miaCrowbar(), GRIP + Math.PI)` em `models/miaProps.js`) e a Mia de sempre
   já aparece com ele na mão no retrato e na seleção.
 - [x] Mecha branca: já existe na transformação (Outro Final), não falta nada.
-- [ ] **Melhorar o especial da Mia** (Ritual de Imersão, `characters/mia.js`) — o dono: "o especial dela precisa ser
+- [x] (v7.9.0: cena própria `specials/imersao.js`, também n'O Outro Final) **Melhorar o especial da Mia** (Ritual de Imersão, `characters/mia.js`) — o dono: "o especial dela precisa ser
   melhorado depois". Rever pelo cânone (o ritual que ela aprende ao Transcender e leva ao Outro Final) antes de mexer.
 
 ## Mia, Lupi e Jaser melhorados (pedido do dono, 2026-12-12) — entregue na v6.8.0
@@ -595,7 +600,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
 - [x] **Balanço** (bateria focada, 184 lutas cada contra os 92 outros): Mia 36% (com 1.1/0.95) e Jaser 37% (sem ajuste)
       → Visão do Jaser a cada 13 s (era 16) e três rodadas: com 1.2/0.9 e 1.12/0.92 deu Mia 59% e Jaser 64%; ficou
       `BALANCE.mia` 1.15/0.93 → **52%** e `BALANCE.jaser` 1.06/0.96 → **61%** (ruído de ±4% com 184 lutas).
-- [ ] O Desassombrado como forma selecionável ainda não tem linha própria no `BALANCE` (usa 1.0/1.0); medir.
+- [x] (já feito: linha `jaser_desassombrado`) O Desassombrado como forma selecionável ainda não tem linha própria no `BALANCE` (usa 1.0/1.0); medir.
 - [ ] Bateria do Calisto (as duas versões), que segue pendente desde a v6.7.0.
 - 🐞 **Achado nesta sessão (já corrigido):** `src/render/grade.js` estava com 0 bytes no disco (o jogo nem abria: "does
   not provide an export named NEUTRAL") e dois objetos do Git estavam vazios (`src/anim/clips.js` e
@@ -604,7 +609,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
   (`git-empty-bak`). A causa provável é uma gravação interrompida em 11/12 por volta das 11h55–12h41.
 
 ### Personagens que podem entrar (levantamento de 2026-12-12, pela regra de fechar equipes)
-- **Elizabeth Webber** — entrou na v7.6.0 com a roupa de Santo Berço (Equipe E, não Força D); falta a versão de Desconjuração.
+- **Elizabeth Webber** — entrou na v7.6.0 com a roupa de Santo Berço (Equipe E, não Força D); as versões de Iniciação e de Desconjuração entraram na v7.9.0.
 - **Transtornados** (Cristino e Mosto no jogo): faltam Giovanni Opspor (líder, gaiola de espinhos), Cleo Brisa (pistola
   9 mm e pé de cabra) e Tarrafa (o Arpão do Pescador). Notas em
   `lore/EQUIPES-HEXATOMBE.md`.
@@ -1108,7 +1113,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
 - [x] **Confirmar no PC do amigo** se abre (dono, 2026-11-21: "Acho que agora abre"); se voltar a falhar, pedir a mensagem da tela.
 - [x] **Abrir o menu antes de baixar tudo** (v5.6.0): o menu abre logo, os downloads seguem por trás com o selo no alto; um modo escolhido antes do fim espera e abre sozinho (VOLTAR cancela).
 - [x] **Versão nova não baixa tudo de novo** (v5.7.0): o app instalado guardava os ~62 MB num cache com a versão no nome e apagava tudo a cada versão; agora guarda por impressão do arquivo e só troca o que mudou.
-- [ ] **Baixar só os lutadores escolhidos** (próximo passo): a seleção ainda espera todos os modelos porque os retratos saem dos modelos 3D; precisa de retratos prontos em imagem e download por personagem/cenário.
+- [x] (v7.8.0) **Baixar só os lutadores escolhidos** (próximo passo): a seleção ainda espera todos os modelos porque os retratos saem dos modelos 3D; precisa de retratos prontos em imagem e download por personagem/cenário.
 - [x] **Tela de carregamento da luta** (antes da partida): cenário de fundo, retratos maiores, cor de cada lado e porcentagem — v5.5.0.
 - [x] **Dicas no rodapé e "Pressione A para começar"** (v5.23.0; dono, 2026-11-19: "isso no jogo já está ultrapassado …
   num roda pé da tela de carregamento poderia ter umas dicas, deixando a tela de carregamento durar um pouco mais pra
@@ -1283,7 +1288,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
 > mapas, agora pode usar o modo espectador para ter uma visão melhor dos mapas". Vistoria em `docs/AUDITORIA-MAPAS.md`.
 
 - [x] Vistoria pelo modo Explorar (os 8 antigos).
-- [x] Tipora (v5.8.0: borda e chão da praça) · [ ] Palco do Anfitrião · [ ] Santo Berço · [ ] Coliseu · [ ] Orfanato · [ ] Igreja (referências → Blender → Explorar).
+- [x] Tipora (v5.8.0: borda e chão da praça; v7.9.0: caminhos pisados, bandeirinhas, cerca, lampiões que iluminam) · [x] Sertão (v7.9.0: trilha clara, mata em primeiro plano, cupinzeiros, cerca, ossada) · [ ] Palco do Anfitrião · [ ] Santo Berço · [ ] Coliseu · [ ] Orfanato · [ ] Igreja (referências → Blender → Explorar).
 - [x] Gráficos (v4.53.0): sombra de contato (GTAO) no nível alta; o metal falso (metalness 0,4) das peças do Kenney zerado; reflexo só nos metais de verdade.
 - [x] Melhoria de Gráficos — Parte 2a (v4.59.0): gradação de cor por mapa (`render/grade.js`: saturação, contraste, calor da luz e cor do escuro de cada cenário, no último passe do pós-processamento; qualidade média e alta).
 - [x] Melhoria de Gráficos — Parte 2b (v5.0.0): decalques no chão (`arena/groundDecals.js`: sangue velho, rachaduras, queimado, óleo, terra, lama, poças, folhas e marcas arrastadas, pintados em canvas, com receita por mapa; lutas e modo Explorar).
@@ -4587,9 +4592,9 @@ Confirmadas pelo pedido:
 - [x] **Joui + Kaiser + Arthur** — virou o grupo **FORÇA D** (a equipe de Desconjuração; pedido do dono: a Equipe Abutres
   é a de Calamidade, sem o Kaiser). Vale com 3 da equipe. (2026-11-02) Thiago e Liz NÃO são da Força D. Joui surge
   atrás e corta, Kaiser a rajada de Balas Amaldiçoadas, Arthur o tiro do Rebirth (verde); o líder fecha com o especial.
-- [ ] **EQUIPE E** (Segredo na Floresta: Arthur, Kaiser e Joui MAIS NOVOS, Thiago e Liz) — correção do dono (2026-11-02):
-  o especial da Equipe E só entra quando existirem as versões jovens do Arthur, do Kaiser e do Joui. Até lá, o Thiago e a
-  Liz podem entrar no elenco como lutadores da Ordem (sem ligação de equipe).
+- [x] (v7.9.0) **EQUIPE E** (Segredo na Floresta: Arthur, Kaiser, Joui, Thiago, Cristopher e Liz) — o dono pediu o especial em
+  2026-12-22, sem esperar as versões jovens (`combat/equipeE.js`). Vale com 3 da equipe, e um deles tem que ser a Liz, o Thiago
+  ou o Cristopher: Arthur + Kaiser + Joui sozinhos continuam sendo a Força D.
 - [x] **Cristopher + Kaiser** — especial de dupla "A Muralha e o Disparo": o terceiro ataca primeiro, o Cristopher dá a
   ombrada e SEGURA o alvo e o Kaiser (o filho) dispara.
 - [x] **Mascarados** (Dalmo, Aguiar, Jae, Kemi, Labirinto, Juan) — especial de grupo com 3 ou mais na equipe: os seis

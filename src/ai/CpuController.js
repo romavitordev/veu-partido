@@ -191,6 +191,8 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'skitter') return threat ? 1.6 : distance > 5 ? 0.25 : 0; // Succ: passa por dentro do golpe que vem
   if (a.type === 'succVacuum') return distance > 2.4 && distance < (a.range || 8) - 1 && !threat ? 1 : 0;
   if (a.type === 'crystalDrag') return distance < (a.range || 1.5) + 1.6 ? (opp.state === 'block' ? 2 : 1.2) : 0;
+  if (a.type === 'memoryStone') return f.memoryStone ? 0 : distance < 7 ? 0.9 : 0.4; // a Marca de lápide: uma por vez
+  if (a.type === 'alienFlight') return threat && distance < 4 ? 1.8 : distance < (a.range || 9) ? 0.7 : 0;
   if (a.type === 'nightBell') return opp.findBuff?.('noite') || distance > (a.range || 7) - 1 ? 0 : 1;
   if (a.type === 'greenDose') return opp.findBuff?.('tonto') || distance < 2 || distance > (a.range || 12) ? 0 : 1;
   // CÓDIGO (Celestine): troca os botões do adversário — de meia distância, para emendar a traição logo depois
@@ -305,7 +307,7 @@ function sacrificeOk(f, opp) {
 // habilidades por comando (△ + ○/□/L2, R2 + △/× e □ + direção do Anfitrião); △ + × fica com a aproximação
 const isModAbility = (a) => a.input.startsWith('block+') || a.input.startsWith('ranged+') || (a.input.startsWith('carga+') && a.input !== 'carga+jump');
 // tipos que não precisam do adversário perto (buffs, invocações, regras do jogo...)
-const SELF_TYPES = ['partnerSwap', 'weaponState', 'blink', 'mistCloud', 'healOverTime', 'hatredTemple', 'shadowClones', 'heavyProtection', 'noiseScreen', 'selfBuff', 'gameRule',
+const SELF_TYPES = ['memoryStone', 'partnerSwap', 'weaponState', 'blink', 'mistCloud', 'healOverTime', 'hatredTemple', 'shadowClones', 'heavyProtection', 'noiseScreen', 'selfBuff', 'gameRule',
   'chaosRule', 'hostTime', 'hostAudience', 'hostButton', 'orphanGame', 'hostClones', 'whisperZone', 'shadowVeil', 'shuffle', 'deadlySpeedTrail', 'agingHeal', 'calmEvade', 'falseAlliance',
   'ordoSacrifice', 'helmetOff', 'riskAll', 'shortFuse'];
 
