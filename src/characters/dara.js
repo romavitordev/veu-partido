@@ -21,6 +21,7 @@ export default {
   id: 'dara',
   name: 'DARA',
   model: 'dara',
+  portrait: { anim: 'vic_dara', turn: 0.3 }, // na guarda as mangas dobradas cobriam a gola e a jaqueta caída
   color: '#2ab8c8',
   origin: 'Os Cinco',
   element: 'transmissao',

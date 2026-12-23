@@ -21,17 +21,18 @@ def lk(x, keys):
 
 
 class LizBody:
-    def __init__(self, mats):
-        """mats: skin, face, shirt, coat, hand, pants, shoe (materiais já criados depois do Builder)"""
-        self.b = b = Builder(width=0.88, bulk=0.85, height=0.943)
+    def __init__(self, mats, size=(0.88, 0.85, 0.943), arm_r=(0.052, 0.043, 0.036), leg_r=(0.074, 0.058, 0.046), bare=False, extra=None):
+        """mats: skin, face, shirt, coat, hand, pants, shoe (materiais já criados depois do Builder)
+        bare=True mantém os braços de pele; extra: materiais a mais do corpo (handL…). A Dara também usa este corpo."""
+        self.b = b = Builder(width=size[0], bulk=size[1], height=size[2])
         self.sk = sk = b.sk
         self.H = H = sk.h
         self.hz = hz = sk['hips'].z
         self.m = m = mats()
         TP = [(-0.11, 0.152), (0.0, 0.15), (0.17, 0.122), (0.36, 0.168), (0.47, 0.178), (0.57, 0.1), (0.63, 0.06)]
-        M = {'skin': m['skin'], 'neck': m['skin'], 'face': m['face'], 'torso': m['skin'], 'arm': m['coat'], 'hand': m['hand'], 'legs': m['pants'], 'feet': m['shoe']}
-        self.hc = b.body(M, TP, arm_r=(0.052, 0.043, 0.036), leg_r=(0.074, 0.058, 0.046), head_r=(0.134, 0.145, 0.157), feet='none')
-        for o in [o for o in b.parts if o.name in ('armL', 'armR')]:  # a manga do casaco é o braço inteiro
+        M = {'skin': m['skin'], 'neck': m['skin'], 'face': m['face'], 'torso': m['skin'], 'arm': m['coat'], 'hand': m.get('hand', m['skin']), 'legs': m['pants'], 'feet': m['shoe'], **({'arm': m['skin']} if bare else {}), **{k: m[v] for k, v in (extra or {}).items()}}
+        self.hc = b.body(M, TP, arm_r=arm_r, leg_r=leg_r, head_r=(0.134, 0.145, 0.157), feet='none')
+        for o in [o for o in b.parts if o.name in ('armL', 'armR') and not bare]:  # a manga do casaco é o braço inteiro
             b.parts.remove(o)
             bpy.data.objects.remove(o)
         self.head = self.part('head')

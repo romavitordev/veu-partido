@@ -68,14 +68,14 @@ export function render(deps = {}, W = 2800, H = 1150) {
   place(back, BACK, D, 900, out);
   // frente: luz de frente fria + contorno
   const front = new THREE.Scene();
-  front.add(new THREE.HemisphereLight(0x7a6aaa, 0x0a0812, 1.15));
-  const key = new THREE.DirectionalLight(0xf0e6ff, 1.7);
+  front.add(new THREE.HemisphereLight(0x7a6aaa, 0x0a0812, 1.05));
+  const key = new THREE.DirectionalLight(0xf0e6ff, 1.35);
   key.position.set(-2.5, 4, 8);
   front.add(key);
   const fill = new THREE.DirectionalLight(0xff6a8a, 0.5);
   fill.position.set(4, 1.5, 4);
   front.add(fill);
-  place(front, FRONT, D, 110, out);
+  place(front, FRONT, D, 26, out);
   const cam = new THREE.PerspectiveCamera(30, W / H, 0.1, 80);
   cam.position.set(0, 1.35, 8.6);
   cam.lookAt(0, 1.9, -1.2);

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.11.0';
+export const VERSION = '7.12.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,17 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.12.0',
+    date: '2026-12-23',
+    title: "Dara e o Amigo Imaginário",
+    items: [
+      "DARA REFEITA: Cabelo reto acaju com franja e faixa de laço, a jaqueta caída do ombro esquerdo, os óculos pendurados, o cinto de bolsas com o radar, a caixa de metal na alça, o rádio no braço e um rosto novo, como nas artes oficiais.",
+      "AMIGO IMAGINÁRIO REFEITO: Capuz em cúpula com a franja escorrendo, crista de espinhos nas costas, manto aberto, braços secos e tentáculos no chão. O arquivo caiu de 1,6 MB para 0,5 MB.",
+      "RETRATOS NOVOS: Os retratos dos dois foram refeitos no jogo e na página Sobre.",
+      "ELENCO DA TELA INICIAL: A luz estava forte demais e apagava os rostos. Agora eles aparecem.",
+    ],
+  },
   {
     v: '7.11.0',
     date: '2026-12-23',

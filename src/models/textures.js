@@ -1224,14 +1224,21 @@ export const MATERIAL_TEXTURES = {
   sleeve_chico: () => canvasTex(128, 128, (g) => {
     for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#1a1a1e' : '#e0b828'; g.fillRect(0, i * 16, 128, 16); }
   }, { wrap: true }),
+  // DARA (o Cartão dela na wiki): olhos escuros de olheira leve, sobrancelha cheia, a pintinha embaixo do canto do olho
+  // ESQUERDO dela (x > CX) e a boca séria, de lábio rosado
   face_dara: face((g) => {
-    g.strokeStyle = 'rgba(40,24,20,0.8)'; g.lineWidth = 2.2;
-    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 18, EYE_Y - 4); g.lineTo(CX + s * 50, EYE_Y - 8); g.stroke(); }
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(150,86,78,0.38)'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 3, 17, 0.5, Math.PI - 0.5); g.stroke();
+    }
+    g.fillStyle = '#4a2620';
+    g.beginPath(); g.arc(CX + 53, EYE_Y + 13, 2.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(CX + 47, EYE_Y + 19, 1.5, 0, Math.PI * 2); g.fill();
   }, {
     skin: '#efcdb6',
-    eye: { iris: '#3a2618', irisLight: '#6a4a30', tilt: 0.02, lashes: true },
-    brow: { angry: 0, thick: 3, color: '#4a2c18' },
-    mouth: { mouthW: 12, smile: 3, lip: 'rgba(180,90,90,0.45)' },
+    eye: { iris: '#2c2a2c', irisLight: '#6c7074', w: 18, h: 12, lid: 4, tilt: 0.03, lashes: true },
+    brow: { angry: 0.4, thick: 5, color: '#4e2a1c' },
+    mouth: { mouthW: 13, smile: -0.05, lip: 'rgba(190,96,92,0.55)' },
   }),
   face_erin: face((g) => {
     // sardas no nariz e nas bochechas

@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.12.0 — Dara e o Amigo Imaginário
+
+- Pedido do dono (2026-12-23): "siga o TODO" (Dara) e "você esqueceu de refazer o amigo imaginario, já adicione a essa versao".
+- Modelos: `tools/blender/char_dara.py` (~104 mil triângulos, acima dos 56 a 90 mil dos outros) e `char_amigo.py` (49 mil, 3 malhas). `liz_common.py` ganhou parâmetros opcionais no `LizBody`; o padrão não mudou.
+- Rosto novo em `face_dara` (`src/models/textures.js`). Luzes mais baixas em `src/dev/titleCast.js`, que gera `public/title/elenco.webp`. `poseTest.js` ignora o `portrait` da ficha.
+- Vida, dano e golpes não mudaram.
+- Conferido: Dara em luta (submetralhadora, especial, vitória) e em 8 poses; Amigo numa luta e como chefe de Tipora; testes, checagem, build e smoke. Não medido no celular.
+- A polir: mais dobras na calça da Dara e menos triângulos.
+
 ## v7.11.0 — As Feras da Ilha
 
 - Pedido do dono (2026-12-23): "os bichos de tipora também precisam ser atualizados".

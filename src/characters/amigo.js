@@ -17,6 +17,7 @@ export default {
   id: 'amigo',
   name: 'AMIGO IMAGINÁRIO',
   model: 'amigo',
+  portrait: { zoom: 1.25, turn: 0.75, anim: 'ai_idle' }, // de lado: a cabeça pende para a frente e o retrato de frente a cortava
   color: '#a0602a',
   origin: 'Outro Lado', // os Sinos de Tenebris (Tinta)
   element: 'tinta',

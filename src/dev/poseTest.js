@@ -28,7 +28,7 @@ export function poseSheet(ids, { w = 170, h = 280, turn = 0.6, poses = TEST_POSE
     for (const p of poses) {
       // o clipe "salto" e "soco" etc. vêm do mapa de animações do personagem (ex.: Arthur usa os de um braço)
       const img = new Image();
-      const out = renderPortraits([d], renderer, { w, h, full: true, turn, anim: p.anim, animTime: p.t, background: true });
+      const out = renderPortraits([{ ...d, portrait: undefined }], renderer, { w, h, full: true, turn, anim: p.anim, animTime: p.t, background: true });
       img.src = out[d.id];
       img.title = `${d.name} — ${p.label}`;
       img.style.width = '100%';
