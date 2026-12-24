@@ -8,8 +8,13 @@
 // é dali que as CONQUISTAS vão ler).
 import { t as tr, tHud } from '../i18n/index.js';
 
+const TOAST = 7; // s que cada mudança fica na tela da luta
 const CSS = `
-#pvetasks{position:absolute;right:14px;top:118px;width:250px;pointer-events:none;font:600 12px/1.35 system-ui,sans-serif;color:#e8e4dc;text-shadow:0 1px 2px #000}
+#pvetasks{position:absolute;right:14px;top:140px;width:250px;pointer-events:none;font:600 12px/1.35 system-ui,sans-serif;color:#e8e4dc;text-shadow:0 1px 2px #000}
+#pvetasks{transition:opacity .5s}
+#pvetasks.quiet{opacity:0}
+#pvetasks .tk-h kbd{margin-left:4px;padding:0 5px;border:1px solid #6a6460;border-radius:3px;font:700 9px/14px system-ui;letter-spacing:.04em;background:rgba(10,8,14,.6)}
+body.touch-ui #pvetasks .tk-h kbd{display:none}
 #pvetasks .tk-h{font-size:10px;letter-spacing:.14em;color:#b8b0a0;margin:0 0 4px}
 #pvetasks .tk{display:flex;gap:7px;align-items:flex-start;margin:0 0 5px;padding:5px 8px;background:rgba(10,8,14,.55);border-left:3px solid #6a6460;border-radius:2px;transition:opacity .4s,transform .4s}
 #pvetasks .tk.main{border-left-color:#ffd84a;color:#fff3c8}
@@ -64,6 +69,8 @@ export class TaskList {
     }
     if (t.done) return false;
     t.done = true;
+    // o que já foi cumprido na tentativa inteira (a lista da tela recomeça a cada parte da fase)
+    if (!(this.run.tasksLog || []).some((q) => q.id === id)) this.run.tasksLog = [...(this.run.tasksLog || []), { id, text: t.text, main: t.kind === 'main' }];
     if (!this.isDone(id)) this.run.tasksDone = [...(this.run.tasksDone || []), id];
     this.render(id);
     if (this.onNotice) this.onNotice(tr('tasks.done', { task: tHud(t.text).toUpperCase() }));
@@ -79,14 +86,29 @@ export class TaskList {
     this.render();
   }
 
-  render(fresh = null) {
+  // NA LUTA só aparece o que MUDOU, por alguns segundos; a lista inteira mora no menu do Select, com os bônus
+  // (dono, 2026-12-24: "Aba de tarefas deve ir para o menu do select"; pve/runMenu.js)
+  render() {
+    const now = performance.now();
+    this.shown ||= new Map();
+    for (const q of this.tasks) {
+      const sig = `${q.text}|${q.done}|${q.kind}`;
+      const was = this.shown.get(q.id);
+      if (!was || was.sig !== sig) this.shown.set(q.id, { sig, until: now + TOAST * 1000, fresh: true });
+    }
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
-    const order = [...this.tasks.filter((q) => q.kind === 'main'), ...this.tasks.filter((q) => q.kind !== 'main')];
-    this.el.innerHTML = `<div class="tk-h">${esc(tr('tasks.title'))}</div>` + order.map((q) =>
-      `<div class="tk ${q.kind === 'main' ? 'main' : ''} ${q.done ? 'done' : ''} ${q.id === fresh ? 'new' : ''}" data-id="${esc(q.id)}">` +
+    const live = this.tasks.filter((q) => this.shown.get(q.id).until > now && !(q.kind === 'past'));
+    const order = [...live.filter((q) => q.kind === 'main'), ...live.filter((q) => q.kind !== 'main')].slice(0, 4);
+    clearTimeout(this.timer);
+    this.el.classList.toggle('quiet', !order.length);
+    if (!order.length) return; // a última lista some esmaecendo
+    this.timer = setTimeout(() => this.render(), Math.min(...order.map((q) => this.shown.get(q.id).until)) - now + 30);
+    this.el.innerHTML = `<div class="tk-h">${esc(tr('tasks.title'))} <kbd>Select</kbd><kbd>Tab</kbd></div>` + order.map((q) =>
+      `<div class="tk ${q.kind === 'main' ? 'main' : ''} ${q.done ? 'done' : ''} ${this.shown.get(q.id).fresh ? 'new' : ''}" data-id="${esc(q.id)}">` +
       `<span class="tk-b">${q.done ? '✓' : ''}</span><span class="tk-t">${esc(tHud(q.text))}</span></div>`).join('');
-    if (fresh) requestAnimationFrame(() => { const n = this.el.querySelector('.tk.new'); if (n) n.classList.remove('new'); });
+    for (const q of order) this.shown.get(q.id).fresh = false;
+    requestAnimationFrame(() => this.el.querySelectorAll('.tk.new').forEach((n) => n.classList.remove('new')));
   }
 
-  dispose() { this.el.remove(); }
+  dispose() { clearTimeout(this.timer); this.el.remove(); }
 }

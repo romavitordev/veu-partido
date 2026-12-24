@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.18.0 — Perdidos no Labirinto
+
+- Partes B e C do grande pedido do dono (2026-12-24), anotadas no `TODO.md`.
+- Luzidio: `tools/blender/npc_luzidio.py`, `src/combat/luzidioFoe.js`, duas roupas. Labirinto: perdas por jogador, baús e espirais falsas em `src/pve/labirinto.js`.
+- Bônus reunidos em `src/pve/bonuses.js` (pratos, forja, cesta, cristal); aba TAREFAS em `src/pve/runMenu.js`. A Sopa sai do favor da Fazendeira (`vila.js`).
+- Mascarados: cinco versões em `selectableForms.js` e `VERSION_GROUPS`, 900 moedas cada no Outro Lado.
+- PROPOSTA, fora do cânone: os números dos pratos, a Sopa na sopa, os baús e espirais falsos, o preço dos Mascarados e o parceiro poder levantar quem se perdeu três vezes.
+- Conferido: testes, check, build e smoke; Labirinto e vila a dois sem dessincronia; aba TAREFAS em 844×390 e nos 13 idiomas; uma luta com cada Mascarado.
+- Limitação: não testado em celular nem controle de verdade; as traduções novas não passaram por nativos; os cinco Mascarados usam o kit e o balanço do personagem de origem, sem rodada nova.
+
 ## v7.17.0 — O Trio da Floresta
 
 - Pedido do dono (2026-12-24): o grande pedido do Outro Lado, anotado em partes no `TODO.md`, com "Já prepare umas correções e upds leves para entrar no lançamento da 7.17.0". Também o retorno sobre os modelos (Dara, Xande, Jae, Artemis, Arthur, Kian, Dalmo), a Mariana e os nomes com (OSNF).

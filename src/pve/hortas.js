@@ -174,6 +174,7 @@ export class Hortas {
       this.d.applyPlayerMods?.(); // a vida a mais já vale (Dungeon.modsFor)
       this.d.hud.callout(tv('CESTA DA FAZENDA: +10% DE VIDA ATÉ O FIM DA FASE'), '#ffd36a');
       this.d.audio?.play('pickup');
+      this.v.favorPaid('fazendeira'); // a sopa fica pronta na Taverna
     }
     this.askFarmer();
     this.task();

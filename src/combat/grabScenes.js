@@ -350,3 +350,6 @@ GRAB_SCENES.liz_iniciacao = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch
 GRAB_SCENES.liz_desconjuracao = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_d', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'throat', sound: 'slashFinal' });
 GRAB_SCENES.liz = scene({ ...S('dual_r', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('dual_l', 0.28), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'dual_both', fx: 'slam', sound: 'slashFinal' });
 GRAB_SCENES.carnical = scene({ ...S('db_claw_r'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('db_claw_l'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'db_rend', fx: 'mind', sound: 'clawHit' });
+// os Mascarados já com a máscara (selectableForms.js) agarram como o personagem
+GRAB_SCENES.aguiar_mutilador = GRAB_SCENES.aguiar;
+GRAB_SCENES.labirinto_elmo = GRAB_SCENES.labirinto;

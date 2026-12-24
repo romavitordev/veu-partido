@@ -3,7 +3,7 @@
 // santo_berco_campo: mesma colisão, outra luz — Dungeon.swapToDay). Sem ondas, sem dano, sem cronômetro:
 //  - o FERREIRO fica DENTRO da Ferraria (dono, 2026-12-13): "Entrar na Ferraria" na porta leva o grupo para o interior
 //    (pve/vilaInteriors.js, um cenário à parte), e lá ele manda achar o MINERADOR;
-//  - o Minerador está DENTRO da TAVERNA (D11; dono, 2026-12-13), onde também se pegam as MELHORIAS — os três pratos
+//  - o Minerador está DENTRO da TAVERNA (D11; dono, 2026-12-13), onde também se pegam as MELHORIAS — os quatro pratos
 //    da D16 no balcão, cada um uma vez, valendo nas Minas (de graça por ora: o custo em favores da D29 segue em aberto).
 //    Falando de novo com ele, "Partir para as Minas" leva o grupo à caverna e encerra a fase (o Ato 2 ainda não existe).
 //    O modelo do elenco `minerador` (tools/blender/char_minerador.py, pelas artes da graphic novel); o boneco provisório
@@ -56,17 +56,19 @@ export const VILA = {
 // "Água na água" não aparece na wiki: é o cardápio aprovado da D15/D16, aqui como a bebida da casa. As falas são PROPOSTA
 const tv = (text) => tPhrase('sb3.', text);
 export const TAVERNA_FOOD = {
-  butter: { favor: 'ferreiro', need: 'A manteiga na manteiga era a do Ajudante do Ferreiro. Essa eu sirvo quando alguém der uma mão a ele na forja.', icon: '🧈', name: 'Manteiga na manteiga', effect: 'ESQUIVA MAIS LONGA E RECARGA MAIS RÁPIDA NAS MINAS', line: 'Manteiga na manteiga, o prato preferido do Ajudante… que descanse. Deixa as pernas leves: lá embaixo vocês vão se esquivar mais longe e mais vezes.' },
-  water: { favor: 'doutor', need: 'Água na água? O Doutor anda precisando de alguém que o ajude. Façam isso por ele e eu sirvo.', icon: '💧', name: 'Água na água', effect: 'OS CRISTAIS VERMELHOS FEREM BEM MENOS', line: 'Água na água, a bebida da casa. Quem prova diz que é a melhor coisa que já bebeu, e o corpo aguenta bem melhor a queimadura dos cristais vermelhos.' },
-  sandwich: { favor: 'taverneiro', need: 'Sanduíche precisa de fogo, e o meu fogão está apagando. Sem lenha, sem sanduíche.', icon: '🥪', name: 'Sanduíche no sanduíche', effect: 'O SUCC SUGA POR MENOS TEMPO', line: 'Sanduíche no sanduíche, a especialidade da casa: um sanduíche dentro do outro. De barriga cheia, quem leva um Succ na cara se solta bem mais rápido.' },
+  butter: { favor: 'ferreiro', need: 'A manteiga na manteiga era a do Ajudante do Ferreiro. Essa eu sirvo quando alguém der uma mão a ele na forja.', icon: '🧈', name: 'Manteiga na manteiga', effect: 'ESQUIVA MAIS LONGA E BEM MAIS RÁPIDA · +8% DE VELOCIDADE', line: 'Manteiga na manteiga, o prato preferido do Ajudante… que descanse. Deixa as pernas leves: lá embaixo vocês vão se esquivar mais longe e mais vezes.' },
+  water: { favor: 'doutor', need: 'Água na água? O Doutor anda precisando de alguém que o ajude. Façam isso por ele e eu sirvo.', icon: '💧', name: 'Água na água', effect: 'CRISTAIS VERMELHOS FEREM BEM MENOS · SANIDADE VOLTA 30% MAIS RÁPIDO', line: 'Água na água, a bebida da casa. Quem prova diz que é a melhor coisa que já bebeu, e o corpo aguenta bem melhor a queimadura dos cristais vermelhos.' },
+  sandwich: { favor: 'taverneiro', need: 'Sanduíche precisa de fogo, e o meu fogão está apagando. Sem lenha, sem sanduíche.', icon: '🥪', name: 'Sanduíche no sanduíche', effect: 'O SUCC SOLTA MAIS RÁPIDO · −10% DE DANO RECEBIDO', line: 'Sanduíche no sanduíche, a especialidade da casa: um sanduíche dentro do outro. De barriga cheia, quem leva um Succ na cara se solta bem mais rápido.' },
+  // o prato da tarefa da Fazendeira (pve/hortas.js; dono, 2026-12-24). PROPOSTA: o prato, o nome no jeito da casa e o efeito
+  soup: { favor: 'fazendeira', need: 'Sopa eu só faço com coisa colhida na hora. A Fazendeira está sem braços para as hortas… ajudem lá, que o milho dela vem parar aqui.', icon: '🍲', name: 'Sopa na sopa', effect: 'DERROTAR UM INIMIGO CURA 1,5% DA VIDA', line: 'Sopa na sopa: milho, trigo e beterraba da horta da Fazendeira, engrossados com mais sopa. A cada briga vencida, vocês vão sentir ela esquentando por dentro.' },
 };
 const TAVERN = {
   intro: 'Sentem, sentem! Aqui em Santo Berço ninguém passa fome. Moeda eu não aceito: a gente se paga em favores. O que vão querer?',
   closed: 'Hoje a Taverna está de luto pela Jennifer. Ninguém aqui tem ânimo para acender o fogão. Desculpem.', // como no ep. 11, de luto pelo Ajudante
-  took: 'Bom proveito. Isso sustenta vocês até saírem das Minas.',
+  took: 'Bom proveito. Isso sustenta vocês até o fim dessa história.',
   all: 'Pronto, estão bem servidos. Agora cuidem para voltar inteiros.',
   bye: 'Até mais',
-  ask: 'Sentem, sentem! Moeda eu não aceito: aqui a gente se paga em favores. E eu preciso de um: o fogão está apagando. Me tragam uns feixes de lenha do vilarejo. O Doutor e o Ferreiro também andam precisando de ajuda… favor feito aqui vira prato.',
+  ask: 'Sentem, sentem! Moeda eu não aceito: aqui a gente se paga em favores. E eu preciso de um: o fogão está apagando. Me tragam uns feixes de lenha do vilarejo. O Doutor, o Ferreiro e a Fazendeira também andam precisando de ajuda… favor feito aqui vira prato.',
   wood: 'Lenha seca, que beleza! O fogão já pegou. Agora sim, o sanduíche sai.',
   favor: 'Favor feito aqui vira prato. Vejam quem anda precisando de ajuda.',
 };
@@ -260,6 +262,7 @@ export class VilaAct {
     if (f === 'doutor') return this.ervasDone;
     if (f === 'ferreiro') return this.forja;
     if (f === 'taverneiro') return this.lenhaDone;
+    if (f === 'fazendeira') return !!this.d.run?.santoBercoCesta;
     return true;
   }
 
@@ -448,7 +451,7 @@ export class VilaAct {
         if (res !== 'win') return;
         this.forja = true;
         if (d.run) { d.run.santoBercoForja = true; if (d.onCheckpoint) d.onCheckpoint(); }
-        d.hud.callout(tv('ARMAS AFIADAS: +10% DE DANO FÍSICO NAS MINAS'), '#ffb46a');
+        d.hud.callout(tv('ARMAS AFIADAS: +10% DE DANO FÍSICO'), '#ffb46a');
         if (this.tasks) this.tasks.complete('sb_vila_forja');
         this.favorPaid('ferreiro');
       },
@@ -651,7 +654,7 @@ export class VilaAct {
     if (!TAVERNA_FOOD[k] || this.food.has(k) || this.d.run?.santoBercoJenniferAlive === false || !this.favorDone(k)) return false;
     this.food.add(k);
     const run = this.d.run;
-    if (run) { run.santoBercoFood = [...this.food]; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
+    if (run) { run.santoBercoFood = [...this.food]; this.d.applyPlayerMods?.(); if (this.d.onCheckpoint) this.d.onCheckpoint(); }
     this.d.casas?.takeDish(k);
     if (this.d.audio) this.d.audio.play('pickup');
     if (this.food.size === Object.keys(TAVERNA_FOOD).length && this.tasks) this.tasks.complete('sb_vila_comida');

@@ -90,3 +90,79 @@ test('labirinto: as trocas não empurram a caverna para longe (no máx. +2 por t
     }
   }
 });
+
+test('labirinto: baús e espirais falsos ficam em becos diferentes do baú de verdade', async () => {
+  const { labChests, labDecoys, LAB_DIFF } = await import('../src/pve/labirinto.js');
+  for (const [diff, cfg] of Object.entries(LAB_DIFF)) for (let k = 1; k <= 15; k++) {
+    const M = labMaze(seeded(k * 11), diff);
+    const real = labChests(M);
+    const D = labDecoys(M, real);
+    assert.ok(D.chests.length <= cfg.fakes && D.spirals.length <= 2);
+    const at = [...real, ...D.chests, ...D.spirals].map((s) => `${s.x},${s.z}`);
+    assert.equal(new Set(at).size, at.length, 'dois no mesmo beco');
+  }
+});
+
+test('labirinto: o prazo é folgado — mais que o dobro do caminho andando', async () => {
+  const { LAB_DIFF, LAB } = await import('../src/pve/labirinto.js');
+  for (const [diff, cfg] of Object.entries(LAB_DIFF)) for (let k = 1; k <= 30; k++) {
+    const M = labMaze(seeded(k * 5), diff);
+    assert.ok(cfg.time > 2 * (M.total * LAB.cell) / 4, `${diff}: ${cfg.time}s para ${M.total} células`);
+  }
+});
+
+function act(M, players, run = {}) {
+  // só o que as contas usam: sem cena, som nem tela
+  return import('../src/pve/labirinto.js').then(({ LabirintoAct }) => {
+    const said = [];
+    const A = Object.create(LabirintoAct.prototype);
+    Object.assign(A, { M, cfg: M.cfg, ways: new Map(), losses: new Map(), far: new Map(), pulls: 0, late: false, foeT: 0, decoys: [], tasks: null,
+      w: { arena: { colliders: [], boxes: [], radius: 200 }, audio: { play() {} } },
+      d: { players, run, copias: [], hud: { callout: (t) => said.push(t) }, hint: (t) => said.push(t), spawnFoe(type, pos) { this.copias.push({ alive: true, foe: type, pos, state: 'chase' }); } } });
+    return { A, said };
+  });
+}
+const body = (x, z) => ({ pos: { x, y: 0, z, copy(o) { this.x = o.x; this.z = o.z; } }, yaw: 0, radius: 0.4, health: 100, maxHealth: 100, state: 'idle', knockOut() { this.state = 'ko'; } });
+
+test('labirinto: na 3ª vez perdido cai; cada jogador tem a sua conta', async () => {
+  const M = labMaze(seeded(3), 'normal');
+  const C = body(0, 0), a = body(40, 0), b = body(40, 0);
+  const { A } = await act(M, [C, a, b]);
+  A.pullBack(a, C); A.pullBack(b, C); A.pullBack(a, C);
+  assert.equal(a.state, 'idle');
+  assert.ok(a.health > 80, 'as duas primeiras só machucam');
+  A.pullBack(a, C);
+  assert.equal(a.state, 'ko');
+  assert.equal(b.state, 'idle');
+});
+
+test('labirinto: os Luzidios só vêm depois do prazo, até o limite, longe da vista', async () => {
+  const { LAB_FOES } = await import('../src/pve/labirinto.js');
+  const { cellPos } = await import('../src/pve/labirinto.js');
+  const M = labMaze(seeded(9), 'hard');
+  const P = cellPos(M.entry.c, M.entry.r, M);
+  const { A } = await act(M, [body(P.x, P.z)]);
+  for (let i = 0; i < 100; i++) A.updateFoes(1);
+  assert.equal(A.d.copias.length, 0);
+  A.late = true;
+  for (let i = 0; i < 100; i++) A.updateFoes(1);
+  assert.equal(A.d.copias.length, M.cfg.foes);
+  for (const z of A.d.copias) assert.ok(Math.hypot(z.pos.x - P.x, z.pos.z - P.z) >= LAB_FOES.near);
+});
+
+test('labirinto: steer leva de qualquer célula até o alvo sem atravessar sebe', async () => {
+  const { cellPos, cellAt } = await import('../src/pve/labirinto.js');
+  const M = labMaze(seeded(21), 'normal');
+  const { A } = await act(M, []);
+  const to = cellPos(M.exit.c, M.exit.r, M);
+  const pos = { ...cellPos(M.entry.c, M.entry.r, M) };
+  let n = 0;
+  for (; n < 400; n++) {
+    const g = A.steer(pos, to) || to;
+    const [c, r] = cellAt(pos.x, pos.z, M), [gc, gr] = cellAt(g.x, g.z, M);
+    assert.ok(Math.abs(c - gc) + Math.abs(r - gr) <= 1, 'pulou uma célula');
+    pos.x = g.x; pos.z = g.z;
+    if (g === to) break;
+  }
+  assert.ok(n < 400, 'nunca chegou');
+});

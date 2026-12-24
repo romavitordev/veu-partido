@@ -30,6 +30,16 @@ import maedb from './maedb.js';
 import fergus from './fergus.js';
 import marban from './marban.js';
 import aed from './aed.js';
+import colosso from './forms/colosso.js';
+import aguiarMutilador from './forms/aguiar_mutilador.js';
+import jaeX from './forms/jae_x.js';
+import fantasma from './forms/fantasma.js';
+import labirintoElmo from './forms/labirinto_elmo.js';
+import dalmo from './dalmo.js';
+import aguiar from './aguiar.js';
+import jae from './jae.js';
+import kemi from './kemi.js';
+import labirinto from './labirinto.js';
 
 const copyMelee = (m) => {
   if (!m) return m;
@@ -71,6 +81,13 @@ export const kenanVelhoVersao = {
   ...skin(kenanThomas, { id: 'kenan_velho', name: 'KENAN — O PRISIONEIRO', model: 'kenan_luta' }),
   info: { ...kenanThomas.info, identity: 'O velho da cela branca: trinta e seis anos depois, a mochila ainda estava onde ele escondeu (mesmo kit do Kenan jovem)', tagline: 'Trinta e seis anos sem apertar um botão. Que saudade.' },
 };
+// OS MASCARADOS DE MÁSCARA (dono, 2026-12-24: "Mascarados transformados devem ter na loja de personagens do outro lado"):
+// a mesma regra da Vigília — o assassino já com a máscara, com os golpes do personagem; na Transformação entra o kit da forma
+export const colossoVersao = skin(dalmo, colosso);
+export const mutiladorVersao = skin(aguiar, aguiarMutilador);
+export const jaeXVersao = skin(jae, jaeX);
+export const fantasmaVersao = skin(kemi, fantasma);
+export const labirintoElmoVersao = skin(labirinto, labirintoElmo);
 export const branInquebravelVersao = skin(bran, branInquebravel);
 export const maelHeroiVersao = skin(mael, maelHeroi);
 export const gwayneMortoVersao = skin(gwayne, gwayneMorto);

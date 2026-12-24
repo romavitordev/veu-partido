@@ -759,7 +759,7 @@ export const DUNGEONS = {
     minDepth: 3,
     minions: 'zumbi',
     drops: { heal: { chance: 0.16, amount: 0.18 } },
-    xp: { vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, zumbiLodo: 32, ferreiroChefe: 170, deusMorteChefe: 0, boss: 160 },
+    xp: { luzidio: 22, vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, zumbiLodo: 32, ferreiroChefe: 170, deusMorteChefe: 0, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],

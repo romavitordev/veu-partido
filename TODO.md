@@ -22,23 +22,23 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ### Parte B — Labirinto de Santo Berço (`pve/labirinto.js`)
 
-- [ ] **Perdeu o prazo = muitos Luzidios dentro do Labirinto.** Hoje só engrossa a névoa. Plano: ondas de Luzidios pelas células longe do grupo, com teto por
+- [x] (v7.18.0) **Perdeu o prazo = muitos Luzidios dentro do Labirinto.** Hoje só engrossa a névoa. Plano: ondas de Luzidios pelas células longe do grupo, com teto por
       dificuldade; a boca da caverna continua fechando a luta (`alive` já impede sair com mobs vivos: rever para dar para fugir).
-- [ ] **Perdeu-se do marcado 3 vezes = morre e fica caído no chão.** Hoje é puxado de volta e perde 6% da vida, sem limite (`pullBack`, `pulls` é um só
-      para o grupo: passa a ser por jogador). Avisar "1 de 3", "2 de 3". Quem leva o Símbolo não conta. No coop o parceiro pode reerguer? (perguntar ao dono)
-- [ ] **Distrações: baús falsos** e outras (PROPOSTA: a voz de um companheiro chamando do corredor errado, uma espiral falsa que some ao chegar perto).
+- [x] (v7.18.0) **Perdeu-se do marcado 3 vezes = morre e fica caído no chão.** Hoje é puxado de volta e perde 6% da vida, sem limite (`pullBack`, `pulls` é um só
+      para o grupo: passa a ser por jogador). Avisar "1 de 3", "2 de 3". Quem leva o Símbolo não conta. No coop o parceiro pode reerguer? (por ora, sim)
+- [x] (v7.18.0) **Distrações: baús falsos** e outras (PROPOSTA: a voz de um companheiro chamando do corredor errado, uma espiral falsa que some ao chegar perto).
       O baú falso abre vazio e solta névoa ou um Luzidio. Um baú verdadeiro de vez em quando, para valer a dúvida.
-- [ ] Testes: prazo com folga medida por dificuldade, 3 perdas = queda, coop igual nas duas telas (`src/dev/coop.js`).
+- [x] (v7.18.0) Testes: prazo com folga medida por dificuldade, 3 perdas = queda, coop igual nas duas telas (`src/dev/coop.js`).
 
 ### Parte C — Tarefas, bônus, taverna e loja
 
-- [ ] **Aba de TAREFAS no menu do Select** (`pve/runMenu.js`), com visual próprio: objetivo atual, opcionais, cumpridas e, junto, os **BÔNUS recebidos** das
+- [x] (v7.18.0) **Aba de TAREFAS no menu do Select** (`pve/runMenu.js`), com visual próprio: objetivo atual, opcionais, cumpridas e, junto, os **BÔNUS recebidos** das
       tarefas (armas afiadas, pratos da taverna, cristal do Doutor). Na tela da luta fica só o objetivo atual por alguns segundos.
-- [ ] **Taverneiro: um prato a mais, ligado ao favor da Fazendeira** (`TAVERNA_FOOD` em `pve/vila.js`; hoje são 3: Ferreiro, Doutor e lenha).
-- [ ] **Bônus dos pratos mais fortes** (`pve/minas.js`): sentir a diferença nas Minas, com o número escrito no prato.
-- [ ] **Mascarados transformados na loja do Outro Lado**: hoje só o Juan (Portador). Faltam Jae (X), Aguiar (o Mutilador), Dalmo (Colosso) e Labirinto (o elmo);
+- [x] (v7.18.0) **Taverneiro: um prato a mais, ligado ao favor da Fazendeira** (`TAVERNA_FOOD` em `pve/vila.js`; hoje são 3: Ferreiro, Doutor e lenha).
+- [x] (v7.18.0) **Bônus dos pratos mais fortes** (`pve/minas.js`): sentir a diferença nas Minas, com o número escrito no prato.
+- [x] (v7.18.0) **Mascarados transformados na loja do Outro Lado**: hoje só o Juan (Portador). Faltam Jae (X), Aguiar (o Mutilador), Dalmo (Colosso) e Labirinto (o elmo);
       conferir o Kemi. Como as versões da Vigília: `selectableForms.js`, `VERSION_GROUPS`, preço em `unlocks.js`, retratos, falas e balanço.
-- [ ] Traduções nos 13 idiomas e teste em celular (o menu novo tem que caber na tela).
+- [x] (v7.18.0) Traduções nos 13 idiomas e teste em celular (o menu novo tem que caber na tela).
 
 ### Parte D — Santo Berço para explorar: Torre, Hotel, Carente e finais
 
@@ -529,6 +529,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ª versão da v7.18.0, a polir**: Luzidio (`npc_luzidio.py`), já refinado uma vez no Blender.
 - [ ] **1ªs versões da v7.17.0, a polir**: Mariana (`char_mariana.py`), Arthur, Joui e Cesar de O Segredo na Floresta (`char_arthur_osnf.py`, `char_joui_osnf.py`,
   `char_cesar_osnf.py`).
 - [ ] **1ª versão da v7.16.0, a polir**: Kenan jovem (`char_kenan_jovem.py`): a tatuagem do braço direito é simplificada.

@@ -105,6 +105,8 @@ export class ThiagoAlly {
       let dp = Infinity;
       for (const p of this.d.players) if (p && p.state !== 'ko') dp = Math.min(dp, Math.hypot(foe.pos.x - p.pos.x, foe.pos.z - p.pos.z));
       if (Math.hypot(foe.pos.x - lead.pos.x, foe.pos.z - lead.pos.z) > THIAGO.guard) continue;
+      // no Labirinto ele não larga o caminho: só briga com quem chegou perto dele (e do mesmo lado da sebe)
+      if (this.d.labirinto && (Math.hypot(foe.pos.x - this.pos.x, foe.pos.z - this.pos.z) > 4.5 || this.d.labirinto.steer(this.pos, foe.pos))) continue;
       const s = dp + Math.hypot(foe.pos.x - this.pos.x, foe.pos.z - this.pos.z) * 0.35;
       if (s < bs) { bs = s; best = foe; }
     }

@@ -94,7 +94,7 @@ import minerador from './minerador.js';
 import porteiro from './porteiro.js';
 import doutor from './doutor.js';
 import succ from './succ.js';
-import { kenanVelhoVersao, portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
+import { colossoVersao, mutiladorVersao, jaeXVersao, fantasmaVersao, labirintoElmoVersao, kenanVelhoVersao, portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
 
 // Elenco jogável, na ordem da tela de seleção — AGRUPADO POR EQUIPE/TEMPORADA (a grade tem 3 colunas × 5 linhas por
 // página, então cada grupo ocupa linhas inteiras):
@@ -110,7 +110,7 @@ export const ROSTER = [
   arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
-  dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
+  dalmo, colossoVersao, aguiar, mutiladorVersao, jae, jaeXVersao, kemi, fantasmaVersao, labirinto, labirintoElmoVersao, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
   cristino, mosto, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo; o Mosto, o segurança ensacado (2026-12-12)
   jaser, jaserDesassombradoVersao, // Culto do Medo (Enigma do Medo) — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
   eloy, cindy, caio, franco, ale, caito, // PSIKOLERA (Hexatombe) — e o CAÍTO, o sacrifício da banda (classe Sacrifícios, 2026-12-12) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
@@ -140,6 +140,7 @@ export const VERSION_GROUPS = [
   ['cesar_osnf', 'kaiser'],
   ['kenan_thomas', 'kenan_velho'], // Kenan (a Equipe Kelvin) ⇄ O Prisioneiro da cela branca (skins: o mesmo kit)
   ['o_diabo', 'diabo'], // O Diabo ⇄ Portador do Trono (skins: o mesmo kit)
+  ['dalmo', 'colosso'], ['aguiar', 'aguiar_mutilador'], ['jae', 'jae_x'], ['kemi', 'fantasma'], ['labirinto', 'labirinto_elmo'], // os Mascarados → já com a máscara (skins: o mesmo kit)
   ['juan', 'juan_odio'], // Henri → Juan (Portador)
   ['gaius', 'anfitriao'], // Gaius → Amphitruo (o Anfitrião das Relíquias tem a aparência dele; o do Arnaldo é só transformação)
   ['ferreiro', 'deus_morte'], // Ferreiro → O Deus da Morte

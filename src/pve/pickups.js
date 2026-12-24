@@ -261,6 +261,8 @@ export class Chest {
       A.burst = true;
       this.group.position.copy(this.pos);
       const items = (this.onOpen && this.onOpen(A.p, this)) || [];
+      // o baú FALSO do Labirinto: a tampa abre e só sai névoa (sem facho, som de prêmio nem brilho de ouro)
+      if (this.fake) { this.inner.material.color.setHex(0xe6e9ec); this.glow.visible = false; if (L) L.color.setHex(0xe6e9ec); w.audio.play('creak', { volume: 0.8, pitch: 0.6 }); return; }
       A.color = CHEST_TIERS[Math.min(3, Math.max(1, items.length))];
       const col = new THREE.Color(A.color);
       this.inner.material.color.copy(col);

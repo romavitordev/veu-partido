@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.17.0';
+export const VERSION = '7.18.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,19 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.18.0',
+    date: '2026-12-24',
+    title: "Perdidos no Labirinto",
+    items: [
+      "LUZIDIOS: Novos inimigos, os moradores de Santo Berço tomados pelo lodo. Se o prazo do Labirinto acabar, eles vêm em bando pelos corredores.",
+      "LABIRINTO: Quem fica para trás de quem leva o Símbolo é puxado de volta com um aviso. Na terceira vez, cai no chão. No online, o parceiro ainda pode levantar quem caiu.",
+      "DISTRAÇÕES: Há baús falsos e espirais falsas nos becos do Labirinto. O baú de verdade brilha; o falso não paga nada e solta um Luzidio.",
+      "ABA DE TAREFAS: O menu do Select ganhou uma aba com o objetivo atual, o que falta fazer, o que já foi cumprido e todos os bônus recebidos. Durante a luta, as tarefas aparecem só quando algo muda.",
+      "TAVERNA: Prato novo, a Sopa na sopa, para quem ajudou a Fazendeira: derrotar um inimigo cura um pouco de vida. Os outros três pratos ficaram mais fortes, e o efeito dos quatro dura até o fim da fase.",
+      "MASCARADOS: X, Mutilador Noturno, Colosso, A Fantasma e o Labirinto de elmo podem ser comprados no Outro Lado e escolhidos direto na seleção. Eles entram de máscara, com os golpes do personagem, e ganham os da forma na Transformação.",
+    ],
+  },
   {
     v: '7.17.0',
     date: '2026-12-24',

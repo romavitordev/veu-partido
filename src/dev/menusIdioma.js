@@ -63,7 +63,7 @@ export async function match(lang = 'en') {
     out[name] = { iguais: [...new Set(texts(el))].filter((x) => a.has(x)), vaza: over(el).slice(0, 8) };
   };
   let R = null;
-  for (let t = 0; t < 3; t++) await pair(`tentativa_${t}`, async () => { R?.el.remove(); R = new PveRunMenu(root, { audio: g().audio || m.audio, dungeon: m, owner: 0 }); if (R.setTab) R.setTab(t); await pause(150); return R.el; });
+  for (let t = 0; t < 4; t++) await pair(`tentativa_${t}`, async () => { R?.el.remove(); R = new PveRunMenu(root, { audio: g().audio || m.audio, dungeon: m, owner: 0 }); if (R.setTab) R.setTab(t); await pause(150); return R.el; });
   R.el.remove();
   const stats = { ...m.stats, time: 754, kills: 41, chests: 5, coins: 380, damage: 9120, level: 12, room: 3, rooms: 8 };
   for (const result of ['death', 'clear']) await pair(result, async () => { g().match = m; g().pve.data.attempt ||= m.run; m.onEnd({ result, stats: { ...stats } }); await pause(400); return S().el; });

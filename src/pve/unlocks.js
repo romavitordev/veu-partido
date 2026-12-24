@@ -13,6 +13,7 @@ export const UNLOCK_TIERS = [
   { price: 250, ids: ['joui', 'kaiser', 'kian', 'gal_sal', 'dalmo', 'aguiar', 'cristino', 'damir', 'boris', 'sabara', 'jaser', 'calisto_enigma', 'mosto', 'caito', 'damir_hexatombe', 'minerador', 'porteiro', 'doutor'] }, // Sabara (Vampiros, 2026-11-14)
   { price: 350, ids: ['jae', 'kemi', 'labirinto', 'juan', 'raziel', 'arnaldo', 'ferreiro', 'celestine', 'thiago', 'liz', 'liz_iniciacao', 'liz_desconjuracao', 'kenan_thomas', 'kenan_velho', 'mariana', 'arthur_osnf', 'joui_osnf', 'cesar_osnf'] },
   { price: 350, ids: ['bran_inquebravel', 'mael_heroi', 'gwayne_morto', 'zuri_guerreira', 'eileen_fantasia', 'maedb_assombracao', 'fergus_assombracao', 'marban_tuatha', 'aed_assombracao', 'jaser_desassombrado'] }, // a versão O Inquebrável (A Vigília, v5.49.0)
+  { price: 350, ids: ['colosso', 'aguiar_mutilador', 'jae_x', 'fantasma', 'labirinto_elmo'] }, // os Mascarados já com a máscara (dono, 2026-12-24)
   { price: 350, ids: ['cascadia', 'cornelius', 'karise', 'marcellus', 'marius', 'remus'] }, // Ordo Calamitas (v5.32.0)
   { price: 500, ids: ['gaius', 'amalia', 'juan_odio', 'magistrada', 'faustus', 'nero', 'veritus', 'veritus_rancor'] },
   { price: 700, ids: ['o_diabo', 'diabo', 'deus_morte', 'anfitriao'] },

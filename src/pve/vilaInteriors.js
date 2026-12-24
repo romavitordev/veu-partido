@@ -35,6 +35,7 @@ TV.spots = {
   butter: { x: TV.origin.x - 2.2, z: TV.origin.z - 3.2 },
   water: { x: TV.origin.x - 0.4, z: TV.origin.z - 3.2 },
   sandwich: { x: TV.origin.x + 1.4, z: TV.origin.z - 3.2 },
+  soup: { x: TV.origin.x - 1.3, z: TV.origin.z - 3.2 },
 };
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...o });
@@ -389,7 +390,7 @@ function buildTavernaRoom(ctx, arena) {
     box(0.05, 0.05, 0.16, M.copper, x, 0.38, -HD + 1.25); box(0.03, 0.1, 0.03, M.copper, x, 0.43, -HD + 1.28);
   }
   solid(4.3, -HD + 0.7, 1.0, 0.5, 1);
-  // OS TRÊS PRATOS da D16 no balcão (cada um some quando é pego: arena.takeDish)
+  // OS QUATRO PRATOS (D16 e a sopa da Fazendeira) no balcão (cada um some quando é pego: arena.takeDish)
   const dish = {};
   const plate = (x) => cyl(0.24, 0.2, 0.04, M.plate, x, 1.15, bz + 0.15, 16);
   const tvO = R.origin;
@@ -409,6 +410,13 @@ function buildTavernaRoom(ctx, arena) {
   { // sanduíche no sanduíche: pão, presunto, alface, pão
     const x = at('sandwich');
     dish.sandwich = [plate(x), box(0.3, 0.05, 0.2, M.bread, x, 1.2, bz + 0.15), box(0.31, 0.03, 0.21, M.lettuce, x, 1.24, bz + 0.15), box(0.29, 0.04, 0.19, M.ham, x, 1.275, bz + 0.15), box(0.3, 0.06, 0.2, M.bread, x, 1.32, bz + 0.15)];
+  }
+  { // sopa na sopa: a tigela funda, o caldo cor de beterraba com milho por cima e a colher
+    const x = at('soup');
+    const bowl = lathe([[0, 0], [0.1, 0], [0.19, 0.09], [0.21, 0.16], [0.185, 0.155], [0.17, 0.1]], M.wood, x, 1.165, bz + 0.15, 18);
+    const broth = cyl(0.178, 0.17, 0.02, mat(0xa8324a, { roughness: 0.35 }), x, 1.285, bz + 0.15, 18);
+    const bits = [[0.06, 0.03], [-0.07, 0.05], [0.0, -0.08], [-0.03, 0.0], [0.09, -0.05]].map(([dx, dz]) => box(0.03, 0.02, 0.03, M.butter, x + dx, 1.3, bz + 0.15 + dz, dx * 9));
+    dish.soup = [plate(x), bowl, broth, ...bits, box(0.03, 0.012, 0.26, M.iron, x + 0.2, 1.31, bz + 0.2, 0.5)];
   }
   arena.takeDish = (k) => { for (const o of dish[k] || []) o.visible = false; };
 

@@ -390,3 +390,39 @@ window.see = async (s = 27) => {
   const r = window.R, c = window.C;
   return JSON.stringify(r ? { fim: true, e: r.e, log: r.log, err: r.errors, ds: r.desyncs, mudo: c?.mudo } : { log: c?.log, last: c?.last, err: c?.errors, now: c?.now }, null, 1).slice(0, 7000);
 };
+
+// O LABIRINTO a dois: o P2 se perde três vezes do portador (P1) e cai; o P1 o levanta; o baú falso; o prazo e os Luzidios
+export function* labyrinth(X) {
+  const { m } = X;
+  yield* till(X, () => m.farm && m.phase !== 'intro' && !m.dialogue, 40, 'a fazenda');
+  m.waves.n = m.waves.total;
+  for (const z of [...m.copias]) z.dispose?.();
+  m.copias.length = 0;
+  m.run.simbolo = 'p1';
+  m.startLabirinto();
+  yield* till(X, () => m.labirinto && !m.partSwap, 20, 'a troca de mapa');
+  yield* wait(60);
+  yield* till(X, () => !m.dialogue, 40, 'a chegada');
+  const L = m.labirinto, [p1, p2] = m.players, at = { x: p1.pos.x, z: p1.pos.z };
+  const lost = () => L.losses.get(p2) || 0;
+  for (let n = 1; n <= 3; n++) {
+    let k = 0;
+    for (; k < 600 && (n < 3 ? lost() < n : p2.state !== 'ko'); k++) { put(p2, at.x, at.z + (L.M.dir || -1) * 26); yield null; }
+    X.note(`${k < 600 ? 'ok ' : 'FALHOU'} perdido ${n}/3 (${(k / 60).toFixed(1)} s) · vida ${Math.round((100 * p2.health) / p2.maxHealth)}% · ${p2.state}`);
+    yield* wait(40);
+  }
+  let k = 0;
+  for (; k < 20 * 60 && p2.state === 'ko'; k++) { put(p1, p2.pos.x + 0.8, p2.pos.z); yield [K({ held: { interact: true } }), IDLE()]; }
+  X.note(`${p2.state !== 'ko' ? 'ok ' : 'FALHOU'} o parceiro levantou (${(k / 60).toFixed(1)} s) · conta ${lost()}`);
+  const F = m.pickups.find((c) => c.fake), coins = m.stats.coins;
+  if (F) {
+    for (k = 0; k < 600 && !F.opened; k++) { put(p1, F.pos.x, F.pos.z + 1); put(p2, F.pos.x + 0.8, F.pos.z + 1); yield [K({ held: k % 90 > 15 ? { interact: true } : {} }), IDLE()]; }
+    X.note(`${F.opened && m.stats.coins === coins ? 'ok ' : 'FALHOU'} o baú falso não paga (${(k / 60).toFixed(1)} s)`);
+    yield* wait(120);
+    X.note(`    saiu de dentro: ${m.copias.filter((z) => z.alive).length} Luzidio(s)`);
+  } else X.note('    sem baú falso neste labirinto');
+  L.timeLeft = 0.5;
+  let top = 0;
+  for (k = 0; k < 25 * 60; k++) { top = Math.max(top, m.copias.filter((z) => z.alive).length); yield [K({ held: btn(X.f, 24, 'physical') }), K({ held: btn(X.f, 31, 'physical', 9) })]; }
+  X.note(`${top > 1 ? 'ok ' : 'FALHOU'} depois do prazo: até ${top} Luzidios juntos`);
+}

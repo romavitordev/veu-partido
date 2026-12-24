@@ -9,20 +9,23 @@
 // atributos que a build mudou, em blocos), a área das abas no centro e a barra dos botões embaixo.
 //   BUILD  as vagas do kit e das passivas (6 + 6, as vazias tracejadas), as fusões e os achados; o cursor (setas ou
 //          mouse) mostra o detalhe embaixo.
+//   TAREFAS  o objetivo, as tarefas da fase e os bônus que elas renderam (dono, 2026-12-24; pve/bonuses.js).
 //   MAPA   a ROTA como foi escolhida (Dungeon.route): cada sala uma linha acima da outra, deslocada para o lado da porta
 //          (esquerda / em frente / direita; a escada marca a troca de andar). As portas não abertas ficam como tocos
 //          apagados — o que havia atrás delas continua segredo; o almoxarifado é um desvio ao lado.
 //   DIÁRIO DE DEUS  as receitas em linhas "A + B = Fusão", como o Grimório do VS: em uso, prontas, a caminho,
 //          descobertas e as secretas (???).
 // O jogo fica PAUSADO enquanto a tela está aberta (main.js abre como a pausa). Devolve 'back'.
-import { tl } from '../i18n/index.js';
+import { getLanguage, tl, tHud, tPhrase } from '../i18n/index.js';
 import { FUSIONS, getUpgrade, countOf, fusionProgress, isKit, isFusion, isRelic, MAX_KIT, MAX_PASSIVE, xpForLevel } from './upgrades.js';
+import { runBonuses, TASK_BONUS } from './bonuses.js';
 import { iconHtml } from '../ui/lootIcons.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ico = (s) => iconHtml(s || '◆', esc);
 export const RUN_TABS = [
   { id: 'build', label: 'BUILD' },
+  { id: 'tasks', label: 'TAREFAS' },
   { id: 'map', label: 'MAPA' },
   { id: 'diary', label: 'DIÁRIO DE DEUS' },
 ];
@@ -46,7 +49,7 @@ export function runBuild(picks = []) {
 
 // ------------------------------------------------------------------ os atributos (a coluna do agente)
 // cada linha: o nome, o valor em % (ou sim/—) e se mais é melhor. Só o que a build e a árvore mudaram fica aceso.
-const pct = (v) => Math.round(v * 100);
+const pct = (v) => (Math.abs(v) < 0.1 ? Math.round(v * 1000) / 10 : Math.round(v * 100)); // os pequenos com uma casa: +1,5%
 export function statBlocks(m) {
   if (!m) return [];
   const mult = (v, better = 1) => ({ n: pct(v - 1), better }); // multiplicador: 1.12 → +12%
@@ -90,7 +93,7 @@ const statCell = (v) => {
   if ('yes' in v) return v.yes ? `<b class="up">${tl('SIM')}</b>` : '<b>—</b>';
   if (!v.n) return '<b>—</b>';
   const good = v.n * v.better > 0;
-  return `<b class="${good ? 'up' : 'down'}">${v.n > 0 ? '+' : '−'}${Math.abs(v.n)}%</b>`;
+  return `<b class="${good ? 'up' : 'down'}">${v.n > 0 ? '+' : '−'}${Math.abs(v.n).toLocaleString(getLanguage())}%</b>`;
 };
 
 // ------------------------------------------------------------------ o mapa: a rota como foi escolhida
@@ -181,10 +184,13 @@ export function mapSvg(route = [], current = null) {
   return `<svg class="rm-svg" viewBox="0 0 ${W.toFixed(0)} ${H.toFixed(0)}" width="${W.toFixed(0)}" height="${H.toFixed(0)}">${links}${stubs}${nodes}</svg>`;
 }
 
+// os textos dos bônus: os da vila (sb3.) ou os do menu (ol.)
+const bt = (s) => { const v = tPhrase('sb3.', s); return v === s ? tl(s) : v; };
+
 // ------------------------------------------------------------------ a tela
 export class PveRunMenu {
   // dungeon: o Dungeon (run, route, modId, mods, profile.discovered); owner: quem abriu (só ele navega)
-  constructor(root, { audio, dungeon, owner = 0, tab = 'build' }) {
+  constructor(root, { audio, dungeon, owner = 0, tab = dungeon?.tasks ? 'tasks' : 'build' }) {
     this.audio = audio;
     this.d = dungeon;
     this.owner = owner;
@@ -281,6 +287,41 @@ export class PveRunMenu {
     return `<i class="big">${ico(u.icon)}</i><div><small>${tag}</small><b>${esc(u.name)}${(u.max || 1) > 1 ? ` <em>nível ${lv}/${u.max}</em>` : ''}</b><p>${esc(u.desc || '')}</p>${links}</div>`;
   }
 
+  // ---------------------------------------------------- TAREFAS E BÔNUS
+  // à esquerda o objetivo da vez (cartão amarelo), o que falta e o que já foi cumprido na tentativa; à direita o que se ganhou
+  tasksHtml() {
+    const d = this.d || {};
+    const T = d.tasks ? d.tasks.tasks : [];
+    const main = T.find((q) => q.kind === 'main' && !q.done);
+    const open = T.filter((q) => q.kind === 'optional' && !q.done);
+    const log = [...((d.run && d.run.tasksLog) || [])].reverse();
+    const bon = runBonuses(d.run);
+    const goal = main ? tHud(main.text) : d.pveHud?.q?.('.pv-obj')?.textContent || '';
+    this.rows = [];
+    const row = (o, html, cls) => { this.rows.push(o); return `<div class="rm-task ${cls}" data-f data-r="${this.rows.length - 1}">${html}</div>`; };
+    const gain = (id) => bon.find((b) => b.id === TASK_BONUS[id]);
+    const now = goal ? row({ tag: 'OBJETIVO ATUAL', icon: '➤', text: goal }, `<i>➤</i><span>${esc(goal)}</span>`, 'now') : '';
+    const todo = open.map((q) => row({ tag: 'OPCIONAL', icon: '○', text: tHud(q.text) }, `<i></i><span>${esc(tHud(q.text))}</span>`, 'todo')).join('');
+    const done = log.map((q) => {
+      const g = gain(q.id);
+      return row({ tag: 'CUMPRIDA', icon: '✓', text: tHud(q.text), gain: g }, `<i>✓</i><span>${esc(tHud(q.text))}</span>${g ? `<em>${g.icon}</em>` : ''}`, 'done');
+    }).join('');
+    const tag = { on: 'ATIVO', held: 'GUARDADO', used: 'USADO', off: 'SEM EFEITO' };
+    const gifts = bon.map((b) => row({ bonus: b, tag: tag[b.state] }, `<i>${b.icon}</i><span><b>${esc(bt(b.name))}</b><small>${esc(bt(b.effect))}</small></span><u>${tl(tag[b.state])}</u>`, `gift ${b.state}`)).join('');
+    return `<div class="rm-tasks"><div class="rm-tcol">
+        <h3>${tl('OBJETIVO ATUAL')}</h3>${now || `<p class="rm-empty">—</p>`}
+        ${d.tasks ? `${todo ? `<h3>${tl('A FAZER')} <span>${open.length}</span></h3>${todo}` : ''}<h3>${tl('CUMPRIDAS')} <span>${log.length}</span></h3>${done || `<p class="rm-empty">${tl('Nenhuma cumprida ainda.')}</p>`}`
+    : `<p class="rm-empty">${tl('Esta fase não tem tarefas: siga o objetivo.')}</p>`}
+      </div><div class="rm-tcol gifts"><h3>${tl('BÔNUS RECEBIDOS')} <span>${bon.length}</span></h3>${gifts || `<p class="rm-empty">${tl('Nenhum bônus ainda. Quem ajuda os moradores sai com alguma coisa.')}</p>`}</div></div><div class="rm-detail"></div>`;
+  }
+
+  taskDetail(i) {
+    const r = this.rows && this.rows[i];
+    if (!r) return '';
+    if (r.bonus) return `<i class="big">${r.bonus.icon}</i><div><small>${tl(r.tag)}</small><b>${esc(bt(r.bonus.name))}</b><p>${esc(bt(r.bonus.effect))}</p><p class="rm-in">${r.bonus.state === 'off' ? tl('A Taverna está de luto pela Jennifer.') : esc(bt(r.bonus.from))}</p></div>`;
+    return `<i class="big">${r.icon}</i><div><small>${tl(r.tag)}</small><p>${esc(r.text)}</p>${r.gain ? `<p class="rm-in">${tl('Rendeu:')} <b>${r.gain.icon} ${esc(bt(r.gain.name))}</b></p>` : ''}</div>`;
+  }
+
   // ---------------------------------------------------- MAPA
   mapHtml() {
     const d = this.d || {};
@@ -346,7 +387,7 @@ export class PveRunMenu {
     const det = this.el.querySelector('.rm-detail');
     if (!det) return;
     const id = RUN_TABS[this.tab].id;
-    det.innerHTML = id === 'diary' ? this.diaryDetail(this.sel) : this.buildDetail(cur && cur.dataset.id);
+    det.innerHTML = id === 'tasks' ? this.taskDetail(this.sel) : id === 'diary' ? this.diaryDetail(this.sel) : this.buildDetail(cur && cur.dataset.id);
   }
 
   render() {
@@ -354,7 +395,7 @@ export class PveRunMenu {
     const id = RUN_TABS[this.tab].id;
     const body = this.el.querySelector('.rm-body');
     body.className = `rm-body t-${id}`;
-    body.innerHTML = id === 'map' ? this.mapHtml() : id === 'diary' ? this.diaryHtml() : this.buildHtml();
+    body.innerHTML = id === 'tasks' ? this.tasksHtml() : id === 'map' ? this.mapHtml() : id === 'diary' ? this.diaryHtml() : this.buildHtml();
     body.scrollTop = 0;
     this.paintSel();
     if (id === 'map') {

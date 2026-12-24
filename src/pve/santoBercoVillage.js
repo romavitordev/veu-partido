@@ -54,11 +54,12 @@ export const SANTO_BERCO_SERVICES = Object.freeze({
     cost: Object.freeze({ type: 'free', amount: 0 }), effect: 'restore_missing_health_without_overheal',
   }),
   tavernFood: Object.freeze({
-    poi: 'taverna', active: false, oncePerItem: true, duration: 'until_mines_end',
+    poi: 'taverna', active: false, oncePerItem: true, duration: 'until_phase_end',
     items: Object.freeze([
       Object.freeze({ id: 'butter', cost: null, effectKey: 'service.santo_berco.taverna.butter.effect' }),
       Object.freeze({ id: 'water', cost: null, effectKey: 'service.santo_berco.taverna.water.effect' }),
       Object.freeze({ id: 'sandwich', cost: null, effectKey: 'service.santo_berco.taverna.sandwich.effect' }),
+      Object.freeze({ id: 'soup', cost: null, effectKey: 'service.santo_berco.taverna.soup.effect' }),
     ]),
     costCurrency: 'favor', costDecision: 'pending',
   }),

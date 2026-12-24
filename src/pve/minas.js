@@ -25,7 +25,6 @@ import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
 import { buildMinerPlaceholder } from './vilaInteriors.js';
 import { markSprite, doorGlow, CURATIVO } from './vila.js';
-import { FORJA } from './forja.js';
 import { tPhrase } from '../i18n/index.js';
 import { SimboloAct } from './simbolo.js';
 import { SuccFight, MineradorFight, MINER } from './minasFights.js';
@@ -1058,8 +1057,6 @@ export class MinasAct {
     this.guideT = { id: 'minerador', name: 'o Minerador', pos: this.guide.pos, host: this };
     this.roomRuns = {};
     this.food = this.foodSet();
-    this.applyFood();
-    this.applyForge();
     // AS PAREDES DE PEDRA entre as salas (pve/minasWalls.js): o Minerador derruba uma de cada vez
     this.open = 0;
     this.wallTex = rockTexture();
@@ -1140,24 +1137,6 @@ export class MinasAct {
     if (this.d.audio) this.d.audio.play('pickup');
     this.d.hud.callout(tPhrase('sb3.', 'O CRISTAL VERDE DO DOUTOR'), '#7dffb0');
     if (this.d.onCheckpoint) this.d.onCheckpoint();
-  }
-
-  // A FORJA DO FERREIRO (vila, pve/forja.js): armas afiadas, um pouco mais de dano físico (corpo a corpo) nas Minas
-  applyForge() {
-    if (!this.d.run?.santoBercoForja) return;
-    for (const p of this.d.players) {
-      if (p.findBuff('minasForja')) continue;
-      p.addBuff({ type: 'minasForja', name: tPhrase('sb3.', 'ARMAS AFIADAS'), time: Infinity, duration: Infinity, mult: FORJA.mult, affects: ['melee'] });
-    }
-  }
-
-  // MANTEIGA NA MANTEIGA: esquiva mais longa e recarga mais rápida (contra as Toupeiras e as Morcegosas)
-  applyFood() {
-    if (!this.food.has('butter')) return;
-    for (const p of this.d.players) {
-      if (p.findBuff('minasButter')) continue;
-      p.addBuff({ type: 'minasButter', name: tm('MANTEIGA'), time: Infinity, duration: Infinity, dodge: { distanceMult: 1.3, cooldownMult: 0.6, iframesMult: 1.25 } });
-    }
   }
 
   setupTasks(T) {
@@ -1927,8 +1906,6 @@ export class MinasAct {
     this.updateHealGem(dt);
     this.updateRoomWaves(dt);
     this.updateSucc(dt);
-    this.applyFood();
-    this.applyForge();
     this.updateCurativo();
     this.updateMineradorAssist(dt);
     this.updateZone(dt);
@@ -2116,7 +2093,7 @@ export class MinasAct {
     this.fight?.cleanup();
     this.vignette?.remove();
     this.spiral?.remove();
-    for (const p of this.d.players) { p.minasTrance = null; const b = p.findBuff && p.findBuff('minasButter'); if (b) b.time = 0; }
+    for (const p of this.d.players) { p.minasTrance = null; }
   }
 }
 

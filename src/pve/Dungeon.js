@@ -25,11 +25,12 @@ import { SamhainVillage } from './samhain.js';
 import { FarmAct, FARM } from './fazenda.js';
 import { VilaAct, VILA } from './vila.js';
 import { INTERIORS } from './vilaInteriors.js';
-import { HORTA } from './hortas.js';
 import { Casas, placeAt } from './casas.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
 import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
-import { createLabirinto, LabirintoAct, labChests, labMaze } from './labirinto.js';
+import { createLabirinto, LabirintoAct, labChests, labDecoys, labMaze } from './labirinto.js';
+import { dishMods, storyBuffs } from './bonuses.js';
+import { Luzidio } from '../combat/luzidioFoe.js';
 import { CarrierSight } from './carrierSight.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
 const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
@@ -149,7 +150,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { luzidio: 130, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -386,10 +387,11 @@ export class Dungeon {
       for (const k in m.dealt) m.dealt[k] *= tune.dealt ?? 1;
       m.taken *= tune.taken ?? 1;
     }
+    dishMods(m, this.run); // os pratos da Taverna e a cesta da Fazendeira (pve/bonuses.js)
     const ratio = p.health / p.maxHealth;
     const baseHp = p.def.stats?.maxHealth ?? COMBAT.maxHealth;
     const before = p.maxHealth;
-    p.maxHealth = Math.round(baseHp * m.hpMult * (this.run.santoBercoCesta ? HORTA.life : 1)); // a cesta da Fazendeira (pve/hortas.js)
+    p.maxHealth = Math.round(baseHp * m.hpMult);
     if (fill) p.health = p.maxHealth;
     else if (keepRatio) p.health = Math.max(1, Math.round(p.maxHealth * ratio));
     else p.health = Math.min(p.maxHealth, p.health + Math.max(0, p.maxHealth - before)); // ganhou vida máxima: cura o que ganhou
@@ -1830,7 +1832,10 @@ export class Dungeon {
       this.swapArena(() => createLabirinto(M), 'Labirinto');
       this.labirinto = new LabirintoAct(this, M);
       this.labirinto.setupTasks(this.tasks);
-      this.placeChests('labirinto', labChests(M));
+      const spots = labChests(M);
+      this.placeChests('labirinto', spots);
+      this.labirinto.placeDecoys(labDecoys(M, spots));
+      if (this.enemy) this.enemy.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT, taken: 1 }; // (os Luzidios, se o prazo acabar)
       const sp = this.world.arena.spawns[0];
       this.placePlayers(sp.x, 0, sp.z, Math.PI);
       for (const p of this.players) p.pos.y = 0;
@@ -2112,6 +2117,7 @@ export class Dungeon {
     // SANTO BERÇO, Ato 1 (combat/lodoBeasts.js): as criaturas do Lodo — e de vez em quando vão na vaca (a PRESA)
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
     else if (type === 'zumbiLodo') z = new ZumbiLodo(e, this.world, pos, opts);
+    else if (type === 'luzidio') z = new Luzidio(e, this.world, pos, opts);
     else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
     else if (type === 'cobraLodo' || type === 'labra') z = new LodoSnake(e, this.world, pos, type === 'labra' ? { ...opts, kind: 'labra' } : opts);
     else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' ? 'succ' : type === 'mineradorChefe' ? 'minerador' : 'cavalo' });
@@ -2130,6 +2136,10 @@ export class Dungeon {
     if (this.world.arena.terrain && z.bounds) z.bounds = { ...z.bounds, terrain: this.world.arena.terrain, colliders: this.world.arena.colliders || [] };
     if (this.farm) { z.prey = () => (this.farm ? this.farm.prey() : null); z.preyChance = FARM.preyChance; }
     if (this.caverna) z.route = (from, to) => this.caverna?.steer(from, to); // rocha no meio: segue o corredor
+    if (this.labirinto) { // no Labirinto as sebes seguram e o caminho é o dos corredores
+      z.bounds = { ...z.bounds, boxes: this.world.arena.boxes };
+      z.route = (from, to) => this.labirinto?.steer(from, to);
+    }
     z.onDestroyed = () => this.onZombieSlain(z);
     this.world.addNpc(z);
     this.copias.push(z);
@@ -2554,6 +2564,7 @@ export class Dungeon {
   // escolheu nesta tentativa (1 é o comum; 3 é raro — upgrades.js chestCount). O que não tiver melhoria para subir vira
   // moedas. Devolve os ícones que saem do baú (a animação em pickups.js Chest)
   openChest(c) {
+    if (c.fake) return this.labirinto ? this.labirinto.fakeOpened(c) : []; // (Labirinto) vazio
     this.stats.chests++;
     if (c.spotId) {
       this.openedChests.add(c.spotId);
@@ -3402,6 +3413,7 @@ export class Dungeon {
       this.hud.update(this);
       return;
     }
+    storyBuffs(this.players, this.run); // a manteiga e as armas afiadas (pve/bonuses.js)
     // CENA CURTA (pve/scenes.js): o mundo para enquanto a caixa de fala está aberta
     if (this.dialogue) {
       // o quadro que abriu a cena ainda redesenha as setas do chão depois de startScene: some com elas aqui também

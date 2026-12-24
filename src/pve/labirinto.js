@@ -38,6 +38,7 @@ export const LAB = {
   pull: 17,          // longe assim do portador…
   pullAfter: 1.6,    // …por este tempo (s): puxado de volta
   pullCost: 0.06,    // de vida (fração da máxima)
+  losses: 3,         // na 3ª vez que alguém se perde do portador, cai ali mesmo (dono, 2026-12-24)
   mouth: 4.2,        // chegou a esta distância da boca da caverna: fim
 };
 
@@ -46,12 +47,15 @@ export const LAB = {
 export const LAB_DIFF = {
   // medido (normal, o portador andando sem parar e ninguém se perdendo): ~38 s; o prazo é ~4× isso
   // (dono, 2026-12-24: "deve ser difícil de perder esse tempo"; antes 85–100 s)
-  easy: { cols: 6, rows: 9, every: 15, swaps: 1, time: 180 },
-  normal: { cols: 7, rows: 10, every: 11, swaps: 2, time: 165 },
-  hard: { cols: 8, rows: 11, every: 9, swaps: 2, time: 165 },
-  superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 160 },
-  annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 160 },
+  easy: { cols: 6, rows: 9, every: 15, swaps: 1, time: 180, foes: 4, fakes: 1 },
+  normal: { cols: 7, rows: 10, every: 11, swaps: 2, time: 165, foes: 5, fakes: 2 },
+  hard: { cols: 8, rows: 11, every: 9, swaps: 2, time: 165, foes: 6, fakes: 2 },
+  superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 160, foes: 7, fakes: 3 },
+  annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 160, foes: 8, fakes: 3 },
 };
+// OS LUZIDIOS DE VOLTA (dono, 2026-12-24): o prazo acabou, eles entram no Labirinto atrás do grupo. `foes` (acima) = quantos
+// ao mesmo tempo; quem cai é trocado por outro. Dá para fugir: a boca da caverna fica aberta. PROPOSTA os números
+export const LAB_FOES = { first: 2.5, every: 3.5, near: 10, path: 7 };
 // OS SUSSURROS de quem leva o Símbolo (wiki: carregar o Símbolo arrisca a loucura; PROPOSTA as falas e os tempos):
 // de tempos em tempos o portador diz em voz alta o que o Santo cochicha (some sozinho, não para o jogo)
 export const LAB_WHISPER = {
@@ -96,20 +100,56 @@ export function labMaze(rng = Math.random, difficulty = null) {
 // O BAÚ do Labirinto: num beco sem saída perto do caminho do portador (até 2 células: longe disso, quem vai buscar é
 // puxado de volta — LAB.pull). O mais fundo dos que servem
 export function labChests(M) {
+  const { ends, near } = labEnds(M);
+  return ends.length ? [endSpot(M, ends[0], near)] : [];
+}
+
+// AS DISTRAÇÕES (dono, 2026-12-24: "Podem ter distrações no labirinto como báus falsos"): os baús falsos (iguais ao de
+// verdade, mas sem o brilho em volta) nos outros becos e, faltando beco, nos desvios até 2 células do caminho; e duas
+// espirais falsas logo depois de uma bifurcação errada, que apagam quando alguém chega perto (PROPOSTA). Nunca dois na
+// mesma célula
+export function labDecoys(M, taken = []) {
+  const { ends, near, side } = labEnds(M);
+  const used = new Set(taken.map((q) => `${q.x},${q.z}`));
+  const total = Math.max(1, M.total);
+  const pick = (list, n) => {
+    const out = [];
+    for (const E of list) {
+      if (out.length >= n) break;
+      const s = endSpot(M, E, near);
+      if (used.has(`${s.x},${s.z}`)) continue;
+      used.add(`${s.x},${s.z}`);
+      out.push(s);
+    }
+    return out;
+  };
+  // as espirais, uma na 1ª metade do caminho e outra na 2ª: as bifurcações mais perto de 1/3 e 2/3
+  const forks = side.filter((E) => E.far === 1 && !ends.some((q) => q.c === E.c && q.r === E.r));
+  const at = (E) => M.dist[E.r][E.c] / total;
+  const spirals = [0.67, 0.33].flatMap((k) => pick([...forks].filter((E) => Math.abs(at(E) - k) < 0.25).sort((p, q) => Math.abs(at(p) - k) - Math.abs(at(q) - k)), 1));
+  const deep = side.filter((E) => E.far === 2);
+  return { chests: pick([...ends, ...deep], M.cfg.fakes ?? 2), spirals };
+}
+
+// os becos sem saída até 2 células do caminho, o mais fundo primeiro
+function labEnds(M) {
   const { m, dist } = M, near = (c, r) => [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < m.cols && b < m.rows && !wallOn(m, wallBetween([c, r], [a, b])));
   const route = new Set();
   for (let at = [M.entry.c, M.entry.r]; at; at = near(...at).find(([a, b]) => dist[b][a] < dist[at[1]][at[0]])) route.add(`${at}`);
-  const ends = [];
+  const ends = [], side = []; // side: todo desvio até 2 células do caminho, com ou sem saída
   for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) {
-    if (route.has(`${[c, r]}`) || near(c, r).length !== 1) continue;
-    const a = near(c, r)[0], far = route.has(`${a}`) ? 1 : near(...a).some((b) => route.has(`${b}`)) ? 2 : 9;
-    if (far < 9) ends.push({ c, r, far });
+    if (route.has(`${[c, r]}`)) continue;
+    const by = near(c, r), far = by.some((a) => route.has(`${a}`)) ? 1 : by.some((a) => near(...a).some((b) => route.has(`${b}`))) ? 2 : 9;
+    if (far === 9) continue;
+    side.push({ c, r, far });
+    if (by.length === 1) ends.push({ c, r, far });
   }
-  const E = ends.sort((a, b) => b.far - a.far || a.r - b.r || a.c - b.c)[0];
-  if (!E) return [];
+  return { ends: ends.sort((a, b) => b.far - a.far || a.r - b.r || a.c - b.c), side, near };
+}
+function endSpot(M, E, near) {
   const [oc, or] = near(E.c, E.r)[0]; // de frente para a única entrada
   const P = cellPos(E.c, E.r, M);
-  return [{ x: P.x, z: P.z, yaw: Math.atan2(oc - E.c, or - E.r) }];
+  return { x: P.x, z: P.z, yaw: Math.atan2(oc - E.c, or - E.r) };
 }
 
 // todas as células alcançam a saída?
@@ -452,6 +492,10 @@ export class LabirintoAct {
     this.ended = false;
     this.far = new Map(); // quem está longe do portador há quanto tempo
     this.pulls = 0;
+    this.losses = new Map(); // quantas vezes cada um se perdeu do portador
+    this.ways = new Map(); // os mapas de distância até cada célula (steer); apagados quando as sebes mudam
+    this.foeT = LAB_FOES.first;
+    this.decoys = [];
     this.cfg = M.cfg || LAB_DIFF.normal;
     this.shiftT = Math.min(this.cfg.every, 6); // a 1ª troca das sebes logo no começo (ensina o que vai acontecer)
     this.pending = null; // a troca anunciada (os brotos subindo): { open, close, t }
@@ -522,6 +566,85 @@ export class LabirintoAct {
     return side > 1.2 ? here : to;
   }
 
+  // o próximo ponto de `from` até `to` pelos corredores (null: estão na mesma célula ou de frente um para o outro)
+  steer(from, to) {
+    const M = this.M;
+    const [c, r] = cellAt(from.x, from.z, M);
+    const [tc, tr] = cellAt(to.x, to.z, M);
+    if (c === tc && r === tr) return null;
+    const key = tr * 100 + tc;
+    let dist = this.ways.get(key);
+    if (!dist) { if (this.ways.size > 40) this.ways.clear(); this.ways.set(key, dist = mazeDistances(M.m, tc, tr)); }
+    const n = nextCell({ m: M.m, dist }, c, r);
+    if (!n) return null;
+    const here = cellPos(c, r, M), there = cellPos(n[0], n[1], M);
+    const side = Math.abs(there.x - here.x) > 0.1 ? Math.abs(from.z - here.z) : Math.abs(from.x - here.x);
+    if (side > 1.6) return here; // primeiro o meio do corredor: não raspa na quina
+    return dist[r][c] === 1 ? null : there;
+  }
+
+  // ---------------------------------------------------------------- as distrações
+  placeDecoys({ chests, spirals }) {
+    for (const s of chests) {
+      const c = this.d.spawnChest(s, 0, { fixed: true });
+      c.fake = true;
+      c.glow.visible = false; // a dica: o baú de verdade brilha
+    }
+    for (const s of spirals) {
+      const m = this.trail.clone();
+      m.material = this.trail.material.clone();
+      m.position.set(s.x, 0.05, s.z); // no meio do desvio: quem está na bifurcação enxerga
+      this.w.scene.add(m);
+      this.decoys.push({ m, o: 0.6, out: false });
+    }
+  }
+
+  updateDecoys(dt) {
+    for (const D of this.decoys) {
+      if (!D.out && this.d.players.some((p) => p.state !== 'ko' && Math.hypot(p.pos.x - D.m.position.x, p.pos.z - D.m.position.z) < 2.6)) {
+        D.out = true;
+        this.w.audio.play('drain', { volume: 0.35, pitch: 0.6 });
+        this.d.hud.callout(tb('ERA SÓ A MARCA CHAMANDO'), '#e6e9ec');
+      }
+      if (D.out) D.o = Math.max(0, D.o - dt * 0.8);
+      D.m.visible = D.o > 0;
+      D.m.rotation.z = -this.pulse * 1.5; // gira ao contrário da verdadeira: quem repara não cai
+      D.m.material.opacity = D.o * (0.85 + Math.sin(this.pulse * 5) * 0.15);
+    }
+  }
+
+  // abriu um baú falso: nada dentro, só a névoa — e, fora do Fácil, um Luzidio que ficou para trás
+  fakeOpened(c) {
+    this.w.fx.burst(new THREE.Vector3(c.pos.x, 0.6, c.pos.z), { count: 26, color: 0xe6e9ec, kind: 'smoke', speed: 2.4, up: 1.4, life: 1.2, size: 1.1, grow: 1.4 });
+    this.w.audio.play('fearGaze', { volume: 0.5, pitch: 1.3 });
+    this.d.hud.callout(tb('BAÚ FALSO'), '#e6e9ec');
+    if (this.d.run?.difficulty !== 'easy') this.d.spawnFoe('luzidio', new THREE.Vector3(c.pos.x + Math.sin(c.group.rotation.y) * 1.4, 0, c.pos.z + Math.cos(c.group.rotation.y) * 1.4));
+    return [];
+  }
+
+  // ---------------------------------------------------------------- os Luzidios de volta
+  updateFoes(dt) {
+    if (!this.late || (this.foeT -= dt) > 0) return;
+    this.foeT = LAB_FOES.every;
+    const d = this.d;
+    const alive = d.copias.filter((z) => z.alive && z.foe === 'luzidio' && z.state !== 'die').length;
+    const n = Math.min(2, this.cfg.foes - alive);
+    if (n <= 0) return;
+    const group = d.players.filter((p) => p.state !== 'ko');
+    if (!group.length) return;
+    // células fora da vista (a névoa esconde a ~10 m), mas a poucos corredores de alguém
+    const { m } = this.M;
+    const spots = [];
+    const from = group.map((p) => { const [c, r] = cellAt(p.pos.x, p.pos.z, this.M); return mazeDistances(m, c, r); });
+    for (let r = 0; r < m.rows; r++) for (let c = 0; c < m.cols; c++) {
+      const P = cellPos(c, r, this.M);
+      if (Math.min(...from.map((D) => D[r][c])) > LAB_FOES.path) continue;
+      if (Math.min(...group.map((p) => Math.hypot(p.pos.x - P.x, p.pos.z - P.z))) < LAB_FOES.near) continue;
+      spots.push(P);
+    }
+    for (let i = 0; i < n && spots.length; i++) d.spawnFoe('luzidio', spots.splice(Math.floor(Math.random() * spots.length), 1)[0]);
+  }
+
   // o Thiago portador: anda o caminho, mas espera o grupo (não some na névoa)
   guideFor(T) {
     const lead = this.d.players.filter((p) => p.state !== 'ko');
@@ -535,7 +658,7 @@ export class LabirintoAct {
   verb() { return ''; }
   talkScene() { return null; }
   onTalked() {}
-  hideMarks() { this.trail.visible = false; }
+  hideMarks() { this.trail.visible = false; for (const D of this.decoys) D.m.visible = false; }
 
   objectiveText() {
     const base = this.carrierIsThiago() ? tb('Siga o Thiago pelo Labirinto') : tb('Siga a espiral até o fim do Labirinto');
@@ -604,6 +727,8 @@ export class LabirintoAct {
 
     this.updateClock(dt);
     this.updateHedges(dt, C);
+    this.updateDecoys(dt);
+    this.updateFoes(dt);
 
     // QUEM SE AFASTA do portador vai ficando branco e é puxado de volta (D22)
     let worst = 0;
@@ -621,9 +746,8 @@ export class LabirintoAct {
 
     // A BOCA DA CAVERNA
     const mouth = this.w.arena.mouth;
-    const alive = (d.copias || []).some((z) => z.alive && z.state !== 'die');
     const near = (q) => q && Math.hypot(q.pos.x - mouth.x, q.pos.z - mouth.z) < LAB.mouth;
-    if (mouth && !alive && (near(C) || d.players.some((p) => p.state !== 'ko' && near(p)))) this.reachCave();
+    if (mouth && (near(C) || d.players.some((p) => p.state !== 'ko' && near(p)))) this.reachCave();
   }
 
   // A EXECUÇÃO DO PORTEIRO: o prazo (o relógio no objetivo, um toque por segundo nos últimos 10)
@@ -659,8 +783,9 @@ export class LabirintoAct {
       for (const w of P.open) { const W = H.find(w); if (W) H.open(W); if (w.k === 'v') this.M.m.v[w.r][w.c] = false; else this.M.m.h[w.r][w.c] = false; }
       for (const w of P.close) { const W = H.find(w); if (W) H.close(W); if (w.k === 'v') this.M.m.v[w.r][w.c] = true; else this.M.m.h[w.r][w.c] = true; }
       this.M.dist = mazeDistances(this.M.m, this.M.exit.c, this.M.exit.r);
+      this.ways.clear();
       // ninguém fica dentro da sebe nova
-      for (const q of [...d.players, ...(d.thiago ? [d.thiago] : [])]) if (q?.pos) resolveBody(this.w.arena, q.pos, 0.5);
+      for (const q of [...d.players, ...(d.thiago ? [d.thiago] : []), ...d.copias]) if (q?.pos) resolveBody(this.w.arena, q.pos, 0.5);
       this.w.audio.play('creak', { volume: 0.55, pitch: 0.55 });
       return;
     }
@@ -683,20 +808,32 @@ export class LabirintoAct {
     this.far.set(p, 0);
     this.pulls++;
     if (this.tasks) this.tasks.fail('sb_lab_junto');
+    const n = (this.losses.get(p) || 0) + 1;
+    this.losses.set(p, n);
+    // a 3ª vez: ninguém puxa. Cai onde está (no coop o parceiro ainda chega para levantar: pve/coopRescue.js)
+    if (n >= LAB.losses) {
+      this.losses.set(p, 0); // quem voltar à vida recomeça a conta
+      p.health = 0;
+      p.knockOut();
+      this.d.hud.callout(tb('PERDIDO NO LABIRINTO'), '#ff4a3a'); // depois da queda: é este aviso que fica na tela
+      return;
+    }
     const back = (C.yaw || 0) + Math.PI;
     const to = new THREE.Vector3(C.pos.x + Math.sin(back) * 1.6, 0, C.pos.z + Math.cos(back) * 1.6);
     resolveBody(this.w.arena, to, 0.5);
     p.pos.copy(to);
     p.vel?.set(0, 0, 0);
     p.health = Math.max(1, p.health - p.maxHealth * LAB.pullCost);
-    this.d.hud.callout(tb('PUXADO DE VOLTA'), '#ffffff');
+    this.d.hud.callout(`${tb('PUXADO DE VOLTA')} · ${n}/${LAB.losses}`, n === LAB.losses - 1 ? '#ff8a6a' : '#ffffff');
+    if (n === LAB.losses - 1) { this.d.hint(tb('Mais uma vez longe do Símbolo e você não volta')); this.d.hintT = 5; }
     this.w.audio.play('teleport', { volume: 0.6, pitch: 0.7 });
   }
 
   reachCave() {
     if (this.ended) return;
     this.ended = true;
-    this.trail.visible = false;
+    this.hideMarks();
+    for (const z of this.d.copias) if (z.alive && z.state !== 'die') z.setState('leave'); // a névoa os leva
     if (this.tasks) {
       this.tasks.complete('sb_lab_atravessar');
       if (!this.pulls) this.tasks.complete('sb_lab_junto');
@@ -712,6 +849,7 @@ export class LabirintoAct {
     this.trail.geometry.dispose();
     this.trail.material.map?.dispose();
     this.trail.material.dispose();
+    for (const D of this.decoys) { this.w.scene.remove(D.m); D.m.material.dispose(); }
     this.white.remove();
     this.fear.remove();
     if (this.d.thiagoGuide) this.d.thiagoGuide = null;

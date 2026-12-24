@@ -327,7 +327,7 @@ export class HUD {
         const extra = b.shots !== undefined ? `${b.shots} tiro(s) amaldiçoado(s)`
           : b.mult ? `${b.mult > 1 ? '+' : '−'}${Math.round(Math.abs(b.mult - 1) * 100)}% dano${b.type === 'mist' ? ' · esquiva melhor' : ''}`
           : b.rangeBonus ? 'mais alcance · sangramento' : b.noRegen ? 'sem regenerar sanidade' : '';
-        return [tHud(b.name), tHud(extra), Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : tHud('até o fim do round')].filter(Boolean).join(' — ');
+        return [tHud(b.name), tHud(extra), Number.isFinite(b.time) ? b.time.toFixed(1) + 's' : match.isDungeon ? '' : tHud('até o fim do round')].filter(Boolean).join(' — ');
       }).join(' | ');
       e.msg.textContent = f.message ? f.message.text : '';
     });
