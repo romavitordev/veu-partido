@@ -514,7 +514,7 @@ function face(paintExtras, o) {
     baseSkin(g, o.skin);
     if (o.before) o.before(g);
     for (const s of o.noEyes ? [] : [-1, 1]) {
-      const eo = { ...o.eye, iris: (s > 0 ? o.eye.irisL : o.eye.irisR) || o.eye.iris };
+      const eo = { ...o.eye, iris: (s > 0 && o.eye.irisL) || o.eye.iris, irisLight: (s < 0 && o.eye.irisLightR) || o.eye.irisLight };
       eye(g, CX + s * (o.eyeGap ?? 32), EYE_Y, s, eo);
       brow(g, CX + s * ((o.eyeGap ?? 32) - 10), EYE_Y - 20, s, o.brow || {});
     }
@@ -2257,6 +2257,48 @@ export const MATERIAL_TEXTURES = {
   // ---------------- O KENAN VELHO (Santo Berço, a cela da Caverna Central — a miniatura e a HQ Parte 2): ~65 anos, pele
   // pálida de quem não vê o sol, olhos castanhos cansados e arregalados, olheiras fundas e rugas
   // KENAN aos 29 (Equipe Kelvin): olhar calmo e pesado, sobrancelha grossa, a marca fina na têmpora e o cavanhaque
+  // ---------------- O SEGREDO NA FLORESTA (florestaProps.js): a Mariana da Equipe Kelvin e o trio mais novo da Equipe E
+  face_mariana: face((g) => {
+    g.lineCap = 'round';
+    for (const s of [-1, 1]) { // as maçãs do rosto marcadas e a olheira de quem não dorme em missão
+      g.strokeStyle = 'rgba(52,26,20,0.3)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(CX + s * 58, NOSE_Y - 8); g.quadraticCurveTo(CX + s * 46, NOSE_Y + 12, CX + s * 34, NOSE_Y + 18); g.stroke();
+    }
+  }, {
+    skin: '#84563f',
+    eye: { iris: '#2c1a12', irisLight: '#5a3a26', tilt: 0.1, lashes: true, lid: 3.8, h: 7 },
+    brow: { angry: 6, thick: 4.6, color: '#1a1212' },
+    mouth: { mouthW: 15, smile: -1, lip: 'rgba(92,34,36,0.7)', lipLine: '#33151a' },
+  }),
+  face_arthur_osnf: face((g) => {
+    g.strokeStyle = 'rgba(96,52,40,0.28)'; g.lineWidth = 1.6; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 50, 113); g.lineTo(CX + s * 57, 117); g.stroke(); }
+  }, {
+    skin: '#c79f84',
+    eye: { iris: '#4a2e1c', irisL: '#2f8a86', irisLight: '#6fb0a4', irisLightR: '#7a5034', tilt: 0.03 },
+    brow: { angry: 3, thick: 6, color: '#3a2a21' },
+    mouth: { mouthW: 14, smile: 1 },
+    after: (g) => beardPaint(g, '#453329', { mustache: '#4d3a2e' }),
+  }),
+  face_joui_osnf: face(null, {
+    skin: '#dfb798',
+    eye: { iris: '#2a1a14', irisLight: '#5a3a2c', tilt: 0.12, h: 7 },
+    brow: { angry: 1.5, thick: 4.2, color: '#1b191d' },
+    mouth: { mouthW: 12, smile: 1.5 },
+  }),
+  face_cesar_osnf: face((g) => {
+    for (const s of [-1, 1]) { // as olheiras fundas de quem vira a noite no computador
+      const r = g.createRadialGradient(CX + s * 32, EYE_Y + 13, 3, CX + s * 32, EYE_Y + 13, 26);
+      r.addColorStop(0, 'rgba(86,48,58,0.5)'); r.addColorStop(1, 'rgba(86,48,58,0)');
+      g.fillStyle = r; g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 14, 24, 13, 0, 0, Math.PI * 2); g.fill();
+    }
+    stubble(g, 'rgba(30,24,24,0.26)', 1300, { y0: 144, y1: 220, w: 74 });
+  }, {
+    skin: '#d2a88c',
+    eye: { iris: '#231713', irisLight: '#4a3228', tilt: -0.05, bags: true, h: 7 },
+    brow: { angry: -2, thick: 4.4, color: '#1d1a1c' },
+    mouth: { mouthW: 13, smile: -1.5 },
+  }),
   face_kenan_jovem: face((g) => {
     g.lineCap = 'round';
     for (const s of [-1, 1]) {

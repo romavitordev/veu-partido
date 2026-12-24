@@ -178,6 +178,23 @@ class Corpo(LizBody):
                 self.corta(self.part('arm' + side), lambda c: at(ate).z + 0.02 * H < c.z < at(de).z - 0.02 * H)
         return o
 
+    def braco(self, side, r, ate=0.97, junta=0.046, nome='pele'):
+        """BRAÇO NU: trapézio, ombro e braço numa peça só, em ANÉIS alinhados (a pele de barro da manga serrilhava no cotovelo dobrado).
+        r = (ombro, meio do braço, cotovelo, punho)"""
+        H, sk = self.H, self.sk
+        sx = 1 if side == 'L' else -1
+        s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
+        at = lambda t: s.lerp(e, t * 2) if t <= 0.5 else e.lerp(h, t * 2 - 1)
+        rr = lambda t: lk(t, [(0.0, r[0]), (0.22, r[1]), (0.38, (r[1] + r[2]) / 2), (0.5, r[2]), (0.62, r[2] * 1.03), (1.0, r[3])]) * H
+        ts = [0.16 + (ate - 0.16) * i / 12 for i in range(13)]
+        P0 = [Vector((sx * 0.06 * H, 0.004 * H, s.z + 0.014 * H)), Vector((s.x - sx * 0.036 * H, 0, s.z - 0.05 * H))] + [at(t) for t in ts]
+        R0 = [junta * H, r[0] * H * 0.97] + [rr(t) for t in ts]
+        n = 44
+        pts = [catmull(P0, i / n) for i in range(n + 1)]
+        rs = [lk(i / n * (len(R0) - 1), list(enumerate(R0))) for i in range(n + 1)]
+        self.corta(self.part('arm' + side), lambda c: c.z > at(ate).z + 0.02 * H)
+        return self.b.add(nome + side, rod(pts, rs, 20), self.m['skin'], region='body', subdiv=0, weight_fn=lambda p, k='arm' + side: auto_weights(sk, p, k))
+
     # ------------------------------------------------------------ CALÇA: quadril e uma perna de cada lado
     def calca(self, cor, r=(0.1, 0.098, 0.088, 0.078), quadril=(0.19, 0.14, 0.115), barra=0.8, dobras=1.0, embola=1.0, mat='pano', target=2600, abre=0.012, joelho=None):
         """r = raios (alto da coxa, meio da coxa, joelho, barra); barra: 0 = joelho, 1 = tornozelo"""
@@ -487,6 +504,51 @@ class Corpo(LizBody):
         else:
             self.pinta(o, cor, forte)
         return o
+
+    def barba(self, cor, comp=0.03, vol=0.012, lat=92, bigode=None, tons=None, nome='barba', r=0.0125, passo=7, topo=None, ponta=0.0):
+        """BARBA de mechas curtas que seguem a mandíbula: uma base rente e três fileiras penteadas para baixo.
+        comp = o quanto cai do queixo (H); lat = até que azimute sobe a costeleta; tons(a) = cor por mecha; ponta = afina no meio"""
+        topo = topo or (lambda a: lk(a, [(0, -34), (15, -33), (23, -24), (42, -17), (64, -9), (84, 2), (100, 14)]))
+        baixo = lambda a: lk(a, [(0, -60), (40, -56), (70, -44), (100, -22)])
+        g = []
+        for i in range(7):
+            v = i / 6
+            g.append([self.on(a, topo(abs(a)) + (baixo(abs(a)) - topo(abs(a))) * v, 0.003 + vol * math.sin(math.pi * min(1, 0.12 + v * 0.8))) for a in range(-lat, lat + 1, 6)])
+        o = self.b.add(nome + 'Base', shell_grid(g, 0.004 * self.H), self.m['pelo'], region='head', subdiv=1)
+        self.pinta(o, cor, 0.6, 0.12)
+        fios, cores = [], []
+        for v0, k in ((0.02, 0.45), (0.3, 0.7), (0.62, 1.0)):
+            a = -lat
+            while a <= lat:
+                q = a + random.uniform(-2, 2)
+                t, b_ = topo(abs(q)), baixo(abs(q))
+                e0, e1 = t + (b_ - t) * v0, t + (b_ - t) * min(1, v0 + 0.36)
+                fr = max(0.0, math.cos(q * D2R))
+                p0, p1 = self.on(q, e0, 0.006), self.on(q * 0.985, e1, 0.008 + vol)
+                fim = p1 - UP * (0.012 + comp * k * (0.25 + 0.75 * fr) + ponta * k * max(0.0, 1 - abs(q) / 32)) * self.H * random.uniform(0.7, 1.15) + Vector((-math.sin(q * D2R) * 0.012 * self.H * k * (1 + ponta * 14), 0, 0))
+                part = self.lock([p0, p1, fim], r * random.uniform(0.85, 1.15), 5, 0.6, r0=0.55, m=6, tip=0.1)
+                fios.append(part); cores.extend([tons(q) if tons else cor] * len(part[0]))
+                a += passo
+        if bigode:
+            for q in (1, -1):
+                for e0, a1, e1, w in ((-18.5, 24, -31, 0.0105), (-21, 27, -38, 0.0105), (-23.5, 17, -28, 0.009)):
+                    part = self.lock([self.on(q * 1.5, e0, 0.011), self.on(q * a1 * 0.5, e0 - 1.5, 0.016), self.on(q * a1 * 0.9, (e0 + e1) / 2 - 1, 0.013), self.on(q * a1, e1, 0.009)], w, 6, 0.6, r0=0.8, m=8, tip=0.15)
+                    fios.append(part); cores.extend([bigode] * len(part[0]))
+        o = self.b.add(nome, merge(*fios), self.m['pelo'], region='head', subdiv=0)
+        self.pinta(o, cor, 0.8, 0.1)
+        ca = o.data.color_attributes['Col'].data
+        if len(ca) == len(cores):  # a cor de cada mecha
+            c0 = lin(cor)
+            for i, c in enumerate(cores):
+                c1 = lin(c)
+                ca[i].color = tuple(ca[i].color[j] * c1[j] / max(c0[j], 1e-4) for j in range(3)) + (1,)
+        return o
+
+    def decote(self, abre, z0=0.42, z1=0.6, off=0.0025, objs=None):
+        """a pele do peito no V da gola: placa com o MATERIAL de pele (pintada na roupa ela fica alaranjada). abre(z) = meia abertura (rad)"""
+        T = objs or arvores(self.shirt)
+        g = [[self.sup(T, u / 5 * abre(z), z, off) for u in range(-5, 6)] for z in [z1 + (z0 - z1) * i / 10 for i in range(11)]]
+        self.b.add('decote', shell_grid(g, 0.003 * self.H), self.m['skin'], region='body', subdiv=0, weight_fn=self.WC)
 
     def calota(self, low, cor, vol=0.03):
         self.cap(low, self.m['pelo'], vol)

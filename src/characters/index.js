@@ -83,6 +83,10 @@ import marban from './marban.js';
 import aed from './aed.js';
 import thiago from './thiago.js';
 import kenanThomas from './kenan_thomas.js';
+import mariana from './mariana.js';
+import arthurOsnf from './arthur_osnf.js';
+import jouiOsnf from './joui_osnf.js';
+import cesarOsnf from './cesar_osnf.js';
 import liz from './liz.js';
 import lizIniciacao from './liz_iniciacao.js';
 import lizDesconjuracao from './liz_desconjuracao.js';
@@ -103,7 +107,7 @@ import { kenanVelhoVersao, portadorTronoVersao, juanPortador, deusMorteReliquia,
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, liz, lizIniciacao, lizDesconjuracao, kenanThomas, kenanVelhoVersao, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
@@ -131,6 +135,9 @@ export const ROSTER = [
 // selectableForms.js). A ordem é a do
 // ciclo: no Henri, RB → Juan → Henri; LB volta pelo outro lado. Cada versão também tem o próprio cartão na grade.
 export const VERSION_GROUPS = [
+  ['arthur_osnf', 'arthur'], // O Segredo na Floresta → Desconjuração, na ordem da história (como a Liz): dois kits
+  ['joui_osnf', 'joui'],
+  ['cesar_osnf', 'kaiser'],
   ['kenan_thomas', 'kenan_velho'], // Kenan (a Equipe Kelvin) ⇄ O Prisioneiro da cela branca (skins: o mesmo kit)
   ['o_diabo', 'diabo'], // O Diabo ⇄ Portador do Trono (skins: o mesmo kit)
   ['juan', 'juan_odio'], // Henri → Juan (Portador)
@@ -147,7 +154,7 @@ export const VERSION_GROUPS = [
   ['aed', 'aed_assombracao'], // Aed · Cathal · Tadg → a Assombração de Aed (só o Aed se transforma)
   ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
   ['marban', 'marban_tuatha'],
-  ['liz', 'liz_iniciacao', 'liz_desconjuracao'], // Liz (Santo Berço) → Iniciação → Desconjuração: três fases, três kits
+  ['liz_iniciacao', 'liz', 'liz_desconjuracao'], // Liz de Iniciação → O Segredo na Floresta → Desconjuração, na ordem da história (dono, 2026-12-24): três fases, três kits
   ['calisto', 'calisto_enigma'], // Calisto (SDOL, 22 anos) → Calisto, o Obcecado (Enigma do Medo, 47 anos) // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
 ];
 

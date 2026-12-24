@@ -1,352 +1,126 @@
 """
-ARTHUR CERVERO (Calamidade) — public/models/arthur.glb. Refeito com a técnica atual (sculpt_lib: roupa a partir do corpo,
-metaballs, relevo, peças coladas na superfície por raio), a partir da ARTE OFICIAL "Miniatura do Arthur em Calamidade"
-(wiki "Arthur Cervero") e do texto da wiki. 1,65 m, baixo e forte. Possui SÓ o braço DIREITO.
-
-Referência (de cima a baixo):
-  - cabelo castanho na altura dos ombros, MEIO-PRESO num rabinho atrás, com as mechas BRANCAS largas do lado direito
-    dele (Afinidade com Sangue); barba cheia grisalha com o bigode castanho; a cicatriz diagonal e os olhos de cores
-    diferentes (textura face_abutre); brincos na orelha esquerda;
-  - camisa social clara, gola aberta, a manga direita dobrada até o cotovelo; do lado esquerdo a manga VAZIA dobrada e
-    presa (nenhuma animação a move);
-  - COLETE PRETO fechado por uma fileira de botões, bolsos com aba no peito e na barriga, o brasão dos Gaudérios Abutres
-    (escudo com asas) do lado ESQUERDO (+x); a ALÇA da capa de guitarra cruzando o peito do quadril direito ao ombro
-    esquerdo; a Marca do Guaxinim tatuada na mão direita (textura hand_abutre);
-  - calça preta com bolsos grandes e amarrações nas coxas; tênis de cano alto com o cadarço e o solado claros.
-A capa de guitarra, a sniper, a Arma de Sangue e os olhos do Rebirth continuam em código (models/props.js).
-  node tools/blender/build.mjs arthur   → public/models/arthur.glb (+ tools/blender/fonte/arthur.blend)
+ARTHUR CERVERO (Calamidade) — public/models/arthur.glb (1,65 m, baixo e forte; só tem o braço DIREITO)
+REFEITO pelas miniaturas de Calamidade da wiki (a de pé e a em combate), sobre corpo_lib.py. O que elas mostram:
+  · cabelo castanho penteado para TRÁS e preso num rabinho, comprido na nuca, com as mechas BRANCAS largas;
+  · barba cheia GRISALHA com o bigode castanho; a cicatriz e os olhos de cores diferentes (textura face_abutre);
+  · camisa creme de gola aberta, as duas pontas da fralda saindo por baixo do colete; manga direita dobrada no cotovelo;
+    a esquerda VAZIA, comprida, com o punho murcho;
+  · COLETE preto de botões com os bolsos, o brasão dos Gaudérios Abutres no lado esquerdo e a alça da capa em diagonal;
+  · calça cinza larga com as correias, embolada em COTURNOS pretos de cadarço.
+A capa de guitarra, a sniper, a Arma de Sangue e os olhos do Rebirth são de código (models/props.js).
 """
-import sys, os, math, random
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from lib import *
-from sculpt_lib import Sculpt, ridge, n3, rod, outward, relief, clothe
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from corpo_lib import *
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'arthur.glb'
 random.seed(2207)
+PELE, CREME, CREME_D, COL, COL_L, CAL, PRETO, ACO = '#c09a80', '#d8d1b0', '#a89f7c', '#2f2f35', '#4a4a52', '#4b4b50', '#232327', '#9a9aa0'
 
-b = Builder(width=1.0, bulk=1.06, height=0.93)  # 1,65 m (mais baixo e forte)
-sk = b.sk
-H = sk.h
-hz = sk['hips'].z
-top = 1.55 * H
+PERFIL = [(-0.06, 0.182, 0.138), (0.03, 0.176, 0.136), (0.13, 0.174, 0.134), (0.27, 0.186, 0.138), (0.39, 0.2, 0.144), (0.47, 0.196, 0.136), (0.555, 0.146, 0.11), (0.6, 0.094, 0.086), (0.62, 0.082, 0.077)]
+C = Corpo('abutre', (1.0, 1.06, 0.93), PELE, CREME, PERFIL, arm_r=(0.06, 0.053, 0.045), leg_r=(0.09, 0.072, 0.056), head_r=(0.136, 0.147, 0.157), peito=0.012, bracos=('R',),
+          mats=lambda: {'mao': material('hand_abutre', '#ffffff', 0.8)}, maos={'R': 'mao'})
+b, sk, H, hz, hc, m = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m
+P = C.P
+# a gola aberta: a pele do peito aparece no V
+C.decote(lambda z: max(0.02, (z - 0.43) * 3.6))
 
-skin = material('skin_abutre', '#c09a80', 0.8)
-shirt = material('shirt_cream', '#e2dcbc', 0.85)
-vest = material('vest', '#1e1e21', 0.8)
-pants = material('pants_abutre', '#26272b', 0.9)
-shoes = material('boots_abutre', '#18181a', 0.7)
-solem = material('sneaker_sole', '#d8d6d0', 0.7)
-lace = material('sneaker_lace', '#bcbab4', 0.8)
-button = material('buttons', '#8a8a90', 0.4, metal=0.6)
-crest_m = material('crest_abutres', '#8c8a86', 0.5, metal=0.3)
-strapm = material('case_strap', '#141416', 0.7)
-beltm = material('belt_abutre', '#241c16', 0.7)
-hairm = material('hair_brown', '#3e3028', 0.6)
-gray = material('hair_gray', '#d2cec6', 0.6)
-beard = material('beard_gray', '#6a635c', 0.85)
-stache = material('mustache', '#4a3626', 0.8)
-tie_m = material('hair_tie', '#141414', 0.6)
-metal = material('earring', '#c8c8cc', 0.3, metal=0.9)
-M = {
-    'skin': skin,
-    'face': material('face_abutre', '#ffffff', 0.8),
-    'torso': shirt,
-    'arm': shirt,
-    'handR': material('hand_abutre', '#ffffff', 0.8),  # a Marca do Guaxinim tatuada (textura)
-    'hand': skin,
-    'legs': pants,
-    'feet': shoes,
-}
-PREVIEW = {'face_abutre': '#c09a80', 'hand_abutre': '#c09a80'}
-for m in bpy.data.materials:
-    for k, c in PREVIEW.items():
-        if m.name.endswith(k):
-            m['preview'] = c
-
-TP = [(-0.12, 0.17), (0.0, 0.17), (0.18, 0.168), (0.38, 0.214), (0.5, 0.224), (0.6, 0.12), (0.66, 0.07)]
-hc = b.body(M, TP, arms=('R',), feet='bare')
-
-
-def part(name):
-    return next(o for o in b.parts if o.name == name)
-
-
-def W(reg):
-    return lambda p: auto_weights(sk, p, reg)
-
-
-HEAD = lambda p: {'hd': 1.0}
-_bvh = {}
-
-
-def bvh(name):
-    if name not in _bvh:
-        o = part(name)
-        dg = bpy.context.evaluated_depsgraph_get()
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-        me.transform(o.matrix_world)
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        _bvh[name] = BVHTree.FromBMesh(bm)
-        bm.free()
-        bpy.data.meshes.remove(me)
-    return _bvh[name]
-
-
-def surf(name, origin, direction, off=0.0):
-    hit = bvh(name).ray_cast(Vector(origin), Vector(direction).normalized())
-    return None if hit[0] is None else hit[0] + hit[1] * off
-
-
-def front(name, x, z, off=0.0, back=False):
-    s = 1 if back else -1
-    return surf(name, Vector((x, s * 0.6 * H, z)), Vector((0, -s, 0)), off)
-
-
-def around(name, z, off, n=40):
-    pts = []
-    for i in range(n + 1):
-        a = i / n * TAU
-        d = Vector((math.sin(a), -math.cos(a), 0))
-        q = surf(name, Vector((0, 0, z)) + d * 0.6 * H, -d, off)
-        if q:
-            pts.append(q)
-    return pts
-
-
-def limb_ring(name, c, ax, off, n=24):
-    ax = ax.normalized()
-    u = ax.orthogonal().normalized()
-    v = ax.cross(u)
-    out = []
-    for k in range(n + 1):
-        a = k / n * TAU
-        d = u * math.cos(a) + v * math.sin(a)
-        q = surf(name, c + d * 0.4 * H, -d, off)
-        out.append(q if q else c + d * 0.08 * H)
-    return out
-
-
-tor = part('torso')
-relief(tor, lambda p: 0.004 * H * (ridge(p.z / H * 16 + n3(p, 8) * 1.4, 2) - 0.4))
-
-# ================================================================ a calça sobe até o cinto (nada de camisa aparecendo entre o colete e a calça)
-b.add('pantsHip', clothe(tor, lambda p: p.z < hz + 0.04 * H, 0.012 * H, cuts=1), pants, region='body', weight_fn=W('torso'), subdiv=0)
-
-# ================================================================ o COLETE PRETO, fechado na frente, da cintura ao peito; a gola da camisa
-# aparece num V estreito em cima; as cavas ficam abertas (a manga da camisa sai por elas)
-def in_vest(p):
-    if not (hz - 0.02 * H < p.z < top - 0.02 * H):
-        return False
-    if p.x < -0.16 * H and p.z > hz + 0.4 * H and abs(p.y) < 0.1 * H:
-        return False  # a cava do lado DIREITO (-x); do esquerdo não tem braço: o colete fecha
-    return True
-
-
-vest_o = b.add('vest', clothe(tor, in_vest, 0.02 * H, cuts=1), vest, region='body', weight_fn=W('torso'), subdiv=0)
-relief(vest_o, lambda p: 0.004 * H * (ridge(p.z / H * 10 + n3(p, 6), 2) - 0.4))
-bts = [front('vest', 0.0, hz + (0.04 + 0.085 * i) * H, 0.004 * H) for i in range(5)]
-b.add('vestButtons', merge(*[ellipsoid(tuple(q), (0.01 * H, 0.006 * H, 0.01 * H), 6, 4) for q in bts if q]), button, region='body', weight_fn=W('torso'), subdiv=0)
-pk = []
-for s in (1, -1):
-    for z, w, h_ in ((hz + 0.34 * H, 0.075, 0.06), (hz + 0.1 * H, 0.085, 0.07)):
-        c = front('vest', s * 0.1 * H, z, 0.006 * H)
-        if c:
-            pk.append(box(tuple(c), (w * H, 0.008 * H, h_ * H), bevel=0.003))
-            pk.append(box(tuple(c + Vector((0, -0.005 * H, h_ * 0.45 * H))), ((w + 0.006) * H, 0.01 * H, 0.02 * H), bevel=0.003))
-b.add('vestPockets', merge(*pk), vest, region='body', weight_fn=W('torso'), subdiv=0)
-# o BRASÃO dos Gaudérios Abutres no lado esquerdo: o escudo e as duas asas abertas
-cr = front('vest', 0.1 * H, hz + 0.43 * H, 0.012 * H)
-if cr:
-    parts_ = [ellipsoid(tuple(cr), (0.02 * H, 0.006 * H, 0.025 * H), 8, 6)]
-    for s in (1, -1):
-        for k in range(3):
-            parts_.append(ellipsoid(tuple(cr + Vector((s * (0.025 + k * 0.012) * H, 0.002 * H, (0.008 - k * 0.006) * H))), (0.012 * H, 0.004 * H, (0.016 - k * 0.003) * H), 6, 4))
-    b.add('crest', merge(*parts_), crest_m, region='body', weight_fn=W('torso'), subdiv=0)
-# a gola aberta da camisa, as pontas deitadas sobre o colete
-for s in (1, -1):
-    pts = [front('vest', s * (0.025 + 0.055 * t) * H, top + 0.03 * H - 0.11 * H * t, 0.012 * H) or front('torso', s * (0.025 + 0.055 * t) * H, top + 0.03 * H - 0.11 * H * t, 0.02 * H) for t in (0.0, 0.35, 0.7, 1.0)]
-    pts = [q for q in pts if q]
-    if len(pts) > 2:
-        b.add(f'collar{s}', rod(pts, [0.026 * H, 0.032 * H, 0.026 * H, 0.006 * H][:len(pts)], 6, flat=(outward((0, 0)), 0.22)), shirt, region='body', weight_fn=W('torso'), subdiv=0)
-
-# ================================================================ o braço DIREITO: manga dobrada até o cotovelo, o antebraço de fora
-armR = part('armR')
-sR, eR, hR = sk['sR'], sk['eR'], sk['handR']
-b.add('forearmR', clothe(armR, lambda p: p.z < eR.z - 0.03 * H, 0.003 * H, cuts=1), skin, region='body', weight_fn=W('eR'), subdiv=0)
-b.add('rolledSleeve', rod(limb_ring('armR', eR + (hR - eR).normalized() * 0.02 * H, hR - eR, 0.016 * H), 0.022 * H, 6, caps=False), shirt, region='body', weight_fn=W('armR'), subdiv=0)
-
-# ================================================================ o lado ESQUERDO: o ombro e a manga VAZIA dobrada e presa junto ao corpo
-sL = sk['sL']
-Sl = Sculpt()
-Sl.ell(Vector((sL.x - 0.015 * H, 0, sL.z - 0.02 * H)), (0.07 * H, 0.075 * H, 0.068 * H))
-Sl.chain([Vector((sL.x, -0.01 * H, sL.z - 0.06 * H)), Vector((sL.x + 0.012 * H, -0.025 * H, sL.z - 0.22 * H)), Vector((sL.x + 0.008 * H, -0.04 * H, sL.z - 0.34 * H))],
-         [0.042 * H, 0.03 * H, 0.028 * H], step=0.45)
-b.add('emptySleeve', Sl.mesh(res=0.006, smooth=2, disp=lambda p: 0.004 * H * (ridge(p.z / H * 30 + n3(p, 10), 2) - 0.4), target=1200), shirt, region='body', weight_fn=W('torso'), subdiv=0)
-
-# ================================================================ a ALÇA da capa de guitarra: do quadril direito, cruzando o peito, por cima do ombro esquerdo
-st = [front('vest', (-0.16 + 0.26 * t) * H, hz + (0.06 + 0.52 * t) * H, 0.014 * H) for t in [k / 12 for k in range(13)]]
-st = [q for q in st if q]
-ov = surf('emptySleeve', Vector((sL.x - 0.03 * H, 0.0, top + 0.5 * H)), Vector((0, 0, -1)), 0.012 * H) or surf('torso', Vector((0.12 * H, 0.0, top + 0.5 * H)), Vector((0, 0, -1)), 0.02 * H)
-if ov:
-    st.append(ov)
-bk = front('vest', 0.08 * H, hz + 0.45 * H, 0.014 * H, back=True)
-if bk:
-    st.append(bk)
-b.add('caseStrap', rod(st, 0.018 * H, 6, flat=(outward((0, 0)), 0.3)), strapm, region='body', weight_fn=W('torso'), subdiv=0)
-bq = front('vest', -0.06 * H, hz + 0.24 * H, 0.03 * H)
-if bq:
-    b.add('strapBuckle', box(tuple(bq), (0.034 * H, 0.008 * H, 0.024 * H), bevel=0.002), button, region='body', weight_fn=W('torso'), subdiv=0)
-
-# ================================================================ CALÇA preta: cinto, bolsos grandes, amarrações nas coxas
-bl = around('pantsHip', hz + 0.01 * H, 0.004 * H)
-b.add('belt', rod(bl, 0.02 * H, 6, caps=False, flat=(outward((0, 0)), 0.35)), beltm, region='body', weight_fn=W('torso'), subdiv=0)
+# ================================================================ CALÇA larga com as correias, os COTURNOS
+C.calca(CAL, r=(0.108, 0.113, 0.106, 0.096), quadril=(0.196, 0.152, 0.118), barra=0.5, embola=1.8, dobras=1.35)
+C.calcado(PRETO, '#17171a', cano=0.2, cadarco='#77777c', r_cano=0.068, boca='#1b1b1e', larg=1.08, alto_sola=0.03)
 for side in ('L', 'R'):
     s = 1 if side == 'L' else -1
-    leg = part('leg' + side)
-    l, k, f = sk['l' + side], sk['k' + side], sk['foot' + side]
-    pl = b.add('pants' + side, clothe(leg, lambda p, f=f: p.z > f.z + 0.12 * H, 0.014 * H, cuts=1), pants, region='body', weight_fn=W('leg' + side), subdiv=0)
-    relief(pl, lambda p: 0.006 * H * (ridge(p.z / H * 20 + n3(p, 9) * 1.5, 2) - 0.4))
-    # o bolso lateral grande na coxa: a peça é feita colada na superfície (raios de fora para dentro)
-    cz = l.lerp(k, 0.5).z
-    C = Sculpt()
-    for dz in (-0.05, 0.0, 0.05):
-        for dy in (-0.03, 0.03):
-            q = surf('pants' + side, Vector((s * 0.6 * H, l.y + dy * H, cz + dz * H)), Vector((-s, 0, 0)), 0.006 * H)
-            if q:
-                C.ell(q, (0.022 * H, 0.04 * H, 0.04 * H))
-    if C.els:
-        b.add('cargo' + side, C.mesh(res=0.005, smooth=2, target=600), pants, region='body', weight_fn=W('leg' + side), subdiv=0)
-    for t in (0.25, 0.72):
-        c = l.lerp(k, t)
-        b.add(f'tie{side}{t}', rod(limb_ring('pants' + side, c, k - l, 0.006 * H, 20), 0.01 * H, 5, caps=False), strapm, region='body', weight_fn=W('leg' + side), subdiv=0)
+    T, wf = arvores(C.calcas[side]), (lambda p, g='leg' + side: auto_weights(sk, p, g))
+    l, k = sk['l' + side], sk['k' + side]
+    for j, t in enumerate((0.17, 0.33)):
+        C.anel_osso(f'correia{side}{j}', side, t, 0.004, 0.0105, PRETO, 'leg', objs=T, incl=0.012 * s * (-1) ** j)
+    C.bolsa('cargo' + side, s * 1.45, C.sup(T, s * 1.45, -0.21, 0, (l.x, l.y)), 0.105, 0.12, 0.034, CAL, '#3d3d42', None, wf=lambda p, s_=side: {'l' + s_: 1.0}, cravo=ACO)
+    C.vc('fivC' + side, gira(box((0, 0, 0), (0.026 * H, 0.009 * H, 0.02 * H), bevel=0.002), s * 0.35, C.sup(T, s * 0.35, (l.lerp(k, 0.66).z - hz) / H - 0.01, 0.012, (k.x, k.y))), ACO, 'metal', wf)
 
-# ================================================================ TÊNIS de cano alto pretos, cadarço claro na frente, solado branco
-for side in ('L', 'R'):
-    s = 1 if side == 'L' else -1
-    f, k = sk['foot' + side], sk['k' + side]
-    heel = Vector((f.x, f.y + 0.035 * H, f.z + 0.02 * H))
-    toe = Vector((f.x - s * 0.004 * H, f.y - 0.155 * H, f.z + 0.008 * H))
-    U = Sculpt()
-    U.chain([heel, heel.lerp(toe, 0.5) + Vector((0, 0, 0.012 * H)), toe], [0.052 * H, 0.054 * H, 0.046 * H], step=0.45)
-    U.ell(toe + Vector((0, 0.008 * H, 0.01 * H)), (0.048 * H, 0.044 * H, 0.03 * H))
-    U.chain([Vector((f.x, f.y + 0.012 * H, f.z + 0.03 * H)), f.lerp(k, 0.38)], [0.064 * H, 0.06 * H], step=0.45)  # o cano alto
-    b.add('shoe' + side, U.mesh(res=0.006, smooth=2, target=1000), shoes, region='body', weight_fn=W('k' + side), subdiv=0)
-    S = Sculpt()
-    S.chain([heel + Vector((0, 0.008 * H, -0.024 * H)), toe + Vector((0, -0.012 * H, -0.006 * H))], [0.058 * H, 0.052 * H], step=0.35)
-    so = S.mesh(res=0.006, smooth=2, target=500)
-    so = ([(x, y, max(z, f.z - 0.036 * H) if z < f.z - 0.006 * H else min(z, f.z + 0.004 * H)) for x, y, z in so[0]], so[1], so[2])
-    b.add('sole' + side, so, solem, region='body', weight_fn=W('k' + side), subdiv=0)
-    lc = [surf('shoe' + side, Vector((f.x, f.y - 0.5 * H, z)), Vector((0, 1, 0)), 0.003 * H) for z in [f.z + 0.03 * H + (f.lerp(k, 0.36).z - f.z - 0.03 * H) * t for t in [j / 8 for j in range(9)]]]
-    lc = [q for q in lc if q]
-    if len(lc) > 2:
-        b.add('laces' + side, rod(lc, 0.012 * H, 5, caps=False, flat=(lambda p: Vector((0, -1, 0)), 0.3)), lace, region='body', weight_fn=W('k' + side), subdiv=0)
+# ================================================================ CAMISA: manga dobrada, a manga VAZIA, a fralda
+T0 = arvores(C.shirt)
+C.manga('R', CREME, ate=0.5, r=(0.078, 0.082, 0.08, 0.076), dobras=1.35)
+e, h = sk['eR'], sk['handR']
+wr = lambda p: auto_weights(sk, p, 'armR')
+d_ = [[e.lerp(h, t) + D(q / 22 * TAU) * r * H + UP * 0.005 * H * math.sin(q * 0.7) for q in range(23)] for t, r in ((0.0, 0.074), (0.02, 0.083), (0.16, 0.081), (0.2, 0.074), (0.17, 0.064))]
+C.vc('dobraR', shell_grid(d_[::-1], 0.008 * H), CREME, 'pano', wr, sub=1, forte=1.2)
+s, hL = sk['sL'], sk['handL']
+Sl = Clay(0.03).chain([Vector((0.07 * H, 0.004 * H, s.z + 0.01 * H)), Vector((s.x - 0.034 * H, 0, s.z - 0.064 * H)), Vector((s.x + 0.012 * H, 0.004 * H, s.z - 0.16 * H)), Vector((s.x + 0.022 * H, 0.008 * H, s.z - 0.3 * H)), Vector((s.x + 0.02 * H, 0.01 * H, s.z - 0.43 * H)), Vector((s.x + 0.016 * H, 0.012 * H, s.z - 0.5 * H))],
+                     [0.042 * H, 0.074 * H, 0.066 * H, 0.056 * H, 0.05 * H, 0.036 * H])
+wl = lambda p: {'chest': 0.72, 'sL': 0.28} if p.z > s.z - 0.12 * H else {'chest': 0.85, 'sp': 0.15}
+o = b.add('mangaVazia', Sl.mesh(res=0.0075, smooth=2, target=1900, disp=lambda p: 0.0125 * H * (ridge(p.z / H * 13 + math.atan2(p.y, p.x - s.x) * 1.5 + n3(p, 7) * 1.6, 2) - 0.45)), m['pano'], region='body', subdiv=0, weight_fn=wl)
+C.pinta(o, CREME, 1.3)
+c = Vector((s.x + 0.016 * H, 0.012 * H, s.z - 0.505 * H))
+C.vc('punhoV', shell_grid([[c + D(q / 20 * TAU) * r * H * (0.8 + 0.2 * abs(math.sin(q / 20 * TAU))) + UP * z * H for q in range(21)] for z, r in ((0.024, 0.04), (0.018, 0.05), (-0.03, 0.053), (-0.034, 0.046))], 0.007 * H), CREME_D, 'pano', wl)
+for q in (1, -1):  # as pontas da fralda
+    g = [[C.sup(T0, q * (0.04 + 0.95 * i / 9), 0.06 - (0.07 + 0.1 * (1 - abs(i / 9 - 0.45) / 0.55)) * j / 5, 0.02 + 0.03 * j / 5) for i in range(10)] for j in range(6)]
+    C.vc(f'fralda{q}', shell_grid(g if q > 0 else [r[::-1] for r in g], 0.007 * H), CREME, 'pano', C.WS, forte=1.2)
 
-# ================================================================ CABELO castanho até os ombros, MEIO-PRESO num rabinho atrás, com as mechas brancas
-HCv = Vector((hc.x, hc.y, hc.z))
+# ================================================================ COLETE de botões, bolsos, o brasão
+C.coat(0, 0, [(0.05, 0.05), (0.34, 0.05), (0.42, 0.2), (0.52, 0.42), (0.6, 0.6)], m['pano'], m['pano'], lap=0.62, thick=0.012, fim=0.02, mangas=False, folds=1.15)
+C.pinta(C.coat_obj, COL, 1.2)
+for n in ('coatEdge1', 'coatEdge-1', 'coatHem'):
+    C.pinta(C.part(n), COL_L)
+TJ = arvores(C.coat_obj)
+C.vc('carcela', rod([C.sup(TJ, 0.0, z, 0.0) for z in (0.37, 0.3, 0.2, 0.1, 0.03)], 0.021 * H, 6, flat=(lambda p: Vector((0, -1, 0)), 0.28)), COL, 'pano', C.WC)
+C.vc('botoes', merge(*[ellipsoid(tuple(C.sup(TJ, 0, z, 0.009)), (0.0085 * H, 0.005 * H, 0.0085 * H), 9, 6) for z in (0.35, 0.28, 0.21, 0.14, 0.07)]), '#b3aa96', 'metal', C.WC)
+for q in (1, -1):
+    for i, (z, w) in enumerate(((0.33, 0.42), (0.12, 0.5))):
+        g = [[C.sup(TJ, q * 0.62 + (u / 6 - 0.5) * w, z - (0.032 + 0.012 * (1 - abs(u - 3) / 3)) * j / 3, 0.006) for u in range(7)] for j in range(4)]
+        C.vc(f'aba{q}{i}', shell_grid(g, 0.006 * H), COL_L, 'pano', C.WC)
+    for a in (0.36, 1.0):  # a costura da prega
+        C.vc(f'pesp{q}{a}', rod([C.sup(TJ, q * a, z, 0.001) for z in (0.42, 0.3, 0.18, 0.05)], 0.0028 * H, 4), COL_L, 'pano', C.WC)
+c = C.sup(TJ, 0.55, 0.405, 0.007)
+R = Matrix.Rotation(0.55, 3, 'Z')
+asa = []
+for q in (1, -1):
+    for i in range(4):
+        asa.append(rod([c + R @ Vector((q * 0.004 * H, -0.004 * H, 0.004 * H)), c + R @ Vector((q * (0.02 + 0.007 * i) * H, -0.003 * H, (0.016 - 0.009 * i) * H)), c + R @ Vector((q * (0.036 + 0.004 * (2 - abs(i - 1))) * H, 0, (0.012 - 0.015 * i) * H))], [0.0055 * H, 0.0055 * H, 0.0015 * H], 5))
+C.vc('brasao', merge(ellipsoid(tuple(c), (0.0125 * H, 0.006 * H, 0.018 * H), 10, 7), cone(tuple(c - UP * 0.012 * H), tuple(c - UP * 0.034 * H), 0.009 * H, 6), *asa), '#8f8f96', 'metal', C.WC, var=0.15)
+# a GOLA da camisa: em pé na nuca, aberta e deitada por cima do colete
+C.gola('gola', CREME, CREME_D, [(0.6, 0.104, 0.098, 0.03), (0.655, 0.086, 0.086, 0.035), (0.668, 0.092, 0.092, 0.035), (0.64, 0.126, 0.12, 0.06), (0.59, 0.158, 0.15, 0.09)], a0=0.42)
+for q in (1, -1):  # as pontas compridas
+    g = [[C.sup(TJ + T0, q * (0.2 + 0.52 * u), 0.565 - 0.03 * (1 - u) - (0.03 + 0.11 * (1 - u) ** 1.3) * v, 0.014) for u in (0, 0.25, 0.5, 0.75, 1)] for v in (0, 0.33, 0.67, 1)]
+    C.vc(f'ponta{q}', shell_grid(g if q > 0 else [r[::-1] for r in g], 0.008 * H), CREME, 'pano', C.WC, forte=1.1)
+# a ALÇA da capa de guitarra: do ombro esquerdo ao quadril direito, e pelas costas
+C.fita('alca', [P(0.125, 0.03, 0.628), P(0.125, -0.05, 0.612)] + [C.sup(TJ, a, z, 0.013) for a, z in ((0.75, 0.52), (0.45, 0.42), (0.05, 0.31), (-0.42, 0.2), (-0.95, 0.1), (-1.6, 0.06), (-2.4, 0.16), (3.0, 0.34), (2.55, 0.5))] + [P(0.125, 0.06, 0.62)], 0.0185, '#3b3e46', n=60)
+c = C.sup(TJ, 0.24, 0.36, 0.024)
+C.vc('fivela', gira(rod([Vector((x * H, 0, z * H)) for x, z in ((-0.024, -0.016), (0.024, -0.016), (0.024, 0.016), (-0.024, 0.016), (-0.024, -0.016))], 0.0042 * H, 5), 0.24, c), ACO, 'metal', C.WC)
+C.anel_osso('pulseira', 'R', 0.93, 0.05, 0.01, '#3c2c22')
+
+# ================================================================ CABELO: para trás, preso no rabinho, comprido na nuca, as mechas brancas
+C.hair_tools((180, 52))
+CAB, CAB_R, BR, BR_R = '#48382f', '#231b17', '#dcdcde', '#8f8f92'
+low = lambda a: lk(abs(a), [(0, 47), (28, 42), (50, 28), (68, 6), (88, 0), (112, -12), (180, -34)])
+branca = lambda a: 8 < a < 34 or -24 < a < -15
+C.cap(low, m['pelo'], 0.03)
+C.pinta(C.part('hair_cap'), lambda p: BR_R if branca(math.atan2(p.x, -(p.y - hc.y)) / D2R) and p.z > hc.z + 0.05 * H else '#33271f', 1.2)
+no = C.on(180, 50, 0.05)
+F, W = [], []
+for a in range(-84, 85, 7):  # da linha da testa para o rabinho, com volume em cima
+    e0 = low(a) + 1
+    k = 1 - abs(a) / 100
+    p1, p2 = C.on(a * 1.05, e0 + 20, 0.036 + 0.02 * k), C.on(a * 1.25 if abs(a) > 20 else a * 1.8, 74 - abs(a) * 0.32, 0.044 + 0.014 * k)
+    o_ = 0.006 if branca(a) else 0.0
+    (W if branca(a) else F).append(C.lock([C.on(a, e0, 0.008), p1 + (p1 - hc).normalized() * o_ * H, p2 + (p2 - hc).normalized() * o_ * H, C.on(180 - (a * 0.4), 60, 0.044), no], 0.022 * random.uniform(0.85, 1.12), 6, 0.5, r0=0.65, tip=0.3, m=13))
+for k in range(7):  # o rabinho
+    a = 180 + (k - 3) * 9
+    F.append(C.lock([no, no + C.dir(a, 5) * 0.05 * H, no + C.dir(a, -30) * 0.075 * H - UP * 0.02 * H, no + C.dir(a, -60) * 0.085 * H - UP * random.uniform(0.04, 0.08) * H], 0.0165, 6, 0.6, r0=0.9, tip=0.08))
+i = 0
+for a in list(range(74, 181, 12)) + list(range(-180, -73, 12)):  # o comprido, da orelha à nuca até o ombro
+    i += 1
+    F.append(C.mecha(a, -0.25 + random.uniform(-0.04, 0.03), 0.026, onda=0.009, fase=i * 1.7, off=0.024, rx=0.146, ry=0.142, el=10, t0=0.5, da=random.uniform(-6, 6), tip=0.05))
+for q, a, br in ((1, 38, 0), (-1, 34, 0), (1, 24, 1), (-1, 44, 0)):  # os fios soltos na frente
+    (W if br else F).append(C.lock([C.on(q * a, 44, 0.02), C.on(q * (a + 9), 36, 0.034), C.on(q * (a + 17), 16, 0.028), C.on(q * (a + 19), -8, 0.024), C.on(q * (a + 15), -20, 0.03)], 0.0088, 5, 0.6, r0=0.8, tip=0.06))
+C.cabelo(F, CAB, raiz=CAB_R)
+C.cabelo(W, BR, nome='brancas')
+C.vc('elastico', rod([no + (C.on(180, 60, 0.05) - no).normalized().cross(Vector((1, 0, 0))) * 0 + Vector((math.cos(t) * 0.026 * H, 0.008 * H, math.sin(t) * 0.026 * H)) for t in [q / 14 * TAU for q in range(15)]], 0.0062 * H, 6, caps=False), '#17171a', 'couro', region='head')
+
+# ================================================================ BARBA grisalha, o bigode castanho, os brincos
+def tom(a):
+    return ('#a6a6a8', '#c4c4c6', '#8b8b8e')[int(random.random() * 3)] if abs(a) < 62 else ('#6b5a4e', '#8b8b8e')[int(random.random() * 2)]
 
 
-def on_head(a, el, off):
-    """a = ângulo a partir da frente (+ = lado esquerdo dele, +x), el = elevação a partir do equador"""
-    d = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el)))
-    return surf('head', HCv + d * 0.6 * H, -d, off)
-
-
-def white_side(a):
-    """as mechas brancas: a faixa larga do lado DIREITO dele (-x), da frente até o meio da cabeça"""
-    return -1.25 < a < -0.35
-
-
-D = Sculpt()   # castanho
-G = Sculpt()   # branco
-# a calota colada na cabeça
-for i in range(28):
-    for j in range(6):
-        a = (i / 28 - 0.5) * TAU
-        el = 0.25 + 0.6 * j / 5
-        if math.cos(a) > 0.5 and el < 0.78:
-            continue  # testa e rosto
-        q = on_head(a, el, (0.03 if abs(math.sin(a)) > 0.8 and el < 0.5 else 0.008) * H)  # o cabelo solto cobre as orelhas
-        if q:
-            (G if white_side(a) and el > 0.45 else D).ell(q, (0.03 * H, 0.03 * H, 0.026 * H))
-# o NÓ do meio-preso atrás e no alto, e o rabinho caindo pela nuca
-knot = on_head(math.pi, 0.85, 0.035 * H)
-if knot:
-    D.ell(knot, (0.04 * H, 0.036 * H, 0.032 * H))
-    D.chain([knot, knot + Vector((0, 0.035 * H, -0.06 * H)), knot + Vector((0, 0.045 * H, -0.13 * H))], [0.028 * H, 0.022 * H, 0.007 * H], step=0.5)
-    b.add('hairTie', rod([knot + Vector((math.cos(a) * 0.03 * H, 0.012 * H + math.sin(a) * 0.004 * H, math.sin(a) * 0.03 * H)) for a in [k / 12 * TAU for k in range(13)]], 0.006 * H, 4, caps=False),
-          tie_m, region='body', weight_fn=HEAD, subdiv=0)
-# as mechas do alto, puxadas da testa até o nó (as do lado direito brancas)
-for i in range(17):
-    a0 = (i / 16 - 0.5) * 2.2
-    pts = [on_head(a0 * 0.75, 0.97 - 0.1 * abs(a0), 0.018 * H), on_head(a0 * 0.75, 1.3, 0.026 * H)]
-    pts = [q for q in pts if q] + ([knot] if knot else [])
-    if len(pts) > 2:
-        (G if white_side(a0 * 0.75) else D).chain(pts, [0.018 * H, 0.02 * H, 0.014 * H], step=0.5)
-# o resto SOLTO: das laterais e da nuca, caindo até a altura dos ombros
-rnd = random.Random(31)
-for i in range(16):
-    a = (i / 15 - 0.5) * 2 * 2.5  # dos lados (±1,25 rad) passando pela nuca
-    a = math.copysign(1.15 + (abs(a) - 0.0) * 0.4, a) if abs(a) < 0.01 else math.copysign(min(math.pi, 1.15 + abs(a) * 0.8), a)
-    p0 = on_head(a, 0.42, 0.014 * H)
-    if not p0:
-        continue
-    d = Vector((math.sin(a), -math.cos(a), 0)).normalized()
-    ln = rnd.uniform(0.22, 0.28) * H
-    pts = [p0 + Vector((0, 0, 0.03 * H)), p0, p0 + d * 0.025 * H + Vector((0, 0.008 * H, -ln * 0.45)), p0 + d * 0.035 * H + Vector((0, 0.012 * H, -ln * 0.8)), p0 + d * 0.035 * H + Vector((0, 0.015 * H, -ln))]
-    (G if white_side(a) and i % 2 == 0 else D).chain(pts, [0.024 * H, 0.026 * H, 0.024 * H, 0.016 * H, 0.005 * H], step=0.5)
-# uma mecha branca solta na testa (lado direito dele)
-p0 = on_head(-0.35, 0.9, 0.018 * H)
-if p0:
-    G.chain([p0, p0 + Vector((-0.012 * H, -0.022 * H, -0.06 * H)), p0 + Vector((-0.018 * H, -0.026 * H, -0.1 * H))], [0.011 * H, 0.008 * H, 0.003 * H], step=0.5)
-hd_ = lambda p: 0.002 * H * (ridge(p.x / H * 100 + p.z / H * 30 + n3(p, 30), 2) - 0.4)
-b.add('hair', D.mesh(res=0.0045, smooth=2, disp=hd_, target=5000), hairm, region='body', weight_fn=HEAD, subdiv=0)
-b.add('hairStreak', G.mesh(res=0.0045, smooth=2, disp=hd_, target=1800), gray, region='body', weight_fn=HEAD, subdiv=0)
-
-# ================================================================ BARBA cheia grisalha colada no queixo e nas bochechas (a boca livre)
-# (no rosto: olhos em el ≈ +0,18, a boca em ≈ −0,47, o queixo em ≈ −0,75)
-B = Sculpt()
-for i in range(19):
-    a = (i / 18 - 0.5) * 2.7
-    for el in (-0.3, -0.45, -0.6, -0.75):
-        if abs(a) < 0.34 and el > -0.55:
-            continue  # a boca e o bigode
-        if abs(a) < 0.75 and el > -0.42:
-            continue  # as bochechas acima da linha da boca ficam livres
-        q = on_head(a, el, 0.003 * H)
-        if q:
-            B.ell(q, (0.024 * H, 0.024 * H, 0.022 * H))
-# as costeletas subindo até a orelha
-for s in (1, -1):
-    for el in (-0.05, 0.1):
-        q = on_head(s * 1.2, el, 0.003 * H)
-        if q:
-            B.ell(q, (0.02 * H, 0.02 * H, 0.024 * H))
-chin = on_head(0.0, -0.8, 0.014 * H)
-if chin:
-    B.chain([chin, chin + Vector((0, -0.012 * H, -0.05 * H))], [0.03 * H, 0.012 * H], step=0.5)
-b.add('beard', B.mesh(res=0.004, smooth=2, disp=lambda p: 0.002 * H * (ridge(p.x / H * 140 + p.z / H * 40, 2) - 0.4), target=2500), beard, region='body', weight_fn=HEAD, subdiv=0)
-# o BIGODE castanho caindo pelos cantos da boca até a barba
-Mu = Sculpt()
-for s in (1, -1):
-    pts = [on_head(s * a, el, 0.012 * H) for a, el in ((0.03, -0.36), (0.16, -0.38), (0.28, -0.45), (0.31, -0.58))]
-    pts = [q for q in pts if q]
-    if len(pts) > 1:
-        Mu.chain(pts, [0.013 * H, 0.015 * H, 0.011 * H, 0.007 * H][:len(pts)], step=0.45)
-b.add('mustache', Mu.mesh(res=0.0035, smooth=2, target=1000), stache, region='body', weight_fn=HEAD, subdiv=0)
-
-# brincos na orelha esquerda (+x)
-ears = [o for o in b.parts if o.name.startswith('ear')]
-ear = max(ears, key=lambda o: (o.matrix_world @ o.data.vertices[0].co).x) if ears else None
-if ear:
-    ec = ear.matrix_world @ (sum((v.co for v in ear.data.vertices), Vector()) / len(ear.data.vertices))
-    for i in range(2):
-        b.add(f'earring{i}', ellipsoid(tuple(ec + Vector((0.01 * H, (-0.004 + i * 0.012) * H, (-0.03 - i * 0.012) * H))), (0.006 * H, 0.006 * H, 0.006 * H), 6, 4), metal, region='body', weight_fn=HEAD, subdiv=0)
-
-b.export(OUT)
-
-src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonte')
-os.makedirs(src, exist_ok=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, 'arthur.blend'), check_existing=False)
+C.barba('#98989a', comp=0.034, vol=0.014, bigode='#4d3a2f', tons=tom)
+C.vc('brincos', merge(*[ellipsoid(tuple(C.on(92 + k * 5, 2 - k * 9, 0.03)), (0.0065 * H,) * 3, 7, 5) for k in range(3)]), '#c8c8cc', 'metal', region='head')
+C.fim(OUT)

@@ -107,6 +107,7 @@ import { SANTO_BERCO_TYPES } from './santoBercoPowers.js';
 import { CALISTO_TYPES } from './calistoPowers.js';
 import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
 import { KENAN_TYPES } from './kenanPowers.js';
+import { FLORESTA_TYPES, marteloFloresta } from './florestaPowers.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
@@ -5327,6 +5328,7 @@ Object.assign(ABILITY_TYPES, BALU_TYPES); // o Balu: a Fala Imponente vira zona 
 Object.assign(ABILITY_TYPES, CELESTINE_TYPES); // a Celestine: o Código troca os botões (combat/celestinePowers.js)
 Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio (combat/jouiPowers.js)
 Object.assign(ABILITY_TYPES, SANTO_BERCO_TYPES); // Thiago, Minerador, Porteiro e Succ (combat/santoBercoPowers.js)
+Object.assign(ABILITY_TYPES, FLORESTA_TYPES, { marteloFloresta: marteloFloresta(ABILITY_TYPES) }); // a Mariana e o trio da Floresta (combat/florestaPowers.js)
 Object.assign(ABILITY_TYPES, KENAN_TYPES); // o Kenan: cargas, detonador e Recuo Minado (combat/kenanPowers.js)
 Object.assign(ABILITY_TYPES, CARNICAL_TYPES); // o Carniçal: o bote que gruda e morde (combat/carnicalPowers.js)
 Object.assign(ABILITY_TYPES, CALISTO_TYPES); // o Calisto de Enigma do Medo: o ritual Explosão (combat/calistoPowers.js)

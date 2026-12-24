@@ -21,6 +21,16 @@ const BASE = new URL(self.registration.scope).pathname;
 const relPath = (path) => (path.startsWith(BASE) ? path.slice(BASE.length) : path.replace(/^\//, ''));
 const FONTS = 'arena-fontes';
 
+// O CONTEÚDO bate com a impressão? (dono, 2026-12-24: a Dara antiga aparecia depois de refeita.) Logo depois de um lançamento
+// o servidor ainda podia entregar o arquivo antigo, que ficava guardado com a impressão NOVA para sempre. Confere ao baixar e
+// ao abrir do aparelho, e assim quem já tem um arquivo errado se conserta sozinho. Mesma conta do vite.config.js (publicHashes).
+const checked = async (res, h) => {
+  const buf = await res.arrayBuffer();
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-1', buf));
+  const hex = Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12);
+  return hex === h ? new Response(buf, { status: 200, headers: res.headers }) : null;
+};
+
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -74,10 +84,21 @@ self.addEventListener('fetch', (e) => {
   // a chave ignora o ?r= das novas tentativas: o arquivo é o mesmo
   const key = new Request(`${url.origin}${path}?h=${h}`);
   e.respondWith((async () => {
-    const hit = await caches.match(key);
-    if (hit) return hit;
+    const rt = await caches.open(RUNTIME);
+    const hit = await rt.match(key);
+    if (hit) {
+      const ok = await checked(hit, h);
+      if (ok) return ok;
+      await rt.delete(key);
+    }
     const res = await fetch(req);
-    if (res.ok) (await caches.open(RUNTIME)).put(key, res.clone());
-    return res;
+    if (res.status !== 200) return res; // trecho de áudio (206) ou erro: não guarda
+    const good = await checked(res.clone(), h);
+    if (good) { await rt.put(key, good.clone()); return good; }
+    // o servidor ainda entregou o arquivo da versão anterior: pede de novo sem nenhum cache no caminho
+    const again = await fetch(key, { cache: 'reload' }).catch(() => null);
+    const fresh = again && again.status === 200 && await checked(again, h);
+    if (fresh) { await rt.put(key, fresh.clone()); return fresh; }
+    return res; // sem o certo por enquanto: usa este, mas NÃO guarda
   })());
 });

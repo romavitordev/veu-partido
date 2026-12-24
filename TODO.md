@@ -20,6 +20,16 @@
 - [x] (v7.16.0) **A fase "Santo Berço" agora se chama "O Segredo na Floresta"** no cartão, nos menus, nas conquistas e no Sobre. Santo Berço segue
       como nome do LUGAR (a vila, a arena de luta e a equipe).
 
+### Pedidos depois da v7.16.0 (dono, 2026-12-24)
+
+- [x] (feito, ainda não lançado) 🐞 **A Dara antiga aparecia**: o app guardava o modelo velho com a impressão nova quando o servidor ainda entregava o arquivo
+      anterior. O `sw.js` agora confere o conteúdo (SHA-1) ao baixar e ao abrir; quem já tem o errado se conserta sozinho (`tests/sw-cache.test.js`).
+- [x] (feito, ainda não lançado) **Liz de Iniciação é a primeira na seleção**, depois O Segredo na Floresta e Desconjuração.
+- [ ] **Refazer pelas artes oficiais**: Dalmo (está um pouco estranho), Xande, Arthur, Jae, Artemis e Kian.
+- [ ] **Mariana** (Equipe Kelvin) jogável.
+- [ ] **Arthur, Joui e Cesar de O Segredo na Floresta** (mais novos), versões dos lutadores de hoje.
+- [ ] **Especial em equipe da Equipe E** com as aparências novas do Arthur, do Joui e do Cesar.
+
 ### Pedidos de jogo (dono, 2026-12-23, para a v7.16.0)
 
 - [x] (v7.16.0) **Estrangeiro (luta)**: "para cima + X" e "para baixo + X" não funcionam, nem transformado; kit mais fiel ao Estrangeiro do Outro Lado.

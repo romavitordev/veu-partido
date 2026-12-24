@@ -83,6 +83,17 @@ const markRule = (key, per) => ({
 });
 
 export const PASSIVES = {
+  // CESAR (O Segredo na Floresta) — a cada `every` cortes de karambit (strike.cristal), um cristal vermelho para a funda
+  cristais: {
+    onMeleeHit({ attacker: f, strike, dealt, passive: p, world }) {
+      if (!(dealt > 0) || !strike || !strike.cristal || (f.cristais || 0) >= p.max) return;
+      f.cortes = (f.cortes || 0) + 1;
+      if (f.cortes % p.every) return;
+      f.cristais = (f.cristais || 0) + 1;
+      f.abilityLabel = { ...(f.abilityLabel || {}), [p.ability]: `CRISTAL (${f.cristais})` };
+      world.fx.burst(f.chestPos(), { count: 8, color: 0xff3a3a, speed: 1.6, life: 0.4, size: 0.1 });
+    },
+  },
   // KENAN — LONGE DO ESTILHAÇO (PROPOSTA; o técnico em detonação): explosão e fogo doem menos
   blastProof: { damageTakenMod: ({ o, passive }) => (o && o.fire ? passive.mult ?? 0.8 : 1) },
   // DARA — DEDICAÇÃO (cânone: +PE): a sanidade volta mais rápido (Fighter lê `energyRegen` da passiva)

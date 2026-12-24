@@ -83,6 +83,22 @@ const v3 = new THREE.Vector3();
 // recargas que o Ritmo e o kit do Outro Lado não mexem (movimento e sistema, não golpes)
 const NO_PVE_CD = { dash: true, grab: true, switch: true, substitution: true };
 
+// a.piece { show, hide }: troca a peça na mão enquanto a habilidade dura (a katana que o Joui saca, a Magnum do Arthur) e devolve
+// como estava. Vale para qualquer tipo de habilidade.
+function withPiece(f, a, seq) {
+  if (!seq || !a.piece) return seq;
+  const was = [];
+  for (const [names, on] of [[a.piece.hide, false], [a.piece.show, true]]) {
+    for (const n of (names || '').split('+')) if (f.rig.props[n]) { was.push([n, f.rig.props[n].visible]); f.rig.showProp(n, on); }
+  }
+  const back = () => { for (const [n, v] of was.splice(0)) f.rig.showProp(n, v); };
+  return {
+    ...seq,
+    update(dt) { const done = seq.update(dt); if (done) back(); return done; },
+    cancel() { if (seq.cancel) seq.cancel(); back(); },
+  };
+}
+
 export class Fighter {
   constructor(def, index, world, input) {
     this.def = def;
@@ -3428,12 +3444,12 @@ export class Fighter {
       this.lastAbilityId = a.id;
       this.cooldowns[a.id] = a.cooldown;
       this.setState('ability');
-      this.seq = conjureSeq(this, mist, () => impl.start(this, a, this.world));
+      this.seq = conjureSeq(this, mist, () => withPiece(this, a, impl.start(this, a, this.world)));
       return;
     }
     // OUTRO LADO: a habilidade que mira "o adversário" vai no bicho da mira (o dublê, pve/duble.js)
     const dubbed = this.world.specialStandIn ? this.world.specialStandIn(this, 'ability', a) : false;
-    const seq = impl.start(this, a, this.world);
+    const seq = withPiece(this, a, impl.start(this, a, this.world));
     if (!seq) { if (dubbed && this.world.cancelStandIn) this.world.cancelStandIn(); return; } // falhou (ex.: sem posição/alvo válido) — não gasta nada
     this.payCost(cost, blood);
     // a.lifeCost: a habilidade cobra também uma parte da VIDA (fração da vida máxima; nunca mata) — o TRAIÇOEIRO do Remus

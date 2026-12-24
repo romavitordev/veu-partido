@@ -21,11 +21,11 @@ random.seed(1979)  # Aracaju
 PELE, GRAF, GRAF_D, MUSGO, FAIXA, COURO, COURO_D, COBRE, OURO, ACO = '#5a3a2a', '#303136', '#1d1e22', '#36422c', '#9a8d78', '#4a3425', '#2a1d15', '#9c5a34', '#b88a42', '#b4b6ba'
 
 # o TRONCO: (z acima do quadril, meia largura, profundidade da FRENTE, das COSTAS), antes da escala do Builder
-TT = [(-0.16, 0.14, 0.1, 0.1), (-0.05, 0.185, 0.14, 0.125), (0.04, 0.226, 0.212, 0.148), (0.14, 0.243, 0.234, 0.15), (0.24, 0.247, 0.23, 0.152), (0.33, 0.246, 0.205, 0.156),
-      (0.42, 0.25, 0.204, 0.162), (0.5, 0.246, 0.182, 0.164), (0.56, 0.24, 0.152, 0.158), (0.6, 0.212, 0.124, 0.138), (0.64, 0.148, 0.1, 0.114), (0.675, 0.107, 0.087, 0.092), (0.71, 0.094, 0.08, 0.082)]
+TT = [(-0.16, 0.14, 0.1, 0.1), (-0.05, 0.196, 0.165, 0.13), (0.04, 0.244, 0.246, 0.15), (0.14, 0.262, 0.27, 0.154), (0.24, 0.26, 0.254, 0.155), (0.33, 0.25, 0.22, 0.158),
+      (0.42, 0.25, 0.204, 0.162), (0.5, 0.246, 0.182, 0.164), (0.56, 0.24, 0.152, 0.158), (0.6, 0.226, 0.138, 0.15), (0.64, 0.184, 0.122, 0.138), (0.675, 0.143, 0.108, 0.122), (0.71, 0.115, 0.096, 0.106), (0.745, 0.098, 0.084, 0.094)]
 KX, KY = 1.15, 1.2
 C = Corpo('dalmo', (1.17, 1.3, 1.03), PELE, None, [(z, w * KX, (f + k_) / 2 * KY) for z, w, f, k_ in TT], nu=True,
-          arm_r=(0.08, 0.074, 0.06), leg_r=(0.1, 0.085, 0.066), head_r=(0.13, 0.138, 0.146), neck_r=0.078, maos={'L': 'luva', 'R': 'luva'},
+          arm_r=(0.08, 0.074, 0.06), leg_r=(0.1, 0.085, 0.066), head_r=(0.13, 0.138, 0.146), neck_r=0.098, maos={'L': 'luva', 'R': 'luva'},
           mats=lambda: {'luva': material('glove_dalmo', '#33241b', 0.75), 'tronco': material('skin_torso_dalmo', '#ffffff', 0.75), 'pink': material('axolotl_pink', '#ff8ab8', 0.5)})
 b, sk, H, hz, hc, m, P = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m, C.P
 assert abs(b.k_tx - KX) < 0.02 and abs(b.k_ty - KY) < 0.02, (b.k_tx, b.k_ty)
@@ -68,8 +68,8 @@ for i in range(31):
     r = []
     for j in range(73):
         a = j / 72 * TAU
-        z = 0.652 + (barra_c(a) - 0.652) * t
-        g = max(0.0, 1 - abs(math.atan2(math.sin(a), math.cos(a))) / 0.24) * smoothstep(0.55, 0.65, z)  # o botão de cima aberto
+        z = 0.69 + (barra_c(a) - 0.69) * t
+        g = max(0.0, 1 - abs(math.atan2(math.sin(a), math.cos(a))) / 0.24) * smoothstep(0.58, 0.68, z)  # o botão de cima aberto
         z -= 0.05 * g
         pu = math.exp(-((z - 0.02) / 0.05) ** 2)                                      # o pano sobra em cima do cinto
         ex = 0.015 + 0.012 * pu + 0.0045 * math.sin(a * 11 + 2.5 * n3((math.sin(a) * 2, math.cos(a) * 2, z * 5), 1.5)) * (0.35 + pu)
@@ -88,8 +88,8 @@ for q in (1, -1):  # a gola: sobe em volta do pescoço e dobra em duas pontas co
         for j in range(19):
             u = j / 18
             a = q * (math.pi - u * (math.pi - 0.2))
-            comp = 0.05 + 0.115 * smoothstep(0.72, 0.97, u) - 0.05 * smoothstep(0.985, 1.0, u)
-            z = 0.672 - 0.05 * smoothstep(0.6, 1.0, u) - comp * v_
+            comp = 0.045 + 0.075 * smoothstep(0.72, 0.97, u) - 0.05 * smoothstep(0.985, 1.0, u)
+            z = 0.71 - 0.062 * smoothstep(0.6, 1.0, u) - comp * v_
             r.append(tp(a + q * 0.24 * smoothstep(0.7, 1.0, u) * v_, z, 0.022 + 0.012 * math.sin(v_ * math.pi)))
         g.append(r)
     C.vc(f'prop_shirt_gola{q}', shell_grid(g if q < 0 else [r[::-1] for r in g], 0.009 * H), '#35363b', 'pano', C.WC, forte=1.2)
@@ -98,7 +98,7 @@ for side in ('L', 'R'):  # as mangas ficam no Colosso (a camisa aberta da arte)
     C.manga(side, GRAF, ate=0.54, r=(0.1, 0.122, 0.112, 0.108), dobras=1.3, target=2600, ombro=0.04, junta=0.075)
 
 # ================================================================ CARGO verde larga franzida e COTURNO
-C.calca(MUSGO, r=(0.142, 0.136, 0.124, 0.128), quadril=(0.258, 0.208, 0.165), barra=0.5, embola=2.0, dobras=1.35, target=3200)
+C.calca(MUSGO, r=(0.142, 0.136, 0.124, 0.128), quadril=(0.258, 0.208, 0.165), barra=0.36, embola=1.7, dobras=1.35, target=3200)
 for side in ('L', 'R'):
     s = 1 if side == 'L' else -1
     T, wf = arvores(C.calcas[side]), (lambda p, g='leg' + side: auto_weights(sk, p, g))
@@ -159,14 +159,14 @@ def dread(a, t0, el, cai, r, base, abre, tom):
     fios.append(part); tons.extend([tom] * len(part[0]))
 
 
-for n, t0, base in ((40, 0.45, 0.014), (34, 0.24, 0.024), (24, 0.06, 0.034)):
+for n, t0, base in ((50, 0.45, 0.006), (42, 0.24, 0.013), (30, 0.06, 0.02)):
     for k in range(n):
         a = -180 + 360 * (k + random.uniform(-0.3, 0.3)) / n
         d = lado(a)
-        if d < (26 if base < 0.03 else 18):
+        if d < (24 if base < 0.018 else 15):
             continue  # a risca: a testa aparece
-        cai = lk(d, [(0, 0.03), (25, 0.07), (48, 0.13), (80, 0.13), (110, 0.15), (180, 0.14)]) * random.uniform(0.65, 1.15)
-        dread(a, t0, lk(d, [(0, 44), (30, 38), (60, 24), (90, 12), (130, 0), (180, -6)]) + random.uniform(-4, 4), cai, 0.0115 * random.uniform(0.9, 1.15), base, random.uniform(0.0, 0.05), random.uniform(0, 1))
+        cai = lk(d, [(0, 0.05), (25, 0.1), (48, 0.115), (80, 0.075), (110, 0.07), (180, 0.075)]) * random.uniform(0.25, 1.25)
+        dread(a, t0, lk(d, [(0, 44), (30, 38), (60, 24), (90, 12), (130, 0), (180, -6)]) + random.uniform(-4, 4), cai, 0.0094 * random.uniform(0.85, 1.15), base, random.uniform(-0.012, 0.012), random.uniform(0, 1))
 o = b.add('dreads', merge(*fios), m['pelo'], region='head', subdiv=0)
 C.pinta(o, lambda p: lin('#120e10').lerp(lin('#2b2120'), 0.5 + 0.5 * n3(p, 40)), 1.0)
 

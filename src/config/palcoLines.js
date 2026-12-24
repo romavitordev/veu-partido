@@ -68,6 +68,7 @@ export const PALCO_LINES = {
     carnical: ['Uma criatura de Lodo no meu palco! Alguém limpa o chão depois.'],
     thiago: ['Um jornalista no meu palco! Anota aí: o apresentador é LINDO. Fritz, né? Que sobrenome familiar...'],
     kenan_thomas: ['Um homem com uma mochila de EXPLOSIVOS no meu palco! Plateia, as saídas de emergência são... decorativas.'],
+    mariana: ['Uma PERSONAL TRAINER no meu palco! Plateia, encolham a barriga. Eu já encolhi a minha.'],
     liz: ['Uma perita no meu palco! Não procura digital, querida, as minhas estão em TUDO.'],
     minerador: ['Um comediante! Enfim um colega! Plateia, finjam que a da toupeira tem graça.'],
     doutor: ['Tem um médico na plateia? Ah, no PALCO! Doutor, eu tenho uma dor bem aqui... no aplauso.'],

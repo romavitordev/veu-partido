@@ -127,6 +127,14 @@ export function addVictoryClips(CLIPS, k) {
     vic_thiago: pose({ sp: [-0.04, 0.12, 0], hd: [-0.06, -0.2, 0], sR: [-1.1, 0.2, -0.3], eR: [-2.0, 0, 0], sL: [-1.3, 0.2, 0.45], eL: [-0.9, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.06, 0, -0.1] }),
     // Kenan: o detonador erguido na esquerda, a direita no bolso e o rosto virado para longe da explosão
     vic_kenan: pose({ sp: [-0.02, 0.2, 0], hd: [0.04, -0.45, 0.04], sR: [0.12, 0, -0.22], eR: [-0.55, 0, 0], sL: [-1.05, 0.1, 0.35], eL: [-1.55, 0, 0], lL: [-0.05, 0, 0.12], lR: [0.06, 0, -0.1] }),
+    // Mariana: a lança de pé ao lado, a mão esquerda na cintura e o queixo erguido
+    vic_mariana: pose({ sp: [-0.05, 0.1, 0], hd: [-0.08, -0.15, 0], sR: [-0.75, 0.1, -0.3], eR: [-1.15, 0, 0], sL: [0.15, 0, 0.85], eL: [-1.9, 0, 0], lL: [-0.04, 0, 0.14], lR: [0.06, 0, -0.12] }),
+    // Arthur (Floresta): os dois braços abertos, chamando o próximo
+    vic_arthur_osnf: pose({ sp: [-0.12, 0, 0], hd: [-0.12, 0.1, 0], sR: [-0.45, 0, -1.05], eR: [-0.5, 0, 0], sL: [-0.45, 0, 1.05], eL: [-0.5, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.05, 0, -0.16] }),
+    // Joui (Floresta): a chegada da ginástica — os dois braços para o alto, o peito aberto e os pés juntos
+    vic_joui_osnf: pose({ sp: [-0.14, 0, 0], hd: [-0.18, 0, 0], sR: [-2.85, 0, -0.35], eR: [-0.1, 0, 0], sL: [-2.85, 0, 0.35], eL: [-0.1, 0, 0], lL: [0, 0, 0.02], lR: [0, 0, -0.02] }),
+    // Cesar (Floresta): curvado, abraçado no próprio frio, olhando de lado
+    vic_cesar_osnf: pose({ sp: [0.2, -0.12, 0], hd: [0.1, 0.4, 0], sR: [-0.6, -0.5, -0.05], eR: [-1.75, 0, 0], sL: [-0.55, 0.5, 0.05], eL: [-1.85, 0, 0], lL: [-0.03, 0, 0.07], lR: [0.05, 0, -0.06] }),
     vic_liz_iniciacao: pose({ sp: [0.06, 0.1, 0], hd: [0.16, -0.05, 0.05], sR: [-1.3, -0.35, -0.2], eR: [-1.7, 0, 0], sL: [-1.3, 0.35, 0.2], eL: [-1.7, 0, 0], lL: [-0.05, 0, 0.1], lR: [0.06, 0, -0.08] }), // as duas mãos na altura do rosto: enquadra a cena para a foto
     vic_liz_desconjuracao: pose({ sp: [-0.03, -0.14, 0], hd: [0.02, 0.3, 0], sR: [0.15, 0, -0.2], eR: [-0.3, 0, 0], sL: [-0.75, -0.55, 0.15], eL: [-1.55, 0, 0], lL: [0.03, 0, 0.12], lR: [-0.05, 0, -0.08] }), // a faca baixa e a mão esquerda fechando o sobretudo
     vic_liz: pose({ sp: [-0.02, -0.18, 0], hd: [-0.02, 0.28, 0.06], sR: [-0.5, 0.1, -0.12], eR: [-1.75, 0, 0], sL: [0.12, 0, 0.32], eL: [-0.35, 0, 0], lL: [0.04, 0, 0.1], lR: [-0.05, 0, -0.06] }), // a Liz: uma foice erguida na frente dos olhos, conferindo o fio; a outra baixa

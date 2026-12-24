@@ -799,6 +799,19 @@ export const VOICES = {
       any: [(o) => `Certo, ${o.name}. Só não pisa aí. Nem aí.`, (o) => `Você tem pressa, ${o.name}. Eu tenho um botão.`],
     },
   },
+  // Mariana: fria e profissional com quem não conhece, corrige a postura de todo mundo; brincalhona com a equipe
+  mariana: {
+    open: {
+      ally: (o) => `${o.name}, atrás de mim. Se eu cair, você corre. Eu não caio.`,
+      rival: (o) => `${o.group}. Bom. Eu precisava aquecer, ${o.name}.`,
+      any: [(o) => `Larona, Equipe Kelvin. Peso no pé da frente, ${o.name}. Vai precisar.`, (o) => `Você luta com o ombro solto, ${o.name}. Dá para ver daqui.`],
+    },
+    reply: {
+      ally: (o) => `Fica no meu ritmo, ${o.name}. Eu espero uma vez só.`,
+      rival: (o) => `Terminou, ${o.name}? Falar também gasta fôlego.`,
+      any: [(o) => `Três séries, ${o.name}. Você não chega na segunda.`, (o) => `Certo, ${o.name}. Guarda alta.`],
+    },
+  },
   liz: {
     open: {
       ally: (o) => `Mostra as mãos, ${o.name}. Sem tremor. Ótimo, dá para começar.`,
