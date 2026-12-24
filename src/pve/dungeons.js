@@ -724,6 +724,24 @@ export const DUNGEONS = {
   // de Lodo no meio, Nidere e Cavalo de Lodo no fim (combat/lodoBeasts.js). AINDA FALTA do plano do ato: o Manancial que
   // fere a vaca e a PERSEGUIÇÃO até a árvore oca, a sirene, o Ferreiro no fim e os Atos 2+ (TODO).
   // PROPOSTA: as quantidades, a vida da vaca, o XP e os textos das cenas.
+  // A PARTE 1 de O Segredo na Floresta: EM DESENVOLVIMENTO (docs/FLORESTA-DAS-ARANHAS.md). `hidden`: fora dos menus, do sorteio e
+  // das conquistas; abre só no `npm run dev`, em /?fase=floresta (dev/floresta.js)
+  floresta_aranhas: {
+    id: 'floresta_aranhas', hidden: true, dev: true, // `dev`: os textos ainda mudam, a checagem de tradução espera (tools/i18n-outro-lado.mjs)
+    element: 'morte', storyOrder: 4.5,
+    name: 'A Floresta das Aranhas', place: 'Carpazinha', cardName: 'A Floresta das Aranhas', color: '#8a9a8c',
+    arena: 'suvaco', // o bar do posto (trechos 1 e 7); a mata entra por cima dele (Dungeon.startWaves)
+    models: [], boss: null, bossName: 'A FLORESTA', restricted: [],
+    waves: { foes: 'floresta', forest: true, count: { normal: 1 }, rest: 6, firstDelay: 5 },
+    about: 'Em desenvolvimento.', aboutShort: 'Em desenvolvimento', tips: [],
+    minDepth: 3, minions: 'zumbi',
+    drops: { heal: { chance: 0.12, amount: 0.12 } }, xp: { desovada: 8, zumbi: 10, zumbiForte: 20, devorado: 20, copia: 8, boss: 200 },
+    exploreHint: 'Ande com calma. Segurar a esquiva faz correr, e correr faz barulho', deathText: 'A MATA FICOU COM VOCÊ',
+    endTitle: ['VOCÊ CAIU NA FLORESTA', 'VOCÊS CAÍRAM NA FLORESTA'], killsLabel: 'Aranhas', bossDownText: 'A FLORESTA SILENCIOU', exitCallout: null,
+    route: { rooms: [0, 0], monsters: [0, 0] }, start: 'trilha', bossModule: 'trilha',
+    modules: { trilha: { kind: 'waves', floor: 0, title: 'A trilha', objective: 'Siga a trilha', entry: { x: 0, z: 1, yaw: Math.PI }, spawn: { x: 0, z: 60 }, exits: {}, chests: [], drawers: [] } },
+    exit: { door: { x: 80, z: 0, hidden: true } }, chests: { chance: { waves: 0 }, coinsBoss: 18 },
+  },
   santo_berco: {
     id: 'santo_berco',
     element: 'morte', // o Lodo Preto (as armas amaldiçoadas escolhem Energia)
@@ -961,6 +979,7 @@ const ANIMALS = ['cao', 'javali', 'cobra'];
 export function wavePlan(D, difficulty = 'normal') {
   const W = D && D.waves;
   if (!W) return [];
+  if (W.foes === 'floresta') return [{ n: 1, kind: 'forest', count: 0, strongs: 0, foes: {} }]; // sem ondas (pve/floresta.js)
   if (W.foes === 'samhain') return samhainPlan(W, difficulty);
   if (W.foes === 'sertao') return sertaoPlan(W, difficulty);
   if (W.foes === 'fazenda') return fazendaPlan(W, difficulty);

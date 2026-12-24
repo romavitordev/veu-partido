@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.19.0';
+export const VERSION = '7.20.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,17 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.20.0',
+    date: '2026-12-24',
+    title: "Passos Atrás de Você",
+    items: [
+      "LABIRINTO DE SANTO BERÇO: Agora ele aperta. Galhos escuros fecham as bordas da tela, o coração acelera, e você ouve passos atrás, folhas e galhos nas sebes. Piora com o prazo acabando.",
+      "TELA INICIAL: Elenco novo na abertura: Liz, Lírio, Mariana, Miguel, Joui (OSNF), Kenan e Artemis na frente; Estrangeiro, Deus da Morte, Carente e Amigo Imaginário atrás.",
+      "PERSONAGENS REFEITOS: A lista completa dos modelos refeitos pelas artes oficiais nas últimas versões. Na v7.17: Xande, Jae, Artemis, Arthur, Kian e Dalmo. Na v7.16: Lírio, Guizo, Chico, Morato, Aguiar, Dalmo, Kemi, Labirinto, Henri, Gal Sal e o Deus da Morte. Na v7.12: Dara e o Amigo Imaginário. Na v7.10: Estrangeiro e Succ. Na v7.6: Espreitador, Carniçal e o Portador do Trono.",
+      "PÁGINA SOBRE: A Floresta das Aranhas, a próxima fase, aparece como em desenvolvimento: ela ainda não está no jogo. O cartão de Santo Berço agora se chama O Segredo na Floresta, como no menu.",
+    ],
+  },
   {
     v: '7.19.0',
     date: '2026-12-24',

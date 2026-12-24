@@ -10,22 +10,22 @@ import { buildModel as build0 } from '../models/index.js';
 import { Animator as Anim0 } from '../anim/Animator.js';
 import { ROSTER as ROSTER0 } from '../characters/index.js';
 
-// FRENTE (iluminados): um herói de cada grupo, a Ordo Realitas no centro
+// FRENTE (iluminados): os modelos novos e refeitos (dono, 2026-12-24), a Liz no centro
 const FRONT = [
-  { id: 'gaius', x: -3.6, z: -0.9, yaw: 0.45 }, // Ordo Calamitas
-  { id: 'dara', x: -2.4, z: -0.45, yaw: 0.32 }, // Os Cinco
-  { id: 'kian', x: -1.2, z: -0.12, yaw: 0.16 }, // Escriptas
-  { id: 'arthur', x: 0, z: 0.1, yaw: 0 }, // Ordo Realitas
-  { id: 'jae', x: 1.2, z: -0.12, yaw: -0.16 }, // Mascarados
-  { id: 'arnaldo', x: 2.4, z: -0.45, yaw: -0.32 }, // Portadores
-  { id: 'cristino', x: 3.6, z: -0.9, yaw: -0.45 }, // Transtornados
+  { id: 'lirio', x: -3.6, z: -0.9, yaw: 0.45 }, // refeito na v7.16
+  { id: 'mariana', x: -2.4, z: -0.45, yaw: 0.32 }, // Equipe Kelvin
+  { id: 'miguel', x: -1.2, z: -0.12, yaw: 0.16 }, // Equipe Kelvin
+  { id: 'liz', x: 0, z: 0.1, yaw: 0 }, // O Segredo na Floresta
+  { id: 'joui_osnf', x: 1.2, z: -0.12, yaw: -0.16 }, // O Segredo na Floresta
+  { id: 'kenan_thomas', x: 2.4, z: -0.45, yaw: -0.32 }, // Equipe Kelvin
+  { id: 'artemis', x: 3.6, z: -0.9, yaw: -0.45 }, // refeita na v7.17
 ];
-// ATRÁS (silhuetas grandes, só o contorno na cor do poder): os vilões
+// ATRÁS (silhuetas grandes, só o contorno na cor do poder): os chefes
 const BACK = [
-  { id: 'raziel', x: -5.2, z: -5.6, yaw: 0.35, s: 1.85 }, // Vampiros
-  { id: 'o_diabo', x: -1.9, z: -6.4, yaw: 0.12, s: 2.05 }, // Relíquias
-  { id: 'degolificada', x: 1.9, z: -6.4, yaw: -0.12, s: 2.0 }, // Outro Lado
-  { id: 'espreitador', x: 6.0, z: -5.6, yaw: -0.35, s: 1.75 }, // Outro Lado
+  { id: 'estrangeiro', x: -5.2, z: -5.6, yaw: 0.35, s: 1.9 },
+  { id: 'deus_morte', x: -1.9, z: -6.4, yaw: 0.12, s: 1.15 },
+  { id: 'carente', x: 1.9, z: -6.4, yaw: -0.12, s: 1.7 },
+  { id: 'amigo', x: 5.6, z: -5.6, yaw: -0.35, s: 1.75 },
 ];
 
 function place(sc, list, deps, rimPower, out) {
@@ -104,6 +104,8 @@ export function render(deps = {}, W = 2800, H = 1150) {
   r.dispose();
   return { url, out };
 }
+
+export const CAST = [...FRONT, ...BACK].map((x) => x.id);
 
 export function download(deps) {
   const a = document.createElement('a');

@@ -2948,7 +2948,10 @@ body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blin
 /* O LABIRINTO INFINITO (pve/labirinto.js): quem se afasta do portador do Símbolo vai ficando BRANCO (D22); perto da
    caverna as bordas escurecem (D23). Sem piscar: só a opacidade muda, devagar */
 .sb-lab-white { position: absolute; inset: 0; pointer-events: none; background: #f4f6f8; opacity: 0; transition: opacity .3s; z-index: 18; }
-.sb-lab-fear { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,.85) 100%); opacity: 0; transition: opacity .6s; z-index: 17; }
+/* a TENSÃO (pve/tensao.js): a borda escura e os galhos que crescem por cima da tela, de fora para dentro */
+#hud .tensao { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+#hud .tensao i { position: absolute; inset: 0; background: radial-gradient(ellipse var(--r, 82%) var(--r, 82%) at 50% 50%, rgba(4,6,4,0) 52%, rgba(4,6,4,var(--d, 0)) 100%); }
+#hud .tensao canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--g, 0); transform: scale(var(--z, 1.42)); will-change: transform; }
 /* a Caverna Central (pve/cavernaFights.js): o tempo parado e o clarão da explosão */
 .sb-cav-time { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 16; backdrop-filter: grayscale(1) contrast(1.15); box-shadow: inset 0 0 180px rgba(20,18,26,.9); }
 .sb-cav-time.on { opacity: 1; }
@@ -2975,7 +2978,7 @@ body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blin
 .sb-fim p { position: absolute; left: 50%; bottom: 11%; width: min(820px, 88%); margin: 0; transform: translateX(-50%); text-align: center; font-size: clamp(17px, 2.3vw, 25px); line-height: 1.45; color: #f6e8d8; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; text-wrap: balance; }
 .sb-fim p.on { opacity: 1; transition: opacity .9s; }
 .sb-fim p.grande { bottom: auto; top: 40%; font-size: clamp(24px, 4.2vw, 48px); line-height: 1.2; }
-body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
+body.pve-talking .sb-lab-white { display: none; }
 /* A TAVERNA (pveHud.openTavern): o Taverneiro numa moldura de madeira à esquerda; a fala num balão e os pratos num
    quadro-negro de cardápio, a giz, à direita */
 #pvehud .pv-tavern { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 12px; background: radial-gradient(ellipse at 40% 55%, rgba(60,32,10,.5), rgba(0,0,0,.82)); pointer-events: auto; }

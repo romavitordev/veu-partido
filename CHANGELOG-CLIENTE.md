@@ -2,6 +2,13 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.20.0 — Passos Atrás de Você
+
+- **LABIRINTO DE SANTO BERÇO:** Agora ele aperta. Galhos escuros fecham as bordas da tela, o coração acelera, e você ouve passos atrás, folhas e galhos nas sebes. Piora com o prazo acabando.
+- **TELA INICIAL:** Elenco novo na abertura: Liz, Lírio, Mariana, Miguel, Joui (OSNF), Kenan e Artemis na frente; Estrangeiro, Deus da Morte, Carente e Amigo Imaginário atrás.
+- **PERSONAGENS REFEITOS:** A lista completa dos modelos refeitos pelas artes oficiais nas últimas versões. Na v7.17: Xande, Jae, Artemis, Arthur, Kian e Dalmo. Na v7.16: Lírio, Guizo, Chico, Morato, Aguiar, Dalmo, Kemi, Labirinto, Henri, Gal Sal e o Deus da Morte. Na v7.12: Dara e o Amigo Imaginário. Na v7.10: Estrangeiro e Succ. Na v7.6: Espreitador, Carniçal e o Portador do Trono.
+- **PÁGINA SOBRE:** A Floresta das Aranhas, a próxima fase, aparece como em desenvolvimento: ela ainda não está no jogo. O cartão de Santo Berço agora se chama O Segredo na Floresta, como no menu.
+
 ## v7.19.0 — Não Abra a Porta
 
 - **O HOTEL:** Missão nova em Santo Berço. Ajude o Hoteleiro a arrumar três quartos, ganhe um baú e passe a noite. São quatro regras da casa, e a última é não abrir a porta para a criança.

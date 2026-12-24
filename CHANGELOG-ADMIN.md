@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.20.0 — Passos Atrás de Você
+
+- Pedidos do dono (2026-12-24): mais tensão no Labirinto, sem vulto; a Parte F começada e marcada como em desenvolvimento no site; elenco novo na tela inicial; citar os personagens refeitos.
+- Tensão: `src/pve/tensao.js` (vinheta, coração, ruídos), usada por `labirinto.js`. Sons novos `rustle`, `twig` e `breath` no `AudioManager.js`.
+- Tela inicial: `public/title/elenco.webp`, feita por `src/dev/titleCast.js`.
+- Modelos refeitos: conferidos no git, versão por versão. O changelog já citava os nomes; o resumo do site não citava.
+- EM OBRA, fora dos menus: o protótipo em blocos da Floresta das Aranhas (`src/pve/floresta.js`, `florestaMapa.js`, `src/combat/desovada.js`, fase `floresta_aranhas` com `hidden` e `dev`). Abre só no `npm run dev`, em `/?fase=floresta`, com o save travado. Planta em `docs/FLORESTA-DAS-ARANHAS.md`.
+- Os textos dessa fase ficam fora da checagem de tradução enquanto a marca `dev` existir (`tools/i18n-outro-lado.mjs`).
+- Conferido: 254 testes, check, build e smoke; Labirinto sozinho e em dupla sem dessincronia; tela inicial no PC; protótipo atravessado por um robô andando e correndo, sem erros.
+- Limitação: os sons novos não foram ouvidos por uma pessoa; no protótipo, a corrida ainda deixa as aranhas para trás, e dupla e online não foram testados.
+
 ## v7.19.0 — Não Abra a Porta
 
 - Fecha a Parte D do `TODO.md` ("siga o TODO", 2026-12-24) e traz o Miguel, pedido pelo dono como personagem separado do Ferreiro.

@@ -31,6 +31,8 @@ import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
 import { createLabirinto, LabirintoAct, labChests, labDecoys, labMaze } from './labirinto.js';
 import { dishMods, storyBuffs } from './bonuses.js';
 import { Luzidio } from '../combat/luzidioFoe.js';
+import { Desovada, DESOVADA } from '../combat/desovada.js';
+import { createFloresta, FlorestaAct } from './floresta.js';
 import { CarrierSight } from './carrierSight.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
 const tm3 = (text) => tPhrase('sb3.', text); // as falas do bunker e do Labirinto (pve/bunker.js, pve/labirinto.js)
@@ -150,7 +152,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { desovada: DESOVADA.hp, luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -1335,6 +1337,12 @@ export class Dungeon {
       this.farm.setupTasks(this.tasks);
       this.openScene('start'); // só a ABERTURA é automática; o resto é falando com a Fazendeira
     }
+    // A FLORESTA DAS ARANHAS (pve/floresta.js): sem ondas; o cenário e o andamento são do ato
+    if (W.forest) {
+      this.waves.n = total;
+      this.swapArena(createFloresta, 'Floresta');
+      this.floresta = new FlorestaAct(this);
+    }
     const R = this.run.resume;
     if (R && R.dungeon === this.D.id && !this.net) this.applyResume(R);
     // SERTÃO DO QUIBUNGO: as lamparinas do Cristino pelo morro, para pegar e arremessar nos bichos (pve/lamparinas.js)
@@ -1928,6 +1936,7 @@ export class Dungeon {
     const fighting = this.encounter && !this.encounter.done;
     const n = fighting ? S.n : next;
     const k = this.waveKind(n);
+    if (this.floresta) { this.pveHud.setObjective(this.floresta.objectiveText()); return; }
     if (this.vila) { this.pveHud.setObjective(this.vila.objectiveText()); return; }
     if (this.minas) { this.pveHud.setObjective(this.minas.objectiveText()); return; }
     if (this.bunker) { this.pveHud.setObjective(this.bunker.objectiveText()); return; }
@@ -1953,6 +1962,7 @@ export class Dungeon {
     if (this.minas) this.minas.update(dt);
     if (this.bunker) this.bunker.update(dt);
     if (this.labirinto) this.labirinto.update(dt);
+    if (this.floresta) this.floresta.update(dt);
     if (this.caverna) this.caverna.update(dt);
     this.updateBossLife(dt);
     for (const q of this.players) tickSanity(q, dt);
@@ -2119,6 +2129,7 @@ export class Dungeon {
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
     else if (type === 'zumbiLodo') z = new ZumbiLodo(e, this.world, pos, opts);
     else if (type === 'luzidio') z = new Luzidio(e, this.world, pos, opts);
+    else if (type === 'desovada') { z = new Desovada(e, this.world, pos, opts); z.act = this.floresta; }
     else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial' || type === 'carenteChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'carenteChefe' ? 'carente' : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
     else if (type === 'cobraLodo' || type === 'labra') z = new LodoSnake(e, this.world, pos, type === 'labra' ? { ...opts, kind: 'labra' } : opts);
     else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' ? 'succ' : type === 'mineradorChefe' ? 'minerador' : 'cavalo' });
@@ -3482,6 +3493,7 @@ export class Dungeon {
       try { this.vila?.hortas.input(V, !this.dialogue && !this.choosing && ['idle', 'block', 'dashing'].includes(q.state) && !this.vila.departing); } catch (e) { console.error('Hortas', e); }
       if (V.busy) { try { V.busy(dt, V.inp); } catch (e) { console.error('Tarefa da vila', e); V.busy = null; } stillInput(V.inp); }
       if (this.minis && this.minis.input) this.minis.input(V); // os sacos de farinha do Rastropoda (pega/arremessa)
+      if (this.floresta) this.floresta.input(V); // com aranha no corpo, a esquiva arranca
       if (this.items && this.phase !== 'dead') this.items.input(V); // os itens da Vigília no Samhain (pega/arremessa)
     }
     const prev = this.players.map((q) => [q.pos.x, q.pos.z]);
@@ -4141,6 +4153,7 @@ export class Dungeon {
     if (this.minas) { this.minas.dispose(); this.minas = null; }
     if (this.bunker) { this.bunker.dispose(); this.bunker = null; }
     if (this.labirinto) { this.labirinto.dispose(); this.labirinto = null; }
+    if (this.floresta) { this.floresta.dispose(); this.floresta = null; }
     if (this.caverna) { this.caverna.dispose(); this.caverna = null; }
     if (this.thiago) { this.thiago.dispose(); this.thiago = null; }
     if (this.farm) { this.farm.dispose(); this.farm = null; }

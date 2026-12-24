@@ -366,6 +366,27 @@ const SYNTHS = {
     const p = o.pitch ?? 1;
     for (let i = 0; i < 5; i++) a.noise(t + i * 0.22 + localRandom() * 0.08, 0.2 + localRandom() * 0.15, { vol: 0.07 * v, type: 'bandpass', freq: (2400 + localRandom() * 1800) * p, q: 3, attack: 0.05 });
   },
+  // A TENSÃO (pve/tensao.js): folhas roçando, um galho que estala e uma respiração perto demais
+  rustle: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    for (let i = 0; i < 7; i++) a.noise(t + i * 0.11 + localRandom() * 0.06, 0.12 + localRandom() * 0.12, { vol: (0.09 + localRandom() * 0.1) * v, type: 'bandpass', freq: (2600 + localRandom() * 2600) * p, q: 1.1, attack: 0.03 });
+  },
+  // as patas da aranha pequena: muitos toques secos e miúdos, cada vez mais juntos (combat/desovada.js)
+  skitter: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    for (let i = 0, q = 0; i < 13; i++) { q += 0.052 - i * 0.0018 + localRandom() * 0.012; a.noise(t + q, 0.022, { vol: (0.16 + localRandom() * 0.16) * v, type: 'bandpass', freq: (3100 + localRandom() * 2300) * p, q: 5 }); }
+  },
+  twig: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    a.noise(t, 0.05, { vol: 0.5 * v, type: 'bandpass', freq: 1900 * p, q: 1.6 });
+    a.noise(t + 0.07, 0.04, { vol: 0.32 * v, type: 'bandpass', freq: 2700 * p, q: 2 });
+    a.tone(t, 0.05, { vol: 0.12 * v, freq: 320 * p, freqEnd: 140 * p, type: 'triangle' });
+  },
+  breath: (a, t, v, o = {}) => {
+    const p = o.pitch ?? 1;
+    a.noise(t, 0.75, { vol: 0.16 * v, type: 'bandpass', freq: 620 * p, freqEnd: 1150 * p, q: 1.6, attack: 0.4 });
+    a.noise(t + 0.95, 0.95, { vol: 0.2 * v, type: 'bandpass', freq: 900 * p, freqEnd: 380 * p, q: 1.4, attack: 0.18 });
+  },
   // o LATIDO do Lupi (Mia): dois "au" curtos — o tom sobe e cai rápido, com o sopro rouco por cima
   bark: (a, t, v, o = {}) => {
     const p = o.pitch ?? 1;

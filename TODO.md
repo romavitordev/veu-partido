@@ -71,7 +71,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ### Parte F — Fase nova: O Segredo na Floresta, parte 1 (Floresta das Aranhas)
 
-> O dono vai explicar melhor antes de começar. Aqui fica o que ele já disse e o que a wiki conta. A Santo Berço de hoje passa a ser a PARTE 2.
+> **EM DESENVOLVIMENTO desde 2026-12-24.** Planta completa, decisões e ordem de construção: `docs/FLORESTA-DAS-ARANHAS.md`. A Santo Berço de hoje passa a ser a PARTE 2.
 
 - **Clima** ✅: noite, floresta densa de Carpazinha, perto do Bar Suvaco Seco; rastro de lodo no chão, sons finos, silhuetas atrás das árvores.
 - **Caminho**: trilha → mobs → confronto com a aranha gigante → perseguição → encurralados → duelo (chefe com mobs atrapalhando) → espólios → caminho até
@@ -83,8 +83,11 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
       ela erra a investida com mordida e abaixa a cabeça, a cabeça. ✅ Golpes: mordida que prende, teia, desovar aranhas; sente quem pisa na teia.
       ✅ Morre com o sinalizador da Liz na boca, e as pequenas morrem junto (bom final para o duelo).
 - [ ] **A Aracnasita no modo de luta**, equipe Outro Lado.
-- [ ] (perguntar ao dono) O Thiago preso no casulo e o sacrifício do Cristopher ✅ entram na história da fase?
-- [ ] Antes de tudo: planta da fase, medidas do corredor da perseguição e dos encurralados, número de mobs por dificuldade e no celular.
+- [x] História decidida (dono, 2026-12-24): o jogador **salva o Thiago**; sem o Cristopher e sem o sacrifício. Fases separadas; lanterna e barulho.
+- [x] (v7.20.0) **Tensão no Labirinto de Santo Berço**: vinheta de galhos, coração, passos atrás e ruídos nas sebes (`pve/tensao.js`), sem vulto. A Floresta usa o mesmo módulo.
+- [~] **Protótipo em blocos da trilha e do teial** (fora dos menus; `npm run dev`, `/?fase=floresta`): lanterna, barulho e pequenas que agarram já funcionam. Falta: as pequenas
+      alcançarem quem corre (o robô atravessa em 33 s sem ser agarrado), alongar o trecho, clarear a noite no ponto certo, dupla e online (`stateOf` em `src/dev/coop.js`), e o modelo da Desovada no Blender.
+- [ ] Planta feita; faltam as medidas do corredor da perseguição e dos encurralados, número de mobs por dificuldade e no celular.
 
 ## Próximos pedidos (dono, 2026-12-23)
 
@@ -98,7 +101,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [ ] **Coreografia própria do especial em equipe da Equipe Kelvin** (hoje usa a cena padrão).
 - [ ] **Jogar O Segredo na Floresta com o Kenan**: o companheiro Kenan da Caverna continua aparecendo (ficam dois). O Thiago já tem essa regra (`thiagoPlays`).
 - [x] (v7.17.0) **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
-- [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (fase futura). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
+- [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (em desenvolvimento, Parte F). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
 - [x] (v7.16.0) **Melhorar o modelo do Deus da Morte** (dono: a cena ficou muito boa, falta só o modelo). Ver as artes oficiais antes de refazer.
 - [x] (v7.16.0) **A fase "Santo Berço" agora se chama "O Segredo na Floresta"** no cartão, nos menus, nas conquistas e no Sobre. Santo Berço segue
       como nome do LUGAR (a vila, a arena de luta e a equipe).

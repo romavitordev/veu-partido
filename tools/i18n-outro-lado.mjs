@@ -3,6 +3,9 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// FASE EM OBRA (dungeons.js `dev: true`): os textos dela só entram na conta quando a marca sair, antes do lançamento
+const EM_OBRA = /^floresta(Mapa)?\.js$/;
+
 export async function outroLadoTexts() {
   const S = new Set();
   const add = (s) => { if (typeof s === 'string' && /[A-Za-zÀ-ú]{2}/.test(s)) S.add(s); };
@@ -34,7 +37,7 @@ export async function outroLadoTexts() {
   const U = await at('src/pve/upgrades.js'), D = await at('src/pve/dungeons.js'), E = await at('src/pve/economy.js'), A = await at('src/pve/aghataShop.js'), R = await at('src/pve/runMenu.js');
   for (const u of [...U.TREE, ...U.UPGRADES, ...U.SYNERGIES]) { add(u.name); add(u.desc); }
   for (const r of [...Object.values(U.RARITY), ...Object.values(E.RARITY_INFO), ...Object.values(D.PVE_DIFFICULTIES)]) add(r.label);
-  for (const d of Object.values(D.DUNGEONS)) { add(d.about); add(d.aboutShort); add(d.killsLabel); add(d.wonText); (d.endTitle || []).forEach(add); }
+  for (const d of Object.values(D.DUNGEONS).filter((x) => !x.dev)) { add(d.about); add(d.aboutShort); add(d.killsLabel); add(d.wonText); (d.endTitle || []).forEach(add); }
   const walk = (x) => (typeof x === 'string' ? add(x) : x && Object.values(x).forEach(walk));
   walk(A.AGHATA_LINES);
   for (const b of R.statBlocks({})) { add(b.title); b.rows.forEach(([k]) => add(k)); }
@@ -67,12 +70,14 @@ export async function avisosTexts() {
   const { parseAst } = await import('rollup/parseAst');
   const D = await import(pathToFileURL('src/pve/dungeons.js').href);
   const S = new Set(COMPOSED);
-  for (const f of [...readdirSync('src/pve').filter((x) => x.endsWith('.js') && !NOT_SHOWN.test(x)), ...CREATURES]) {
+  const obra = Object.values(D.DUNGEONS).some((x) => x.dev);
+  for (const f of [...readdirSync('src/pve').filter((x) => x.endsWith('.js') && !NOT_SHOWN.test(x) && !(obra && EM_OBRA.test(x))), ...CREATURES]) {
     const creature = f.startsWith('..'), src = readFileSync(`src/pve/${f}`, 'utf8'); // dos golpes das criaturas só os avisos, que são em maiúsculas
     const walk = (x) => {
       if (!x || typeof x !== 'object') return;
       if (Array.isArray(x)) { x.forEach(walk); return; }
       if (/^(Import|ExportAll)/.test(x.type) || (x.type === 'NewExpression' && x.callee.name === 'Error') || (x.type === 'CallExpression' && src.startsWith('console', x.start))) return;
+      if (f === 'dungeons.js' && x.type === 'Property' && D.DUNGEONS[x.key.name]?.dev) return;
       if (f === 'dungeons.js' && x.type === 'Property' && x.key.name === 'title') return; // o nome das salas não aparece (dono, 2026-11-06)
       let s = null;
       if (x.type === 'Literal' && typeof x.value === 'string') s = x.value;

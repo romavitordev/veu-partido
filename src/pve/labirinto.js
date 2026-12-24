@@ -19,11 +19,15 @@
 //  2) A EXECUÇÃO DO PORTEIRO: um prazo. Acabou o tempo, os Luzidios voltam do Bosque — a névoa engrossa, as sebes se
 //     mexem com o dobro da pressa e quem se afasta é puxado mais cedo (a tarefa opcional falha; a fase segue).
 //  3) O TAMANHO e o ritmo crescem com a dificuldade (LAB_DIFF).
+// A TENSÃO (dono, 2026-12-24; sem vulto e sem inimigo, só clima): pve/tensao.js. Aperta com o prazo que se esgota, com a
+// caverna perto, com quem se afasta do portador e com cada sebe que se mexe; e a névoa respira.
 // Sorteado a cada entrada (um labirinto perfeito com alguns atalhos, pve/maze.js). PROPOSTA: tamanho e números de LAB.
 import * as THREE from 'three';
 import { generateMaze, mazeDistances } from './maze.js';
+import { localRandom } from '../core/localRandom.js';
 import { blocksPointGeneric, resolveBody } from '../combat/positioning.js';
 import { tPhrase } from '../i18n/index.js';
+import { Tensao, juntar } from './tensao.js';
 
 const tb = (text) => tPhrase('sb3.', text);
 
@@ -502,7 +506,6 @@ export class LabirintoAct {
     this.timeLeft = this.cfg.time; // a execução do Porteiro: o prazo até os Luzidios voltarem
     this.late = false;
     this.shownSec = -1;
-    this.beat = 0;
     this.pulse = 0;
     this.lastRight = false;
     const tex = spiralGlow();
@@ -510,14 +513,15 @@ export class LabirintoAct {
     this.trail.rotation.x = -Math.PI / 2;
     this.trail.renderOrder = 3;
     this.w.scene.add(this.trail);
-    // a tela que fica BRANCA para quem se afasta (D22) e a borda escura do medo (D23)
+    // a tela que fica BRANCA para quem se afasta (D22)
     this.white = document.createElement('div');
     this.white.className = 'sb-lab-white';
-    this.fear = document.createElement('div');
-    this.fear.className = 'sb-lab-fear';
     const host = d.pveHud?.root || document.body;
     host.appendChild(this.white);
-    host.appendChild(this.fear);
+    // o MEDO (D23): a vinheta, o coração e os ruídos atrás das sebes (só tela e som)
+    this.tensao = new Tensao(d, { onde: () => this.behindHedge() });
+    this.susto = 0; // a sebe que se mexeu agora há pouco
+    this.fogBase = this.w.scene.fog?.density || 0;
     // o Thiago vai na frente quando é ele quem tem o Símbolo (ThiagoAlly.update lê d.thiagoGuide)
     d.thiagoGuide = (T) => (this.carrierIsThiago() ? this.guideFor(T) : null);
   }
@@ -705,6 +709,7 @@ export class LabirintoAct {
       this.lastRight = right;
     } else this.trail.visible = false;
     this.pulseCd = (this.pulseCd || 0) - dt;
+    this.updateTensao(dt, talking);
     if (talking) return;
 
     this.whisperT = (this.whisperT ?? LAB_WHISPER.first) - dt;
@@ -713,16 +718,6 @@ export class LabirintoAct {
       const L = LAB_WHISPER.lines;
       this.whisperN = ((this.whisperN ?? -1) + 1) % L.length;
       d.bark(this.carrierIsThiago() ? 'thiago' : 'bearer', tb(L[this.whisperN]), LAB_WHISPER.time);
-    }
-
-    // O MEDO: perto da caverna o coração bate mais rápido e a borda escurece
-    const prog = this.progress();
-    const fear = Math.max(0, (prog - 0.45) / 0.55);
-    this.fear.style.opacity = (fear * 0.85).toFixed(3);
-    this.beat -= dt;
-    if (fear > 0 && this.beat <= 0) {
-      this.beat = 1.8 - fear * 1.1;
-      this.w.audio.play('heartbeat', { volume: 0.25 + fear * 0.45 });
     }
 
     this.updateClock(dt);
@@ -742,12 +737,38 @@ export class LabirintoAct {
       worst = Math.max(worst, Math.min(1, dd / pull - 0.55) * 1.6, t / LAB.pullAfter);
       if (t >= LAB.pullAfter) this.pullBack(p, C);
     }
+    this.longe = worst;
     this.white.style.opacity = Math.max(0, Math.min(0.85, worst * 0.85)).toFixed(3);
 
     // A BOCA DA CAVERNA
     const mouth = this.w.arena.mouth;
     const near = (q) => q && Math.hypot(q.pos.x - mouth.x, q.pos.z - mouth.z) < LAB.mouth;
     if (mouth && (near(C) || d.players.some((p) => p.state !== 'ko' && near(p)))) this.reachCave();
+  }
+
+  // o quanto aperta: o caminho andado, o prazo, a distância do portador e a sebe que acabou de se mexer
+  updateTensao(dt, talking) {
+    this.susto = Math.max(0, this.susto - dt * 0.35);
+    const gone = 1 - this.timeLeft / this.cfg.time;
+    const k = juntar(0.14, Math.max(0, (this.progress() - 0.35) / 0.65) * 0.62, this.late ? 0.7 : Math.max(0, (gone - 0.25) / 0.75) * 0.6, (this.longe || 0) * 0.5, this.susto * 0.35);
+    this.tensao.update(dt, k, talking);
+    // a névoa respira (devagar) e fecha depois do prazo
+    const fog = this.w.scene.fog;
+    if (!fog || !this.fogBase) return;
+    this.fogK = (this.fogK ?? 1) + ((this.late ? HEDGE.lateFog : 1) - (this.fogK ?? 1)) * Math.min(1, dt * 0.5);
+    fog.density = this.fogBase * this.fogK * (1 + Math.sin(this.age * 0.55) * 0.1 * this.tensao.k);
+  }
+
+  // de onde vem um ruído: o corredor do outro lado de uma sebe, perto de quem está olhando
+  behindHedge() {
+    const p = this.d.eye()?.p;
+    if (!p) return null;
+    const { m } = this.M, [c, r] = cellAt(p.pos.x, p.pos.z, this.M);
+    const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => [c + a, r + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < m.cols && b < m.rows && wallOn(m, wallBetween([c, r], [a, b])));
+    if (!side.length) return null;
+    const P = cellPos(...side[Math.floor(localRandom() * side.length)], this.M);
+    P.y = 1.2;
+    return P;
   }
 
   // A EXECUÇÃO DO PORTEIRO: o prazo (o relógio no objetivo, um toque por segundo nos últimos 10)
@@ -765,8 +786,6 @@ export class LabirintoAct {
     if (this.tasks) this.tasks.fail('sb_lab_tempo');
     this.d.hud.callout(tb('OS LUZIDIOS VOLTARAM DO BOSQUE'), '#ffffff');
     this.w.audio.play('creak', { volume: 1, pitch: 0.45 });
-    const fog = this.w.scene.fog;
-    if (fog && fog.density) fog.density *= HEDGE.lateFog;
     this.shiftT = Math.min(this.shiftT, 2);
     this.d.waveObjective();
   }
@@ -800,6 +819,7 @@ export class LabirintoAct {
     if (!plan.close.length) return;
     for (const w of plan.close) { const W = H.find(w); if (W) H.sprout(W); }
     this.pending = { ...plan, t: HEDGE.warn };
+    this.susto = 1;
     if (!this.warned) { this.warned = true; d.hud.callout(tb('AS SEBES ESTÃO SE MEXENDO'), '#c2d98a'); }
     this.w.audio.play('wind', { volume: 0.35, pitch: 1.4 });
   }
@@ -851,7 +871,7 @@ export class LabirintoAct {
     this.trail.material.dispose();
     for (const D of this.decoys) { this.w.scene.remove(D.m); D.m.material.dispose(); }
     this.white.remove();
-    this.fear.remove();
+    this.tensao.dispose();
     if (this.d.thiagoGuide) this.d.thiagoGuide = null;
   }
 }
