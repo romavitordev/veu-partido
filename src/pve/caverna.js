@@ -645,12 +645,12 @@ export class CavernaAct {
   verb(T) { return T.isAltar ? T.name : tb('Falar com quem está preso'); }
   action() { return null; }
   talkScene(T) { return `santo_berco_cela_${T.id}`; }
-  talkShot(p, T) {
-    const c = CELLS[T.cell];
-    if (!c) return null;
-    const P = this.folk[T.cell];
+  talkShot(p, T) { return CELLS[T.cell] ? this.cellShot(T.cell) : null; }
+  // da porta para dentro da cela `i`: quem está preso, ou o fundo, na vazia
+  cellShot(i) {
+    const c = CELLS[i], P = this.folk[i];
     const low = c.id === 'catatonico' || c.id === 'velho';
-    return { pos: at(c.s * 3.9, c.z + 1.05, 1.65), look: new THREE.Vector3(P.pos.x, low ? 0.95 : 1.4, P.pos.z) };
+    return { pos: at(c.s * 3.9, c.z + 1.05, 1.65), look: P ? new THREE.Vector3(P.pos.x, low ? 0.95 : 1.4, P.pos.z) : at(c.s * 6.4, c.z, 1.1) };
   }
   onTalked(id, T) {
     const P = this.folk[T.cell];
@@ -682,9 +682,9 @@ export class CavernaAct {
     this.w.fx.burst(at(c.s * 2.6, c.z, 1.2), { count: 16, color: 0xffc070, speed: 2.6, life: 0.35, size: 0.08, gravity: 8 });
     this.d.checkpoint('caverna');
     this.d.waveObjective();
-    if (c.id === 'vazia') this.w.after(0.6, () => this.d.playSceneById('santo_berco_cela_vazia'));
+    if (c.id === 'vazia') this.w.after(0.6, () => this.d.playSceneById('santo_berco_cela_vazia', null, this.cellShot(i)));
     // o que ATACA: a fala e o bote; contê-lo sem matar (D24)
-    if (c.id === 'ataque') this.w.after(0.5, () => this.d.playSceneById('santo_berco_cela_ataque', () => { const P = this.folk[i]; P.said = true; P.moving = 'lunge'; P.play = 'run'; }));
+    if (c.id === 'ataque') this.w.after(0.5, () => this.d.playSceneById('santo_berco_cela_ataque', () => { const P = this.folk[i]; P.said = true; P.moving = 'lunge'; P.play = 'run'; }, this.cellShot(i)));
   }
 
   vanish(P) { P.gone = true; P.moving = null; if (P.rig) P.rig.root.visible = false; }
@@ -778,7 +778,7 @@ export class CavernaAct {
       this.freeKenan();
       d.checkpoint('caverna');
       d.waveObjective();
-    }));
+    }, this.cellShot(5)));
   }
   freeKenan() {
     this.joinKenan();

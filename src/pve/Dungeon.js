@@ -1904,10 +1904,13 @@ export class Dungeon {
   }
 
   // uma cena pelo id (sem NPC: a chegada do bunker, a entrada e o fim do Labirinto), e o que vem depois dela
-  playSceneById(id, then = null) {
+  // `shot` { pos, look }: a câmera da conversa, em tela inteira. Sem ela a cena usa as câmeras de quem joga (na tela dividida,
+  // uma de cada lado): não serve dentro de uma cela nem logo depois de uma cutscene, que deixa a câmera do P1 onde acabou
+  playSceneById(id, then = null, shot = null) {
     const scene = sceneById(id, !!(this.teamDefs.length || this.coop), undefined, this.run?.simbolo || null);
     if (!scene || this.dialogue) { if (then) then(); return; }
     this.startScene(scene);
+    this.talkShot = shot;
     this.afterScene = () => { if (then) then(); };
   }
 
@@ -3930,7 +3933,11 @@ export class Dungeon {
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(w.camera.aspect - asp) > 1e-3) { w.camera.aspect = asp; w.camera.updateProjectionMatrix(); }
       // a tela inteira só é de alguém fora das cenas e dos menus
-      const mine = cine || this.talkShot || this.talkWide || this.bossIntro || (this.coop && !this.net && !solo) ? null : solo || (this.net && this.local === 1 ? this.views[1] : this.views?.[0]);
+      // a CONVERSA (startScene) continua sendo vista por quem leva o Símbolo; na tela dividida o plano é dos dois: visão
+      // normal, sem mexer no branco, que está inteiro quando a divisão volta
+      const talk = !!this.dialogue && !!this.scene, both = this.coop && !this.net && !solo;
+      if (talk && both) { w.render(); return; }
+      const mine = cine || ((this.talkShot || this.talkWide) && !talk) || this.bossIntro || both ? null : solo || (this.net && this.local === 1 ? this.views[1] : this.views?.[0]);
       this.sightOf(mine, w.camera, size.x, size.y, () => w.render());
       return;
     }
@@ -3963,7 +3970,7 @@ export class Dungeon {
     return this.views?.[i] || this.views?.[0] || null;
   }
   sightOf(V, cam, wd, hg, draw) {
-    const C = this.carrierView(), on = !!C && C === V && !this.dialogue && !C.p.coffin;
+    const C = this.carrierView(), on = !!C && C === V && !(this.dialogue && !this.scene) && !C.p.coffin; // some nas cutscenes, fica nas falas (dono, 2026-12-24)
     // a tela inteira é dele: sem as bordas escuras do HUD (na tela dividida elas são dos dois)
     const all = on && (!this.coop || !!this.net);
     if (all !== !!this.sightAll) { this.sightAll = all; document.body.classList.toggle('pve-blind', all); }

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.20.0';
+export const VERSION = '7.20.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,15 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.20.1',
+    date: '2026-12-24',
+    title: "Sem Perder o Branco",
+    items: [
+      "VISÃO BRANCA: Quem leva o Símbolo do Santo continua com a visão branca durante as falas. Antes ela voltava ao normal sempre que alguém falava.",
+      "CONVERSAS NAS CELAS: Em dupla na mesma tela, a conversa com o Kenan depois da lembrança agora ocupa a tela inteira, de frente para ele. Antes um lado mostrava a parede e o outro ficava dentro da cabeça do personagem. A cela vazia e a do Manancial que ataca também foram corrigidas.",
+    ],
+  },
   {
     v: '7.20.0',
     date: '2026-12-24',

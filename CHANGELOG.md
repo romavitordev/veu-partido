@@ -1,5 +1,10 @@
 # Changelog
 
+## v7.20.1 — Sem Perder o Branco
+
+- **VISÃO BRANCA:** Quem leva o Símbolo do Santo continua com a visão branca durante as falas. Antes ela voltava ao normal sempre que alguém falava.
+- **CONVERSAS NAS CELAS:** Em dupla na mesma tela, a conversa com o Kenan depois da lembrança agora ocupa a tela inteira, de frente para ele. Antes um lado mostrava a parede e o outro ficava dentro da cabeça do personagem. A cela vazia e a do Manancial que ataca também foram corrigidas.
+
 ## v7.20.0 — Passos Atrás de Você
 
 - **LABIRINTO DE SANTO BERÇO:** Agora ele aperta. Galhos escuros fecham as bordas da tela, o coração acelera, e você ouve passos atrás, folhas e galhos nas sebes. Piora com o prazo acabando.

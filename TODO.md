@@ -91,6 +91,10 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ## Próximos pedidos (dono, 2026-12-23)
 
+- [x] (v7.20.1) **A visão branca de quem leva o Símbolo fica nas falas** (dono, 2026-12-24): só some nas cutscenes. Em dupla, o plano de conversa em
+      tela inteira é dos dois e fica com a visão normal. `sightOf` em `pve/Dungeon.js`; teste: `branco()` em `src/dev/parteD.js`.
+- [x] (v7.20.1) **Conversas nas celas da Caverna em dupla**: depois da lembrança do Kenan, a tela ficava dividida com a câmera na parede e dentro da cabeça de quem joga.
+      `playSceneById(id, then, shot)` usa o plano da cela, em tela inteira; a cela vazia e a do que ataca também. Teste: `celas()` em `src/dev/parteD.js`.
 - [x] (v7.16.0) **Deus da Morte**: momento de fraqueza (`DEUS.weak`), cena dos lodos (`pve/lodoRasteja.js`), tela infectada
       (`pve/lodoScreen.js`), vida preta pingando, vista branca do portador (`pve/carrierSight.js`), o Kenan falha e a bomba no portador
       (`DEUS.bomb`). Testes: `src/dev/coop.js` `cave` com `end: 'saida' | 'sacrificio' | 'bomba'`; fotos em `src/dev/deusMorte.js`.

@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.20.1 — Sem Perder o Branco
+
+- Dois bugs mostrados pelo dono em imagens (2026-12-24), na Caverna em dupla.
+- Visão branca: `sightOf` (`src/pve/Dungeon.js`) desligava em qualquer diálogo; agora só nas cutscenes. Em dupla, o plano de conversa em tela inteira é dos dois e fica com a visão normal.
+- Celas: `playSceneById(id, then, shot)` aceita a câmera da conversa; `cellShot(i)` em `src/pve/caverna.js`.
+- Roteiros de teste: `celas()` e `branco()` em `src/dev/parteD.js`.
+- Conferido: 254 testes, check, build e smoke; fotos das três celas em dupla e das falas com a marca, sozinho e em dupla.
+- Limitação: não testado online.
+
 ## v7.20.0 — Passos Atrás de Você
 
 - Pedidos do dono (2026-12-24): mais tensão no Labirinto, sem vulto; a Parte F começada e marcada como em desenvolvimento no site; elenco novo na tela inicial; citar os personagens refeitos.

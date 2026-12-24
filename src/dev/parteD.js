@@ -207,3 +207,33 @@ export async function dupla() {
   await shot('d_fim');
   return log;
 }
+
+// A CÂMERA DAS CELAS em dupla: uma foto por cena; `cheia` = tela inteira com o plano da cela
+export async function celas(opt = { coop: { charId: 'liz_iniciacao', team: [] } }) {
+  const K = await boca('celas', opt), { m, A } = K, log = [];
+  await wait(3000);
+  const poe = (x, z, yaw) => { K.at(x, z, yaw); const q = m.player2, p = m.player; if (q) { q.pos.set(p.pos.x + (x > 0 ? 0.9 : -0.9), 0, p.pos.z - 0.9); q.yaw = yaw; m.views[1].rig.update(0, [q], true); } };
+  const ve = async (nome) => { K.step(10); log.push(`${nome}: ${m.scene || 'sem cena'} · cheia ${!!m.talkShot}`); await shot(`cel_${nome}`); };
+  const fecha = () => { for (let i = 0; i < 30 && m.dialogue; i++) { m.dialogue.close(); K.step(5); if (m.scene === 'santo_berco_cela_kenan_volta') break; } };
+  poe(-5, 5, -Math.PI / 2); A.forceBars(0); for (let i = 0; i < 20 && !m.dialogue; i++) K.step(5); await ve('vazia'); fecha();
+  poe(-4.4, -12, -Math.PI / 2); A.forceBars(4); for (let i = 0; i < 20 && !m.dialogue; i++) K.step(5); await ve('ataque'); fecha();
+  A.hug = null; A.vanish(A.folk[4]); // sem o abraço no caminho da próxima
+  A.openCell(5); poe(4.6, -12, Math.PI / 2); m.talkTo(A.talkItems[5], m.views[0]); await ve('kenan');
+  fecha(); await ve('volta'); m.dialogue?.close(); K.step(20); await ve('depois');
+  log.push(`Kenan ${!!A.kenan} · ${A.stage}`);
+  return log;
+}
+
+// A VISÃO BRANCA DAS FALAS: a cena do coração com a marca em `who`. Fotos antes, durante e depois; `k` = o quanto está branco
+export async function branco({ who = 'p1', coop = null } = {}) {
+  lockSave();
+  for (let i = 0; i < 90 && !window.__game?.isBooted?.(); i++) await wait(400);
+  const K = await (await import('./santoBerco.js')).photo('cargas', { who, coop }), { m, A } = K, log = [], nome = `${who}${coop ? '_dupla' : ''}`;
+  const ve = async (q) => { for (let i = 0; i < 14; i++) { m.render(); await wait(60); } await shot(`br_${nome}_${q}`); log.push(`${q}: fala ${m.scene || '-'} · branco ${(m.sight?.k || 0).toFixed(2)}`); };
+  K.at(0, -24, Math.PI); if (m.player2) { m.player2.pos.set(m.player.pos.x + 1.4, 0, m.player.pos.z + 1); m.player2.yaw = Math.PI; m.views[1].rig.update(0, [m.player2], true); }
+  await ve('antes');
+  m.playSceneById('santo_berco_caverna_coracao'); K.step(10); await ve('fala'); for (let i = 0; i < 9 && m.dialogue; i++) { m.dialogue.close(); K.step(5); }
+  m.playSceneById('santo_berco_cela_kenan_volta', null, A.cellShot(5)); K.step(10); await ve('plano'); for (let i = 0; i < 9 && m.dialogue; i++) { m.dialogue.close(); K.step(5); }
+  m.render(); await shot(`br_${nome}_logo`); log.push(`logo depois: branco ${(m.sight?.k || 0).toFixed(2)}`);
+  return log;
+}
