@@ -4,7 +4,7 @@ import { T } from './testkit.js';
 import { transform } from '../combat/forms.js';
 import { Assist } from '../combat/assists.js';
 import { ROSTER } from '../characters/index.js';
-import { TEAM_LINKS, linkId } from '../config/teamLinks.js';
+import { guestsOfTeam } from '../config/teamLinks.js';
 import { COMBAT } from '../config/combat.js';
 
 // formas que só existem no meio da luta: começam no personagem de base e trocam antes do especial
@@ -94,7 +94,7 @@ export async function sheet(ids, o = {}) {
 
 // ESPECIAL EM EQUIPE: team = [líder, assistência, assistência]. Antes: loadTeam(team) (baixa também os convidados do grupo)
 export const loadTeam = (team, { foe = 'doutor', arena = 'sertao_dia' } = {}) => {
-  const guests = Object.values(TEAM_LINKS).filter((l) => l.group && team.every((id) => l.group.includes(linkId(ROSTER.find((c) => c.id === id))))).flatMap((l) => l.group);
+  const guests = guestsOfTeam(team.map((id) => ROSTER.find((c) => c.id === id)), ROSTER).map((d) => d.id);
   return window.__game.load([...new Set([...team, foe, ...guests])].filter((id) => ROSTER.some((c) => c.id === id)), arena);
 };
 export function runTeam(team, { foe = 'doutor', arena = 'sertao_dia', dist = 3, onFrame } = {}) {
@@ -136,4 +136,23 @@ export async function sheetTeam(team, { n = 24, w = 300, h = 190, every = 0.3, f
     c.getContext('2d').drawImage(m.world.renderer.domElement, 0, 0, w, h);
     const i = new Image(); i.src = c.toDataURL('image/jpeg', 0.85); box.appendChild(i);
   } });
+}
+
+// a folha acima numa imagem só, mandada para o receptor da porta 3098
+export async function sendTeam(team, name, { n = 30, w = 320, h = 200, every = 0.33, cols = 5, load = true, ...o } = {}) {
+  if (load) await loadTeam(team, o);
+  const c = document.createElement('canvas');
+  c.width = w * cols; c.height = h * Math.ceil(n / cols);
+  const x = c.getContext('2d');
+  let next = 0, i = 0;
+  const out = runTeam(team, { ...o, onFrame({ m, cine }) {
+    if (!cine || cine < next || i >= n) return;
+    next += every * 60;
+    m.render();
+    x.drawImage(m.world.renderer.domElement, (i % cols) * w, Math.floor(i / cols) * h, w, h);
+    i++;
+  } });
+  const b = await new Promise((q) => c.toBlob(q, 'image/jpeg', 0.86));
+  await fetch(`http://127.0.0.1:3098/${name}`, { method: 'POST', body: await b.arrayBuffer() }).catch(() => {});
+  return { ...out, errors: [...errors] };
 }

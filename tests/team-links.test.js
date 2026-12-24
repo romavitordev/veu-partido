@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getTeamLink, TEAM_LINKS, recommendNext } from '../src/config/teamLinks.js';
+import { getTeamLink, TEAM_LINKS, recommendNext, guestsOfTeam } from '../src/config/teamLinks.js';
+import { ROSTER } from '../src/characters/index.js';
 import xande from '../src/characters/xande.js';
 
 test('team links identify Mascarados group', () => {
@@ -99,6 +100,19 @@ test('a Equipe E pede 3 membros e a Liz, o Thiago ou o Cristopher no meio', () =
   assert.equal(getTeamLink(['liz', ini, 'thiago']), null);
   assert.equal(recommendNext(['liz']), 'thiago');
   assert.equal(recommendNext(['liz', 'thiago']), 'cristopher');
+});
+
+test('a Equipe E de O Segredo na Floresta: o trio mais novo forma a equipe e entra como convidado', () => {
+  const of = (...ids) => ids.map((id) => ROSTER.find((d) => d.id === id));
+  const guests = (...ids) => guestsOfTeam(of(...ids), ROSTER).map((d) => d.id).sort();
+  assert.equal(getTeamLink(of('arthur_osnf', 'joui_osnf', 'cesar_osnf')).id, 'equipe_e');
+  assert.deepEqual(guests('arthur_osnf', 'joui_osnf', 'cesar_osnf'), ['cristopher', 'liz', 'thiago']);
+  assert.deepEqual(guests('liz', 'thiago', 'cristopher'), ['arthur_osnf', 'cesar_osnf', 'joui_osnf']);
+  // quem foi escolhido não é trocado, e a versão de Desconjuração não se repete
+  assert.deepEqual(guests('liz_iniciacao', 'thiago', 'kaiser'), ['arthur_osnf', 'cristopher', 'joui_osnf']);
+  assert.equal(recommendNext(of('arthur_osnf')), 'liz');
+  assert.equal(recommendNext(of('arthur_osnf', 'liz')), 'thiago');
+  assert.deepEqual(guests('balu', 'rubens', 'kemi'), []); // dupla não chama ninguém
 });
 
 test('a Equipe Kelvin fecha com o Miguel, e o Ferreiro não conta como ele', () => {

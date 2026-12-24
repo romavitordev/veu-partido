@@ -4,6 +4,7 @@
 // fica em combat/teamSpecials.js.
 //   members  os personagens da ligação (trio ou dupla; todos precisam estar na equipe)
 //   group + min  grupo: vale com `min` membros na equipe e aparecem TODOS os membros, mesmo os de fora da equipe
+//   as  (opcional, grupo) { entrada: id da ficha }: a versão que entra como convidada quando aquele membro não foi escolhido
 //   anchor  (opcional) a ligação só vale se um destes estiver na equipe (desempata grupos com membros em comum)
 //   unreleased  (opcional) a ligação está pronta mas ainda não vale no jogo (espera o resto da equipe entrar no elenco)
 //   priority  (opcional) desempate manual quando duas ligações valem para a mesma equipe (maior ganha)
@@ -21,8 +22,8 @@ export const MASCARADOS = ['dalmo', 'aguiar', 'jae', 'kemi', 'labirinto', 'juan'
 // Fernando entram quando estiverem no elenco. A Equipe Abutres é a equipe de Calamidade (sem o Kaiser) — outra
 // ligação. (2026-11-02, correção do dono) THIAGO e LIZ NÃO são da Força D: são da EQUIPE E (Segredo na Floresta), com o
 // Arthur, o Kaiser e o Joui MAIS NOVOS. (2026-12-22, pedido do dono) O especial da Equipe E entrou com a aparência de agora
-// deles; quando existirem as versões jovens, elas entram na cena pelo baseId.
-// Arthur + Kaiser + Joui sozinhos continuam Força D: a Equipe E pede a Liz, o Thiago ou o Cristopher (`anchor`).
+// deles; desde 2026-12-24 quem não foi escolhido entra na versão de O Segredo na Floresta (`as`), e essas versões também
+// bastam para formar a equipe. Arthur + Kaiser + Joui de Desconjuração sozinhos continuam Força D (`anchor`).
 export const FORCA_D = ['arthur', 'kaiser', 'joui', 'dante', 'erin', 'beatrice', 'fernando', 'tristan']; // o Fernando (e o Luciano, a outra ficha) desde 2026-11-08; o Tristan desde 2026-11-09
 // ORDO CALAMITAS (Calamidade, 67 d.C.): no especial em equipe só entram os que tiveram JOGADORES nos episódios (Celestine,
 // Gaius, Amalia, Faustus, Marius e Remus) e os dois líderes, o Veritus e o Nero (pedido do dono, 2026-11-20). Cascadia,
@@ -59,7 +60,8 @@ export const TEAM_LINKS = {
     choreo: 'forca_d',
     sceneProps: { arthur: { show: ['bloodBlade'] }, beatrice: { show: ['crossbow'], hide: ['knife'] }, fernando: { show: ['glock'], hide: ['knife'] }, tristan: { show: ['flameLance', 'flameTanks'] } },
   },
-  // EQUIPE E (O Segredo na Floresta): vale com 3 da equipe, um deles a Liz (qualquer fase), o Thiago ou o Cristopher
+  // EQUIPE E (O Segredo na Floresta): vale com 3 da equipe, um deles a Liz (qualquer fase), o Thiago, o Cristopher ou uma das
+  // versões de OSNF do Arthur, do Joui e do Cesar
   equipe_e: {
     id: 'equipe_e',
     kind: 'group',
@@ -67,7 +69,8 @@ export const TEAM_LINKS = {
     banner: 'Equipe E!',
     group: ['liz', 'thiago', 'cristopher', 'joui', 'kaiser', 'arthur'],
     min: 3,
-    anchor: ['liz', 'thiago', 'cristopher'],
+    anchor: ['liz', 'thiago', 'cristopher', 'arthur_osnf', 'joui_osnf', 'cesar_osnf'],
+    as: { arthur: 'arthur_osnf', joui: 'joui_osnf', kaiser: 'cesar_osnf' },
     color: 0x8fd4a8,
     choreo: 'equipe_e',
   },
@@ -294,6 +297,20 @@ export const inLink = (link, m) => (link.group || link.members).some((e) => matc
 // a equipe tem um dos membros que a ligação exige? (sem `anchor`, sempre)
 const anchored = (link, defs) => !link.anchor || link.anchor.some((e) => defs.some((d) => matchesEntry(e, d)));
 
+// a equipe tem uma versão que só esta ligação pede pelo nome (o Arthur de OSNF na Equipe E)? Ela ganha da ligação genérica
+const byVersion = (link, defs) => ((link.anchor || []).some((e) => defs.some((d) => d.baseId && d.id === e)) ? 1 : 0);
+
+// OS CONVIDADOS: os membros do grupo que não foram escolhidos, já na versão certa. Quem carrega a luta baixa o modelo deles
+// (main.js, pve/flow.js) e a cena os chama (combat/teamSpecials.js)
+export function linkGuests(link, team, roster) {
+  if (!link || link.kind !== 'group') return [];
+  const defs = team.map(defOf);
+  return link.group.filter((e) => !defs.some((d) => matchesEntry(e, d)))
+    .map((e) => { const id = (link.as && link.as[e]) || e; return roster.find((d) => d.id === id) || roster.find((d) => linkId(d) === e); })
+    .filter(Boolean);
+}
+export const guestsOfTeam = (team, roster) => { const T = (team || []).filter(Boolean); return linkGuests(getTeamLink(T), T, roster); };
+
 // quantas entradas da ligação a equipe cobre, e quantas por versão exata
 function coverage(link, defs) {
   let hit = 0;
@@ -324,9 +341,9 @@ export function recommendNext(members, available = () => true) {
     const next = (defs.length === 2 ? need : ordered).find((e) => !defs.some((d) => matchesEntry(e, d)) && available(e));
     if (!next) return;
     const three = (l.group ? l.min : l.members.length) >= 3 ? 1 : 0;
-    best.push({ next, three, order, pr: l.priority || 0 });
+    best.push({ next: (l.as && byVersion(l, defs) && l.as[next]) || next, three, order, pr: l.priority || 0, ver: byVersion(l, defs) });
   });
-  best.sort((a, b) => b.pr - a.pr || b.three - a.three || a.order - b.order);
+  best.sort((a, b) => b.ver - a.ver || b.pr - a.pr || b.three - a.three || a.order - b.order);
   return best.length ? best[0].next : null;
 }
 
@@ -343,7 +360,7 @@ export function getTeamLink(members) {
     const c = coverage(l, defs);
     const entries = (l.group || l.members).length;
     const valid = l.group ? c.hit >= l.min && people >= l.min && new Set(defs.filter((d) => inLink(l, d)).map(linkId)).size >= l.min : c.hit === entries;
-    if (valid) ok.push({ l, order, exact: c.exact, lead: inLink(l, leader) ? 1 : 0 });
+    if (valid) ok.push({ l, order, exact: c.exact + byVersion(l, defs), lead: inLink(l, leader) ? 1 : 0 });
   });
   ok.sort((a, b) => (b.l.priority || 0) - (a.l.priority || 0) || KIND_ORDER[a.l.kind] - KIND_ORDER[b.l.kind] || b.exact - a.exact || b.lead - a.lead || a.order - b.order);
   return ok.length ? ok[0].l : null;

@@ -2,6 +2,12 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.21.0 — Ninguém Fica Para Trás
+
+- **ESPECIAL DA EQUIPE E:** Arthur, Joui e Cesar agora entram como em O Segredo na Floresta. O Cesar põe fogo no alvo com o cristal da funda, o Joui corta com a katana de cabo preto e o Arthur atira com a Magnum do pai. Os três juntos já formam a equipe.
+- **ESPECIAIS EM EQUIPE:** Quem é da equipe e não foi escolhido agora aparece sempre com o próprio corpo. Antes, na primeira vez, podia surgir com o corpo de outro personagem. Vale para todas as equipes de grupo, como Mascarados, Força D e Os Cinco.
+- **SELEÇÃO:** Com o Arthur, o Joui ou o Cesar de O Segredo na Floresta, a sugestão de equipe agora é a Equipe E.
+
 ## v7.20.1 — Sem Perder o Branco
 
 - **VISÃO BRANCA:** Quem leva o Símbolo do Santo continua com a visão branca durante as falas. Antes ela voltava ao normal sempre que alguém falava.

@@ -13,6 +13,7 @@ import { ARENAS, preloadPveArena, arenaCfg } from '../arena/index.js';
 import { trimArenas } from '../arena/glbArena.js';
 import { ensureModels, isModelLoaded, trimModels } from '../models/index.js';
 import { modelsFor } from '../models/needs.js';
+import { guestsOfTeam } from '../config/teamLinks.js';
 import { gfxProfile } from '../config/settings.js';
 import { t, tl, tHud, getLanguage } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
@@ -453,6 +454,8 @@ export function createPveFlow(ctx) {
     const chosen = [def, coopDef, ...(coopDef ? [] : (a.team || []).map(byId))].filter(Boolean);
     const observed = D.boss === 'espreitador' ? observedDefs(chosen, ROSTER, { ok: (d) => allowedEverywhere(d.id), rand: net0 ? seededRandom((game.net.seed ^ (net.runs * 7717) ^ 0x5eed) >>> 0) : Math.random }) : [];
     const cast = [def, coopDef, ...observed, ...(a.team || []).map(byId), ...((a.coop && a.coop.team) || []).map(byId), BOSS_DEFS[D.boss]];
+    // e os convidados do Especial em Equipe de cada um que joga
+    for (const [p, ids] of [[def, a.team], [coopDef, a.coop && a.coop.team]]) if (p) cast.push(...guestsOfTeam([p, ...(ids || []).map(byId)], ROSTER));
     const need = [...modelsFor(cast), D.boss, ...(D.models || []), ...(D.waves && D.waves.foes === 'samhain' ? ['gwayne', 'eileen'] : [])].filter(Boolean);
     if (gfxProfile().lite) { trimModels(need); trimArenas((arenaCfg(D.arena) || {}).glb); }
     try {

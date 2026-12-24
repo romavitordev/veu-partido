@@ -3484,4 +3484,6 @@ export default {
   "av.1422": "¡MAMÁ!",
   "av.1423": "NO TE VAYAS.",
   "av.1424": "¿DÓNDE ESTÁS?",
+  "av.1425": "¡Quítate, viejo!",
+  "av.1426": "Mi viejo no fallaba. Yo tampoco.",
 };

@@ -15,6 +15,7 @@ import { renderPortraits } from './ui/portraits.js';
 import { victoryLine } from './config/dialogues.js';
 import { preloadModels, ensureModels, preloadRest, trimModels } from './models/index.js';
 import { modelsFor } from './models/needs.js';
+import { guestsOfTeam } from './config/teamLinks.js';
 import { trimArenas } from './arena/glbArena.js';
 import { createBootScreen } from './ui/bootScreen.js';
 import { loadLearned, netMemory } from './ai/learner.js';
@@ -277,7 +278,9 @@ async function startMatch() {
   await frame();
   await frame();
   // os lutadores desta luta (com as formas e quem eles chamam) e o cenário
-  const defs = [p1, p2, ...(game.mode.team && game.pick.teams ? game.pick.teams.flat() : [])];
+  // com equipes, também os convidados do Especial em Equipe de grupo (quem é da equipe e não foi escolhido)
+  const teams = game.mode.team && game.pick.teams ? game.pick.teams : [];
+  const defs = [p1, p2, ...teams.flat(), ...teams.flatMap((T) => guestsOfTeam(T, ROSTER))];
   const need = modelsFor(defs);
   const arenaId = ARENAS[game.arenaId] ? game.arenaId : DEFAULT_ARENA;
   if (gfxProfile().lite) { trimModels(need); trimArenas((arenaCfg(arenaId) || {}).glb); }

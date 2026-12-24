@@ -6,7 +6,7 @@ import { applyHit } from './damage.js';
 import { twoShot, orbit, pullBack, overShoulder, lowAngle, faceClose, impactClose } from '../camera/shots.js';
 import { ROSTER } from '../characters/index.js';
 import { bateriaEloy } from '../models/weapons.js';
-import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry } from '../config/teamLinks.js';
+import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry, linkGuests } from '../config/teamLinks.js';
 import { equipeE } from './equipeE.js';
 import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
@@ -153,15 +153,8 @@ const strikeOf = (def, k = 1) => (def.melee && def.melee.strikes && def.melee.st
 function teamCrew(f, world, link) {
   const assists = f.assists.filter(Boolean);
   const guests = [];
-  if (link && link.kind === 'group') {
-    const team = [f.def, ...assists.map((a) => a.def)];
-    for (const id of link.group) {
-      if (team.some((d) => matchesEntry(id, d))) continue;
-      // a versão base do personagem (com mais de uma versão no elenco, a que tem o id da ligação)
-      const def = ROSTER.find((d) => d.id === id) || ROSTER.find((d) => linkId(d) === id);
-      if (!def) continue;
-      try { guests.push(new Assist(def, f, world, guests.length % 2)); } catch (e) { /* modelo indisponível: fica de fora */ }
-    }
+  for (const def of linkGuests(link, [f.def, ...assists.map((a) => a.def)], ROSTER)) {
+    try { guests.push(new Assist(def, f, world, guests.length % 2)); } catch (e) { /* modelo indisponível: fica de fora */ }
   }
   const rank = (a) => { if (!link) return 0; const i = (link.order || ['cristopher']).indexOf(linkId(a.def)); return i < 0 ? 99 : i; };
   const crew = [...assists.slice().sort((a, b) => rank(a) - rank(b)), ...guests];
@@ -3443,7 +3436,7 @@ export function teamScene(f, world, TS) {
 export function linkCards(link, f) {
   // quem está na equipe aparece com a versão escolhida; os de fora, com a versão da ligação; o líder por último
   const team = [...f.assists.map((a) => a.def), f.def];
-  const cards = (link.group || link.members).map((e) => team.find((d) => matchesEntry(e, d)) || ROSTER.find((d) => d.id === e) || ROSTER.find((d) => d.baseId === e));
+  const cards = (link.group || link.members).map((e) => team.find((d) => matchesEntry(e, d)) || ROSTER.find((d) => d.id === ((link.as && link.as[e]) || e)) || ROSTER.find((d) => d.baseId === e));
   const uniq = [...new Set(cards.filter(Boolean))];
   return [...uniq.filter((d) => d !== f.def), ...uniq.filter((d) => d === f.def)];
 }

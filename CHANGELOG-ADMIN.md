@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.21.0 — Ninguém Fica Para Trás
+
+- Pedido do dono (2026-12-24): "Faltou o especial em equipe da equipe E".
+- `config/teamLinks.js`: `as` escolhe a versão do convidado, `linkGuests`/`guestsOfTeam` listam os convidados e as versões de OSNF entram em `anchor` e na sugestão da seleção.
+- `combat/equipeE.js`: armas e falas por versão. Quem escolheu a versão de Desconjuração continua com ela. A cena e as falas são PROPOSTA.
+- Correção: desde a v7.8.0 (modelos sob demanda) os convidados dos especiais de grupo não eram baixados e usavam um corpo emprestado. `main.js` e `pve/flow.js` agora os pedem.
+- Dev: `sendTeam()` em `src/dev/specials.js` manda a cena em quadros.
+- Conferido: 255 testes, check, build e smoke; a cena com quatro equipes; uma luta em equipe pela tela de carregamento, com a Equipe E e os Mascarados.
+- Limitação: não testado online nem com o especial dentro do Outro Lado; as duas falas novas não têm voz gravada.
+
 ## v7.20.1 — Sem Perder o Branco
 
 - Dois bugs mostrados pelo dono em imagens (2026-12-24), na Caverna em dupla.

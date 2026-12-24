@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.20.1';
+export const VERSION = '7.21.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,16 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.21.0',
+    date: '2026-12-24',
+    title: "Ninguém Fica Para Trás",
+    items: [
+      "ESPECIAL DA EQUIPE E: Arthur, Joui e Cesar agora entram como em O Segredo na Floresta. O Cesar põe fogo no alvo com o cristal da funda, o Joui corta com a katana de cabo preto e o Arthur atira com a Magnum do pai. Os três juntos já formam a equipe.",
+      "ESPECIAIS EM EQUIPE: Quem é da equipe e não foi escolhido agora aparece sempre com o próprio corpo. Antes, na primeira vez, podia surgir com o corpo de outro personagem. Vale para todas as equipes de grupo, como Mascarados, Força D e Os Cinco.",
+      "SELEÇÃO: Com o Arthur, o Joui ou o Cesar de O Segredo na Floresta, a sugestão de equipe agora é a Equipe E.",
+    ],
+  },
   {
     v: '7.20.1',
     date: '2026-12-24',

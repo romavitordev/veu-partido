@@ -3484,4 +3484,6 @@ export default {
   "av.1422": "ANNE!",
   "av.1423": "GİTME.",
   "av.1424": "NEREDESİN?",
+  "av.1425": "Çekil önümden, ihtiyar!",
+  "av.1426": "Babam hiç ıskalamazdı. Ben de ıskalamam.",
 };

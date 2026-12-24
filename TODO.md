@@ -66,7 +66,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [ ] **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
       entra em `VERSION_GROUPS` como `['thiago_iniciacao', 'thiago']`, na ordem da história.
 - [ ] **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e os outros da lista já anotada na seção do Enigma do Medo. Wiki e 3–4 artes antes.
-- [ ] **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta (adiado pelo dono em 2026-12-24). `equipe_e` em `config/teamLinks.js` ganha as
+- [x] (v7.21.0) **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta. `equipe_e` em `config/teamLinks.js` ganha as
       versões novas; `combat/equipeE.js` troca as armas (Joui de katana, Cesar de Desert Eagle, Arthur de Magnum).
 
 ### Parte F — Fase nova: O Segredo na Floresta, parte 1 (Floresta das Aranhas)
@@ -91,6 +91,8 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ## Próximos pedidos (dono, 2026-12-23)
 
+- [x] (v7.21.0) **Convidados dos especiais de grupo com o corpo certo**: desde a v7.8.0 o modelo de quem é da equipe e não foi escolhido não era baixado,
+      e na cena ele aparecia com o corpo de outro. `guestsOfTeam` (`config/teamLinks.js`) entra na lista da luta (`main.js`, `pve/flow.js`).
 - [x] (v7.20.1) **A visão branca de quem leva o Símbolo fica nas falas** (dono, 2026-12-24): só some nas cutscenes. Em dupla, o plano de conversa em
       tela inteira é dos dois e fica com a visão normal. `sightOf` em `pve/Dungeon.js`; teste: `branco()` em `src/dev/parteD.js`.
 - [x] (v7.20.1) **Conversas nas celas da Caverna em dupla**: depois da lembrança do Kenan, a tela ficava dividida com a câmera na parede e dentro da cabeça de quem joga.
@@ -118,7 +120,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.17.0) **Refazer pelas artes oficiais**: Dalmo (está um pouco estranho), Xande, Arthur, Jae, Artemis e Kian.
 - [x] (v7.17.0) **Mariana** (Equipe Kelvin) jogável.
 - [x] (v7.17.0) **Arthur, Joui e Cesar de O Segredo na Floresta** (mais novos), versões dos lutadores de hoje.
-- [ ] **Especial em equipe da Equipe E** com as aparências novas do Arthur, do Joui e do Cesar. Adiado (ver Parte E do plano acima).
+- [x] (v7.21.0) **Especial em equipe da Equipe E** com as aparências novas do Arthur, do Joui e do Cesar.
 
 ### Pedidos de jogo (dono, 2026-12-23, para a v7.16.0)
 
@@ -208,7 +210,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.9.0) **Versões da Liz** (dono, 2026-12-22): Iniciação (jaleco) e Desconjuração (mais velha, de casaco), cada uma com o seu
   kit, especial, falas e transformação (`liz_iniciacao.js`, `liz_desconjuracao.js`, `specials/lizVersoes.js`). PROPOSTA: usar a
   Faca Sanguinária em luta (na série ela não chega a ser usada).
-- [ ] **Versões por temporada, os outros** (ver "Próximos pedidos"): Arthur, Joui e Kaiser mais novos (o especial da Equipe E usa a aparência de agora), e outros.
+- [ ] **Versões por temporada, os outros** (ver "Próximos pedidos"): Arthur, Joui e Kaiser mais novos já entraram (v7.17.0); faltam outros.
 - [ ] Voz gravada para as falas das duas Liz e da Equipe E (hoje só texto).
 - [x] (v7.7.0) Mansão, Ferraria e Taverna refeitas; Tipora e Sertão seguem na lista da v7.7.0. A Escola e Samhain estão bons.
 - [ ] Testar com gente: dois controles de verdade e online entre dois computadores (a luta do Minerador foi até o fim por roteiro,

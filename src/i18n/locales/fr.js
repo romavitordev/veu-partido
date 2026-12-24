@@ -3484,4 +3484,6 @@ export default {
   "av.1422": "MAMAN !",
   "av.1423": "PARS PAS.",
   "av.1424": "OÙ ES-TU ?",
+  "av.1425": "Pousse-toi, le vieux !",
+  "av.1426": "Mon vieux ne ratait jamais. Moi non plus.",
 };
