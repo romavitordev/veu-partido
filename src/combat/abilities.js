@@ -1,3 +1,4 @@
+import { mudCoat } from './mudCoat.js';
 import { localRandom } from '../core/localRandom.js';
 import { CAST_FX, emberBurst } from '../fx/vigiliaFx.js';
 import * as THREE from 'three';
@@ -1983,7 +1984,7 @@ Object.assign(ABILITY_TYPES, {
       const style = a.style || 'mist';
       const tl = new Timeline();
       f.vel.set(0, 0, 0);
-      f.anim.play('breath', { restart: true, duration: 0.6 });
+      f.anim.play(a.anim || 'breath', { restart: true, duration: 0.6 });
       if (a.showProp) { f.rig.showProp(a.showProp, true); world.after(0.9, () => f.rig.showProp(a.showProp, false)); } // o Cristal Verde na mão (Thiago, Porteiro)
       world.audio.play(style === 'comfort' ? 'ritual' : 'smoke', { volume: 0.7, pitch: style === 'comfort' ? 1.3 : 1 });
       tl.add(0.3, () => {
@@ -2027,6 +2028,13 @@ Object.assign(ABILITY_TYPES, {
             // os fios correm para o corpo
             particle: { color: a.color ?? 0xc01830, speed: -1.6, spread: 0.05, life: 0.35, size: 0.07 },
           }));
+        } else if (style === 'lodo') {
+          // BANHO DE LODO (Ferreiro; dono, 2026-12-24): o lodo cai em cima dele, escorre e fecha as feridas
+          const top = f.chestPos().setY(f.pos.y + 2.3);
+          world.fx.burst(top, { count: 34, color: 0x17151d, speed: 2.2, up: -1.5, life: 0.7, size: 0.26, gravity: 9 });
+          world.fx.ring(new THREE.Vector3(f.pos.x, f.pos.y + 0.05, f.pos.z), { color: 0x3a3246, radius: 1.5, life: 0.6 });
+          emitters.push(mudCoat(world, () => f.pos, a.duration || 6, () => f.state !== 'ko'));
+          f.buffTint = { color: 0x17151d, base: 0.35 };
         } else if (style === 'comfort') {
           emitters.push(world.fx.emitter({
             rate: 40,
@@ -2054,7 +2062,7 @@ Object.assign(ABILITY_TYPES, {
             // Conforto de Santo Berço: apanhou → a ilusão se quebra
             if (a.breakOnHit && f.health < last - 0.5) {
               this.done = true;
-              f.notify('O CONFORTO SE QUEBROU');
+              f.notify(style === 'lodo' ? 'O LODO SE SOLTOU' : 'O CONFORTO SE QUEBROU');
               world.fx.burst(f.chestPos(), { count: 24, color: 0x8a8090, kind: 'smoke', speed: 2, life: 0.5, size: 0.3 });
               return;
             }
@@ -2070,7 +2078,7 @@ Object.assign(ABILITY_TYPES, {
           },
           onEnd() {
             emitters.forEach((e) => e.stop());
-            if (style === 'comfort' && f.buffTint && f.buffTint.color === 0xffd890) f.buffTint = null;
+            if (f.buffTint && f.buffTint.color === (style === 'lodo' ? 0x17151d : 0xffd890)) f.buffTint = null;
           },
         });
       });

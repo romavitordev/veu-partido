@@ -14,7 +14,7 @@ const GREEN = 0x4ae07a; // os Cristais Verdes
 
 export default {
   id: 'thiago',
-  name: 'THIAGO FRITZ',
+  name: 'THIAGO FRITZ (OSNF)',
   model: 'thiago_luta',
   color: '#e8b830',
   origin: 'Ordo Realitas',

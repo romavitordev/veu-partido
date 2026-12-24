@@ -12,7 +12,7 @@ export default {
   id: 'arthur_osnf',
   baseId: 'arthur',
   ownBalance: true,
-  name: 'ARTHUR · FLORESTA',
+  name: 'ARTHUR CERVERO (OSNF)',
   model: 'arthur_osnf',
   color: '#c98a4a',
   origin: 'Ordo Realitas',
@@ -70,7 +70,7 @@ export default {
       // PROPOSTA: a pressa de quem abre caminho na moto
       id: 'abrirCaminho', name: 'Abre Caminho', input: 'carga+dodge', type: 'dashStrike',
       description: 'Abaixa a cabeça e vai: atropela o adversário com o ombro e quebra a defesa.',
-      energyCost: 18, cooldown: 9, anim: 'shoulder_charge', windup: 0.14, distance: 6.6, speed: 24, recovery: 0.32, range: 1.8, damage: 44, knockback: 4, guardBreak: true, launch: true, hitSound: 'heavyPunch', startSound: 'dash',
+      energyCost: 18, cooldown: 9, anim: 'shoulder_charge', windup: 0.14, distance: 6.6, speed: 24, recovery: 0.32, range: 1.8, damage: 44, knockback: 4, guardBreak: true, launch: true, hitSound: 'heavyPunch', startSound: 'swing',
       shout: 'SAI DA FRENTE!', color: AMBER, ai: { when: 'far', min: 3, max: 7 },
     },
     {

@@ -151,7 +151,7 @@ export const TREE = [
   { id: 'crescimento', ingr: [2, 1], name: 'Crescimento', icon: '▲', ranks: 5, cost: 120, desc: '+6% de experiência por grau.', apply: (m, r) => { m.xpMult += 0.06 * r; } },
   // v6.3.0 (revisão da loja): a Sorte repetia a Ganância (moedas) e o Baú Farto (baús); agora é a ÚNICA que rende
   // INGREDIENTES — o que a própria loja cobra (v6.1.0 ela dava moedas e baús; antes, poções)
-  { id: 'sorte', ingr: [4, 2], name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+25% de chance de achar Ingredientes Ritualísticos (gavetas, barris, monstros e baús), por grau.', apply: (m, r) => { m.ingrLuck += 0.25 * r; } },
+  { id: 'sorte', ingr: [4, 2], name: 'Sorte', icon: '♣', ranks: 3, cost: 140, desc: '+25% de chance de achar Ingredientes Ritualísticos (gavetas, barris, monstros e baús) e +1% de chance de Febre do Ouro em cada baú, por grau.', apply: (m, r) => { m.ingrLuck += 0.25 * r; m.feverChance += 0.01 * r; } },
   { id: 'ganancia', ingr: [3, 1], name: 'Ganância', icon: '●', ranks: 5, cost: 250, desc: '+6% de moedas por grau (drops e recompensa do chefe).', apply: (m, r) => { m.coinMult += 0.06 * r; } },
   // 2026-11-13 (pedido do dono: "umas 3 melhorias novas, a mais cara uma ressurreição")
   { id: 'precisao', ingr: [5, 2], name: 'Precisão', icon: '✧', ranks: 3, cost: 300, desc: '+2% de chance de golpe crítico (dano dobrado) por grau.', apply: (m, r) => { m.crit += 0.02 * r; } },
@@ -163,6 +163,12 @@ export const TREE = [
   { id: 'ima', ingr: [3, 2], name: 'Ímã', icon: '⊕', ranks: 3, cost: 150, desc: 'Moedas, experiência e cura voam até você de mais longe (+0,8 m por grau).', apply: (m, r) => { m.magnet += 0.2 * r; } },
   { id: 'area', ingr: [4, 2], name: 'Reflexos', icon: '↯', ranks: 3, cost: 260, desc: 'A esquiva recarrega 5% mais rápido por grau.', apply: (m, r) => { m.dodgeMult *= 1 - 0.05 * r; } },
   { id: 'ritmo', ingr: [5, 2], name: 'Ritmo', icon: '↻', ranks: 3, cost: 260, desc: 'Habilidades, tiro e especial recarregam 3% mais rápido por grau.', apply: (m, r) => { m.cdMult *= 1 - 0.03 * r; } },
+  // 2026-12-24 (dono: "analisar as melhorias permanentes se é possível encaixar novas 4 ou 5"; PROPOSTA): só o que nenhuma das
+  // vinte fazia — chefe, cura por abate, achados da fase e a duração da Febre do Ouro. A grade fica 4 × 6
+  { id: 'cacaChefe', ingr: [4, 1], name: 'Caça aos Chefes', icon: '♜', ranks: 3, cost: 300, desc: '+4% de dano nos chefes por grau.', apply: (m, r) => { m.bossDealt += 0.04 * r; } },
+  { id: 'colheita', ingr: [4, 1], name: 'Colheita Sombria', icon: '❦', ranks: 3, cost: 280, desc: 'Derrotar um inimigo cura 0,5% da vida por grau.', apply: (m, r) => { m.killHeal += 0.005 * r; } },
+  { id: 'faro', ingr: [3, 1], name: 'Faro', icon: '◔', ranks: 3, cost: 260, desc: '+15% de chance de o baú trazer um achado da fase, por grau.', apply: (m, r) => { m.relicLuck += 0.15 * r; } },
+  { id: 'midas', ingr: [2, 1], name: 'Mãos de Midas', icon: '$', ranks: 3, cost: 200, desc: 'A Febre do Ouro dura 4 s a mais por grau.', apply: (m, r) => { m.feverTime += 4 * r; } },
   { id: 'iniciacao', ingr: [24, 0], name: 'Iniciação', icon: '⚝', ranks: 1, cost: 1800, desc: 'Toda fase começa com um golpe do SEU KIT sorteado já no nível 1.', apply: (m) => { m.startKit = true; } },
   { id: 'opcoes', ingr: [36, 0], name: 'Mais Opções', icon: '☰', ranks: 1, cost: 2600, desc: 'Ao subir de nível aparecem 4 cartas em vez de 3.', apply: (m) => { m.choices = 4; } },
   { id: 'duplicacao', ingr: [60, 0], name: 'Especialista', icon: '⧉', ranks: 1, cost: 5200, desc: 'As cartas do SEU KIT valem 30% a mais.', apply: (m) => { m.kitPower += 0.3; } },
@@ -215,6 +221,9 @@ export function baseMods() {
     staticPulse: 0,
     houseHeal: 0, // Pavio Trançado (Treb Ciach): +40% por nível na cura das lamparinas
     fireHeart: false, // Coração da Fogueira (Treb Ciach, lendário): segurar perto da fogueira enche todas as casas
+    feverChance: 0, // a Sorte da loja: + chance de Febre do Ouro por baú
+    feverTime: 0, // Mãos de Midas: segundos a mais de febre
+    relicLuck: 0, // Faro: + chance de achado da fase
     ingrLuck: 0, // a Sorte da loja (v6.3.0): mais ingredientes
     // o KIT: { slot: nível } (slot = id da habilidade, 'ranged', 'melee' ou 'special') e o que cada nível vira
     kit: {},
@@ -366,7 +375,7 @@ export function rollChoices(picks, rng = Math.random, n = 3, def = null) {
 // deveriam vir habilidades novas, apenas upar as que você já possui"); de novo só a FUSÃO das que você tem e o ACHADO
 // da fase. Ids sem repetir, só abaixo do máximo. Devolve [] quando não há mais nada: aí o baú oferece moedas
 // ou vida (Dungeon.openChest)
-export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = [], phase = null, difficulty = 'normal' } = {}) {
+export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = [], phase = null, difficulty = 'normal', relicLuck = 0 } = {}) {
   const have = [...picks];
   const out = [];
   // o ACHADO DA FASE (só nos baús dela; no máximo um por baú). Cada um tem a sua faixa: RELIC_CHANCE/3 × a chance da
@@ -376,7 +385,7 @@ export function chestUpgrades(picks, rng = Math.random, n = 1, { discovered = []
   if (relics.length) {
     const roll = rng();
     let acc = 0;
-    const r = relics.find((x) => (acc += (RELIC_CHANCE / 3) * (RARITY[x.rarity]?.chance ?? 1)) > roll);
+    const r = relics.find((x) => (acc += (RELIC_CHANCE / 3) * (1 + relicLuck) * (RARITY[x.rarity]?.chance ?? 1)) > roll);
     if (r) { out.push(r.id); have.push(r.id); }
   }
   // a FUSÃO primeiro, SÓ com a receita pronta (os ingredientes nos níveis pedidos). Antes a já descoberta também vinha

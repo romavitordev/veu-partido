@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { tongueRoot } from './tongue.js';
 import { applyHit, npcDamage } from './damage.js';
 import { igniteFighter } from './burn.js';
-import { stingSwarm } from './bees.js';
+import { beeCloud, stingSwarm } from './bees.js';
 import { addFireZone } from './cristinoAbilities.js';
 import { inBounds } from './positioning.js';
 import { distXZ } from '../core/util.js';
@@ -1177,6 +1177,7 @@ export class Projectiles {
     w.audio.play(E.sound || 'explosion', { volume: 1 });
     w.cameraRig.shake(E.bees ? 0.1 : 0.35, 0.25);
     // E.fireZone (o pote de abelhas em chamas da Eileen fantasiada): o chão fica pegando fogo onde estourou
+    if (E.bees) beeCloud(w, p.owner, c, E.bees, (n) => npcDamage(p.owner, n, 'ability', a.id)); // os monstros em volta também
     if (E.fireZone) addFireZone(w, p.owner, c.x, c.z, E.fireZone);
     if (E.mist) {
       const center = c.clone().setY(0);

@@ -24,6 +24,7 @@ export default {
     tagline: 'Postura. Respira. Agora tenta de novo.',
   },
   stats: { moveSpeed: 8.0, attackSpeed: 1.03 },
+  portrait: { anim: 'vic_mariana' }, // na guarda a ponta da lança cobria a boca
   anims: { idle: 'idle_spear', run: 'run', charge: 'charge', victory: 'vic_mariana', block: 'block_spear' },
   chargeFx: { style: 'default', color: GREEN },
   dodge: { style: 'default', distance: 5.0 },

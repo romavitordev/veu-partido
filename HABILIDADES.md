@@ -17,6 +17,53 @@ especial = Carga → Carga → ○ (custa 50, ofensivos causam 250, nunca hitkil
 
 ---
 
+## ARTHUR CERVERO (OSNF)
+
+*O motoqueiro dos Gaudérios Abutres, antes de perder o braço* · arma: A Magnum .44 do pai, shurikens e um martelo de galho espiral
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Direto | 24 | 1.85 m |  |
+| ○ 2 | Cruzado de esquerda | 27 | 1.85 m |  |
+| ○ 3 | Soco no estômago | 28 | 1.8 m |  |
+| ○ 4 | Cabeçada | 31 | 1.7 m |  |
+| ○ 5 | Saideira | 58 | 2.1 m | finalizador: lança |
+| Frente + ○ | Ombro na porta | 35 | 1.95 m |  |
+| Trás + ○ | Empurra com a bota | 32 | 2.2 m | invulnerável no começo |
+| Lado + ○ | Gancho de lado | 30 | 1.95 m |  |
+| No ar + ○ | Voadora | 34 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho | 37 | 1.85 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão de bota | 40 | 1.95 m | finalizador: derruba |
+
+### Principal (□ / X): Magnum .44
+
+- Dano 50 · alcance 32 m · cooldown 2.8 s · custo 0
+
+### Habilidades
+
+- **Shurikens** — △ + □ / Y + X · custo 16 · cooldown 7 s · dano 13 · alcance 13 m
+  Atira três shurikens. Cada uma que acerta fica presa no adversário por 9 s, esperando o martelo.
+- **Martelo de Galho Espiral** — △ + ○ / Y + B · custo 24 · cooldown 10 s · dano 62 · alcance 2.5 m
+  Desce o martelo de Santo Berço com as duas mãos e quebra a guarda. Cada shuriken presa entra mais fundo: +22% de dano por shuriken, e o alvo sangra.
+- **Abre Caminho** — △ + L2 / Y + LT · custo 18 · cooldown 9 s · dano 44 · alcance 1.8 m
+  Abaixa a cabeça e vai: atropela o adversário com o ombro e quebra a defesa.
+- **Encara** — R2 + × / RT + A · custo 16 · cooldown 9 s · dano 48 · alcance 2.7 m
+  Abre os braços e chama: um golpe físico ou habilidade de frente é segurado, e ele devolve com duas cabeçadas e o arremesso. Não segura projéteis nem especiais.
+- **Presente do Brúlio** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Confere o tambor da Magnum e lembra do pai: por 7 s os tiros saem 35% mais fortes e ele recebe 12% menos dano.
+
+### Especial: Seis Balas do Brúlio
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Sangue de Abutre
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, distância, habilidades), −8% de dano recebido, +7% de velocidade, recargas 25% mais rápidas, cura 8% na hora.
+
+---
+
 ## ARTHUR CERVERO
 
 *Precisão + sniper + arma amaldiçoada + combate de um braço; sem sanidade, paga os rituais com o próprio sangue* · arma: Sniper
@@ -61,6 +108,54 @@ especial = Carga → Carga → ○ (custa 50, ofensivos causam 250, nunca hitkil
 ### Transformação: Olhos Sempre Abertos
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +15% de dano (físico, habilidades, especial), −15% de dano recebido, cura 15% na hora.
+
+---
+
+## JOUI JOUKI (OSNF)
+
+*O ex-ginasta que entrou na Ordem pelos três amigos que perdeu* · arma: A soqueira, a espingarda do Rodolfo e uma katana de cabo preto
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Soqueira | 21 | 1.8 m |  |
+| ○ 2 | Direto de soqueira | 23 | 1.85 m |  |
+| ○ 3 | Chute lateral | 26 | 2.1 m |  |
+| ○ 4 | Chute rodado | 27 | 2 m |  |
+| ○ 5 | Saída da Barra | 54 | 2.2 m | finalizador: lança |
+| Frente + ○ | Corrida e soco | 31 | 1.95 m |  |
+| Trás + ○ | Chuta e recua | 28 | 2.1 m | invulnerável no começo |
+| Lado + ○ | Estrela | 28 | 2 m |  |
+| No ar + ○ | Pouso na nuca | 33 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Chute para o alto | 34 | 2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Espacate | 35 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): Espingarda do Rodolfo
+
+- Dano 9 × 7 · alcance 10 m · cooldown 3 s · custo 0
+
+### Habilidades
+
+- **Saque da Katana** — △ + □ / Y + X · custo 20 · cooldown 9 s · dano 50 · alcance 2.1 m
+  Saca a katana no meio da corrida e corta de passagem: o alvo sangra, e ele guarda a lâmina.
+- **Salto Mortal** — △ + ○ / Y + B · custo 18 · cooldown 7.5 s · dano 34 · alcance 5.5 m
+  Dá um mortal por cima do adversário, acerta o ombro dele com o calcanhar e cai nas costas, pronto para continuar.
+- **Reflexo de Ginasta** — △ + L2 / Y + LT · custo 14 · cooldown 9 s
+  O corpo responde antes: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
+- **Sequência de Solo** — R2 + × / RT + A · custo 20 · cooldown 10 s · dano 56
+  Gira apoiado nas mãos com as pernas abertas: três chutes em volta dele, o último joga longe.
+- **As Três Bandeiras** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Aperta a pulseira dos três amigos: as esquivas voltam e, por 7 s, bate 12% mais forte e corre mais.
+- **Passiva:** golpes físicos pelas costas causam +18%
+
+### Especial: Rodolfo, Mateo, Taka
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Promessa aos Três
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −5% de dano recebido, +12% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
 
 ---
 
@@ -116,6 +211,53 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Shi no Kage
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## CESAR COHEN (OSNF)
+
+*O hacker que saiu de casa pela primeira vez em meses e foi parar numa floresta* · arma: Um karambit de lâmina vermelha, uma Desert Eagle e uma funda de metal
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte de karambit | 22 | 1.75 m |  |
+| ○ 2 | Coronhada | 24 | 1.8 m |  |
+| ○ 3 | Gancho do karambit | 25 | 1.75 m |  |
+| ○ 4 | Chute na canela | 25 | 1.8 m |  |
+| ○ 5 | Encerrar Processo | 53 | 2 m | finalizador: lança |
+| Frente + ○ | Corte correndo | 30 | 1.95 m |  |
+| Trás + ○ | Sai de perto | 28 | 2.1 m | invulnerável no começo |
+| Lado + ○ | Corte de lado | 28 | 1.9 m |  |
+| No ar + ○ | Corte do alto | 32 | 1.95 m | desce com impacto |
+| ↑ + ○ (no combo) | Joelhada | 34 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 35 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Desert Eagle
+
+- Dano 24 × 2 · alcance 30 m · cooldown 2.4 s · custo 0
+
+### Habilidades
+
+- **Funda de Metal** — △ + □ / Y + X · custo 12 · cooldown 4 s
+  Atira uma pedra com a funda. Com um cristal vermelho no bolso (um a cada dois cortes de karambit, até 3), atira o cristal: ele estoura e o alvo pega fogo.
+- **Que Se Dane** — △ + ○ / Y + B · custo 18 · cooldown 8.5 s · dano 44 · alcance 1.85 m
+  Cansa de pensar e corre para cima: um corte de karambit que rasga a guarda e deixa sangrando.
+- **Lanterna do Celular** — △ + L2 / Y + LT · custo 16 · cooldown 12 s · alcance 7.5 m
+  Acende a lanterna do celular na cara do adversário: quem estiver olhando fica CEGO por 1,1 s.
+- **Eu Sabia** — R2 + × / RT + A · custo 14 · cooldown 9 s
+  Ele sempre espera o pior, e às vezes acerta: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
+- **Puxar a Ficha** — R2 + △ / RT + Y · custo 18 · cooldown 15 s · alcance 14 m
+  Invade o que o adversário tem na rede: por 7 s ele recebe 18% a mais de dano de tudo.
+
+### Especial: Apagão
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Luzidio
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, distância, habilidades), −10% de dano recebido, +7% de velocidade, recargas 30% mais rápidas, cura 10% na hora.
 
 ---
 
@@ -820,7 +962,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
-## THIAGO FRITZ
+## THIAGO FRITZ (OSNF)
 
 *O jornalista da Ordem que ficou para trás em Santo Berço para a equipe voltar* · arma: A espada longa da Ferraria, o escudo de ferro e os explosivos das Minas
 
@@ -868,54 +1010,6 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
-## ELIZABETH WEBBER
-
-*A cientista forense da Ordem que passou vinte e dois anos presa em um instante* · arma: As duas foices da Ferraria, a Desert Eagle e o sinalizador com as iniciais E.W.
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Foice direita | 24 | 1.9 m |  |
-| ○ 2 | Foice esquerda | 24 | 1.9 m |  |
-| ○ 3 | Incisão dupla | 16 (2 acertos) | 1.9 m |  |
-| ○ 4 | Alternada | 28 | 1.9 m |  |
-| ○ 5 | Causa da Morte | 55 | 2.2 m | finalizador: lança |
-| Frente + ○ | Avanço em corte | 31 | 2.1 m |  |
-| Trás + ○ | Recua e abre | 28 | 2 m | invulnerável no começo |
-| Lado + ○ | Giro das foices | 27 | 2 m |  |
-| No ar + ○ | Foices do alto | 32 | 2 m | desce com impacto |
-| ↑ + ○ (no combo) | Gancho das Foices | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | Foice no tornozelo | 37 | 2 m | finalizador: derruba |
-
-### Principal (□ / X): Desert Eagle
-
-- Dano 38 · alcance 32 m · cooldown 2.3 s · custo 0
-
-### Habilidades
-
-- **Autópsia** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 50 · alcance 2 m
-  Avança com as duas foices em tesoura: abre a guarda e corta fundo.
-- **Sinalizador E.W.** — △ + □ / Y + X · custo 20 · cooldown 11 s
-  Dispara o sinalizador: o cartucho aceso gruda no adversário e deixa ele QUEIMANDO.
-- **Análise de Pistas** — △ + L2 / Y + LT · custo 18 · cooldown 15 s · alcance 16 m
-  Lê os vestígios no adversário: por 7 s ele recebe 16% a mais de dano, e ela ganha 1 marcador de Análise (o próximo golpe dela sai mais forte).
-- **Linguagem Corporal** — R2 + × / RT + A · custo 14 · cooldown 9 s
-  Lê o ombro, o pé, o olhar: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
-- **Medicina Avançada** — R2 + △ / RT + Y · custo 25 · cooldown 21 s
-  Fecha os próprios ferimentos com as ataduras: recupera vida por 3 s (mais se ficar parada) e estanca sangramento e queimadura.
-- **Passiva — Resistência a Morte:** −10% de dano de Morte
-
-### Especial: Vinte e Dois Anos
-
-250 de dano; o sinalizador cega antes dos cortes; o alvo sai CEGO por 1,2 s · custo 50 · cooldown 14 s.
-
-### Transformação: A Obstinada
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −6% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
-
----
-
 ## LIZ · INICIAÇÃO
 
 *A cientista forense no primeiro caso dela para a Ordem* · arma: A faca de cozinha da Escola Nostradamus, a pistola padrão, o M16A1 e a câmera da perícia
@@ -960,6 +1054,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Perita Criminal
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, distância, habilidades), −5% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
+
+---
+
+## ELIZABETH WEBBER (OSNF)
+
+*A cientista forense da Ordem que passou vinte e dois anos presa em um instante* · arma: As duas foices da Ferraria, a Desert Eagle e o sinalizador com as iniciais E.W.
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Foice direita | 24 | 1.9 m |  |
+| ○ 2 | Foice esquerda | 24 | 1.9 m |  |
+| ○ 3 | Incisão dupla | 16 (2 acertos) | 1.9 m |  |
+| ○ 4 | Alternada | 28 | 1.9 m |  |
+| ○ 5 | Causa da Morte | 55 | 2.2 m | finalizador: lança |
+| Frente + ○ | Avanço em corte | 31 | 2.1 m |  |
+| Trás + ○ | Recua e abre | 28 | 2 m | invulnerável no começo |
+| Lado + ○ | Giro das foices | 27 | 2 m |  |
+| No ar + ○ | Foices do alto | 32 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho das Foices | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Foice no tornozelo | 37 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Desert Eagle
+
+- Dano 38 · alcance 32 m · cooldown 2.3 s · custo 0
+
+### Habilidades
+
+- **Autópsia** — △ + ○ / Y + B · custo 20 · cooldown 9 s · dano 50 · alcance 2 m
+  Avança com as duas foices em tesoura: abre a guarda e corta fundo.
+- **Sinalizador E.W.** — △ + □ / Y + X · custo 20 · cooldown 11 s
+  Dispara o sinalizador: o cartucho aceso gruda no adversário e deixa ele QUEIMANDO.
+- **Análise de Pistas** — △ + L2 / Y + LT · custo 18 · cooldown 15 s · alcance 16 m
+  Lê os vestígios no adversário: por 7 s ele recebe 16% a mais de dano, e ela ganha 1 marcador de Análise (o próximo golpe dela sai mais forte).
+- **Linguagem Corporal** — R2 + × / RT + A · custo 14 · cooldown 9 s
+  Lê o ombro, o pé, o olhar: por um instante, o golpe que chegar é esquivado. Precisa de tempo certo; não vale contra especiais.
+- **Medicina Avançada** — R2 + △ / RT + Y · custo 25 · cooldown 21 s
+  Fecha os próprios ferimentos com as ataduras: recupera vida por 3 s (mais se ficar parada) e estanca sangramento e queimadura.
+- **Passiva — Resistência a Morte:** −10% de dano de Morte
+
+### Especial: Vinte e Dois Anos
+
+250 de dano; o sinalizador cega antes dos cortes; o alvo sai CEGO por 1,2 s · custo 50 · cooldown 14 s.
+
+### Transformação: A Obstinada
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), −6% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
 
 ---
 
@@ -1104,6 +1246,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Pela Equipe Kelvin
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, habilidades), −8% de dano recebido, +6% de velocidade, recargas 35% mais rápidas, cura 10% na hora.
+
+---
+
+## MARIANA LARONA
+
+*A personal trainer e a força da Equipe Kelvin, antes de Santo Berço* · arma: Uma lança comprida, uma faca de sobrevivência e duas pistolas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Estocada | 24 | 2.8 m |  |
+| ○ 2 | Haste na costela | 25 | 2.6 m |  |
+| ○ 3 | Joelhada | 28 | 1.8 m |  |
+| ○ 4 | Por cima da guarda | 28 | 2.9 m |  |
+| ○ 5 | Falha Muscular | 56 | 3.2 m | finalizador: lança |
+| Frente + ○ | Avanço de lança | 34 | 3 m |  |
+| Trás + ○ | Mantém distância | 30 | 3 m | invulnerável no começo |
+| Lado + ○ | Giro da haste | 30 | 2.8 m |  |
+| No ar + ○ | Lança do alto | 34 | 2.6 m | desce com impacto |
+| ↑ + ○ (no combo) | Levantamento | 36 | 2.6 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Agachamento | 40 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Duas Pistolas
+
+- Dano 10 × 4 · alcance 26 m · cooldown 2.2 s · custo 0
+
+### Habilidades
+
+- **Lança Cravada** — △ + □ / Y + X · custo 18 · cooldown 7 s · dano 48 · alcance 16 m
+  Arremessa a lança: ela atravessa a guarda e fica fincada no chão. Sem a lança, Mariana luta na faca. Passe por cima dela, ou repita o comando para correr até ela, dando um encontrão em quem estiver no caminho.
+- **Carga Máxima** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 74 · alcance 2.9 m
+  Põe o corpo inteiro atrás do golpe: aguenta um golpe na preparação, quebra a defesa e derruba. Errar deixa ela aberta.
+- **Corpo Treinado** — △ + L2 / Y + LT · custo 18 · cooldown 16 s
+  Solta os ombros e acerta a respiração: as esquivas voltam e, por 7 s, corre mais e ataca mais rápido.
+- **Corrige a Postura** — R2 + × / RT + A · custo 16 · cooldown 9 s · dano 46 · alcance 2.8 m
+  Espera firme: um golpe físico ou habilidade que chegar de frente é segurado, e ela devolve com a joelhada e o arremesso. Não segura projéteis nem especiais.
+- **Avaliação Física** — R2 + △ / RT + Y · custo 16 · cooldown 15 s · alcance 12 m
+  Repara onde o corpo do adversário falha: por 7 s ele recebe 20% a mais de dano dos golpes físicos.
+- **Passiva — Resistente:** −6% de dano físico recebido
+
+### Especial: Última Série
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Equipe Kelvin
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +9% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
 
 ---
 
@@ -4534,8 +4724,8 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Três MANANCIAIS (os filhos do Ferreiro, presos nas salas brancas para alimentar o Santo) sobem do Símbolo Espiral em volta do adversário e lutam por ele por 10 s — enlouquecidos, arranham, agarram e se jogam em cima; às vezes um deles fica longe e arremessa o Lodo, que tira sanidade. Quando um morre, a sirene de Santo Berço toca e o Ferreiro recupera sanidade.
 - **Espada Consumidora** — R2 + × / RT + A · custo 20 · cooldown 16 s
   Desperta a espada amaldiçoada: por alguns segundos cada corte abre um ferimento que consome o alvo.
-- **Conforto de Santo Berço** — R2 + △ / RT + Y · custo 25 · cooldown 24 s
-  A ilusão da tarde perfeita de Santo Berço conforta o Luzidio: recupera bastante vida devagar — mas a ilusão se quebra se ele apanhar.
+- **Banho de Lodo** — R2 + △ / RT + Y · custo 25 · cooldown 24 s
+  Joga o Lodo do Santo em si mesmo: ele escorre pelas feridas e as fecha, recuperando bastante vida devagar. Um golpe solta o Lodo e corta a cura.
 - **Armadura do Ferreiro** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
   Fecha o peitoral de metal: por 6 s recebe 25% menos dano e aguenta 2 golpes sem recuar, mas anda um pouco mais devagar.
 - **Passiva — Resistente:** −8% de dano físico recebido

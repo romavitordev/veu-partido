@@ -1942,6 +1942,18 @@ body.touch-ui #pvehud .pv-hint { bottom: auto; top: 28%; max-width: min(56vw, 52
 .pve-tree .pt-btns button { padding: 8px 16px; font-weight: 800; letter-spacing: .06em; color: #e8e0cc; background: linear-gradient(#3a2a2a, #1e1414); border: 2px solid #5a4040; }
 .pve-tree .pt-btns button.on { border-color: #ffd84a; color: #ffd84a; }
 .pve-tree .pt-btns button:disabled { opacity: .4; cursor: default; }
+/* celular deitado: 6 fileiras de melhorias não cabem; o painel com o COMPRAR fica preso no rodapé enquanto a grade rola */
+@media (max-height: 520px) {
+  .pve-tree h2 { font-size: 24px; }
+  .pve-tree .pt-grid { gap: 5px; }
+  .pve-tree .pt-tile { gap: 2px; padding: 4px 2px; }
+  .pve-tree .pt-tile i { width: 34px; height: 28px; font-size: 19px; }
+  .pve-tree .pt-tile > b { font-size: 14px; }
+  .pve-tree .pt-info { position: sticky; bottom: -2px; z-index: 2; padding: 5px 10px; }
+  .pve-tree .pt-info > i { font-size: 24px; width: 34px; }
+  .pve-tree .pt-info > div > b { font-size: 18px; line-height: 1; }
+  .pve-tree .pt-info p { font-size: 12px; line-height: 1.2; }
+}
 .pve-tree .pt-tip { margin: 0; color: #8a84a8; font-size: 12px; text-align: center; }
 @media (max-width: 520px) { .pve-tree .pt-tile > b { font-size: 14px; } .pve-tree .pt-tile i { width: 38px; height: 34px; font-size: 22px; } .pve-tree .pt-info { flex-wrap: wrap; } }
 /* OUTRO LADO — a loja de personagens (pve/unlockScreen.js) e o contador de moedas */

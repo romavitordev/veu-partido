@@ -44,13 +44,18 @@ export function buildAchievements() {
   list.push({ id: 'sb_cav_seis', group: 'tarefas', icon: '⚿', name: 'Nenhuma porta fechada', desc: 'O Segredo na Floresta: abra as seis celas da Caverna Central.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_seis') });
   list.push({ id: 'sb_cav_fim', group: 'tarefas', icon: '☼', name: 'O último nome', desc: 'O Segredo na Floresta: leve o detonador e acabe com o Santo.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_cav_fim') });
 
+  // mais cinco (dono, 2026-12-24: "Mais conquistas"; PROPOSTA), do que a fase já grava
+  list.push({ id: 'sb_vila_explorar', group: 'tarefas', icon: '✎', name: 'Quase um morador', desc: 'O Segredo na Floresta: fale com todos e olhe cada lugar de Santo Berço.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_vila_explorar') });
+  list.push({ id: 'sb_bunker_tudo', group: 'tarefas', icon: '▣', name: 'Arquivo morto', desc: 'O Segredo na Floresta: leia e escute tudo o que ficou no bunker.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_bunker_tudo') });
+  list.push({ id: 'sb_lab_junto', group: 'tarefas', icon: '⚇', name: 'Mão no ombro', desc: 'O Segredo na Floresta: atravesse o Labirinto sem ninguém ficar para trás.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_lab_junto') });
+
   // TREB CIACH (v6.9.0; dono, 2026-12-13: "mais ideias de conquistas")
   list.push({ id: 'treb_all', group: 'tarefas', icon: '♨', name: 'Nenhuma vela apagada', desc: 'Treb Ciach: vença com todos os aldeões vivos ao deixar a vila.', tier: 'gold', check: ({ data }) => feat(data.campaign, 'treb_all') });
   list.push({ id: 'bell5', group: 'tarefas', icon: '⍾', name: 'Badaleiro', desc: 'Treb Ciach: crave o Sino Amaldiçoado 5 vezes numa só tentativa.', check: ({ data }) => feat(data.campaign, 'bell5') });
 
   // GERAL
   list.push({ id: 'first_run', group: 'geral', icon: '▼', name: 'A primeira descida', desc: 'Comece uma tentativa no Outro Lado.', check: ({ data }) => (data.campaign.runs || 0) > 0 || (data.campaign.deaths || 0) > 0 || (data.campaign.phases || []).length > 0 });
-  for (const [n, nm] of [[1, 'Caçador'], [10, 'Exterminador'], [30, 'Pesadelo dos pesadelos']]) {
+  for (const [n, nm] of [[1, 'Caçador'], [10, 'Exterminador'], [30, 'Pesadelo dos pesadelos'], [100, 'O que eles temem']]) {
     list.push({ id: `boss${n}`, group: 'geral', icon: '☗', name: nm, desc: n === 1 ? tl('Derrote um chefe.') : tl('Derrote {n} chefes.', { n }), tier: n >= 30 ? 'gold' : '', check: ({ data }) => (data.campaign.bossKills || 0) >= n, progress: ({ data }) => count(data.campaign.bossKills || 0, n) });
   }
   list.push({ id: 'coop', group: 'geral', icon: '⚇', name: 'Lado a lado', desc: 'Vença uma fase em dois na mesma tela.', check: ({ data }) => feat(data.campaign, 'coop') });
@@ -62,6 +67,8 @@ export function buildAchievements() {
   list.push({ id: 'found5', group: 'geral', icon: '✦', name: 'Curioso', desc: 'Descubra 5 fusões ou achados.', check: (x) => x.found >= 5, progress: (x) => count(x.found, 5) });
   list.push({ id: 'found_all', group: 'geral', icon: '✦', name: 'Enciclopédia do Outro Lado', desc: 'Descubra todas as fusões e achados.', tier: 'gold', check: (x) => x.foundTotal > 0 && x.found >= x.foundTotal, progress: (x) => count(x.found, x.foundTotal) });
   list.push({ id: 'tree10', group: 'geral', icon: '⚗', name: 'Freguês da Aghata', desc: 'Compre 10 graus de melhoria.', check: (x) => x.ranks >= 10, progress: (x) => count(x.ranks, 10) });
+  list.push({ id: 'tree40', group: 'geral', icon: '⚗', name: 'Sócio da loja', desc: 'Compre 40 graus de melhoria.', tier: 'gold', check: (x) => x.ranks >= 40, progress: (x) => count(x.ranks, 40) });
+  list.push({ id: 'fever', group: 'geral', icon: '$', name: 'Dedos de ouro', desc: 'Pegue a Febre do Ouro.', secret: true, check: ({ data }) => feat(data.campaign, 'fever') });
   list.push({ id: 'chars_all', group: 'geral', icon: '☻', name: 'Coleção completa', desc: 'Libere todos os personagens na loja.', tier: 'gold', check: (x) => x.total > 0 && x.owned >= x.total, progress: (x) => count(x.owned, x.total) });
   list.push({ id: 'record', group: 'geral', icon: '⏱', name: 'Mais rápido que antes', desc: 'Vença uma fase de novo, na mesma dificuldade, em menos tempo que o seu recorde.', check: ({ data }) => feat(data.campaign, 'record') });
   list.push({ id: 'drawn', group: 'geral', icon: '⚄', name: 'Na sorte', desc: 'Vença uma fase com a fase E a dificuldade sorteadas no ALEATÓRIA.', secret: true, check: ({ data }) => feat(data.campaign, 'drawn') });

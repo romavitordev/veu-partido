@@ -11,6 +11,8 @@
 // corre: para o tempo e já está perto). Agarrado: quem bate no crânio solta; se ninguém soltar, o portador fica no tempo
 // parado e detona com ele (sacrifício). Se chegar à boca, a explosão pega só o Deus (saída) — e o portador, ligado ao
 // Santo, morre junto com o Santo Berço. PROPOSTA: os números e as falas.
+import { mudCoat } from '../combat/mudCoat.js';
+import { storyName } from '../characters/storyName.js';
 import * as THREE from 'three';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
@@ -47,6 +49,7 @@ export const FERREIRO = {
   rush: { windup: 1.05, speed: 17, len: 30, half: 1.1, dmg: 0.22, crack: 0.35, crash: 3.4, wall: 1.5 },
   leap: { windup: 1.25, r: 3.1, dmg: 0.24, ring: 11, ringDmg: 0.1, recover: 1 },
   mud: { n: 2, windup: 0.95, r: 1.9, dmg: 0.1 },
+  bath: { at: 0.8, every: 24, warn: 1.1, time: 3.2, heal: 0.09, break: 0.05, stun: 2.4, max: 3 }, // BANHO DE LODO: cura até `heal` da vida em `time` s; `break` (fração da vida) de dano nele solta o lodo
   pull: { time: 2.6, reach: 16, force: 2.7, r: 5, dmg: 0.32, recover: 2 },
   fury: { speed: 1.15, every: 0.75, fan: [-0.5, 0, 0.5] }, // depois do pedido: três talhos em leque
 };
@@ -340,6 +343,7 @@ export class FerreiroFight extends BossFight {
     this.stepPlates(dt);
     if (!B) return;
     if (!B.alive || B.state === 'die') { this.stopMove(); this.play('ko'); return; }
+    this.clock = (this.clock || 0) + dt;
     this.open = Math.max(0, this.open - dt);
     if (!this.pleaded && B.hp <= this.max * FERREIRO.plea && !this.d.dialogue) { this.stopMove(); this.plea(); return; }
     this.golpes.update(dt);
@@ -357,7 +361,14 @@ export class FerreiroFight extends BossFight {
     place(G);
   }
 
+  // ferido e sem armadura, de tempos em tempos (e no máximo `max` vezes): o banho vem antes dos outros golpes
+  wantsBath() {
+    const X = FERREIRO.bath, B = this.boss;
+    return B.armor <= 0 && B.hp < this.max * X.at && (this.baths || 0) < X.max && (this.clock || 0) >= (this.bathAt || 0);
+  }
+
   choose(p) {
+    if (this.wantsBath()) { this.last = 'banho'; this.begin(this.banho()); return; }
     const d = dist2(p.pos, this.boss.pos);
     const pool = [d < FERREIRO.strike.near && 'talho', d < FERREIRO.strike.near && 'talho', d > 4 && 'investida', d > 3 && 'salto', this.pleaded && 'lama', this.pleaded && d < 14 && 'espiral'].filter((k) => k && k !== this.last);
     const k = pool[Math.floor(Math.random() * pool.length)];
@@ -482,6 +493,39 @@ export class FerreiroFight extends BossFight {
       yield* this.wait(0.55);
     }
     yield* this.wait(0.6);
+  }
+
+  // BANHO DE LODO (dono, 2026-12-24: "pode jogar lodo nele mesmo para usar como cura"): para, joga o Lodo por cima e as feridas
+  // vão fechando. É a hora de bater: juntou dano bastante, o lodo se solta e ele fica atordoado
+  * banho() {
+    const X = FERREIRO.bath, B = this.boss, G = this.guide;
+    this.baths = (this.baths || 0) + 1;
+    this.bathAt = (this.clock || 0) + X.every;
+    this.play('charge');
+    this.act.callout('O FERREIRO SE CURA: BATA NELE', '#8a5cff');
+    this.w.audio.play('drain', { volume: 0.9, pitch: 0.6 });
+    yield* this.wait(X.warn * this.k);
+    this.lodo(B.pos, 34, 0.7);
+    const mud = mudCoat(this.w, () => G.pos, X.time, () => !this.done && !!this.boss);
+    const goal = X.heal * this.max;
+    let given = 0, hurt = 0, last = B.hp;
+    for (let t = 0; t < X.time; t += this.dt) {
+      if (B.hp < last) hurt += last - B.hp;
+      if (hurt > this.max * X.break) {
+        mud.stop();
+        this.act.callout('O LODO SE SOLTOU', '#ffd84a');
+        this.w.audio.play('guardBreak', { volume: 0.9 });
+        this.lodo(B.pos, 40, 1.4);
+        yield* this.stagger(X.stun);
+        return;
+      }
+      const n = Math.min(goal - given, (goal / X.time) * this.dt, this.max - B.hp);
+      if (n > 0) { B.hp += n; given += n; }
+      last = B.hp;
+      this.w.fx.burst(new THREE.Vector3(G.pos.x + (Math.random() - 0.5) * 0.9, 1 + Math.random() * 1.4, G.pos.z + (Math.random() - 0.5) * 0.9), { count: 1, color: 0x15161c, speed: 0.3, up: -1.2, life: 0.6, size: 0.24 });
+      yield;
+    }
+    yield* this.wait(0.4);
   }
 
   // (com o lodo) A ESPIRAL debaixo do peitoral puxa todo mundo para perto dele; corra para fora do círculo
@@ -1278,9 +1322,9 @@ export class DeusFight extends BossFight {
     const d = this.d, C = this.act.carrier(), mate = d.players.find((p) => p !== C);
     if (!C.coffin || !mate || mate.coffin || this.grab) return;
     d.run.simbolo = mate === d.players[0] ? 'p1' : 'p2';
-    d.simboloName = mate.def.name;
+    d.simboloName = storyName(mate.def);
     d.bearer = mate === d.players[0] ? 0 : 1; // quem fala como 'bearer'
-    d.hud.callout(t('simb.done', { name: mate.def.name }), '#b48aff');
+    d.hud.callout(t('simb.done', { name: storyName(mate.def) }), '#b48aff');
   }
 
   startGrab() {

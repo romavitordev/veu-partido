@@ -8,6 +8,7 @@
 // Sem o Thiago (coop em rede, onde ele não anda junto): a escolha é entre os dois jogadores e não tem duelo.
 // A escolha e o duelo ocupam o lugar da caixa de fala (o Dungeon chama update(dt, inputs) com o mundo parado).
 // PROPOSTA: as falas e os números de DUEL.
+import { storyName } from '../characters/storyName.js';
 import * as THREE from 'three';
 import { t } from '../i18n/index.js';
 import { actionLabel, deviceOf } from '../ui/labels.js';
@@ -440,7 +441,7 @@ export class SimboloAct {
     const T = this.thiago;
     if (T) { T.anim.play('idle', { blend: 0.2 }); T.moving = 'idle'; }
     const who = id === 'thiago' ? T : d.players[id === 'p2' ? 1 : 0];
-    const name = id === 'thiago' ? 'THIAGO' : who.def?.name || who.name;
+    const name = id === 'thiago' ? 'THIAGO' : storyName(who.def) || who.name;
     d.simboloName = name;
     // o Símbolo acende nas costas de quem leva
     const yaw = who.yaw || 0;

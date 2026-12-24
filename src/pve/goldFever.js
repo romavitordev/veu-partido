@@ -16,8 +16,9 @@ export const FEVER = {
   dropCoins: [2, 4], // as moedas que todo abate solta (antes do dobro)
 };
 
-export function rollFever(rng = Math.random, luck = 0) {
-  return rng() < FEVER.chance * (1 + luck);
+// extra: a SORTE da loja (dono, 2026-12-24: +1% por grau), somada à chance de cada baú
+export function rollFever(rng = Math.random, luck = 0, extra = 0) {
+  return rng() < FEVER.chance * (1 + luck) + extra;
 }
 
 export class GoldFever {
@@ -30,9 +31,11 @@ export class GoldFever {
 
   start() {
     const d = this.d;
-    this.t = FEVER.time;
+    this.max = FEVER.time + (d.mods?.feverTime || 0); // a barra cheia (+ Mãos de Midas, da loja)
+    this.t = this.max;
     if (!this.active) {
       this.active = true;
+      if (d.stats) d.stats.fevers = (d.stats.fevers || 0) + 1; // a conquista "Dedos de ouro"
       this.mount();
       d.hud.callout('FEBRE DO OURO!', '#ffd84a');
       d.audio.play('levelUp', { volume: 1, pitch: 1.35 });
@@ -51,7 +54,7 @@ export class GoldFever {
   // um inimigo caiu: devolve tempo e solta moedas
   onKill(pos) {
     if (!this.active) return;
-    this.t = Math.min(FEVER.time, this.t + FEVER.perKill);
+    this.t = Math.min(this.max, this.t + FEVER.perKill);
     const d = this.d;
     const [a, b] = FEVER.dropCoins;
     const n = a + Math.floor(Math.random() * (b - a + 1));
@@ -80,7 +83,7 @@ export class GoldFever {
 
   draw() {
     if (!this.el) return;
-    const k = Math.max(0, this.t / FEVER.time);
+    const k = Math.max(0, this.t / (this.max || FEVER.time));
     this.el.querySelector('.gf-bar i').style.width = `${(k * 100).toFixed(1)}%`;
     this.el.querySelector('.gf-sec').textContent = `${Math.max(0, Math.ceil(this.t))} s`;
     this.el.classList.toggle('low', this.t < 6);

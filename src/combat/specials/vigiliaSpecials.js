@@ -6,7 +6,7 @@ import { applyHit } from '../damage.js';
 import { splitDamage, trySpecialBlock } from './common.js';
 import { sigilMap, emberBurst, rootSnap } from '../../fx/vigiliaFx.js';
 import { igniteFighter } from '../burn.js';
-import { stingSwarm } from '../bees.js';
+import { beeCloud, stingSwarm } from '../bees.js';
 import { overShoulder, impactClose, faceClose, lowAngle, socketClose, orbit, pullBack, twoShot } from '../../camera/shots.js';
 import { buildModel } from '../../models/index.js';
 import { Animator } from '../../anim/Animator.js';
@@ -533,6 +533,7 @@ export const hiveSwarm = {
               opp.stun(3, 'stagger', { bind: true });
               opp.vel.set(0, 0, 0);
               stingSwarm(world, f, opp, { dps: 10, duration: 4, slow: 0.65 });
+              beeCloud(world, f, opp.pos, { dps: 10, duration: 4 });
               igniteFighter(world, f, opp, sp.burn ?? { dps: 6, duration: 2.5 }); // o pote estava pegando fogo
               applyHit(world, f, opp, { damage: parts[0], kind: 'special', element: 'energia', reaction: false, ignoreInvuln: true, knockback: 0, hitstun: 0, sound: 'impact', color, scale: 1.2 });
               opp.notify('PRESO NO ENXAME', true);

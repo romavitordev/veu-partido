@@ -24,6 +24,8 @@ C = Corpo('artemis', (0.95, 0.95, 1.055), '#e6c4ae', None,
 b, sk, H, hz, hc, m = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m
 P = C.P
 T0 = arvores(C.shirt)
+for side in ('L', 'R'):  # ombro e braço nus numa peça só (o ombro ficava solto do trapézio)
+    C.braco(side, (0.066, 0.056, 0.048, 0.039))
 ab = lambda a: abs(math.atan2(math.sin(a), math.cos(a)))
 
 # ================================================================ REGATA preta: decote redondo, cavas fundas, as alças

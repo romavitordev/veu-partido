@@ -15,7 +15,7 @@ const CUT = { sound: 'blade', hitSound: 'bladeHit' };
 
 export default {
   id: 'liz',
-  name: 'ELIZABETH WEBBER',
+  name: 'ELIZABETH WEBBER (OSNF)',
   model: 'liz',
   color: '#8fae9a',
   origin: 'Ordo Realitas',

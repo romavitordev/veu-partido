@@ -1,8 +1,85 @@
 # TODO — VÉU PARTIDO (antes Arena Paranormal)
 
-**Versão de referência atual:** v7.16.0 (A Equipe Kelvin). Antes: v7.15.1 (Cada Um na Sua Língua). Antes: v7.15.0 (Ninguém Fica no Chão). Antes: v7.14.0 (O Tempo Parado). Antes: v7.13.1 (Lado a Lado). Antes: v7.13.0 (O Coração de Santo Berço). Antes: v7.12.1 (Fases de Cara Nova). Antes: v7.12.0 (Dara e o Amigo Imaginário). Antes: v7.11.0 (As Feras da Ilha). Antes: v7.10.0 (O Bestiário Refeito). Antes: v7.9.0 (As Três Vidas de Liz). Antes: v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
+**Versão de referência atual:** v7.17.0 (O Trio da Floresta). Antes: v7.16.0 (A Equipe Kelvin). Antes: v7.15.1 (Cada Um na Sua Língua). Antes: v7.15.0 (Ninguém Fica no Chão). Antes: v7.14.0 (O Tempo Parado). Antes: v7.13.1 (Lado a Lado). Antes: v7.13.0 (O Coração de Santo Berço). Antes: v7.12.1 (Fases de Cara Nova). Antes: v7.12.0 (Dara e o Amigo Imaginário). Antes: v7.11.0 (As Feras da Ilha). Antes: v7.10.0 (O Bestiário Refeito). Antes: v7.9.0 (As Três Vidas de Liz). Antes: v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
 **Documento:** TODO principal
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
+
+## Plano do grande pedido (dono, 2026-12-24)
+
+Separado em partes que podem ser lançadas uma de cada vez. ✅ = está na wiki (lida em 2026-12-24); PROPOSTA = ideia nossa, o dono pode mudar.
+Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → **E** (v7.20) → **F** (v8, a fase nova; antes, o dono explica como ela funciona).
+
+### Parte A — correções e melhorias leves (v7.17.0)
+
+- [x] (v7.17.0) 🐞 **Enxame da Eileen**: ficava no ar depois de acabar e só pegava um mob. Tem que ser em ÁREA e sumir sempre. Hoje: `combat/bees.js` prende o bando
+      ao adversário travado; `projectiles.js` `explode` só chama o enxame nele; se ele morre ou é trocado no Outro Lado, ninguém remove o bando.
+- [x] (v7.17.0) 🐞 **Henri e outros não ficam velhos** com o Deus da Morte. Causa: nos modelos refeitos a cor do cabelo está pintada na malha, e o branco do
+      `ageVictim` (`specials/ageGrab.js`) multiplica por cima (continua escuro). Vale para todos de cabelo pintado, não só o Henri.
+- [x] (v7.17.0) **Sorte** (melhoria permanente): também aumenta a chance da Febre do Ouro, +1% por grau (1% a 3%).
+- [x] (v7.17.0) **Ferreiro joga lodo em si mesmo para se curar**, no modo luta e no chefe da Caverna (dá para interromper batendo nele).
+- [x] (v7.17.0) **Melhorias permanentes novas** (4), sem repetir o que as 20 atuais fazem, e **conquistas novas**.
+- [x] (v7.17.0) **Labirinto: mais folga no prazo** (tem que ser difícil perder). O castigo novo é a Parte B.
+
+### Parte B — Labirinto de Santo Berço (`pve/labirinto.js`)
+
+- [ ] **Perdeu o prazo = muitos Luzidios dentro do Labirinto.** Hoje só engrossa a névoa. Plano: ondas de Luzidios pelas células longe do grupo, com teto por
+      dificuldade; a boca da caverna continua fechando a luta (`alive` já impede sair com mobs vivos: rever para dar para fugir).
+- [ ] **Perdeu-se do marcado 3 vezes = morre e fica caído no chão.** Hoje é puxado de volta e perde 6% da vida, sem limite (`pullBack`, `pulls` é um só
+      para o grupo: passa a ser por jogador). Avisar "1 de 3", "2 de 3". Quem leva o Símbolo não conta. No coop o parceiro pode reerguer? (perguntar ao dono)
+- [ ] **Distrações: baús falsos** e outras (PROPOSTA: a voz de um companheiro chamando do corredor errado, uma espiral falsa que some ao chegar perto).
+      O baú falso abre vazio e solta névoa ou um Luzidio. Um baú verdadeiro de vez em quando, para valer a dúvida.
+- [ ] Testes: prazo com folga medida por dificuldade, 3 perdas = queda, coop igual nas duas telas (`src/dev/coop.js`).
+
+### Parte C — Tarefas, bônus, taverna e loja
+
+- [ ] **Aba de TAREFAS no menu do Select** (`pve/runMenu.js`), com visual próprio: objetivo atual, opcionais, cumpridas e, junto, os **BÔNUS recebidos** das
+      tarefas (armas afiadas, pratos da taverna, cristal do Doutor). Na tela da luta fica só o objetivo atual por alguns segundos.
+- [ ] **Taverneiro: um prato a mais, ligado ao favor da Fazendeira** (`TAVERNA_FOOD` em `pve/vila.js`; hoje são 3: Ferreiro, Doutor e lenha).
+- [ ] **Bônus dos pratos mais fortes** (`pve/minas.js`): sentir a diferença nas Minas, com o número escrito no prato.
+- [ ] **Mascarados transformados na loja do Outro Lado**: hoje só o Juan (Portador). Faltam Jae (X), Aguiar (o Mutilador), Dalmo (Colosso) e Labirinto (o elmo);
+      conferir o Kemi. Como as versões da Vigília: `selectableForms.js`, `VERSION_GROUPS`, preço em `unlocks.js`, retratos, falas e balanço.
+- [ ] Traduções nos 13 idiomas e teste em celular (o menu novo tem que caber na tela).
+
+### Parte D — Santo Berço para explorar: Torre, Hotel, Carente e finais
+
+- [ ] **A Torre** (missão secundária, sem recompensa, vale conquista): achar as pistas e contar ao Ferreiro. ✅ ep. 12: o sino da manhã não toca, a porta está
+      aberta, há panos com sangue e restos de cristal verde embaixo da cama do Porteiro, e lá em cima papéis com a espiral.
+- [ ] **O Hotel**: ajudar o Hoteleiro a arrumar quartos (ele dá espólios), dormir, acordar no meio da noite com **o Carente** batendo e chamando pela mãe.
+      Abrir é opcional e a lista de tarefas quase não conta nada. ✅ As regras do hotel: um por quarto; não sair se ouvir música; nem se ouvir um aspirador de pó (o Succ);
+      não abrir para a criança que pergunta se você é a mamãe dela. ✅ Quartos 101–106 e 201–206, o salão com os quatro quadros dos hoteleiros, a varanda.
+      Precisa: interior do hotel no Blender, modelo do Hoteleiro (✅ cabelo e barbicha brancos, camisa verde, bolsinhas).
+- [ ] **O Carente** (chefe opcional, muito forte, varia por dificuldade; espólios se vencer). ✅ O menino sem rosto, de camiseta azul com três ursinhos, que não sabe abrir
+      portas; por dentro, um inseto de carne de 3 m, oito braços, ferrão, quatro olhos vermelhos e dois tentáculos. ✅ Golpes: garras em volta, sugada do ferrão, rasteira
+      de tentáculo, o abraço que paralisa, a forma de criança para fugir, e se regenera abaixo de metade da vida (Energia corta a regeneração e o abraço).
+- [ ] **O Carente no modo de luta**, equipe Outro Lado. (futuro) Uma fase só dele, na versão mais forte.
+- [ ] **Cena quando o Kenan conta sobre o Miguel e a Mariana** (Caverna Central): flashback com os modelos que já existem.
+- [ ] **Finais do Deus da Morte**: no sacrifício o marcado SEMPRE morre e só os outros vão embora (conferir solo, com Thiago, coop na mesma tela e online). Solo: a mensagem
+      de que ele **libertou as pessoas de Santo Berço**; elas morrem, a cena final mostra a vila em chamas e o parasita derrotado… com um último detalhe em dúvida.
+
+### Parte E — Personagens
+
+- [ ] **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
+      entra em `VERSION_GROUPS` como `['thiago_iniciacao', 'thiago']`, na ordem da história.
+- [ ] **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e os outros da lista já anotada na seção do Enigma do Medo. Wiki e 3–4 artes antes.
+- [ ] **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta (adiado pelo dono em 2026-12-24). `equipe_e` em `config/teamLinks.js` ganha as
+      versões novas; `combat/equipeE.js` troca as armas (Joui de katana, Cesar de Desert Eagle, Arthur de Magnum).
+
+### Parte F — Fase nova: O Segredo na Floresta, parte 1 (Floresta das Aranhas)
+
+> O dono vai explicar melhor antes de começar. Aqui fica o que ele já disse e o que a wiki conta. A Santo Berço de hoje passa a ser a PARTE 2.
+
+- **Clima** ✅: noite, floresta densa de Carpazinha, perto do Bar Suvaco Seco; rastro de lodo no chão, sons finos, silhuetas atrás das árvores.
+- **Caminho**: trilha → mobs → confronto com a aranha gigante → perseguição → encurralados → duelo (chefe com mobs atrapalhando) → espólios → caminho até
+  Santo Berço, com a cena da chegada no arco de madeira → tela "próxima fase: parte 2".
+- [ ] **Aranhas pequenas** (✅ Aranhas Desovadas: pretas, de lodo, patas como bracinhos humanos, viram poça ao morrer): sobem no corpo; **apertar B rápido** para tirar.
+- [ ] **Aranhas do tamanho de um humano**: batem as patas no chão para acertar (aviso no chão antes).
+- [ ] **Teias que caem das árvores** e prendem (✅ a teia é de lodo e fecha em casulo).
+- [ ] **A Aracnasita** (chefe; ✅ colossal, rosto cheio de olhos e dentes, bolsa translúcida nas costas, espiral vermelha no abdômen): **QTE** de acertar as pernas e, quando
+      ela erra a investida com mordida e abaixa a cabeça, a cabeça. ✅ Golpes: mordida que prende, teia, desovar aranhas; sente quem pisa na teia.
+      ✅ Morre com o sinalizador da Liz na boca, e as pequenas morrem junto (bom final para o duelo).
+- [ ] **A Aracnasita no modo de luta**, equipe Outro Lado.
+- [ ] (perguntar ao dono) O Thiago preso no casulo e o sacrifício do Cristopher ✅ entram na história da fase?
+- [ ] Antes de tudo: planta da fase, medidas do corredor da perseguição e dos encurralados, número de mobs por dificuldade e no celular.
 
 ## Próximos pedidos (dono, 2026-12-23)
 
@@ -11,10 +88,10 @@
       (`DEUS.bomb`). Testes: `src/dev/coop.js` `cave` com `end: 'saida' | 'sacrificio' | 'bomba'`; fotos em `src/dev/deusMorte.js`.
 - [x] (v7.16.0) **Kenan no modo de luta**: `kenan_thomas` (jovem, a arte da Equipe Kelvin) e a skin `kenan_velho` (o da cela); cargas e detonador em
       `src/combat/kenanPowers.js`, especial `demolicaoControlada`. Pistola, elemento, nomes e números são PROPOSTA.
-- [ ] **O resto da Equipe Kelvin no modo de luta**: Miguel jovem, Mariana Larona e os outros. Antes: ler a wiki de cada um e ver 3–4 artes oficiais.
+- [ ] **O resto da Equipe Kelvin no modo de luta**: Miguel jovem e os outros (a Mariana já entrou na v7.17.0). Antes: ler a wiki de cada um e ver 3–4 artes oficiais.
       Com três deles, criar a ligação de equipe (`teamLinks.js`).
 - [ ] **Jogar O Segredo na Floresta com o Kenan**: o companheiro Kenan da Caverna continua aparecendo (ficam dois). O Thiago já tem essa regra (`thiagoPlays`).
-- [ ] **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
+- [x] (v7.17.0) **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
 - [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (fase futura). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
 - [x] (v7.16.0) **Melhorar o modelo do Deus da Morte** (dono: a cena ficou muito boa, falta só o modelo). Ver as artes oficiais antes de refazer.
 - [x] (v7.16.0) **A fase "Santo Berço" agora se chama "O Segredo na Floresta"** no cartão, nos menus, nas conquistas e no Sobre. Santo Berço segue
@@ -22,13 +99,13 @@
 
 ### Pedidos depois da v7.16.0 (dono, 2026-12-24)
 
-- [x] (feito, ainda não lançado) 🐞 **A Dara antiga aparecia**: o app guardava o modelo velho com a impressão nova quando o servidor ainda entregava o arquivo
+- [x] (v7.17.0) 🐞 **A Dara antiga aparecia**: o app guardava o modelo velho com a impressão nova quando o servidor ainda entregava o arquivo
       anterior. O `sw.js` agora confere o conteúdo (SHA-1) ao baixar e ao abrir; quem já tem o errado se conserta sozinho (`tests/sw-cache.test.js`).
-- [x] (feito, ainda não lançado) **Liz de Iniciação é a primeira na seleção**, depois O Segredo na Floresta e Desconjuração.
-- [ ] **Refazer pelas artes oficiais**: Dalmo (está um pouco estranho), Xande, Arthur, Jae, Artemis e Kian.
-- [ ] **Mariana** (Equipe Kelvin) jogável.
-- [ ] **Arthur, Joui e Cesar de O Segredo na Floresta** (mais novos), versões dos lutadores de hoje.
-- [ ] **Especial em equipe da Equipe E** com as aparências novas do Arthur, do Joui e do Cesar.
+- [x] (v7.17.0) **Liz de Iniciação é a primeira na seleção**, depois O Segredo na Floresta e Desconjuração.
+- [x] (v7.17.0) **Refazer pelas artes oficiais**: Dalmo (está um pouco estranho), Xande, Arthur, Jae, Artemis e Kian.
+- [x] (v7.17.0) **Mariana** (Equipe Kelvin) jogável.
+- [x] (v7.17.0) **Arthur, Joui e Cesar de O Segredo na Floresta** (mais novos), versões dos lutadores de hoje.
+- [ ] **Especial em equipe da Equipe E** com as aparências novas do Arthur, do Joui e do Cesar. Adiado (ver Parte E do plano acima).
 
 ### Pedidos de jogo (dono, 2026-12-23, para a v7.16.0)
 
@@ -452,6 +529,8 @@
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ªs versões da v7.17.0, a polir**: Mariana (`char_mariana.py`), Arthur, Joui e Cesar de O Segredo na Floresta (`char_arthur_osnf.py`, `char_joui_osnf.py`,
+  `char_cesar_osnf.py`).
 - [ ] **1ª versão da v7.16.0, a polir**: Kenan jovem (`char_kenan_jovem.py`): a tatuagem do braço direito é simplificada.
 - [ ] **1ªs versões da Caverna Central e do Ato 1, a polir**: Kenan (`char_kenan.py`), Zumbi de Lodo (`npc_zumbi_lodo.py`, a boca por dentro),
   coração do Santo (`npc_coracao_santo.py`), mochila do Kenan e árvore oca (`npc_arvore_oca.py`).

@@ -1,5 +1,16 @@
 # Registro administrativo de alterações
 
+## v7.17.0 — O Trio da Floresta
+
+- Pedido do dono (2026-12-24): o grande pedido do Outro Lado, anotado em partes no `TODO.md`, com "Já prepare umas correções e upds leves para entrar no lançamento da 7.17.0". Também o retorno sobre os modelos (Dara, Xande, Jae, Artemis, Arthur, Kian, Dalmo), a Mariana e os nomes com (OSNF).
+- Lutadores novos: `mariana.js`, `arthur_osnf.js`, `joui_osnf.js`, `cesar_osnf.js` em `src/characters/`. `storyName.js` tira o "(OSNF)" das legendas das cenas.
+- Correções: enxame da Eileen em área (`src/combat/bees.js`); envelhecimento dos modelos de cabelo pintado e o shader da pele perdido na cópia (`specials/ageGrab.js`); Dara antiga presa no cache (`sw.js` confere o conteúdo); tatuagem do Artemis no braço certo.
+- Banho de lodo do Ferreiro em `src/combat/mudCoat.js`, usado no modo de luta e na Caverna. Interrompe com 5% da vida em dano.
+- PROPOSTA, fora do cânone: números dos kits, as quatro melhorias da Aghata, as seis conquistas, a cura do Ferreiro e os prazos do Labirinto (160 a 180 s).
+- Balanço (CPU × CPU, 52 lutas cada): Mariana 38%, Arthur 38%, Joui 52%, Cesar 50%. Sem ajuste eram 2%, 23%, 24% e 29%.
+- Conferido: 241 testes, check, build e smoke; enxame, envelhecimento, banho de lodo, loja e os quatro kits dentro do jogo.
+- Limitação: LIZ · INICIAÇÃO e LIZ · DESCONJURAÇÃO seguem com o nome antigo. O especial em equipe da Equipe E foi adiado pelo dono. Não testado: celular de verdade, controle de verdade e revisão de nativos nas traduções.
+
 ## v7.16.0 — A Equipe Kelvin
 
 - Pedido do dono (2026-12-23): "siga o todo depois lance a versão", com a lista de correções do Estrangeiro, do Espreitador, da Mansão, do Outro Lado online, da Fazendeira e dos botões do Deus da Morte.

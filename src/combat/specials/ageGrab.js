@@ -104,12 +104,32 @@ export const ageGrab = {
   },
 };
 
+// CABELO PINTADO NA MALHA (dono, 2026-12-24: "Henri e outros personagens não ficam velhos ainda"): nos modelos refeitos a cor
+// do cabelo é por vértice e multiplica a do material, então pintar o material de branco não mudava nada. Aqui a malha
+// ganha uma cópia em tons de cinza bem claros, com as mechas de sempre; o resto dos dados é o mesmo, sem copiar
+const gray = new WeakMap();
+export function grayHair(geo) {
+  const src = geo.attributes.color;
+  if (!src) return geo;
+  let g = gray.get(geo);
+  if (g) return g;
+  const lum = Float32Array.from({ length: src.count }, (_, i) => src.getX(i) * 0.3 + src.getY(i) * 0.59 + src.getZ(i) * 0.11);
+  const top = lum.reduce((a, b) => Math.max(a, b), 0.0001);
+  const out = new Float32Array(src.count * 3);
+  lum.forEach((l, i) => out.fill(0.62 + 0.38 * (l / top), i * 3, i * 3 + 3));
+  g = new THREE.BufferGeometry();
+  Object.assign(g, { index: geo.index, morphAttributes: geo.morphAttributes, morphTargetsRelative: geo.morphTargetsRelative, groups: geo.groups, boundingBox: geo.boundingBox, boundingSphere: geo.boundingSphere, drawRange: geo.drawRange });
+  g.attributes = { ...geo.attributes, color: new THREE.BufferAttribute(out, 3) };
+  gray.set(geo, g);
+  return g;
+}
+
 // o corpo envelhece: cabelo branco, pele acinzentada, curvado; fraco até o fim do round (o buff some no reset)
 export function ageVictim(world, opp, sp) {
   const A = sp.aged || {};
   const changed = [];
   const hairCol = new THREE.Color(0xe8e4dc);
-  const oldSkin = new THREE.Color(0xa49c90);
+  const oldSkin = new THREE.Color().setRGB(0.74, 0.8, 0.84); // tira o corado (em luz linear): pálido e frio
   opp.rig.root.traverse((o) => {
     if (!o.isMesh || !o.material || o.userData.isOutline) return;
     const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -119,15 +139,19 @@ export function ageVictim(world, opp, sp) {
       const skin = /skin|face|arms|hand|pele|neck/.test(n);
       if (!hair && !skin) return m;
       const c = m.clone();
+      c.onBeforeCompile = m.onBeforeCompile; // clone() não leva o shader da pele (glbRig skinKeep): sem ele o rosto bronzeava
+      c.customProgramCacheKey = m.customProgramCacheKey;
       if (c.color) {
         if (hair) c.color.copy(hairCol);
-        else c.color.lerp(oldSkin, 0.55);
+        else c.color.multiply(oldSkin); // igual na pele lisa e na do rosto (textura): misturar com um tom fixo clareava uma e escurecia a outra
       }
+      if (hair && c.map) c.map = null; // a cor da textura escureceria o branco
       return c;
     });
     if (next.some((m, i) => m !== mats[i])) {
-      changed.push({ o, old: o.material });
+      changed.push({ o, old: o.material, geo: o.geometry });
       o.material = Array.isArray(o.material) ? next : next[0];
+      if (next.some((m, i) => m !== mats[i] && m.vertexColors && /hair|cabelo|beard|barba/i.test(m.name || ''))) o.geometry = grayHair(o.geometry);
     }
   });
   // curvado: o corpo encolhe e inclina um pouco para a frente
@@ -145,7 +169,8 @@ export function ageVictim(world, opp, sp) {
     mult: A.mult ?? 0.6, affects: ['melee', 'ranged', 'ability', 'special'], speedMult: A.speedMult ?? 0.7, noRegen: true,
     onEnd() {
       ash.stop();
-      for (const { o, old } of changed) {
+      for (const { o, old, geo } of changed) {
+        if (o.geometry !== geo) o.geometry = geo; // a cópia grisalha fica no cache (grayHair)
         const cur = Array.isArray(o.material) ? o.material : [o.material];
         cur.forEach((m, i) => { const prev = Array.isArray(old) ? old[i] : old; if (m !== prev) m.dispose(); });
         o.material = old;

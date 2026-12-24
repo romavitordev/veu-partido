@@ -13,7 +13,7 @@ export default {
   id: 'cesar_osnf',
   baseId: 'kaiser',
   ownBalance: true,
-  name: 'CESAR · FLORESTA',
+  name: 'CESAR COHEN (OSNF)',
   model: 'cesar_osnf',
   color: '#6fa8b8',
   origin: 'Ordo Realitas',

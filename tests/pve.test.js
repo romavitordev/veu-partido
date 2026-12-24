@@ -401,7 +401,7 @@ test('loja da Aghata: DEVOLVER TUDO devolve cada ingrediente; a Ressurreição �
   const res = TREE.find((n) => n.id === 'ressurreicao');
   assert.ok(res && res.ranks === 1);
   const rest = TREE.filter((n) => n !== res).reduce((a, n) => a + Array.from({ length: n.ranks }, (_, r) => treeCost(n, r)).reduce((x, y) => x + y, 0), 0);
-  assert.ok(treeCost(res, 0) >= rest * 0.6, 'a Ressurreição custa perto de toda a loja junta');
+  assert.ok(treeCost(res, 0) >= rest * 0.5, 'a Ressurreição custa mais da metade do resto da loja junto');
   assert.ok(computeMods([], { ressurreicao: 1 }).revive);
   assert.ok(Math.abs(computeMods(['certeiro'], { precisao: 3 }).crit - 0.16) < 1e-9, 'o Golpe Certeiro do baú soma por cima da Precisão');
 });
@@ -751,8 +751,8 @@ test('fusões e achados de mecânica: cada um liga o seu efeito', async () => {
 
 test('loja da Aghata (v6.3.0): preços em ingredientes cabem na renda e a Sorte dá ingredientes', () => {
   const total = TREE.reduce((s, n) => { let c = 0; for (let r = 0; r < n.ranks; r++) c += treeCost(n, r); return s + c; }, 0);
-  // v6.5.0 (dono: "tá muito fácil de comprar tudo"): ×1.25 (TREE_PRICE_MULT) → ~933; teto subiu para 1000
-  assert.ok(total > 850 && total < 1000, `árvore inteira custa ${total} ⚗ (deve ficar entre ~850 e ~1000)`);
+  // v6.5.0 (dono: "tá muito fácil de comprar tudo"): ×1.25 (TREE_PRICE_MULT) → ~933; v7.17.0: + 4 melhorias (68 ⚗), teto 1050
+  assert.ok(total > 850 && total < 1050, `árvore inteira custa ${total} ⚗ (deve ficar entre ~850 e ~1050)`);
   for (const n of TREE) assert.ok(Array.isArray(n.ingr), `${n.id} sem preço em ingredientes`);
   assert.equal(computeMods([], { sorte: 2 }).ingrLuck, 0.5);
   assert.equal(computeMods([]).ingrLuck, 0);

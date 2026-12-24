@@ -692,6 +692,7 @@ export function createPveFlow(ctx) {
     if (online()) { onlineEnd(result, a, statLine, titles[1]); return; }
     // feitos que valem ganhando ou perdendo (as CONQUISTAS): o sino tocado 5 vezes numa tentativa
     if (a && (s.bells || 0) >= 5) recordFeat(data.campaign, 'bell5');
+    if (a && s.fevers) recordFeat(data.campaign, 'fever');
     if (result === 'death') {
       endAttemptByDeath(data);
       save();

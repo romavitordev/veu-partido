@@ -44,12 +44,13 @@ export const LAB = {
 // por dificuldade: o tamanho (células), de quantos em quantos segundos as sebes se mexem, quantas trocas por vez e o
 // prazo até os Luzidios voltarem (s). PROPOSTA
 export const LAB_DIFF = {
-  // medido (normal, o portador andando sem parar e ninguém se perdendo): ~38 s; o prazo dá folga para as voltas
-  easy: { cols: 6, rows: 9, every: 15, swaps: 1, time: 100 },
-  normal: { cols: 7, rows: 10, every: 11, swaps: 2, time: 85 },
-  hard: { cols: 8, rows: 11, every: 9, swaps: 2, time: 90 },
-  superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 90 },
-  annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 95 },
+  // medido (normal, o portador andando sem parar e ninguém se perdendo): ~38 s; o prazo é ~4× isso
+  // (dono, 2026-12-24: "deve ser difícil de perder esse tempo"; antes 85–100 s)
+  easy: { cols: 6, rows: 9, every: 15, swaps: 1, time: 180 },
+  normal: { cols: 7, rows: 10, every: 11, swaps: 2, time: 165 },
+  hard: { cols: 8, rows: 11, every: 9, swaps: 2, time: 165 },
+  superhard: { cols: 8, rows: 12, every: 8, swaps: 3, time: 160 },
+  annihilation: { cols: 9, rows: 12, every: 6.5, swaps: 3, time: 160 },
 };
 // OS SUSSURROS de quem leva o Símbolo (wiki: carregar o Símbolo arrisca a loucura; PROPOSTA as falas e os tempos):
 // de tempos em tempos o portador diz em voz alta o que o Santo cochicha (some sozinho, não para o jogo)

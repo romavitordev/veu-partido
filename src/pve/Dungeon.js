@@ -3,6 +3,7 @@
 // do World de sempre, com DOIS lutadores: o jogador (fighters[0]) e o "inimigo da vez" (fighters[1]) — primeiro os
 // Devorados (cópias do lutador do jogador), depois o chefe. Entre um encontro e outro o inimigo fica escondido na próxima
 // sala (`lurking`: invisível, sem agir e sem travar a mira). Os Devorados menores são NPCs (combat/npcs.js).
+import { storyName } from '../characters/storyName.js';
 import { bossBounty } from './economy.js';
 import { BossPressure } from './bossRules.js';
 import * as THREE from 'three';
@@ -999,8 +1000,8 @@ export class Dungeon {
     if (who === 'bearer2' || (who === 'bearer' && (this.bearer === 1 || this.run?.simbolo === 'p2'))) who = 'team2';
     if (who === 'bearer') who = 'player';
     const def = who === 'team2' ? p2 : who === 'player' ? this.playerDef : who === 'team' ? (this.coop ? this.cloneDefs[1 + this.teamDefs.length] : this.teamDefs[0]) : this.cloneDefs.find((d) => d.id === who);
-    if (def && who !== 'thiago') return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '', voice: playerVoice(def.id) };
-    if (def) return { name: def.name, color: def.color, portrait: this.portraits[def.id] || '' }; // o Thiago tem a voz dele
+    if (def && who !== 'thiago') return { name: storyName(def), color: def.color, portrait: this.portraits[def.id] || '', voice: playerVoice(def.id) };
+    if (def) return { name: storyName(def), color: def.color, portrait: this.portraits[def.id] || '' }; // o Thiago tem a voz dele
     // quem não joga (a Fazendeira do Ato 1 de Santo Berço): pve/scenes.js SPEAKERS, o nome traduzido
     const N = SPEAKERS[who];
     return N ? { name: t(N.name), color: N.color, portrait: this.portraits[who] || '' } : { name: who, color: '#fff', portrait: '' };
@@ -1769,7 +1770,7 @@ export class Dungeon {
     const id = this.run?.simbolo;
     if (!id || this.simboloName) return;
     const def = id === 'thiago' ? null : id === 'p2' ? this.players[1]?.def : this.players[0]?.def;
-    this.simboloName = id === 'thiago' ? 'THIAGO' : def?.name || null;
+    this.simboloName = id === 'thiago' ? 'THIAGO' : storyName(def) || null;
   }
 
   startBunker({ resume = false } = {}) {
@@ -2563,7 +2564,7 @@ export class Dungeon {
     // A BUILD COMEÇA VAZIA (pedido do dono, 2026-11-13): o baú só sobe habilidades que o jogador ESCOLHEU ao subir de
     // nível. Antes do nível 2 (ou sem nenhuma habilidade ainda) ele só dá moedas ou experiência — sem melhoria de graça
     if ((this.run.level || 1) < 2 || !this.run.picks.length) return this.feverChest(c, this.openEarlyChest(c, n));
-    const ups = chestUpgrades(this.run.picks, Math.random, n, { discovered: this.discovered(), phase: this.D.id, difficulty: this.run.difficulty });
+    const ups = chestUpgrades(this.run.picks, Math.random, n, { discovered: this.discovered(), phase: this.D.id, difficulty: this.run.difficulty, relicLuck: this.mods?.relicLuck || 0 });
     const items = [];
     const rows = [];
     for (const id of ups) {
@@ -2626,7 +2627,7 @@ export class Dungeon {
 
   // a FEBRE DO OURO (pve/goldFever.js): bem rara, sai de qualquer baú além do que ele já deu
   feverChest(c, items) {
-    if (!this.fever || this.fever.active || !rollFever(Math.random, c.luck || 0)) return items;
+    if (!this.fever || this.fever.active || !rollFever(Math.random, c.luck || 0, this.mods?.feverChance || 0)) return items;
     this.world.after(0.7, () => { if (!this.disposed && ['explore', 'fight', 'bossDown'].includes(this.phase)) this.fever.start(); });
     return [...items, { icon: '$', colorCss: '#ffd84a' }];
   }

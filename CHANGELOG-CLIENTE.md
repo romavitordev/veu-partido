@@ -2,6 +2,19 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.17.0 — O Trio da Floresta
+
+- **ARTHUR, JOUI E CESAR (OSNF):** Os três como eram em O Segredo na Floresta, cada um com kit próprio. O Arthur ainda tem os dois braços, a Magnum do pai e o martelo; o Joui luta de soqueira e ginástica, com a espingarda do Rodolfo; o Cesar usa karambit, Desert Eagle e o celular. Na seleção, troque a versão com LB e RB.
+- **MARIANA LARONA:** Nova lutadora, da Equipe Kelvin. A lança arremessada fica fincada no chão: corra até ela para pegar de volta com um golpe. Sem a lança, ela luta na faca e nas duas pistolas.
+- **MODELOS REFEITOS:** Xande, Jae, Artemis, Arthur, Kian e Dalmo foram refeitos pelas artes oficiais. A Dara antiga, que ainda aparecia para quem já tinha o jogo instalado, não aparece mais.
+- **ABELHAS DA EILEEN:** O pote agora deixa uma nuvem no chão que pica todos os inimigos que estiverem nela ou passarem por ela. As abelhas vão embora quando o tempo acaba ou quando o alvo cai.
+- **DEUS DA MORTE:** Quem envelhece fica de cabelo branco e pele pálida, incluindo Henri e todos os que ainda ficavam com o cabelo da cor normal.
+- **FERREIRO:** Ele joga lodo em si mesmo para se curar, no modo de luta e na Caverna Central. Bata bastante enquanto o lodo escorre: ele se solta, a cura para e, na Caverna, o Ferreiro fica atordoado.
+- **LABIRINTO:** O prazo para atravessar ficou bem mais folgado.
+- **LOJA DA AGHATA:** Quatro melhorias novas: Caça aos Chefes, Colheita Sombria, Faro e Mãos de Midas. A Sorte também aumenta a chance da Febre do Ouro, 1% por grau.
+- **CONQUISTAS:** Seis novas, três delas em Santo Berço.
+- **LIZ E THIAGO:** As versões de O Segredo na Floresta agora levam (OSNF) no nome, e as três Liz aparecem na ordem da história.
+
 ## v7.16.0 — A Equipe Kelvin
 
 - **KENAN THOMAS:** Novo lutador, o técnico em detonação da Equipe Kelvin. Plante até três cargas, leve o adversário até elas e aperte o detonador. Ele também tem molotov, um recuo que deixa uma carga para trás e o especial Demolição Controlada. O Kenan velho, da cela, entra como skin.

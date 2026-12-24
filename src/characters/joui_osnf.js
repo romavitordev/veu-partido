@@ -11,7 +11,7 @@ export default {
   id: 'joui_osnf',
   baseId: 'joui',
   ownBalance: true,
-  name: 'JOUI · FLORESTA',
+  name: 'JOUI JOUKI (OSNF)',
   model: 'joui_osnf',
   color: '#c8323a',
   origin: 'Ordo Realitas',

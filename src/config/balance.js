@@ -115,10 +115,10 @@ export const BALANCE = {
   carina: { dealt: 0.88, taken: 1.08 }, // v7.6: 77% sem ajuste → 60% (52 lutas, com o especial próprio)
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
   marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → 43% (v7.6, 51 lutas)
-  mariana: { dealt: 1, taken: 1 },
-  arthur_osnf: { dealt: 1, taken: 1 },
-  joui_osnf: { dealt: 1, taken: 1 },
-  cesar_osnf: { dealt: 1, taken: 1 },
+  mariana: { dealt: 1.27, taken: 0.83 }, // novo (v7.17): 2% sem ajuste → 38% (52 lutas cada)
+  arthur_osnf: { dealt: 1.14, taken: 0.91 }, // novo (v7.17): 23% sem ajuste → 38% (52 lutas cada)
+  joui_osnf: { dealt: 1.12, taken: 0.92 }, // novo (v7.17): 24% sem ajuste → 52% (52 lutas)
+  cesar_osnf: { dealt: 1.09, taken: 0.94 }, // novo (v7.17): 29% sem ajuste → 50% (52 lutas cada)
   kenan_thomas: { dealt: 1.2, taken: 0.86 }, // novo (v7.16): 8% sem ajuste (60 lutas) → 56% (62 lutas)
   // SANTO BERÇO (2026-12-18): 1ª medição sem ajuste (40 lutas cada) e a CPU sem saber usar os poderes novos
   minerador: { dealt: 1.12, taken: 0.92 }, // 29% → 41%

@@ -110,7 +110,7 @@ export function equipeE({ tl, S, f, opp, world, crew, guests, crewTotal, live },
         joui.pos.set(at.x, 0, at.z);
         joui.face(opp);
         joui.play(anim, 0.42);
-        world.audio.play('dash', { volume: 0.5 });
+        world.audio.play('swing', { volume: 0.5 });
       });
       when(t + 0.2, () => {
         world.fx.slash(opp.chestPos(), joui.yaw, { color: FIRE, radius: 1.8, arc: 2.8, life: 0.32, width: 0.45, roll });
@@ -157,7 +157,7 @@ export function equipeE({ tl, S, f, opp, world, crew, guests, crewTotal, live },
     lead.pos.set(at.x, 0, at.z);
     lead.face(opp);
     lead.play(lead === thiago ? 'slash_finisher' : lead.def.melee.strikes.at(-1).anim, 0.6);
-    world.audio.play('dash', { volume: 0.6 });
+    world.audio.play('swing', { volume: 0.6 });
     cut(twoShot(lead, opp, { dur: 1.1, dist: 5, height: 1.7, side: -1, fov: 46 }));
   });
   tl.add(F - 0.05, () => {

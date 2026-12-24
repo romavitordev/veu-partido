@@ -20,6 +20,7 @@ const STEEL = 0xd8d4dc;
 
 export const JAE_KIT = {
   stats: { moveSpeed: 8.3 },
+  portrait: { anim: 'vic_jae' }, // na guarda a luva ficava na frente do rosto
   anims: { idle: 'idle_jae', run: 'run', charge: 'charge', victory: 'vic_jae', block: 'block' },
   chargeFx: { style: 'blood', color: RED },
   dodge: { style: 'default', distance: 5.8 },
