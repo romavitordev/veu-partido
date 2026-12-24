@@ -2,6 +2,18 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.16.0 — A Equipe Kelvin
+
+- **KENAN THOMAS:** Novo lutador, o técnico em detonação da Equipe Kelvin. Plante até três cargas, leve o adversário até elas e aperte o detonador. Ele também tem molotov, um recuo que deixa uma carga para trás e o especial Demolição Controlada. O Kenan velho, da cela, entra como skin.
+- **DEUS DA MORTE:** Modelo refeito e um momento de fraqueza na luta. Os lodos invadem a sala, a tela fica infectada e o portador passa a ver tudo em branco. Errou os botões do agarrão? Você se solta e, sobrevivendo, a chance volta depois.
+- **ESTRANGEIRO:** Os golpes de cima e baixo + X funcionam, e o kit dele agora segue o do Outro Lado.
+- **ESPREITADOR:** O kit do modo de luta agora é o mesmo do Outro Lado.
+- **MANSÃO:** Os inimigos comuns perderam a barra de vida antiga e têm a vida dos outros modos. Os adversários agora podem ser gente ligada ao seu personagem, e não só ele mesmo.
+- **O SEGREDO NA FLORESTA:** É o novo nome da fase de Santo Berço. A Fazendeira pede plantas das hortas: segure, ande para trás e aperte rápido para arrancar. No online, só entra na casa quem passou pela porta, e o bônus de cada tarefa vale para todos.
+- **OUTRO LADO ONLINE:** A opção em equipe saiu: cada um joga com o próprio personagem.
+- **MODELOS REFEITOS:** Lírio, Guizo, Chico, Morato, Aguiar, Dalmo, Kemi, Labirinto, Henri e Gal Sal foram refeitos pelas artes oficiais.
+- **PODERES EM 13 IDIOMAS:** Gritos, avisos e frases dos poderes mudam com o idioma do jogo. Os nomes dos poderes continuam em português.
+
 ## v7.15.1 — Cada Um na Sua Língua
 
 - **VOLTAR À VIDA:** Jogando sozinho, a tela que oferece voltar à vida com moedas não abria. Agora abre.

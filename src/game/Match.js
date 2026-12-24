@@ -1,3 +1,4 @@
+import { openRound } from '../combat/roundOpeners.js';
 import { COMBAT } from '../config/combat.js';
 import { SETTINGS } from '../config/settings.js';
 import { t } from '../i18n/index.js';
@@ -180,6 +181,7 @@ export class Match {
         this.koPending = false;
         this.hud.setIntro(false);
         for (const fighter of this.fighters) fighter.setState('idle');
+        openRound(this.world);
       }
     }
   }
@@ -230,6 +232,7 @@ export class Match {
         if (this.phaseTime > 0.85 + COUNTDOWN_END) {
           this.phase = 'fight';
           for (const f of this.fighters) f.setState('idle');
+          openRound(w);
         }
         break;
       }

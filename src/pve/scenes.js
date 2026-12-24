@@ -92,6 +92,13 @@ export const SCENES = [
     after: { kind: 'talk', count: 10 },
     lines: [{ who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira.1' }],
   },
+  // as PLANTAS das hortas (dono, 2026-12-23; pve/hortas.js). PROPOSTA
+  { id: 'santo_berco_vila_fazendeira_pede', dungeon: 'santo_berco', after: { kind: 'talk', count: 80 }, lines: [
+    { who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira_pede.1' },
+    { who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira_pede.2' },
+  ] },
+  { id: 'santo_berco_vila_fazendeira_lembra', dungeon: 'santo_berco', after: { kind: 'talk', count: 81 }, lines: [{ who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira_lembra.1' }] },
+  { id: 'santo_berco_vila_fazendeira_plantas', dungeon: 'santo_berco', after: { kind: 'talk', count: 82 }, lines: [{ who: 'fazendeira', key: 'scene.santo_berco_vila_fazendeira_plantas.1' }] },
   {
     id: 'santo_berco_vila_ferreiro',
     dungeon: 'santo_berco',

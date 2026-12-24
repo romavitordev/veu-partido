@@ -339,6 +339,9 @@ GRAB_SCENES.porteiro = scene({ ...S('knife_1'), fx: { kind: 'slash' }, sound: 'b
 GRAB_SCENES.doutor = scene({ ...S('jab', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('hook_r', 0.34), fx: { kind: 'punch', flip: true }, sound: 'heavyPunch' }, { anim: 'headbutt', fx: 'slam', sound: 'heavyPunch' });
 // THIAGO: corte, corte de volta e a ombrada que abre caminho
 GRAB_SCENES.thiago = scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('slash_h_back', 0.3), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'shoulder_bash', fx: 'slam', sound: 'heavyPunch' });
+// KENAN: cotovelada, joelhada e o chute que afasta — ele não gosta de ninguém colado
+GRAB_SCENES.kenan_thomas = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('knee', 0.32), fx: { kind: 'punch', flip: true }, sound: 'heavyPunch' }, { anim: 'kick_front', fx: 'slam', sound: 'heavyPunch' });
+GRAB_SCENES.kenan_velho = GRAB_SCENES.kenan_thomas;
 GRAB_SCENES.liz_iniciacao = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('kick_low', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'point', fx: 'pointBlank', sound: 'rifleShot' });
 GRAB_SCENES.liz_desconjuracao = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('slash_d', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'thrust', fx: 'throat', sound: 'slashFinal' });
 GRAB_SCENES.liz = scene({ ...S('dual_r', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('dual_l', 0.28), fx: { kind: 'slash', flip: true }, sound: 'bladeHit' }, { anim: 'dual_both', fx: 'slam', sound: 'slashFinal' });

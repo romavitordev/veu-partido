@@ -7,6 +7,7 @@ import { addCaitoProps, addCaitoOdioProps, addDamirHexProps } from './sacrificeP
 import { addLizProps } from './lizProps.js';
 import { addLizIniciacaoProps, addLizDesconjuracaoProps } from './lizVersoesProps.js';
 import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
+import { addKenanProps } from './kenanProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB, forgetGLB } from './glbRig.js';
 import { gfxProfile } from '../config/settings.js';
@@ -83,6 +84,8 @@ const BLENDER_MODELS = {
   liz_desconjuracao: { url: 'models/liz_desconjuracao.glb', props: addLizDesconjuracaoProps }, // de sobretudo: a faca, a Glock, a Faca Sanguinária e o sinalizador
   liz: { url: 'models/liz.glb', props: addLizProps }, // a Liz com a roupa de Santo Berço: as duas foices, a Desert Eagle e o sinalizador (lizProps.js)
   thiago_luta: { url: 'models/thiago.glb', props: addThiagoProps },
+  kenan_jovem: { url: 'models/kenan_jovem.glb', props: addKenanProps }, // Equipe Kelvin (v7.16): a pistola, as cargas, o detonador e o molotov (kenanProps.js)
+  kenan_luta: { url: 'models/kenan.glb', props: addKenanProps }, // o Kenan velho da cela, no modo de luta
   minerador_luta: { url: 'models/minerador.glb', props: addMineradorProps },
   minerador_furia: { url: 'models/minerador_furia.glb', props: null }, // a forma de FÚRIA do chefe das Minas (ep. 13): tools/blender/char_minerador_furia.py; a picareta ensanguentada vem no modelo
   porteiro_luta: { url: 'models/porteiro.glb', props: addPorteiroProps },

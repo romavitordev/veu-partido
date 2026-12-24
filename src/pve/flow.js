@@ -18,6 +18,7 @@ import { t, tl, tHud, getLanguage } from '../i18n/index.js';
 import { renderPortraits, renderGroupPortrait, renderNpcPortrait } from '../ui/portraits.js';
 import { buildAssombracao } from '../models/assombracao.js';
 import { Dungeon } from './Dungeon.js';
+import { observedDefs } from './observados.js';
 import { DUNGEONS, DUNGEON_ORDER, PVE_TIPS, PVE_DIFFICULTIES, isAllowed, diffLabel, phaseDepth, phaseUnlocked, phaseCleared, phaseRecord, diffUnlocked, clampDiff } from './dungeons.js';
 
 // o personagem pode entrar em TODAS as dungeons (nenhum chefe contra ele mesmo)
@@ -158,12 +159,21 @@ export function createPveFlow(ctx) {
   }
 
   // ------------------------------------------------ sozinho ou em equipe (o time entra só como ASSISTÊNCIA)
+  // (dono, 2026-12-23) COM DOIS JOGADORES não há equipe: cada um entra só com o próprio personagem
   function toFormat() {
+    if (online()) {
+      menu('pveformat', 'EXPEDIÇÃO ONLINE', [
+        { id: 'solo', label: 'ESCOLHER PERSONAGEM', icon: '◆', desc: 'Cada um escolhe o próprio personagem e joga com a própria câmera.' },
+        { id: 'back', label: 'VOLTAR' },
+      ]);
+      return;
+    }
+    if (game.pveCoop) { pickCharacter('new'); return; }
     menu('pveformat', 'COMO VAI ENTRAR?', [
       { id: 'solo', label: 'SOZINHO', icon: '◆', desc: 'Um personagem só. Sem assistência: tudo depende de você.' },
       { id: 'team', label: 'EM EQUIPE', icon: '◆◆◆', desc: 'Um líder que luta e 2 assistências chamadas no botão (não dá para trocar). O Espreitador copia o time inteiro.', tag: 'LÍDER + 2' },
       { id: 'back', label: 'VOLTAR' },
-    ], { subtitle: online() ? 'EXPEDIÇÃO ONLINE: cada um escolhe o próprio personagem e joga com a própria câmera. Em equipe, os outros dois são assistência.' : 'Escolha antes de ver os personagens.' });
+    ], { subtitle: 'Escolha antes de ver os personagens.' });
   }
 
   // ------------------------------------------------ escolha do personagem (só o P1) → dificuldade
@@ -180,7 +190,7 @@ export function createPveFlow(ctx) {
     const def = pick.p1;
     const team = pick.teams ? pick.teams[0].slice(1).map((d) => d.id) : [];
     // coop: o P2 e as assistências dele
-    const coop = game.pveCoop && pick.p2 ? { charId: pick.p2.id, team: pick.teams && pick.teams[1] ? pick.teams[1].slice(1).map((d) => d.id) : [] } : null;
+    const coop = game.pveCoop && pick.p2 ? { charId: pick.p2.id, team: [] } : null;
     const ids = [def.id, ...team, ...(coop ? [coop.charId, ...coop.team] : [])];
     // online: o lado do P1 confere os dados do anfitrião, o do P2 os do convidado
     const ok = online()
@@ -440,7 +450,9 @@ export function createPveFlow(ctx) {
     loading.progress(0.1);
     // quem joga (com as formas e as invocações), a equipe das assistências, de quem saem os Devorados e as cópias, o chefe, e em
     // Samhain quem traz a caixa de suprimentos (pve/itensSamhain.js)
-    const cast = [def, coopDef, ...(a.team || []).map(byId), ...((a.coop && a.coop.team) || []).map(byId), BOSS_DEFS[D.boss]];
+    const chosen = [def, coopDef, ...(coopDef ? [] : (a.team || []).map(byId))].filter(Boolean);
+    const observed = D.boss === 'espreitador' ? observedDefs(chosen, ROSTER, { ok: (d) => allowedEverywhere(d.id), rand: net0 ? seededRandom((game.net.seed ^ (net.runs * 7717) ^ 0x5eed) >>> 0) : Math.random }) : [];
+    const cast = [def, coopDef, ...observed, ...(a.team || []).map(byId), ...((a.coop && a.coop.team) || []).map(byId), BOSS_DEFS[D.boss]];
     const need = [...modelsFor(cast), D.boss, ...(D.models || []), ...(D.waves && D.waves.foes === 'samhain' ? ['gwayne', 'eileen'] : [])].filter(Boolean);
     if (gfxProfile().lite) { trimModels(need); trimArenas((arenaCfg(D.arena) || {}).glb); }
     try {
@@ -541,7 +553,7 @@ export function createPveFlow(ctx) {
     loading.progress(0.8);
     if (game.state !== 'loading' || game.screen !== loading) return;
     if (net0 && !online()) return; // a conexão caiu durante o carregamento
-    const teamDefs = (a.team || []).map(byId).filter(Boolean);
+    const teamDefs = coopDef ? [] : (a.team || []).map(byId).filter(Boolean); // (uma tentativa de antes podia ter equipe no coop)
     // online: a árvore de cada um vem dos dados que ele mandou; a montagem da dungeon (rotas, gavetas, baús) usa um
     // sorteio com semente, igual nos dois computadores
     const d1 = net0 ? net.data[0] : data;
@@ -553,7 +565,7 @@ export function createPveFlow(ctx) {
     try {
       dungeon = new Dungeon({
         renderer, audio, input, hud, playerDef: def, teamDefs, run: a, profile: { tree: d1.tree || {}, discovered: data.discovered || [] }, dungeonId: D.id,
-        coopDef, coopTeam: coopDef ? (a.coop.team || []).map(byId).filter(Boolean) : [], coopProfile: coopDef ? { tree: d2.tree || {} } : null,
+        coopDef, observed, coopProfile: coopDef ? { tree: d2.tree || {} } : null,
         net: net0 ? { slot: game.net.slot } : null,
         portraits,
         onEnd: (r) => onDungeonEnd(dungeon, r),

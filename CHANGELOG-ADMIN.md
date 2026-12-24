@@ -1,5 +1,17 @@
 # Registro administrativo de alterações
 
+## v7.16.0 — A Equipe Kelvin
+
+- Pedido do dono (2026-12-23): "siga o todo depois lance a versão", com a lista de correções do Estrangeiro, do Espreitador, da Mansão, do Outro Lado online, da Fazendeira e dos botões do Deus da Morte.
+- Kenan: `src/characters/kenan_thomas.js`, cargas em `src/combat/kenanPowers.js`, especial `demolicaoControlada`. O id `kenan` segue sendo o companheiro da Caverna; o velho jogável é `kenan_velho`. Preço no Outro Lado: 350.
+- PROPOSTA, fora do cânone: a pistola, o elemento, os nomes dos golpes e os números do Kenan; os adversários aparentados da Mansão; a tarefa das hortas.
+- Golpes de direção (`ranged+forward`, `ranged+back`, `ranged+side`), aberturas de round em `src/combat/roundOpeners.js`, parentesco da Mansão em `src/pve/observados.js`, casas com entrada separada em `src/pve/casas.js`, hortas em `src/pve/hortas.js`.
+- Modelos refeitos no Blender pelas artes oficiais, com peças comuns em `tools/blender/corpo_lib.py`. Cabelo do Guizo refeito depois do retorno do dono; o Aguiar também, ainda sem novo retorno.
+- Balanço (CPU × CPU): Kenan 56% em 62 lutas, Estrangeiro 51% em 61, Espreitador 53% em 62.
+- Falas dos poderes em 13 idiomas (`av.567` em diante) e enigmas da Esfinge em `src/i18n/riddles.js`; `node tools/i18n-poderes.mjs` lista o que falta.
+- Conferido: 238 testes, check, build e smoke; Caverna no online simulado até o fim com os finais da saída e da bomba, sem diferença entre os lados.
+- Limitação: quem joga O Segredo na Floresta com o Kenan ainda encontra o companheiro Kenan (no TODO). Não testado: dois computadores de verdade, celular de verdade e revisão de nativos nas traduções.
+
 ## v7.15.1 — Cada Um na Sua Língua
 
 - Pedido do dono (2026-12-23): traduzir os avisos de dentro das fases.

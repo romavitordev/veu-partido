@@ -42,7 +42,7 @@ export const BALANCE = {
   arnaldo: { dealt: 1.08, taken: 0.94 }, // 42 → 32 → 56 → 46%
   amigo: { dealt: 1.14, taken: 0.91 }, // 40 → 30 → 62 → 44% | v4.13: 25% → 43% → 34% → 39%
   aghata: { dealt: 1.19, taken: 0.88 }, // 28 → 28 → 57 → 46% | v4.13: 32% → 50% → 46% → 41%
-  estrangeiro: { dealt: 0.77, taken: 1.26 }, // v7.9 (Voo e Apagar Memória): 97% com 1.06/0.92, 83% com 0.85/1.15, 40% com 0.74/1.3, 54% assim (104 lutas) | 30 → 28 → 46 → 48% | v4.13: 61 → 67% → 67% → 46%
+  estrangeiro: { dealt: 0.81, taken: 1.2 }, // v7.16 (kit do Outro Lado): 34% com 0.77/1.26 (53 lutas) → 51% (61 lutas) | v7.9 (Voo e Apagar Memória): 97% com 1.06/0.92, 83% com 0.85/1.15, 40% com 0.74/1.3, 54% assim (104 lutas) | 30 → 28 → 46 → 48% | v4.13: 61 → 67% → 67% → 46%
   arthur: { dealt: 1.16, taken: 0.9 }, // 25 → 24 → 48 → 52%
   caito: { dealt: 1.16, taken: 0.86 }, // novo (2026-12-12, Sacrifício da PSIKOLERA): 13% com 1.0/1.0 → 79% com 1.35/0.8 → 50% (186 lutas)
   damir_hexatombe: { dealt: 1.15, taken: 0.87 }, // novo (2026-12-12, Sacrifício dos Vampiros): 17% com 1.0/1.0 → 78% com 1.32/0.8 → 46% (183 lutas)
@@ -70,7 +70,7 @@ export const BALANCE = {
   // v4.32 — as criaturas do Outro Lado jogáveis (focadas): a Degolificada herda os golpes do Amigo sem os 1800 de vida
   // nem o roubo de vida dele
   degolificada: { dealt: 1.36, taken: 0.79 }, // 8% (sem ajuste) → 33% (1.3/0.82, 86 lutas); kit novo (v4.33): 43% (172 lutas)
-  espreitador: { dealt: 1.32, taken: 0.8 }, // kit novo (v4.33): 20% com 1.17/0.89 (132 lutas) → 48% (172 lutas)
+  espreitador: { dealt: 1.37, taken: 0.77 }, // v7.16 (kit do Outro Lado): 33% com 1.32/0.8 (54 lutas) → 53% (62 lutas) | kit novo (v4.33): 20% com 1.17/0.89 (132 lutas) → 48% (172 lutas)
   // 2026-11-09 — os novos, focados (92 lutas cada, sem ajuste): Fernando 20%, Tristan 12%, Ivete 20%
   fernando: { dealt: 1.13, taken: 0.93 }, // 20% (sem ajuste) → 70% (1.24/0.86) → 47% (92 lutas) (o Luciano é a mesma ficha: herda a linha)
   tristan: { dealt: 1.19, taken: 0.89 }, // 12% (sem ajuste) → 80% (1.34/0.8) → 48% (92 lutas)
@@ -115,6 +115,7 @@ export const BALANCE = {
   carina: { dealt: 0.88, taken: 1.08 }, // v7.6: 77% sem ajuste → 60% (52 lutas, com o especial próprio)
   zuri: { dealt: 1.2, taken: 0.85 }, // 12% (sem ajuste) → ?
   marban: { dealt: 1.22, taken: 0.87 }, // 12% (sem ajuste) → 43% (v7.6, 51 lutas)
+  kenan_thomas: { dealt: 1.2, taken: 0.86 }, // novo (v7.16): 8% sem ajuste (60 lutas) → 56% (62 lutas)
   // SANTO BERÇO (2026-12-18): 1ª medição sem ajuste (40 lutas cada) e a CPU sem saber usar os poderes novos
   minerador: { dealt: 1.12, taken: 0.92 }, // 29% → 41%
   porteiro: { dealt: 1.04, taken: 0.97 }, // 36% → 46%

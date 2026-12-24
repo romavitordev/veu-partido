@@ -1,69 +1,37 @@
 """
-DALMO MAGNO — "O COLOSSO" (Natal Macabro / Hexatombe) — public/models/dalmo.glb.
-Referências: Referencias visuais/Personagens/Dalmo ("Dalmo corpo intiero", "dalmo cintura pra cima", "Dalmo rosto",
-"Dalmo rosto 2", "Colosso corpo inteiro", "Dalmo colocando mascara", "Dalmo se tornando Colosso", o gif e o dossiê) e a
-wiki: 1,85 m, pele escura, porte ENORME — peitoral e barriga grandes, ombros redondos, braços muito grossos, pescoço
-largo; dreads que caem pela testa e pelos lados; cicatrizes pelo corpo.
-  DALMO (base): camisa social escura, folgada, de gola grande e pontuda, o botão de cima aberto (o peito aparece no
-    decote), mangas arregaçadas até o antebraço e a FRALDA PARA FORA (abre por cima da calça); antebraços enfaixados;
-    pulseira com o PINGENTE DE AXOLOTE rosa (a filha, Manu); calça cargo verde larga, rasgada nos joelhos, com bolsos
-    na lateral, faixa enrolada embaixo do joelho e franzida por cima dos coturnos; coturnos marrom-claros de cano alto,
-    cadarço cruzado, biqueira e sola escuras.
-  COLOSSO (prop_colosso, ligado na Transformação): o tronco quase todo exposto (cicatrizes); gola de cobre rebitada do
-    escafandro com espinhos; retalhos de pano cru caindo do ombro esquerdo e na frente; mangueiras vermelhas; arnês de
-    tiras de couro com espinhos cruzando o peito e a barriga; o cinturão redondo cheio de espinhos; as MANOPLAS: braçadeiras
-    de cobre com faixas e espinhos e o punho todo de metal (ferro e cobre, espinhos nos nós dos dedos); bolsas na coxa; botas/caneleiras de cobre com espinhos.
-  O ESCAFANDRO (capacete com os três visores vermelhos rachados e o axolote pendurado na frente) é montado em código
-  (src/models/props.js → colossoHelmet), para a cena da Transformação poder levá-lo do peito à cabeça.
-Coordenadas do tronco ANTES da escala do Builder (x × k_tx, y × k_ty); espessuras em frações de H.
+DALMO MAGNO, "O COLOSSO" — public/models/dalmo.glb (Hexatombe / Natal Macabro)
+REFEITO na v7.16 pelas artes da wiki ("Arte de Dalmo em Combate", frente e costas), sobre corpo_lib.py:
+  · enorme e PESADO: ombros caídos e redondos, peito e barriga grandes, braço grosso; 1,85 m, pele escura com cicatrizes;
+  · dreads finos e soltos repartidos no alto: caem dos lados até a maçã do rosto, a testa aparece; atrás até a nuca;
+  · camisa social grafite justa na barriga, gola grande e pontuda, botões claros, as duas pontas da fralda na frente;
+  · cargo verde-musgo larga, franzida em cima do coturno, joelho puído; faixa cinza embaixo do joelho esquerdo;
+  · coturno marrom de cadarço com a biqueira escura;
+  · braçadeiras: faixas de pano, correias com fivela, placa de cobre com espinhos por fora e o aro dourado; luva de couro;
+  · o pingente de axolote rosa (a filha, Manu).
+  COLOSSO (prop_colosso, a Transformação): as peças são as de antes. Somem nele: prop_shirt e prop_laces (as braçadeiras).
+  O ESCAFANDRO é montado em código (src/models/props.js → colossoHelmet).
 """
-import sys, os, math, random
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
+from corpo_lib import *
 import lib
-from lib import *
-from mathutils import Vector
-from sculpt_lib import Sculpt, ridge, n3
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'dalmo.glb'
 random.seed(1979)  # Aracaju
+PELE, GRAF, GRAF_D, MUSGO, FAIXA, COURO, COURO_D, COBRE, OURO, ACO = '#5a3a2a', '#303136', '#1d1e22', '#36422c', '#9a8d78', '#4a3425', '#2a1d15', '#9c5a34', '#b88a42', '#b4b6ba'
 
-b = Builder(width=1.26, bulk=1.3, height=1.03)  # 1,85 m, enorme (o maior do elenco)
-sk = b.sk
-H = sk.h
-hz = sk['hips'].z
+# o TRONCO: (z acima do quadril, meia largura, profundidade da FRENTE, das COSTAS), antes da escala do Builder
+TT = [(-0.16, 0.14, 0.1, 0.1), (-0.05, 0.185, 0.14, 0.125), (0.04, 0.226, 0.212, 0.148), (0.14, 0.243, 0.234, 0.15), (0.24, 0.247, 0.23, 0.152), (0.33, 0.246, 0.205, 0.156),
+      (0.42, 0.25, 0.204, 0.162), (0.5, 0.246, 0.182, 0.164), (0.56, 0.24, 0.152, 0.158), (0.6, 0.212, 0.124, 0.138), (0.64, 0.148, 0.1, 0.114), (0.675, 0.107, 0.087, 0.092), (0.71, 0.094, 0.08, 0.082)]
+KX, KY = 1.15, 1.2
+C = Corpo('dalmo', (1.17, 1.3, 1.03), PELE, None, [(z, w * KX, (f + k_) / 2 * KY) for z, w, f, k_ in TT], nu=True,
+          arm_r=(0.08, 0.074, 0.06), leg_r=(0.1, 0.085, 0.066), head_r=(0.13, 0.138, 0.146), neck_r=0.078, maos={'L': 'luva', 'R': 'luva'},
+          mats=lambda: {'luva': material('glove_dalmo', '#33241b', 0.75), 'tronco': material('skin_torso_dalmo', '#ffffff', 0.75), 'pink': material('axolotl_pink', '#ff8ab8', 0.5)})
+b, sk, H, hz, hc, m, P = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m, C.P
+assert abs(b.k_tx - KX) < 0.02 and abs(b.k_ty - KY) < 0.02, (b.k_tx, b.k_ty)
 top = 1.55 * H
 
-skin = material('skin_dalmo', '#5a3a2a', 0.7)
-shirt = material('shirt_dalmo', '#ffffff', 0.85)         # camisa escura com vincos (textura)
-pants = material('pants_dalmo', '#ffffff', 0.9)          # cargo verde rasgado (textura)
-bandage = material('bandage_dalmo', '#c4b8a2', 0.9)
-boots = material('boots_dalmo', '#9a7c5a', 0.75)
-toecap = material('toecap_dalmo', '#4a3a2c', 0.7)
-sole = material('sole_dalmo', '#2a221a', 0.8)
-lace = material('lace_dalmo', '#1a1612', 0.8)
-hairm = material('hair_dalmo', '#141012', 0.6)
-hairhi = material('hair_dalmo_hi', '#2c2422', 0.5)
-button = material('button_dalmo', '#c8c4bc', 0.4)
-band = material('strap_bracelet', '#2a1e18', 0.6)
-pink = material('axolotl_pink', '#ff8ab8', 0.5)
-# Colosso
-copper = material('copper_colosso', '#b0602e', 0.4, metal=0.7)
-brass = material('brass_colosso', '#c89a48', 0.35, metal=0.8)
-spike = material('spike_steel', '#c8c8cc', 0.3, metal=0.8)
-leather = material('leather_colosso', '#4a3020', 0.7)
-cloth = material('cloth_colosso', '#c8a868', 0.95)       # pano cru dos retalhos
-hose = material('hose_red', '#8a2a24', 0.6)
-iron = material('iron_colosso', '#6c6460', 0.35, metal=0.85)  # o ferro escuro das Manoplas
 
-M = {
-    'skin': skin,
-    'face': material('face_dalmo', '#ffffff', 0.75),
-    'torso': material('skin_torso_dalmo', '#ffffff', 0.75),  # pele com cicatrizes (textura) — à mostra no Colosso
-    'hand': skin,
-}
-
-
-# ---------------------------------------------------------------- utilidades
 def lerp_table(tab, x):
     if x <= tab[0][0]:
         return tab[0][1:]
@@ -74,43 +42,136 @@ def lerp_table(tab, x):
     return tab[-1][1:]
 
 
-def rod(pts, radii, seg=6, caps=True, flat=None):
-    pts = [Vector(p) for p in pts]
-    verts, faces, uvs = [], [], []
-    n = len(pts)
-    prev = None
-    for i, p in enumerate(pts):
-        t = (pts[min(i + 1, n - 1)] - pts[max(i - 1, 0)]).normalized()
-        if flat:
-            nn = flat[0](p)
-            nn = (nn - t * nn.dot(t)).normalized()
-            side = t.cross(nn).normalized()
-            up = nn
-        else:
-            side = (prev - t * prev.dot(t)) if prev is not None else t.orthogonal()
-            side.normalize()
-            prev = side
-            up = t.cross(side)
-        k = flat[1] if flat else 1.0
-        for s in range(seg + 1):
-            a = s / seg * TAU
-            verts.append(tuple(p + side * math.cos(a) * radii[i] + up * math.sin(a) * radii[i] * k))
-            uvs.append((s / seg, i / (n - 1)))
-    row = seg + 1
-    for i in range(n - 1):
-        for s in range(seg):
-            a = i * row + s
-            faces.append((a, a + row, a + 1 + row, a + 1))
-    if caps:
-        for k_, flip in ((0, True), (n - 1, False)):
-            c = len(verts)
-            verts.append(tuple(pts[k_]))
-            uvs.append((0.5, k_ / (n - 1)))
-            for s in range(seg):
-                faces.append((c, k_ * row + s + 1, k_ * row + s) if flip else (c, k_ * row + s, k_ * row + s + 1))
-    return verts, faces, uvs
+def tp(a, z, extra=0.0):
+    """ponto na superfície do tronco em medidas FINAIS (a = 0 na frente)"""
+    w, f, bk = lerp_table(TT, z)
+    c = math.cos(a)
+    return P(math.sin(a) * (w * KX + extra), -c * ((f if c > 0 else bk) * KY + extra), z)
 
 
+for v in C.shirt.data.vertices:  # o tronco nu: a barriga vai para a frente, as costas ficam retas
+    w, f, bk = lerp_table(TT, (v.co.z - hz) / H)
+    v.co.y *= (f if v.co.y < 0 else bk) / ((f + bk) / 2)
+C.shirt.data.materials.clear(); C.shirt.data.materials.append(m['tronco'])
+
+# ================================================================ CAMISA social grafite (prop_shirt: some no Colosso)
+
+
+def barra_c(a):  # curta no meio e atrás; as duas pontas da fralda caem na frente
+    d = abs(math.atan2(math.sin(a), math.cos(a)))
+    return -0.015 - 0.145 * max(0.0, 1 - abs(d - 0.62) / 0.4) - 0.02 * smoothstep(1.6, 2.6, d)
+
+
+rows = []
+for i in range(31):
+    t = i / 30
+    r = []
+    for j in range(73):
+        a = j / 72 * TAU
+        z = 0.652 + (barra_c(a) - 0.652) * t
+        g = max(0.0, 1 - abs(math.atan2(math.sin(a), math.cos(a))) / 0.24) * smoothstep(0.55, 0.65, z)  # o botão de cima aberto
+        z -= 0.05 * g
+        pu = math.exp(-((z - 0.02) / 0.05) ** 2)                                      # o pano sobra em cima do cinto
+        ex = 0.015 + 0.012 * pu + 0.0045 * math.sin(a * 11 + 2.5 * n3((math.sin(a) * 2, math.cos(a) * 2, z * 5), 1.5)) * (0.35 + pu)
+        ex -= 0.013 * math.exp(-((z - 0.335 + 0.03 * math.cos(a * 2)) / 0.018) ** 2) * max(0.0, math.cos(a))  # o vinco embaixo do peito
+        ex += 0.05 * smoothstep(0.0, -0.15, z)                                       # a ponta abre
+        r.append(tp(a, max(z, -0.15), ex) + UP * (z - max(z, -0.15)) * H)
+    rows.append(r)
+C.vc('prop_shirt_body', shell_grid(rows, 0.01 * H), GRAF, 'pano', C.WC, forte=1.5)
+C.vc('prop_shirt_placket', rod([tp(0.045, z, 0.0175) for z in [0.58 - 0.6 * q / 14 for q in range(15)]], 0.0042 * H, 5), GRAF_D, 'pano', C.WC)
+C.vc('prop_shirt_buttons', merge(*[ellipsoid(tuple(tp(0, z, 0.018)), (0.0095 * H, 0.0055 * H, 0.0095 * H), 9, 6) for z in (0.56, 0.47, 0.38, 0.285, 0.185, 0.085)]), '#b9b6ae', 'metal', C.WC)
+for q in (1, -1):  # a gola: sobe em volta do pescoço e dobra em duas pontas compridas
+    g = []
+    for i in range(6):
+        v_ = i / 5
+        r = []
+        for j in range(19):
+            u = j / 18
+            a = q * (math.pi - u * (math.pi - 0.2))
+            comp = 0.05 + 0.115 * smoothstep(0.72, 0.97, u) - 0.05 * smoothstep(0.985, 1.0, u)
+            z = 0.672 - 0.05 * smoothstep(0.6, 1.0, u) - comp * v_
+            r.append(tp(a + q * 0.24 * smoothstep(0.7, 1.0, u) * v_, z, 0.022 + 0.012 * math.sin(v_ * math.pi)))
+        g.append(r)
+    C.vc(f'prop_shirt_gola{q}', shell_grid(g if q < 0 else [r[::-1] for r in g], 0.009 * H), '#35363b', 'pano', C.WC, forte=1.2)
+b.group('prop_shirt')
+for side in ('L', 'R'):  # as mangas ficam no Colosso (a camisa aberta da arte)
+    C.manga(side, GRAF, ate=0.54, r=(0.1, 0.122, 0.112, 0.108), dobras=1.3, target=2600, ombro=0.04, junta=0.075)
+
+# ================================================================ CARGO verde larga franzida e COTURNO
+C.calca(MUSGO, r=(0.142, 0.136, 0.124, 0.128), quadril=(0.258, 0.208, 0.165), barra=0.5, embola=2.0, dobras=1.35, target=3200)
+for side in ('L', 'R'):
+    s = 1 if side == 'L' else -1
+    T, wf = arvores(C.calcas[side]), (lambda p, g='leg' + side: auto_weights(sk, p, g))
+    k, f = sk['k' + side], sk['foot' + side]
+    C.rasgo('joelho' + side, T, 0.0, (k.z - hz) / H + 0.02, 0.8, 0.055, (k.x, k.y), PELE, '#a8a48e', wf, seed=3 + s)
+    C.vc('bolsoCg' + side, gira(C.bloco(0.1, 0.026, 0.12), s * math.pi / 2, C.sup(T, s * math.pi / 2, -0.23, 0.01, (sk['l' + side].x, sk['l' + side].y))), MUSGO, 'pano', wf, var=0.14)
+    if side == 'L':  # a faixa embaixo do joelho
+        for j, t in enumerate((0.1, 0.16, 0.215)):
+            q = k.lerp(f, t)
+            C.vc(f'faixaJ{j}', rod([C.sup(T, i / 24 * TAU, (q.z - hz) / H + 0.006 * math.sin(i / 24 * TAU + j), 0.006, (k.x, k.y)) for i in range(25)], 0.017 * H, 6, caps=False, flat=(outward((k.x, k.y)), 0.45)), FAIXA, 'pano', wf, var=0.14)
+C.calcado('#54412f', '#2c211a', cano=0.24, biqueira='#2b2520', cadarco='#14110f', larg=1.32, r_cano=0.086, boca='#3a2c20', alto_sola=0.034)
+
+# ================================================================ BRAÇADEIRAS (prop_laces: o Colosso troca pelas manoplas)
+for side in ('L', 'R'):
+    e, h = sk['e' + side], sk['hand' + side]
+    sx = 1 if side == 'L' else -1
+    wf = lambda p, g='arm' + side: auto_weights(sk, p, g)
+    at = lambda t: e.lerp(h, t)
+    aro = lambda t, r, inc=0.0, n=24: [at(t) + D(i / n * TAU) * r * H + UP * inc * H * math.sin(i / n * TAU) for i in range(n + 1)]
+    fl = (outward((e.x, e.y)), 0.4)
+    for j, (t, r) in enumerate(((0.2, 0.112), (0.29, 0.111), (0.38, 0.109))):  # as faixas de pano
+        C.vc(f'prop_laces_f{side}{j}', rod(aro(t, r, 0.005 * (-1) ** j), 0.021 * H, 6, caps=False, flat=fl), FAIXA, 'pano', wf, var=0.14)
+    C.vc('prop_laces_c' + side, rod([at(t) for t in (0.42, 0.45, 0.6, 0.76, 0.79)], [r * H for r in (0.09, 0.108, 0.106, 0.1, 0.085)], 20), COURO, 'couro', wf, var=0.16)
+    for j, t in enumerate((0.5, 0.62)):
+        C.vc(f'prop_laces_k{side}{j}', rod(aro(t, 0.109), 0.0125 * H, 6, caps=False, flat=fl), COURO_D, 'couro', wf)
+        a = sx * 0.35
+        c = at(t) + D(a) * 0.119 * H
+        C.vc(f'prop_laces_fv{side}{j}', gira(rod([Vector((x * H, 0, z * H)) for x, z in ((-0.018, -0.014), (0.018, -0.014), (0.018, 0.014), (-0.018, 0.014), (-0.018, -0.014))], 0.0042 * H, 5), a, c), ACO, 'metal', wf)
+    a0 = sx * 1.35  # a PLACA de cobre por fora, mais alta que o cotovelo
+    g = [[at(t) + D(a0 + (u - 0.5) * 1.35) * (0.122 + 0.016 * (1 - v)) * H for u in [q / 6 for q in range(7)]] for v, t in [(q / 4, 0.1 + 0.62 * q / 4) for q in range(5)]]
+    C.vc('prop_laces_p' + side, shell_grid(g[::-1], 0.016 * H), COBRE, 'metal', wf, var=0.3, forte=1.0)
+    C.vc('prop_laces_pr' + side, rod([at(0.42) + D(a0 + (u - 0.5) * 1.35) * 0.136 * H for u in [q / 6 for q in range(7)]], 0.0055 * H, 5), '#6a3a22', 'metal', wf)
+    C.vc('prop_laces_o' + side, rod([at(t) for t in (0.78, 0.8, 0.91, 0.93)], [r * H for r in (0.09, 0.106, 0.1, 0.084)], 22), OURO, 'metal', wf, var=0.2)
+    esp = [(at(0.2) + D(a0 + d) * 0.138 * H, a0 + d, 0.058, 0.0125) for d in (-0.32, 0.32)] + [(at(0.33) + D(a0) * 0.136 * H, a0, 0.05, 0.0115)] + [(at(0.855) + D(q / 9 * TAU) * 0.1 * H, q / 9 * TAU, 0.03, 0.0085) for q in range(9)]
+    C.vc('prop_laces_e' + side, merge(*[cone(tuple(p), tuple(p + (D(a) + UP * 0.12) * ln * H), r * H, 7) for p, a, ln, r in esp]), ACO, 'metal', wf)
+b.group('prop_laces')
+w0 = sk['eL'].lerp(sk['handL'], 0.97)  # o axolote da Manu, pendurado no pulso esquerdo
+pc = w0 + D(0.75) * 0.088 * H - UP * 0.02 * H
+b.add('axolotl_charm', merge(ellipsoid(tuple(pc), (0.014 * H, 0.012 * H, 0.021 * H), 9, 7), *[ellipsoid(tuple(pc + Vector((s_ * 0.0155 * H, 0, dz * H))), (0.008 * H, 0.0035 * H, 0.0035 * H), 5, 4) for s_ in (-1, 1) for dz in (0.006, 0.013)]), m['pink'], region='eL', subdiv=0)
+
+# ================================================================ DREADS repartidos no alto, finos e de comprimentos diferentes
+C.hair_tools((14, 74))
+lado = lambda a: abs((a + 180) % 360 - 180)
+low = lambda a: lk(lado(a), [(0, 50), (28, 46), (52, 32), (70, 14), (92, 6), (112, -10), (140, -26), (180, -32)])
+C.calota(low, '#0f0c0d', 0.012)
+fios, tons = [], []
+
+
+def dread(a, t0, el, cai, r, base, abre, tom):
+    """nasce na risca, acompanha o crânio até (a, el) e daí cai solto, com a ponta abrindo para fora"""
+    ps = [C.at(C.pole.slerp(C.dir(a, el), t0 + (1 - t0) * k / 5), base + 0.006 * math.sin(k * 1.3 + a)) for k in range(6)]
+    d0 = Vector((math.sin(a * D2R), -math.cos(a * D2R), 0))
+    sd = Vector((-d0.y, d0.x, 0)) * random.uniform(-0.022, 0.022)
+    for k in range(1, 5):
+        u = k / 4
+        ps.append(ps[5] - UP * cai * u * H + d0 * (0.012 * u + abre * u ** 2) * H + sd * u ** 1.5 * H)
+    part = C.dread(ps, r, m=15, seg=6, tip=0.55, nos=0.13)
+    fios.append(part); tons.extend([tom] * len(part[0]))
+
+
+for n, t0, base in ((40, 0.45, 0.014), (34, 0.24, 0.024), (24, 0.06, 0.034)):
+    for k in range(n):
+        a = -180 + 360 * (k + random.uniform(-0.3, 0.3)) / n
+        d = lado(a)
+        if d < (26 if base < 0.03 else 18):
+            continue  # a risca: a testa aparece
+        cai = lk(d, [(0, 0.03), (25, 0.07), (48, 0.13), (80, 0.13), (110, 0.15), (180, 0.14)]) * random.uniform(0.65, 1.15)
+        dread(a, t0, lk(d, [(0, 44), (30, 38), (60, 24), (90, 12), (130, 0), (180, -6)]) + random.uniform(-4, 4), cai, 0.0115 * random.uniform(0.9, 1.15), base, random.uniform(0.0, 0.05), random.uniform(0, 1))
+o = b.add('dreads', merge(*fios), m['pelo'], region='head', subdiv=0)
+C.pinta(o, lambda p: lin('#120e10').lerp(lin('#2b2120'), 0.5 + 0.5 * n3(p, 40)), 1.0)
+
+
+# ---------------------------------------------------------------- utilidades e materiais das peças do Colosso (as de antes)
 def grid(fn, nu, nv, flip=False):
     verts, faces, uvs = [], [], []
     for j in range(nv + 1):
@@ -126,239 +187,29 @@ def grid(fn, nu, nv, flip=False):
     return verts, faces, uvs
 
 
-def cyl_uv(part, a, b, turns=1.0):
-    """UV cilíndrico ao longo do eixo a→b (as peças esculpidas vêm sem UV; a textura de pano precisa dos vincos)"""
-    v, f, _ = part
-    a, b = Vector(a), Vector(b)
-    ax = (b - a)
-    L = ax.length
-    ax.normalize()
-    ref = Vector((0, -1, 0))  # u = 0,5 na FRENTE (o rasgo da textura da calça cai no joelho)
-    ref = (ref - ax * ref.dot(ax)).normalized()
-    ref2 = ax.cross(ref)
-    uv = []
-    for p in v:
-        d = Vector(p) - a
-        t = d.dot(ax) / L
-        r = d - ax * d.dot(ax)
-        ang = math.atan2(r.dot(ref2), r.dot(ref)) / TAU + 0.5
-        uv.append((ang * turns, 1 - t))
-    return v, f, uv
-
-
-# ---------------------------------------------------------------- TRONCO: barriga e peitoral enormes, ombros caídos
-# (z relativo ao quadril, meia-largura, profundidade da FRENTE, profundidade das COSTAS) — em frações de H
-TT = [
-    (-0.16, 0.205, 0.15, 0.15),
-    (-0.06, 0.225, 0.18, 0.16),
-    (0.04, 0.255, 0.225, 0.165),   # a barriga começa
-    (0.14, 0.28, 0.255, 0.17),     # barriga
-    (0.24, 0.29, 0.255, 0.172),
-    (0.33, 0.292, 0.235, 0.178),   # embaixo do peito
-    (0.42, 0.292, 0.225, 0.182),   # peitoral
-    (0.5, 0.286, 0.2, 0.184),
-    (0.56, 0.27, 0.17, 0.176),
-    (0.6, 0.235, 0.14, 0.158),     # trapézio: desce do pescoço largo até o ombro
-    (0.64, 0.19, 0.118, 0.135),
-    (0.675, 0.135, 0.098, 0.108),
-    (0.71, 0.105, 0.088, 0.092),
-]
-
-
 def torso_pt(a, z, out=1.0, extra=0.0):
-    """ponto na superfície do tronco (antes da escala), a = ângulo (0 = frente), z relativo ao quadril em H."""
+    """ponto na superfície do tronco ANTES da escala do Builder (region='torso' escala depois)"""
     w, f, bk = lerp_table(TT, z)
     c = math.cos(a)
-    dep = f if c > 0 else bk
-    return Vector((math.sin(a) * (w + extra) * out * H, -c * (dep + extra) * out * H, hz + z * H))
-
-
-def dalmo_torso(sk_, profile, seg=18, depth=0.62):
-    rings = [(0, 0, hz + z * H, w * H, 1.0) for z, w, f, bk in TT]
-    v, f, u = tube(rings, 32)
-    out = []
-    for x, y, z in v:
-        w_, fd, bd = lerp_table(TT, (z - hz) / H)
-        out.append((x, y * (fd if y < 0 else bd) * H, z))
-    return out, f, u
-
-
-lib.torso_part = dalmo_torso  # o b.body usa este tronco (barriga para a frente) no lugar do tubo simétrico
-
-hc = b.body(M, [], arms=(), legs=False, head_r=(0.13, 0.138, 0.146), neck_r=0.104)  # remodel 2026-11-17: cabeça menor (antes 0,15/0,158/0,168)
+    return Vector((math.sin(a) * (w + extra) * out * H, -c * ((f if c > 0 else bk) + extra) * out * H, hz + z * H))
 
 
 def spikes_on(pts_normals, ln=0.035, r=0.012):
     return [cone(tuple(p), tuple(p + n * ln * H), r * H, 5) for p, n in pts_normals]
 
 
-def outward(p):
+def fora_(p):
     v = Vector((p.x, p.y, 0))
     return v.normalized() if v.length > 1e-6 else Vector((0, 1, 0))
 
 
-# ---------------------------------------------------------------- BRAÇOS (remodel 2026-11-17, escultura): o deltoide
-# enorme e redondo emendado no trapézio, o bíceps cheio dentro da manga folgada, a manga ARREGAÇADA amontoada logo abaixo
-# do cotovelo e o antebraço de pele grosso (músculo do lado de fora), com as faixas
-for side in ('L', 'R'):
-    s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
-    sx = 1 if side == 'L' else -1
-    ax = (e - s).normalized()
-    S = Sculpt()
-    S.ell(s + Vector((-sx * 0.04, 0.0, -0.035)), (0.118, 0.112, 0.105))          # a cabeça do ombro (redonda, caída)
-    S.ell(s + Vector((-sx * 0.15, 0.0, 0.0)), (0.12, 0.1, 0.07), dir=Vector((sx, 0, -0.45)))  # emenda no trapézio, descendo do pescoço
-    S.chain([s + Vector((0, 0, -0.04)), s.lerp(e, 0.5), e + Vector((0, 0, 0.02))], [0.112, 0.108, 0.094], step=0.35)
-    S.ell(s.lerp(e, 0.45) + Vector((0, -0.03, 0)), (0.085, 0.07, 0.11))           # o bíceps puxando o pano na frente
-    fold = lambda p, a=s, ax=ax: 0.0045 * (ridge((p - a).dot(ax) * 38 + n3(p, 9) * 2.2, 2) - 0.4)
-    b.add('sleeve' + side, cyl_uv(S.mesh(res=0.012, smooth=3, disp=fold, target=1500), s + Vector((0, 0, 0.12)), e), shirt, region='arm' + side, subdiv=0)
-    F = Sculpt()
-    F.chain([e.lerp(h, 0.05), e.lerp(h, 0.3), e.lerp(h, 0.66), e.lerp(h, 0.9)], [0.094, 0.09, 0.072, 0.062], step=0.35)
-    F.ell(e.lerp(h, 0.28) + Vector((sx * 0.03, -0.012, 0)), (0.06, 0.06, 0.12), dir=h - e)  # o músculo de fora do antebraço
-    b.add('forearm' + side, F.mesh(res=0.01, smooth=3, disp=lambda q: 0.0012 * n3(q, 30), target=900), skin, region='e' + side, subdiv=0)
-    b.add('hand' + side, hand_part(sk, side, 0.088), skin, region='e' + side)
-    # faixas enroladas no antebraço (as mãos de lutador): mais no direito; cada volta um pouco torta
-    ts = (0.46, 0.56, 0.66, 0.76) if side == 'R' else (0.6, 0.7)
-    wraps = []
-    for t in ts:
-        r = 0.098 - t * 0.04 + 0.008
-        wraps.append(tube(limb_rings(e.lerp(h, t) + Vector((0, 0, random.uniform(-0.006, 0.006))), e.lerp(h, t + 0.07), r, r - 0.002, n=1), 14))
-    b.add('wraps' + side, merge(*wraps), bandage, region='e' + side, subdiv=0)
-
-# pulseira com o axolote rosa no pulso esquerdo
-eL, hL = sk['eL'], sk['handL']
-b.add('bracelet', tube(limb_rings(eL.lerp(hL, 0.86), eL.lerp(hL, 0.91), 0.08, 0.08, n=1), 12), band, region='eL', subdiv=0)
-wp = eL.lerp(hL, 0.89)
-ax = [ellipsoid((wp.x + 0.082 * 1.34, wp.y - 0.02, wp.z - 0.03), (0.02, 0.014, 0.032), 8, 6)]
-for s_ in (-1, 1):
-    ax.append(ellipsoid((wp.x + 0.082 * 1.34, wp.y - 0.02 + s_ * 0.02, wp.z - 0.01), (0.007, 0.013, 0.009), 5, 4))
-b.add('axolotl_charm', merge(*ax), pink, region='eL', subdiv=0)
-
-
-# ---------------------------------------------------------------- CAMISA (prop_shirt: some no Colosso)
-def shirt_pt(u, v):
-    z_top = 0.655
-    z_lin = z_top - v * 0.82
-    g = 0.2 * smoothstep(0.46, 0.63, z_lin)          # decote: o botão de cima aberto
-    a = g + u * (TAU - 2 * g)                        # a costura do decote fica na frente
-    hem = -0.19 - 0.07 * abs(math.cos(a)) + 0.025 * math.cos(2 * a) ** 2  # remodel: a fralda até o alto da coxa  # fralda: mais comprida na frente e atrás
-    z = z_top - v * (z_top - hem)
-    folds = 0.006 * math.sin(a * 9 + v * 2.5) * smoothstep(0.15, 0.8, v)
-    extra = 0.02 + 0.008 * v + folds + max(0.0, 0.02 - z) * 0.45  # abre por cima da calça
-    # sobre a barriga a camisa fica esticada; nos lados, sobra pano
-    p = torso_pt(a, max(z, -0.16), 1.0, extra)
-    p.z = hz + z * H
-    return p
-
-
-b.add('prop_shirt_body', grid(shirt_pt, 40, 16), shirt, region='torso', subdiv=0)
-# gola social grande: a faixa em volta do pescoço e as duas abas pontudas viradas para baixo
-collar = []
-ring = [torso_pt(0.24 + k / 20 * (TAU - 0.48), 0.66, 1.0, 0.03) + Vector((0, 0, 0.012 * H)) for k in range(21)]
-collar.append(rod(ring, [0.02 * H] * 21, 5))
-b.add('prop_shirt_band', merge(*collar), shirt, region='torso', subdiv=0)
-flaps = []
-for s_ in (1, -1):
-    def flap(u, v, s_=s_):
-        a = s_ * (math.pi - u * (math.pi - 0.26))
-        base = torso_pt(a, 0.672, 1.0, 0.04)
-        ln = 0.05 + 0.09 * u ** 3
-        tip = torso_pt(a + s_ * 0.2 * u ** 2, 0.665 - ln, 1.0, 0.052 + 0.02 * u)
-        p = base.lerp(tip, v)
-        return p + outward(p) * 0.012 * H * math.sin(v * math.pi)
-    flaps.append(grid(flap, 14, 3, flip=(s_ > 0)))
-b.add('prop_shirt_collar', merge(*flaps), shirt, region='torso', subdiv=0)
-btn = [ellipsoid(tuple(torso_pt(0, z, 1.0, 0.034)), (0.011 * H, 0.006 * H, 0.011 * H), 6, 4) for z in (0.44, 0.33, 0.22, 0.11, 0.0, -0.11)]
-b.add('prop_shirt_buttons', merge(*btn), button, region='torso', subdiv=0)
-b.add('prop_shirt_placket', rod([torso_pt(0, z, 1.0, 0.03) for z in (0.47, 0.3, 0.12, -0.05, -0.2)], [0.018 * H] * 5, 4, flat=(outward, 0.25)), shirt, region='torso', subdiv=0)
-# dobra grossa da manga arregaçada
-for side in ('L', 'R'):
-    e, h = sk['e' + side], sk['hand' + side]
-    C = Sculpt()
-    for k in range(3):  # três voltas do pano enrolado, cada uma um pouco torta
-        C.ell(e.lerp(h, 0.08 + k * 0.06) + Vector((random.uniform(-0.005, 0.005), random.uniform(-0.005, 0.005), 0)), (0.104 - k * 0.002, 0.1 - k * 0.002, 0.032), dir=h - e)
-    b.add('prop_shirt_cuff' + side, cyl_uv(C.mesh(res=0.01, smooth=2, disp=lambda q: 0.003 * (ridge(n3(q, 12) * 4, 2) - 0.4), target=700), e, e.lerp(h, 0.3)), shirt, region='e' + side, subdiv=0)
-b.group('prop_shirt')
-
-# ---------------------------------------------------------------- CALÇA CARGO larga e COTURNOS
-# o quadril da calça (embaixo da fralda; aparece no Colosso)
-b.add('pants_hip', grid(lambda u, v: torso_pt((u - 0.5) * TAU, 0.05 - v * 0.27, 1.0, 0.012), 32, 4), pants, region='torso', subdiv=0)
-for side in ('L', 'R'):
-    l, k, f = sk['l' + side], sk['k' + side], sk['foot' + side]
-    sx = 1 if side == 'L' else -1
-    topp = Vector((l.x, l.y, l.z + 0.07 * H))
-    P = Sculpt()
-    P.chain([topp + Vector((0, 0, -0.06)), topp.lerp(k, 0.35), topp.lerp(k, 0.75), k + Vector((0, -0.006, 0)), k.lerp(f, 0.2), k.lerp(f, 0.36)],
-            [0.12, 0.128, 0.122, 0.112, 0.104, 0.106], step=0.35)
-    P.ell(k.lerp(f, 0.44), (0.112, 0.112, 0.05))                                 # o pano franzido em cima do cano
-    P.ell(k + Vector((0, -0.1, 0.01)), (0.045, 0.03, 0.035), neg=True)           # o RASGO no joelho
-    cxy = (l.x, l.y)
-    fold = lambda q, c=cxy, kz=k.z: 0.0045 * (ridge(math.atan2(q.x - c[0], q.y - c[1]) * 3 + q.z * 9 + n3(q, 7) * 2.5, 2) - 0.4) * (1.5 if q.z < kz else 1)
-    b.add('pants' + side, cyl_uv(P.mesh(res=0.012, smooth=3, disp=fold, target=1600), topp, k.lerp(f, 0.5)), pants, region='leg' + side, subdiv=0)
-    b.add('knee_skin' + side, ellipsoid((k.x, k.y - 0.085, k.z + 0.01), (0.04, 0.02, 0.03), 10, 6), skin, region='leg' + side, subdiv=0)
-    # bolsos cargo na lateral da coxa
-    pc = topp.lerp(k, 0.55)
-    b.add('cargo' + side, box((pc.x + sx * 0.112 * H, pc.y, pc.z), (0.03 * H, 0.1 * H, 0.12 * H), bevel=0.01), pants, region='leg' + side, subdiv=0)
-    b.add('knee_wrap' + side, tube(limb_rings(k.lerp(f, 0.1), k.lerp(f, 0.24), 0.104, 0.102, n=2), 16), bandage, region='k' + side, subdiv=0)
-    # coturno: cano alto (entra embaixo da calça), biqueira escura, sola grossa e cadarço cruzado
-    b.add('boot_shaft' + side, tube(limb_rings(k.lerp(f, 0.4), k.lerp(f, 0.97), 0.09, 0.085, n=3), 16), boots, region='k' + side, subdiv=0)
-    b.add('boot_foot' + side, ellipsoid((f.x, f.y - 0.07 * H, f.z + 0.045 * H), (0.068 * H, 0.15 * H, 0.06 * H), 14, 10, theta_max=math.pi * 0.56), boots, region='foot' + side, subdiv=0)
-    b.add('boot_toe' + side, ellipsoid((f.x, f.y - 0.15 * H, f.z + 0.032 * H), (0.064 * H, 0.08 * H, 0.05 * H), 12, 8, theta_max=math.pi * 0.56), toecap, region='foot' + side, subdiv=0)
-    b.add('sole' + side, sole_part((f.x, f.y - 0.07 * H, f.z - 0.008 * H), (0.145 * H, 0.33 * H, 0.04 * H), bevel=0.008), sole, region='foot' + side, subdiv=0)
-    xs = []
-    for j in range(5):
-        t0 = 0.52 + j * 0.08
-        p0, p1 = k.lerp(f, t0), k.lerp(f, t0 + 0.055)
-        for s_ in (-1, 1):
-            xs.append(rod([(p0.x + s_ * 0.045, p0.y - 0.088 * 1.3, p0.z), (p1.x - s_ * 0.045, p1.y - 0.088 * 1.3, p1.z)], [0.006, 0.006], 4))
-    b.add('prop_laces' + side, merge(*xs), lace, region='k' + side, subdiv=0)  # some no Colosso (bota de cobre)
-b.group('prop_laces')
-
-# ---------------------------------------------------------------- CABELO: dreads que caem pela testa e pelos lados
-HR = (0.156 * H, 0.164 * H, 0.172 * H)
-HC = Vector((hc.x, hc.y + 0.004, hc.z + 0.012))
-
-
-def hp(phi, th, r=1.0):
-    return HC + Vector((math.sin(th) * math.sin(phi) * HR[0] * r, -math.sin(th) * math.cos(phi) * HR[1] * r, math.cos(th) * HR[2] * r))
-
-
-b.add('hair_cap', hair_cap((HC.x, HC.y, HC.z), (HR[0] * 0.98, HR[1] * 0.98, HR[2] * 0.98), front=0.2, side=0.52, back=0.66), hairm, region='head')
-dreads = []
-N = 64
-for i in range(N):
-    phi = (i / N) * TAU - math.pi + random.uniform(-0.07, 0.07)
-    front = math.cos(phi)               # 1 = testa, -1 = nuca
-    th0 = random.uniform(0.05, 0.45)
-    # comprimento (a arte): na testa caem por cima da sobrancelha, bagunçadas; nos lados até a orelha / mandíbula;
-    # atrás até a nuca. Umas mais curtas, outras mais longas
-    if front > 0.6:
-        end_z = HC.z + random.uniform(-0.01, 0.07) * H
-    elif front > -0.2:
-        end_z = HC.z - random.uniform(0.02, 0.13) * H
-    else:
-        end_z = HC.z - random.uniform(0.12, 0.2) * H
-    pts = [hp(phi, th0, 0.98)]
-    th = th0
-    wob = random.uniform(-0.12, 0.12)
-    while th < 1.2 and pts[-1].z > end_z + 0.03 * H:
-        th += 0.2
-        phi += wob * 0.3
-        pts.append(hp(phi, th, 1.06 + 0.05 * (th - th0)))
-    last = pts[-1]
-    out = Vector((math.sin(phi), -math.cos(phi), 0))
-    lean = out * (0.03 * H if front > 0.6 else 0.016 * H)
-    side_w = Vector((math.cos(phi), math.sin(phi), 0)) * random.uniform(-0.02, 0.02) * H
-    while last.z > end_z:
-        last = last + Vector((0, 0, -0.04 * H)) + lean * 0.35 + side_w * 0.4
-        pts.append(last)
-    pts[-1].z = max(pts[-1].z, end_z)
-    if len(pts) < 3:
-        pts.insert(1, pts[0].lerp(pts[-1], 0.5))
-    r0 = random.uniform(0.019, 0.026) * H
-    rad = [r0 * (1 - 0.45 * (k / (len(pts) - 1)) ** 2) for k in range(len(pts))]
-    dreads.append(rod(pts, rad, 6))
-b.add('dreads', merge(*dreads[0::2]), hairm, region='head', subdiv=0)
-b.add('dreads_hi', merge(*dreads[1::2]), hairhi, region='head', subdiv=0)
+copper = material('copper_colosso', '#b0602e', 0.4, metal=0.7)
+brass = material('brass_colosso', '#c89a48', 0.35, metal=0.8)
+spike = material('spike_steel', '#c8c8cc', 0.3, metal=0.8)
+leather = material('leather_colosso', '#4a3020', 0.7)
+cloth = material('cloth_colosso', '#c8a868', 0.95)       # pano cru dos retalhos
+hose = material('hose_red', '#8a2a24', 0.6)
+iron = material('iron_colosso', '#6c6460', 0.35, metal=0.85)  # o ferro escuro das Manoplas
 
 # ---------------------------------------------------------------- COLOSSO (prop_colosso)
 # gola de cobre do escafandro: anel grosso rebitado sobre os ombros, com espinhos na borda
@@ -380,10 +231,10 @@ b.add('prop_colosso_gorget', gorget, copper, region='torso', subdiv=0)
 rv, sp = [], []
 for k in range(0, 32, 2):
     p = gor_ring[1][k]
-    rv.append(ellipsoid(tuple(p + outward(p) * 0.01 * H), (0.012 * H,) * 3, 6, 4))
+    rv.append(ellipsoid(tuple(p + fora_(p) * 0.01 * H), (0.012 * H,) * 3, 6, 4))
 for k in range(1, 32, 2):
     p = gor_ring[2][k]
-    sp.append((p, (outward(p) + Vector((0, 0, -0.4))).normalized()))
+    sp.append((p, (fora_(p) + Vector((0, 0, -0.4))).normalized()))
 b.add('prop_colosso_gorget_rivets', merge(*rv), brass, region='torso', subdiv=0)
 b.add('prop_colosso_gorget_spikes', merge(*spikes_on(sp, 0.04, 0.011)), spike, region='torso', subdiv=0)
 # retalhos de pano cru: capa rasgada no ombro esquerdo (cai pelas costas) e tiras na frente
@@ -425,13 +276,13 @@ b.add('prop_colosso_hoses', merge(*hoses), hose, region='torso', subdiv=0)
 straps, ssp = [], []
 for (a0, z0), (a1, z1) in (((-1.0, 0.52), (0.9, 0.06)), ((1.0, 0.52), (-0.9, 0.06)), ((-1.3, 0.25), (1.3, 0.25))):
     pts = [torso_pt(a0 + (a1 - a0) * t, z0 + (z1 - z0) * t, 1.0, 0.03) for t in [i / 8 for i in range(9)]]
-    straps.append(rod(pts, [0.022 * H] * 9, 6, flat=(outward, 0.3)))
+    straps.append(rod(pts, [0.022 * H] * 9, 6, flat=(fora_, 0.3)))
     for p in pts[1:-1:2]:
-        ssp.append((p, outward(p)))
+        ssp.append((p, fora_(p)))
 belt_pts = [torso_pt(k / 24 * TAU, 0.03, 1.0, 0.045) for k in range(25)]
-straps.append(rod(belt_pts, [0.05 * H] * 25, 8, flat=(outward, 0.45)))
+straps.append(rod(belt_pts, [0.05 * H] * 25, 8, flat=(fora_, 0.45)))
 for p in belt_pts[:-1]:
-    ssp.append((p + outward(p) * 0.018 * H, outward(p)))
+    ssp.append((p + fora_(p) * 0.018 * H, fora_(p)))
 b.add('prop_colosso_harness', merge(*straps), leather, region='torso', subdiv=0)
 b.add('prop_colosso_harness_spikes', merge(*spikes_on(ssp, 0.04, 0.012)), spike, region='torso', subdiv=0)
 _fp = torso_pt(0, 0.03, 1.0, 0.085)
@@ -487,9 +338,4 @@ for side in ('L', 'R'):
         gs.append(cone((f.x + dx * H, f.y - 0.22 * H, f.z + 0.03 * H), (f.x + dx * H, f.y - 0.28 * H, f.z + 0.02 * H), 0.012 * H, 5))
     b.add('prop_colosso_greave_spikes' + side, merge(*gs), spike, region='k' + side, subdiv=0)
 b.group('prop_colosso')
-
-# acabamento da técnica atual (sculpt_lib, 2026-10-31): as dobras do pano em relevo e os fios do cabelo
-import sculpt_lib
-sculpt_lib.cloth_pass(b.parts, ['shirt_dalmo', 'pants_dalmo', 'bandage_dalmo'], H)
-sculpt_lib.hair_pass(b.parts, ['hair_dalmo'], H, (HC.x, HC.y, HC.z))
-b.export(OUT)
+C.fim(OUT)

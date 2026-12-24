@@ -1011,6 +1011,102 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## KENAN THOMAS
+
+*O técnico em detonação e cérebro da Equipe Kelvin, antes de Santo Berço* · arma: Cargas de demolição com detonador, coquetéis molotov e uma pistola
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Direto curto | 23 | 1.9 m |  |
+| ○ 2 | Cruzado | 26 | 1.95 m |  |
+| ○ 3 | Gancho | 29 | 1.9 m |  |
+| ○ 4 | Joelhada | 30 | 1.8 m |  |
+| ○ 5 | Derrubar a Parede | 58 | 2.3 m | finalizador: lança |
+| Frente + ○ | Ombrada | 34 | 2 m |  |
+| Trás + ○ | Recua e chuta | 31 | 2.3 m | invulnerável no começo |
+| Lado + ○ | Chute de passagem | 29 | 2.1 m |  |
+| No ar + ○ | Chute do alto | 33 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho de baixo | 36 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola
+
+- Dano 13 × 3 · alcance 28 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **Carga de Demolição** — △ + □ / Y + X · custo 10 · cooldown 2.6 s · dano 44 · alcance 10 m
+  Planta uma carga no chão (até 3). Com o analógico para a frente, joga ela aos pés do adversário. A carga só estoura com o Detonador.
+- **Detonador** — R2 + × / RT + A · custo 10 · cooldown 4 s
+  Estoura todas as cargas em cascata, da mais perto para a mais longe. No mesmo alvo, cada carga seguinte dói menos. Sem carga no chão, não gasta nada.
+- **Coquetel Molotov** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 36 · alcance 13 m
+  Arremessa um coquetel molotov: a garrafa estoura e deixa o chão queimando, fechando a passagem.
+- **Recuo Minado** — △ + L2 / Y + LT · custo 18 · cooldown 10 s · dano 40
+  Pula para trás, protegido no começo do salto, e deixa uma carga de pavio curto onde estava. Essa estoura sozinha.
+- **Cabeça Fria** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Respira e calcula: por 8 s recebe 20% menos dano, e a próxima detonação nesse tempo sai 35% mais forte e mais larga.
+- **Passiva — Resistência a Morte:** −10% de dano de Morte
+
+### Especial: Demolição Controlada
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Pela Equipe Kelvin
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, habilidades), −8% de dano recebido, +6% de velocidade, recargas 35% mais rápidas, cura 10% na hora.
+
+---
+
+## KENAN — O PRISIONEIRO
+
+*O velho da cela branca: trinta e seis anos depois, a mochila ainda estava onde ele escondeu (mesmo kit do Kenan jovem)* · arma: Cargas de demolição com detonador, coquetéis molotov e uma pistola
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Direto curto | 23 | 1.9 m |  |
+| ○ 2 | Cruzado | 26 | 1.95 m |  |
+| ○ 3 | Gancho | 29 | 1.9 m |  |
+| ○ 4 | Joelhada | 30 | 1.8 m |  |
+| ○ 5 | Derrubar a Parede | 58 | 2.3 m | finalizador: lança |
+| Frente + ○ | Ombrada | 34 | 2 m |  |
+| Trás + ○ | Recua e chuta | 31 | 2.3 m | invulnerável no começo |
+| Lado + ○ | Chute de passagem | 29 | 2.1 m |  |
+| No ar + ○ | Chute do alto | 33 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho de baixo | 36 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola
+
+- Dano 13 × 3 · alcance 28 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **Carga de Demolição** — △ + □ / Y + X · custo 10 · cooldown 2.6 s · dano 44 · alcance 10 m
+  Planta uma carga no chão (até 3). Com o analógico para a frente, joga ela aos pés do adversário. A carga só estoura com o Detonador.
+- **Detonador** — R2 + × / RT + A · custo 10 · cooldown 4 s
+  Estoura todas as cargas em cascata, da mais perto para a mais longe. No mesmo alvo, cada carga seguinte dói menos. Sem carga no chão, não gasta nada.
+- **Coquetel Molotov** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 36 · alcance 13 m
+  Arremessa um coquetel molotov: a garrafa estoura e deixa o chão queimando, fechando a passagem.
+- **Recuo Minado** — △ + L2 / Y + LT · custo 18 · cooldown 10 s · dano 40
+  Pula para trás, protegido no começo do salto, e deixa uma carga de pavio curto onde estava. Essa estoura sozinha.
+- **Cabeça Fria** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Respira e calcula: por 8 s recebe 20% menos dano, e a próxima detonação nesse tempo sai 35% mais forte e mais larga.
+- **Passiva — Resistência a Morte:** −10% de dano de Morte
+
+### Especial: Demolição Controlada
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Pela Equipe Kelvin
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, habilidades), −8% de dano recebido, +6% de velocidade, recargas 35% mais rápidas, cura 10% na hora.
+
+---
+
 ## ARNALDO FRITZ
 
 *Aniquilador da Ordo Realitas: na Transformação, o relógio de bolso guarda a Relíquia e ele vira O Anfitrião* · arma: Espada da fita vermelha e o Emissor de Pulsos Paranormais
@@ -4877,8 +4973,10 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 - **Ninho de Interflorados** — Trás + □ / Trás + X · custo 30 · cooldown 30 s · alcance 9 m
   Abre aos pés do adversário um NINHO de Interflorados (o limo verde com raízes e olhos). Por 40 s, enquanto ele estiver dentro do anel, um INTERFLORADO aflorado brota dele — corpo de gente comum, a cabeça estourada em dedos verdes cheios de olhos: fraco e com pouca vida, mas atrapalha. Até 3 em campo; o ninho pode ser destruído.
 - **Toque Sutil** — △ + L2 / Y + LT · custo 35 · cooldown 30 s · dano 40 · alcance 1.6 m
-  Um toque de um dedo: o sangue do alvo borbulha e ele derrete por dentro — dano contínuo, lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.
-- **Voo** — Frente + □ / Frente + X · custo 24 · cooldown 18 s · dano 58 · alcance 9 m
+  Um toque de um dedo: o sangue do alvo borbulha e ele derrete por dentro — dano contínuo, lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar. Em quem está PARALISADO ele chega de mais longe e dói mais.
+- **A Presença** — Frente + □ / Frente + X · custo 35 · cooldown 20 s · dano 60 · alcance 7.5 m
+  Ele para e irradia uma ONDA VERDE que cresce em volta. Quem ela alcança fica PARALISADO e recebe um comando: "AJOELHE" ou "ATAQUE-SE" (com ele abaixo de um terço da vida, também "ESQUEÇA": as habilidades voltam a recarregar). Resiste quem DEFENDE, esquiva pela borda ou corre para longe.
+- **Voo** — ranged+side · custo 24 · cooldown 18 s · dano 58 · alcance 9 m
   Sobe e flutua por cima dos golpes de perto; um círculo no chão mostra onde ele vai cair, e ele desce com as garras. No alto, projéteis e golpes aéreos ainda acertam.
 
 ### Especial: Tortura Mental
@@ -5064,12 +5162,12 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ### Habilidades
 
-- **Drenar Energia** — △ + ○ / Y + B · custo 20 · cooldown 12 s · dano 30 · alcance 9 m
-  Os olhos amarelos se abrem: quem estiver à frente E OLHANDO para ele fica paralisado, perde Sanidade (energia) e ele a toma para si. De costas, não pega.
+- **Drenar Energia** — △ + ○ / Y + B · custo 15 · cooldown 11 s · alcance 11 m
+  Os olhos amarelos se abrem e, por 2 s, o olhar SUGA a Sanidade de quem está à frente E OLHANDO para ele, que fica lento; a Sanidade vai para ele e, quando acaba, o olhar consome a vida. Ele vira devagar: escapa quem DEFENDE (cobre os olhos), dá as costas, dá a volta ou bate nele.
 - **Abrir Fresta** — △ + □ / Y + X · custo 10 · cooldown 4 s
   Um armário entreaberto (uma FRESTA, com olhos lá dentro) brota do chão ao lado dele. Até 3 no mapa; o mais velho some. Um golpe ou tiro do adversário FECHA e TRANCA a fresta por 20 s.
 - **Correr pelas Frestas** — Energia + Pulo (△+× / Y+A) · custo 16 · cooldown 7 s · dano 52
-  Entra na fresta mais perto, os OLHOS AMARELOS acendem na fresta mais perto do adversário e ele sai por ela num BOTE. Com todas as frestas trancadas, fica APAVORADO (apanha mais por 3 s).
+  Entra na fresta mais perto, os OLHOS AMARELOS acendem na fresta mais perto do adversário e ele sai por ela num BOTE. Escondido, devora a Sanidade de quem observa; abaixo de metade da vida, o bote que acerta EMENDA outro por outra fresta. Se errar, ele tropeça; com todas as frestas trancadas, fica APAVORADO (apanha mais por 3 s).
 - **Cópia Observada** — R2 + × / RT + A · custo 30 · cooldown 22 s
   Encara o adversário e cria 2 DEVORADOS: cópias cinzentas dele que lutam com os golpes dele por 9 s (metade do dano; caem com poucos golpes).
 - **Fortalecer** — △ + L2 / Y + LT · custo 22 · cooldown 18 s

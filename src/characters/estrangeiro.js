@@ -4,7 +4,7 @@
 // apaga memórias, comanda as vítimas e "derrete" com um toque. Ligado a um dos Sinos de Tenebris; "O que é pior do
 // que a Dor e a Morte?". Elemento: TRANSMISSÃO (verde — o do Sino de Tenebris ligado a ele; pedido do usuário). Fala
 // pouco: indiferente, superior.
-// Kit (Habilidades da wiki): Rajada Psíquica (□), Comandar, Oblívio (some da mente do alvo), aparece do nada atrás da
+// Kit (Habilidades da wiki, com os golpes do chefe da Torre — pve/estrangeiro.js e pve/sino.js: A Mentira, A Presença): Rajada Psíquica (□), Comandar, Oblívio (some da mente do alvo), aparece do nada atrás da
 // vítima, Toque Sutil (derrete), os HOMENS DE TERNO (os Doppelgangers). Especial: TORTURA MENTAL; a ABDUÇÃO é um ritual comum (R2 + △). Transformação: INCUBAR (a larva — o alvo fica exposto à mente dele).
 // Modelo próprio do Blender (public/models/estrangeiro.glb, tools/blender/char_estrangeiro.py).
 const GREEN = 0x8aff4a;
@@ -25,6 +25,8 @@ export default {
     identity: 'A criatura de Transmissão: ninguém lembra de tê-lo visto — até ser tarde',
     tagline: 'O que é pior do que a Dor e a Morte?',
   },
+  // A MENTIRA (o chefe da Torre): a luta começa com o Oblívio — ninguém lembrava que ele existia
+  opening: { type: 'veil', duration: 4, dodges: 1, opacity: 0.12, speedMult: 1.1, surprise: 0.6, text: 'VOCÊ NÃO SE LEMBRAVA DELE' },
   // alto e de braços longos: alcança mais, mas é mais lento
   stats: { moveSpeed: 7.2, attackSpeed: 0.95, size: 1.1, maxHealth: 1800 }, // Portador das Relíquias: aguenta mais que o elenco (o número não aparece na tela)
   anims: { idle: 'est_idle', run: 'run', charge: 'charge', victory: 'vic_estrangeiro', block: 'db_block', block_hit: 'db_block_hit' },
@@ -209,12 +211,13 @@ export default {
       name: 'Toque Sutil',
       input: 'carga+dodge', // △ + L2
       type: 'deathTouch',
-      description: 'Um toque de um dedo: o sangue do alvo borbulha e ele derrete por dentro — dano contínuo, lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar.',
+      description: 'Um toque de um dedo: o sangue do alvo borbulha e ele derrete por dentro — dano contínuo, lento e mais fraco por alguns segundos. Curtíssimo alcance; dá para esquivar. Em quem está PARALISADO ele chega de mais longe e dói mais.',
       energyCost: 35,
       cooldown: 30,
       windup: 0.4,
       recovery: 0.35,
       range: 1.6,
+      onFrozen: { reach: 4.5, mult: 1.5 }, // em quem está PARALISADO (a Presença): ele chega de mais longe e dói mais
       damage: 40,
       duration: 5,
       dps: 8,
@@ -222,10 +225,31 @@ export default {
       color: GREEN,
     },
     {
-      // → + □ VOO (cânone, wiki "Estrangeiro"; combat/canonPowers.js)
+      // → + □ A PRESENÇA: o golpe do chefe da Torre (Sinais do Outro Lado, ep. 7; combat/canonPowers.js)
+      id: 'presencaEstrangeiro',
+      name: 'A Presença',
+      input: 'ranged+forward',
+      type: 'alienPresence',
+      description: 'Ele para e irradia uma ONDA VERDE que cresce em volta. Quem ela alcança fica PARALISADO e recebe um comando: "AJOELHE" ou "ATAQUE-SE" (com ele abaixo de um terço da vida, também "ESQUEÇA": as habilidades voltam a recarregar). Resiste quem DEFENDE, esquiva pela borda ou corre para longe.',
+      energyCost: 35,
+      cooldown: 20,
+      windup: 0.45,
+      grow: 1.5,
+      recovery: 0.45,
+      radius: 8.5,
+      range: 7.5,
+      freeze: 1.1,
+      kneel: 0.9,
+      damage: 60,
+      forgetBelow: 1 / 3,
+      element: 'transmissao',
+      color: GREEN,
+    },
+    {
+      // de lado + □ VOO (cânone, wiki "Estrangeiro"; combat/canonPowers.js)
       id: 'vooEstrangeiro',
       name: 'Voo',
-      input: 'ranged+forward',
+      input: 'ranged+side',
       type: 'alienFlight',
       description: 'Sobe e flutua por cima dos golpes de perto; um círculo no chão mostra onde ele vai cair, e ele desce com as garras. No alto, projéteis e golpes aéreos ainda acertam.',
       energyCost: 24,
@@ -270,7 +294,7 @@ export default {
     mult: 1.08, cdRate: 1.2, aura: 'smoke', color: GREEN, heal: 0.1,
     // os PODERES DO OUTRO LADO (feedback do dono): transformado, ele age como o chefe da Torre — chama sozinho os Homens
     // de Terno, abre o Ninho de Interflorados aos pés do adversário e manda a Abdução, em rodízio (PROPOSTA: os tempos)
-    bossPowers: { order: ['homensDeTerno', 'ninhoInterflorados', 'abducao_luz'], gap: [7, 10], first: 2 },
+    bossPowers: { order: ['homensDeTerno', 'ninhoInterflorados', 'abducao_luz', 'comandar'], gap: [6.5, 9], first: 2 },
     larva: {
       drain: 3, // sanidade por segundo
       takenMult: 1.12,

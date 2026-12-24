@@ -4,12 +4,13 @@ import { HoloCopy } from '../holo.js';
 import { findFreeSpotNear } from '../positioning.js';
 import { blindFighter } from '../abilities.js';
 import { faceClose, lowAngle, orbit, overShoulder, pullBack, impactClose, twoShot } from '../../camera/shots.js';
+import { kenanCharge } from '../../models/kenanProps.js';
 import { cena, rush, cast, stance, jointPos, floorAt } from './cenaPropria.js';
 
 // ESPECIAIS PRÓPRIOS (dono, 2026-12-22: "tem alguns personagens que ainda nao possuem especiais proprios"). Estes usavam
 // o cinematicCombo comum (avança e dá a sequência). As cenas são PROPOSTA em cima do cânone de cada um:
 //   vinteDoisAnos (LIZ) · dancaLeone (CARINA) · oitentaQuatro (THIAGO) · baralhoLukic (DAMIR) · outremSangue (ARTEMIS)
-//   procedimento (O DOUTOR) · cristalNegro (MINERADOR) · dejaVu (JASER e O DESASSOMBRADO)
+//   demolicaoControlada (KENAN, v7.16) · procedimento (O DOUTOR) · cristalNegro (MINERADOR) · dejaVu (JASER e O DESASSOMBRADO)
 // Os da Vigília (Bran, Fergus, Marban, o trio) estão em propriosVigilia.js.
 
 const BLOOD = 0xb0141a;
@@ -143,6 +144,73 @@ export const oitentaQuatro = cena({
     }],
   ],
 });
+
+// KENAN — DEMOLIÇÃO CONTROLADA (o ofício dele: derrubar só o que tem que cair): a ombrada abre a guarda, ele dá a volta no
+// alvo plantando cinco cargas, sai andando DE COSTAS e aperta o botão; o círculo estoura uma a uma e a última, embaixo.
+const RING = [0, 1, 2, 3, 4].map((i) => (i * Math.PI * 2) / 5);
+export const demolicaoControlada = cena({
+  shares: [0.1, 0.1, 0.11, 0.12, 0.13, 0.44],
+  length: 4.5,
+  knockback: 8,
+  miss: 'FORA DA PLANTA',
+  open: rush({ wind: 0.35, windAnim: 'charge', anim: 'shoulder_charge', speed: 22, maxTime: 0.6, contact: 1.9 }),
+  steps: [
+    [0.05, (c) => { c.anim('shoulder_bash', 0.36); c.hit(0, { sound: 'heavyPunch', fx: { kind: 'punch' }, pose: 'stagger', push: 0 }); c.charges = []; }],
+    ...RING.map((a, i) => [0.45 + i * 0.22, (c) => {
+      if (i === 0) { c.a0 = Math.atan2(c.f.pos.x - c.opp.pos.x, c.f.pos.z - c.opp.pos.z); c.shots(orbit(c.opp, { dur: 1.3, radius: 4.6, a0: -0.5, a1: 0.9, height: 2.3 })); }
+      const y = c.a0 + a;
+      const d = kenanCharge();
+      d.scale.setScalar(1.35);
+      d.rotation.set(-Math.PI / 2, 0, y);
+      d.position.set(c.opp.pos.x + Math.sin(y) * 1.35, c.opp.pos.y + 0.1, c.opp.pos.z + Math.cos(y) * 1.35);
+      c.world.scene.add(d);
+      c.charges.push(c.keep(d));
+      c.f.pos.set(c.opp.pos.x + Math.sin(y) * 1.9, c.opp.pos.y, c.opp.pos.z + Math.cos(y) * 1.9);
+      c.f.yaw = yawTo(c.f.pos, c.opp.pos);
+      c.anim('sniper_kneel', 0.22);
+      c.play('grenadePin', 0.7, 0.8 + i * 0.09);
+      c.puff(d.position.clone(), 0x9a8a72, 5);
+      if (i === 2) c.pose('stagger');
+    }]),
+    // vira de costas e sai andando, sem olhar
+    [1.6, (c) => {
+      c.around(0, 2.4);
+      c.f.yaw = yawTo(c.opp.pos, c.f.pos);
+      c.anim('walk');
+      c.walking = true;
+      if (c.f.rig.props.detonator) { c.f.rig.showProp('detonator', true); c.keep({ stop: () => c.f.rig.showProp('detonator', false) }); }
+      c.shots(faceClose(c.f, { dur: 1.15, from: 3.2, to: 2.3, side: 0.75, height: 1.75, fov: 44 }));
+      c.say('NÃO OLHA PRA TRÁS.');
+    }],
+    ...[1.75, 2.1, 2.45].map((t, i) => [t, (c) => c.play('tick', 0.9, 1 + i * 0.2)]),
+    [2.7, (c) => { c.walking = false; c.anim('cast_up', 0.5); c.play('grenadePin', 1, 1.6); }],
+    [2.8, (c) => c.shots(pullBack(c.f, c.opp, { dur: 1.7, from: 4.6, to: 8, height: 2.6 }))],
+    ...[1, 2, 3, 4].map((i) => [2.75 + i * 0.16, (c) => {
+      boom(c, c.charges[i], 1.3);
+      c.hit(i, { sound: 'explosion', fx: null, pose: 'stagger', push: 0, shake: 0.35 });
+    }]),
+    [3.65, (c) => {
+      boom(c, c.charges[0], 2.6);
+      const p = c.opp.chestPos();
+      c.world.fx.burst(p, { count: 46, color: 0x3a3634, kind: 'smoke', speed: 4, up: 2.5, life: 1.2, size: 1.4, grow: 1 });
+      c.world.fx.burst(p, { count: 34, color: 0x6a5a48, speed: 7, up: 4, life: 0.8, size: 0.14, gravity: 12 });
+      c.hit(5, { sound: 'explosion', fx: null, pose: 'launched', scale: 2.4, push: 0, shake: 1 });
+      c.call('DEMOLIDO');
+    }],
+  ],
+  during(c, dt) {
+    if (!c.walking) return;
+    // anda para longe só até onde o cenário deixa
+    const s = findFreeSpotNear(c.world.arena, c.f.pos.x + Math.sin(c.f.yaw) * 1.3 * dt, c.f.pos.z + Math.cos(c.f.yaw) * 1.3 * dt, { radius: c.f.radius ?? 0.5 });
+    if (s && Math.hypot(s.x - c.f.pos.x, s.z - c.f.pos.z) < 0.1) { c.f.pos.x = s.x; c.f.pos.z = s.z; }
+  },
+});
+function boom(c, charge, scale) {
+  const p = charge.position.clone().setY(charge.position.y + 0.35);
+  charge.visible = false;
+  c.world.fx.play('FX_EXPLOSION', p, { color: 0xffa040, scale });
+  c.play('explosion', 0.9, scale > 2 ? 0.85 : 1.1);
+}
 
 // DAMIR — BARALHO DOS LUKIC (Cartas do Destino): três cartas sobem e VIRAM uma a uma sobre o alvo. O baralho anda: a
 // cada uso saem as três cartas seguintes, e a última é a que fica valendo depois da cena.

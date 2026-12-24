@@ -184,7 +184,7 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 
 **78 lutadores em 11 equipes:**
 
-- **Ordo Realitas (20):** **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (21):** **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.

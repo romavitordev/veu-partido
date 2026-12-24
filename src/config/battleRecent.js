@@ -9,6 +9,7 @@
 
 export const BATTLE_RECENT = {
   critical: {
+    kenan_thomas: 'Calma. Respira. Ainda tem uma carga na mochila.',
     thiago: 'Ainda não acabou a pauta. Eu fico de pé.',
     liz: 'Pulso firme. Ainda dá para trabalhar.',
     minerador: 'Isso não teve graça. Não teve graça nenhuma.',
@@ -73,6 +74,7 @@ export const BATTLE_RECENT = {
     tadg: 'Hm. De pé.',
   },
   special: {
+    kenan_thomas: 'Todo mundo atrás da linha. Isso inclui você.',
     thiago: 'Vão! Eu seguro ele!',
     liz: 'Causa da queda: eu.',
     minerador: 'Ninguém sai daqui contando do meu santo!',
@@ -137,6 +139,7 @@ export const BATTLE_RECENT = {
     tadg: 'Hm.',
   },
   transform: {
+    kenan_thomas: 'Pela Mari. E pelo Miguel que eu conhecia.',
     thiago: 'O símbolo tá queimando. Eu sei pra onde ir.',
     liz: 'Ninguém mais morre no meu caso.',
     minerador: 'Não... não... MEU SANTO!',
@@ -171,6 +174,7 @@ export const BATTLE_RECENT = {
 
 export const BATTLE_REPLIES_RECENT = {
   critical: {
+    kenan_thomas: 'Você está mancando. Eu vi onde vai pisar.',
     thiago: 'Calma. Desiste agora e ninguém se machuca mais.',
     liz: 'Para quieto. Você está sangrando à toa.',
     minerador: 'Já cansou? Nem cheguei no final da piada!',
@@ -235,6 +239,7 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: 'Arranhão.',
   },
   special: {
+    kenan_thomas: 'Boa. Agora me diz onde você vai cair.',
     thiago: 'Todo mundo atrás do escudo!',
     liz: 'Eu vi o seu ombro antes do golpe.',
     minerador: 'Opa! Segura o teto!',
@@ -299,6 +304,7 @@ export const BATTLE_REPLIES_RECENT = {
     tadg: '(ergue a espada, calado)',
   },
   transform: {
+    kenan_thomas: 'Já vi um amigo virar outra coisa. Não vai ser de novo.',
     thiago: 'Tá. Isso vai precisar de uma segunda página.',
     liz: 'Pupila dilatada, veia escura. Eu conheço esses sintomas.',
     minerador: 'Eita! Essa a toupeira nunca me contou!',

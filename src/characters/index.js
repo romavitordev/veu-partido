@@ -82,6 +82,7 @@ import fergus from './fergus.js';
 import marban from './marban.js';
 import aed from './aed.js';
 import thiago from './thiago.js';
+import kenanThomas from './kenan_thomas.js';
 import liz from './liz.js';
 import lizIniciacao from './liz_iniciacao.js';
 import lizDesconjuracao from './liz_desconjuracao.js';
@@ -89,7 +90,7 @@ import minerador from './minerador.js';
 import porteiro from './porteiro.js';
 import doutor from './doutor.js';
 import succ from './succ.js';
-import { portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
+import { kenanVelhoVersao, portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia, branInquebravelVersao, maelHeroiVersao, gwayneMortoVersao, zuriGuerreiraVersao, eileenFantasiaVersao, maedbAssombracaoVersao, fergusAssombracaoVersao, marbanTuathaVersao, aedAssombracaoVersao, jaserDesassombradoVersao } from './selectableForms.js';
 
 // Elenco jogável, na ordem da tela de seleção — AGRUPADO POR EQUIPE/TEMPORADA (a grade tem 3 colunas × 5 linhas por
 // página, então cada grupo ocupa linhas inteiras):
@@ -102,7 +103,7 @@ import { portadorTronoVersao, juanPortador, deusMorteReliquia, anfitriaoReliquia
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, liz, lizIniciacao, lizDesconjuracao, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthur, joui, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, liz, lizIniciacao, lizDesconjuracao, kenanThomas, kenanVelhoVersao, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, aguiar, jae, kemi, labirinto, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
@@ -130,6 +131,7 @@ export const ROSTER = [
 // selectableForms.js). A ordem é a do
 // ciclo: no Henri, RB → Juan → Henri; LB volta pelo outro lado. Cada versão também tem o próprio cartão na grade.
 export const VERSION_GROUPS = [
+  ['kenan_thomas', 'kenan_velho'], // Kenan (a Equipe Kelvin) ⇄ O Prisioneiro da cela branca (skins: o mesmo kit)
   ['o_diabo', 'diabo'], // O Diabo ⇄ Portador do Trono (skins: o mesmo kit)
   ['juan', 'juan_odio'], // Henri → Juan (Portador)
   ['gaius', 'anfitriao'], // Gaius → Amphitruo (o Anfitrião das Relíquias tem a aparência dele; o do Arnaldo é só transformação)

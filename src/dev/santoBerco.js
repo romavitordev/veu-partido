@@ -5,7 +5,7 @@ import { FARM } from '../pve/santoBercoFarmLayout.js';
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function open({ team = [], charId = 'arthur', difficulty = 'normal', coop = null } = {}) {
+export async function open({ team = [], charId = 'arthur', difficulty = 'normal', coop = null } = {}) {
   const g = window.__game;
   const log = [];
   window.__sb = log;
@@ -300,4 +300,17 @@ export async function manancial({ team = ['cristopher'], stop = null, cow = true
   log.push(`seta de volta apagada: ${!C.back} · porta ${F.barn} · cicatriz ${F.scarMesh?.visible}`);
   log.push('FIM');
   return log;
+}
+
+// A VILA pronta para testar as tarefas: `const { m, st, vir } = await B.vila({ coop: { charId: 'dante', team: [] } })`
+export async function vila(o = {}) {
+  const X = await open(o), { g, m } = X;
+  await X.until(() => m.phase !== 'intro' && m.farm);
+  m.waves.n = m.waves.total;
+  m.startVila();
+  await X.until(() => m.vila && !m.partSwap);
+  const st = (n) => { for (let i = 0; i < n; i++) g.step(1); };
+  for (let i = 0; i < 120; i++) { if (m.dialogue) m.dialogue.close(); st(3); }
+  const vir = (i, q = {}) => g.input.players[i].setVirtual({ moveX: 0, moveY: 0, held: {}, pressed: {}, ...q });
+  return { ...X, st, vir, H: m.vila.hortas };
 }

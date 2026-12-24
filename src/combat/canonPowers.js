@@ -113,6 +113,72 @@ export const CANON_TYPES = {
     },
   },
 
+  // A PRESENÇA (Estrangeiro — Sinais do Outro Lado, ep. 7; o golpe do chefe da Torre, pve/sino.js): ele para e irradia uma
+  // onda verde que cresce dele. Quem ela pega fica PARALISADO e recebe um COMANDO ("ajoelhe" / "ataque-se"; com ele muito
+  // ferido, também "esqueça"). Aqui não há cápsulas: escapa quem DEFENDE (o corpo trava, a mente não), passa pela borda
+  // esquivando ou corre para fora do alcance — e quem escapa pega ele aberto.
+  alienPresence: {
+    start(f, a, world) {
+      const tl = new Timeline();
+      const opp = f.opponent;
+      f.vel.set(0, 0, 0);
+      f.anim.play('breath', { restart: true });
+      f.notify('A PRESENÇA', true);
+      world.audio.play('fearGaze', { volume: 0.9, pitch: 0.45 });
+      const G = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.14, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+      const eMat = new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+      const edge = new THREE.Mesh(new THREE.RingGeometry(0.95, 1, 56).rotateX(-Math.PI / 2), eMat);
+      edge.position.y = 0.06;
+      G.add(dome, edge);
+      G.position.set(f.pos.x, 0, f.pos.z);
+      G.scale.setScalar(0.01);
+      let live = true;
+      const off = () => { if (!live) return; live = false; world.scene.remove(G); dome.geometry.dispose(); edge.geometry.dispose(); mat.dispose(); eMat.dispose(); };
+      world.scene.add(G);
+      let met = false;
+      let caught = false;
+      const command = () => {
+        opp.cancelAction && opp.cancelAction();
+        opp.stun(a.freeze, 'fear');
+        opp.notify('PARALISADO PELA PRESENÇA', true);
+        world.onHit && world.onHit(f, opp, 0, { kind: 'ability', ability: a.id });
+        f.presenceTurn = (f.presenceTurn || 0) + 1;
+        const hurt = f.presenceTurn % 2 === 0;
+        world.after(a.freeze * 0.6, () => {
+          if (opp.state === 'ko' || f.state === 'ko' || world.cinematic) return;
+          opp.notify(hurt ? '"ATAQUE-SE"' : '"AJOELHE"', true);
+          if (hurt) {
+            opp.takeDamage(Math.min(opp.health - 1, a.damage)); // ele se fere sozinho: nunca morre disso
+            world.fx.burst(opp.chestPos(), { count: 14, color: 0x8a1a1a, speed: 2.4, life: 0.5, size: 0.1 });
+            world.audio.play('punch', { volume: 0.7 });
+          } else opp.stun(a.kneel, 'downed');
+          if (f.health <= f.maxHealth * a.forgetBelow) {
+            for (const x of opp.def.abilities || []) opp.cooldowns[x.id] = Math.max(opp.cooldowns[x.id] || 0, Math.min(6, x.cooldown || 6));
+            opp.notify('"ESQUEÇA"', true);
+          }
+        });
+      };
+      tl.each((t) => {
+        if (t < a.windup || !live) return;
+        const k = Math.min(1, (t - a.windup) / a.grow);
+        const r = a.radius * (k * 0.75 + k * k * 0.25);
+        G.scale.set(Math.max(0.01, r), Math.max(0.01, Math.min(r, 3)), Math.max(0.01, r));
+        mat.opacity = 0.1 + 0.06 * Math.sin(t * 9);
+        if (!met && opp && opp.state !== 'ko' && distXZ(f.pos, opp.pos) <= r) {
+          met = true;
+          if (opp.isInvulnerable() || opp.isGuarding()) opp.notify('RESISTIU À PRESENÇA', true);
+          else { caught = true; command(); }
+        }
+        if (k >= 1) off();
+      });
+      tl.end(a.windup + a.grow + a.recovery);
+      // pegou: ele não precisa terminar parado (o Toque Sutil em quem está paralisado, como o chefe)
+      return seqFrom(tl, { cancelable: () => caught, cancel: off, finish: off });
+    },
+  },
+
   // IMERSÃO (wiki "Jaser", o mesmo ritual da Mia: a memória guardada por uma Marca de lápide): ergue a Marca onde está. Ela
   // guarda ELE ali: quem chegar perto acorda a lembrança, que repete o corte uma vez. Uma Marca por vez.
   memoryStone: {

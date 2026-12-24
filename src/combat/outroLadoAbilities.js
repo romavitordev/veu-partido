@@ -22,7 +22,7 @@
 // PROPOSTA de jogo: os botões, os números, o caixote do Arremessar (no modo de luta não há as caixas do bunker), o
 // limite de 3 frestas e as cenas dos dois especiais.
 import * as THREE from 'three';
-import { Timeline, yawTo, distXZ, forwardFromYaw, turnTowards } from '../core/util.js';
+import { Timeline, yawTo, distXZ, forwardFromYaw, turnTowards, angleDiff } from '../core/util.js';
 import { COMBAT } from '../config/combat.js';
 import { ABILITY_TYPES, deafFighter } from './abilities.js';
 import { applyHit } from './damage.js';
@@ -60,6 +60,7 @@ function dropMesh(world, m) {
   m.material.dispose();
 }
 const headOf = (f) => (f.rig.joints.hd ? f.rig.joints.hd.getWorldPosition(new THREE.Vector3()) : f.chestPos().clone().setY(f.pos.y + 1.8)).add(new THREE.Vector3(0, 0.25, 0));
+const DEG = Math.PI / 180;
 const canHit = (opp) => opp && opp.state !== 'ko' && !opp.isInvulnerable();
 const hair = (world, from, to, o = {}) => inkTentacle(world, from, to, { color: HAIR, emissive: HAIR_E, splash: false, ...o });
 
@@ -187,6 +188,23 @@ function frestaSpot(world, x, z, look) {
   const s = findFreeSpotNear(world.arena, x, z, { radius: 0.95 });
   if (!s) return null;
   return { x: s.x, z: s.z, face: Math.atan2(look.x - s.x, look.z - s.z) };
+}
+
+// O QUARTO (como na Mansão): os armários entreabertos já estão ali quando o round começa — um atrás dele, outro do lado do
+// adversário (é por ele que sai o primeiro bote)
+export function openRoomFrestas(world, f, count, max) {
+  const opp = f.opponent;
+  if (!opp) return;
+  const dx = opp.pos.x - f.pos.x;
+  const dz = opp.pos.z - f.pos.z;
+  const L = Math.hypot(dx, dz) || 1;
+  const n = { x: dx / L, z: dz / L };
+  const spots = [[f.pos, -2.6, 1.8], [opp.pos, 1.6, -3.0], [f.pos, 0, -3.4]];
+  for (let i = 0; i < Math.min(count, spots.length); i++) {
+    const [p, along, side] = spots[i];
+    const s = frestaSpot(world, p.x + n.x * along - n.z * side, p.z + n.z * along + n.x * side, opp.pos);
+    if (s) addFresta(world, f, s.x, s.z, s.face, { max });
+  }
 }
 
 // ------------------------------------------------------------------ OS TIPOS
@@ -520,6 +538,63 @@ Object.assign(ABILITY_TYPES, {
     },
   },
 
+  // △ + ○ DRENAR ENERGIA, a do chefe (pve/espreitador.js): os olhos acendem, e por a.time s o olhar SUGA a Sanidade de quem
+  // está no cone dele E olhando para ele — a Sanidade vai para ele; sem Sanidade, o olhar consome a vida. Ele vira devagar:
+  // escapa quem DEFENDE (cobre os olhos), dá as costas, esquiva ou dá a volta. Um golpe nele corta o olhar.
+  drainGaze: {
+    start(f, a, world) {
+      const opp = f.opponent;
+      const tl = new Timeline();
+      f.vel.set(0, 0, 0);
+      if (opp) f.yaw = yawTo(f.pos, opp.pos);
+      f.anim.play('point', { restart: true, duration: a.windup + a.time });
+      world.audio.play('fearGaze', { volume: 1 });
+      const rM = new THREE.MeshBasicMaterial({ color: 0xffd84a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, toneMapped: false, depthWrite: false });
+      const bM = new THREE.MeshBasicMaterial({ color: a.color, transparent: true, opacity: 0, side: THREE.DoubleSide, toneMapped: false, depthWrite: false });
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.32, 24), rM);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.08, 1, 6, 1, true).rotateX(Math.PI / 2).translate(0, 0, 0.5), bM);
+      world.scene.add(ring, beam);
+      let live = true;
+      const off = () => { if (!live) return; live = false; for (const m of [ring, beam]) { world.scene.remove(m); m.geometry.dispose(); } rM.dispose(); bM.dispose(); };
+      const eye = new THREE.Vector3();
+      const F = new THREE.Vector3();
+      let took = 0;
+      let burn = 0;
+      let told = false;
+      tl.each((t, dt) => {
+        if (!live || !opp) return;
+        f.vel.x = 0; f.vel.z = 0;
+        f.yaw = turnTowards(f.yaw, yawTo(f.pos, opp.pos), (t < a.windup ? 4 : a.turn) * dt);
+        eye.set(f.pos.x, f.pos.y + 1.6 * (f.size || 1), f.pos.z);
+        ring.position.copy(eye).addScaledVector(forwardFromYaw(f.yaw, F), 0.35);
+        ring.rotation.set(0, f.yaw, 0);
+        ring.scale.setScalar(t < a.windup ? 0.5 + t / a.windup : 1.2 + Math.sin(t * 18) * 0.15);
+        if (t < a.windup) return;
+        const inCone = Math.abs(angleDiff(f.yaw, yawTo(f.pos, opp.pos))) < (a.arc / 2) * DEG && distXZ(f.pos, opp.pos) < a.range;
+        const looks = Math.abs(angleDiff(opp.yaw, yawTo(opp.pos, f.pos))) < (a.lookArc / 2) * DEG;
+        const caught = inCone && looks && canHit(opp) && !opp.isGuarding();
+        const to = opp.chestPos(v1).clone().setY(opp.pos.y + 1.5);
+        beam.position.copy(eye);
+        beam.lookAt(to);
+        beam.scale.set(1, 1, eye.distanceTo(to));
+        bM.opacity = caught ? 0.5 + Math.sin(t * 30) * 0.15 : 0;
+        if (!caught) return;
+        const take = Math.min(opp.energy, a.drain * dt);
+        opp.energy -= take;
+        took += take;
+        f.addEnergy(take * (a.drainGain ?? 1));
+        burn += (opp.energy <= 0.5 ? a.burn : a.dps) * dt;
+        if (burn >= 1) { const n = Math.floor(burn); burn -= n; opp.takeDamage(n); }
+        const slow = opp.findBuff('gazeSlow');
+        if (slow) slow.time = 0.35; else opp.addBuff({ type: 'gazeSlow', name: 'OBSERVADO', time: 0.35, duration: 0.35, speedMult: a.slow });
+        if (!told) { told = true; opp.notify('NÃO OLHE PARA ELE', true); world.onHit && world.onHit(f, opp, 0, { kind: 'ability', ability: a.id }); }
+      });
+      tl.add(a.windup + a.time, () => { if (took > 4 && opp) opp.notify(`SANIDADE DRENADA −${Math.round(took)}`, true); off(); });
+      tl.end(a.windup + a.time + a.recovery);
+      return seqFrom(tl, { cancelable: () => tl.time > a.windup + 0.6, cancel: off, finish: off });
+    },
+  },
+
   // △ + □ ABRIR FRESTA: um armário entreaberto brota do chão ao lado dele (até a.max; o mais velho some)
   openFresta: {
     start(f, a, world) {
@@ -555,30 +630,33 @@ Object.assign(ABILITY_TYPES, {
         if (!all.length) { f.notify('ABRA UMA FRESTA PRIMEIRO (△ + □)'); return null; }
         return terror(f, a, world);
       }
-      const tl = new Timeline();
-      const entry = open.slice().sort((x, y) => distXZ(x.pos, f.pos) - distXZ(y.pos, f.pos))[0];
+      // ESPREITAR (o chefe): de dentro da fresta ele devora a Sanidade de quem observa. FERIDO (a.chain.below), os botes vêm
+      // em CADEIA: do fim de um bote ele some de novo pela fresta mais perto
+      const chains = a.chain && f.health <= f.maxHealth * a.chain.below ? a.chain.max : 0;
+      let leg = 0;
+      let phase = 'enter'; // enter → hidden → lunge → (enter…) → done
+      let pt = 0;
+      let entry = null;
+      let exit = null;
+      let hit = false;
+      let done = false;
       const pickExit = () => {
         const o = openFrestas(world, f);
         const pool = o.length > 1 ? o.filter((c) => c !== entry) : o;
         return pool.sort((x, y) => distXZ(x.pos, opp.pos) - distXZ(y.pos, opp.pos))[0];
       };
-      let exit = null;
-      let lunging = false;
-      let hit = false;
-      f.vel.set(0, 0, 0);
-      f.anim.play('vanish', { restart: true, duration: 0.3 });
-      world.audio.play('creak', { volume: 1, pitch: 0.8 });
-      world.fx.burst(f.chestPos(new THREE.Vector3()), { count: 26, color: 0x2a2620, kind: 'smoke', speed: 2, life: 0.6, size: 0.6, grow: 1 });
-      f.invuln = a.hide + 0.5;
-      tl.add(0.22, () => {
-        f.setVisible(false);
-        f.pos.set(entry.base.x, 0, entry.base.z);
-        entry.occupied = true;
-        exit = pickExit();
-        if (exit) exit.warn(a.hide);
-        world.audio.play('fearGaze', { volume: 0.7, pitch: 1.5 });
-      });
-      tl.add(0.22 + a.hide, () => {
+      const go = (p) => { phase = p; pt = 0; };
+      const enter = () => {
+        entry = openFrestas(world, f).sort((x, y) => distXZ(x.pos, f.pos) - distXZ(y.pos, f.pos))[0];
+        hit = false;
+        f.vel.set(0, 0, 0);
+        f.anim.play('vanish', { restart: true, duration: 0.3 });
+        world.audio.play('creak', { volume: 1, pitch: 0.8 });
+        world.fx.burst(f.chestPos(new THREE.Vector3()), { count: 26, color: 0x2a2620, kind: 'smoke', speed: 2, life: 0.6, size: 0.6, grow: 1 });
+        f.invuln = a.hide + 0.5;
+        go('enter');
+      };
+      const emerge = () => {
         entry.occupied = false;
         // trancaram a fresta de saída: escolhe outra (ou sai pela de entrada)
         if (!exit || !exit.open || !exit.group) exit = pickExit() || entry;
@@ -590,26 +668,55 @@ Object.assign(ABILITY_TYPES, {
         world.fx.burst(f.chestPos(new THREE.Vector3()), { count: 30, color: 0x2a2620, kind: 'smoke', speed: 2.4, life: 0.6, size: 0.6, grow: 1 });
         world.audio.play('closetSlam', { volume: 0.8, pitch: 1.3 });
         f.anim.play('db_dash', { restart: true, duration: a.lungeTime + 0.2 });
-        lunging = true;
-        if (!hasNoticed(opp)) opp.surprised = 0.35;
-      });
-      tl.each((time, dt) => {
-        if (!lunging || time > 0.22 + a.hide + a.lungeTime) return;
-        f.yaw = turnTowards(f.yaw, yawTo(f.pos, opp.pos), dt * 8);
-        f.pos.x += Math.sin(f.yaw) * a.lungeSpeed * dt;
-        f.pos.z += Math.cos(f.yaw) * a.lungeSpeed * dt;
-        resolveBody(world.arena, f.pos, f.radius);
-        if (!hit && canHit(opp) && distXZ(f.pos, opp.pos) - opp.radius < (a.reach ?? 1.9)) {
-          hit = true;
-          applyHit(world, f, opp, { damage: a.damage, kind: 'ability', ability: a.id, element: a.element, knockback: 4.5, hitstun: 0.5, dir: forwardFromYaw(f.yaw, new THREE.Vector3()), sound: 'clawHit', color: FEAR, scale: 1.2 });
-        }
-      });
-      tl.end(0.22 + a.hide + a.lungeTime + 0.2);
-      return seqFrom(tl, {
-        cancelable: () => tl.time > 0.22 + a.hide + 0.1,
-        cancel: () => { entry.occupied = false; f.setVisible(true); },
-        finish: () => f.setVisible(true),
-      });
+        if (leg === 0 && !hasNoticed(opp)) opp.surprised = 0.35;
+        go('lunge');
+      };
+      const show = () => { if (entry) entry.occupied = false; f.setVisible(true); };
+      enter();
+      return {
+        cancelable: () => phase === 'lunge' && pt > 0.1,
+        cancel: show,
+        finish: show,
+        update(dt) {
+          if (done) return true;
+          pt += dt;
+          if (phase === 'enter') {
+            if (pt < 0.22) return false;
+            f.setVisible(false);
+            f.pos.set(entry.base.x, 0, entry.base.z);
+            entry.occupied = true;
+            exit = pickExit();
+            if (exit) exit.warn(a.hide);
+            world.audio.play('fearGaze', { volume: 0.7, pitch: 1.5 });
+            go('hidden');
+          } else if (phase === 'hidden') {
+            if (a.stalk && opp.state !== 'ko') {
+              const take = Math.min(opp.energy, a.stalk * dt);
+              opp.energy -= take;
+              f.addEnergy(take);
+            }
+            if (pt >= a.hide) emerge();
+          } else if (phase === 'lunge') {
+            if (pt <= a.lungeTime) {
+              f.yaw = turnTowards(f.yaw, yawTo(f.pos, opp.pos), dt * 8);
+              f.pos.x += Math.sin(f.yaw) * a.lungeSpeed * dt;
+              f.pos.z += Math.cos(f.yaw) * a.lungeSpeed * dt;
+              resolveBody(world.arena, f.pos, f.radius);
+              if (!hit && canHit(opp) && distXZ(f.pos, opp.pos) - opp.radius < (a.reach ?? 1.9)) {
+                hit = true;
+                applyHit(world, f, opp, { damage: Math.round(a.damage * (leg ? 0.6 : 1)), kind: 'ability', ability: a.id, element: a.element, knockback: 4.5, hitstun: 0.5, dir: forwardFromYaw(f.yaw, new THREE.Vector3()), sound: 'clawHit', color: a.color ?? FEAR, scale: 1.2 });
+              }
+            } else if (pt >= a.lungeTime + 0.2) {
+              if (hit && leg < chains && opp.state !== 'ko' && openFrestas(world, f).length > 1) { leg++; enter(); return false; }
+              // A BRECHA (o chefe): esquivaram do bote e ele tropeça para fora da fresta
+              if (!hit && a.miss) world.after(0, () => { if (f.state === 'idle') f.stun(a.miss, 'stagger'); });
+              done = true;
+              return true;
+            }
+          }
+          return false;
+        },
+      };
     },
   },
 

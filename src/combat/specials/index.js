@@ -30,7 +30,7 @@ import { sphinx } from './sphinx.js';
 import { racha } from './racha.js';
 import { bellAbsolution, silentFilm, specimenHunt } from './vampireSpecials.js';
 import { lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang } from './ordoSpecials.js';
-import { vinteDoisAnos, dancaLeone, oitentaQuatro, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu } from './proprios.js';
+import { vinteDoisAnos, dancaLeone, oitentaQuatro, demolicaoControlada, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu } from './proprios.js';
 import { imersao } from './imersao.js';
 import { ateAmanhecer, cuidadoBran, circuloForaDaOrdem, tresSoldados, costeleta, poucasPalavras } from './propriosVigilia.js';
 import { protectionCircle, twinArrows, weakPoint, hiveSwarm } from './vigiliaSpecials.js';
@@ -41,4 +41,4 @@ import { protectionCircle, twinArrows, weakPoint, hiveSwarm } from './vigiliaSpe
 
 import { varreduraBunker, queimeTudo } from './lizVersoes.js';
 
-export const SPECIALS = { varreduraBunker, queimeTudo, imersao, vinteDoisAnos, dancaLeone, oitentaQuatro, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu, ateAmanhecer, cuidadoBran, circuloForaDaOrdem, tresSoldados, costeleta, poucasPalavras, racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm, bellHunt, chaosRide, caitoFinale, damirConfession };
+export const SPECIALS = { demolicaoControlada, varreduraBunker, queimeTudo, imersao, vinteDoisAnos, dancaLeone, oitentaQuatro, baralhoLukic, outremSangue, procedimento, cristalNegro, dejaVu, ateAmanhecer, cuidadoBran, circuloForaDaOrdem, tresSoldados, costeleta, poucasPalavras, racha, sphinx, mistField, cinematicCombo, teleportStrike, ritual, erase, marionette, supernova, abyssMaze, santoPact, devilPact, devilDeal, ghostBands, spiralSnipe, eliteShot, headshot, awakenMode, realityRewrite, ageGrab, maskTransform, kamikaze, hostGame, actFinal, mindTorture, inkRequiem, lanternCount, bellAbsolution, silentFilm, specimenHunt, lastSacrifice, bloodMoon, romeBurns, jupiterPrayer, streetBrawl, charmTheft, ironWall, spyDossier, grandDuel, khopeshBoomerang, protectionCircle, twinArrows, weakPoint, hiveSwarm, bellHunt, chaosRide, caitoFinale, damirConfession };

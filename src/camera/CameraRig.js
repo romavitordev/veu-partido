@@ -411,10 +411,10 @@ export class CameraRig {
       gy + (p.pos.y - gy) * 0.5 + this.height,
       p.pos.z + cy * this.distance - sy * K.shoulder,
     );
-    if (this.world.arena && this.world.arena.bounds) this.keepInside(p, K);
+    if (this.arena && this.arena.bounds) this.keepInside(p, K);
     else { this.clampToArena(this.pos); this.avoidSolids(dt); }
     // CAMPO COM ALTURA (fieldCam.js): a câmera não entra no morro atrás de quem anda nem dentro das casas
-    const T = this.world.arena && this.world.arena.terrain;
+    const T = this.arena && this.arena.terrain;
     if (T) {
       this.avoidSolids(dt);
       const floor = T.heightAt(this.pos.x, this.pos.z) + 0.7;
@@ -422,7 +422,7 @@ export class CameraRig {
     }
     this.look.copy(this.target);
     // sem espaço para recuar, a lente abre: o corpo inteiro continua no quadro
-    const tight = this.world.arena?.camMargin !== undefined ? 20 * clamp(1 - (this.chaseFree ?? 1) / 0.75, 0, 1) : 0;
+    const tight = this.arena?.camMargin !== undefined ? 20 * clamp(1 - (this.chaseFree ?? 1) / 0.75, 0, 1) : 0;
     this.camera.fov += (K.fov + tight - this.camera.fov) * (snap ? 1 : Math.min(1, dt * 5));
   }
 
@@ -433,7 +433,7 @@ export class CameraRig {
   //  - a distância entra na hora (nunca atravessa) e volta devagar (sem trancos);
   //  - bem perto, o personagem fica translúcido (Fighter.camFade) para não tampar a vista.
   keepInside(p, K) {
-    const arena = this.world.arena;
+    const arena = this.arena;
     const rects = arena.bounds.rects;
     const m = arena.camMargin ?? K.wallMargin; // (a rocha da Caverna recua para fora do retângulo: dá para encostar mais)
     const ox = p.pos.x;
@@ -518,7 +518,7 @@ export class CameraRig {
   // Na CINEMÁTICA (look/pos do plano): o mesmo, a partir do ponto que o plano olha — a câmera de um especial não entra
   // mais dentro de casa/muralha; para na frente do bloco (raio refeito a cada quadro: o plano se move rápido).
   avoidSolids(dt = 1 / 60, look = null, pos = this.pos) {
-    const solids = this.world.arena && this.world.arena.solids;
+    const solids = this.arena && this.arena.solids;
     if (!solids || !solids.length) return;
     const from = v1.copy(look || this.target);
     if (!look) from.y += 0.6;
@@ -548,9 +548,12 @@ export class CameraRig {
     if (this.solidFree != null && this.solidFree < len) this.pos.copy(from).addScaledVector(dir, this.solidFree);
   }
 
+  // a arena em volta do que a câmera olha: dentro de uma casa da vila (pve/casas.js) é a casa
+  get arena() { const A = this.world.arena; return (A && A.annexAt && A.annexAt(this.target.x, this.target.z)) || A; }
+
   // Mantém a câmera dentro dos limites que a arena permitir (sem pulos bruscos)
   clampToArena(p) {
-    const arena = this.world.arena;
+    const arena = this.arena;
     if (!arena) return;
     if (arena.clampCamera) {
       arena.clampCamera(p, this.world.fighters);
@@ -568,7 +571,7 @@ export class CameraRig {
   // Objetos entre a câmera e os lutadores ficam transparentes: raios até a cabeça, o peito e o quadril de cada um, e
   // também o objeto em que a câmera "entrou". Some na hora e volta 0,35 s depois de parar de tampar (sem piscar).
   updateOcclusion(fighters, dt = 1 / 60, force = false) {
-    const occ = this.world.arena && this.world.arena.occluders;
+    const occ = this.arena && this.arena.occluders;
     if (!occ || !occ.length) return;
     // 10x por segundo basta para sumir/voltar (os raios contra ~150 objetos custavam mais que a luta inteira)
     this.occTimer = (this.occTimer || 0) - dt;

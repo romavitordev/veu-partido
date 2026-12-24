@@ -83,6 +83,8 @@ const markRule = (key, per) => ({
 });
 
 export const PASSIVES = {
+  // KENAN — LONGE DO ESTILHAÇO (PROPOSTA; o técnico em detonação): explosão e fogo doem menos
+  blastProof: { damageTakenMod: ({ o, passive }) => (o && o.fire ? passive.mult ?? 0.8 : 1) },
   // DARA — DEDICAÇÃO (cânone: +PE): a sanidade volta mais rápido (Fighter lê `energyRegen` da passiva)
   dedicacao: {},
   // MORATO — LINHA DE FRENTE (PROPOSTA pelo cânone: avançou contra o Estrangeiro para proteger o grupo): o que vem de

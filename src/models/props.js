@@ -999,6 +999,7 @@ export function addGuizoVelhoProps(rig) {
   rig.root.traverse((o) => {
     if (!o.isMesh || !o.material || !o.material.name || !/hair_guizo/.test(o.material.name)) return;
     o.material = o.material.clone();
+    o.material.vertexColors = false; // a cor por vértice é o vinho
     o.material.color.set(0x9a9a96);
     if (o.material.map) o.material.map = null;
   });

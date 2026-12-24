@@ -62,7 +62,7 @@ export const DEUS = {
   first: 4, every: 3.2, fast: 0.72, // o 1º golpe próprio, o intervalo e o quanto encurta na 2ª forma
   hand: { mark: 1.1, windup: 0.72, r: 2.7, miss: 1.5, need: 4, time: 1.15, slips: { easy: 3, normal: 2, hard: 2, superhard: 2, annihilation: 1 }, breakDmg: 0.035, free: 2.6 },
   old: { mult: 0.7, speed: 0.78, dmg: 0.12, time: { easy: 16, normal: 24, hard: 28, superhard: 32, annihilation: 50 } },
-  dust: { easy: 0.35, normal: 0.55, hard: 0.65, superhard: 0.75, annihilation: 1 }, // envelhecido DE NOVO: a vida que vai embora
+  dust: { easy: 0.35, normal: 0.55, hard: 0.65, superhard: 0.75, annihilation: 0.85 }, // envelhecido DE NOVO: a vida que vai embora
   echo: { away: 4.2, windup: 0.85, gap: 0.55, len: 8.5, half: 1.15, dmg: 0.15 },
   hands: { n: 3, windup: 0.8, gap: 0.6, r: 1.6, dmg: 0.08, stun: 0.6, drain: 0.15, dead: 2 },
   chain: { windup: 1, len: 8.5, time: 1.25, dmg: 0.17 },
@@ -72,7 +72,10 @@ export const DEUS = {
   regen: { every: 8, amount: 0.07 },
   walk: 2.7, slow: 0.35, slowT: 0.8, // (fuga) o passo dele; apanhando, anda mais devagar
   skip: { first: 6, every: 8.5, chase: 5.5, windup: 1.1, leave: 5.5, ahead: 6, min: 8 }, // para o tempo e reaparece a `leave` m do portador
-  grab: { r: 2.7, windup: 0.8, hold: 4.5, breakDmg: 0.045, cd: 5, need: 5 },
+  grab: { r: 2.7, windup: 0.8, hold: 4.5, breakDmg: 0.045, cd: 5, need: 5,
+    // FALHAR NÃO ACABA A FASE (dono, 2026-12-23: "caso falhem, o player sai deles e depois de um tempo acontece de novo uma
+    // oportunidade para tentar de novo, nesse tempo o player tem que sobreviver"): dano, e o próximo bote só depois de `again` s
+    fail: 0.22, again: 9, ring: 0.1, thiago: 3 }, // thiago: com o Símbolo com ele, na 3ª falha ELE decide ficar com a bomba
 };
 // as placas que caem juntas, da primeira para a última
 const SETS = [['legL', 'legR'], ['armL', 'armR'], ['shL', 'shR'], ['hips', 'chest']];
@@ -1315,18 +1318,37 @@ export class DeusFight extends BossFight {
       R.tick = 0.4;
       this.w.fx.ring(new THREE.Vector3(C.pos.x, 1.2, C.pos.z), { color: 0x6a6670, radius: 1.6, life: 0.4, vertical: true, yaw: B.yaw });
     }
-    // com o Símbolo na mão de quem joga: os botões. Falhou, o Thiago ainda solta uma vez; na segunda, ninguém chega a tempo
+    // com o Símbolo na mão de quem joga: os botões. Falhou, é arremessado e tem de sobreviver até o próximo bote
     if (R.dmg >= this.max * X.breakDmg) { this.endGrab(true); return; }
     if (isPlayer) {
       this.hold(C);
       const r = alive(C) ? this.escape.step(dt) : 'lost';
       if (!r) return;
-      const saved = r === 'lost' && this.d.thiago && !this.saved && alive(C);
-      if (saved) { this.saved = true; this.act.say('thiago', tb('Solta! Corre, eu seguro ele um segundo!'), 3.5); }
-      if (saved || r === 'free') this.endGrab(true); else this.finish('sacrificio');
+      if (r === 'free') this.endGrab(true); else this.failGrab(C, true);
       return;
     }
-    if (R.t >= X.hold) this.finish('sacrificio');
+    if (R.t >= X.hold) this.failGrab(C, false);
+  }
+  // não soltou a tempo: ele larga a pessoa longe e o bote demora a voltar
+  failGrab(C, isPlayer) {
+    const X = DEUS.grab, B = this.boss;
+    this.fails = (this.fails || 0) + 1;
+    if (!isPlayer && this.fails >= X.thiago) { this.finish('sacrificio'); return; }
+    this.endGrab(false);
+    this.grabCd = X.again;
+    this.skipT = Math.max(this.skipT, X.again * 0.6);
+    this.stunT = 1.1; // o instante de sair de perto
+    this.lodo(B.pos, 20, 2);
+    this.w.audio.play('drain', { volume: 0.9, pitch: 0.5 });
+    if (isPlayer && alive(C)) {
+      const y = B.yaw; // arremessado para a frente dele, até onde a parede deixar
+      for (let k = 0; k < 8; k++) { C.pos.x += Math.sin(y) * 0.5; C.pos.z += Math.cos(y) * 0.5; resolveBody(this.act.A, C.pos, C.radius || 0.5); }
+      if (!this.saved && this.d.thiago) { this.saved = true; this.act.say('thiago', tb('Solta! Corre, eu seguro ele um segundo!'), 3.5); } // na 1ª vez o Thiago chega antes do pior
+      else this.golpes.hurt(C, X.fail, { stun: 0.5, sure: true });
+      C.invuln = Math.max(C.invuln || 0, 1.2);
+    } else this.golpes.ring({ x: B.pos.x, z: B.pos.z, to: 8, dmg: X.ring, color: 0xd8d4e4 });
+    this.act.callout('ARREMESSADO', '#ff5a3a');
+    this.act.hint('Ele vai tentar agarrar de novo', 5);
   }
   endGrab(broke) {
     const R = this.grab;

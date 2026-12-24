@@ -6,7 +6,7 @@
 // Kit (Habilidades da wiki; os botões e números são PROPOSTA de jogo):
 //   Pancada .............. ○ o combo: os braços longos se debatendo — golpes fracos, mas de alcance grande
 //   Dedos longos ......... □ os dedos se esticam, pegam e puxam (PROPOSTA a partir dos braços e dedos longos)
-//   Drenar Energia ....... △ + ○ o olhar: drena a Sanidade (a energia) de quem está à frente E olhando para ele
+//   Drenar Energia ....... △ + ○ o olhar contínuo do chefe: suga a Sanidade de quem está à frente E olhando para ele
 //   Abrir Fresta ......... △ + □ um ARMÁRIO entreaberto brota do chão (até 3); o adversário tranca com um golpe
 //   Correr pelas Frestas . △ + × entra numa fresta e sai pela mais perto do alvo num BOTE (o do chefe); sem fresta
 //                          aberta fica APAVORADO (a fraqueza do cânone: "bloquear ou fechar sua fresta")
@@ -51,6 +51,8 @@ export default {
     identity: 'A criatura de muitos olhos amarelos que mora nos armários',
     tagline: 'Feche a fresta.',
   },
+  // O QUARTO: na Mansão os armários já estavam lá. O round começa com duas frestas abertas (combat/roundOpeners.js)
+  opening: { type: 'frestas', count: 2, max: 3 },
   // pernas curtas, mas o elenco tem um piso de velocidade (o Lírio é o mais lento); vida do elenco
   stats: { moveSpeed: 7.0, attackSpeed: 0.95, size: 1.2 },
   anims: { idle: 'idle_raziel', run: 'run', charge: 'db_charge', victory: 'taunt_roar', block: 'db_block' },
@@ -94,23 +96,26 @@ export default {
   // Os golpes do kit são os da IA do chefe do Outro Lado (pve/espreitador.js), em combat/outroLadoAbilities.js
   abilities: [
     {
-      // △ + ○ DRENAR ENERGIA (cânone): só pega quem está no campo de visão dele E olhando para ele
+      // △ + ○ DRENAR ENERGIA (cânone), o olhar CONTÍNUO do chefe: só pega quem está no cone dele E olhando para ele
       id: 'drenarEnergia',
       name: 'Drenar Energia',
       input: 'carga+physical',
-      type: 'fearGaze',
-      description: 'Os olhos amarelos se abrem: quem estiver à frente E OLHANDO para ele fica paralisado, perde Sanidade (energia) e ele a toma para si. De costas, não pega.',
-      energyCost: 20,
-      cooldown: 12,
-      range: 9,
-      arc: 70,
-      lookArc: 120,
-      windup: 0.4,
-      recovery: 0.3,
-      stun: 0.8,
-      drain: 25,
+      type: 'drainGaze',
+      description: 'Os olhos amarelos se abrem e, por 2 s, o olhar SUGA a Sanidade de quem está à frente E OLHANDO para ele, que fica lento; a Sanidade vai para ele e, quando acaba, o olhar consome a vida. Ele vira devagar: escapa quem DEFENDE (cobre os olhos), dá as costas, dá a volta ou bate nele.',
+      energyCost: 15,
+      cooldown: 11,
+      windup: 0.5,
+      time: 2.0,
+      recovery: 0.2,
+      range: 11,
+      arc: 80,
+      lookArc: 140,
+      turn: 1.6,
+      drain: 22,
       drainGain: 0.8,
-      damage: 30,
+      dps: 16,
+      burn: 45,
+      slow: 0.6,
       element: 'conhecimento',
       color: FEAR,
     },
@@ -132,12 +137,15 @@ export default {
       name: 'Correr pelas Frestas',
       input: 'carga+jump',
       type: 'frestaTravel',
-      description: 'Entra na fresta mais perto, os OLHOS AMARELOS acendem na fresta mais perto do adversário e ele sai por ela num BOTE. Com todas as frestas trancadas, fica APAVORADO (apanha mais por 3 s).',
+      description: 'Entra na fresta mais perto, os OLHOS AMARELOS acendem na fresta mais perto do adversário e ele sai por ela num BOTE. Escondido, devora a Sanidade de quem observa; abaixo de metade da vida, o bote que acerta EMENDA outro por outra fresta. Se errar, ele tropeça; com todas as frestas trancadas, fica APAVORADO (apanha mais por 3 s).',
       hide: 0.55,
       lungeTime: 0.4,
       lungeSpeed: 13,
       reach: 1.9,
       damage: 52,
+      stalk: 9, // Sanidade por segundo devorada de dentro da fresta (o Espreitar do chefe)
+      chain: { below: 0.5, max: 2 }, // ferido, os botes vêm em cadeia (só com outra fresta aberta)
+      miss: 0.45, // a brecha: errou o bote, tropeça
       terror: { time: 3, taken: 1.4 },
       element: 'conhecimento',
       energyCost: 16,

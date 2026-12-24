@@ -3,11 +3,12 @@ GAL SAL (personagem masculino, Desconjuração) — public/models/gal_sal.glb. R
 metaballs, relevo, peças coladas na superfície por raio) a partir das ARTES OFICIAIS "Miniatura Gal em Desconjuração",
 "Miniatura Gal em combate em Desconjuração" e "Arte promocional - Gal" (wiki "Gal").
 
+v7.16 (conferido com o "Portrait de Gal"): o cabelo virou mechas (era um bloco), a venda cobre da TESTA ao NARIZ com a
+linha dourada em diagonal e os espinhos, e o poncho ganhou a gola larga com a borda dourada de espinhos.
 Referência (de cima a baixo):
-  - CABELO preto liso e longo, repartido no meio, puxado para os lados e caindo na frente dos ombros até o peito e
-    atrás até o meio das costas;
-  - a VENDA preta larga por cima do cabelo, com as marcas douradas na frente (textura blindfold_gal), o nó e as pontas
-    atrás; o sorriso largo de lábios escuros; o BRINCO pendurado na orelha direita; a GARGANTILHA preta;
+  - CABELO preto liso e longo, repartido no meio, caindo por cima da venda e na frente dos ombros até o peito, e atrás
+    até o meio das costas;
+  - a VENDA preta larga, da testa até o nariz (em bico), com a borda e a diagonal douradas, o nó e as pontas atrás; o sorriso largo de lábios escuros; o BRINCO pendurado na orelha direita; a GARGANTILHA preta;
   - a PELE toda coberta de TEXTO escrito (textura skin_injustica);
   - o PONCHO preto de pano gasto: cai em PONTA na frente e atrás, cobre os braços até o cotovelo dos lados, o DECOTE
     em V com a costura dourada, a barra rasgada com a FRANJA dourada;
@@ -21,6 +22,7 @@ from lib import *
 from sculpt_lib import Sculpt, ridge, n3, rod, outward, relief, clothe, shell_grid, chain_mesh
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from corpo_lib import Corpo, lin, D as DA, lk, vcol_material
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'gal_sal.glb'
 random.seed(77)
@@ -42,11 +44,9 @@ M = {
 black = material('poncho_gal', '#ffffff', 0.85)  # o poncho (textura: pano preto gasto com remendos)
 lining = material('poncho_lining', '#0b0a0d', 0.9)
 gold = material('gold_trim', '#c9a24a', 0.35, metal=0.8)
-hairm = material('hair_inj', '#0b0b0d', 0.45)
 choker = material('choker', '#0a0a0c', 0.5)
-blind = material('blindfold_gal', '#ffffff', 0.6)  # textura: preto com as marcas douradas
 chainm = material('chain_gal', '#3a3a40', 0.35, metal=0.85)
-PREVIEW = {'skin_injustica': '#d8c4bc', 'face_injustica': '#d8c4bc', 'pants_inj': '#16151a', 'poncho_gal': '#1c1a20', 'blindfold_gal': '#0d0c10'}
+PREVIEW = {'skin_injustica': '#d8c4bc', 'face_injustica': '#d8c4bc', 'pants_inj': '#16151a', 'poncho_gal': '#1c1a20'}
 for m in bpy.data.materials:
     for k, c in PREVIEW.items():
         if m.name.endswith(k):
@@ -121,14 +121,14 @@ BODY = ['torso', 'armL', 'armR', 'pantsHip']
 
 def hem_len(a):
     d = min(abs(math.atan2(math.sin(a), math.cos(a))), abs(math.atan2(math.sin(a - math.pi), math.cos(a - math.pi))))
-    f = 1 - d / (math.pi / 2)  # 1 na frente/atrás, 0 nos lados
+    f = max(0.0, 1 - d / (math.pi / 2))  # 1 na frente/atrás, 0 nos lados
     rag = 0.035 * H * (ridge(a * 9 + n3(Vector((a, 0, 0)), 3) * 2, 2) - 0.4)  # a barra rasgada
     return LEN_SIDE + (LEN_FRONT - LEN_SIDE) * f ** 1.15 + rag
 
 
 def v_start(a):
     # o decote em V: a borda de cima desce na frente (a = 0) até o meio do peito
-    return 0.3 * max(0.0, 1 - abs(math.atan2(math.sin(a), math.cos(a))) / 0.5) ** 1.3
+    return 0.27 * max(0.0, 1 - abs(math.atan2(math.sin(a), math.cos(a))) / 0.72) ** 0.9
 
 
 _prof = {}
@@ -212,17 +212,37 @@ for k in range(NA * 2):
     ln = (0.025 + 0.025 * random.random()) * H
     fr.append(rod([p, p + Vector((0, 0, -ln))], [0.0035 * H, 0.0008 * H], 4))
 b.add('ponchoFringe', merge(*fr), gold, region='body', weight_fn=poncho_weights, subdiv=0)
-# a costura dourada do decote: a linha e os pontos atravessados
-va = [a for a in ANG if abs(a) < 0.62]
-vline = [poncho_pt(a, v_start(a) + 0.012) for a in va]
-vn = [rod(vline, 0.005 * H, 5, caps=False)]
-for k in range(1, len(vline) - 1, 2):
-    p, q = vline[k - 1], vline[k + 1]
-    t = (q - p).normalized()
-    n = t.cross(Vector((p.x, p.y, 0)).normalized()).normalized()
-    c = vline[k] + Vector((p.x, p.y, 0)).normalized() * 0.003 * H
-    vn.append(rod([c - n * 0.014 * H, c + n * 0.014 * H], 0.0028 * H, 4))
-b.add('vneckGold', merge(*vn), gold, region='body', weight_fn=poncho_weights, subdiv=0)
+
+
+def ouro_espinhos(nome, linha, normal, lado, wf, r=0.0048, comp=0.02, passo=2):
+    """a costura dourada com os ESPINHOS atravessados (o acabamento da venda, da gola e do poncho)"""
+    vn = [rod(linha, r * H, 5, caps=False)]
+    for k in range(1, len(linha) - 1, passo):
+        t = (linha[k + 1] - linha[k - 1]).normalized()
+        n = t.cross(normal(linha[k])).normalized() * lado
+        ln = comp * (0.6 + 0.8 * random.random()) * H
+        vn.append(cone(tuple(linha[k]), tuple(linha[k] + n * ln), 0.0048 * H, 4))
+    b.add(nome, merge(*vn), gold, region='body', weight_fn=wf, subdiv=0)
+
+
+# a GOLA larga dobrada por cima do poncho, com a borda dourada
+fora = lambda p: Vector((p.x, p.y, 0.6 * abs(p.x))).normalized()
+GA = [-math.pi + TAU * j / 120 for j in range(121)]
+larg_g = lambda a: 0.15 + 0.05 * math.exp(-((abs(math.atan2(math.sin(a), math.cos(a))) - 0.5) / 0.3) ** 2)
+gr = []
+for i in range(7):
+    t = i / 6
+    gr.append([(lambda q: q + fora(q) * (0.012 + 0.006 * math.sin(t * math.pi)) * H)(poncho_pt(a, v_start(a) + larg_g(a) * t)) for a in GA])
+b.add('gola', shell_grid(gr, 0.007 * H), black, region='body', weight_fn=poncho_weights, subdiv=0)
+ouro_espinhos('golaOuro', [q + fora(q) * 0.004 * H for q in gr[-1]], fora, -1, poncho_weights)
+b.add('decoteOuro', rod([q + fora(q) * 0.003 * H for q in gr[0][40:81]], 0.0042 * H, 5, caps=False), gold, region='body', weight_fn=poncho_weights, subdiv=0)
+# a camada de cima do poncho termina numa beirada na direita dele, com a mesma costura; dois botões e os pingentes
+lin_ = [(lambda q: q + fora(q) * 0.008 * H)(poncho_pt(-0.42 - 0.3 * k / 24, 0.42 + 0.57 * k / 24)) for k in range(25)]
+ouro_espinhos('camadaOuro', lin_, fora, 1, poncho_weights, r=0.0042, comp=0.017)
+pg = [ellipsoid(tuple((lambda q: q + fora(q) * 0.01 * H)(poncho_pt(a, v))), (0.0075 * H, 0.0045 * H, 0.0075 * H), 8, 5) for a, v in ((0.12, 0.44), (0.12, 0.5))]
+for q in (lin_[-1], poncho_pt(0.0, 1.0)):
+    pg += [rod([q, q - Vector((0, 0, 0.045 * H))], 0.0024 * H, 4), cone(tuple(q - Vector((0, 0, 0.04 * H))), tuple(q - Vector((0, 0, 0.075 * H))), 0.008 * H, 5)]
+b.add('pingentes', merge(*pg), gold, region='body', weight_fn=poncho_weights, subdiv=0)
 
 # ================================================================ as CORRENTES enroladas nos antebraços
 for side in ('L', 'R'):
@@ -244,53 +264,77 @@ er = [rod([lobe + Vector((0, math.sin(a) * 0.008 * H, -math.cos(a) * 0.008 * H +
       rod([lobe + Vector((0, -0.009 * H, -0.04 * H)), lobe + Vector((0, 0.009 * H, -0.04 * H))], 0.002 * H, 4)]
 b.add('earring', merge(*er), gold, region='body', weight_fn=lambda p: {'hd': 1.0}, subdiv=0)
 
-# ================================================================ CABELO preto liso: repartido no meio, puxado para os lados e caindo comprido
-D = Sculpt()
-NSd = 22
-for s in (1, -1):
-    for i in range(NSd):
-        t = i / (NSd - 1)  # 0 = frente da risca, 1 = nuca
-        a = s * (0.22 + 0.78 * t) * math.pi
-        th = math.radians(35 + 125 * t)  # da testa (na frente) até o alto da nuca, pela risca do meio
-        root = outer(['head'], Vector((hc.x, hc.y, hc.z)), Vector((s * 0.06, -math.cos(th), math.sin(th))).normalized(), 0.002 * H)
-        if not root:
+# ================================================================ CABELO preto liso em MECHAS: risca no meio, cai por cima da venda e dos ombros
+K = object.__new__(Corpo)
+K.b, K.sk, K.H, K.hz, K.hc, K.head = b, sk, H, hz, hc, part('head')
+K.m = {'pelo': vcol_material('hair_gal', 0.5), 'pano': vcol_material('venda_gal', 0.8)}
+K.hair_tools((0, 76))
+lado = lambda a: abs((a + 180) % 360 - 180)
+low = lambda a: lk(lado(a), [(0, 47), (28, 44), (55, 26), (76, 14), (100, 8), (122, -14), (150, -32), (180, -36)])
+K.calota(low, '#141316', 0.03)
+M = []
+for q in (1, -1):
+    for k, (a, zf, r) in enumerate(((33, -0.36, 0.009), (38, -0.47, 0.0165), (44, -0.52, 0.018), (50, -0.46, 0.018), (56, -0.54, 0.018), (63, -0.49, 0.018), (70, -0.43, 0.016), (41, -0.56, 0.0075), (59, -0.58, 0.0075))):  # a cortina da frente
+        M.append(K.mecha(q * a, zf + random.uniform(-0.02, 0.02), r, onda=0.007, fase=k * 1.7 + q, off=0.034 + 0.006 * (k % 2), rx=0.175, ry=0.235, el=34, da=-q * 4, tip=0.05, fl=0.5, m=18))
+for n, off, r, z0 in ((25, 0.026, 0.021, -0.5), (21, 0.04, 0.019, -0.46)):  # as costas, em duas camadas
+    for k in range(n):
+        a = 100 + 160 * k / (n - 1) + random.uniform(-3, 3)
+        M.append(K.mecha(a, z0 - random.uniform(0, 0.11), r * random.uniform(0.85, 1.15), onda=0.007, fase=k * 2.1, off=off, rx=0.17, ry=0.205, el=22, tip=0.06, fl=0.5, m=16))
+for n, t1 in ((26, 0.98), (20, 0.7)):  # o alto: mechas puxadas da risca para os lados
+    for k in range(n):
+        a = (k + 0.5) / n * 360 - 180
+        if lado(a) < 24:
             continue
-        d = Vector((math.sin(a), -math.cos(a), 0))
-        side_p = outer(['head', 'ear1', 'ear-1'], Vector((hc.x, hc.y, hc.z + 0.02 * H)), d, 0.01 * H)
-        if not side_p:
-            continue
-        top_p = outer(['head'], Vector((hc.x, hc.y, hc.z)), (d + Vector((0, 0, 1.2))).normalized(), 0.004 * H) or root.lerp(side_p, 0.5)
-        ln = (0.47 + 0.07 * random.random()) * H
-        if t < 0.3:  # as mechas da frente caem NA FRENTE dos ombros até o peito
-            fall = [side_p + Vector((s * 0.02 * H, -0.02 * H, -0.12 * H)), side_p + Vector((s * 0.05 * H, -0.08 * H, -0.3 * H)),
-                    side_p + Vector((s * 0.06 * H, -0.12 * H, -ln * 0.75)), side_p + Vector((s * 0.06 * H, -0.13 * H, -ln))]
-        else:  # o resto cai pelas costas
-            back = 0.05 * H * t
-            fall = [side_p + Vector((s * 0.015 * H, 0.02 * H + back, -0.14 * H)), side_p + Vector((s * 0.03 * H * (1 - t), 0.06 * H + back, -0.35 * H)),
-                    side_p + Vector((s * 0.03 * H * (1 - t), 0.08 * H + back, -ln * 0.8)), side_p + Vector((s * 0.03 * H * (1 - t), 0.08 * H + back, -ln * 1.05))]
-        D.chain([root, top_p, side_p] + fall, [0.009 * H, 0.011 * H, 0.013 * H, 0.015 * H, 0.014 * H, 0.012 * H, 0.009 * H], step=0.45)
-b.add('hair', D.mesh(res=0.0055, smooth=2, disp=lambda p: 0.0015 * H * (ridge(p.x / H * 140 + p.y / H * 90, 2) - 0.4), target=6500), hairm, region='body', weight_fn=lambda p: {'hd': 1.0} if p.z > hc.z - 0.12 * H else {'hd': 0.5, 'chest': 0.5}, subdiv=0)
+        M.append(rod([K.at(K.pole.slerp(K.dir(a, low(a) - 4), 0.04 + (t1 - 0.04) * i / 8), 0.034 + 0.008 * math.sin(i / 8 * math.pi)) for i in range(9)], [0.0185 * lk(i / 8, [(0, 0.4), (0.3, 1), (0.8, 0.9), (1, 0.3)]) * H for i in range(9)], 6, flat=(K.fan, 0.42)))
+o = b.add('hair', merge(*M), K.m['pelo'], region='body', subdiv=0, weight_fn=lambda p: {'hd': 1.0} if p.z > hc.z - 0.12 * H else {'hd': 0.5, 'chest': 0.5})
+c0, c1 = lin('#121115'), lin('#302e33')
+K.pinta(o, lambda p: c0.lerp(c1, max(0.0, min(1.0, 0.3 + 0.8 * n3((math.atan2(p.x, p.y - hc.y) * 9, p.z / H * 2.2, 0), 1.6)))), 1.2)
 
-# ================================================================ a VENDA por cima do cabelo (u = 0,5 é a frente), o nó e as pontas atrás
-brow = []
-for dz in (-0.045, -0.015, 0.015, 0.045):
-    z = hc.z + dz * H
-    row = []
-    for a in ANG[::2]:
-        d = Vector((math.sin(a), -math.cos(a), 0))
-        q = outer(['head', 'hair'], Vector((hc.x, hc.y, z)), d, 0.007 * H)
-        row.append(q if q else Vector((hc.x, hc.y, z)) + d * 0.16 * H)
-    brow.append(row)
-b.add('blindfold', shell_grid(brow, 0.006 * H), blind, region='body', weight_fn=lambda p: {'hd': 1.0}, subdiv=0)
-kb = outer(['hair'], Vector((hc.x, hc.y, hc.z)), Vector((0, 1, 0)), 0.02 * H) or hc + Vector((0, 0.17 * H, 0))
-K = Sculpt()
-K.ell(kb, (0.026 * H, 0.016 * H, 0.022 * H))
+# ================================================================ a VENDA: da testa ao nariz na frente (em bico), por cima do cabelo dos lados e atrás
+VA = [-math.pi + TAU * j / 96 for j in range(97)]
+z_top = lambda a: lk(abs(a), [(0, 0.108), (0.7, 0.1), (1.5, 0.06), (3.2, 0.045)])
+z_bot = lambda a: lk(abs(a), [(0, -0.062), (0.22, -0.044), (0.7, -0.034), (1.5, -0.012), (3.2, -0.02)])
+
+
+def venda_pt(a, z, off=0.0):
+    c, d = Vector((hc.x, hc.y, hc.z + z * H)), DA(a)
+    q = outer(['head'], c, d, 0.0) or c + d * 0.13 * H
+    r = (q - c).dot(d) / H + lk(abs(a), [(0, 0.012), (0.85, 0.014), (1.25, 0.03), (1.8, 0.05), (3.2, 0.062)])
+    return c + d * (r + off) * H
+
+
+VN = 9
+gv = [[venda_pt(a, z_bot(a) + (z_top(a) - z_bot(a)) * i / VN, 0.0025 * math.sin(i * 2.1 + a * 3)) for a in VA] for i in range(VN + 1)]
+for _ in range(2):  # pano esticado: não copia o nariz nem as órbitas
+    for r_ in gv:
+        rr = [math.hypot(q.x - hc.x, q.y - hc.y) for q in r_]
+        for j in range(len(r_)):
+            w = max(rr[j], (rr[j - 1 if j else -2] + rr[(j + 1) % 96]) / 2)
+            r_[j] = Vector((hc.x, hc.y, r_[j].z)) + DA(VA[j]) * w
+hdw = lambda p: {'hd': 1.0}
+o = b.add('blindfold', shell_grid(gv, 0.006 * H), K.m['pano'], region='body', weight_fn=hdw, subdiv=0)
+K.pinta(o, '#1b1a1c', 1.4, 0.12)
+rad = lambda p: Vector((p.x - hc.x, p.y - hc.y, 0)).normalized()
+ouro_espinhos('vendaOuroB', [q + rad(q) * 0.005 * H for q in gv[0]], rad, 1, hdw, r=0.0042, comp=0.017, passo=3)
+
+
+def na_venda(a, t):
+    i = t * VN
+    j = (a + math.pi) / TAU * 96
+    i0, j0 = min(VN - 1, int(i)), min(95, int(j))
+    p = gv[i0][j0].lerp(gv[i0][j0 + 1], j - j0).lerp(gv[i0 + 1][j0].lerp(gv[i0 + 1][j0 + 1], j - j0), i - i0)
+    return p + rad(p) * 0.0055 * H
+
+
+sig = [rod([na_venda(-0.62 + 1.3 * k / 14, 0.06 + 0.6 * k / 14) for k in range(15)], 0.0042 * H, 5)]  # a diagonal
+for ln in (((0.2, 0.86), (0.42, 0.9), (0.26, 0.66), (0.2, 0.86)), ((0.46, 0.82), (0.4, 0.68)), ((-0.5, 0.5), (-0.3, 0.68)), ((-0.46, 0.42), (-0.24, 0.6)), ((-0.4, 0.36), (-0.2, 0.52)), ((-0.1, 0.62), (0.1, 0.74))):  # os riscos
+    sig.append(rod([na_venda(*ln[0])] + [na_venda(*q) for q in ln[1:]], [0.0024 * H] * len(ln), 4))
+b.add('vendaSig', merge(*sig), gold, region='body', weight_fn=hdw, subdiv=0)
+kb = venda_pt(math.pi, 0.012, 0.012)
+Kn = Sculpt()
+Kn.ell(kb, (0.026 * H, 0.016 * H, 0.022 * H))
 for dx, ln in ((0.02, 0.18), (-0.024, 0.24)):
-    K.chain([kb, kb + Vector((dx * H, 0.02 * H, -ln * 0.5 * H)), kb + Vector((dx * 1.6 * H, 0.03 * H, -ln * H))], [0.014 * H, 0.012 * H, 0.009 * H], step=0.45)
-b.add('blindKnot', K.mesh(res=0.004, smooth=2, target=500), choker, region='body', weight_fn=lambda p: {'hd': 1.0}, subdiv=0)
+    Kn.chain([kb, kb + Vector((dx * H, 0.03 * H, -ln * 0.5 * H)), kb + Vector((dx * 1.6 * H, 0.05 * H, -ln * H))], [0.014 * H, 0.012 * H, 0.009 * H], step=0.45)
+b.add('blindKnot', Kn.mesh(res=0.004, smooth=2, target=500), choker, region='body', weight_fn=hdw, subdiv=0)
 
 b.export(OUT)
-
-src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonte')
-os.makedirs(src, exist_ok=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, 'gal_sal.blend'), check_existing=False)

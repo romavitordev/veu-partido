@@ -23,7 +23,9 @@ import { Assombracao } from '../combat/assombracao.js';
 import { SamhainVillage } from './samhain.js';
 import { FarmAct, FARM } from './fazenda.js';
 import { VilaAct, VILA } from './vila.js';
-import { createInterior, INTERIORS } from './vilaInteriors.js';
+import { INTERIORS } from './vilaInteriors.js';
+import { HORTA } from './hortas.js';
+import { Casas, placeAt } from './casas.js';
 import { createMinas, MinasAct, MINAS } from './minas.js';
 import { createBunker, preloadBunker, BunkerAct, BUNKER } from './bunker.js';
 import { createLabirinto, LabirintoAct, labChests, labMaze } from './labirinto.js';
@@ -154,7 +156,9 @@ const FOE_HP = { manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteC
   // jogo e pegar os personagens mais fortes" (antes 3400; ×1,4 do QUIB_HARD no Aniquilação)
   kerberos: 11000 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
 // feedback do dono (2026-11-05): as salas acabavam rápido demais; os Devorados ficaram mais fortes para durar mais
-const DEVORADO_HP = 820;
+// (2026-12-23, dono: "eles estão com muito mais vida que os outros mobs") o Devorado que luta inteiro tinha 820; agora é a
+// vida do Zumbi FORTE da Escola. E sem barra no alto: só chefe tem barra ali
+const DEVORADO_HP = 380;
 const MINION_DEALT = 1; // (antes 0,8; dono, 2026-12-18: "os personagens quase não tomam dano no modo outro lado"). PROPOSTA
 // o QUIBUNGO no Aniquilação (por cima da escala da dificuldade): +40% de vida e +25% de dano (vale para o Kerberos que
 // nasce dele, na mesma onda). PROPOSTA.
@@ -177,8 +181,14 @@ const onLayer = (o, layer) => { if (layer) o.traverse((c) => c.layers.set(layer)
 
 // COOP: quem cai volta sozinho em `time` s; com o amigo a até `radius` m, o tempo corre `near` vezes mais rápido
 
+// o corpo não anda nem golpeia neste quadro
+function stillInput(inp) {
+  inp.moveX = 0; inp.moveY = 0;
+  inp.held = {}; inp.pressed = {};
+}
+
 export class Dungeon {
-  constructor({ renderer, audio, input, hud, playerDef, teamDefs = [], run, profile, dungeonId = 'espreitador', onEnd, coopDef = null, coopTeam = [], coopProfile = null, net = null, portraits = {} }) {
+  constructor({ renderer, audio, input, hud, playerDef, teamDefs = [], run, profile, dungeonId = 'espreitador', onEnd, coopDef = null, coopTeam = [], observed = [], coopProfile = null, net = null, portraits = {} }) {
     this.isDungeon = true;
     this.portraits = portraits; // os retratos (dataURL por id) da caixa de fala das cenas
     this.training = false;
@@ -210,7 +220,9 @@ export class Dungeon {
     // cópias saem de todo o time que o Espreitador está observando
     this.teamDefs = teamDefs.filter(Boolean).slice(0, 2);
     this.coopTeam = (coopTeam || []).filter(Boolean).slice(0, 2);
-    this.cloneDefs = [playerDef, ...this.teamDefs, ...(coopDef ? [coopDef, ...this.coopTeam] : [])];
+    // …e de gente LIGADA a eles (dono, 2026-12-23: "não precisam vir exatamente os personagens que o player escolheu"): da mesma
+    // equipe, sorteada no carregamento (flow.js, `observedIds`)
+    this.cloneDefs = [playerDef, ...this.teamDefs, ...(coopDef ? [coopDef, ...this.coopTeam] : []), ...observed];
     this.stats = { kills: 0, copias: 0, time: 0, damage: 0, coins: 0, chests: 0 };
     // Dungeons usam a câmera de exploração do Outro Lado; a câmera de campo ativaria split-screen
     // ao afastar o jogador, confundindo o slot da CPU com um segundo jogador.
@@ -376,7 +388,7 @@ export class Dungeon {
     const ratio = p.health / p.maxHealth;
     const baseHp = p.def.stats?.maxHealth ?? COMBAT.maxHealth;
     const before = p.maxHealth;
-    p.maxHealth = Math.round(baseHp * m.hpMult);
+    p.maxHealth = Math.round(baseHp * m.hpMult * (this.run.santoBercoCesta ? HORTA.life : 1)); // a cesta da Fazendeira (pve/hortas.js)
     if (fill) p.health = p.maxHealth;
     else if (keepRatio) p.health = Math.max(1, Math.round(p.maxHealth * ratio));
     else p.health = Math.min(p.maxHealth, p.health + Math.max(0, p.maxHealth - before)); // ganhou vida máxima: cura o que ganhou
@@ -471,6 +483,7 @@ export class Dungeon {
     const h = this.hud;
     h.reset();
     this.pveHud = new PveHud(h);
+    this.pveHud.dungeon = this;
     this.fever = new GoldFever(this);
     this.rescue = new CoopRescue(this);
     this.bindHud();
@@ -1063,9 +1076,8 @@ export class Dungeon {
   // o player estava", e ele ficava enfiado no Minerador): quem fala fica a pelo menos TALK_STAGE.near do NPC, do lado em
   // que já estava (longe demais não puxa: o Taverneiro atrás do balcão), o parceiro e o Thiago lado a lado, sem atravessar
   // parede (resolveBody)
-  stageTalk(T) {
+  stageTalk(T, p = this.player) {
     const S = TALK_STAGE;
-    const p = this.player;
     if (!p || !T?.pos) return;
     let dx = p.pos.x - T.pos.x;
     let dz = p.pos.z - T.pos.z;
@@ -1075,7 +1087,8 @@ export class Dungeon {
     dx /= L; dz /= L;
     const D = Math.max(S.near, Math.min(L, S.far));
     const px = -dz; const pz = dx; // de lado
-    const who = [...this.players.filter((q) => q.state !== 'ko'), ...(this.thiago && !this.net ? [this.thiago] : [])];
+    // (quem está longe, noutra casa ou na outra ponta da vila, fica onde está)
+    const who = [p, ...this.players.filter((q) => q !== p && q.state !== 'ko' && this.hears(q, T)), ...(this.thiago && !this.net ? [this.thiago] : [])];
     who.forEach((q, i) => {
       const side = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2) * S.gap;
       const back = i === 0 ? 0 : 0.35;
@@ -1090,7 +1103,10 @@ export class Dungeon {
     });
   }
 
+  hears(q, T) { return !this.vila || distXZ(q.pos, T.pos) < 14; } // na vila cada um anda por conta própria
+
   talkTo(T, V = null) {
+    if (this.views.some((o) => o.passing)) return; // alguém no meio de uma porta: a fala espera a tela dele voltar
     const host = T.host || this.farm; // a Fazendeira (pve/fazenda.js) ou a gente da vila de dia (pve/vila.js)
     if (this.dialogue || this.sceneQ || !host) return;
     const act = host.action && host.action(T);
@@ -1098,12 +1114,13 @@ export class Dungeon {
     const id = host.talkScene(T);
     const scene = sceneById(id, !!(this.teamDefs.length || this.coop), undefined, this.run?.simbolo || null);
     if (!scene) return;
-    this.stageTalk(T);
-    for (const q of this.players) if (q.state !== 'ko') q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
+    const speaker = this.vila && V ? V.p : this.player;
+    this.stageTalk(T, speaker);
+    for (const q of this.players) if (q.state !== 'ko' && this.hears(q, T)) q.yaw = Math.atan2(T.pos.x - q.pos.x, T.pos.z - q.pos.z);
     this.startScene(scene);
     // a câmera de CONVERSA: de frente para quem fala (o mundo para com a caixa aberta, então o plano fica parado; ao
     // fechar, a câmera da luta volta sozinha)
-    const shot = host.talkShot && host.talkShot(this.player, T);
+    const shot = host.talkShot && host.talkShot(speaker, T);
     this.hintT = 0;
     this.pveHud.hint('');
     if (this.farm?.mark) this.farm.mark.visible = false; // o farm.update para junto com o mundo
@@ -1372,7 +1389,6 @@ export class Dungeon {
     this.checkpoint('corredor', this.waves ? this.waves.total : 0);
     this.runnerPending = true; // a cena da horda até o corredor abrir: nada de escolha no meio (o mundo pararia)
     if (this.items) { this.items.dispose(); this.items = null; }
-    this.hudRemove('pve-minor');
     this.revivePlayers();
     // a cena da HORDA fechando o cerco (pve/samhain.js hordeScene) e só então a fuga
     const scene = this.village ? 3.2 : 0;
@@ -1548,6 +1564,7 @@ export class Dungeon {
       if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       this.swapToDay();
       if (this.farm) this.farm.toDay();
+      this.casas = new Casas(this.world); // a Ferraria e a Taverna, junto da vila
       this.vila = new VilaAct(this);
       this.vila.setupTasks(this.tasks);
       for (const [i, p] of this.players.entries()) {
@@ -1591,67 +1608,54 @@ export class Dungeon {
     }
   }
 
-  // ENTRAR NA FERRARIA / NA TAVERNA (dono, 2026-12-13: "outro mapa onde o player é teleportado"): a tela escurece, o
-  // cenário da vila sai de cena (guardado, com o céu e a névoa) e entra o interior (pve/vilaInteriors.js); o grupo todo
-  // vai junto
-  enterPlace(place) {
+  // ENTRAR NA FERRARIA / NA TAVERNA (dono, 2026-12-13: "outro mapa onde o player é teleportado"; 2026-12-23: "não deve levar
+  // todos os players"): só a tela de QUEM ENTRA escurece e só ele passa; a casa existe ao lado da vila (pve/casas.js) e o
+  // outro segue onde estava
+  enterPlace(place, i = 0) {
     const R = INTERIORS[place];
-    if (!this.vila || this.vila.place !== 'vila' || this.partSwap || !R) return;
-    this.partSwap = true;
-    this.pveHud.fade(true, 0.35);
-    this.world.after(0.4, () => {
-      if (this.disposed || !this.vila) return;
-      const w = this.world;
-      this.outside = { arena: w.arena, bg: w.scene.background, fog: w.scene.fog };
-      try {
-        const inside = createInterior(place);
-        w.scene.remove(w.arena.group);
-        inside.build(w.scene);
-        w.arena = inside;
-        accelerate(inside.group);
-      } catch (e) {
-        console.warn('Vila: o interior da Ferraria', e);
-      }
-      const E = R.entry;
-      this.placePlayers(E.x, 0, E.z, E.yaw);
-      this.vila.setPlace(place);
-      this.hud.callout(R.name, R.color);
-      this.waveObjective();
-      this.pveHud.fade(false, 0.5);
-      this.world.after(0.5, () => { this.partSwap = false; });
+    if (!R || !this.casas) return;
+    this.passDoor(i, () => {
+      this.placeOne(i, R.entry.x, 0, R.entry.z, R.entry.yaw);
+      this.popup(i, R.name, R.color);
+      this.vila.arrived(place, i);
     });
   }
 
-  // SAIR: o interior é descartado e o cenário da vila (o mesmo objeto, sem recarregar) volta; o grupo sai pela porta
-  leavePlace() {
-    if (!this.vila || this.vila.place === 'vila' || this.partSwap || !this.outside) return;
-    this.partSwap = true;
-    this.pveHud.fade(true, 0.35);
-    this.world.after(0.4, () => {
-      if (this.disposed || !this.vila) return;
-      const w = this.world;
-      const O = this.outside;
-      this.outside = null;
-      try {
-        w.arena.dispose(w.scene);
-        w.scene.add(O.arena.group);
-        w.scene.background = O.bg;
-        w.scene.fog = O.fog;
-        w.arena = O.arena;
-      } catch (e) {
-        console.warn('Vila: voltar da Ferraria', e);
-      }
-      const from = this.vila.place;
-      this.vila.setPlace('vila');
+  // SAIR: de costas para a porta, olhando a vila (a fachada vira para fora da casa: do centro dela para a porta)
+  leavePlace(from, i = 0) {
+    this.passDoor(i, () => {
       const door = this.vila.people.find((n) => n.id === `${from}_porta`);
-      // de costas para a porta, olhando a vila (a fachada vira para fora da casa: do centro dela para a porta)
       const body = SANTO_BERCO_CAMPO_SURFACES.find((o) => o.name === `${from}_corpo`);
       const yaw = body ? Math.atan2(door.pos.x - body.cx, door.pos.z - body.cz) : 0;
-      this.placePlayers(door.pos.x + Math.sin(yaw) * 0.6, door.pos.y, door.pos.z + Math.cos(yaw) * 0.6, yaw);
-      this.waveObjective();
-      this.pveHud.fade(false, 0.5);
-      this.world.after(0.5, () => { this.partSwap = false; });
+      this.placeOne(i, door.pos.x + Math.sin(yaw) * 0.6, door.pos.y, door.pos.z + Math.cos(yaw) * 0.6, yaw);
     });
+  }
+
+  passDoor(i, go) {
+    const V = this.views[i];
+    if (!this.vila || this.partSwap || !V || V.passing) return;
+    V.passing = true;
+    this.pveHud.fadeOne(i, true, 0.3);
+    this.world.after(0.35, () => {
+      if (this.disposed || !this.vila || this.partSwap) { V.passing = false; return; }
+      go();
+      this.waveObjective();
+      this.pveHud.fadeOne(i, false, 0.45);
+      this.world.after(0.4, () => { V.passing = false; });
+    });
+  }
+
+  placeOne(i, x, y, z, yaw) {
+    const V = this.views[i];
+    const p = V.p;
+    p.runDir = null;
+    p.pos.set(x, y, z);
+    // o outro já parado na soleira: ao lado dele, não dentro
+    if (this.players.some((q) => q !== p && distXZ(q.pos, p.pos) < 0.9)) { p.pos.x += Math.cos(yaw) * 1.2; p.pos.z -= Math.sin(yaw) * 1.2; resolveBody(this.world.arena, p.pos, p.radius || 0.5); }
+    p.vel.set(0, 0, 0);
+    p.yaw = yaw;
+    if (p.state !== 'ko') p.setState('idle');
+    if (V.rig) { V.rig.yaw = yaw + Math.PI; V.rig.update(0, [p], true); } // atrás de quem entra (posição = alvo + (sin yaw, cos yaw)·distância)
   }
 
   // o grupo todo num ponto (o 2º jogador do coop ao lado)
@@ -1693,11 +1697,11 @@ export class Dungeon {
       if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       const w = this.world;
       if (this.vila) { this.vila.dispose(); this.vila = null; }
+    if (this.casas) { this.casas.dispose(); this.casas = null; }
       if (this.farm) { this.farm.dispose(); this.farm = null; }
       try {
         const cave = createMinas();
         cave.build(w.scene);
-        if (this.outside) { try { this.outside.arena.dispose(w.scene); } catch { /* já fora */ } this.outside = null; }
         w.arena.dispose(w.scene);
         w.arena = cave;
         accelerate(cave.group);
@@ -1780,6 +1784,7 @@ export class Dungeon {
       if (this.disposed || this.phase === 'dead') { this.partSwap = false; return; }
       if (this.minas) { this.minas.dispose(); this.minas = null; }
       if (this.vila) { this.vila.dispose(); this.vila = null; }
+      if (this.casas) { this.casas.dispose(); this.casas = null; }
       if (this.farm) { this.farm.dispose(); this.farm = null; }
       this.swapArena(createBunker, 'Bunker');
       this.bunker = new BunkerAct(this);
@@ -1894,7 +1899,6 @@ export class Dungeon {
   finishStorm(text = null, color = '#ffd84a') {
     const p = this.player;
     if (this.encounter) this.encounter.done = true; // retomando na vila de Santo Berço não há onda em curso
-    this.hudRemove('pve-minor');
     this.bossDeadAt = p.pos.clone();
     this.phase = 'bossDown';
     this.phaseTime = 0;
@@ -2146,7 +2150,6 @@ export class Dungeon {
     if (enc.final) {
       // online também (2026-12-17): a conversa e a vila andam pelos controles sincronizados dos dois (lockstep)
       enc.done = true;
-      this.hudRemove('pve-minor');
       this.revivePlayers();
       this.hud.callout('A NÉVOA RECUOU', '#ffd84a');
       this.pveHud.hint('Fale com a Fazendeira: vá até o " ! " amarelo e aperte o botão de interagir');
@@ -2160,7 +2163,6 @@ export class Dungeon {
     if (this.village && !this.tree && !this.runner) this.village.rest();
     if (this.farm) this.farm.onWaveDone(enc.wave);
     enc.done = true;
-    this.hudRemove('pve-minor');
     this.hud.callout(`ONDA ${enc.wave} VENCIDA`, '#7dffb0');
     this.revivePlayers();
     // OS BAÚS DAS ONDAS (dono, 2026-11-19: "Baús devem sumir depois de um tempo abertos e devem aparecer outros, talvez a
@@ -2312,8 +2314,7 @@ export class Dungeon {
     e.cpuEdge = { dealt: this.scale.dealt * MINION_DEALT, taken: 1 };
     this.world.fx.burst(e.chestPos(v1).clone(), { count: 30, color: 0x6c6a66, kind: 'smoke', speed: 2, life: 0.7, size: 0.7, grow: 1 });
     this.audio.play('fearGaze', { volume: 0.5, pitch: 0.8 });
-    this.hudRemove('pve-noboss');
-    this.hudAdd('pve-minor');
+    this.hudAdd('pve-noboss');
     this.bindHud();
     // as cópias menores (Cópia Observada) junto do Devorado
     const n = Math.max(0, count - 1); // o Devorado + as cópias = os monstros da porta
@@ -2486,7 +2487,7 @@ export class Dungeon {
     // ainda dá medo"): +4% de dano por nível da tentativa (até +80%)
     const lvl = Math.min(1.8, 1 + 0.04 * Math.max(0, (this.run.level || 1) - 1));
     e.cpuEdge = { dealt: this.scale.dealt * (this.D.bossTune?.dealt ?? 1) * lvl, taken: 1 };
-    this.hudRemove('pve-noboss', 'pve-minor');
+    this.hudRemove('pve-noboss');
     if (this.D.boss === 'degolificada') {
       this.spawnBossBoxes();
       this.brain = new DegolificadaBrain(this);
@@ -2901,7 +2902,7 @@ export class Dungeon {
         if (d < bd) { bd = d; chest = dr.pos; }
       }
       if (this.farm?.chase?.on || this.farm?.chase?.back) { const tg = this.farm.chase.target(); if (tg) yellow.push(tg); } // a PERSEGUIÇÃO do Manancial
-      else if (this.vila) { const tg = this.vila.target(); if (tg && !this.vila.departing) yellow.push(tg); } // a VILA: quem a história quer agora
+      else if (this.vila) { const tg = this.vila.target(V.p); if (tg && !this.vila.departing) yellow.push(tg); } // a VILA: quem a história quer agora
       else if (this.minas) { if (!this.minas.departing) yellow.push(this.minas.target()); } // as MINAS: o Minerador (ou a Porta)
       else if (this.bunker) { if (!this.bunker.departing) yellow.push(this.bunker.target()); } // o BUNKER: o próximo documento
       else if (this.labirinto) { const tg = this.labirinto.target(); if (tg) yellow.push(tg); } // o LABIRINTO: o Thiago portador
@@ -3145,7 +3146,7 @@ export class Dungeon {
       if (!interactionHeld) V.interactLatch = false;
       else { held.block = false; pr.block = false; pr.physical = false; pr.interact = false; }
     }
-    const able = !this.transit && !this.choosing && !this.bossIntro && ['explore', 'fight', 'bossDown'].includes(this.phase) && !['ko', 'intro', 'hitstun', 'stun', 'grabbed', 'downed'].includes(p.state);
+    const able = !V.passing && !V.busy && !this.transit && !this.choosing && !this.bossIntro && ['explore', 'fight', 'bossDown'].includes(this.phase) && !['ko', 'intro', 'hitstun', 'stun', 'grabbed', 'downed'].includes(p.state);
     const calm = able && !fighting;
     let best = null;
     let bd = Infinity;
@@ -3461,6 +3462,9 @@ export class Dungeon {
       // um erro na interação (porta, gaveta, baú) não pode impedir o mundo de andar logo abaixo (travamentos, 2026-11-07)
       // o coop: levantar quem caiu / reviver do caixão tem a vez antes das portas e baús
       try { if (!(this.coop && this.rescue.input(V, dt))) this.updateInteract(V, dt); } catch (e) { console.error('Erro na interação do Outro Lado:', e); }
+      // OCUPADO (a forja sozinho, arrancar a planta): os botões são da tarefa, e o corpo fica parado
+      try { this.vila?.hortas.input(V, !this.dialogue && !this.choosing && ['idle', 'block', 'dashing'].includes(q.state) && !this.vila.departing); } catch (e) { console.error('Hortas', e); }
+      if (V.busy) { try { V.busy(dt, V.inp); } catch (e) { console.error('Tarefa da vila', e); V.busy = null; } stillInput(V.inp); }
       if (this.minis && this.minis.input) this.minis.input(V); // os sacos de farinha do Rastropoda (pega/arremessa)
       if (this.items && this.phase !== 'dead') this.items.input(V); // os itens da Vigília no Samhain (pega/arremessa)
     }
@@ -3566,7 +3570,7 @@ export class Dungeon {
     this.pveHud.setTime(this.stats.time);
     if (this.coop) {
       const e = this.enemy;
-      const show = this.encounter && !this.encounter.done && e.visible && !e.lurking && !e.standIn && e.state !== 'intro';
+      const show = this.encounter && this.encounter.boss && !this.encounter.done && e.visible && !e.lurking && !e.standIn && e.state !== 'intro';
       this.pveHud.setEnemy(show ? e.def.name : null, e.health / e.maxHealth, e.def.hpBar && e.def.hpBar.style === 'signal');
     }
     this.hud.update(this);
@@ -3589,7 +3593,6 @@ export class Dungeon {
       if (enc.koAt !== null && this.enemy.lurking && !this.copias.length && enc.wave) { if (!(enc.pending > 0)) this.onWaveCleared(enc); }
       else if (enc.koAt !== null && this.enemy.lurking && !this.copias.length) {
         enc.done = true;
-        this.hudRemove('pve-minor');
         this.hud.callout('SALA LIMPA', '#7dffb0');
         this.revivePlayers();
         if (((this.via && this.via.padlock === 'fight') || enc.miniboss) && this.mod.chests && this.mod.chests.length) {
@@ -3857,6 +3860,7 @@ export class Dungeon {
   render() {
     const w = this.world;
     const r = w.renderer;
+    this.casas?.show(w.camera.position);
     const size = r.getSize(v2);
     this.caverna?.lodoTela?.draw(); // aqui, e não no passo do jogo: ela também anda durante as cenas
     if (this.net) this.placeMate();
@@ -3866,6 +3870,7 @@ export class Dungeon {
       this.updateMazeDark(size, [this.views[1]], true);
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(cam.aspect - asp) > 1e-3) { cam.aspect = asp; cam.updateProjectionMatrix(); }
+      this.casas?.show(cam.position);
       this.sightOf(this.views[1], cam, size.x, size.y, () => r.render(w.scene, cam));
       return;
     }
@@ -3889,6 +3894,7 @@ export class Dungeon {
       const cam = solo.rig.camera;
       const asp = size.x / Math.max(1, size.y);
       if (Math.abs(cam.aspect - asp) > 1e-3) { cam.aspect = asp; cam.updateProjectionMatrix(); }
+      this.casas?.show(cam.position);
       this.sightOf(solo, cam, size.x, size.y, () => r.render(w.scene, cam));
       return;
     }
@@ -3914,6 +3920,7 @@ export class Dungeon {
       const x = i === 0 ? 0 : half;
       r.setViewport(x, 0, wd, size.y);
       r.setScissor(x, 0, wd, size.y);
+      this.casas?.show(cam.position);
       if (this.carrierView() === V || !this.sight?.k) this.sightOf(V, cam, wd, size.y, () => r.render(w.scene, cam));
       else r.render(w.scene, cam);
     });
@@ -4119,7 +4126,6 @@ export class Dungeon {
     if (this.labirinto) { this.labirinto.dispose(); this.labirinto = null; }
     if (this.caverna) { this.caverna.dispose(); this.caverna = null; }
     if (this.thiago) { this.thiago.dispose(); this.thiago = null; }
-    if (this.outside) { try { this.outside.arena.dispose(this.world.scene); } catch { /* já fora de cena */ } this.outside = null; } // saiu da fase dentro da Ferraria
     if (this.farm) { this.farm.dispose(); this.farm = null; }
     if (this.tasks) { this.tasks.dispose(); this.tasks = null; }
     if (this.tree) { this.tree.dispose(); this.tree = null; }
@@ -4146,7 +4152,7 @@ export class Dungeon {
     for (const g of this.gates) if (g.mesh) { this.world.scene.remove(g.mesh); g.mesh.geometry.dispose(); g.mesh.material.dispose(); }
     this.world.dispose();
     this.pveHud && this.pveHud.dispose();
-    this.hud.root.classList.remove('pve', 'pve-noboss', 'pve-minor', 'pve-coop', 'pve-online');
+    this.hud.root.classList.remove('pve', 'pve-noboss', 'pve-coop', 'pve-online');
     this.hud.reset();
     this.hud.show(false);
   }

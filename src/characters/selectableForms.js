@@ -6,6 +6,7 @@
 //   RELÍQUIAS:  O DEUS DA MORTE (Morte) e O ANFITRIÃO (Energia — com a aparência do AMPHITRUO, versão do Gaius), ao lado do
 //               Diabo (Sangue) e da Magistrada (Conhecimento)
 import juanOdio from './forms/juan_odio.js';
+import kenanThomas from './kenan_thomas.js';
 import amphitruo from './forms/amphitruo.js';
 import deusMorte from './forms/deus_morte.js';
 import branInquebravel from './forms/bran_inquebravel.js';
@@ -65,6 +66,11 @@ const skin = (base, form) => ({
 // O PORTADOR DO TRONO (dono, 2026-12-22: "dois personagens no mesmo, o mesmo kit, mas skins e nomes distintos"): o
 // Diabo e o Juan no Trono são a mesma Relíquia de Sangue. O kit, a vida e o balanço são os de o_diabo.js
 export const portadorTronoVersao = { ...skin(oDiabo, diaboTrono), portrait: { zoom: 1.75 } };
+// KENAN — O PRISIONEIRO: o velho da cela branca (O Segredo na Floresta, 36 anos depois), com o kit do jovem
+export const kenanVelhoVersao = {
+  ...skin(kenanThomas, { id: 'kenan_velho', name: 'KENAN — O PRISIONEIRO', model: 'kenan_luta' }),
+  info: { ...kenanThomas.info, identity: 'O velho da cela branca: trinta e seis anos depois, a mochila ainda estava onde ele escondeu (mesmo kit do Kenan jovem)', tagline: 'Trinta e seis anos sem apertar um botão. Que saudade.' },
+};
 export const branInquebravelVersao = skin(bran, branInquebravel);
 export const maelHeroiVersao = skin(mael, maelHeroi);
 export const gwayneMortoVersao = skin(gwayne, gwayneMorto);

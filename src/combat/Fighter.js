@@ -2761,6 +2761,15 @@ export class Fighter {
     // variante que é uma HABILIDADE do kit (□ + direção do Anfitrião): usa a habilidade (tem recarga própria);
     // recarregando, sai o □ normal
     let variant = base.variants && intent.kind !== 'neutral' ? base.variants[intent.kind] : null;
+    // a habilidade com o comando `ranged+<direção>` na ficha vale mesmo sem a lista `variants` do □ (dono, 2026-12-23: as do
+    // Estrangeiro, do Jaser, do Raziel e da Magistrada nunca saíam). A direção é a do adversário; se ela não tem
+    // habilidade, vale a da tela (o analógico para cima = frente, para baixo = trás)
+    if (!variant && intent.kind !== 'neutral') {
+      const on = (k) => (this.def.abilities || []).find((x) => x.input === `ranged+${k}`);
+      const y = this.input.moveY;
+      const ab = on(intent.kind) || (y > 0.5 ? on('forward') : y < -0.5 ? on('back') : null);
+      if (ab) variant = { ability: ab.id };
+    }
     if (variant && variant.ability) {
       const ab = (this.def.abilities || []).find((x) => x.id === variant.ability);
       if (ab && !(this.cooldowns[ab.id] > 0)) {

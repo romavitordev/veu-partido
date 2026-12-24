@@ -11,7 +11,11 @@ function inRect(rc, x, z, m) {
   return x >= rc.minX + m && x <= rc.maxX - m && z >= rc.minZ + m && z <= rc.maxZ - m;
 }
 
+// um ANEXO da arena (as casas da vila, pve/casas.js): dentro dele valem as paredes dele
+const local = (arena, x, z) => (arena.annexAt && arena.annexAt(x, z)) || arena;
+
 export function inBounds(arena, x, z, radius = 0) {
+  arena = local(arena, x, z);
   if (arena.bounds && arena.bounds.rects) return arena.bounds.rects.some((rc) => inRect(rc, x, z, radius));
   return Math.hypot(x, z) <= arena.radius - radius;
 }
@@ -23,6 +27,7 @@ function hitsBox(b, x, z, r) {
 }
 
 export function isSpotFree(arena, x, z, radius, others = []) {
+  arena = local(arena, x, z);
   if (!inBounds(arena, x, z, radius + 0.15)) return false;
   // campo com altura (arena/terrain.js): dentro de casa, muro ou rochedo não é lugar livre
   if (arena.terrain && arena.terrain.blocks({ x, y: arena.terrain.heightAt(x, z) + 0.5, z }, radius + 0.08)) return false;
@@ -124,6 +129,7 @@ export function findFreeSpotNear(arena, x, z, { radius = 0.5, others = [] } = {}
 
 // Empurra um corpo circular para fora dos obstáculos e para dentro da área andável.
 export function resolveBody(arena, pos, radius) {
+  arena = local(arena, pos.x, pos.z);
   // campo com altura: as superfícies que o corpo não sobe o empurram para fora (as que ele pisa, não)
   if (arena.terrain) arena.terrain.resolve(pos, radius);
   for (const c of arena.colliders) {

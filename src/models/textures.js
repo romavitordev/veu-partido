@@ -1293,7 +1293,7 @@ export const MATERIAL_TEXTURES = {
       g.strokeStyle = 'rgba(60,25,20,0.7)'; g.lineWidth = 1.6;
       g.beginPath(); g.moveTo(CX + 12, MOUTH_Y); g.quadraticCurveTo(CX + 17, MOUTH_Y - 3, CX + 20, MOUTH_Y - 5); g.stroke();
     },
-    eye: { iris: '#2a1a12', irisLight: '#5a3a28', tilt: 0.06 },
+    eye: { iris: '#2f4a38', irisLight: '#5f8468', tilt: 0.06 },
     brow: { angry: 4, thick: 7, color: '#0e0b0c' },
     mouth: { mouthW: 13, smile: 0 },
   }),
@@ -2256,6 +2256,24 @@ export const MATERIAL_TEXTURES = {
   }),
   // ---------------- O KENAN VELHO (Santo Berço, a cela da Caverna Central — a miniatura e a HQ Parte 2): ~65 anos, pele
   // pálida de quem não vê o sol, olhos castanhos cansados e arregalados, olheiras fundas e rugas
+  // KENAN aos 29 (Equipe Kelvin): olhar calmo e pesado, sobrancelha grossa, a marca fina na têmpora e o cavanhaque
+  face_kenan_jovem: face((g) => {
+    g.lineCap = 'round';
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(96,58,48,0.24)'; g.lineWidth = 2.5;
+      g.beginPath(); g.moveTo(CX + s * 17, EYE_Y + 17); g.quadraticCurveTo(CX + s * 32, EYE_Y + 25, CX + s * 48, EYE_Y + 16); g.stroke();
+      g.strokeStyle = 'rgba(80,58,50,0.16)'; g.lineWidth = 12; // a barba rala do maxilar
+      g.beginPath(); g.moveTo(CX + s * 66, MOUTH_Y - 8); g.quadraticCurveTo(CX + s * 54, MOUTH_Y + 26, CX + s * 16, MOUTH_Y + 36); g.stroke();
+    }
+    g.fillStyle = 'rgba(30,24,25,0.86)';
+    g.beginPath(); g.moveTo(CX - 5, MOUTH_Y + 9); g.lineTo(CX + 5, MOUTH_Y + 9); g.lineTo(CX + 3, MOUTH_Y + 18);
+    g.quadraticCurveTo(CX + 20, MOUTH_Y + 20, CX + 17, MOUTH_Y + 44); g.lineTo(CX - 17, MOUTH_Y + 44); g.quadraticCurveTo(CX - 20, MOUTH_Y + 20, CX - 3, MOUTH_Y + 18); g.fill();
+  }, {
+    skin: '#c69a7c',
+    eye: { iris: '#3a2820', irisLight: '#6a4a34', tilt: 0 },
+    brow: { angry: 5, thick: 8, color: '#1e191a' },
+    mouth: { mouthW: 14 },
+  }),
   face_kenan: face((g) => {
     g.lineCap = 'round';
     for (const s of [-1, 1]) {
@@ -2519,7 +2537,7 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = '#c8c8d0'; g.lineWidth = 2.4;
     g.beginPath(); g.arc(CX, NOSE_Y + 6, 5, 0.2, Math.PI - 0.2); g.stroke();
   }, {
-    skin: '#3a2216',
+    skin: '#573726',
     eye: { iris: '#b8801a', irisLight: '#f0b040', tilt: 0.02, lashes: true },
     brow: { angry: 3, thick: 4, color: '#2a1810' },
     mouth: { mouthW: 15, lip: 'rgba(60,30,26,0.6)' },
@@ -4026,7 +4044,7 @@ export const MATERIAL_TEXTURES = {
   // o poncho do Gal: pano preto gasto, a trama, as manchas desbotadas, os remendos costurados e a barra mais clara
   poncho_gal: () => canvasTex(512, 512, (g) => {
     const rnd = seeded(55);
-    g.fillStyle = '#19171d'; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = '#1d1c1c'; g.fillRect(0, 0, 512, 512);
     g.strokeStyle = 'rgba(255,255,255,0.035)'; g.lineWidth = 1;
     for (let k = 0; k < 512; k += 3) {
       g.beginPath(); g.moveTo(k, 0); g.lineTo(k, 512); g.stroke();
@@ -4048,7 +4066,7 @@ export const MATERIAL_TEXTURES = {
   // a calça preta do Gal: pano gasto, joelhos desbotados e a barra puída
   pants_inj: () => canvasTex(256, 512, (g) => {
     const rnd = seeded(37);
-    g.fillStyle = '#16151a'; g.fillRect(0, 0, 256, 512);
+    g.fillStyle = '#191818'; g.fillRect(0, 0, 256, 512);
     g.strokeStyle = 'rgba(255,255,255,0.04)'; g.lineWidth = 1;
     for (let k = -512; k < 512; k += 3) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + 512, 512); g.stroke(); }
     const knee = g.createRadialGradient(128, 300, 0, 128, 300, 70);
@@ -4062,23 +4080,6 @@ export const MATERIAL_TEXTURES = {
       g.beginPath(); g.moveTo(x, 490); g.lineTo(x + rnd() * 4 - 2, 512); g.stroke();
     }
   }, { wrap: true }),
-  // venda do Gal: pano preto com marcas douradas na frente (u = 0.5 é a frente do tubo)
-  blindfold_gal: () => canvasTex(512, 64, (g) => {
-    g.fillStyle = '#0d0c10'; g.fillRect(0, 0, 512, 64);
-    g.fillStyle = 'rgba(255,255,255,0.05)';
-    for (let y = 6; y < 64; y += 9) g.fillRect(0, y, 512, 1); // trama do tecido
-    g.strokeStyle = '#d9b25a'; g.fillStyle = '#d9b25a'; g.lineWidth = 3; g.lineCap = 'round';
-    // olho estilizado no centro + traços que se abrem para os lados (como na arte)
-    g.beginPath(); g.ellipse(256, 32, 20, 9, 0, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.arc(256, 32, 4, 0, Math.PI * 2); g.fill();
-    for (const s of [-1, 1]) {
-      g.beginPath(); g.moveTo(256 + s * 28, 32); g.lineTo(256 + s * 70, 32); g.stroke();
-      for (let i = 0; i < 4; i++) { const x = 256 + s * (82 + i * 16); g.beginPath(); g.moveTo(x, 22); g.lineTo(x + s * 6, 42); g.stroke(); }
-      g.beginPath(); g.arc(256 + s * 158, 32, 3, 0, Math.PI * 2); g.fill();
-    }
-    g.lineWidth = 1.5; g.beginPath(); g.moveTo(150, 10); g.lineTo(362, 10); g.moveTo(150, 54); g.lineTo(362, 54); g.stroke();
-  }),
-
   // ---------------- KIAN: sigilo na testa (lado direito), linha do olho, 3 riscos pretos
   // A MAGISTRADA: o rosto inteiro é a MÁSCARA DO DESESPERO (wiki) — oval branca encardida, três sulcos escuros em
   // forma de folha descendo dos olhos e da boca até a borda, a fenda de coração invertido no nariz (como uma caveira) e

@@ -786,6 +786,19 @@ export const VOICES = {
     },
   },
   // SANTO BERÇO (2026-12-18). Thiago: o jornalista gentil e seguro que vai na frente (Lábia Confiante)
+  // Kenan: calmo, faz a conta em voz alta; seco com estranho, brincalhão com amigo
+  kenan_thomas: {
+    open: {
+      ally: (o) => `${o.name}, anda só onde eu andar. O resto do chão é meu.`,
+      rival: (o) => `${o.group}. Eu trouxe carga suficiente para vocês, ${o.name}.`,
+      any: [(o) => `Kenan Thomas, Equipe Kelvin. Fica uns cinquenta metros para trás, ${o.name}. Não? Tudo bem.`, (o) => `Eu já olhei as saídas desta sala, ${o.name}. Você olhou?`],
+    },
+    reply: {
+      ally: (o) => `Tampa os ouvidos quando eu avisar, ${o.name}. Eu costumo avisar.`,
+      rival: (o) => `Fala à vontade, ${o.name}. Enquanto isso eu desenrolo o fio.`,
+      any: [(o) => `Certo, ${o.name}. Só não pisa aí. Nem aí.`, (o) => `Você tem pressa, ${o.name}. Eu tenho um botão.`],
+    },
+  },
   liz: {
     open: {
       ally: (o) => `Mostra as mãos, ${o.name}. Sem tremor. Ótimo, dá para começar.`,

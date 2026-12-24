@@ -24,6 +24,7 @@ export function stateOf(g) {
   const C = m.farm?.chase;
   if (C) o.fuga = [C.state, C.leg, n2(C.guide.pos.x), n2(C.guide.pos.z), C.sprung.size, C.back].join(' ');
   if (m.farm?.cow) o.vaca = n2(m.farm.cow.hp);
+  if (m.vila) o.vila = [m.views.map((V) => `${!!V.busy} ${!!V.passing}`).join(), [...m.vila.hortas.got].join(), m.vila.forja, m.pveHud.side ? `${m.pveHud.side.rules.want} ${n2(m.pveHud.side.count)}` : '', m.players.map((p) => p.maxHealth).join()].join(' | ');
   const A = m.caverna;
   if (A) {
     o.caverna = [A.stage, A.opened.size, A.charges.size, !!A.kenan, A.hug ? `${A.hug.n} ${n2(A.hug.t)}` : '', A.fuse ? n2(A.fuse.t) : '', A.pulseRing ? n2(A.pulseRing.r) : '', A.ended].join(' ');
@@ -329,8 +330,53 @@ export function* cave(X) {
   yield* wait(240);
 }
 
+// A VILA a dois, cada um num lugar: o P1 entra na Ferraria e trabalha sozinho enquanto o P2 arranca plantas; depois trocam
+export function* village(X) {
+  const { m } = X;
+  yield* till(X, () => m.farm && m.phase !== 'intro' && !m.dialogue, 40, 'a fazenda');
+  m.waves.n = m.waves.total;
+  for (const z of [...m.copias]) z.dispose?.();
+  m.copias.length = 0;
+  m.startVila();
+  yield* till(X, () => m.vila && !m.partSwap, 20, 'a manhã');
+  yield* wait(90);
+  yield* till(X, () => !m.dialogue, 40, 'a chegada');
+  const v = m.vila, H = v.hortas, [p1, p2] = m.players;
+  H.onTalked('santo_berco_vila_fazendeira_pede');
+  v.forgeAsked = true;
+  const pull = (i) => { // as teclas de quem está numa planta
+    const V = m.views[i], P = H.plants.find((q) => q.by === m.players[i]);
+    if (V.busy && P?.phase === 'arrancar') return K({ held: btn(X.f, 9, 'physical', i) });
+    return K({ my: V.busy ? -1 : 0, held: { block: true } });
+  };
+  const go = (p, i) => { const P = H.plants[i]; put(p, P.pos.x + 0.5, P.pos.z + 1.3); };
+  m.enterPlace('ferraria', 0);
+  go(p2, 0);
+  yield* wait(80);
+  v.openForge(0);
+  X.note(`${m.pveHud.side && !m.choosing ? 'ok ' : 'FALHOU'} a forja não para o mundo`);
+  for (let k = 0; k < 60 * 60 && (m.pveHud.side || H.got.size < 1); k++) {
+    const S = m.pveHud.side;
+    yield [S ? K({ held: S.rules.want && !S.end ? btn(X.f, 24, S.rules.want) : {} }) : IDLE(), H.got.size < 1 ? pull(1) : IDLE()];
+  }
+  X.note(`${v.forja && H.got.has(0) ? 'ok ' : 'FALHOU'} forja ${v.forja} · plantas ${[...H.got]}`);
+  m.leavePlace('ferraria', 0);
+  m.enterPlace('taverna', 1);
+  yield* wait(90);
+  go(p1, 1);
+  for (let k = 0; k < 20 * 60 && H.got.size < 2; k++) yield [pull(0), IDLE()];
+  m.leavePlace('taverna', 1);
+  yield* wait(80);
+  go(p2, 2);
+  for (let k = 0; k < 20 * 60 && H.got.size < 3; k++) yield [IDLE(), pull(1)];
+  X.note(`${H.ready() ? 'ok ' : 'FALHOU'} as três plantas`);
+  H.onTalked('santo_berco_vila_fazendeira_plantas');
+  X.note(`${p1.maxHealth > 1500 && p2.maxHealth > 1500 ? 'ok ' : 'FALHOU'} a cesta: ${p1.maxHealth} e ${p2.maxHealth} de vida`);
+  yield* wait(120);
+}
+
 // atalho do console: `const { go } = await import('/src/dev/coop.js'); go('cave', { carrier: 'p2' }); await see()`
-const SCRIPTS = { chase, cave };
+const SCRIPTS = { chase, cave, village };
 export function go(script, opts = {}, o = {}) {
   window.R = null; window.C = null;
   (async () => {

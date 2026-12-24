@@ -27,3 +27,20 @@ export async function lineup(models, { full = true, turns = [0.35], w = 260, h =
   }
   return models.length * turns.length;
 }
+
+// FICHA de conferência de um modelo refeito: corpo inteiro (4 ângulos) e busto (4 ângulos) na mesma tela; com dois ou mais
+// modelos, 2 + 2 de cada. await (await import('/src/dev/lineup.js')).ficha('morato')
+export async function ficha(...models) {
+  for (let i = 0; i < 80 && !window.__game?.renderer; i++) await new Promise((r) => setTimeout(r, 300));
+  document.getElementById('bootscreen')?.remove();
+  const one = models.length === 1;
+  let html = '';
+  for (const m of models) {
+    for (const [full, turns] of [[true, one ? [0, 0.6, 1.6, 3.3] : [0, 0.6]], [false, one ? [0, 0.7, -0.8, 2.6] : [0, 2.6]]]) {
+      await lineup([m], { full, turns, w: 245, h: 370 });
+      html += document.getElementById('__lineup').innerHTML;
+    }
+  }
+  document.getElementById('__lineup').innerHTML = html;
+  return models.join(', ');
+}

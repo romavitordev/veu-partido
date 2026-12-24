@@ -97,12 +97,15 @@ class LizBody:
         return best[0] + Vector((0, s * off * H, 0)) if best else Vector((x * H, s * 0.13 * H, self.hz + z * H))
 
     # ------------------------------------------------------------ O CASACO ABERTO
-    def coat(self, hem, flare, gap, mat, mat_dk, lap=0.3, thick=0.009, sleeve_r=1.0, folds=1.0):
-        """hem: comprimento abaixo do quadril (H); flare: quanto a barra abre; gap: [(z, ângulo da abertura)]"""
+    def coat(self, hem, flare, gap, mat, mat_dk, lap=0.3, thick=0.009, sleeve_r=1.0, folds=1.0, fim=None, mangas=True, solto=0.0):
+        """fim: jaqueta CURTA, acaba nesta altura acima do quadril (ignora hem); mangas=False: só o corpo; solto: folga a mais (H)
+        hem: comprimento abaixo do quadril (H); flare: quanto a barra abre; gap: [(z, ângulo da abertura)]"""
         b, H, hz, sk = self.b, self.H, self.hz, self.sk
         self.gap = lambda z: lk(z, gap)
         N = 56
         zs = [0.6, 0.575, 0.545, 0.5, 0.45, 0.4, 0.34, 0.27, 0.2, 0.13, 0.06, 0.0] + [-hem * k / 9 for k in range(1, 10)]
+        if fim is not None:
+            zs = [z for z in zs if z > fim + 0.02] + [fim]
         rows = []
         for z in zs:
             g = self.gap(z)
@@ -113,7 +116,7 @@ class LizBody:
                 ring.append((a, d))
             rows.append((z, ring))
         dg = bpy.context.evaluated_depsgraph_get()
-        trees = [BVHTree.FromObject(o, dg) for o in (self.shirt, self.part('torso'))]
+        trees = [BVHTree.FromObject(o, dg) for o in [self.shirt] + [x for x in b.parts if x.name == 'torso']]
         grid = []
         base = {}
         for z, ring in rows:
@@ -123,7 +126,7 @@ class LizBody:
                     c = Vector((0, 0, hz + z * H))
                     r = max([(h[0] - c).length for h in (t.ray_cast(c + d * H, -d) for t in trees) if h[0] is not None] or [0.09 * H])
                     # não cola na cintura: o casaco cai reto do peito para baixo
-                    r += (0.017 + 0.012 * smoothstep(0.38, 0.15, z)) * H
+                    r += (0.017 + solto + 0.012 * smoothstep(0.38, 0.15, z)) * H
                     base[i] = r
                 else:
                     t = min(1.0, (0.03 - z) / (hem + 0.03))
@@ -152,7 +155,7 @@ class LizBody:
         b.add('coatHem', rod(grid[-1], 0.0085 * H, 6, flat=(outward((0, 0)), 0.8)), mat_dk, region='body', subdiv=0, weight_fn=self.WC)
         # as MANGAS com o ombro numa peça só (barro), com as dobras no cotovelo
         self.sleeves = []
-        for side in ('L', 'R'):
+        for side in ('L', 'R') if mangas else ():
             sx = 1 if side == 'L' else -1
             s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
             C = Clay(0.03)

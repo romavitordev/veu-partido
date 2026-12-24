@@ -26,10 +26,12 @@
 //    do favor do Doutor (as ervas), MANTEIGA NA MANTEIGA (a do Ajudante) depois do favor do Ferreiro (a forja) e
 //    SANDUÍCHE NO SANDUÍCHE depois do favor do próprio Taverneiro: o fogão está apagando, tragam LENHA (os feixes pelo
 //    vilarejo, 3/3/4/5/5 por dificuldade). PROPOSTA: o par prato–favor e a lenha não são do cânone;
-//  - a Fazendeira e a Jennifer seguem na Fazenda (pve/fazenda.js), com uma fala de dia.
+//  - a Fazendeira e a Jennifer seguem na Fazenda (pve/fazenda.js); com a vaca salva, ela pede as PLANTAS das hortas (pve/hortas.js).
 // As posições vêm das fachadas reais (pve/santoBercoVillage.js, conferidas contra as superfícies do mapa).
 // PROPOSTA: as falas (pve/scenes.js, textos em src/i18n/locales) e a cura uma vez por visita.
 import * as THREE from 'three';
+import { placeAt } from './casas.js';
+import { Hortas } from './hortas.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
@@ -201,7 +203,6 @@ export class VilaAct {
     this.w.scene.add(this.group);
     const P = resolveSantoBercoVillagePoints().points;
     const at = (p) => new THREE.Vector3(p.x, this.groundAt(p.x, p.z), p.z);
-    this.place = 'vila'; // 'vila' | 'ferraria' (o interior; Dungeon.enterPlace troca o cenário)
     const flat = (p) => new THREE.Vector3(p.x, 0, p.z);
     const FE = INTERIORS.ferraria;
     const TV = INTERIORS.taverna;
@@ -248,7 +249,9 @@ export class VilaAct {
     }
     this.buildHerbs();
     this.buildWood();
-    this.setPlace('vila');
+    this.hortas = new Hortas(this); // as plantas da Fazendeira
+    // os pratos já pegos (ou o balcão de luto) não voltam para o balcão
+    for (const k of this.closed ? Object.keys(TAVERNA_FOOD) : this.food) d.casas?.takeDish(k);
   }
 
   // o favor de cada prato está feito?
@@ -304,7 +307,7 @@ export class VilaAct {
   }
 
   updateWood() {
-    const on = this.lenhaOn && !this.lenhaDone && this.place === 'vila';
+    const on = this.lenhaOn && !this.lenhaDone;
     for (const h of this.wood) {
       h.g.visible = on && !h.taken;
       if (!h.g.visible) continue;
@@ -372,7 +375,7 @@ export class VilaAct {
   }
 
   updateHerbs() {
-    const on = this.ervasOn && !this.ervasDone && this.place === 'vila';
+    const on = this.ervasOn && !this.ervasDone;
     for (const h of this.herbs) {
       h.g.visible = on && !h.taken;
       if (!h.g.visible) continue;
@@ -412,10 +415,18 @@ export class VilaAct {
   openForge(who = 0) {
     const d = this.d;
     const srcOf = (q) => { const k = d.input?.players?.[d.players.indexOf(q)]?.source; return k === 'gamepad' || k === 'touch' ? k : 'keyboard'; };
-    if (!d.pveHud || d.choosing || this.forja) return;
-    d.choosing = true;
-    this.hideMarks(); // a placa "Trabalhar na forja" e o "!" não ficam atrás da tela
-    for (const v of d.views || []) v.prompt?.hide();
+    if (!d.pveHud || d.choosing || this.forja || d.pveHud.side) return;
+    // OS DOIS na Ferraria: a tarefa é dos dois (cada botão é de um). Só um lá dentro: ele trabalha sozinho e o mundo do outro
+    // não para (dono, 2026-12-23: "caso os dois estejam na ferraria, conta como multiplayer"); o prêmio vale para todos
+    const here = d.players.filter((q) => q.state !== 'ko' && placeAt(q.pos.x, q.pos.z) === 'ferraria');
+    const live = d.players.length > 1 && here.length < 2;
+    const V = d.views[who];
+    if (live) V.busy = (dt, inp) => d.pveHud.updateForge({ players: { [who]: inp } }, d.audio, dt);
+    else {
+      d.choosing = true;
+      this.hideMarks(); // a placa "Trabalhar na forja" e o "!" não ficam atrás da tela
+    }
+    for (const v of live ? [V] : d.views || []) v.prompt?.hide();
     d.pveHud.openForge({
       title: tv('A FERRARIA'),
       speaker: tv('O Ferreiro'),
@@ -426,11 +437,14 @@ export class VilaAct {
       who: d.players[who] ? who : 0, // sozinho (o outro caído), quem apertou toca a forja
       source: srcOf(d.players[who] || d.player),
       // COOP (local ou em rede): os dois na forja, cada botão é de um (pve/forja.js ForgeRules)
-      players: d.players.filter((q) => q.state !== 'ko').length > 1 ? 2 : 1,
+      players: here.length > 1 ? 2 : 1,
+      live, // sem parar o mundo: na metade dele (tela dividida) ou só na tela dele (rede)
+      half: live && !d.net ? who : null,
+      away: live && !!d.net && d.local !== who,
       sources: d.players.map(srcOf),
       net: !!d.net,
       onDone: (res) => {
-        d.choosing = false;
+        if (live) V.busy = null; else d.choosing = false;
         if (res !== 'win') return;
         this.forja = true;
         if (d.run) { d.run.santoBercoForja = true; if (d.onCheckpoint) d.onCheckpoint(); }
@@ -527,6 +541,7 @@ export class VilaAct {
       if (this.ervasOn) this.herbTask();
       if (this.progress.talked.includes('ferreiro') && !this.forja) this.forgeTask();
       if (this.lenhaOn) this.woodTask();
+      this.hortas.task();
       T.setMain('sb_vila_ferreiro', TEXT.ferreiro);
       T.add({ id: 'sb_vila_doutor', text: tv('Veja o que o Doutor precisa'), kind: 'optional' });
       if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Veja o que o Taverneiro tem a oferecer'), kind: 'optional' });
@@ -563,7 +578,6 @@ export class VilaAct {
 
   // quem dá para chamar agora (o Minerador só depois do Ferreiro: é ele quem manda procurar)
   available(n) {
-    if (n.place !== this.place) return false;
     if (n.id === 'forja') return this.forgeAsked && !this.forja;
     if (n.id === 'minerador') return this.progress.talked.includes('ferreiro');
     return true;
@@ -574,7 +588,7 @@ export class VilaAct {
   // o verbo da placa de interagir
   verb(n) {
     if (n.passage === 'enter') return `Entrar n${n.name.slice(0, 1)} ${n.name.slice(2)}`;
-    if (n.passage === 'exit') return this.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
+    if (n.passage === 'exit') return n.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
     if (n.look) return tv(`Olhar ${n.name}`);
     if (n.id === 'taverneiro') return 'Falar com o Taverneiro';
     if (n.id === 'forja') return tv('Trabalhar na forja');
@@ -584,8 +598,8 @@ export class VilaAct {
 
   // a ação no lugar da conversa (null = abre a cena): as passagens (porta da Ferraria, saída, caverna)
   action(n) {
-    if (n.passage === 'enter') return () => this.d.enterPlace(n.to);
-    if (n.passage === 'exit') return () => this.d.leavePlace();
+    if (n.passage === 'enter') return (who) => this.d.enterPlace(n.to, who);
+    if (n.passage === 'exit') return (who) => this.d.leavePlace(n.place, who);
     if (n.id === 'taverneiro' && !this.closed) return (who) => this.openTavern(who);
     if (n.id === 'forja') return (who) => this.openForge(who);
     if (n.id === 'minerador' && this.progress.talked.includes('minerador')) return () => this.depart();
@@ -638,8 +652,7 @@ export class VilaAct {
     this.food.add(k);
     const run = this.d.run;
     if (run) { run.santoBercoFood = [...this.food]; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
-    const A = this.w.arena;
-    if (A && A.takeDish) A.takeDish(k);
+    this.d.casas?.takeDish(k);
     if (this.d.audio) this.d.audio.play('pickup');
     if (this.food.size === Object.keys(TAVERNA_FOOD).length && this.tasks) this.tasks.complete('sb_vila_comida');
     return true;
@@ -737,27 +750,24 @@ export class VilaAct {
   }
 
   // para onde a seta amarela aponta: quem a história quer agora
-  target() {
+  target(p = this.d.player) {
     const t = this.progress.talked;
+    const place = placeAt(p.pos.x, p.pos.z);
     let id;
-    if (this.place === 'ferraria') id = t.includes('ferreiro') ? 'ferraria_saida' : 'ferreiro';
-    else if (this.place === 'taverna') id = t.includes('ferreiro') ? 'minerador' : 'taverna_saida';
+    if (place === 'ferraria') id = t.includes('ferreiro') ? 'ferraria_saida' : 'ferreiro';
+    else if (place === 'taverna') id = t.includes('ferreiro') ? 'minerador' : 'taverna_saida';
     else id = !t.includes('ferreiro') ? 'ferraria_porta' : 'taverna_porta';
     const n = this.people.find((q) => q.id === id);
     return n ? n.pos : null;
   }
 
-  // o grupo entrou ou saiu de um interior (Dungeon.enterPlace/leavePlace)
-  setPlace(place) {
-    this.place = place;
-    // o AVISO da Taverna (dono, 2026-12-13: "deixe um aviso que a pessoa pode comprar as coisas da taverna")
-    if (place === 'taverna' && !this.closed && this.food.size < Object.keys(TAVERNA_FOOD).length && this.d.pveHud) {
-      this.d.pveHud.hint(tv('Fale com o Taverneiro no balcão: ele serve pratos que ajudam contra os perigos das Minas'));
-      this.d.hintT = 7;
-    }
-    for (const n of this.people) if (n.rig) n.rig.root.visible = n.place === place;
-    // de luto, o balcão fica sem os pratos
-    if (place === 'taverna' && this.closed && this.w.arena?.takeDish) for (const k of Object.keys(TAVERNA_FOOD)) this.w.arena.takeDish(k);
+  // alguém entrou numa casa (Dungeon.enterPlace): o AVISO da Taverna (dono, 2026-12-13: "deixe um aviso que a pessoa pode
+  // comprar as coisas da taverna"), só na tela de quem entrou
+  arrived(place, i) {
+    const d = this.d;
+    if (place !== 'taverna' || this.closed || this.food.size >= Object.keys(TAVERNA_FOOD).length || (d.net && d.local !== i)) return;
+    d.pveHud?.hint(tv('Fale com o Taverneiro no balcão: ele serve pratos que ajudam contra os perigos das Minas'));
+    d.hintT = 7;
   }
 
   depart() {
@@ -772,6 +782,7 @@ export class VilaAct {
     this.t += dt;
     this.updateHerbs();
     this.updateWood();
+    this.hortas.update(dt, this.t);
     const talking = !!this.d.dialogue;
     const main = this.target();
     for (const n of this.people) {
@@ -801,6 +812,7 @@ export class VilaAct {
   hideMarks() { for (const n of this.people) n.mark.visible = false; }
 
   dispose() {
+    this.hortas.dispose();
     for (const n of this.people) {
       if (n.rig && !n.placeholder) { try { disposeClonedRig(n.rig.root); } catch { /* já liberado */ } }
       n.mark.material.map.dispose();

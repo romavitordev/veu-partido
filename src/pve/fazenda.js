@@ -163,6 +163,7 @@ export class FarmAct {
   // (com a Jennifer morta, as falas de sempre viram as do LUTO: antes ela dizia "a Pequenina tá viva" com a vaca no chão)
   talkScene() {
     if (this.say) return this.say.scene;
+    if (this.day && this.remind) return this.remind; // as plantas que faltam (pve/hortas.js)
     return (this.day ? 'santo_berco_vila_fazendeira' : 'santo_berco_fazendeira') + (this.cow.alive ? '' : '_luto');
   }
 
@@ -176,6 +177,7 @@ export class FarmAct {
   // a conversa acabou
   onTalked(scene, _who) {
     if (this.day && this.d.vila) this.d.vila.explore('fazendeira'); // Explorar Santo Berço (pve/vila.js EXPLORE)
+    if (/_fazendeira_(pede|plantas)$/.test(scene) && this.d.vila) { this.say = null; this.d.vila.hortas.onTalked(scene); return; }
     if (!this.say || this.say.scene !== scene) return;
     const main = this.say.main;
     this.say = null;

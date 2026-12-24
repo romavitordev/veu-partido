@@ -462,7 +462,7 @@ export class PveHud {
   // dentro de um anel que esvazia com o tempo e a fala dele. O mundo fica parado (Dungeon.choosing)
   // players: 2 no coop (cada botão é de um, com a cor e o P1/P2 dele); sources: o aparelho de cada um (a tecla certa);
   // net: no coop em rede o Esc não fecha (a tecla não viaja na sincronia)
-  openForge({ title = 'A Ferraria', speaker = 'O Ferreiro', portrait = '', intro = '', win = '', lose = '', again = '', source, sources = null, players = 1, net = false, who = 0, onDone } = {}) {
+  openForge({ title = 'A Ferraria', speaker = 'O Ferreiro', portrait = '', intro = '', win = '', lose = '', again = '', source, sources = null, players = 1, net = false, who = 0, live = false, half = null, away = false, onDone } = {}) {
     let box = this.q('.pv-forge');
     if (!box) {
       box = document.createElement('div');
@@ -476,15 +476,18 @@ export class PveHud {
     img.hidden = !portrait;
     if (portrait) img.src = portrait;
     box.querySelector('.pv-tv-face').hidden = !!portrait;
-    this.choice = { forge: true, choices: [0], index: 0, who, onDone, rules: new ForgeRules(Math.random, players), count: FORJA.intro, wait: 0, say: intro, texts: { win, lose, again }, source, sources: sources || [source, source], net, end: 0, flash: '' };
-    box.hidden = false;
+    this[live ? 'side' : 'choice'] = { forge: true, away, choices: [0], index: 0, who, onDone, rules: new ForgeRules(Math.random, players), count: FORJA.intro, wait: 0, say: intro, texts: { win, lose, again }, source, sources: sources || [source, source], net, end: 0, flash: '' };
+    box.classList.toggle('half0', half === 0);
+    box.classList.toggle('half1', half === 1);
+    box.hidden = away;
     this.renderForge();
   }
 
+  // side: a forja de um jogador só, com o mundo andando (vila.js openForge)
   renderForge() {
-    const c = this.choice;
+    const c = this.side || this.choice;
     const box = this.q('.pv-forge');
-    if (!c || !c.forge || !box) return;
+    if (!c || !c.forge || !box || c.away) return;
     const R = c.rules;
     const key = box.querySelector('.pv-fg-key');
     const counting = c.count > 0;
@@ -511,12 +514,13 @@ export class PveHud {
 
   // dt: o passo da simulação (não o relógio da tela: no coop em rede os dois computadores contam igual)
   updateForge(input, audio, dt = 1 / 60) {
-    const c = this.choice;
+    const c = this.side || this.choice;
+    if (c.away) audio = { play() {} };
     dt = Math.min(0.1, dt);
     const p = input.players[c.rules.players > 1 ? c.rules.who : c.who || 0] || {};
     if (c.end) { // o resultado na tela um instante, e fecha
       if ((c.end -= dt) <= 0) this.closeForge();
-      return !!this.choice;
+      return !!(this.side || this.choice);
     }
     if (c.count > 0) { // a contagem 3-2-1: os botões apertados agora não contam
       const before = Math.ceil(c.count);
@@ -543,9 +547,9 @@ export class PveHud {
   }
 
   closeForge() {
-    const c = this.choice;
+    const c = this.side || this.choice;
     if (!c || !c.forge) return;
-    this.choice = null;
+    if (this.side) this.side = null; else this.choice = null;
     const box = this.q('.pv-forge');
     if (box) box.hidden = true;
     if (c.onDone) c.onDone(c.rules.result || 'quit');
@@ -624,6 +628,18 @@ export class PveHud {
     }
     this.q('.pv-choose').hidden = true;
     c.onPick(c.choices[c.index].id);
+  }
+
+  // só a tela de um (a porta de uma casa da vila): a metade dele na tela dividida, nada na tela do outro em rede
+  fadeOne(i, on, time = 0.4) {
+    const d = this.dungeon;
+    if (d.net && d.local !== i) return;
+    if (d.net || !d.coop) { this.fade(on, time); return; }
+    const k = `half${i}`;
+    let f = this.q(`.pv-fade.${k}`);
+    if (!f) { f = document.createElement('div'); f.className = `pv-fade ${k}`; this.el.appendChild(f); f.offsetWidth; } // offsetWidth: sem isto a 1ª transição não anima
+    f.style.transition = `opacity ${time}s`;
+    f.classList.toggle('on', on);
   }
 
   fade(on, time = 0.6) {

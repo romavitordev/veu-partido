@@ -1687,9 +1687,6 @@ body.touch-capable #options { padding-left: 64px; padding-right: 64px; }
 #hud.pve:not(.pve-coop) .panel.p2 .bar.health .fill, #hud.pve:not(.pve-coop) .panel.p2 .bar.health .trail { left: 0; right: auto; }
 #hud.pve:not(.pve-coop) .panel.p2 .msg { text-align: center; }
 #hud.pve.pve-noboss .panel.p2 { display: none; }
-#hud.pve.pve-minor:not(.pve-coop) .panel.p2 { width: min(34vw, 380px); }
-#hud.pve.pve-minor:not(.pve-coop) .panel.p2 .name { font-size: 11px; }
-#hud.pve.pve-minor:not(.pve-coop) .panel.p2 .bar.health { height: 5px; }
 /* HUD do OUTRO LADO — minimalista (pedido do dono, 2026-11-06): Inter, texto claro sem contorno pesado, painéis de
    vidro escuro com borda fina, o dourado só como acento */
 #pvehud { --pv-ink: #ecebe6; --pv-mute: #9a978f; --pv-acc: #f2c230; --pv-glass: rgba(10,10,12,.66); --pv-line: rgba(255,255,255,.09);
@@ -1791,6 +1788,8 @@ body.touch-ui #pvehud .pv-lock kbd { display: none; }
 #pvehud .pv-hint.on { opacity: 1; }
 #pvehud .pv-fade { position: absolute; inset: 0; background: #000; opacity: 0; }
 #pvehud .pv-fade.on { opacity: 1; }
+#pvehud .pv-fade.half0 { right: 50%; }
+#pvehud .pv-fade.half1 { left: 50%; }
 /* o nome do golpe de uma criatura: pequeno, no canto inferior direito */
 #pvehud .pv-move { position: absolute; right: 18px; bottom: 18px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--pv-mute); text-shadow: 0 1px 4px rgba(0,0,0,.9); opacity: 0; }
 #pvehud .pv-move::before { content: ''; display: inline-block; width: 14px; height: 1px; margin: 0 8px 3px 0; background: currentColor; vertical-align: middle; }
@@ -2937,6 +2936,8 @@ body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
    quadro-negro de cardápio, a giz, à direita */
 #pvehud .pv-tavern { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; justify-content: center; padding: 12px; background: radial-gradient(ellipse at 40% 55%, rgba(60,32,10,.5), rgba(0,0,0,.82)); pointer-events: auto; }
 #pvehud .pv-tavern[hidden] { display: none; }
+#pvehud .pv-forge.half0 { right: 50%; }
+#pvehud .pv-forge.half1 { left: 50%; }
 #pvehud .pv-tv { width: min(820px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 18px; align-items: start; color: #f3e6d0; animation: pvPop .22s ease-out; }
 #pvehud .pv-tv-who { margin: 0; display: flex; flex-direction: column; align-items: stretch; }
 #pvehud .pv-tv-frame { position: relative; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 6px; background: radial-gradient(ellipse at 50% 30%, #f0b866 0, #a8602a 45%, #3a1e0c 100%); border: 7px solid #5a3519; box-shadow: inset 0 0 0 2px #2a170a, inset 0 0 40px rgba(0,0,0,.55), 0 18px 40px rgba(0,0,0,.6); }

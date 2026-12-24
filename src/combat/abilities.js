@@ -106,6 +106,7 @@ import { CARNICAL_TYPES } from './carnicalPowers.js';
 import { SANTO_BERCO_TYPES } from './santoBercoPowers.js';
 import { CALISTO_TYPES } from './calistoPowers.js';
 import { CINCO_TYPES, linkCinco } from './cincoPowers.js';
+import { KENAN_TYPES } from './kenanPowers.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
@@ -1395,21 +1396,23 @@ Object.assign(ABILITY_TYPES, {
       f.anim.play(a.anim || 'point', { restart: true, duration: a.windup + a.recovery });
       world.audio.play('drain', { volume: 0.7 });
       if (a.shout) f.notify(a.shout, true); // a fala antes do toque (ex.: "Você é um morto que caminha." do Marban)
+      const frozen = !!(a.onFrozen && opp && opp.state === 'stun' && distXZ(f.pos, opp.pos) < a.onFrozen.reach);
       const hand = () => f.rig.sockets.handR.getWorldPosition(new THREE.Vector3());
       const aura = world.fx.emitter({ rate: 40, follow: hand, particle: { color: 0x2a2632, kind: 'smoke', speed: 0.4, spread: 0.2, life: 0.5, size: 0.25 } });
       tl.each((t) => {
-        // passo curto à frente durante a investida
-        if (t > a.windup - 0.12 && t < a.windup + 0.06 && opp && distXZ(f.pos, opp.pos) > 1.1) {
+        // passo curto à frente durante a investida; a.onFrozen (Estrangeiro): o alvo paralisado não foge, ele vai até lá
+        const far = frozen ? 0.3 : 0.12;
+        if (t > a.windup - far && t < a.windup + 0.06 && opp && distXZ(f.pos, opp.pos) > 1.1) {
           const F = forwardFromYaw(f.yaw);
-          f.vel.x = F.x * 6;
-          f.vel.z = F.z * 6;
+          f.vel.x = F.x * (frozen ? 14 : 6);
+          f.vel.z = F.z * (frozen ? 14 : 6);
         } else { f.vel.x = 0; f.vel.z = 0; }
       });
       tl.add(a.windup, () => {
         aura.stop();
         if (!opp || opp.state === 'ko' || opp.isInvulnerable()) return;
         if (distXZ(f.pos, opp.pos) - opp.radius > a.range) { f.notify('ERROU', true); return; }
-        const res = applyHit(world, f, opp, { damage: a.damage, kind: 'ability', element: a.element || 'morte', unblockable: true, knockback: 1.5, hitstun: 0.4, sound: 'drain', color: 0x8a8090, scale: 1.2 });
+        const res = applyHit(world, f, opp, { damage: Math.round(a.damage * (frozen ? a.onFrozen.mult : 1)), kind: 'ability', element: a.element || 'morte', unblockable: true, knockback: 1.5, hitstun: 0.4, sound: 'drain', color: 0x8a8090, scale: 1.2 });
         if (typeof res !== 'number' || opp.state === 'ko') return;
         world.fx.burst(opp.chestPos(), { count: 30, color: 0x8a8090, kind: 'smoke', speed: 1.5, up: 0.6, life: 1, size: 0.5 });
         const old = opp.findBuff('aging');
@@ -5324,6 +5327,7 @@ Object.assign(ABILITY_TYPES, BALU_TYPES); // o Balu: a Fala Imponente vira zona 
 Object.assign(ABILITY_TYPES, CELESTINE_TYPES); // a Celestine: o Código troca os botões (combat/celestinePowers.js)
 Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio (combat/jouiPowers.js)
 Object.assign(ABILITY_TYPES, SANTO_BERCO_TYPES); // Thiago, Minerador, Porteiro e Succ (combat/santoBercoPowers.js)
+Object.assign(ABILITY_TYPES, KENAN_TYPES); // o Kenan: cargas, detonador e Recuo Minado (combat/kenanPowers.js)
 Object.assign(ABILITY_TYPES, CARNICAL_TYPES); // o Carniçal: o bote que gruda e morde (combat/carnicalPowers.js)
 Object.assign(ABILITY_TYPES, CALISTO_TYPES); // o Calisto de Enigma do Medo: o ritual Explosão (combat/calistoPowers.js)
 Object.assign(ABILITY_TYPES, AGHATA_TYPES); // a Aghata: a Leitura de Rituais copia o ritual do adversário (combat/aghataPowers.js)

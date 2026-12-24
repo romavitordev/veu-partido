@@ -6,6 +6,7 @@ import { VICTORY_MOSTO } from './victoryMosto.js';
 import { VICTORY_SACRIFICES } from './victorySacrifices.js';
 import { VICTORY_SANTO_BERCO } from './victorySantoBerco.js';
 import { VICTORY_LIZ } from './victoryLiz.js';
+import { VICTORY_KENAN } from './victoryKenan.js';
 import { VICTORY_SUCC } from './victorySucc.js';
 import { VICTORY_DOUTOR } from './victoryDoutor.js';
 import { VOICES, TEAM_REF } from './introVoices.js';
@@ -66,6 +67,7 @@ export const CHARACTER_NAMES = {
   quibungo: 'Quibungo',
   thiago: 'Thiago',
   liz: 'Liz',
+  kenan_thomas: 'Kenan',
   minerador: 'Minerador',
   porteiro: 'Porteiro',
   doutor: 'Doutor',
@@ -107,7 +109,7 @@ export const CHARACTER_NAMES = {
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { liz_iniciacao: 'liz', liz_desconjuracao: 'liz', caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
+export const BASE_CHARACTER = { kenan_velho: 'kenan_thomas', liz_iniciacao: 'liz', liz_desconjuracao: 'liz', caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -4686,7 +4688,7 @@ for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
-for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
+for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
 for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
@@ -5303,6 +5305,7 @@ for (const [w, m] of Object.entries(VICTORY_OUTRO_CHEFES)) VICTORY_LINES[w] = { 
 export const VICTORY_FALLBACKS = {
   thiago: 'Todo mundo inteiro? Então valeu a pena.',
   liz: 'Caso encerrado. Agora deixa eu ver esse corte.',
+  kenan_thomas: 'Caiu onde eu disse que ia cair.',
   minerador: 'Eu avisei que a piada era boa! Hahaha!',
   porteiro: 'Vai embora antes do sino. É sério.',
   doutor: 'Pronto. Posso voltar a dormir?',

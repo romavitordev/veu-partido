@@ -1,6 +1,7 @@
 import { distXZ } from '../core/util.js';
 import { COMBAT } from '../config/combat.js';
 import { inBounds, blocksPointGeneric } from '../combat/positioning.js';
+import { kenanCpuPrior } from '../combat/kenanPowers.js';
 import { Episode, stateKey, choose, observePlayer, observePlayerMove, playerMoveRate, playerTendency, saveLearned, noteGame } from './learner.js';
 
 // Adversário controlado pelo computador. Gera o mesmo tipo de entrada que um jogador
@@ -180,6 +181,7 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   // ATOR ⇄ ANIQUILADOR (Arnaldo): de perto vira Aniquilador; de longe volta a Ator (para a finta)
   if (a.type === 'arnStance') return f.findBuff('annihilator') ? (distance > 6 ? 0.5 : 0) : (distance < 3 ? 0.7 : 0);
   if (a.type === 'flankStep' && distance > 5) return 0; // Estrategista: o passo até o flanco é curto
+  if (a.type === 'demoCharge' || a.type === 'demoDetonate' || a.type === 'demoRetreat') return kenanCpuPrior(a, f, { distance, threat }); // o Kenan: as cargas
   if (a.type === 'scannerMine' && distance > 6) return 0.2; // a mina vale onde o adversário vai pisar
   if (a.type === 'suppressFire' && (distance < 3 || distance > 15)) return 0; // Supressão: meia distância
   // POSTURA DE CONTRA como habilidade (Bran, Fergus, o iai do Joui): só com o golpe vindo e o adversário perto
