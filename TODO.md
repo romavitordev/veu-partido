@@ -42,22 +42,23 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ### Parte D — Santo Berço para explorar: Torre, Hotel, Carente e finais
 
-> A Torre saiu na v7.18.5; o dono parou aqui em 2026-12-24. Retomar por: finais do Deus da Morte → cena do Kenan → Hotel → Carente chefe → Carente jogável.
+> Entregue: a Torre na v7.18.5, o resto na v7.19.0.
 > Testes prontos: `src/dev/parteD.js` (`torre()`) e `tower` em `src/dev/coop.js`. O Hotel segue o mesmo molde de `src/pve/torreSino.js`.
 
-- [ ] **Vozes da Torre** (adiadas pelo dono em 2026-12-24): rodar `node tools/voices.mjs` (16 falas) e apagar a lista `LATER` de `tests/voices.test.js`.
+- [x] (v7.19.0) **Vozes da Torre** (adiadas pelo dono em 2026-12-24): rodar `node tools/voices.mjs` (16 falas) e apagar a lista `LATER` de `tests/voices.test.js`.
 - [x] (v7.18.5) **A Torre** (missão secundária, sem recompensa, vale conquista): achar as pistas e contar ao Ferreiro. ✅ ep. 12: o sino da manhã não toca, a porta está
       aberta, há panos com sangue e restos de cristal verde embaixo da cama do Porteiro, e lá em cima papéis com a espiral.
-- [ ] **O Hotel**: ajudar o Hoteleiro a arrumar quartos (ele dá espólios), dormir, acordar no meio da noite com **o Carente** batendo e chamando pela mãe.
+- [x] (v7.19.0) **O Hotel**: ajudar o Hoteleiro a arrumar quartos (ele dá espólios), dormir, acordar no meio da noite com **o Carente** batendo e chamando pela mãe.
       Abrir é opcional e a lista de tarefas quase não conta nada. ✅ As regras do hotel: um por quarto; não sair se ouvir música; nem se ouvir um aspirador de pó (o Succ);
       não abrir para a criança que pergunta se você é a mamãe dela. ✅ Quartos 101–106 e 201–206, o salão com os quatro quadros dos hoteleiros, a varanda.
       Precisa: interior do hotel no Blender, modelo do Hoteleiro (✅ cabelo e barbicha brancos, camisa verde, bolsinhas).
-- [ ] **O Carente** (chefe opcional, muito forte, varia por dificuldade; espólios se vencer). ✅ O menino sem rosto, de camiseta azul com três ursinhos, que não sabe abrir
+- [x] (v7.19.0) **O Carente** (chefe opcional, muito forte, varia por dificuldade; espólios se vencer). ✅ O menino sem rosto, de camiseta azul com três ursinhos, que não sabe abrir
       portas; por dentro, um inseto de carne de 3 m, oito braços, ferrão, quatro olhos vermelhos e dois tentáculos. ✅ Golpes: garras em volta, sugada do ferrão, rasteira
       de tentáculo, o abraço que paralisa, a forma de criança para fugir, e se regenera abaixo de metade da vida (Energia corta a regeneração e o abraço).
-- [ ] **O Carente no modo de luta**, equipe Outro Lado. (futuro) Uma fase só dele, na versão mais forte.
-- [ ] **Cena quando o Kenan conta sobre o Miguel e a Mariana** (Caverna Central): flashback com os modelos que já existem.
-- [ ] **Finais do Deus da Morte**: no sacrifício o marcado SEMPRE morre e só os outros vão embora (conferir solo, com Thiago, coop na mesma tela e online). Solo: a mensagem
+- [x] (v7.19.0) **O Carente no modo de luta**, equipe Outro Lado.
+- [ ] (futuro) **Uma fase só do Carente**, na versão mais forte.
+- [x] (v7.19.0) **Cena quando o Kenan conta sobre o Miguel e a Mariana** (`pve/cavernaCenas.js`), com o Miguel de antes de Santo Berço no modelo próprio.
+- [x] (v7.19.0) **Finais do Deus da Morte**: no sacrifício o marcado SEMPRE morre e só os outros vão embora (conferir solo, com Thiago, coop na mesma tela e online). Solo: a mensagem
       de que ele **libertou as pessoas de Santo Berço**; elas morrem, a cena final mostra a vila em chamas e o parasita derrotado… com um último detalhe em dúvida.
 
 ### Parte E — Personagens
@@ -92,8 +93,9 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
       (`DEUS.bomb`). Testes: `src/dev/coop.js` `cave` com `end: 'saida' | 'sacrificio' | 'bomba'`; fotos em `src/dev/deusMorte.js`.
 - [x] (v7.16.0) **Kenan no modo de luta**: `kenan_thomas` (jovem, a arte da Equipe Kelvin) e a skin `kenan_velho` (o da cela); cargas e detonador em
       `src/combat/kenanPowers.js`, especial `demolicaoControlada`. Pistola, elemento, nomes e números são PROPOSTA.
-- [ ] **O resto da Equipe Kelvin no modo de luta**: Miguel jovem e os outros (a Mariana já entrou na v7.17.0). Antes: ler a wiki de cada um e ver 3–4 artes oficiais.
-      Com três deles, criar a ligação de equipe (`teamLinks.js`).
+- [x] (v7.19.0) **Miguel Cariad no modo de luta** (`miguel`, personagem separado do Ferreiro): fecha a Equipe Kelvin com a Mariana e o Kenan (`equipe_kelvin` em
+      `teamLinks.js`). Elemento, nomes dos golpes, DISTRAÍDO e números são PROPOSTA.
+- [ ] **Coreografia própria do especial em equipe da Equipe Kelvin** (hoje usa a cena padrão).
 - [ ] **Jogar O Segredo na Floresta com o Kenan**: o companheiro Kenan da Caverna continua aparecendo (ficam dois). O Thiago já tem essa regra (`thiagoPlays`).
 - [x] (v7.17.0) **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
 - [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (fase futura). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
@@ -533,6 +535,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ªs versões da v7.19.0, a polir**: Miguel (`char_miguel.py`), Hoteleiro (`char_hoteleiro.py`), Carente e a criança (`char_carente.py`, `char_carente_menino.py`).
 - [ ] **1ª versão da v7.18.0, a polir**: Luzidio (`npc_luzidio.py`), já refinado uma vez no Blender.
 - [ ] **1ªs versões da v7.17.0, a polir**: Mariana (`char_mariana.py`), Arthur, Joui e Cesar de O Segredo na Floresta (`char_arthur_osnf.py`, `char_joui_osnf.py`,
   `char_cesar_osnf.py`).

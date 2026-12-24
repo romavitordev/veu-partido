@@ -119,6 +119,8 @@ export const BALANCE = {
   arthur_osnf: { dealt: 1.14, taken: 0.91 }, // novo (v7.17): 23% sem ajuste → 38% (52 lutas cada)
   joui_osnf: { dealt: 1.12, taken: 0.92 }, // novo (v7.17): 24% sem ajuste → 52% (52 lutas)
   cesar_osnf: { dealt: 1.09, taken: 0.94 }, // novo (v7.17): 29% sem ajuste → 50% (52 lutas cada)
+  miguel: { dealt: 1.15, taken: 0.9 }, // novo (v7.19): 9% sem ajuste (22 lutas); 68% com 1.2/0.86 (116); 62% assim (116)
+  carente: { dealt: 1.17, taken: 0.88 }, // novo (v7.19): 5% sem ajuste (37 lutas) → 44% (118 lutas)
   kenan_thomas: { dealt: 1.2, taken: 0.86 }, // novo (v7.16): 8% sem ajuste (60 lutas) → 56% (62 lutas)
   // SANTO BERÇO (2026-12-18): 1ª medição sem ajuste (40 lutas cada) e a CPU sem saber usar os poderes novos
   minerador: { dealt: 1.12, taken: 0.92 }, // 29% → 41%

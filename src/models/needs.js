@@ -7,8 +7,9 @@ import { MODEL_IDS } from './index.js';
 
 // invocações cujo modelo está escrito na habilidade (combat/abilities.js, npcs.js), pelo `type` dela
 export const BY_TYPE = { summonMasks: ['seita'], summonDoppels: ['doppel'], summonMananciais: ['manancial'] };
-// aliados que entram na cena do especial (combat/specials/propriosVigilia.js), por lutador
-export const BY_CHAR = { mael: ['bran'], aed: ['cathal', 'tadg'] };
+// aliados que entram na cena do especial (combat/specials/propriosVigilia.js, florestaSpecials.js) e outros corpos do mesmo
+// lutador (a forma infantil do Carente), por lutador
+export const BY_CHAR = { mael: ['bran'], aed: ['cathal', 'tadg'], miguel: ['mariana', 'kenan_jovem'], carente: ['carente_menino'] };
 
 export function modelsFor(defs) {
   const ids = new Set();

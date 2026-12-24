@@ -76,3 +76,13 @@ export async function runBalance({ fights = 4, maxTime = 150, ids = ROSTER.map((
   window.__balance = { table, matrix, moves };
   return { table, matrix, moves };
 }
+
+// UM PERSONAGEM NOVO contra parte do elenco, dividido por abas (parte p de n), com o save bloqueado. O placar curto sai em
+// window.__placar. No servidor sem recarga (tools/dev-fixo.mjs): (await import('/src/dev/balance.js')).foco('miguel', 0, 4)
+export async function foco(id, p = 0, n = 1, { step = 2, arena = 'sertao_dia' } = {}) {
+  (await import('./parteD.js')).lockSave();
+  while (!window.__game?.isBooted?.()) await new Promise((r) => setTimeout(r, 300));
+  const foes = ROSTER.map((c) => c.id).filter((x) => x !== id).filter((_, i) => i % step === 0).filter((_, i) => i % n === p);
+  window.__placar = () => { const b = window.__balanceProgress, s = b?.stats[id]; return s && `${b.done}/${b.total} · ${s.wins} vitórias · causou ${s.dealt} · recebeu ${s.taken}`; };
+  return runBalance({ fights: 1, ids: [id, ...foes], focus: id, arena });
+}

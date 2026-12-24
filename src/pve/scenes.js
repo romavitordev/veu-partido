@@ -35,6 +35,9 @@ export const SPEAKERS = {
   diario: { name: 'npc.diario', color: '#c8b890' },
   kenan: { name: 'npc.kenan', color: '#a8b070' }, // a Caverna Central (pve/caverna.js): 36 anos numa cela; retrato do kenan.glb
   manancial: { name: 'npc.manancial', color: '#b8bcc4' }, // os outros presos das celas
+  hoteleiro: { name: 'npc.hoteleiro', color: '#ffc890' }, // o HOTEL (pve/hotel.js)
+  crianca: { name: 'npc.crianca', color: '#d8c8c0' }, // quem bate na porta, sem retrato: só a voz
+  carente: { name: 'npc.carente', color: '#ff4a3a' },
 };
 
 export const SCENES = [
@@ -301,6 +304,45 @@ export const SCENES = [
     { who: 'thiago', key: 'scene.santo_berco_vila_torre_ferreiro.3' },
     { who: 'ferreiro', key: 'scene.santo_berco_vila_torre_ferreiro.4' },
   ] },
+  // o HOTEL (pve/hotel.js): os quartos para arrumar, as quatro regras e o que ele diz na manhã seguinte
+  { id: 'santo_berco_vila_hoteleiro', dungeon: 'santo_berco', after: { kind: 'sb3', count: 85 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro.1' },
+    { who: 'player', key: 'scene.santo_berco_vila_hoteleiro.2' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro.3' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro.4' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_hoteleiro.5' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_lembra', dungeon: 'santo_berco', after: { kind: 'sb3', count: 86 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_lembra.1' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_paga', dungeon: 'santo_berco', after: { kind: 'sb3', count: 87 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_paga.1' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_paga.2' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_paga.3' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_paga.4' },
+    { who: 'player', key: 'scene.santo_berco_vila_hoteleiro_paga.5' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_cama', dungeon: 'santo_berco', after: { kind: 'sb3', count: 88 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_cama.1' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_manha', dungeon: 'santo_berco', after: { kind: 'sb3', count: 89 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_manha.1' },
+    { who: 'player', key: 'scene.santo_berco_vila_hoteleiro_manha.2' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_manha.3' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_venceu', dungeon: 'santo_berco', after: { kind: 'sb3', count: 90 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_venceu.1' },
+    { who: 'player', key: 'scene.santo_berco_vila_hoteleiro_venceu.2' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_venceu.3' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_perdeu', dungeon: 'santo_berco', after: { kind: 'sb3', count: 91 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_perdeu.1' },
+    { who: 'player', key: 'scene.santo_berco_vila_hoteleiro_perdeu.2' },
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_perdeu.3' },
+  ] },
+  { id: 'santo_berco_vila_hoteleiro_de_novo', dungeon: 'santo_berco', after: { kind: 'sb3', count: 92 }, lines: [
+    { who: 'hoteleiro', key: 'scene.santo_berco_vila_hoteleiro_de_novo.1' },
+  ] },
   { id: 'santo_berco_vila_olhar_estatuas', dungeon: 'santo_berco', after: { kind: 'sb3', count: 62 }, lines: [
     { who: 'player', key: 'scene.santo_berco_vila_olhar_estatuas.1' },
     { who: 'thiago', key: 'scene.santo_berco_vila_olhar_estatuas.2' },
@@ -415,7 +457,8 @@ export const SCENES = [
     { who: 'kenan', key: 'scene.santo_berco_cela_kenan.1' },
     { who: 'player', key: 'scene.santo_berco_cela_kenan.2' },
     { who: 'kenan', key: 'scene.santo_berco_cela_kenan.3' },
-    { who: 'kenan', key: 'scene.santo_berco_cela_kenan.4' },
+  ] }, // aqui entra a lembrança (pve/cavernaCenas.js) e a conversa continua
+  { id: 'santo_berco_cela_kenan_volta', dungeon: 'santo_berco', after: { kind: 'sb3', count: 84 }, lines: [
     { who: 'player', key: 'scene.santo_berco_cela_kenan.5' },
     { who: 'kenan', key: 'scene.santo_berco_cela_kenan.6' },
     { who: 'kenan', key: 'scene.santo_berco_cela_kenan.7' },

@@ -27,6 +27,9 @@ export const CAST = {
   thiago: { voice: ANTONIO, rate: '+4%', size: 0.98 },
   kenan: { voice: 'en-US-BrianMultilingualNeural', rate: '+2%', size: 0.93, fx: 'highpass=f=90,treble=g=2:f=3200' }, // velho, seco e irônico
   manancial: { voice: 'en-US-AndrewMultilingualNeural', rate: '-14%', size: 1.05, fx: 'tremolo=f=6:d=0.25,aecho=0.8:0.5:60:0.2' }, // assustado, longe daqui
+  hoteleiro: { voice: 'en-US-AndrewMultilingualNeural', rate: '-12%', size: 0.9, fx: 'lowpass=f=5200' }, // manso, devagar, sempre acordado
+  // a criança que bate na porta do Hotel: voz fina, baixinha, do outro lado da madeira
+  crianca: { voice: FRANCISCA, rate: '-10%', size: 1.24, fx: 'lowpass=f=3200,aecho=0.8:0.6:45:0.22' },
   // as FITAS não são IA: são as gravações ORIGINAIS da série (dono, 2026-12-22: "tinha elas na própria wiki"), em TAPES
   eva: { original: true },
   // o documento do Eric Jour, "ouvido" na cabeça de quem lê: baixo, abafado e com eco

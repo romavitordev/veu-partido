@@ -343,6 +343,10 @@ GRAB_SCENES.thiago = scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound:
 GRAB_SCENES.kenan_thomas = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('knee', 0.32), fx: { kind: 'punch', flip: true }, sound: 'heavyPunch' }, { anim: 'kick_front', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.kenan_velho = GRAB_SCENES.kenan_thomas;
 GRAB_SCENES.mariana = scene({ ...S('knee', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hook_l', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'throw_grab', fx: 'slam', sound: 'heavyPunch' });
+// O CARENTE: duas garradas de braços demais e o ferrão
+GRAB_SCENES.carente = scene({ ...S('db_claw_r'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('db_claw_l'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'db_rend', fx: 'crush', sound: 'clawHit' });
+// MIGUEL: gancho no fígado, cruzado e o uppercut — o boxe do Fritz
+GRAB_SCENES.miguel = scene({ ...S('body_blow', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('hook_l', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'uppercut', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.arthur_osnf = scene({ ...S('headbutt', 0.32), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('body_blow', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'heavy_punch', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.joui_osnf = scene({ ...S('knee', 0.28), fx: { kind: 'punch' }, sound: 'kick' }, { ...S('cross', 0.26), fx: { kind: 'punch' }, sound: 'punch' }, { anim: 'spin_kick', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.cesar_osnf = scene({ ...S('sway_elbow', 0.28), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('dual_l', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { anim: 'point', fx: 'pointBlank', sound: 'sniper' });

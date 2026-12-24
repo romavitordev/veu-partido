@@ -100,3 +100,9 @@ test('a Equipe E pede 3 membros e a Liz, o Thiago ou o Cristopher no meio', () =
   assert.equal(recommendNext(['liz']), 'thiago');
   assert.equal(recommendNext(['liz', 'thiago']), 'cristopher');
 });
+
+test('a Equipe Kelvin fecha com o Miguel, e o Ferreiro não conta como ele', () => {
+  assert.equal(getTeamLink(['mariana', 'kenan_thomas', 'miguel']).id, 'equipe_kelvin');
+  assert.notEqual(getTeamLink(['mariana', 'kenan_thomas', 'ferreiro'])?.id, 'equipe_kelvin');
+  assert.equal(recommendNext(['kenan_thomas', 'mariana']), 'miguel');
+});

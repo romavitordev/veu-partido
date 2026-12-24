@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { forwardFromYaw } from '../../core/util.js';
-import { cena, cast, rush, jointPos } from './cenaPropria.js';
+import { cena, cast, rush, allyIn, jointPos } from './cenaPropria.js';
 import { igniteFighter } from '../burn.js';
 import { lancaKelvin } from '../../models/florestaProps.js';
+import { kenanCharge } from '../../models/kenanProps.js';
 import { faceClose, impactClose, lowAngle, orbit, overShoulder, pullBack, twoShot } from '../../camera/shots.js';
 
-// OS ESPECIAIS da MARIANA (Equipe Kelvin) e do TRIO MAIS NOVO de O Segredo na Floresta. As armas, o ofício e os nomes são do
+// OS ESPECIAIS da MARIANA e do MIGUEL (Equipe Kelvin) e do TRIO MAIS NOVO de O Segredo na Floresta. As armas, o ofício e os nomes são do
 // cânone; as cenas de luta e as falas são PROPOSTA.
 const props = (c, map) => { for (const [k, on] of Object.entries(map)) if (c.f.rig.props[k]) c.f.rig.showProp(k, on); };
 const keepProps = (c, names) => {
@@ -76,6 +77,88 @@ export const ultimaSerie = cena({
       c.play('knifeThrow', 1, 0.7);
       c.puff(c.opp.pos.clone(), 0x9a8a72, 16);
       c.hit(7, { sound: 'slashFinal', fx: { kind: 'stab' }, pose: 'launched', scale: 2.2, push: 0.2, shake: 0.7 });
+    }],
+  ],
+});
+
+// MIGUEL — EU FALO, VOCÊS BATEM: ele distrai o alvo na conversa enquanto a Mariana entra de lança por um lado e o Kenan larga
+// uma carga pelo outro. Depois o machado, e os três fecham juntos.
+export const euFaloVocesBatem = cena({
+  shares: [0.12, 0.15, 0.2, 0.06, 0.07, 0.4],
+  length: 5.2,
+  knockback: 8,
+  miss: 'NEM ME DEIXOU TERMINAR.',
+  before(c) { keepProps(c, ['magnum', 'axe', 'axeBack']); },
+  open: rush({ wind: 0.4, windAnim: 'mig_talk', anim: 'dash', speed: 23, maxTime: 0.55, contact: 1.9 }),
+  steps: [
+    [0.05, (c) => {
+      c.around(0, 2.7);
+      c.pose('turn_look');
+      c.anim('mig_talk', 0.95);
+      c.shots(faceClose(c.f, { dur: 0.95, from: 2.1, to: 1.7, side: 0.9, height: 1.6, fov: 48 }));
+      c.say('OPA. SÓ UMA PERGUNTA.');
+    }],
+    [1.0, (c) => {
+      c.mari = allyIn(c, 'mariana', { a: 2.2, r: 2.4, anims: { idle: 'idle_spear' } });
+      c.mari.act('spear_lunge', 0.55);
+      c.shots(twoShot(c.f, c.opp, { dur: 0.95, dist: 6.4, height: 1.9, side: -1, fov: 50 }));
+      c.say('MARI.');
+    }],
+    [1.26, (c) => c.hit(0, { sound: 'bladeHit', fx: { kind: 'stab' }, pose: 'stagger', scale: 1.3, push: 0 })],
+    [1.75, (c) => {
+      c.mari.act('idle_spear');
+      c.kenan = allyIn(c, 'kenan_jovem', { a: -2.1, r: 2.7 });
+      c.kenan.act('throw_r', 0.4);
+      c.say('VOVÔ.');
+    }],
+    [2.0, (c) => {
+      c.around(0, 3); // ele sai de perto antes
+      c.shots(pullBack(c.f, c.opp, { dur: 0.95, from: 4.8, to: 6.4, height: 2.2 }));
+      const m = kenanCharge();
+      m.scale.setScalar(1.4);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(c.opp.pos.x, c.opp.pos.y + 0.1, c.opp.pos.z);
+      c.world.scene.add(m);
+      c.carga = c.keep(m);
+      c.play('grenadePin', 0.9, 1.1);
+    }],
+    [2.4, (c) => {
+      c.carga.visible = false;
+      c.world.fx.play('FX_EXPLOSION', c.opp.pos.clone().setY(c.opp.pos.y + 0.4), { color: 0xffa040, scale: 1.7 });
+      c.hit(1, { sound: 'explosion', fx: null, pose: 'stagger', push: 0, shake: 0.6 });
+    }],
+    [2.75, (c) => {
+      props(c, { axeBack: false, axe: true });
+      c.around(0, 1.55);
+      c.anim('hammer_heavy', 0.72);
+      c.shots(twoShot(c.f, c.opp, { dur: 0.85, dist: 3.6, height: 1.1, side: -1, fov: 48 }));
+      c.play('carga', 0.6, 0.7);
+    }],
+    [3.17, (c) => { c.puff(c.opp.pos.clone(), 0x9a8a72, 14); c.hit(2, { sound: 'slashFinal', fx: { kind: 'slash', roll: 1.4 }, pose: 'forced_kneel', scale: 1.7, push: 0, shake: 0.4 }); }],
+    [3.6, (c) => {
+      props(c, { axe: false, axeBack: true, magnum: true });
+      c.around(0, 3);
+      c.anim('point');
+      if (c.kenan.rig.props.glock) c.kenan.rig.showProp('glock', true);
+      c.kenan.act('point');
+      c.shots(faceClose(c.f, { dur: 0.7, from: 2.2, to: 1.8, side: 0.9, height: 1.55, fov: 46 }));
+      c.say('RESPOSTA ERRADA.');
+      c.play('ready', 0.9, 0.7);
+    }],
+    [4.2, (c) => { c.mari.act('spear_lunge', 0.5); c.shots(overShoulder(c.f, c.opp, { dur: 1.1, back: 2.4, side: 1.1, height: 2, fov: 58 })); }],
+    [4.36, (c) => c.hit(3, { sound: 'bladeHit', fx: { kind: 'stab' }, pose: 'stagger', push: 0 })],
+    [4.46, (c) => {
+      const g = c.kenan.rig.props.glock;
+      const from = (g || c.kenan.root).getWorldPosition(new THREE.Vector3());
+      c.world.fx.flash(from, { color: 0xffd27a, size: 0.8, life: 0.07 });
+      c.world.fx.tracer(from, c.opp.chestPos(), { color: 0xffd27a, life: 0.1, width: 0.04 });
+      c.play('rifleShot', 0.7);
+      c.hit(4, { sound: 'impact', fx: { kind: 'punch', color: 0xffd27a }, pose: 'stagger', push: 0 });
+    }],
+    [4.62, (c) => {
+      shot(c, 'magnum', { sound: 'sniper', width: 0.11, spread: 0, pitch: 0.75 });
+      c.world.fx.flash(c.opp.chestPos(), { color: 0xffb050, size: 1.4, life: 0.12 });
+      c.hit(5, { sound: 'heavyPunch', fx: { kind: 'punch', big: true, color: 0xffb050 }, pose: 'launched', scale: 2.3, push: 0.2, shake: 0.9 });
     }],
   ],
 });

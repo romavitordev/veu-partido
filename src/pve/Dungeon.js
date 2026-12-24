@@ -150,7 +150,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { luzidio: 130, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -165,7 +165,7 @@ const MINION_DEALT = 1; // (antes 0,8; dono, 2026-12-18: "os personagens quase n
 // o QUIBUNGO no Aniquilação (por cima da escala da dificuldade): +40% de vida e +25% de dano (vale para o Kerberos que
 // nasce dele, na mesma onda). PROPOSTA.
 const QUIB_HARD = { hp: 1.4, dealt: 1.25 };
-const BOSS_FOES = new Set(['succ', 'labra', 'mineradorChefe', 'quibungo', 'ferreiroChefe', 'deusMorteChefe']); // os chefes que são bichos (BOSS_DIFF.hp)
+const BOSS_FOES = new Set(['succ', 'labra', 'mineradorChefe', 'quibungo', 'ferreiroChefe', 'deusMorteChefe', 'carenteChefe']); // os chefes que são bichos (BOSS_DIFF.hp)
 // AS ONDAS (dono, 2026-11-21: "as criaturas das ondas estão meio fracas, bastante vida e pouco dano" e "não precisa
 // baixar [a vida], mantenha, ou ajuste por ondas, as primeiras com um pouco menos de vida do que as proximas"): os bichos
 // das ondas batem mais (dealt) e a vida SOBE ao longo da fase — da 1ª onda (hpFirst) até a de antes da última (100%).
@@ -2119,7 +2119,7 @@ export class Dungeon {
     else if (type === 'vulto') z = new Vulto(e, this.world, pos, opts);
     else if (type === 'zumbiLodo') z = new ZumbiLodo(e, this.world, pos, opts);
     else if (type === 'luzidio') z = new Luzidio(e, this.world, pos, opts);
-    else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
+    else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial' || type === 'carenteChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'carenteChefe' ? 'carente' : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
     else if (type === 'cobraLodo' || type === 'labra') z = new LodoSnake(e, this.world, pos, type === 'labra' ? { ...opts, kind: 'labra' } : opts);
     else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' ? 'succ' : type === 'mineradorChefe' ? 'minerador' : 'cavalo' });
     // O SERTÃO DO QUIBUNGO (combat/sertaoBeasts.js): as Araras e os Felinos Devorados (as INFERNAIS no Aniquilação) e o chefe
@@ -2701,6 +2701,7 @@ export class Dungeon {
         this.hintT = 5;
         return;
       }
+      if (this.vila?.hotel?.fight) { this.vila.hotel.lost(); return; } // o Carente é opcional: perder para ele não acaba a fase
       this.deadFrom = this.phase === 'bossDown' ? 'bossDown' : this.encounter && !this.encounter.done ? 'fight' : 'explore';
       this.phase = 'dead';
       this.phaseTime = 0;
@@ -2902,9 +2903,10 @@ export class Dungeon {
     if (!hide) {
       let bd = Infinity;
       for (const k of this.pickups) {
-        if (!(k instanceof Chest) || k.opened || this.caverna?.fight) continue; // (contra o Ferreiro e o Deus da Morte, sem distração)
+        if (!(k instanceof Chest) || k.opened || this.caverna?.fight || this.vila?.hotel.night) continue; // (contra o Ferreiro e o Deus da Morte, sem distração)
         const d = distXZ(k.pos, p);
         if (k.spotId && d > 16) continue; // os de Santo Berço: só de perto (o mais longe pode estar numa sala fechada)
+        if (this.vila && d > 45) continue; // as salas da vila ficam longe umas das outras: o baú do Hotel não aparece da praça
         if (d < bd) { bd = d; chest = k.pos; }
       }
       // as CÁPSULAS DE LOOT da Torre também são loot opcional: a seta azul aponta a mais perto (pedido do dono,
@@ -4080,7 +4082,8 @@ export class Dungeon {
     const E = this.encounter && !this.encounter.done ? this.encounter : null;
     let level = 'explore';
     if (['dead', 'exit', 'bossDown'].includes(this.phase)) level = 'quiet';
-    else if (this.hush) level = 'hush'; // o silêncio antes do Quibungo
+    else if (this.vila?.hotel?.fight?.boss) level = 'boss'; // o Carente
+    else if (this.hush || this.vila?.hotel?.night) level = 'hush'; // o silêncio antes do Quibungo; a noite no Hotel
     else if (this.bossIntro || (E && E.boss)) level = 'boss';
     else if (E || this.bilu) level = 'fight';
     else if (this.mod && this.mod.kind === 'stash') level = 'rest'; // o alívio: o almoxarifado não tem luta

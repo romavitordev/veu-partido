@@ -14,12 +14,11 @@
 import { mudCoat } from '../combat/mudCoat.js';
 import { storyName } from '../characters/storyName.js';
 import * as THREE from 'three';
-import { buildModel, isModelLoaded } from '../models/index.js';
-import { Animator } from '../anim/Animator.js';
 import { t, tPhrase } from '../i18n/index.js';
 import { resolveBody } from '../combat/positioning.js';
-import { MinasCutscene, orbitShot as orbit, warnK } from './minasFights.js';
-import { bossRage, caveRage, enrage } from './minas.js';
+import { villageEnd } from './cavernaCenas.js';
+import { MinasCutscene, orbitShot as orbit } from './minasFights.js';
+import { BossFight, body, calmWarn, cavernaRage, cutscene, place } from './bossBase.js';
 import { at, CAVERNA, HEART, TENT } from './caverna.js';
 import { alive, dist2, Escape, floorMark, freeMark, Golpes, inShape } from './cavernaGolpes.js';
 import { ageVictim } from '../combat/specials/ageGrab.js';
@@ -28,14 +27,7 @@ import { buildNpcModel } from '../models/npcRig.js';
 import { Rastejantes } from './lodoRasteja.js';
 
 const tb = (text) => tPhrase('sb3.', text);
-// A DIFICULDADE DESTES DOIS (dono, 2026-12-23, depois de jogar no Super Difícil: "tive que reviver duas vezes pra chegar no Deus
-// da Morte e já morrer no começo"). Medido com o robô (src/dev/cavernaBot.js): 9 quedas no Ferreiro. Os golpes próprios já tiram
-// uma fração grande da vida, então a dificuldade pesa menos neles do que nas criaturas das Minas. PROPOSTA: os números
-export const cavernaRage = (d) => {
-  const R = bossRage(caveRage(d)), soft = (v, k) => (v > 1 ? 1 + (v - 1) * k : v);
-  return { ...R, pct: soft(R.pct, 0.4), every: R.every < 1 ? 1 - (1 - R.every) * 0.5 : R.every, windup: R.windup < 1 ? 1 - (1 - R.windup) * 0.6 : R.windup };
-};
-const calmWarn = (k) => (k < 1 ? 1 - (1 - k) * 0.7 : k); // os avisos também encurtam menos
+export { calmWarn, cavernaRage };
 const lz = (p) => p.z - CAVERNA.origin.z; // o z local (lido na hora: caverna.js e este arquivo se importam)
 
 export const FERREIRO = {
@@ -90,121 +82,7 @@ const orbitShot = (act, c, yaw, dist, h, lookH, avoid = []) => orbit(act, c, yaw
 
 // ninguém na frente da câmera
 const crowd = (act) => [...act.d.players, act.kenan, act.d.thiago].filter(Boolean).map((q) => q.pos);
-// abre uma cena assim que a conversa da vez (subir de nível, outra fala) terminar
-function cutscene(act, make) {
-  if (act.d.disposed || act.d.phase === 'dead') return;
-  if (act.d.dialogue) { act.w.after(0.25, () => cutscene(act, make)); return; }
-  const B = act.fight?.guide, T = act.d.thiago; // o Thiago não fica na frente do chefe durante a cena
-  if (B && T?.rig && dist2(B.pos, T.pos) < 3) {
-    const L = act.d.player.pos, a = Math.atan2(L.x - B.pos.x, L.z - B.pos.z) - 1.9;
-    T.pos.set(B.pos.x + Math.sin(a) * 3.2, 0, B.pos.z + Math.cos(a) * 3.2);
-    resolveBody(act.A, T.pos, 0.35);
-    T.yaw = Math.atan2(B.pos.x - T.pos.x, B.pos.z - T.pos.z);
-    T.rig.root.position.copy(T.pos);
-    T.rig.root.rotation.y = T.yaw;
-  }
-  act.d.dialogue = make();
-  act.d.waveObjective();
-}
-
-// o corpo que se vê (o da criatura fica escondido): o modelo do elenco, animado aqui
-function body(act, model, pos, yaw, height = 0, dress = null) {
-  const G = { pos: pos.clone(), yaw, rig: null, anim: null, clip: '' };
-  if (isModelLoaded(model)) {
-    G.rig = buildModel(model);
-    dress?.(G.rig); // (ainda de pé, em repouso)
-    if (height) {
-      const h = new THREE.Box3().setFromObject(G.rig.root).getSize(new THREE.Vector3()).y;
-      G.scale = height / (h || height);
-      G.rig.root.scale.multiplyScalar(G.scale);
-    }
-    G.anim = new Animator(G.rig, model === 'deus_morte' ? { idle: 'idle_hunch', walk: 'dm_walk', run: 'dm_walk' } : {});
-    G.anim.play('idle', { blend: 0 });
-    act.w.scene.add(G.rig.root);
-    place(G);
-  }
-  return G;
-}
-function place(G) {
-  if (!G.rig) return;
-  G.rig.root.position.copy(G.pos);
-  G.rig.root.rotation.y = G.yaw;
-}
-
-class BossFight {
-  constructor(act) {
-    this.act = act;
-    this.d = act.d;
-    this.w = act.w;
-    this.k = calmWarn(warnK(this.d));
-    this.boss = null;
-    this.done = false;
-    this.golpes = null;
-    this.move = null; // o golpe próprio da vez (um gerador: cada `yield` é um quadro)
-    this.open = 0;    // s de brecha
-    this.lift = 0;
-    this.dt = 0;
-  }
-
-  // ------------------------------------------------------------------ os golpes próprios
-  begin(move) { this.boss.frozen = true; this.move = move; }
-  runMove(dt) {
-    this.dt = dt;
-    if (!this.move.next().done) return;
-    this.move = null;
-    this.lift = 0;
-    this.moveT = this.rest();
-    if (this.boss) this.boss.frozen = false;
-  }
-  stopMove() {
-    this.move = null;
-    this.lift = 0;
-    this.golpes?.clear();
-    if (this.boss) this.boss.frozen = false;
-  }
-  * wait(t) { while (t > 0) { t -= this.dt; yield; } }
-  look(p) { this.guide.yaw = this.boss.yaw = Math.atan2(p.x - this.boss.pos.x, p.z - this.boss.pos.z); }
-  playOn(G, name) { if (G.anim && G.clip !== name) { G.clip = name; G.anim.play(name, { blend: 0.12, restart: true }); } }
-
-  spawn(type, name, G) {
-    const B = this.d.spawnFoe(type, G.pos.clone());
-    enrage(B, cavernaRage(this.d));
-    B.name = B.barName = tb(name);
-    B.bossBar = true;
-    B.barOwner = '';
-    B.barStyle = 'blood';
-    B.yaw = G.yaw;
-    if (G.rig) B.model.root.traverse((o) => { if (o.isMesh || o.isSprite || o.isLight) o.visible = false; });
-    if (B.pool) B.pool.visible = false;
-    if (B.state === 'rise') B.setState('chase');
-    this.boss = B;
-    this.max = B.maxHp || B.hp || 1;
-    return B;
-  }
-
-  play(name) { this.playOn(this.guide, name); }
-
-  // todos olham para o chefe quando a cena abre; quem está colado dá uns passos para trás
-  face(pos, away = 3) {
-    for (const q of this.d.players) {
-      if (!alive(q)) continue;
-      const dx = q.pos.x - pos.x, dz = q.pos.z - pos.z, L = Math.hypot(dx, dz) || 1;
-      if (L < away) { q.pos.x = pos.x + (dx / L) * away; q.pos.z = pos.z + (dz / L) * away; resolveBody(this.act.A, q.pos, 0.45); }
-      q.yaw = Math.atan2(pos.x - q.pos.x, pos.z - q.pos.z);
-      if (q.rig) { q.rig.root.position.copy(q.pos); q.rig.root.rotation.y = q.yaw; }
-    }
-  }
-
-  lodo(pos, n = 20, y = 0.4) { this.w.fx.burst(new THREE.Vector3(pos.x, y, pos.z), { count: n, color: 0x08080a, kind: 'smoke', speed: 1.8, up: 0.9, life: 1.1, size: 0.6, grow: 1 }); }
-
-  dispose() {
-    this.done = true;
-    this.stopMove();
-    if (this.boss) { this.boss.onDestroyed = () => {}; this.boss.dispose?.(); this.boss = null; }
-    if (this.guide?.rig) this.w.scene.remove(this.guide.rig.root);
-    if (this.act.guide === this.guide) this.act.guide = null;
-  }
-}
+export { cutscene, body, place };
 
 // ================================================================================================== O FERREIRO
 export class FerreiroFight extends BossFight {
@@ -1522,13 +1400,17 @@ export function runEnding(act, kind) {
     const S = byThiago ? d.thiago : C; // quem levou a marca
     if (kind === 'sacrificio' && corpse) corpse.visible = false;
     white.classList.remove('on');
+    // depois de quem sobrou falar, a vila em chamas (pve/cavernaCenas.js); sem ninguém para falar, vai direto para ela
+    const name = storyName(byThiago ? d.cloneDefs.find((q) => q.id === 'thiago') || { name: 'Thiago' } : C.def);
+    const over = () => { act.ended = kind; d.finishStorm(tb(kind === 'saida' ? 'SANTO BERÇO EM CHAMAS' : 'O ÚLTIMO SACRIFÍCIO'), '#ff8a3a'); };
+    const close = () => cutscene(act, () => villageEnd(act, name, over));
+    if (!left && kind === 'sacrificio') { close(); return; }
     const lines = [];
     if (kind === 'saida') {
       lines.push({ who, text: 'Acabou. Olha só. Dá para ver a vila daqui.' }, { who, text: 'Está quente. Engraçado. Eu achei que ia doer.' });
       if (left) lines.push({ who: left, text: 'Não. Não, não. Fica comigo. Fica!' });
     } else if (left) lines.push({ who: left, text: F.byBomb ? 'Deu tempo. Por causa de quem ficou lá dentro, deu tempo.' : 'Para ele foram décadas. Para nós, uma corrida até a porta.' });
-    if (left) lines.push({ who: left, text: 'Os Luzidios queimaram todos na mesma hora. Ninguém gritou.' }, { who: left, text: 'Vamos pela floresta. E ninguém olha para trás.' });
-    if (!lines.length) lines.push({ who, text: 'Agora. Que seja o último nome que este lugar come.' });
+    if (left) lines.push({ who: left, text: 'Vamos pela floresta. E ninguém olha para trás.' });
     const c = kind === 'saida' ? S.pos : (left === 'thiago' ? d.thiago.pos : d.player === C ? d.players[1]?.pos || C.pos : d.player.pos);
     const L = left === 'thiago' ? d.thiago?.pos : left === 'team2' ? d.players[1]?.pos : left ? d.player.pos : null; // quem fica
     const near = orbitShot(act, c, 0.35, 2.6, 1.5, 1.45), stay = L && L !== c ? orbitShot(act, L, -0.35, 2.6, 1.5, 1.45, [c]) : near, wide = { pos: at(-2.6, 26.8, 1.9), look: at(0.6, 38, 1.7) };
@@ -1543,8 +1425,7 @@ export function runEnding(act, kind) {
         hush: run ? { 0: RUN } : {},
         onEnd: () => {
           if (corpse) corpse.visible = false;
-          act.ended = kind;
-          d.finishStorm(tb(kind === 'saida' ? 'SANTO BERÇO EM CHAMAS' : 'O ÚLTIMO SACRIFÍCIO'), '#ff8a3a');
+          close();
         },
       });
       cut.tick = (dt, t) => {

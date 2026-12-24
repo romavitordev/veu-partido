@@ -9,6 +9,8 @@ import { drumTick } from './kemiPowers.js';
 import { endorphinOnHit } from './celestinePowers.js';
 import { downAttackTick } from './canonPowers.js';
 import { LIZ_PASSIVES } from './lizPowers.js';
+import { MIGUEL_PASSIVES } from './miguelPowers.js';
+import { CARENTE_PASSIVES } from './carentePowers.js';
 
 /**
  * Regra do Injustiça (determinística, sem aleatoriedade):
@@ -100,6 +102,8 @@ export const PASSIVES = {
   dedicacao: {},
   // MORATO — LINHA DE FRENTE (PROPOSTA pelo cânone: avançou contra o Estrangeiro para proteger o grupo): o que vem de
   // FRENTE dói menos — ele encara
+  ...MIGUEL_PASSIVES, // o adversário distraído (miguelPowers.js)
+  ...CARENTE_PASSIVES, // a Regeneração e a Carência (carentePowers.js)
   ...LIZ_PASSIVES, // Vestígios (Liz de Iniciação): lizPowers.js
   frontLine: {
     damageTakenMod({ attacker, victim, kind, passive }) {

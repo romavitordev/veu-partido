@@ -27,11 +27,8 @@
       "name": "arena-bal",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "C:/Users/Vitor/AppData/Local/Temp/claude/s/624593409134/scratchpad/wt/node_modules/vite/bin/vite.js",
-        "C:/Users/Vitor/AppData/Local/Temp/claude/s/624593409134/scratchpad/wt",
-        "--port",
-        "3050",
-        "--strictPort"
+        "tools/dev-fixo.mjs",
+        "3050"
       ],
       "port": 3050
     },

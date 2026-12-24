@@ -2960,6 +2960,21 @@ body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blin
 .sb-cav-pips i.bad { background: #ff5a3a; border-color: #ff5a3a; }
 .sb-cav-flash { position: absolute; inset: 0; pointer-events: none; background: #fff6e8; opacity: 0; transition: opacity 1.4s; z-index: 18; }
 .sb-cav-flash.on { opacity: 1; transition: opacity .08s; }
+/* as duas cenas da Caverna (pve/cavernaCenas.js): a lembrança do Kenan e o fim da vila */
+.sb-cena { position: absolute; inset: 0; pointer-events: none; z-index: 17; overflow: hidden; }
+.sb-lembranca { backdrop-filter: sepia(.75) saturate(.6) contrast(1.08); background: radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(18, 9, 3, .78)); transition: background .4s; }
+.sb-lembranca::before { content: ''; position: absolute; inset: 0; background: #fff4dc; opacity: 0; }
+.sb-lembranca.tiro::before { animation: sbTiro .5s ease-out; }
+.sb-lembranca.fim { background: radial-gradient(ellipse at 50% 50%, transparent 22%, rgba(4, 3, 3, .92)); transition: background 3s; }
+@keyframes sbTiro { 0% { opacity: .9; } 100% { opacity: 0; } }
+.sb-fim { transition: opacity 1.4s; background: linear-gradient(transparent 62%, rgba(8, 3, 2, .72)); z-index: 31; }
+.sb-fim::before { content: ''; position: absolute; inset: 0; background: #050303; opacity: 0; }
+.sb-fim.corta::before { animation: sbTiro .9s ease-in; }
+.sb-fim.escuro { background: #050303; }
+.sb-fim.sai { opacity: 0; background: #050303; }
+.sb-fim p { position: absolute; left: 50%; bottom: 11%; width: min(820px, 88%); margin: 0; transform: translateX(-50%); text-align: center; font-size: clamp(17px, 2.3vw, 25px); line-height: 1.45; color: #f6e8d8; text-shadow: 0 2px 8px #000, 0 0 2px #000; opacity: 0; text-wrap: balance; }
+.sb-fim p.on { opacity: 1; transition: opacity .9s; }
+.sb-fim p.grande { bottom: auto; top: 40%; font-size: clamp(24px, 4.2vw, 48px); line-height: 1.2; }
 body.pve-talking .sb-lab-white, body.pve-talking .sb-lab-fear { display: none; }
 /* A TAVERNA (pveHud.openTavern): o Taverneiro numa moldura de madeira à esquerda; a fala num balão e os pratos num
    quadro-negro de cardápio, a giz, à direita */

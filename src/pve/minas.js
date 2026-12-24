@@ -13,6 +13,7 @@
 // provisória contra o Minerador. A Labra, o enigma completo da Porta e o Porteiro ficam para implementação futura.
 // Tudo é montado aqui (three.js, sem .glb), longe dos outros mapas. PROPOSTA: as medidas das salas, as falas curtas
 // do Minerador (paráfrases do ep. 13, não citações) e as cores da névoa.
+import { CAVE_RAGE, caveRage, bossRage, enrage } from './bossBase.js';
 import { shrinkSanity } from './cristalPreto.js';
 import * as THREE from 'three';
 import { DoorPuzzle, DOOR_PUZZLE } from './doorPuzzle.js';
@@ -96,42 +97,7 @@ export const CAVE_WAVES = { // waves: ondas por mina (com a final); foes: criatu
   superhard: { waves: 4, foes: 6, escort: 3 },
   annihilation: { waves: 5, foes: 7, escort: 4 },
 };
-// A AGRESSIVIDADE das criaturas das Minas (dono, 2026-12-18: "devem ser mais agressivas, não se trata de quantidade e sim
-// dificuldade… não estou vendo muita diferença na dificuldade normal para aniquilação"). Por cima da vida e do dano da
-// dificuldade: dmg: o dano dos golpes; cd: a espera entre eles; windup: o aviso antes de bater; speed: o passo; chain: a
-// chance de emendar outro golpe logo depois. Nos golpes próprios do Succ
-// e do Minerador (pve/minasFights.js): pct = o dano deles (fração da vida), every = o intervalo. PROPOSTA: os números.
-// Medido com a CPU Difícil no nível 1, a 1ª onda da sala verde (vida perdida): Fácil 4%, Normal 16% (antes 9%), Difícil 33%,
-// Super Difícil ~110%, Aniquilação ~170% (antes 37%)
-export const CAVE_RAGE = {
-  easy: { dmg: 1.2, cd: 1, windup: 1.1, speed: 1, chain: 0, pct: 0.8, every: 1.15 },
-  normal: { dmg: 1.6, cd: 0.8, windup: 0.95, speed: 1.08, chain: 0.1, pct: 1, every: 1 },
-  hard: { dmg: 1.7, cd: 0.7, windup: 0.85, speed: 1.16, chain: 0.18, pct: 1.2, every: 0.85 },
-  superhard: { dmg: 1.8, cd: 0.6, windup: 0.75, speed: 1.25, chain: 0.26, pct: 1.35, every: 0.74 },
-  annihilation: { dmg: 1.9, cd: 0.5, windup: 0.65, speed: 1.35, chain: 0.35, pct: 1.5, every: 0.62 },
-};
-export const caveRage = (d) => CAVE_RAGE[d?.run?.difficulty] || CAVE_RAGE.normal;
-
-// os dois CHEFES já têm muita vida e golpes próprios: nos golpes comuns a agressividade entra mais leve
-export const bossRage = (R) => ({ ...R, dmg: 1 + (R.dmg - 1) * 0.35, cd: 1 - (1 - R.cd) * 0.6, chain: R.chain * 0.5 });
-
-// deixa uma criatura no ponto da dificuldade (os números são só dela: combat/lodoBeasts.js copia os golpes em cada uma)
-export function enrage(z, R) {
-  const C = { ...z.cfg, speed: z.cfg.speed * R.speed, attacks: {} };
-  for (const [k, a] of Object.entries(z.cfg.attacks)) {
-    const cut = a.windup * (1 - R.windup); // tudo o que vem depois do aviso adianta junto
-    C.attacks[k] = { ...a, damage: Math.round(a.damage * R.dmg), cd: a.cd * R.cd, windup: a.windup - cut, recovery: a.recovery * (0.5 + R.cd * 0.5) };
-    if (a.hits) C.attacks[k].hits = a.hits.map((h) => h - cut);
-    if (a.grabAt) C.attacks[k].grabAt = a.grabAt - cut;
-    if (a.squeeze) C.attacks[k].squeeze = Math.round(a.squeeze * R.dmg);
-    if (a.release) C.attacks[k].release = Math.round(a.release * R.dmg);
-  }
-  z.cfg = C;
-  z.rage = R; // os golpes próprios do Succ e do Minerador leem daqui
-  const end = z.endAttack.bind(z);
-  z.endAttack = () => { end(); if (Math.random() < R.chain) for (const k in z.cds) z.cds[k] = Math.min(z.cds[k], 0.12); };
-  return z;
-}
+export { CAVE_RAGE, caveRage, bossRage, enrage };
 const FOES_MAX = 9; // na sala ao mesmo tempo (o desempenho e o espaço)
 // AOS POUCOS (dono, 2026-12-21: "os mobs da caverna estão vindo todos juntos… você usa um poder no início e pega em
 // todos; eles têm que vir mais separados… uns morrem e outros vêm"): cada onda entra com uma LEVA pequena (front, com o

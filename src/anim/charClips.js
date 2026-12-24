@@ -88,6 +88,17 @@ export function addCharClips(CLIPS, k) {
     arn_bow: { dur: 0.7, keys: [k(0, FENCE), k(0.4, BOW), k(0.7, BOW), k(1, FENCE)] },
     // Finta Teatral: provoca com a mão livre (chama o adversário) antes de avançar
     arn_taunt: { dur: 0.42, keys: [k(0, FENCE), k(0.5, { ...FLEGS, h: -0.06, sp: [-0.1, 0.3, 0], hd: [-0.15, -0.3, 0.12], sR: [-0.5, 0, -0.5], eR: [-0.3, 0, 0], sL: [-1.4, -0.4, 0.2], eL: [-0.6, 0, 0] }), k(1, { ...FLEGS, h: -0.06, sp: [-0.1, 0.3, 0], hd: [-0.15, -0.3, 0.12], sR: [-0.5, 0, -0.5], eR: [-0.3, 0, 0], sL: [-1.4, -0.4, 0.2], eL: [-1.2, 0, 0] })] },
+    // MIGUEL (Equipe Kelvin) — a conversa: as duas mãos abertas à frente, o peso numa perna só, a cabeça de lado
+    mig_talk: { dur: 0.62, keys: [
+      k(0, { h: -0.02, sp: [0, 0, 0], hd: [0, 0, 0], sR: [-0.4, 0, -0.25], eR: [-1.2, 0, 0], sL: [-0.4, 0, 0.25], eL: [-1.2, 0, 0], lL: [-0.04, 0, 0.1], lR: [0.05, 0, -0.1] }),
+      k(0.35, { h: -0.03, sp: [-0.1, 0.12, 0.05], hd: [-0.06, -0.1, 0.16], sR: [-0.6, 0, -0.42], eR: [-1.05, 0, 0], sL: [-0.6, 0, 0.42], eL: [-1.05, 0, 0], lL: [-0.04, 0, 0.12], lR: [0.08, 0, -0.14] }),
+      k(0.7, { h: -0.03, sp: [-0.06, -0.1, 0.03], hd: [0.05, 0.06, 0.2], sR: [-0.95, 0.2, -0.3], eR: [-0.9, 0, 0], sL: [-0.45, 0, 0.45], eL: [-1.3, 0, 0], lL: [-0.04, 0, 0.12], lR: [0.08, 0, -0.14] }),
+      k(1, { h: -0.03, sp: [-0.06, 0, 0.03], hd: [0, 0, 0.12], sR: [-0.6, 0, -0.36], eR: [-1.1, 0, 0], sL: [-0.6, 0, 0.36], eL: [-1.1, 0, 0], lL: [-0.04, 0, 0.12], lR: [0.08, 0, -0.14] })] },
+    // — a Pose de Campeão: abaixa, junta a força e abre o duplo bíceps
+    mig_flex: { dur: 0.5, keys: [
+      k(0, { h: -0.12, sp: [0.3, 0, 0], hd: [0.2, 0, 0], sR: [-0.5, 0.3, -0.2], eR: [-1.1, 0, 0], sL: [-0.5, -0.3, 0.2], eL: [-1.1, 0, 0], lL: [-0.3, 0, 0.18], kL: [0.45, 0, 0], lR: [-0.3, 0, -0.18], kR: [0.45, 0, 0] }),
+      k(0.45, { h: -0.02, sp: [-0.14, 0, 0], hd: [-0.12, 0.25, 0], sR: [-0.2, 0, -1.45], eR: [-2.25, 0, 0], sL: [-0.2, 0, 1.45], eL: [-2.25, 0, 0], lL: [-0.05, 0, 0.18], lR: [0.05, 0, -0.18] }),
+      k(1, { h: -0.02, sp: [-0.16, 0, 0], hd: [-0.12, 0.35, 0], sR: [-0.2, 0, -1.5], eR: [-2.3, 0, 0], sL: [-0.2, 0, 1.5], eL: [-2.3, 0, 0], lL: [-0.05, 0, 0.18], lR: [0.05, 0, -0.18] })] },
     // Rodopio: giro completo com a espada aberta (a fita gira junto)
     arn_spin: { dur: 0.5, keys: [k(0, { ...FENCE, sR: [-1.5, -0.3, -0.8], eR: [0, 0, 0] }), k(0.5, { ...FENCE, hip: [0, -3.74, 0], sR: [-1.5, -0.3, -0.9], eR: [0, 0, 0] }), k(1, { ...FENCE, hip: [0, -6.88, 0], sR: [-1.4, 0, -0.5], eR: [-0.2, 0, 0] })] },
     // Emissor de Pulsos: estende a mão esquerda com a caixa (a espada fica pronta atrás)

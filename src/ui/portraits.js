@@ -87,7 +87,7 @@ export function renderPortraits(roster, renderer, { w = 300, h = 400, anim: anim
           const size = box.getSize(new THREE.Vector3());
           const c = box.getCenter(new THREE.Vector3());
           const half = THREE.MathUtils.degToRad(cam.fov / 2);
-          const dist = Math.max(size.y * 0.53 / Math.tan(half), (size.x * 0.53) / (Math.tan(half) * cam.aspect)) + size.z * 0.25;
+          const dist = (P.close ?? 1) * Math.max(size.y * 0.53 / Math.tan(half), (size.x * 0.53) / (Math.tan(half) * cam.aspect)) + size.z * 0.25; // close < 1: mais perto (as pontas dos braços do Carente saem do quadro)
           cam.position.set(c.x + dist * 0.12, c.y + size.y * 0.04, c.z + dist);
           cam.lookAt(c.x, c.y, c.z);
           cam.far = dist * 4;

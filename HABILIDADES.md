@@ -1297,6 +1297,53 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## MIGUEL CARIAD
+
+*O líder boa-praça da Equipe Kelvin, antes de Santo Berço* · arma: Os punhos, uma Magnum e o machado que a mestra lhe deu
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Jab | 22 | 1.85 m |  |
+| ○ 2 | Direto | 25 | 1.85 m |  |
+| ○ 3 | Gancho no fígado | 29 | 1.75 m |  |
+| ○ 4 | Cruzado | 30 | 1.85 m |  |
+| ○ 5 | Supino | 57 | 2 m | finalizador: lança |
+| Frente + ○ | Ombrada | 33 | 1.85 m |  |
+| Trás + ○ | Calma, amigo | 28 | 1.8 m | invulnerável no começo |
+| Lado + ○ | Passo e cruzado | 29 | 1.85 m |  |
+| No ar + ○ | Murro do alto | 34 | 1.95 m | desce com impacto |
+| ↑ + ○ (no combo) | Rosca direta | 37 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Martelada | 41 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Magnum
+
+- Dano 42 · alcance 30 m · cooldown 2.7 s · custo 0
+
+### Habilidades
+
+- **Boa Conversa** — R2 + △ / RT + Y · custo 18 · cooldown 12 s · alcance 5.5 m
+  Abre os braços e puxa assunto: quem estiver perto para um instante para ouvir e fica DISTRAÍDO por 6 s, batendo 12% mais fraco. O próximo golpe de Miguel nele causa 45% a mais e acaba com a distração.
+- **Machado da Mestra** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 76 · alcance 2.6 m
+  Puxa das costas o machado que a mestra lhe deu e racha de cima para baixo: aguenta um golpe na preparação, quebra a defesa e faz sangrar. Errar deixa ele aberto.
+- **Tiro na Testa** — △ + □ / Y + X · custo 20 · cooldown 10 s
+  Para, mira com calma e dispara a Magnum na altura da cabeça: um tiro só, muito forte.
+- **Pose de Campeão** — △ + L2 / Y + LT · custo 18 · cooldown 16 s
+  Lembra os tempos de palco e contrai tudo: por 7 s os golpes físicos causam 22% a mais e ele recebe 10% menos dano.
+- **Levantamento Terra** — R2 + × / RT + A · custo 26 · cooldown 12 s · alcance 1.8 m
+  Agarra pela cintura, dá duas joelhadas, ergue o adversário acima da cabeça e larga no chão. Não dá para defender: só esquivar.
+
+### Especial: Eu Falo, Vocês Batem
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Voz da Equipe Kelvin
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +7% de velocidade, recargas 32% mais rápidas, cura 9% na hora.
+
+---
+
 ## ARNALDO FRITZ
 
 *Aniquilador da Ordo Realitas: na Transformação, o relógio de bolso guarda a Relíquia e ele vira O Anfitrião* · arma: Espada da fita vermelha e o Emissor de Pulsos Paranormais
@@ -2073,9 +2120,101 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## COLOSSO
+
+*Skin: COLOSSO (o kit é o do personagem; na Transformação, o da forma)* · arma: Os punhos; as Manoplas do Colosso na Transformação
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Direto pesado | 30 | 1.9 m |  |
+| ○ 2 | Cruzado | 32 | 1.9 m |  |
+| ○ 3 | Cotovelada | 30 | 1.6 m |  |
+| ○ 4 | Joelhada | 32 | 1.5 m |  |
+| ○ 5 | Soco de arena | 58 | 2 m | finalizador: lança |
+| Frente + ○ | Ombrada | 40 | 1.9 m |  |
+| Trás + ○ | Cabeçada | 40 | 1.5 m |  |
+| Lado + ○ | Gancho de lado | 34 | 1.9 m |  |
+| No ar + ○ | Martelada no ar | 44 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho ascendente | 44 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisão | 54 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Pode Vir!
+
+- Postura de contra-ataque: Se planta de braços abertos e chama: um golpe físico ou habilidade que chegar de frente é segurado — ele agarra quem bateu, dá uma cabeçada e empurra longe. Não segura projéteis nem especiais; no vazio, fica aberto.
+- Dano 52 · alcance 3.4 m · cooldown 4 s · custo 0
+
+### Habilidades
+
+- **Pressão Atmosférica** — △ + ○ / Y + B · custo 25 · cooldown 11 s · dano 58 · alcance 2.4 m
+  Concentra a força num soco que solta uma onda de pressão (dano de Sangue): quem é atingido fica ATORDOADO. Aguenta um golpe durante a preparação; errar deixa ele aberto.
+- **Agarrão de Arena** — △ + □ / Y + X · custo 30 · cooldown 12 s · alcance 1.8 m
+  Avança e agarra o adversário pela cabeça: duas cabeçadas segurando e bate o corpo dele no chão. Não dá para defender — só esquivar.
+- **Atropelar** — △ + L2 / Y + LT · custo 20 · cooldown 9 s · dano 44 · alcance 2 m
+  Abaixa o ombro e atropela tudo pela frente como um ônibus desgovernado: quebra a guarda e derruba.
+- **A Glória Era Viciante** — R2 + △ / RT + Y · custo 10 · cooldown 3 s
+  Gasta a PLATEIA (precisa de 50%): agarrões, quedas e golpes que entram enchem o medidor. Em GLÓRIA, de 4 s (50%) a 8 s (100%), não recua, bate 20% mais forte e recebe 10% menos dano.
+
+### Especial: Finalização de Arena
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Colosso
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
 ## AGUIAR
 
 *Caçador paciente: prende, marca e mutila — e vira o Mutilador Noturno quando põe a máscara (Transformação)* · arma: Machado do Mutilador (com corda para arremessar e puxar)
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Machadada | 34 | 2 m |  |
+| ○ 2 | Machadada de volta | 34 | 2 m |  |
+| ○ 3 | Chute de coturno | 28 | 1.7 m |  |
+| ○ 4 | Golpe por cima | 44 | 2 m |  |
+| ○ 5 | Mutilação | 60 | 2.2 m | finalizador: lança |
+| Frente + ○ | Investida de ombro | 36 | 1.7 m |  |
+| Trás + ○ | Recua e revida | 38 | 1.6 m | invulnerável no começo |
+| Lado + ○ | Machadada lateral | 30 | 2 m |  |
+| No ar + ○ | Machado do alto | 38 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Machado para cima | 40 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Machado no chão | 48 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): Machado na Corda
+
+- Dano 30 · alcance 14 m · cooldown 2.6 s · custo 0
+- Prende e puxa o inimigo para 1.6 m, abrindo 0.6 s para combar
+
+### Habilidades
+
+- **Ataque Especial** — △ + ○ / Y + B · custo 30 · cooldown 12 s · dano 90 · alcance 2.2 m
+  Concentra a força num golpe só: ergue o machado e crava por cima com tudo — gasta muito da defesa e derruba. Preparação longa (aguenta um golpe pequeno depois de firmar os pés); errar deixa ele aberto.
+- **Armadilha de Urso** — △ + L2 / Y + LT · custo 20 · cooldown 12 s · dano 40
+  Arma uma armadilha de urso no chão à frente. Quem pisar fica preso, toma dano e sangra. Só uma por vez.
+- **Cães de Caça** — R2 + △ / RT + Y · custo 25 · cooldown 14 s · dano 24
+  Assobia e DOIS Rottweilers do acampamento correm até a vítima, um por cada lado: o primeiro morde e prende por um instante, o segundo morde pelo flanco e faz sangrar. Depois voltam.
+- **Predador de Sangue** — R2 + × / RT + A · custo 20 · cooldown 20 s
+  Memoriza o cheiro da vítima: por alguns segundos rastreia o sangue dela, anda mais rápido e todo ataque contra ela fica mais forte.
+
+### Especial: Caçada no Acampamento
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Máscara do Mutilador Noturno
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## MUTILADOR NOTURNO
+
+*Skin: MUTILADOR NOTURNO (o kit é o do personagem; na Transformação, o da forma)* · arma: Machado do Mutilador (com corda para arremessar e puxar)
 
 ### Físico (○ / B)
 
@@ -2165,6 +2304,52 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## X
+
+*Skin: X (o kit é o do personagem; na Transformação, o da forma)* · arma: Punhal X (adaga) e punhais de arremesso
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte rápido | 22 | 1.7 m |  |
+| ○ 2 | Corte de volta | 22 | 1.7 m |  |
+| ○ 3 | Punhalada | 26 | 1.8 m |  |
+| ○ 4 | Estocada | 28 | 1.9 m |  |
+| ○ 5 | X | 50 | 1.9 m | finalizador: lança |
+| Frente + ○ | Bote na sombra | 30 | 1.9 m |  |
+| Trás + ○ | Some e volta | 28 | 1.8 m | invulnerável no começo |
+| Lado + ○ | Flanco | 28 | 1.8 m |  |
+| No ar + ○ | Punhal do alto | 30 | 1.8 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte ascendente | 36 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 40 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Punhais Arremessados
+
+- Dano 22 × 2 · alcance 24 m · cooldown 2.4 s · custo 0
+
+### Habilidades
+
+- **Punhal X** — △ + ○ / Y + B · custo 20 · cooldown 10 s · dano 38 · alcance 1.9 m
+  Avança com o Punhal X num corte em X: quem é acertado fica CEGO por um instante — não consegue se defender nem se virar, e fica desprevenido.
+- **Shhh...** — △ + □ / Y + X · custo 20 · cooldown 12 s
+  Leva o dedo aos lábios e some nas sombras (até 6 s): quase invisível e mais rápida, o adversário perde o rastro dela. FURTIVA: desvia dos 2 próximos ataques — ou de um especial, que gasta a furtividade inteira. Teleguiados não a acham. O primeiro ataque dela sai do escuro e pega o alvo DESPREVENIDO.
+- **Assassinato Furtivo** — △ + L2 / Y + LT · custo 25 · cooldown 10 s
+  Some e surge pelas costas do alvo já apunhalando: ele fica desprevenido e o golpe entra com o bônus de assassina.
+- **Zona dos Sussurros** — R2 + △ / RT + Y · custo 25 · cooldown 18 s
+  Marca um X vermelho no chão (8 s). Lá dentro ela anda mais rápido, todo golpe dela entra como assassinato e atacar não a tira do Shhh...
+- **Passiva:** golpes físicos pelas costas causam +30%
+
+### Especial: A Marca do X
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Capuz de X
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
 ## KEMI
 
 *Assassina silenciosa: vestindo as faixas vira A Fantasma* · arma: Sniper Fantasma (rifle de Morte), faca e revólver .38
@@ -2210,9 +2395,97 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## A FANTASMA
+
+*Skin: A FANTASMA (o kit é o do personagem; na Transformação, o da forma)* · arma: Sniper Fantasma (rifle de Morte), faca e revólver .38
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Corte rápido | 24 | 1.7 m |  |
+| ○ 2 | Corte de volta | 24 | 1.7 m |  |
+| ○ 3 | Coronhada | 30 | 1.6 m |  |
+| ○ 4 | Estocada no pescoço | 30 | 1.9 m |  |
+| ○ 5 | Execução | 52 | 1.9 m | finalizador: lança |
+| Frente + ○ | Bote silencioso | 32 | 1.9 m |  |
+| Trás + ○ | Recua e corta | 30 | 1.8 m | invulnerável no começo |
+| Lado + ○ | Corte rodando | 28 | 1.8 m |  |
+| No ar + ○ | Faca aérea | 32 | 1.8 m | desce com impacto |
+| ↑ + ○ (no combo) | Corte para cima | 38 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira e faca | 42 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Sniper Fantasma
+
+- Dano 100 · alcance 70 m · cooldown 3 s · custo 0
+
+### Habilidades
+
+- **Disparo da Morte** — R2 + △ / RT + Y · custo 30 · cooldown 16 s
+  Ajoelha e o tempo desacelera em volta do alvo (fica bem lento) — ela mira com calma e dispara um tiro certeiro de Morte.
+- **Pistola Transtornada** — △ + ○ / Y + B · custo 20 · cooldown 13 s
+  Três tiros com balas enroladas em arame farpado: cada uma faz sangrar e deixa o alvo mais lento.
+- **Perita** — △ + □ / Y + X · custo 15 · cooldown 12 s · alcance 30 m
+  Estuda o alvo com olho de assassina e acha o ponto fraco: por 8 s, o próximo tiro da sniper que acertar é crítico (+50%) e atordoa.
+- **Revólver .38** — △ + L2 / Y + LT · custo 3 · cooldown 0.4 s
+  Tambor de 6 balas: cada aperto é um tiro rápido. Parada sem atirar, volta uma bala por vez; esvaziou, recarrega o tambor inteiro (5 s).
+
+### Especial: Contrato de Morte
+
+250 de dano · custo 50 · cooldown 16 s.
+
+### Transformação: Vestir as Faixas
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → transforma na Fantasma até o fim do round (+50 de vida).
+
+---
+
 ## LABIRINTO
 
 *Controla o espaço com rituais à distância — e vira o ??? quando põe o capacete* · arma: A Antena (lança com parabólica)
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Estocada | 30 | 2.5 m |  |
+| ○ 2 | Varrida | 32 | 2.5 m |  |
+| ○ 3 | Varrida de volta | 32 | 2.5 m |  |
+| ○ 4 | Golpe da parabólica | 40 | 2.4 m |  |
+| ○ 5 | Giro da Antena | 58 | 3 m | finalizador: lança |
+| Frente + ○ | Investida da lança | 34 | 2.6 m |  |
+| Trás + ○ | Recua e estoca | 34 | 2.4 m | invulnerável no começo |
+| Lado + ○ | Varrida lateral | 30 | 2.5 m |  |
+| No ar + ○ | Antena do alto | 36 | 2.4 m | desce com impacto |
+| ↑ + ○ (no combo) | Antena para cima | 40 | 2.4 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Antena no chão | 46 | 2.4 m | finalizador: derruba |
+
+### Principal (□ / X): Rajada Caótica
+
+- Dano 56 · alcance 20 m · cooldown 2.4 s · custo 0
+
+### Habilidades
+
+- **Labirinto Mental** — △ + □ / Y + X · custo 30 · cooldown 18 s · alcance 11 m
+  Prende a mente do alvo num labirinto: por alguns segundos ele anda numa direção que muda sozinha. Com o capacete vira Labirinto Abissal.
+- **Mapa Sanguíneo** — △ + ○ / Y + B · custo 20 · cooldown 20 s
+  Desenha um mapa com gotas de sangue que mostra onde a vítima está: por alguns segundos ele a rastreia, anda mais rápido e os ataques contra ela ficam mais fortes. Com o capacete vira Revelação Sanguínea.
+- **Capturar Momento** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
+  Marca o lugar com um símbolo que capta imagens e sons: ele vê o que vem — recupera 2 esquivas e fica mais atento por alguns segundos.
+
+### Especial: O Labirinto é a Resposta
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Capacete do ???
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## ???
+
+*Skin: ??? (o kit é o do personagem; na Transformação, o da forma)* · arma: A Antena (lança com parabólica)
 
 ### Físico (○ / B)
 
@@ -5468,3 +5741,51 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Fome de Ar
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +12% de dano (físico, habilidades), +15% de velocidade, regenera 3 de vida/s, cura 10% na hora.
+
+---
+
+## O CARENTE
+
+*A coisa que bate de noite nas portas do Hotel de Santo Berço* · arma: Oito braços, a cauda de tentáculo e o ferrão da boca
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Garra | 23 | 2.3 m |  |
+| ○ 2 | Garra de volta | 23 | 2.3 m |  |
+| ○ 3 | Louva-a-deus | 27 | 2.4 m |  |
+| ○ 4 | Foices cruzadas | 30 | 2.5 m |  |
+| ○ 5 | Todas de uma vez | 56 | 2.5 m | finalizador: lança |
+| Frente + ○ | Correria | 31 | 2.3 m |  |
+| Trás + ○ | Encolhe e fere | 28 | 2.5 m | invulnerável no começo |
+| Lado + ○ | Cauda de lado | 29 | 2.6 m |  |
+| No ar + ○ | Cair em cima | 34 | 2.3 m | desce com impacto |
+| ↑ + ○ (no combo) | Foices para cima | 35 | 2.3 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Cravar no chão | 39 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Tentáculo
+
+- Dano 33 · alcance 10 m · cooldown 3 s · custo 6
+
+### Habilidades
+
+- **Ferrão e Sugada Mortal** — △ + ○ / Y + B · custo 24 · cooldown 11 s · dano 64 · alcance 1.2 m
+  A boca se abre e ele atravessa até 7 m com o ferrão na frente. Se crava, suga: cura 45% do dano e deixa a presa ENJOADA (bate 12% mais fraco) por 5 s. Se erra, o ferrão prende no chão e ele fica aberto.
+- **Rasteira de Tentáculo** — △ + □ / Y + X · custo 18 · cooldown 9 s · dano 48
+  A cauda varre o chão em volta até 4,5 m e derruba. Quem pula passa por cima.
+- **Braços Demais** — △ + L2 / Y + LT · custo 26 · cooldown 13 s · dano 17
+  Todos os braços de uma vez, em todas as direções: quatro golpes em volta dele, e o último joga longe. Aguenta dois golpes na preparação; depois fica ofegante.
+- **Forma Infantil** — R2 + × / RT + A · custo 20 · cooldown 12 s · dano 44
+  Encolhe até virar criança e foge por baixo dos golpes na direção do analógico. Ao crescer de novo, estoura e fere quem estiver a até 2,8 m.
+- **Você é Minha Mamãe?** — R2 + △ / RT + Y · custo 28 · cooldown 16 s · dano 68 · alcance 0.75 m
+  Vira criança, corre e abraça: a presa não se mexe. Apertar botões solta antes, e quem é de Energia se solta na metade do tempo. Se ninguém o solta, ele cresce no abraço e suga. Bater nele durante a corrida interrompe.
+- **Passiva — Afinidade com Sangue:** rituais de Sangue +5%; −10% de dano de rituais desse elemento
+
+### Especial: Não Vai Embora
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Carência Sem Fim
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +10% de velocidade, recargas 30% mais rápidas, cura 10% na hora.

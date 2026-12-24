@@ -129,6 +129,8 @@ export function addVictoryClips(CLIPS, k) {
     vic_kenan: pose({ sp: [-0.02, 0.2, 0], hd: [0.04, -0.45, 0.04], sR: [0.12, 0, -0.22], eR: [-0.55, 0, 0], sL: [-1.05, 0.1, 0.35], eL: [-1.55, 0, 0], lL: [-0.05, 0, 0.12], lR: [0.06, 0, -0.1] }),
     // Mariana: a lança de pé ao lado, a mão esquerda na cintura e o queixo erguido
     vic_mariana: pose({ sp: [-0.05, 0.1, 0], hd: [-0.08, -0.15, 0], sR: [-0.75, 0.1, -0.3], eR: [-1.15, 0, 0], sL: [0.15, 0, 0.85], eL: [-1.9, 0, 0], lL: [-0.04, 0, 0.14], lR: [0.06, 0, -0.12] }),
+    // Miguel: a pose de palco — o bíceps direito, a mão esquerda na cintura e o queixo para a plateia
+    vic_miguel: pose({ sp: [-0.08, 0.16, 0.04], hd: [-0.1, -0.5, 0.08], sR: [-0.2, 0, -1.4], eR: [-2.25, 0, 0], sL: [0.15, 0, 0.85], eL: [-1.9, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.06, 0, -0.14] }),
     // Arthur (Floresta): os dois braços abertos, chamando o próximo
     vic_arthur_osnf: pose({ sp: [-0.12, 0, 0], hd: [-0.12, 0.1, 0], sR: [-0.45, 0, -1.05], eR: [-0.5, 0, 0], sL: [-0.45, 0, 1.05], eL: [-0.5, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.05, 0, -0.16] }),
     // Joui (Floresta): a chegada da ginástica — os dois braços para o alto, o peito aberto e os pés juntos

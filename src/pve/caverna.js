@@ -23,6 +23,7 @@ import { ThiagoAlly } from './thiago.js';
 import { shrinkSanity } from './cristalPreto.js';
 import { blackCrystals } from './cristaisCaverna.js';
 import { DeusFight, FerreiroFight, runEnding } from './cavernaFights.js';
+import { kenanMemory, preloadMemory, preloadVillageEnd } from './cavernaCenas.js';
 
 const tb = (text) => tPhrase('sb3.', text);
 
@@ -469,6 +470,7 @@ export class CavernaAct {
     this.fight = null;
     this.guide = null; // o corpo do chefe da vez (as cenas de minasFights.js MinasCutscene o animam)
     this.kenan = null;
+    preloadMemory(); // a lembrança do Kenan (pve/cavernaCenas.js)
     this.departing = false;
     this.folk = CELLS.map((c) => (c.id === 'vazia' ? null : this.person(c.id === 'kenan' ? 'kenan' : 'manancial', at(c.s * 6.2, c.z + (c.id === 'velho' ? 0.9 : 0)), Math.atan2(-c.s, 0), c)));
     this.cellItems = CELLS.map((c, i) => this.hold(at(c.s * 1.75, c.z), tb('Segure: forçar a grade'), CAVERNA.bars, () => this.forceBars(i), (k) => { this.A.bars[i].shake = k; }));
@@ -654,7 +656,7 @@ export class CavernaAct {
     const P = this.folk[T.cell];
     P.said = true;
     if (T.id === 'jovem') this.runAway(P);
-    if (T.id === 'kenan') this.freeKenan();
+    if (T.id === 'kenan') { this.kenanTells(); return; }
     this.d.checkpoint('caverna');
     this.d.waveObjective();
   }
@@ -769,6 +771,15 @@ export class CavernaAct {
   }
 
   // ------------------------------------------------------------------ O KENAN
+  // ele conta do Miguel e da Mariana: a lembrança (pve/cavernaCenas.js) e o resto da conversa; só então fica livre e salva
+  kenanTells() {
+    const { d } = this;
+    kenanMemory(this, () => d.playSceneById('santo_berco_cela_kenan_volta', () => {
+      this.freeKenan();
+      d.checkpoint('caverna');
+      d.waveObjective();
+    }));
+  }
   freeKenan() {
     this.joinKenan();
     this.setStage('mochila');
@@ -986,6 +997,7 @@ export class CavernaAct {
   // ------------------------------------------------------------------ OS CHEFES (pve/cavernaFights.js)
   startFerreiro() { if (!this.fight) this.fight = new FerreiroFight(this); }
   startDeus(resumed = false) {
+    preloadVillageEnd(); // o fim de quem está só (pve/cavernaCenas.js)
     this.fight?.dispose?.();
     this.fight = null;
     this.setStage('deus');
@@ -1072,6 +1084,8 @@ export class CavernaAct {
     this.dropCeiling(false);
     this.d.thiagoGuide = null;
     this.flash?.remove();
+    this.fimVila?.close();
+    for (const e of document.querySelectorAll('.sb-cena')) e.remove();
     this.nasce?.dispose();
     if (this.fire) this.w.scene.remove(this.fire);
     this.fallen?.dispose();

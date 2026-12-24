@@ -8,6 +8,8 @@ import { VICTORY_SANTO_BERCO } from './victorySantoBerco.js';
 import { VICTORY_LIZ } from './victoryLiz.js';
 import { VICTORY_KENAN } from './victoryKenan.js';
 import { VICTORY_MARIANA } from './victoryMariana.js';
+import { VICTORY_MIGUEL } from './victoryMiguel.js';
+import { VICTORY_CARENTE } from './victoryCarente.js';
 import { FLORESTA_NAMES, FLORESTA_BASE, FLORESTA_VOICES, FLORESTA_EXCHANGES, FLORESTA_VICTORY, FLORESTA_DEFAULT, FLORESTA_SKIP, FLORESTA_FALLBACK } from './falasFloresta.js';
 import { VICTORY_SUCC } from './victorySucc.js';
 import { VICTORY_DOUTOR } from './victoryDoutor.js';
@@ -71,6 +73,8 @@ export const CHARACTER_NAMES = {
   liz: 'Liz',
   kenan_thomas: 'Kenan',
   mariana: 'Mariana',
+  miguel: 'Miguel',
+  carente: 'O Carente',
   minerador: 'Minerador',
   porteiro: 'Porteiro',
   doutor: 'Doutor',
@@ -4693,7 +4697,7 @@ for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
-for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
+for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA), ...Object.entries(VICTORY_MIGUEL), ...Object.entries(VICTORY_CARENTE)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
 for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
@@ -5312,6 +5316,8 @@ export const VICTORY_FALLBACKS = {
   liz: 'Caso encerrado. Agora deixa eu ver esse corte.',
   kenan_thomas: 'Caiu onde eu disse que ia cair.',
   mariana: 'Série completa. Alonga antes de levantar.',
+  miguel: 'Sem rancor? A primeira rodada é minha.',
+  carente: '(cutuca, espera, cutuca de novo) Mamãe?',
   minerador: 'Eu avisei que a piada era boa! Hahaha!',
   porteiro: 'Vai embora antes do sino. É sério.',
   doutor: 'Pronto. Posso voltar a dormir?',
@@ -5558,7 +5564,7 @@ export function battleLines(speakerId, opponentId, event) {
 // AS CRIATURAS DO OUTRO LADO NÃO FALAM (dono, 2026-11-21: "Quibungo e essas criaturas do outro lado nao deveria ter
 // falas de vitória, apenas grunidos"). A cena entre parênteses fica (o que ela faz depois de vencer); qualquer palavra
 // dita vira um GRUNHIDO dela. A escolha do grunhido é fixa por fala (o mesmo texto dá sempre o mesmo som).
-// O Estrangeiro e o Amigo Imaginário ficam de fora: eles falam no cânone.
+// O Estrangeiro e o Amigo Imaginário ficam de fora: eles falam no cânone. O Carente também, mas só diz "mamãe".
 export const CREATURE_GRUNTS = {
   succ: ['Fffhhhhh...', 'SSHHHHHLLLP!', 'Hhhfff... hhfff...', 'SKRRRIIIIII!'],
   quibungo: ['GRRRRHH...', 'HRRRAAAAGH!', 'Hhhrrr... hhrrr...', 'RRRRUUUAAARGH!'],

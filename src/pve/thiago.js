@@ -123,10 +123,10 @@ export class ThiagoAlly {
   update(dt) {
     if (!this.rig) return;
     const d = this.d;
-    if (d.dialogue || d.partSwap) { this.rig.root.visible = !d.partSwap; return; }
-    this.rig.root.visible = true;
+    if (d.dialogue || d.partSwap) { this.rig.root.visible = !d.partSwap && !d.vila?.hotel.semThiago(this.leader()); return; }
     const lead = this.leader();
-    if (!lead) return;
+    this.rig.root.visible = !d.vila?.hotel.semThiago(lead); // os quartos do Hotel são estreitos: ele espera embaixo
+    if (!lead || !this.rig.root.visible) return;
     // ficou longe (porta, troca de parte, interior): aparece atrás de quem joga
     if (!this.errand && (Math.hypot(lead.pos.x - this.pos.x, lead.pos.z - this.pos.z) > THIAGO.teleport || Math.abs(lead.pos.y - this.pos.y) > 4)) {
       const back = (lead.yaw || 0) + Math.PI;

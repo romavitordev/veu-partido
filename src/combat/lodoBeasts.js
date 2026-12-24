@@ -116,6 +116,15 @@ export const LODO_BEAST = {
       pounce: { windup: 0.9, active: 0.2, recovery: 0.9, range: 3.8, arc: 360, damage: 36, cd: 6.5, knockback: 5.5, knockdown: true }, // a pisada (sem avanço: ele não corre)
     }, firstCd: { bite: 1, pounce: 3 },
   },
+  // O CARENTE do Hotel (pve/hotelCarente.js): rápido e furioso, de Sangue (Morte bate mais nele). PROPOSTA: os números
+  carente: {
+    name: 'O CARENTE', hp: 700, duration: 12, speed: 4.9, radius: 0.8, height: 2.9,
+    element: 'sangue', fxColor: 0xa01a1a, poolColor: 0x4a0a0c, noPool: true,
+    attacks: {
+      bite: { windup: 0.4, active: 0.18, recovery: 0.45, range: 2.8, arc: 150, damage: 22, cd: 1.5, knockback: 2.6 },
+      pounce: { windup: 0.55, active: 0.32, recovery: 0.7, range: 2.4, arc: 110, damage: 28, cd: 5.5, knockback: 4, dash: 14, knockdown: true },
+    }, firstCd: { bite: 0.7, pounce: 2.4 },
+  },
   succ: {
     // "ágil e pouco resistente" (wiki, página Succ): menos vida que a Labra, mais rápido. O bote, a sucção e a ventosa no
     // rosto ficam em pve/minasFights.js
@@ -219,7 +228,7 @@ export class LodoBeast extends InkBeast {
     this.kind = LODO_BEAST[o.kind] ? o.kind : 'nidere';
     this.isMarionette = false;
     this.isInkBeast = true;
-    const guided = ['minerador', 'ferreiro', 'deusMorte', 'manancial'].includes(this.kind); // o corpo que aparece é o do guia (a fase anima)
+    const guided = ['minerador', 'ferreiro', 'deusMorte', 'manancial', 'carente'].includes(this.kind); // o corpo que aparece é o do guia (a fase anima)
     if (guided) this.noLeave = true; // o chefe só sai lutando
     const m = buildInkBeast(guided ? (this.kind === 'manancial' ? 'nidere' : 'succ') : this.kind);
     return m;

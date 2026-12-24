@@ -8,6 +8,8 @@ import { addLizProps } from './lizProps.js';
 import { addLizIniciacaoProps, addLizDesconjuracaoProps } from './lizVersoesProps.js';
 import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
 import { addKenanProps } from './kenanProps.js';
+import { addMiguelProps } from './miguelProps.js';
+import { addCarenteProps } from './carenteProps.js';
 import { addMarianaProps, addArthurFlorestaProps, addJouiFlorestaProps, addCesarFlorestaProps } from './florestaProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
 import { loadGLBRetry as loadWithRetry, rigFromGLB, forgetGLB } from './glbRig.js';
@@ -53,6 +55,9 @@ const BLENDER_MODELS = {
   kenan: { url: 'models/kenan.glb', props: null }, // o Kenan velho: a cela da Caverna Central de Santo Berço (pve/caverna.js); a mochila entra pelo jogo
   doutor: { url: 'models/doutor.glb', props: null }, // NPC de conversa da vila de Santo Berço: na porta do consultório (pve/vila.js)
   taverneiro: { url: 'models/taverneiro.glb', props: null }, // NPC da Taverna de Santo Berço: atrás do balcão, serve os pratos (pve/vila.js)
+  hoteleiro: { url: 'models/hoteleiro.glb', props: null }, // NPC do Hotel de Santo Berço: atrás do balcão, dá a cama em troca de ajuda (pve/hotel.js)
+  carente: { url: 'models/carente.glb', props: addCarenteProps },
+  carente_menino: { url: 'models/carente_menino.glb', props: null }, // a forma infantil, na porta do Hotel
   minerador: { url: 'models/minerador.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: espera na Taverna (a picareta vem no modelo)
   fazendeira: { url: 'models/fazendeira.glb', props: null }, // NPC de conversa do Ato 1 de Santo Berço: a dona da vaca Jennifer (o forcado vem no modelo)
   morato: { url: 'models/morato.glb', props: addMoratoProps }, // Os Cinco: o líder (faixa vermelha, jaqueta azul, colar militar)
@@ -88,6 +93,7 @@ const BLENDER_MODELS = {
   kenan_jovem: { url: 'models/kenan_jovem.glb', props: addKenanProps }, // Equipe Kelvin (v7.16): a pistola, as cargas, o detonador e o molotov (kenanProps.js)
   kenan_luta: { url: 'models/kenan.glb', props: addKenanProps }, // o Kenan velho da cela, no modo de luta
   mariana: { url: 'models/mariana.glb', props: addMarianaProps }, // Equipe Kelvin: a lança, a faca e as duas pistolas (florestaProps.js)
+  miguel: { url: 'models/miguel.glb', props: addMiguelProps }, // Equipe Kelvin: a Magnum e o machado da mestra (miguelProps.js); o Ferreiro é outro personagem
   arthur_osnf: { url: 'models/arthur_osnf.glb', props: addArthurFlorestaProps }, // o trio mais novo de O Segredo na Floresta
   joui_osnf: { url: 'models/joui_osnf.glb', props: addJouiFlorestaProps },
   cesar_osnf: { url: 'models/cesar_osnf.glb', props: addCesarFlorestaProps },

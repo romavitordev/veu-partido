@@ -2299,6 +2299,25 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: -2, thick: 4.4, color: '#1d1a1c' },
     mouth: { mouthW: 13, smile: -1.5 },
   }),
+  face_miguel: face((g) => {
+    g.lineCap = 'round';
+    for (const s of [-1, 1]) { // o vinco entre as sobrancelhas, as maçãs e o maxilar marcados da arte
+      g.strokeStyle = 'rgba(104,60,46,0.5)'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(CX + s * 5, EYE_Y - 9); g.lineTo(CX + s * 7, EYE_Y - 25); g.stroke();
+      g.strokeStyle = 'rgba(104,60,46,0.26)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(CX + s * 17, EYE_Y + 17); g.quadraticCurveTo(CX + s * 32, EYE_Y + 24, CX + s * 48, EYE_Y + 16); g.stroke();
+      g.strokeStyle = 'rgba(104,60,46,0.12)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(CX + s * 60, NOSE_Y - 2); g.quadraticCurveTo(CX + s * 52, NOSE_Y + 14, CX + s * 45, MOUTH_Y + 2); g.stroke();
+    }
+    g.strokeStyle = 'rgba(104,60,46,0.4)'; g.lineWidth = 2.4;
+    g.beginPath(); g.moveTo(CX - 9, MOUTH_Y + 17); g.quadraticCurveTo(CX, MOUTH_Y + 21, CX + 9, MOUTH_Y + 17); g.stroke();
+    stubble(g, 'rgba(40,30,28,0.16)', 700, { y0: 150, y1: 220, w: 70 });
+  }, {
+    skin: '#cf9f80',
+    eye: { iris: '#3a2618', irisLight: '#7a5434', tilt: 0.03, h: 7.5 },
+    brow: { angry: 6.5, thick: 7.5, color: '#1a1b1c' },
+    mouth: { mouthW: 17, smile: 0.5 },
+  }),
   face_kenan_jovem: face((g) => {
     g.lineCap = 'round';
     for (const s of [-1, 1]) {
@@ -2358,6 +2377,37 @@ export const MATERIAL_TEXTURES = {
     eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: 0.03 },
     brow: { angry: 0, thick: 5, color: '#141416' },
     mouth: { mouthW: 13, smile: 0.5 },
+  }),
+  // ---------------- O HOTELEIRO (Luzidio, Santo Berço — a miniatura e a HQ Parte 2): uma listra curva sai de cada sobrancelha
+  // testa acima e uma faixa passa embaixo dos olhos, de bochecha a bochecha, por cima do nariz
+  // ---------------- O CARENTE na forma infantil: SEM ROSTO, só a pele com os cortes vermelhos cruzados (a miniatura da wiki)
+  face_carente_menino: () => canvasTex(W, HT, (g) => {
+    baseSkin(g, '#cfa390');
+    const corte = (x0, y0, x1, y1, w) => { // a borda repuxada clara, a carne e o fundo escuro, afinando nas pontas
+      const mx = (x0 + x1) / 2 + (y1 - y0) * 0.05, my = (y0 + y1) / 2 + (x1 - x0) * 0.05;
+      const nx = (y1 - y0), ny = -(x1 - x0), L = Math.hypot(nx, ny) || 1;
+      for (const [k, c] of [[1.9, 'rgba(240,206,190,0.75)'], [1.15, '#7d1720'], [0.5, '#2c060b']]) {
+        g.fillStyle = c; g.beginPath(); g.moveTo(x0, y0);
+        g.quadraticCurveTo(mx + (nx / L) * w * k, my + (ny / L) * w * k, x1, y1);
+        g.quadraticCurveTo(mx - (nx / L) * w * k, my - (ny / L) * w * k, x0, y0); g.fill();
+      }
+    };
+    for (const [x0, y0, x1, y1, w] of [[-62, -34, -24, 30, 6], [-14, -44, -52, 30, 6], [10, -46, 34, 34, 7], [52, -34, 4, 22, 6], [-40, 14, 44, 74, 8], [30, 26, -30, 88, 7], [58, 10, 30, 40, 4], [-66, 34, -36, 60, 4], [-6, 40, 6, 100, 5], [-30, 78, 34, 84, 4]]) corte(CX + x0, EYE_Y + y0, CX + x1, EYE_Y + y1, w);
+  }, { wrap: true }),
+  face_hoteleiro: face((g) => {
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(12,12,14,0.94)';
+    g.lineWidth = 9;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 30, EYE_Y - 22); g.quadraticCurveTo(CX + s * 44, EYE_Y - 52, CX + s * 34, EYE_Y - 84); g.stroke(); }
+    g.lineWidth = 7;
+    g.beginPath(); g.moveTo(CX - 82, EYE_Y + 10); g.quadraticCurveTo(CX - 38, EYE_Y + 25, CX, EYE_Y + 13); g.quadraticCurveTo(CX + 38, EYE_Y + 25, CX + 82, EYE_Y + 10); g.stroke();
+    g.strokeStyle = 'rgba(50,56,56,0.5)'; g.lineWidth = 2.2; // ~42 anos: o vinco do sorriso
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 19, MOUTH_Y - 14); g.quadraticCurveTo(CX + s * 28, MOUTH_Y - 4, CX + s * 24, MOUTH_Y + 8); g.stroke(); }
+  }, {
+    skin: '#8b9190',
+    eye: { iris: '#050506', irisLight: '#101012', sclera: '#0a0a0c', tilt: -0.02 },
+    brow: { angry: -2, thick: 1, color: '#8b9190' },
+    mouth: { mouthW: 17, smile: 2.4 },
   }),
   // ---------------- O TAVERNEIRO (Luzidio, Santo Berço — o busto colorido da graphic novel Parte 2): pele cinza-esverdeada,
   // olhos todo pretos e uma faixa saindo de cada olho, descendo para fora até a bochecha (a faixa em arco da testa e o

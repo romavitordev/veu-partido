@@ -174,6 +174,18 @@ export const TEAM_LINKS = {
     color: 0xff7a2a,
     choreo: 'brasa', // combat/teamSpecials.js CHOREO.brasa (o fogo, a Supernova dentro dele, o Luciano no ar, o lança-chamas)
   },
+  // EQUIPE KELVIN (O Segredo na Floresta, cânone: os três alunos do Arnaldo, juntos desde 2010): o Miguel, a Mariana e o Kenan.
+  // Sem coreografia própria ainda: cada um entra com o golpe dele. O Ferreiro NÃO conta como o Miguel
+  equipe_kelvin: {
+    id: 'equipe_kelvin',
+    kind: 'trio',
+    name: 'EQUIPE KELVIN',
+    banner: 'Equipe Kelvin!',
+    members: ['miguel', 'mariana', 'kenan_thomas'],
+    order: ['miguel', 'mariana', 'kenan_thomas'],
+    priority: 1,
+    color: 0xd8b06a,
+  },
   // IVETE + ARTHUR (wiki "Ivete Beicur": depois de O Segredo na Floresta "ambos passam a se tratar abertamente como mãe e
   // filho"). Coreografia do dono (2026-11-09, combat/teamSpecials.js CHOREO.mae_filho): o Arthur passa o Rebirth para a
   // doze dela, ela avança atirando e ele cobre de longe com a sniper

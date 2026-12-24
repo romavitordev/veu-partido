@@ -26,6 +26,7 @@
 // A DIFICULDADE: os avisos (bote, sucção, golpe de fúria) duram mais no Fácil e menos no Difícil em diante (warnMult de
 // pve/dungeons.js PVE_DIFFICULTIES). Tudo roda dentro da simulação (lockstep: o mesmo nos dois computadores online).
 // PROPOSTA: todos os números e as falas (paráfrases do ep. 13, não citações).
+import { warnK } from './bossBase.js';
 import { deviceOf } from '../ui/labels.js';
 import * as THREE from 'three';
 import { DialogueBox } from '../ui/DialogueBox.js';
@@ -35,9 +36,7 @@ import { succDeath } from './minasCenas.js';
 // as frases da fase estão em dois grupos de tradução (minas.* e, da v7.3 em diante, sb3.*)
 const tm = (text) => { const a = tPhrase('minas.', text); return a === text ? tPhrase('sb3.', text) : a; };
 
-// o tempo de aviso pela dificuldade: Normal = 1 (warnMult 0,9); Fácil ~1,4; Aniquilação 0,5 (antes 0,67: "não estou vendo
-// muita diferença na dificuldade", dono, 2026-12-18)
-export const warnK = (d) => Math.max(0.45, Math.min(1.3, d?.diff?.warnMult ?? 0.9)) / 0.9;
+export { warnK };
 
 // a vida dos dois triplicou (Dungeon.js FOE_HP): as frações da vida deles abaixo (soltar, pular de lado) caíram na mesma medida
 const CALM = { pct: 1, every: 1 };

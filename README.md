@@ -182,9 +182,9 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 
 ## Elenco
 
-**80 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
+**82 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
 
-- **Ordo Realitas (23):** **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (24):** **Miguel Cariad** (o líder da Equipe Kelvin antes de Santo Berço: punhos, Magnum e o machado da mestra), **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.
@@ -214,8 +214,9 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 - **Relíquias (5):** Ferreiro, O Diabo, O Deus da Morte, A Magistrada, Amphitruo.
 - **Santo Berço (3):** **O Doutor** (as mãos pesadas e os Cristais Verdes: a Anestesia de Cristal e o Procedimento), **Minerador** (a picareta nas duas mãos, o Arrasto ao Cristal Negro e a piada da toupeira) e
   **Porteiro** (a faca, o Sino da Torre e a Espiral na Pedra). O Ferreiro também é da vila (2ª equipe).
-- **Outro Lado (7):** O Estrangeiro, Amigo Imaginário, Carniçal, A Degolificada, O Espreitador, Quibungo e o **Succ**
-  (gruda no rosto, puxa o ar e odeia fogo).
+- **Outro Lado (8):** O Estrangeiro, Amigo Imaginário, Carniçal, A Degolificada, O Espreitador, Quibungo, o **Succ**
+  (gruda no rosto, puxa o ar e odeia fogo) e **O Carente** (a criança do Hotel: abraça, e o que cresce do abraço tem oito
+  braços, uma cauda e um ferrão).
 
 A tabela abaixo detalha os primeiros lutadores; os golpes e números de **todos** estão em [HABILIDADES.md](HABILIDADES.md).
 

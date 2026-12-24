@@ -812,6 +812,19 @@ export const VOICES = {
       any: [(o) => `Três séries, ${o.name}. Você não chega na segunda.`, (o) => `Certo, ${o.name}. Guarda alta.`],
     },
   },
+  // Miguel: simpático com todo mundo, puxa conversa até na hora da briga; com a equipe, brincalhão; na missão, some o sorriso
+  miguel: {
+    open: {
+      ally: (o) => `Deixa que eu falo, ${o.name}. Se der errado, você bate.`,
+      rival: (o) => `${o.group}! Que prazer. Mentira, ${o.name}, não é prazer nenhum.`,
+      any: [(o) => `Opa. Procurando alguém, ${o.name}? Miguel Cariad, Equipe Kelvin.`, (o) => `Dá para resolver isso num bar, ${o.name}. Eu pago a primeira.`],
+    },
+    reply: {
+      ally: (o) => `Com você do lado eu até paro de sorrir, ${o.name}. Vamos.`,
+      rival: (o) => `Eu tentei ser simpático, ${o.name}. Todo mundo viu.`,
+      any: [(o) => `Gostei de você, ${o.name}. Vai doer em mim também.`, (o) => `Certo, ${o.name}. Acabou a parte da conversa.`],
+    },
+  },
   liz: {
     open: {
       ally: (o) => `Mostra as mãos, ${o.name}. Sem tremor. Ótimo, dá para começar.`,
@@ -886,6 +899,19 @@ export const VOICES = {
       ally: (o) => `(bate as patas da frente no chão, ao lado de ${o.name})`,
       rival: (o) => `(os dentes giram em volta da garganta roxa, virada para ${o.name})`,
       any: [(o) => `(recolhe o pescoço feito cobra, sem tirar o funil de ${o.name})`, (o) => `(puxa o ar com força; o cabelo de ${o.name} se mexe)`],
+    },
+  },
+  // O CARENTE: a forma de criança aparece primeiro; só sabe perguntar pela mãe
+  carente: {
+    open: {
+      ally: (o) => `(o menino segura a ponta da sombra de ${o.name} e não solta)`,
+      rival: (o) => `(o menino conta ${o.group} nos dedos; faltam dedos, sobram braços) Mamãe?`,
+      any: [(o) => `(três batidas numa porta que não existe; do outro lado, ${o.name}) Mamãe?`, (o) => `(um menino descalço para na frente de ${o.name}; a sombra dele tem oito braços)`],
+    },
+    reply: {
+      ally: (o) => `(inclina a cabeça para ${o.name} e guarda o ferrão)`,
+      rival: (o) => `(chora baixinho; atrás do menino, alguma coisa grande se levanta para ${o.group})`,
+      any: [(o) => `(estende os braços para ${o.name}; saem mais dois das costas)`, (o) => `Mamãe? (chega mais perto de ${o.name}, um passo por pergunta)`],
     },
   },
   // QUIBUNGO: sem olhos, quase não fala. Fareja, ruge, as mandíbulas estalam e a bocarra das costas abre

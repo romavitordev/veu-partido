@@ -733,7 +733,7 @@ export const DUNGEONS = {
     cardName: 'O Segredo na Floresta', // o lugar segue Santo Berço (HUD da luta)
     color: '#b8c8a0',
     arena: 'santo_berco_campo_noite',
-    models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro', 'manancial', 'kenan', 'deus_morte'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
+    models: ['fazendeira', 'ferreiro', 'minerador', 'minerador_furia', 'porteiro', 'thiago', 'thiago_luzidio', 'doutor', 'taverneiro', 'manancial', 'kenan', 'deus_morte', 'hoteleiro', 'carente', 'carente_menino'], // a dona da Jennifer, no mapa (pve/fazenda.js); o Ferreiro e o Minerador na vila de dia (pve/vila.js)
     boss: null, // sem chefe-lutador: a última onda é a NÉVOA GROSSA (Dungeon.startWave kind 'lodoFinal')
     bossName: 'AS CRIATURAS DO LODO',
     restricted: [],
@@ -759,7 +759,7 @@ export const DUNGEONS = {
     minDepth: 3,
     minions: 'zumbi',
     drops: { heal: { chance: 0.16, amount: 0.18 } },
-    xp: { luzidio: 22, vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, zumbiLodo: 32, ferreiroChefe: 170, deusMorteChefe: 0, boss: 160 },
+    xp: { luzidio: 22, vulto: 20, cobraLodo: 30, toupeiraLodo: 28, nidere: 36, cavaloLodo: 70, morcegosa: 18, succ: 120, labra: 110, mineradorChefe: 160, zumbiLodo: 32, ferreiroChefe: 170, deusMorteChefe: 0, carenteChefe: 220, boss: 160 },
     exploreHint: 'Prepare-se: a névoa vem da mata',
     deathText: 'VOCÊ CAIU',
     endTitle: ['VOCÊ CAIU NA FAZENDA', 'VOCÊS CAÍRAM NA FAZENDA'],

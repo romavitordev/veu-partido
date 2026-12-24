@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { blocksPointGeneric } from '../combat/positioning.js';
 import { buildTorre, buildTorreAlto } from './torreSino.js';
+import { buildHotel, buildHotelAlto, quartoX, QUARTOS } from './hotelSalas.js';
 import { metricBox, mergeStatic, woodGrainMap, stoneMap, brickMap, metalMap, clothMap } from './marcenaria.js';
 
 // as salas, em coordenadas do mundo; a porta fica sempre na parede sul (z+), quem entra olha para dentro (−z)
@@ -24,6 +25,9 @@ export const INTERIORS = {
   // a TORRE (pve/torreSino.js): o quarto do Porteiro e, pela escada, o sino (aberto: céu claro e névoa em volta)
   torre: { ...room(120, 400, 8, 8, 4), name: 'A TORRE', color: '#c8b0ff' },
   torre_alto: { ...room(180, 400, 8, 8, 4.6), name: 'O SINO', color: '#c8b0ff', sky: 0x7f918f, fog: [16, 58] },
+  // o HOTEL (pve/hotel.js): o saguão e, pela escada, o corredor com os quartos 101 a 105
+  hotel: { ...room(240, 400, 16, 13, 4.2), name: 'O HOTEL', color: '#ffc890' },
+  hotel_alto: { ...room(300, 400, 20, 10, 3.4), name: 'OS QUARTOS', color: '#ffc890' },
 };
 const F = INTERIORS.ferraria;
 {
@@ -31,6 +35,11 @@ const F = INTERIORS.ferraria;
   T.spots = { cama: at(T, -1.5, -2.2), sobe: at(T, 2.9, 2.3), volta: { ...at(T, 2.4, 2.6), yaw: -Math.PI / 2 } };
   A.spots = { desce: at(A, 2.0, 1.6), sino: at(A, 0, 0.9), papeis: at(A, -2.2, -1.9) };
   A.entry = { ...at(A, 0.7, 2.2), yaw: Math.PI };
+  const S = INTERIORS.hotel, Q = INTERIORS.hotel_alto;
+  S.spots = { hoteleiro: at(S, 5.75, -1.2), balcao: at(S, 0, -1.2), sobe: at(S, -2.3, -5.0), volta: { ...at(S, -2.6, -3.4), yaw: 0 }, bau: { ...at(S, 3.3, 2.7), yaw: -Math.PI / 2 } };
+  Q.spots = { desce: at(Q, -8.0, 3.3) };
+  for (const id of QUARTOS) { Q.spots[`cama_${id}`] = at(Q, quartoX(id) + 1.1, -2.6); Q.spots[`porta_${id}`] = at(Q, quartoX(id), 1.1); Q.spots[`acorda_${id}`] = { ...at(Q, quartoX(id) + 0.9, -0.9), yaw: 0 }; }
+  Q.entry = { ...at(Q, -7.2, 3.3), yaw: Math.PI / 2 };
 }
 const TV = INTERIORS.taverna;
 // quem fica onde (mundo)
@@ -119,10 +128,12 @@ export function createInterior(id) {
         for (const [y, k] of [[0.08, 0.89], [0.3, 0.985], [0.7, 0.985], [0.92, 0.89]]) lathe([[r * k + 0.004, -0.025], [r * k + 0.016, -0.02], [r * k + 0.016, 0.02], [r * k + 0.004, 0.025]], hoop, x, h * y, z, 14);
       };
       const ctx = { g, box, cyl, lathe, barrel, solid, flicker, HW, HD, R };
-      const kit = { mat, wood, stone, metal, cloth: clothMap };
+      const kit = { mat, wood, stone, metal, cloth: clothMap, mergeStatic };
       if (id === 'ferraria') buildFerraria(ctx);
       else if (id === 'torre') buildTorre(ctx, arena, kit);
       else if (id === 'torre_alto') buildTorreAlto(ctx, arena, kit);
+      else if (id === 'hotel') buildHotel(ctx, arena, kit);
+      else if (id === 'hotel_alto') buildHotelAlto(ctx, arena, kit);
       else buildTaverna(ctx);
       // uma malha por material: as centenas de caixas viram poucas chamadas de desenho (as paredes ficam: somem sozinhas)
       mergeStatic(g, (o) => o.userData.solo || o.userData.autoOcc);
@@ -202,6 +213,7 @@ export function createInterior(id) {
     const doorLight = new THREE.PointLight(0xfff0d0, 6, 9, 1.4);
     doorLight.position.set(0, 2.4, hd - 0.8);
     g.add(doorLight);
+    return { day, shaft, light: doorLight }; // (o Hotel anoitece)
   };
   arena.window = (ctx, M, x, z, ry) => {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.4), new THREE.MeshBasicMaterial({ color: 0xfff1cf }));

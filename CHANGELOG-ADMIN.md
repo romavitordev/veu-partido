@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v7.19.0 — Não Abra a Porta
+
+- Fecha a Parte D do `TODO.md` ("siga o TODO", 2026-12-24) e traz o Miguel, pedido pelo dono como personagem separado do Ferreiro.
+- Hotel: `src/pve/hotel.js`, salas em `hotelSalas.js`, chefe em `hotelCarente.js`. Estado em `run.santoBercoHotel`. Conquistas secretas `sb_vila_hotel` e `sb_vila_carente`.
+- Carente jogável: `src/characters/carente.js`, `src/combat/carentePowers.js`, especial `naoVaiEmbora`. Miguel: `miguel.js`, `miguelPowers.js`, especial `euFaloVocesBatem`.
+- Modelos feitos no Blender aberto, pelo MCP: Miguel, Hoteleiro, Carente e a criança (`tools/blender/char_*.py`). São primeiras versões, listadas no `TODO.md`.
+- Correção: `hotelCarente.js` e `cavernaFights.js` se importavam em círculo. A base das lutas de chefe foi para `src/pve/bossBase.js`, que não importa as fases.
+- Vozes: 479 falas em `tools/voices.mjs` (edge-tts), com vozes novas para o Hoteleiro e a criança. A lista de exceções do teste saiu.
+- PROPOSTA, fora do cânone: a planta do Hotel, as falas, os números do chefe e dos dois kits, a Carência como velocidade, os especiais e os despertares.
+- Balanço (CPU × CPU): Miguel 62% em 116 lutas, Carente 44% em 118. Sem ajuste eram 9% e 5%.
+- Conferido: 252 testes, check, build e smoke; Hotel e chefe sozinho e em dupla na mesma tela; os três finais do Hotel; abraço com e sem escape, espelho, queda no meio do golpe e os quatro modos do especial.
+- Limitação: o Hotel não foi testado em dois computadores nem em celular ou controle de verdade; as traduções novas não passaram por nativos.
+
 ## v7.18.5 — O sino não tocou
 
 - Primeira fatia da Parte D do `TODO.md`. O dono pediu para lançar como x.x.5 e deixar o resto para depois (2026-12-24).

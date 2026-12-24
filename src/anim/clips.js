@@ -21,6 +21,7 @@ import { addIdleClips } from './idleClips.js';
 import { addPowerClips } from './powerClips.js';
 import { addRazielClips } from './razielClips.js';
 import { addSuccClips } from './succClips.js';
+import { addCarenteClips } from './carenteClips.js';
 import { addKerberosClips } from './kerberosClips.js';
 import { UAL_CLIPS } from './ualClips.js';
 import { locomotionClips } from './locomotionClips.js';
@@ -736,6 +737,7 @@ addIdleClips(CLIPS, k);
 addPowerClips(CLIPS, k);
 addRazielClips(CLIPS, k); // o Raziel (Vampiros)
 addSuccClips(CLIPS, k); // o Succ (Santo Berço)
+addCarenteClips(CLIPS, k); // o Carente (o Hotel de Santo Berço)
 addKerberosClips(CLIPS, k); // o Kerberos (a forma do Quibungo)
 
 // melhoria geral das animações (anim/strikePolish.js): antecipação, passagem e peso nos golpes de combo, mais forte nos

@@ -2,6 +2,16 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.19.0 — Não Abra a Porta
+
+- **O HOTEL:** Missão nova em Santo Berço. Ajude o Hoteleiro a arrumar três quartos, ganhe um baú e passe a noite. São quatro regras da casa, e a última é não abrir a porta para a criança.
+- **O CARENTE:** Chefe opcional para quem abre a porta. Ele é rápido, muito forte e muda com a dificuldade. Abaixo de metade da vida a carne se fecha sozinha, e só dano de Energia para isso. Perder não encerra a fase.
+- **O CARENTE NO MODO DE LUTA:** Lutador novo do Outro Lado. Ele encolhe até virar criança para fugir ou abraçar, e cresce por cima de quem não se solta. Aperte botões para escapar do abraço.
+- **MIGUEL CARIAD:** Lutador novo da Ordo Realitas: o líder da Equipe Kelvin antes de virar o Ferreiro. Punhos, Magnum e o machado da mestra. Com Kenan e Mariana, a equipe fica completa.
+- **DEUS DA MORTE:** Os finais mudaram. Quem está marcado e se sacrifica morre sempre, e só os outros vão embora. Jogando só, há uma cena final nova com o destino de Santo Berço.
+- **A HISTÓRIA DO KENAN:** Quando o Kenan conta o que houve com o Miguel e a Mariana, a lembrança agora aparece numa cena.
+- **VOZES:** As falas da Torre, do Hotel e da lembrança do Kenan têm voz.
+
 ## v7.18.5 — O sino não tocou
 
 - **A TORRE:** Missão secundária nova em Santo Berço. O sino da manhã não tocou: olhe a Torre, entre, procure as pistas no quarto e no alto e decida a quem contar. Não dá recompensa, mas vale uma conquista secreta. Por enquanto as conversas da Torre têm só legenda, sem voz.

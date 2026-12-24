@@ -114,6 +114,22 @@ export const FLORESTA_EXCHANGES = {
     { starter: 'mariana', line: 'Vovô, aposto uma semana de café que você cai primeiro.', response: 'kenan_thomas', responseLine: 'Fechado, Mari. Só não pisa ali.' },
     { starter: 'kenan_thomas', line: 'Você carrega a mochila ou eu carrego você?', response: 'mariana', responseLine: 'Eu carrego os dois. Como em toda missão.' },
   ],
+  'mariana+miguel': [
+    { starter: 'miguel', line: 'Mari, o primeiro que cair paga o bar. Sem lança nas costas, hein?', response: 'mariana', responseLine: 'Nas costas não. Na canela pode.' },
+    { starter: 'mariana', line: 'Aqueceu, Miguel? Ou só conversou?', response: 'miguel', responseLine: 'Aqueci a garganta. Conta?' },
+  ],
+  'kenan_thomas+miguel': [
+    { starter: 'miguel', line: 'Vovô! Desliga isso aí e me dá um abraço.', response: 'kenan_thomas', responseLine: 'Abraço não, Miguel. Você está em cima de uma.' },
+    { starter: 'kenan_thomas', line: 'Quantas cervejas ontem, Miguel?', response: 'miguel', responseLine: 'Menos que as de hoje, Vovô. A noite é longa.' },
+  ],
+  'ferreiro+miguel': [
+    { starter: 'miguel', line: 'Boa barba, amigo. A gente se conhece?', response: 'ferreiro', responseLine: 'Sai da vila. Leva a Mari. Leva o Kenan. Agora.' },
+    { starter: 'ferreiro', line: 'Eu lembro dessa jaqueta. Lembro do que estava no bolso.', response: 'miguel', responseLine: 'Como você sabe disso? ...Quem é você?' },
+  ],
+  'arnaldo+miguel': [
+    { starter: 'arnaldo', line: 'Miguel! Ainda abre a guarda quando sorri?', response: 'miguel', responseLine: 'O senhor também, mestre. Foi com quem eu aprendi.' },
+    { starter: 'miguel', line: 'Mestre Fritz, sem truque de cartola hoje?', response: 'arnaldo', responseLine: 'Meu caro, o truque é fazer você perguntar.' },
+  ],
   'ferreiro+mariana': [
     { starter: 'mariana', line: 'Miguel. Fala comigo. Não com essa coisa.', response: 'ferreiro', responseLine: 'Mari... eu apertei o gatilho. Eu lembro.' },
     { starter: 'ferreiro', line: 'Vai embora, Mari. Por favor.', response: 'mariana', responseLine: 'Eu nunca deixei você para trás. Não começo hoje.' },
