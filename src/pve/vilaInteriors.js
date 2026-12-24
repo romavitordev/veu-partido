@@ -9,6 +9,7 @@
 // O Dungeon troca world.arena pelo interior e volta para o da vila ao sair (Dungeon.enterPlace/leavePlace).
 import * as THREE from 'three';
 import { blocksPointGeneric } from '../combat/positioning.js';
+import { buildTorre, buildTorreAlto } from './torreSino.js';
 import { metricBox, mergeStatic, woodGrainMap, stoneMap, brickMap, metalMap, clothMap } from './marcenaria.js';
 
 // as salas, em coordenadas do mundo; a porta fica sempre na parede sul (z+), quem entra olha para dentro (−z)
@@ -20,8 +21,17 @@ const room = (ox, oz, w, d, h) => ({
 export const INTERIORS = {
   ferraria: { ...room(0, 400, 12, 9, 4.4), name: 'A FERRARIA', color: '#ffb070' },
   taverna: { ...room(60, 400, 14, 10, 4.2), name: 'A TAVERNA', color: '#ffd08a' },
+  // a TORRE (pve/torreSino.js): o quarto do Porteiro e, pela escada, o sino (aberto: céu claro e névoa em volta)
+  torre: { ...room(120, 400, 8, 8, 4), name: 'A TORRE', color: '#c8b0ff' },
+  torre_alto: { ...room(180, 400, 8, 8, 4.6), name: 'O SINO', color: '#c8b0ff', sky: 0x7f918f, fog: [16, 58] },
 };
 const F = INTERIORS.ferraria;
+{
+  const T = INTERIORS.torre, A = INTERIORS.torre_alto, at = (R, x, z) => ({ x: R.origin.x + x, z: R.origin.z + z });
+  T.spots = { cama: at(T, -1.5, -2.2), sobe: at(T, 2.9, 2.3), volta: { ...at(T, 2.4, 2.6), yaw: -Math.PI / 2 } };
+  A.spots = { desce: at(A, 2.0, 1.6), sino: at(A, 0, 0.9), papeis: at(A, -2.2, -1.9) };
+  A.entry = { ...at(A, 0.7, 2.2), yaw: Math.PI };
+}
 const TV = INTERIORS.taverna;
 // quem fica onde (mundo)
 F.spots = {
@@ -109,12 +119,15 @@ export function createInterior(id) {
         for (const [y, k] of [[0.08, 0.89], [0.3, 0.985], [0.7, 0.985], [0.92, 0.89]]) lathe([[r * k + 0.004, -0.025], [r * k + 0.016, -0.02], [r * k + 0.016, 0.02], [r * k + 0.004, 0.025]], hoop, x, h * y, z, 14);
       };
       const ctx = { g, box, cyl, lathe, barrel, solid, flicker, HW, HD, R };
+      const kit = { mat, wood, stone, metal, cloth: clothMap };
       if (id === 'ferraria') buildFerraria(ctx);
+      else if (id === 'torre') buildTorre(ctx, arena, kit);
+      else if (id === 'torre_alto') buildTorreAlto(ctx, arena, kit);
       else buildTaverna(ctx);
       // uma malha por material: as centenas de caixas viram poucas chamadas de desenho (as paredes ficam: somem sozinhas)
       mergeStatic(g, (o) => o.userData.solo || o.userData.autoOcc);
-      scene.background = new THREE.Color(0x0e0a08);
-      scene.fog = new THREE.Fog(0x1a120c, 16, 34);
+      scene.background = new THREE.Color(R.sky ?? 0x0e0a08);
+      scene.fog = R.sky ? new THREE.Fog(R.sky, ...R.fog) : new THREE.Fog(0x1a120c, 16, 34);
     },
 
     update(dt) {

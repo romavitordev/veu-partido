@@ -1,5 +1,14 @@
 # Registro administrativo de alterações
 
+## v7.18.5 — O sino não tocou
+
+- Primeira fatia da Parte D do `TODO.md`. O dono pediu para lançar como x.x.5 e deixar o resto para depois (2026-12-24).
+- A Torre: `src/pve/torreSino.js` (missão, quarto do Porteiro e alto do sino), salas novas em `vilaInteriors.js`, passagem de escada em `vila.js` e `Dungeon.enterPlace`. Conquista `sb_vila_torre`. Textos nos 13 idiomas.
+- PROPOSTA, fora do cânone: a planta das duas salas, o badalo amarrado e as falas. As pistas vêm do episódio 12.
+- Conferido: missão inteira sozinho e a dois (um na Torre, outro na Ferraria) sem dessincronia, com `src/dev/parteD.js` e `tower` em `src/dev/coop.js`; testes, check, build e smoke.
+- Limitação: não testado em celular nem controle de verdade, nem fechando o jogo no meio da missão; as traduções novas não passaram por nativos.
+- Ficou para depois: as vozes das falas da Torre (só legenda, por ora), Hotel, Hoteleiro, Carente (chefe e lutador), a cena do Kenan sobre o Miguel e a Mariana, e os finais do Deus da Morte.
+
 ## v7.18.0 — Perdidos no Labirinto
 
 - Partes B e C do grande pedido do dono (2026-12-24), anotadas no `TODO.md`.

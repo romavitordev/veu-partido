@@ -1614,11 +1614,12 @@ export class Dungeon {
   // ENTRAR NA FERRARIA / NA TAVERNA (dono, 2026-12-13: "outro mapa onde o player é teleportado"; 2026-12-23: "não deve levar
   // todos os players"): só a tela de QUEM ENTRA escurece e só ele passa; a casa existe ao lado da vila (pve/casas.js) e o
   // outro segue onde estava
-  enterPlace(place, i = 0) {
+  enterPlace(place, i = 0, spot = null) {
     const R = INTERIORS[place];
     if (!R || !this.casas) return;
     this.passDoor(i, () => {
-      this.placeOne(i, R.entry.x, 0, R.entry.z, R.entry.yaw);
+      const E = spot || R.entry; // (a escada da Torre chega ao pé dela, não à porta)
+      this.placeOne(i, E.x, 0, E.z, E.yaw);
       this.popup(i, R.name, R.color);
       this.vila.arrived(place, i);
     });

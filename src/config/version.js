@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.18.0';
+export const VERSION = '7.18.5';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.18.5',
+    date: '2026-12-24',
+    title: "O sino não tocou",
+    items: [
+      "A TORRE: Missão secundária nova em Santo Berço. O sino da manhã não tocou: olhe a Torre, entre, procure as pistas no quarto e no alto e decida a quem contar. Não dá recompensa, mas vale uma conquista secreta. Por enquanto as conversas da Torre têm só legenda, sem voz.",
+    ],
+  },
   {
     v: '7.18.0',
     date: '2026-12-24',

@@ -375,8 +375,45 @@ export function* village(X) {
   yield* wait(120);
 }
 
+// A TORRE a dois: o P2 acha as pistas (quarto e sino) enquanto o P1 está na Ferraria, e é o P1 quem conta ao Ferreiro
+export function* tower(X) {
+  const { m } = X;
+  yield* till(X, () => m.farm && m.phase !== 'intro' && !m.dialogue, 40, 'a fazenda');
+  m.waves.n = m.waves.total;
+  for (const z of [...m.copias]) z.dispose?.();
+  m.copias.length = 0;
+  m.startVila();
+  yield* till(X, () => m.vila && !m.partSwap, 20, 'a manhã');
+  yield* wait(120);
+  yield* till(X, () => !m.dialogue && !m.sceneQ, 40, 'a chegada');
+  const v = m.vila, by = (id) => v.people.find((n) => n.id === id);
+  const talk = function* (id, i) {
+    const n = by(id), p = m.players[i];
+    put(p, n.pos.x + 0.5, n.pos.z + 0.9);
+    yield* wait(10);
+    const want = v.talkScene(n);
+    m.talkTo(n, m.views[i]);
+    X.note(`${m.scene === want ? 'ok ' : 'FALHOU'} P${i + 1} ${want}`);
+    yield* till(X, () => !m.dialogue, 40);
+    yield* wait(10);
+  };
+  m.enterPlace('ferraria', 0);
+  yield* wait(90);
+  yield* talk('ferreiro', 0);
+  yield* talk('torre', 1);
+  for (const [id, clues] of [['torre_porta', ['pista_cama']], ['torre_sobe', ['pista_sino', 'pista_papeis']]]) {
+    v.action(by(id))(1);
+    yield* wait(100);
+    for (const c of clues) yield* talk(c, 1);
+  }
+  yield* talk('ferreiro', 0);
+  X.note(`${v.torre.told && m.run.santoBercoTorreContada ? 'ok ' : 'FALHOU'} contada · ${[...v.torre.seen]}`);
+  for (const id of ['torre_desce', 'torre_saida']) { v.action(by(id))(1); yield* wait(100); }
+  X.note(`${Math.abs(m.players[1].pos.z) < 300 ? 'ok ' : 'FALHOU'} o P2 voltou à vila`);
+}
+
 // atalho do console: `const { go } = await import('/src/dev/coop.js'); go('cave', { carrier: 'p2' }); await see()`
-const SCRIPTS = { chase, cave, village };
+const SCRIPTS = { chase, cave, village, tower };
 export function go(script, opts = {}, o = {}) {
   window.R = null; window.C = null;
   (async () => {

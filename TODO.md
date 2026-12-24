@@ -42,7 +42,11 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ### Parte D — Santo Berço para explorar: Torre, Hotel, Carente e finais
 
-- [ ] **A Torre** (missão secundária, sem recompensa, vale conquista): achar as pistas e contar ao Ferreiro. ✅ ep. 12: o sino da manhã não toca, a porta está
+> A Torre saiu na v7.18.5; o dono parou aqui em 2026-12-24. Retomar por: finais do Deus da Morte → cena do Kenan → Hotel → Carente chefe → Carente jogável.
+> Testes prontos: `src/dev/parteD.js` (`torre()`) e `tower` em `src/dev/coop.js`. O Hotel segue o mesmo molde de `src/pve/torreSino.js`.
+
+- [ ] **Vozes da Torre** (adiadas pelo dono em 2026-12-24): rodar `node tools/voices.mjs` (16 falas) e apagar a lista `LATER` de `tests/voices.test.js`.
+- [x] (v7.18.5) **A Torre** (missão secundária, sem recompensa, vale conquista): achar as pistas e contar ao Ferreiro. ✅ ep. 12: o sino da manhã não toca, a porta está
       aberta, há panos com sangue e restos de cristal verde embaixo da cama do Porteiro, e lá em cima papéis com a espiral.
 - [ ] **O Hotel**: ajudar o Hoteleiro a arrumar quartos (ele dá espólios), dormir, acordar no meio da noite com **o Carente** batendo e chamando pela mãe.
       Abrir é opcional e a lista de tarefas quase não conta nada. ✅ As regras do hotel: um por quarto; não sair se ouvir música; nem se ouvir um aspirador de pó (o Succ);

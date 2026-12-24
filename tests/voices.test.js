@@ -5,10 +5,13 @@ import { existsSync, readdirSync } from 'node:fs';
 import { collect, spoken } from '../tools/voices.mjs';
 import { VOICE_LINES } from '../src/audio/voiceLines.js';
 
+// SEM VOZ POR ORA (dono, 2026-12-24: "deixe pra depois as falas"): as da Torre, v7.18.5. Ao gerar as vozes, apague esta lista
+const LATER = /^scene\.santo_berco_vila_(torre_\w+\.\d|olhar_torre\.3)$/;
+
 test('cada fala de NPC de Santo Berço tem voz (node tools/voices.mjs gera as que faltam)', async () => {
   const lines = await collect();
   assert.ok(lines.size > 150);
-  const mute = [...lines].filter(([k]) => !VOICE_LINES.has(k)).map(([, l]) => `${l.who}: ${l.text}`);
+  const mute = [...lines].filter(([k, l]) => !VOICE_LINES.has(k) && !LATER.test(l.key)).map(([, l]) => `${l.who}: ${l.text}`);
   assert.deepEqual(mute, []);
   for (const k of VOICE_LINES) assert.ok(existsSync(`public/voices/pt-BR/${k}.mp3`), k);
   assert.equal(readdirSync('public/voices/pt-BR').length, VOICE_LINES.size);

@@ -2,6 +2,10 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.18.5 — O sino não tocou
+
+- **A TORRE:** Missão secundária nova em Santo Berço. O sino da manhã não tocou: olhe a Torre, entre, procure as pistas no quarto e no alto e decida a quem contar. Não dá recompensa, mas vale uma conquista secreta. Por enquanto as conversas da Torre têm só legenda, sem voz.
+
 ## v7.18.0 — Perdidos no Labirinto
 
 - **LUZIDIOS:** Novos inimigos, os moradores de Santo Berço tomados pelo lodo. Se o prazo do Labirinto acabar, eles vêm em bando pelos corredores.

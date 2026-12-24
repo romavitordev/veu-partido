@@ -46,6 +46,7 @@ export function buildAchievements() {
 
   // mais cinco (dono, 2026-12-24: "Mais conquistas"; PROPOSTA), do que a fase já grava
   list.push({ id: 'sb_vila_explorar', group: 'tarefas', icon: '✎', name: 'Quase um morador', desc: 'O Segredo na Floresta: fale com todos e olhe cada lugar de Santo Berço.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_vila_explorar') });
+  list.push({ id: 'sb_vila_torre', group: 'tarefas', icon: '⍾', name: 'O sino não tocou', desc: 'O Segredo na Floresta: ache as pistas da Torre e conte ao Ferreiro.', secret: true, check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_vila_torre') });
   list.push({ id: 'sb_bunker_tudo', group: 'tarefas', icon: '▣', name: 'Arquivo morto', desc: 'O Segredo na Floresta: leia e escute tudo o que ficou no bunker.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_bunker_tudo') });
   list.push({ id: 'sb_lab_junto', group: 'tarefas', icon: '⚇', name: 'Mão no ombro', desc: 'O Segredo na Floresta: atravesse o Labirinto sem ninguém ficar para trás.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_lab_junto') });
 

@@ -280,6 +280,26 @@ export const SCENES = [
   { id: 'santo_berco_vila_olhar_torre', dungeon: 'santo_berco', after: { kind: 'sb3', count: 61 }, lines: [
     { who: 'player', key: 'scene.santo_berco_vila_olhar_torre.1' },
     { who: 'thiago', key: 'scene.santo_berco_vila_olhar_torre.2' },
+    { who: 'player', key: 'scene.santo_berco_vila_olhar_torre.3' },
+  ] },
+  // DENTRO DA TORRE (pve/torreSino.js): as três pistas e o Ferreiro, que é o pai do Porteiro e disfarça
+  { id: 'santo_berco_vila_torre_cama', dungeon: 'santo_berco', after: { kind: 'sb3', count: 80 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_torre_cama.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_torre_cama.2' },
+  ] },
+  { id: 'santo_berco_vila_torre_sino', dungeon: 'santo_berco', after: { kind: 'sb3', count: 81 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_torre_sino.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_torre_sino.2' },
+  ] },
+  { id: 'santo_berco_vila_torre_papeis', dungeon: 'santo_berco', after: { kind: 'sb3', count: 82 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_torre_papeis.1' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_torre_papeis.2' },
+  ] },
+  { id: 'santo_berco_vila_torre_ferreiro', dungeon: 'santo_berco', after: { kind: 'sb3', count: 83 }, lines: [
+    { who: 'player', key: 'scene.santo_berco_vila_torre_ferreiro.1' },
+    { who: 'ferreiro', key: 'scene.santo_berco_vila_torre_ferreiro.2' },
+    { who: 'thiago', key: 'scene.santo_berco_vila_torre_ferreiro.3' },
+    { who: 'ferreiro', key: 'scene.santo_berco_vila_torre_ferreiro.4' },
   ] },
   { id: 'santo_berco_vila_olhar_estatuas', dungeon: 'santo_berco', after: { kind: 'sb3', count: 62 }, lines: [
     { who: 'player', key: 'scene.santo_berco_vila_olhar_estatuas.1' },

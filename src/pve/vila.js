@@ -32,6 +32,7 @@
 import * as THREE from 'three';
 import { placeAt } from './casas.js';
 import { Hortas } from './hortas.js';
+import { Torre } from './torreSino.js';
 import { buildModel, isModelLoaded } from '../models/index.js';
 import { disposeClonedRig } from '../models/glbRig.js';
 import { Animator } from '../anim/Animator.js';
@@ -224,6 +225,7 @@ export class VilaAct {
     this.lenhaDone = !!(d.run && d.run.santoBercoLenhaDone);
     this.lenhaOn = this.lenhaDone || this.lenha > 0 || !!(d.run && d.run.santoBercoLenhaPedida);
     this.lenhaN = woodCount(d.run?.difficulty);
+    this.torre = new Torre(this); // a missão do sino (pve/torreSino.js)
     this.people = [
       { id: 'ferraria_porta', place: 'vila', name: 'a Ferraria', pos: at(P.ferraria), passage: 'enter', to: 'ferraria' },
       { id: 'ferreiro', place: 'ferraria', name: 'o Ferreiro', pos: flat(FE.spots.ferreiro), model: 'ferreiro', face: FE.door },
@@ -237,6 +239,7 @@ export class VilaAct {
       // os lugares de OLHAR (Explorar Santo Berço): sem modelo e sem "!"
       { id: 'hotel', place: 'vila', name: 'o Hotel', pos: at(P.hotel), look: true },
       { id: 'torre', place: 'vila', name: 'a Torre', pos: at(P.torre), look: true },
+      ...this.torre.people(at(P.torre)),
       { id: 'estatuas', place: 'vila', name: 'as estátuas', pos: at(P.estatuas), look: true },
       { id: 'doutor', place: 'vila', name: 'o Doutor', pos: at(P.doutor), model: 'doutor', face: { x: P.doutor.x - Math.sin(P.doutor.yaw), z: P.doutor.z - Math.cos(P.doutor.yaw) } /* de costas para a casa */, placeholder: 'doutor' },
     ];
@@ -545,6 +548,7 @@ export class VilaAct {
       if (this.progress.talked.includes('ferreiro') && !this.forja) this.forgeTask();
       if (this.lenhaOn) this.woodTask();
       this.hortas.task();
+      this.torre.task();
       T.setMain('sb_vila_ferreiro', TEXT.ferreiro);
       T.add({ id: 'sb_vila_doutor', text: tv('Veja o que o Doutor precisa'), kind: 'optional' });
       if (!this.closed) T.add({ id: 'sb_vila_comida', text: tv('Veja o que o Taverneiro tem a oferecer'), kind: 'optional' });
@@ -583,13 +587,16 @@ export class VilaAct {
   available(n) {
     if (n.id === 'forja') return this.forgeAsked && !this.forja;
     if (n.id === 'minerador') return this.progress.talked.includes('ferreiro');
-    return true;
+    return this.torre.available(n);
   }
 
   talkers() { return this.people.filter((n) => this.available(n)); }
 
   // o verbo da placa de interagir
   verb(n) {
+    if (n.text) return tv(n.text);
+    if (n.id === 'torre_porta') return tv('Entrar na Torre');
+    if (n.id === 'torre_saida') return tv('Sair da Torre');
     if (n.passage === 'enter') return `Entrar n${n.name.slice(0, 1)} ${n.name.slice(2)}`;
     if (n.passage === 'exit') return n.place === 'taverna' ? 'Sair da Taverna' : 'Sair da Ferraria';
     if (n.look) return tv(`Olhar ${n.name}`);
@@ -602,6 +609,7 @@ export class VilaAct {
   // a ação no lugar da conversa (null = abre a cena): as passagens (porta da Ferraria, saída, caverna)
   action(n) {
     if (n.passage === 'enter') return (who) => this.d.enterPlace(n.to, who);
+    if (n.passage === 'stair') return (who) => this.d.enterPlace(n.to, who, n.spot);
     if (n.passage === 'exit') return (who) => this.d.leavePlace(n.place, who);
     if (n.id === 'taverneiro' && !this.closed) return (who) => this.openTavern(who);
     if (n.id === 'forja') return (who) => this.openForge(who);
@@ -665,9 +673,11 @@ export class VilaAct {
     const first = !this.progress.talked.includes(n.id);
     if (n.id === 'ferreiro') {
       if (first) return 'santo_berco_vila_ferreiro';
+      if (this.torre.ready()) return 'santo_berco_vila_torre_ferreiro';
       if (this.forja) return 'santo_berco_vila_ferreiro_de_novo';
       return this.forgeAsked ? 'santo_berco_vila_ferreiro_lembra' : 'santo_berco_vila_ferreiro_pede';
     }
+    if (n.clue) return `santo_berco_vila_torre_${n.clue}`;
     if (n.look) return `santo_berco_vila_olhar_${n.id}`;
     if (n.id === 'taverneiro') return 'santo_berco_vila_taverneiro_luto'; // só chega aqui de luto (action abre a tela)
     if (n.id === 'doutor') {
@@ -709,6 +719,8 @@ export class VilaAct {
   onTalked(id, n) {
     if (!n) return;
     if (EXPLORE.some((e) => e.id === n.id)) this.explore(n.id);
+    if (n.clue) this.torre.found(n.clue);
+    if (n.id === 'torre') this.torre.task(); // a porta está só encostada: agora dá para entrar
     if (n.look) { this.d.waveObjective(); return; }
     if (!this.progress.talked.includes(n.id)) this.progress = recordSantoBercoVillageTalk(this.progress, n.id);
     if (n.id === 'ferreiro') {
@@ -716,6 +728,7 @@ export class VilaAct {
         this.tasks.complete('sb_vila_ferreiro');
         this.tasks.setMain('sb_vila_minerador', TEXT.minerador);
       }
+      if (id === 'santo_berco_vila_torre_ferreiro') this.torre.tell();
       if (id === 'santo_berco_vila_ferreiro_pede') {
         this.forgeAsked = true;
         if (this.d.run) { this.d.run.santoBercoForjaPedida = true; if (this.d.onCheckpoint) this.d.onCheckpoint(); }
@@ -759,6 +772,8 @@ export class VilaAct {
     let id;
     if (place === 'ferraria') id = t.includes('ferreiro') ? 'ferraria_saida' : 'ferreiro';
     else if (place === 'taverna') id = t.includes('ferreiro') ? 'minerador' : 'taverna_saida';
+    else if (place === 'torre') id = 'torre_saida';
+    else if (place === 'torre_alto') id = 'torre_desce';
     else id = !t.includes('ferreiro') ? 'ferraria_porta' : 'taverna_porta';
     const n = this.people.find((q) => q.id === id);
     return n ? n.pos : null;
@@ -792,7 +807,7 @@ export class VilaAct {
       if (n.anim) n.anim.update(dt);
       // (a placa de luz no chão das portas fica em update)
   // as passagens só ganham "!" quando são o caminho da história (portas comuns não poluem a vila)
-      const show = !talking && !this.departing && !n.look && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked) && (n.id !== 'taverneiro' || !this.tavernSeen || this.woodReady()) && (!n.passage || n.pos === main);
+      const show = !talking && !this.departing && !n.look && this.available(n) && (n.id !== 'doutor' || this.doctorWants()) && (n.id !== 'ferreiro' || !this.progress.talked.includes('ferreiro') || !this.forgeAsked || this.torre.ready()) && (n.id !== 'taverneiro' || !this.tavernSeen || this.woodReady()) && (!n.passage || n.pos === main);
       n.mark.visible = show;
       if (n.glow) {
         const on = !this.departing && this.available(n);
