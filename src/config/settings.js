@@ -16,6 +16,7 @@ const DEFAULTS = {
   volMusic: 70, // % da música por camadas (Outro Lado)
   volVoice: 100, // % das falas com voz (Santo Berço, em português do Brasil)
   reduceFx: false, // conforto/fotossensibilidade: flashes de tela e tremor de câmera bem mais fracos
+  noSpiders: false, // ARACNOFOBIA: as aranhas perdem patas e cabeça e viram bolhas de lodo (models/aranhaRig.js)
   fightLines: true, // falas curtas no meio da luta (provocações, vida baixa); as de entrada e vitória continuam
   blood: true, // SANGUE NOS FERIMENTOS (respingo, gotas e manchas no chão — fx/woundBlood.js); os efeitos antigos ficam
   rumble: true, // VIBRAÇÃO DO CONTROLE (só controle; o celular não vibra)
@@ -82,6 +83,7 @@ function load() {
     // volumes: 0..100 (a barra arrastável grava qualquer valor; as versões antigas gravavam de 10 em 10)
     for (const k of ['volume', 'volSfx', 'volUi', 'volHum', 'volMusic', 'volVoice']) if (!(Number.isFinite(s[k]) && s[k] >= 0 && s[k] <= 100)) s[k] = DEFAULTS[k];
     s.reduceFx = !!s.reduceFx;
+    s.noSpiders = !!s.noSpiders;
     s.rumble = s.rumble !== false;
     s.blood = s.blood !== false;
     s.fightLines = s.fightLines !== false;

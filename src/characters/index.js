@@ -86,6 +86,10 @@ import thiago from './thiago.js';
 import kenanThomas from './kenan_thomas.js';
 import mariana from './mariana.js';
 import miguel from './miguel.js';
+import giovanni from './giovanni.js';
+import cleo from './cleo.js';
+import tarrafa from './tarrafa.js';
+import thiagoIniciacao from './thiago_iniciacao.js';
 import arthurOsnf from './arthur_osnf.js';
 import jouiOsnf from './joui_osnf.js';
 import cesarOsnf from './cesar_osnf.js';
@@ -109,11 +113,11 @@ import { colossoVersao, mutiladorVersao, jaeXVersao, fantasmaVersao, labirintoEl
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, miguel, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiagoIniciacao, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, miguel, arnaldo, calisto, calistoEnigma, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, colossoVersao, aguiar, mutiladorVersao, jae, jaeXVersao, kemi, fantasmaVersao, labirinto, labirintoElmoVersao, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
-  cristino, mosto, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo; o Mosto, o segurança ensacado (2026-12-12)
+  cristino, mosto, giovanni, cleo, tarrafa, // Transtornados (Hexatombe) — o cangaceiro que não queria jogar o jogo; o Mosto, o segurança ensacado (2026-12-12)
   jaser, jaserDesassombradoVersao, // Culto do Medo (Enigma do Medo) — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
   eloy, cindy, caio, franco, ale, caito, // PSIKOLERA (Hexatombe) — e o CAÍTO, o sacrifício da banda (classe Sacrifícios, 2026-12-12) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
   raziel, sabara, alvira, velisar, zefero, damirHexatombe, // Vampiros (Hexatombe) — e o DAMIR, o sacrifício da Culpa (classe Sacrifícios, 2026-12-12) — o líder, a batedora, a Primeira Vampira (2026-11-18), o Velisar e o Zéfero (2026-11-19)
@@ -158,6 +162,7 @@ export const VERSION_GROUPS = [
   ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
   ['marban', 'marban_tuatha'],
   ['liz_iniciacao', 'liz', 'liz_desconjuracao'], // Liz de Iniciação → O Segredo na Floresta → Desconjuração, na ordem da história (dono, 2026-12-24): três fases, três kits
+  ['thiago_iniciacao', 'thiago'], // Thiago de Iniciação (o jornalista, a espada do Arnaldo) → O Segredo na Floresta: dois kits
   ['calisto', 'calisto_enigma'], // Calisto (SDOL, 22 anos) → Calisto, o Obcecado (Enigma do Medo, 47 anos) // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)
 ];
 

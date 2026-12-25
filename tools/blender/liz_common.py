@@ -21,9 +21,9 @@ def lk(x, keys):
 
 
 class LizBody:
-    def __init__(self, mats, size=(0.88, 0.85, 0.943), arm_r=(0.052, 0.043, 0.036), leg_r=(0.074, 0.058, 0.046), bare=False, extra=None):
+    def __init__(self, mats, size=(0.88, 0.85, 0.943), arm_r=(0.052, 0.043, 0.036), leg_r=(0.074, 0.058, 0.046), bare=False, extra=None, masc=False, feet='none'):
         """mats: skin, face, shirt, coat, hand, pants, shoe (materiais já criados depois do Builder)
-        bare=True mantém os braços de pele; extra: materiais a mais do corpo (handL…). A Dara também usa este corpo."""
+        bare=True mantém os braços de pele; extra: materiais a mais do corpo (handL…); masc: tronco reto, sem busto (Transtornados, Thiago de Iniciação). A Dara também usa este corpo."""
         self.b = b = Builder(width=size[0], bulk=size[1], height=size[2])
         self.sk = sk = b.sk
         self.H = H = sk.h
@@ -31,7 +31,7 @@ class LizBody:
         self.m = m = mats()
         TP = [(-0.11, 0.152), (0.0, 0.15), (0.17, 0.122), (0.36, 0.168), (0.47, 0.178), (0.57, 0.1), (0.63, 0.06)]
         M = {'skin': m['skin'], 'neck': m['skin'], 'face': m['face'], 'torso': m['skin'], 'arm': m['coat'], 'hand': m.get('hand', m['skin']), 'legs': m['pants'], 'feet': m['shoe'], **({'arm': m['skin']} if bare else {}), **{k: m[v] for k, v in (extra or {}).items()}}
-        self.hc = b.body(M, TP, arm_r=arm_r, leg_r=leg_r, head_r=(0.134, 0.145, 0.157), feet='none')
+        self.hc = b.body(M, TP, arm_r=arm_r, leg_r=leg_r, head_r=(0.134, 0.145, 0.157), feet=feet)
         for o in [o for o in b.parts if o.name in ('armL', 'armR') and not bare]:  # a manga do casaco é o braço inteiro
             b.parts.remove(o)
             bpy.data.objects.remove(o)
@@ -40,6 +40,9 @@ class LizBody:
         # a blusa: a cintura fina e a folga no busto (a mesma silhueta da túnica)
         up = [(hz + 0.0, 0.16, 0.124), (hz + 0.07 * H, 0.144, 0.114), (hz + 0.17 * H, 0.138, 0.11), (hz + 0.3 * H, 0.16, 0.12),
               (hz + 0.4 * H, 0.176, 0.128), (hz + 0.48 * H, 0.18, 0.126), (hz + 0.56 * H, 0.14, 0.105), (hz + 0.605 * H, 0.084, 0.079)]
+        if masc:
+            up = [(hz + 0.0, 0.162, 0.122), (hz + 0.07 * H, 0.155, 0.118), (hz + 0.17 * H, 0.153, 0.118), (hz + 0.3 * H, 0.172, 0.126),
+                  (hz + 0.4 * H, 0.186, 0.132), (hz + 0.48 * H, 0.186, 0.128), (hz + 0.56 * H, 0.144, 0.107), (hz + 0.605 * H, 0.086, 0.08)]
         self.shirt = b.add('shirt', tube([(0, 0, z, rx * H, ry * H) for z, rx, ry in up], 40), m['shirt'], region='torso', subdiv=2, weight_fn=self.WC)  # os mesmos pesos do casaco: no golpe ela atravessava o ombro
 
         def chest(p):
@@ -47,7 +50,7 @@ class LizBody:
             fold = 0.0032 * H * (ridge(x / H * 24 + z / H * 7 + n3(p, 5), 2) - 0.4) * smoothstep(0.4 * H, 0.18 * H, z)
             if p.y > -0.02:
                 return fold
-            return fold + 0.02 * H * math.exp(-((abs(x) - 0.07 * H) / (0.058 * H)) ** 2) * math.exp(-((z - 0.41 * H) / (0.062 * H)) ** 2)
+            return fold + (0.006 if masc else 0.02) * H * math.exp(-((abs(x) - 0.07 * H) / (0.058 * H)) ** 2) * math.exp(-((z - 0.41 * H) / (0.062 * H)) ** 2)
         bpy.context.view_layer.update()
         relief(self.shirt, chest)
         # a calça: o quadril por baixo da blusa e as dobras no joelho
@@ -59,6 +62,10 @@ class LizBody:
 
     def part(self, name):
         return next(o for o in self.b.parts if o.name == name)
+
+    def W(self, reg):
+        """peso de um membro sem engrossar a peça de novo (o que já foi medido na superfície: arame, costura, emblema)"""
+        return lambda p: auto_weights(self.sk, p, reg)
 
     def WS(self, p):
         """a barra do casaco acompanha as coxas"""
@@ -97,8 +104,8 @@ class LizBody:
         return best[0] + Vector((0, s * off * H, 0)) if best else Vector((x * H, s * 0.13 * H, self.hz + z * H))
 
     # ------------------------------------------------------------ O CASACO ABERTO
-    def coat(self, hem, flare, gap, mat, mat_dk, lap=0.3, thick=0.009, sleeve_r=1.0, folds=1.0, fim=None, mangas=True, solto=0.0):
-        """fim: jaqueta CURTA, acaba nesta altura acima do quadril (ignora hem); mangas=False: só o corpo; solto: folga a mais (H)
+    def coat(self, hem, flare, gap, mat, mat_dk, lap=0.3, thick=0.009, sleeve_r=1.0, folds=1.0, fim=None, mangas=True, solto=0.0, barra=None, manga=0.8):
+        """fim: jaqueta CURTA, acaba nesta altura acima do quadril (ignora hem); mangas=False: só o corpo; solto: folga a mais (H); barra(a): multiplica o comprimento em cada ângulo (rasgado); manga: até onde vai no antebraço
         hem: comprimento abaixo do quadril (H); flare: quanto a barra abre; gap: [(z, ângulo da abertura)]"""
         b, H, hz, sk = self.b, self.H, self.hz, self.sk
         self.gap = lambda z: lk(z, gap)
@@ -133,7 +140,7 @@ class LizBody:
                     # as pregas nascem na cintura e abrem até a barra (frequências inteiras: sem emenda nas costas)
                     f = 0.6 * math.cos(9 * a + 1.3 * math.sin(2 * a)) + 0.4 * math.cos(5 * a + 1.0)
                     r = base[i] * (1 + flare * t) + (0.019 * folds * f * t ** 0.7) * H + 0.012 * H * t
-                line.append(Vector((d.x * r, d.y * r, hz + z * H)))
+                line.append(Vector((d.x * r, d.y * r, hz + (z * barra(a) if barra and z < 0 else z) * H)))
             grid.append(line)
         # suaviza no sentido vertical (a passagem peito → cintura)
         for _ in range(2):
@@ -160,7 +167,7 @@ class LizBody:
             s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
             C = Clay(0.03)
             k = sleeve_r
-            C.chain([Vector((sx * 0.085 * H, 0.004 * H, s.z - 0.006 * H)), Vector((s.x - sx * 0.022 * H, 0, s.z - 0.048 * H)), s.lerp(e, 0.32), s.lerp(e, 0.7), e, e.lerp(h, 0.4), e.lerp(h, 0.8)],
+            C.chain([Vector((sx * 0.085 * H, 0.004 * H, s.z - 0.006 * H)), Vector((s.x - sx * 0.022 * H, 0, s.z - 0.048 * H)), s.lerp(e, 0.32), s.lerp(e, 0.7), e, e.lerp(h, manga * 0.5), e.lerp(h, manga)],
                     [0.05 * H, 0.071 * k * H, 0.074 * k * H, 0.071 * k * H, 0.071 * k * H, 0.069 * k * H, 0.068 * k * H])
 
             def dsp(p, e=e):
@@ -168,7 +175,7 @@ class LizBody:
                 return 0.0075 * folds * H * (ridge(p.z / H * 17 + math.atan2(p.y, p.x - e.x) * 1.3 + n3(p, 7) * 1.6, 2) - 0.4) * (0.45 + near)
             sl = b.add('sleeve' + side, C.mesh(res=0.0075, smooth=2, target=2000, disp=dsp), mat, region='body', subdiv=0, weight_fn=lambda p, r='arm' + side: auto_weights(sk, p, r))
             self.sleeves.append(sl)
-            c = e.lerp(h, 0.86)
+            c = e.lerp(h, manga + 0.06)
             b.add('cuff' + side, rod([c + Vector((math.cos(a) * 0.05 * k * H, math.sin(a) * 0.05 * k * H, 0)) for a in [q / 18 * TAU for q in range(19)]], 0.0085 * H, 6, caps=False), mat_dk, region='arm' + side, subdiv=0)
         bpy.context.view_layer.update()
         self.wear = [self.coat_obj, *self.sleeves]
@@ -238,6 +245,55 @@ class LizBody:
         bm.free()
         # apply_modifiers leva junto o ARMATURE: sem devolver, a blusa fica parada enquanto o corpo dobra
         self.shirt.modifiers.new('Armature', 'ARMATURE').object = self.b.arm
+
+    def corta_braco(self, sobra=0.02):
+        """a pele do braço só existe abaixo da manga arregaçada (senão o ombro atravessa o pano)"""
+        import bmesh
+        for side in ('L', 'R'):
+            o, z = self.part('arm' + side), self.sk['e' + side].z + sobra * self.H
+            apply_modifiers(o)
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.calc_center_median().z > z], context='FACES')
+            bm.to_mesh(o.data)
+            bm.free()
+            o.modifiers.new('Armature', 'ARMATURE').object = self.b.arm
+        bpy.context.view_layer.update()
+
+    # ------------------------------------------------------------ ARAME FARPADO
+    def arame(self, pts, r=0.0038, passo=0.055, farpa=0.017):
+        """o fio e as farpas (dois espinhos cruzados a cada `passo`), tudo numa malha"""
+        H = self.H
+        P = [Vector(p) for p in pts]
+        out, acc = [rod(P, r * H, 5)], 0.0
+        for k in range(1, len(P) - 1):
+            acc += (P[k] - P[k - 1]).length
+            if acc < passo * H:
+                continue
+            acc = 0.0
+            ax = (P[k + 1] - P[k - 1]).normalized()
+            u = ax.orthogonal().normalized()
+            u.rotate(__import__('mathutils').Quaternion(ax, random.uniform(0, 3)))
+            v = ax.cross(u)
+            for d in (u, -u, v, -v):
+                out.append(cone(tuple(P[k]), tuple(P[k] + (d + ax * 0.35) * farpa * H), r * 0.8 * H, 4))
+        return merge(*out)
+
+    def enrola(self, objs, a, b, voltas, off=0.004, fase=0.0, n=16):
+        """o caminho em hélice em volta de um membro ou do tronco, encostado na superfície"""
+        dg = bpy.context.evaluated_depsgraph_get()
+        trees = [BVHTree.FromObject(o, dg) for o in objs]
+        ax = (b - a).normalized()
+        u = ax.orthogonal().normalized()
+        v = ax.cross(u)
+        P = []
+        for i in range(int(n * voltas) + 1):
+            t = i / (n * voltas)
+            w = fase + t * voltas * TAU
+            c, d = a.lerp(b, t), u * math.cos(w) + v * math.sin(w)
+            hs = [h for h in (T.ray_cast(c + d * 0.4 * self.H, -d, 0.4 * self.H) for T in trees) if h[0] is not None]
+            P.append((min(hs, key=lambda h: h[3])[0] if hs else c + d * 0.05 * self.H) + d * off * self.H)
+        return P
 
     # ------------------------------------------------------------ SAPATOS
     def shoes(self, mat, sole, toe=None, lace=None, shaft=0.0):

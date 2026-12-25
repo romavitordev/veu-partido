@@ -400,7 +400,7 @@ export const SCENES = [
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.b5', if: 'playerBears' },
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.5' },
     { who: 'player', key: 'scene.santo_berco_bunker_porteiro.6' },
-    { who: 'player', key: 'scene.santo_berco_bunker_porteiro.7' }, // CÂNONE (ep. 14): quem dá o nome é a Liz; fica com ela quando a Equipe E estiver completa (TODO)
+    { who: 'liz|player', key: 'scene.santo_berco_bunker_porteiro.7' }, // CÂNONE (ep. 14): quem dá o nome é a Liz; sem nenhuma Liz no grupo, é quem joga
     { who: 'porteiro', key: 'scene.santo_berco_bunker_porteiro.8' },
   ] },
   { id: 'santo_berco_labirinto_entrada', dungeon: 'santo_berco', after: { kind: 'sb3', count: 49 }, lines: [

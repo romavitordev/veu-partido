@@ -2473,6 +2473,7 @@ export function physicsRibbon(anchor, len, width, color, sway = 0.5, n = 10) {
     if (!parent) return;
     parent.updateWorldMatrix(true, false);
     const root = tmp.copy(anchor).applyMatrix4(parent.matrixWorld);
+    if (ready && P[0].distanceToSquared(root) > 1.44) { P.length = 0; O.length = 0; ready = false; } // quem usa mudou de lugar de uma vez (início da luta, cena): a fita recomeça pendurada em vez de atravessar o cenário esticada
     if (!ready) {
       for (let i = 0; i <= n; i++) { P.push(root.clone().add(new THREE.Vector3(0, -i * seg, 0))); O.push(P[i].clone()); }
       ready = true;

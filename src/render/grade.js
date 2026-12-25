@@ -16,7 +16,7 @@ export const GRADE = {
   santo_berco_campo: { sat: 1.05, contrast: 1.02, gain: [1.04, 1.0, 1.02], lift: [0.008, 0.002, 0.014] }, // o mesmo dourado da praça
   santo_berco_caverna: { sat: 0.94, contrast: 1.06, gain: [1.05, 0.98, 0.93], lift: [0.012, 0.005, 0.004] }, // lodo e o vermelho do coração
   santo_berco_campo_noite: { sat: 0.9, contrast: 1.08, gain: [0.96, 0.95, 1.08], lift: [0.006, 0.002, 0.024] }, // a Noite: violeta frio
-  floresta_aranhas: { sat: 0.82, contrast: 1.1, gain: [1.02, 1, 0.98], lift: [0, 0.004, 0.012] }, // quase sem cor fora do facho
+  floresta_aranhas: { sat: 0.88, contrast: 1.06, gain: [1.04, 1.02, 1], lift: [0.004, 0.009, 0.016], tint: 0x020508 }, // quase sem cor fora do facho
   acampamento: { sat: 0.95, contrast: 1.05, gain: [1.02, 1.02, 0.96], lift: [0.004, 0.008, 0.004] },
   igreja: { sat: 0.82, contrast: 1.1, gain: [0.96, 0.97, 1.05], lift: [0, 0.002, 0.018] }, // fria e dura
   igreja_dia: { sat: 0.9, contrast: 1.04, gain: [1.03, 1.0, 0.96], lift: [0.006, 0.004, 0] },

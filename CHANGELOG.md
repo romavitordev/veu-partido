@@ -1,5 +1,17 @@
 # Changelog
 
+## v7.22.0 — Não Corra
+
+- **A FLORESTA DAS ARANHAS:** Fase nova no Outro Lado: a parte 1 de O Segredo na Floresta, antes de Santo Berço. A mata de Carpazinha à noite, uma lanterna e o Thiago desaparecido. A luz afasta as aranhas pequenas, e todo barulho chama mais.
+- **ARANHAS:** As Desovadas sobem no corpo de quem deixa chegar perto: aperte esquiva bem rápido para arrancar. As adultas avisam no chão onde vão bater as patas. As teias prendem, e há casulos para abrir pelo caminho.
+- **A ARACNASITA:** A chefe da floresta persegue você pela trilha e depois luta no pátio do Bar Suvaco Seco. Acerte as pernas e a cabeça na hora certa, rasgue a bolsa das costas para tirar o Thiago de lá e só então use o sinalizador. Dá para vencer sem ele, e o final muda.
+- **QUATRO LUTADORES:** Giovanni Opspor, Cleo Brisa e Tarrafa completam os Transtornados: a gaiola dourada que cai no adversário, o pé de cabra com a 9 mm e o arpão com a rede. E chega o Thiago de Iniciação, repórter de colete risca de giz, com a espada e a caneta.
+- **ESPECIAIS E FALAS:** Os quatro têm especial, pose de vitória e falas próprias com voz, inclusive uns com os outros e com o Mosto e o Cristino.
+- **SANTO BERÇO COM O KENAN:** Quem joga com o Kenan não encontra mais outro Kenan na cela. Ela está vazia, a lembrança é dele, e a mochila de explosivos fica com o grupo.
+- **SANTO BERÇO:** No bunker, quem dá o nome da Equipe E agora é a Liz, se houver uma no grupo. Sem ela, continua sendo quem joga.
+- **MEDO DE ARANHA:** Opção nova em Opções: as aranhas comuns da fase viram bolas de lodo, sem patas nem cara. A chefe continua como é.
+- **CONQUISTAS:** Três novas na Floresta das Aranhas: salvar o Thiago, atravessar sem se prender em nenhuma teia e sair sem nenhuma aranha no corpo.
+
 ## v7.21.0 — Ninguém Fica Para Trás
 
 - **ESPECIAL DA EQUIPE E:** Arthur, Joui e Cesar agora entram como em O Segredo na Floresta. O Cesar põe fogo no alvo com o cristal da funda, o Joui corta com a katana de cabo preto e o Arthur atira com a Magnum do pai. Os três juntos já formam a equipe.

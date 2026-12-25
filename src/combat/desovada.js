@@ -1,9 +1,10 @@
 // A ARANHA DESOVADA, a pequena da Floresta das Aranhas (pve/floresta.js; docs/FLORESTA-DAS-ARANHAS.md). Cânone: saltam em grupo,
 // agarram numa parte do corpo e esperam as outras; as patas acabam em mãozinhas. PROPOSTA: a luz da lanterna as afasta, os números.
 // Ronda por fora da luz → arma o bote → salta → agarra (quem arranca é o FlorestaAct) ou cai de costas e fica exposta.
-// MODELO EM BLOCOS: o de verdade vem do Blender (passo 3 da planta).
+// O modelo é do Blender (tools/blender/npc_desovada.py; as juntas em models/aranhaRig.js); sem ele, o de blocos daqui.
 import * as THREE from 'three';
 import { BloodZombie } from './npcs.js';
+import { aranhaRig, posar } from '../models/aranhaRig.js';
 
 export const DESOVADA = {
   name: 'ARANHA DESOVADA', hp: 45, duration: 12, speed: 3.6, radius: 0.42, height: 0.6, restY: 0,
@@ -33,6 +34,8 @@ function pecas() {
 }
 
 export function buildDesovada() {
+  const R = aranhaRig('desovada', 0.4, 0);
+  if (R) return { root: R.root, spider: R, joints: { body: R.J.body, legs: null } };
   const G = pecas(), root = new THREE.Group(), body = new THREE.Group();
   const skin = new THREE.MeshStandardMaterial({ color: 0x5b5a55, roughness: 0.62 });
   const eye = new THREE.MeshBasicMaterial({ color: 0xd02838 });
@@ -116,7 +119,7 @@ export class Desovada extends BloodZombie {
       if (!this.bold && A.lit(this.pos)) this.assusta();
       else if (this.stateT >= C.crouch) {
         const d = Math.max(0.1, Math.hypot(tg.pos.x - this.pos.x, tg.pos.z - this.pos.z)), v = Math.min(13, (d + 0.2) / C.leap);
-        this.jump = { x: Math.sin(this.yaw) * v, z: Math.cos(this.yaw) * v };
+        this.jump = { x: Math.sin(this.yaw) * v + (tg.vel?.x || 0) * 0.7, z: Math.cos(this.yaw) * v + (tg.vel?.z || 0) * 0.7 };
         this.setState('leap');
       }
     } else if (this.state === 'leap') this.salta(dt, tg);
@@ -146,10 +149,10 @@ export class Desovada extends BloodZombie {
         return;
       }
       // dá a volta por fora da luz: mira um ponto nas costas de quem ela caça
-      const back = tg.yaw + Math.PI + this.side * 0.75, r = this.cd > 0 ? 4.4 : 1.8;
-      gx = tg.pos.x + Math.sin(back) * r - this.pos.x; gz = tg.pos.z + Math.cos(back) * r - this.pos.z;
+      const back = tg.yaw + Math.PI + this.side * 0.75, r = this.cd > 0 ? 4.4 : 1.8, lead = tg.vel ? 0.45 : 0; // mira onde a pessoa vai estar: quem corre reto também é alcançado
+      gx = tg.pos.x + (tg.vel?.x || 0) * lead + Math.sin(back) * r - this.pos.x; gz = tg.pos.z + (tg.vel?.z || 0) * lead + Math.cos(back) * r - this.pos.z;
       if (Math.hypot(gx, gz) < 0.4) { this.yaw = Math.atan2(dx, dz); return; }
-      if (this.bold || d > 4.5) v *= 2.2; // quem foge não deixa para trás: de longe elas disparam
+      if (this.bold || d > 3.6) v *= tg.vel && Math.hypot(tg.vel.x, tg.vel.z) > 3 ? 2.6 : 2.2; // quem foge não deixa para trás: elas disparam
       // o rumo que passaria por cima da pessoa vira contorno
       if (d < 3.2 && (gx * dx + gz * dz) / (Math.hypot(gx, gz) * d) > 0.75) { gx = -dz * this.side; gz = dx * this.side; }
     }
@@ -175,6 +178,7 @@ export class Desovada extends BloodZombie {
 
   pose() {
     const { root, joints: J } = this.model, st = this.state, t = this.t;
+    if (this.model.spider) { this.posa3d(root, st, t); this.updateFlash(); return; }
     if (!J.legs) return;
     const cling = st === 'cling', daze = st === 'daze', leap = st === 'leap', low = st === 'crouch';
     root.rotation.set(cling ? -1.25 : daze ? Math.PI : 0, this.yaw, 0, 'YXZ');
@@ -187,5 +191,17 @@ export class Desovada extends BloodZombie {
       L.hip.rotation.z = Math.max(0, Math.cos(ph)) * 0.35 * walk + (leap ? 0.55 : 0) + (cling ? -0.55 + Math.sin(t * 9 + L.i) * 0.08 : 0) + (daze ? 0.3 + Math.sin(t * 17 + L.i) * 0.25 : 0) + (low && L.i === 0 ? 0.7 : 0);
     }
     this.updateFlash();
+  }
+  // o modelo de verdade: no corpo de alguém ela se deita de barriga para a pessoa e fecha as mãozinhas em volta
+  posa3d(root, st, t) {
+    const cling = st === 'cling', daze = st === 'daze', leap = st === 'leap', low = st === 'crouch', S = this.model.spider;
+    root.rotation.set(cling ? -1.25 : daze ? Math.PI : 0, this.yaw, 0, 'YXZ');
+    S.scene.position.set(0, daze ? -0.5 : cling ? -0.24 : 0, cling ? 0.12 : 0);
+    posar(S, {
+      t: t + this.seed, ph: this.gait * 8, walk: st === 'chase' || st === 'rise' ? 1 : 0, low: low ? 0.5 : 0, tilt: leap ? -0.35 : low ? -0.25 : 0,
+      jaw: leap || cling ? 0.75 : 0.35 + Math.sin(t * 5) * 0.1,
+      legs: (l) => (cling ? { lift: -0.75 + Math.sin(t * 9 + l.i) * 0.08, k: 1 } : daze ? { lift: -0.5 + Math.sin(t * 17 + l.i * 2 + l.s) * 0.4, swing: Math.sin(t * 13 + l.i) * 0.3, k: 1 }
+        : leap ? { lift: l.i < 2 ? 0.85 : -0.25, swing: l.i < 2 ? 0.35 : -0.35, k: 1 } : low && l.i === 0 ? { lift: 0.95, k: 1 } : null),
+    });
   }
 }

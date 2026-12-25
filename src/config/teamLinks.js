@@ -189,6 +189,26 @@ export const TEAM_LINKS = {
     priority: 1,
     color: 0xd8b06a,
   },
+  // TRANSTORNADOS (Hexatombe): vale com 3 do grupo. Sem coreografia própria ainda: cada um entra com o golpe dele
+  transtornados: {
+    id: 'transtornados',
+    kind: 'group',
+    name: 'TRANSTORNADOS',
+    banner: 'O jogo é nosso!',
+    group: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino'],
+    min: 3,
+    order: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino'],
+    color: 0xd6a344,
+  },
+  // MOSTO + TARRAFA (cânone: os melhores amigos). PROPOSTA: o nome
+  mosto_tarrafa: {
+    id: 'mosto_tarrafa',
+    kind: 'duo',
+    name: 'CUTELO E ARPÃO',
+    banner: 'Os dois!',
+    members: ['mosto', 'tarrafa'],
+    color: 0xb0141a,
+  },
   // IVETE + ARTHUR (wiki "Ivete Beicur": depois de O Segredo na Floresta "ambos passam a se tratar abertamente como mãe e
   // filho"). Coreografia do dono (2026-11-09, combat/teamSpecials.js CHOREO.mae_filho): o Arthur passa o Rebirth para a
   // doze dela, ela avança atirando e ele cobre de longe com a sniper

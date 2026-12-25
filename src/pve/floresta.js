@@ -1,19 +1,26 @@
-// A FLORESTA DAS ARANHAS, a parte 1 de O Segredo na Floresta (docs/FLORESTA-DAS-ARANHAS.md). EM DESENVOLVIMENTO: a fase está escondida
-// (dungeons.js `hidden`); abre só no `npm run dev`, em /?fase=floresta. Este arquivo tem a TRILHA e o TEIAL em blocos, para acertar o
-// ritmo antes da arte: a lanterna, o barulho e as pequenas que agarram.
+// A FLORESTA DAS ARANHAS, a parte 1 de O Segredo na Floresta (docs/FLORESTA-DAS-ARANHAS.md). O andamento da fase inteira: a trilha e
+// o teial, a clareira, o brilho, a fuga, os fundos do bar, o duelo e a manhã. O mapa: florestaMapa.js; o cenário: florestaCenario.js; a
+// Aracnasita (a cena, a perseguição e o duelo): florestaChefe.js. Cânone: a wiki; a decisão do dono (2026-12-24): quem joga salva o
+// Thiago, sem o Cristopher e sem sacrifício.
 //  · LANTERNA: um facho para onde a pessoa olha. As pequenas fogem dele e dão a volta pelo escuro. Falha às vezes, nunca no meio de um bote.
 //  · BARULHO (0..1, do grupo): andar não faz; correr, bater e pisar em teia fazem. Alto, chama as aranhas. Sem medidor na tela.
 //  · AGARRADAS: cada uma deixa a pessoa mais lenta e tira vida; o botão da ESQUIVA, apertado sem parar, arranca. Com três, ajoelha.
 // O barulho, a luz e as agarradas são da simulação (iguais nos dois computadores do online); a vinheta, os olhos e os sons são de cada tela.
 import * as THREE from 'three';
 import { angleDiff } from '../core/util.js';
+import { tPhrase } from '../i18n/index.js';
 import { localRandom } from '../core/localRandom.js';
 import { gfxProfile } from '../config/settings.js';
-import { blocksPointGeneric } from '../combat/positioning.js';
 import { actionLabel, deviceOf } from '../ui/labels.js';
 import { PEGAS } from '../combat/desovada.js';
-import { FLO, TOTAL, noCaminho, ponto, teias, troncos } from './florestaMapa.js';
+import { isModelLoaded } from '../models/index.js';
+import { body, cavernaRage, cutscene, place } from './bossBase.js';
+import { MinasCutscene } from './minasFights.js';
+import { Golpes } from './cavernaGolpes.js';
+import { BUSCAS, CASULOS, FLO, TOTAL, TRECHOS, noCaminho, ponto } from './florestaMapa.js';
+import { AracnasitaFight, Fera, Fuga, cenaBrilho } from './florestaChefe.js';
 import { Tensao, juntar } from './tensao.js';
+export { createFloresta } from './florestaCenario.js';
 
 // PROPOSTA: todos os números
 export const FL = {
@@ -23,81 +30,34 @@ export const FL = {
   call: { mid: 2, high: 5, wait: [7, 11] }, // quantas vêm e quanto demora até poderem vir mais
   max: { easy: 6, normal: 8, hard: 10, superhard: 12, annihilation: 14 },
   cling: { slow: 0.2, dps: 0.012, presses: 3, many: 3, manyPresses: 2, each: 6 }, // por aranha: passo e vida máxima por segundo
-  web: { slow: 0.4, time: 1.1 },
+  web: { slow: 0.4, time: 1.1, hold: 0.06 },
+  clareira: { easy: [1, 2], normal: [2, 3], hard: [2, 4], superhard: [3, 4], annihilation: [3, 6] }, // [adultas, pequenas]
+  busca: { hold: 1.1, every: [8.5, 6], n: { easy: 1, normal: 2, hard: 2, superhard: 3, annihilation: 3 } }, // nos fundos do bar
+  casulo: { r: 1.3, wind: 1.2, dmg: 0.08 }, // o que cai das árvores com muito barulho
 };
 
-// ---------------------------------------------------------------- o cenário em blocos
-export function createFloresta() {
-  const T = troncos(), W = teias();
-  const arena = {
-    id: 'floresta_aranhas', name: 'A Floresta das Aranhas', radius: 400, bounds: null, terrain: null, movement: null, throwables: null, dressing: null,
-    colliders: T.filter((t) => { const n = noCaminho(t.x, t.z); return n.d < n.hw + 1.4; }).map((t) => ({ x: t.x, z: t.z, r: t.r, h: 8 })),
-    boxes: [], occluders: [], solids: [], fireZones: [], spawns: [{ x: 0, z: 1 }, { x: 1.2, z: 1 }],
-    webs: W, webMesh: null,
-    build(scene) {
-      const g = arena.group = new THREE.Group();
-      g.name = arena.id;
-      scene.add(g);
-      blocos(g, T, W, arena);
-      scene.background = new THREE.Color(0x05070a);
-      scene.fog = new THREE.FogExp2(0x05070a, 0.062);
-    },
-    update() {}, cheer() {}, crowdPoint() { return null; },
-    blocksPoint(p, r = 0) { return blocksPointGeneric(arena, p, r); },
-    clampCamera(p) { p.y = Math.max(0.5, p.y); },
-    dispose(sc) {
-      if (!arena.group) return;
-      sc.remove(arena.group);
-      arena.group.traverse((o) => { o.geometry?.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } });
-    },
-  };
-  return arena;
-}
+const tm = (text) => tPhrase('sb3.', text);
 
-// a teia vista de cima: raios e voltas tortas
-function teiaTex() {
-  const c = document.createElement('canvas'), x = c.getContext('2d'), N = 13;
-  c.width = c.height = 256;
-  x.strokeStyle = '#e8eef0'; x.lineWidth = 1.6;
-  const R = Array.from({ length: N }, () => 104 + localRandom() * 22), a = (i) => (i / N) * Math.PI * 2;
-  for (let i = 0; i < N; i++) { x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(a(i)) * R[i], 128 + Math.sin(a(i)) * R[i]); x.stroke(); }
-  for (let q = 0.12; q < 0.98; q += 0.11) { x.beginPath(); for (let i = 0; i <= N; i++) { const r = R[i % N] * q, m = r * 0.86; if (!i) x.moveTo(128 + r, 128); else x.quadraticCurveTo(128 + Math.cos(a(i - 0.5)) * m, 128 + Math.sin(a(i - 0.5)) * m, 128 + Math.cos(a(i)) * r, 128 + Math.sin(a(i)) * r); } x.stroke(); }
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-function blocos(g, T, W, arena) {
-  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), p = new THREE.Vector3();
-  const mid = ponto(TOTAL / 2);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(130, 270), new THREE.MeshStandardMaterial({ color: 0x4a4438, roughness: 1 }));
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(mid.x, 0, mid.z);
-  floor.receiveShadow = true;
-  g.add(floor);
-  // os troncos e dois galhos secos em cada um
-  const bark = new THREE.MeshStandardMaterial({ color: 0x6a5f50, roughness: 1 });
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.55, 1.15, 1, 7).translate(0, 0.5, 0), bark, T.length);
-  const twigs = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.02, 0.07, 1, 4).translate(0, 0.5, 0), bark.clone(), T.length * 2);
-  T.forEach((t, i) => {
-    e.set(t.lean, t.a, t.lean * 0.6); q.setFromEuler(e);
-    trunks.setMatrixAt(i, m4.compose(p.set(t.x, -0.1, t.z), q, s.set(t.r, t.h, t.r)));
-    for (let k = 0; k < 2; k++) {
-      e.set(1.15 + k * 0.2, t.a + k * 2.4, 0, 'YXZ'); q.setFromEuler(e);
-      twigs.setMatrixAt(i * 2 + k, m4.compose(p.set(t.x, 1.9 + k * 1.1 + (t.a % 1), t.z), q, s.set(1, 1.3 + (t.a % 1.4), 1)));
+// quem saiu da bolsa e anda com o grupo até o arco
+class Companheiro {
+  constructor(act, model) {
+    this.act = act;
+    const p = act.d.player;
+    this.G = body(act, model, new THREE.Vector3(p.pos.x - Math.sin(p.yaw) * 1.6 + 0.8, 0, p.pos.z - Math.cos(p.yaw) * 1.6), p.yaw);
+  }
+  play(n) { const G = this.G; if (G.anim && G.clip !== n) { G.clip = n; G.anim.play(n, { blend: 0.2 }); } }
+  fica(x, z, yaw, pose = 'idle') { this.G.pos.set(x, 0, z); this.G.yaw = yaw; this.parado = true; this.play(pose); place(this.G); }
+  levanta() { this.play('idle'); }
+  update(dt) {
+    const G = this.G, p = this.act.d.player, dx = p.pos.x - G.pos.x, dz = p.pos.z - G.pos.z, d = Math.hypot(dx, dz);
+    if (!this.parado) {
+      if (d > 14) G.pos.set(p.pos.x - Math.sin(p.yaw) * 3, 0, p.pos.z - Math.cos(p.yaw) * 3);
+      else if (d > (this.anda ? 1.9 : 2.7)) { const v = Math.min(5.6, 1.6 + d * 0.9); this.anda = true; G.yaw = Math.atan2(dx, dz); G.pos.x += Math.sin(G.yaw) * v * dt; G.pos.z += Math.cos(G.yaw) * v * dt; this.play(v > 4.6 ? 'run' : 'walk'); } else { this.anda = false; this.play('idle'); }
     }
-  });
-  trunks.castShadow = true;
-  g.add(trunks, twigs);
-  // as teias no chão, uma malha só: a que foi pisada some (webMesh.setMatrixAt)
-  const webs = arena.webMesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: teiaTex(), transparent: true, depthWrite: false, roughness: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }), W.length);
-  W.forEach((w, i) => { e.set(0, i * 1.7, 0); q.setFromEuler(e); webs.setMatrixAt(i, m4.compose(p.set(w.x, 0.03, w.z), q, s.set(w.r * 1.12, 1, w.r * 1.12))); });
-  g.add(webs);
-  // a noite: um azul fraco de cima, só para o vulto dos troncos existir
-  g.add(new THREE.HemisphereLight(0x3d5270, 0x14120f, 1.3));
-  const moon = new THREE.DirectionalLight(0x6a86b0, 0.22);
-  moon.position.set(-20, 40, 10);
-  g.add(moon);
+    G.anim?.update(dt);
+    place(G);
+  }
+  dispose() { if (this.G.rig) this.act.w.scene.remove(this.G.rig.root); }
 }
 
 // ---------------------------------------------------------------- o andamento
@@ -125,6 +85,21 @@ export class FlorestaAct {
       this.w.scene.add(L, L.target);
       return L;
     });
+    this.stage = 'trilha';
+    this.A = this.w.arena;
+    this.mata = this.A.mata;
+    this.group = this.A.group;
+    this.guide = { pos: new THREE.Vector3(), yaw: 0, rig: null, anim: null }; // quem as cenas animam (o corpo da Aracnasita se mexe sozinho)
+    this.golpes = new Golpes(this, cavernaRage(d).pct);
+    this.alvo_ = new THREE.Vector3();
+    this.aberto = new Set(); // casulos e esconderijos já abertos
+    this.pausa = 0;
+    // QUEM ESTÁ NA BOLSA: o Thiago (cânone). Se alguém joga com ele, ou o leva no time, é a Liz quem foi apanhada
+    const temThiago = (d.cloneDefs || []).some((c) => /^thiago/.test(c?.id || ''));
+    this.vitima = temThiago ? { id: 'liz', model: 'liz' } : { id: 'thiago', model: isModelLoaded('thiago_iniciacao') ? 'thiago_iniciacao' : 'thiago_luta' };
+    this.salvou = false;
+    const R = d.run?.resume;
+    this.retoma = !!(R && R.dungeon === d.D.id && R.part === 'patio' && !d.net);
     this.olhos = Array.from({ length: 9 }, () => this.novoOlhar());
     this.tensao = new Tensao(d, { ruidos: ['rustle', 'twig', 'skitter', 'skitter'], onde: () => this.noMato() });
   }
@@ -133,15 +108,44 @@ export class FlorestaAct {
   vivos() { return this.d.players.filter((p) => p.state !== 'ko'); }
   vivas() { return this.d.copias.filter((z) => z.foe === 'desovada' && z.awake); }
   presas(p) { return this.vivas().filter((z) => z.host === p); }
-  objectiveText() { return this.done ? 'Fim do trecho de teste' : noCaminho(this.lead().x, this.lead().z).s < FLO.teial[0] - 4 ? 'Siga a trilha' : 'Atravesse as teias sem pisar nelas'; }
+  // a gente grande da clareira
+  adultas() { return this.d.copias.filter((z) => z.foe === 'aranhaAdulta' && z.alive && z.state !== 'die'); }
+  objectiveText() {
+    const s = noCaminho(this.lead().x, this.lead().z).s;
+    switch (this.stage) {
+      case 'clareira': return 'Derrote as aranhas';
+      case 'brilho': return 'Uma luz vermelha entre as árvores';
+      case 'fuga': return 'CORRA!';
+      case 'patio': return this.achou ? 'O sinalizador da Liz' : 'Procure alguma coisa que sirva de arma';
+      case 'duelo': return this.fight?.text() || 'Derrote a Aracnasita';
+      case 'manha': case 'fim': return 'Siga a trilha para fora da mata';
+      default: return s > FLO.teial[0] - 4 && s < FLO.teial[1] ? 'Atravesse as teias sem pisar nelas' : 'Siga a trilha';
+    }
+  }
+  // o que as cenas e os golpes de chefe pedem a um ato
+  floorAt() { return 0; }
+  inside(x, z) { const n = noCaminho(x, z); return n.d < n.hw; }
+  callout(text, color = '#ffd84a') { this.d.hud.callout(text, color); }
+  hint(text, t = 5) { this.d.pveHud.hint(text); this.d.hintT = t; }
+  hideMarks() {}
+  playGuide() {}
+  nearestPlayer(pos) { let p = null, d = 1e9; for (const q of this.vivos()) { const r = Math.hypot(q.pos.x - pos.x, q.pos.z - pos.z); if (r < d) { d = r; p = q; } } return { p, d }; }
+  sDe(p) { return noCaminho(p.pos.x, p.pos.z).s; }
+  musica() { return this.stage === 'duelo' ? 'boss' : ['fuga', 'clareira', 'patio'].includes(this.stage) ? 'fight' : this.stage === 'brilho' || this.stage === 'manha' || this.stage === 'fim' ? 'hush' : null; }
+  poeira(p, n) { this.w.fx.burst(new THREE.Vector3(p.x, 0.3, p.z), { count: n, color: 0x4a4236, kind: 'smoke', speed: 2.8, up: 1.2, life: 0.9, size: 0.7, grow: 1 }); }
+  lodo(p, n) { this.w.fx.burst(new THREE.Vector3(p.x, 0.4, p.z), { count: n, color: 0x15121a, speed: 3, up: 2.4, life: 0.7, size: 0.18, gravity: 9 }); }
+  tremorPerto(pos, a, r = 14) { for (const V of this.d.views) { const k = 1 - Math.hypot(V.p.pos.x - pos.x, V.p.pos.z - pos.z) / r; if (k > 0) V.rig?.shake?.(a * k, 0.3); } }
+  // a teia que segura os pés
+  prende(p, t) { const q = this.st(p); q.hold = Math.max(q.hold || 0, t); this.w.audio.at(p.pos, () => this.w.audio.play('rustle', { volume: 1.2, pitch: 1.6 })); this.hint('A teia prendeu os seus pés', 1.8); }
+  fio(pos, yaw, len) { for (let i = 1; i < 9; i++) this.w.fx.burst(new THREE.Vector3(pos.x + Math.sin(yaw) * len * i / 9, 0.7 - i * 0.05, pos.z + Math.cos(yaw) * len * i / 9), { count: 5, color: 0xdfe6e8, kind: 'smoke', speed: 0.8, up: 0.3, life: 0.5, size: 0.3 }); }
   lead() { return this.d.eye().p.pos; }
 
   pace(f) {
     const q = this.d.players.includes(f) ? this.st(f) : null;
     if (!q) return 1;
-    const calm = f.input?.held?.dodge ? 1 : FL.walk;
+    const calm = f.input?.held?.dodge || !['trilha', 'brilho'].includes(this.stage) ? 1 : FL.walk;
     const n = this.presas(f).length;
-    return (calm + (1 - calm) * q.alert) * (q.web > 0 ? FL.web.slow : 1) * (n >= FL.cling.many ? 0.08 : 1 - n * FL.cling.slow);
+    return (calm + (1 - calm) * q.alert) * (q.hold > 0 ? FL.web.hold : q.web > 0 ? FL.web.slow : 1) * (n >= FL.cling.many ? 0.08 : 1 - n * FL.cling.slow);
   }
 
   // dentro do facho de alguém (e com a lanterna acesa)
@@ -216,12 +220,27 @@ export class FlorestaAct {
     }
     this.noise = Math.max(0, Math.min(1, this.noise + (loud || -N.calm) * dt));
     this.callT = Math.max(0, this.callT - dt);
-    if (this.callT > 0 || this.noise < N.mid || this.done) return;
+    if (this.callT > 0 || this.noise < N.mid) return;
     const high = this.noise >= N.high;
     this.noise *= N.after;
     this.callT = FL.call.wait[high ? 1 : 0];
     this.chama(high ? FL.call.high : FL.call.mid);
+    if (high && Math.random() < 0.6) this.casuloCai();
   }
+  // com muito barulho um casulo se solta: a sombra no chão primeiro. Dentro, às vezes, alguma coisa que presta
+  casuloCai() {
+    const p = this.vivos()[0], C = FL.casulo;
+    if (!p) return;
+    const x = p.pos.x + p.vel.x * 0.6 + (Math.random() - 0.5) * 1.6, z = p.pos.z + p.vel.z * 0.6 + (Math.random() - 0.5) * 1.6;
+    const M = this.mata.solta('casulo', new THREE.Matrix4().makeTranslation(x, 9, z)), O = { M, t: 0 };
+    (this.caindo ||= []).push(O);
+    this.golpes.add({ shape: 'circle', x, z, r: C.r, wind: C.wind, dmg: C.dmg, stun: 0.5, color: 0xb8b0a0, onFire: () => {
+      this.w.audio.at({ x, y: 0, z }, () => this.w.audio.play('impact', { volume: 0.8, pitch: 1.1 }));
+      this.seda(x, z);
+      if (Math.random() < 0.45) this.d.giveCoins(2); else this.chama(2, { r: 2, at: { x, z } });
+    } });
+  }
+  seda(x, z, n = 22) { this.w.fx.burst(new THREE.Vector3(x, 0.8, z), { count: n, color: 0xc9c6b8, kind: 'smoke', speed: 2, up: 1.2, life: 0.8, size: 0.35 }); this.w.fx.burst(new THREE.Vector3(x, 0.5, z), { count: n, color: 0x15121a, speed: 2.6, up: 2, life: 0.6, size: 0.12, gravity: 8 }); }
   // saem do escuro, pelas costas e pelos lados de alguém
   chama(n, o = {}) {
     const group = this.vivos();
@@ -230,8 +249,8 @@ export class FlorestaAct {
     const room = this.max - this.vivas().length;
     let made = 0;
     for (let i = 0; i < Math.min(n, room); i++) {
-      const a = p.yaw + Math.PI + (n > 1 ? (i / (n - 1) - 0.5) * 2.6 : 0) + (Math.random() - 0.5) * 0.4, r = (o.r || 8.5) + Math.random() * 2.5;
-      const z = this.d.spawnFoe('desovada', new THREE.Vector3(p.pos.x + Math.sin(a) * r, 0, p.pos.z + Math.cos(a) * r));
+      const a = (o.yaw ?? p.yaw + Math.PI) + (n > 1 ? (i / (n - 1) - 0.5) * 2.6 : 0) + (Math.random() - 0.5) * 0.4, r = (o.r || 8.5) + Math.random() * 2.5;
+      const c = o.at || p.pos, z = this.d.spawnFoe('desovada', new THREE.Vector3(c.x + Math.sin(a) * r, 0, c.z + Math.cos(a) * r));
       if (o.bold) { z.bold = true; z.cd = 0; }
       made++;
     }
@@ -241,38 +260,230 @@ export class FlorestaAct {
   }
 
   update(dt) {
-    const d = this.d, busy = !!(d.dialogue || d.sceneQ || d.partSwap || d.phase === 'intro');
+    const d = this.d, busy = !!(d.dialogue || d.sceneQ || d.partSwap || d.phase === 'intro'), T = TRECHOS;
     this.t += dt;
-    const group = this.vivos(), vivas = this.vivas();
+    const group = this.vivos(), vivas = this.vivas(), ss = [];
     let far = 0;
     for (const p of group) {
-      const n = noCaminho(p.pos.x, p.pos.z), over = n.d - (n.hw + 0.35);
-      far = Math.max(far, n.s);
-      if (over > 0) { p.pos.x += ((n.x - p.pos.x) / n.d) * over; p.pos.z += ((n.z - p.pos.z) / n.d) * over; } // a mata fechada segura
+      this.segura(p);
+      const s = this.sDe(p);
+      ss.push(s);
+      far = Math.max(far, s);
       this.corpo(dt, p, vivas);
     }
-    if (!busy && group.length) {
+    this.far = far;
+    if (!busy && group.length && d.phase !== 'dead') {
       this.stats.t += dt;
-      this.escuta(dt);
+      if (!this.comecou) { this.comecou = true; if (this.retoma) this.retorna(); else { this.abertura(); return; } }
+      if (this.stage === 'trilha') this.escuta(dt); else this.noise = Math.max(0, this.noise - dt * 0.3);
       if (!this.first && far > FLO.first) { this.first = true; this.chama(1, { bold: true, r: 5 }); }
-      if (far > TOTAL - 9 && !this.done) this.fim();
+      if (this.pausa > 0) this.pausa -= dt;
+      else if (this.stage === 'trilha' && !this.limpa && far > T.clareira[0] + 4) this.clareira();
+      else if (this.stage === 'clareira' && !this.adultas().length && !vivas.length) this.limpou();
+      else if (this.stage === 'trilha' && this.limpa && far > T.brilho[0]) this.brilho();
+      else if (this.stage === 'patio') this.procura(dt);
+      else if (this.stage === 'manha' && far > T.arco - 5) this.chegada();
+      this.fuga?.update(dt, group);
+      if (this.stage === 'manha') this.conversa(far);
     }
+    if (d.phase !== 'dead') this.golpes.update(dt);
+    if (this.fight && !busy) this.fight.update(dt);
+    this.fera?.update(dt);
+    this.companheiro?.update(dt);
+    for (const O of [...(this.caindo || [])]) { O.t += dt; O.M.position.y = 9 * Math.max(0, 1 - (O.t / FL.casulo.wind) ** 2); if (O.t > FL.casulo.wind) { O.M.removeFromParent(); this.caindo.splice(this.caindo.indexOf(O), 1); } }
     this.lanterna(dt, vivas);
+    this.mata.update(dt, ss.length ? ss : [this.sDe(d.eye().p)], this.stage === 'manha' || this.stage === 'fim' ? 1 : 0, this.sDe(d.eye().p), ['patio', 'duelo'].includes(this.stage) ? 1 : 0);
     // o quanto aperta: o lugar, o barulho, quantas por perto e quem está agarrado
     const near = vivas.filter((z) => group.some((p) => Math.hypot(p.pos.x - z.pos.x, p.pos.z - z.pos.z) < 11)).length;
     const held = Math.max(0, ...group.map((p) => this.presas(p).length));
-    this.apuro = this.done ? 0 : juntar(0.12 + 0.2 * (far / TOTAL), far > FLO.teial[0] ? 0.2 : 0, this.noise * 0.6, near * 0.13, held * 0.3);
+    const base = { trilha: 0.12 + 0.2 * Math.min(1, far / 200), clareira: 0.5, brilho: 0.25, fuga: 0.85, patio: 0.55, duelo: 0.45, manha: 0, fim: 0 }[this.stage];
+    this.apuro = ['manha', 'fim'].includes(this.stage) ? 0 : juntar(base, this.stage === 'trilha' && far > FLO.teial[0] && far < FLO.teial[1] ? 0.2 : 0, this.noise * 0.6, near * 0.1, held * 0.3);
     this.tensao.update(dt, this.apuro, busy);
     this.olhar(dt);
-    if (this.d.lamp) this.d.lamp.intensity = 2.4; // a luz que anda com a pessoa quase some: quem ilumina é a lanterna
+    if (this.d.lamp) this.d.lamp.intensity = 5; // a luz que anda com a pessoa quase some: quem ilumina é a lanterna
     const o = this.objectiveText();
     if (o !== this.shown) { this.shown = o; d.waveObjective(); }
   }
 
+  // a mata fechada segura dos lados; o trecho da vez segura na frente e atrás
+  segura(p) {
+    const T = TRECHOS, lim = { clareira: T.clareira, patio: T.patio, duelo: T.patio, brilho: [T.brilho[0] - 6, T.brilho[1]] }[this.stage] || [0, this.limpa ? 1e9 : T.clareira[1]];
+    for (const [k, m] of lim.entries()) {
+      const n = noCaminho(p.pos.x, p.pos.z), dir = k ? 1 : -1;
+      if ((n.s - m) * dir <= 0) continue;
+      const q = ponto(m), fx = Math.sin(q.yaw) * dir, fz = Math.cos(q.yaw) * dir, ex = (p.pos.x - q.x) * fx + (p.pos.z - q.z) * fz;
+      if (ex > 0) { p.pos.x -= fx * ex; p.pos.z -= fz * ex; }
+    }
+    const n = noCaminho(p.pos.x, p.pos.z), over = n.d - (n.hw + 0.35);
+    if (over > 0) { p.pos.x += ((n.x - p.pos.x) / n.d) * over; p.pos.z += ((n.z - p.pos.z) / n.d) * over; }
+  }
+
+  // ------------------------------------------------------------------------------------------------ OS TRECHOS
+  // uma fala de quem foi apanhado muda com quem é: [o Thiago, a Liz]
+  dele(a, b) { return this.vitima.id === 'thiago' ? a : b; }
+  // um plano em volta de um ponto do caminho: `s` m do começo, `off` para o lado, `h` de altura; olha para outro
+  plano(s, off, h, s2, off2, h2) { const a = ponto(s, off), b = ponto(s2, off2); return { pos: new THREE.Vector3(a.x, h, a.z), look: new THREE.Vector3(b.x, h2, b.z) }; }
+  cena(lines, shots, o = {}) { cutscene(this, () => { const c = new MinasCutscene(this, { lines, shots, ...o }); this.mata.cena(); c.tick = (dt, t) => { this.lanterna(dt, []); this.fera?.update(dt); o.tick?.(dt, t); }; return c; }); }
+
+  abertura() {
+    this.cena([
+      { who: 'player', text: this.dele('Faz vinte minutos que o Thiago saiu do bar. O telefone dele chama e ninguém atende.', 'Faz vinte minutos que a Liz saiu do bar. O telefone dela chama e ninguém atende.') },
+      { who: 'player', text: 'Isso no chão é lodo. E o rastro vai direto para dentro da mata.' },
+      { who: 'player', text: 'Lanterna acesa e passo leve. Alguma coisa aí dentro escuta.' },
+    ], [this.plano(6, 1.4, 1.7, 2.6, 0, 1.45), this.plano(5, -1.6, 0.7, 11, 0.3, 0), this.plano(1, 1.5, 2.1, 18, 0, 1.1)], { onEnd: () => { this.hint('Ande com calma. Segurar a esquiva faz correr, e correr faz barulho', 7); } });
+  }
+
+  clareira() {
+    const [N, n] = FL.clareira[this.d.run?.difficulty] || FL.clareira.normal, a = ponto(TRECHOS.clareira[0] + 17);
+    this.stage = 'clareira';
+    this.pausa = 1.6; // o tempo de elas descerem das árvores
+    for (let i = 0; i < N; i++) this.d.spawnFoe('aranhaAdulta', new THREE.Vector3(a.x + (i - (N - 1) / 2) * 6.5, 0, a.z - (i % 2) * 3));
+    this.chama(n, { r: 7.5 });
+    this.callout('ELAS DESCEM DAS ÁRVORES', '#ff6a4a');
+    this.hint('Saia do círculo antes de as patas baterem no chão', 5);
+    this.w.audio.play('scream', { volume: 0.5, pitch: 0.6 });
+  }
+  limpou() {
+    const a = ponto(TRECHOS.clareira[1] - 6);
+    this.stage = 'trilha';
+    this.limpa = true;
+    this.d.revivePlayers();
+    this.callout('A CLAREIRA FICOU EM SILÊNCIO', '#7dffb0');
+    this.d.spawnChest({ x: a.x, z: a.z, yaw: a.yaw + Math.PI }, 0.6, { fixed: true });
+    this.pausa = 1;
+  }
+
+  brilho() {
+    this.stage = 'brilho';
+    for (const z of this.vivas()) z.kill();
+    this.fera ||= new Fera(this);
+    cenaBrilho(this, () => { this.stage = 'fuga'; this.fuga = new Fuga(this); });
+  }
+
+  // OS FUNDOS DO BAR: sem saída. Ela perdeu o rastro, as pequenas não
+  entraPatio() {
+    this.fuga?.dispose(); this.fuga = null;
+    this.stage = 'patio';
+    this.fera?.some();
+    this.mata.fecha(0, true); this.mata.fecha(1, true);
+    this.d.revivePlayers();
+    this.d.checkpoint('patio');
+    this.onda = 3; this.ordem = 2 + Math.floor(Math.random() * 3); // em qual das cinco buscas ele aparece
+    this.callout('SEM SAÍDA', '#ff6a4a');
+    this.hint('Os fundos do Suvaco Seco. Procure nas coisas jogadas pelo pátio', 6);
+  }
+  retorna() {
+    this.limpa = this.first = true;
+    this.fera ||= new Fera(this);
+    const q = ponto(TRECHOS.patio[0] + 5);
+    this.d.players.forEach((p, i) => { this.d.placeOne(i, q.x + i * 1.4, 0, q.z, q.yaw); });
+    this.entraPatio();
+  }
+  procura(dt) {
+    if (this.achou) return;
+    const B = FL.busca, k = this.d.run?.difficulty;
+    if ((this.onda -= dt) > 0) return;
+    this.onda = B.every[0] + (B.every[1] - B.every[0]) * Math.min(1, this.buscas() / 4);
+    if (this.vivas().length < this.max - 3) this.chama(B.n[k] || 2, { r: 8, bold: Math.random() < 0.3 });
+  }
+  buscas() { return BUSCAS.filter((b) => this.aberto.has(b.id)).length; }
+
+  // o que dá para segurar o botão e abrir: os casulos do teial, o pátio e o que a luta pedir (Dungeon.updateInteract)
+  talkers(p) {
+    const out = [];
+    if (this.stage === 'trilha') for (const [s, off, que] of CASULOS) if (!this.aberto.has(que)) { const q = ponto(s, off); out.push(this.item(que, { pos: { x: q.x, y: 0, z: q.z }, reach: 1.7, holdTime: 1.2, verb: 'Segure: abrir o casulo', fire: () => this.abreCasulo(que, q) })); }
+    if (this.stage === 'patio' && !this.achou) for (const b of BUSCAS) if (!this.aberto.has(b.id)) out.push(this.item(b.id, { pos: { x: b.x, y: 0, z: b.z }, reach: 2.1, holdTime: FL.busca.hold, verb: 'Segure: procurar', fire: () => this.busca(b) }));
+    if (this.fight) out.push(...this.fight.talkers(p));
+    return out;
+  }
+  target(p) {
+    if (!['patio', 'duelo'].includes(this.stage)) return null;
+    const T = this.talkers(p).sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z))[0];
+    return T ? this.alvo_.set(T.pos.x, 0, T.pos.z) : null;
+  }
+  // o mesmo objeto a cada quadro: quem segura o botão segura sempre o mesmo alvo
+  item(id, o) { const m = (this.itens ||= {}); return Object.assign(m[id] ||= { isAltar: true, strict: true, charge() {} }, o); }
+  abreCasulo(que, q) {
+    if (this.aberto.has(que)) return;
+    this.aberto.add(que);
+    this.seda(q.x, q.z);
+    this.w.audio.play('bladeHit', { volume: 0.6, pitch: 0.8 });
+    this.mata.casulos[CASULOS.findIndex((c) => c[2] === que)].visible = false;
+    if (que === 'moedas') { this.d.giveCoins(6); this.callout('UMA CARTEIRA', '#ffd84a'); }
+    else if (que === 'cracha') { this.d.giveXp(40); this.callout('UM CRACHÁ RASGADO', '#c9c6b8'); this.hint('“COBAIA 02. Não alimentar. Não acender a luz.” O resto foi arrancado', 7); }
+    else { this.callout('NÃO ERA GENTE', '#ff6a4a'); this.chama(3, { r: 1.6, at: q, bold: true }); }
+  }
+  busca(b) {
+    if (this.aberto.has(b.id)) return;
+    this.aberto.add(b.id);
+    const n = this.buscas();
+    this.w.audio.play('creak', { volume: 0.7, pitch: 0.8 });
+    this.w.fx.burst(new THREE.Vector3(b.x, 1, b.z), { count: 14, color: 0x7a6a52, kind: 'smoke', speed: 1.4, up: 1, life: 0.7, size: 0.5 });
+    if (n > this.ordem) { this.acha(b); return; }
+    if (n % 2) { this.d.giveCoins(4); this.callout('SÓ UNS TROCADOS', '#c9c6b8'); } else { this.callout('NADA AQUI', '#c9c6b8'); this.chama(2, { r: 2.2, at: b, bold: true }); }
+  }
+  acha(b) {
+    this.achou = true;
+    this.callout('O SINALIZADOR DA LIZ', '#ff9a4a');
+    this.w.audio.play('confirm', { volume: 0.8 });
+    this.sinal = this.mata.solta('sinalizador', new THREE.Matrix4().makeScale(3, 3, 3));
+    this.sinal.position.set(b.x, 1.5, b.z);
+    for (const z of this.vivas()) if (!z.host) z.setState('leave');
+    this.w.after(1.8, () => { if (this.off || this.d.phase === 'dead') { this.achou = this.off; return; } this.sinal.visible = false; for (const z of this.vivas()) z.kill(); this.stage = 'duelo'; this.fight = new AracnasitaFight(this, this.fera); });
+  }
+
+  // ------------------------------------------------------------------------------------------------ A MANHÃ
+  // salvou: quem estava na bolsa anda junto
+  manha(salvou) {
+    this.stage = 'manha';
+    this.salvou = salvou;
+    this.fight?.dispose(); this.fight = null;
+    this.fera?.some();
+    this.mata.fecha(1, false);
+    this.d.revivePlayers();
+    for (const z of [...this.vivas(), ...this.adultas()]) z.kill();
+    if (salvou) { this.feito('flo_vivo'); this.companheiro.parado = false; }
+    if (!this.stats.webs) this.feito('flo_leve');
+    if (!this.stats.grabs) this.feito('flo_aracnofobia');
+    this.callout('A MATA ESTÁ PEGANDO FOGO', '#ff9a4a');
+    this.fala = 0;
+  }
+  // quem estava na bolsa cai no chão ao lado dela, tossindo
+  resgata(q, lado) { this.companheiro = new Companheiro(this, this.vitima.model); this.companheiro.fica(q.x, q.z, this.fera.yaw + lado * 1.6, 'cower'); }
+  feito(id) { this.d.onTaskDone?.(this.d.D.id, id); }
+  // as falas soltas do caminho
+  conversa(far) {
+    const L = this.salvou ? [
+      [14, 'vitima', 'Ela me carregou a noite toda. Eu ouvia ela respirar por dentro.'],
+      [38, 'vitima', this.dele('Eu te devo um cigarro. E um pulmão novo.', 'Eu te devo uma. Das grandes.')],
+      [58, 'player', 'Essas árvores. Elas crescem todas para o mesmo lado.'],
+      [76, 'vitima', 'Tem um arco lá na frente. E luz. Alguém mora aqui?'],
+    ] : [[14, 'player', 'Não deu tempo. Eu tinha uma escolha e escolhi errado.'], [58, 'player', 'Essas árvores. Elas crescem todas para o mesmo lado.'], [76, 'player', 'Um arco. E luz. Alguém mora aqui.']];
+    const q = L[this.fala];
+    if (!q || far < TRECHOS.manha + q[0]) return;
+    this.fala++;
+    this.d.bark(q[1] === 'vitima' ? this.vitima.id : 'player', this.dizer(q[2]), 4.6);
+  }
+  dizer(t) { return tm(t); }
+
+  chegada() {
+    this.stage = 'fim';
+    const s = TRECHOS.arco, a = ponto(s);
+    this.d.players.forEach((p, i) => { const q = ponto(s - 4.4 - i * 0.5, i ? 1 : -0.3); p.pos.set(q.x, 0, q.z); p.vel.set(0, 0, 0); p.yaw = q.yaw; if (p.state !== 'ko') p.setState('idle'); if (p.rig) { p.rig.root.position.copy(p.pos); p.rig.root.rotation.y = p.yaw; } });
+    if (this.companheiro) { const q = ponto(s - 5, 1.7); this.companheiro.fica(q.x, q.z, q.yaw); }
+    const alto = { pos: new THREE.Vector3(a.x + 1.2, 6.2, a.z + 5), look: new THREE.Vector3(a.x - 1, -3, a.z - 26) };
+    this.cena([
+      { who: 'player', text: 'Santo Berço. Esse lugar não está em mapa nenhum.' },
+      { who: this.salvou ? this.vitima.id : 'player', text: 'Uma vila inteira lá embaixo, no meio do nada.' },
+      { who: 'player', text: 'Alguém acendeu aquelas luzes. Vamos descer.' },
+    ], [this.plano(s - 9, 1.3, 1.9, s, 0, 2.9), alto, { pos: alto.pos.clone().add(new THREE.Vector3(-2.4, 2.4, -3)), look: alto.look }], { hush: { 1: 2.4 }, onEnd: () => this.acaba() });
+  }
+  acaba() { this.d.finishStorm('SANTO BERÇO', '#ffd84a'); }
+
   // o corpo de cada um: a teia no pé, as aranhas agarradas e a pressa
   corpo(dt, p, vivas) {
     const q = this.st(p), C = FL.cling;
-    q.web = Math.max(0, q.web - dt);
+    q.web = Math.max(0, q.web - dt); q.hold = Math.max(0, (q.hold || 0) - dt);
     const alert = vivas.some((z) => !(z.fear > 0 && z.host !== p) && Math.hypot(p.pos.x - z.pos.x, p.pos.z - z.pos.z) < 8) ? 1 : 0;
     q.alert += Math.max(-dt * 0.6, Math.min(dt * 4, alert - q.alert));
     if (p.onGround && p.pos.y < 0.25) this.w.arena.webs.forEach((w, i) => {
@@ -346,33 +557,11 @@ export class FlorestaAct {
     return { x: w.x, y: 0.6, z: w.z };
   }
 
-  // o fim do trecho de teste: mostra os números e volta ao começo (o ritmo se acerta jogando várias vezes)
-  fim() {
-    this.done = true;
-    const S = this.stats, min = `${Math.floor(S.t / 60)}:${String(Math.floor(S.t % 60)).padStart(2, '0')}`;
-    for (const z of this.vivas()) z.setState('leave');
-    this.d.hud.callout('FIM DO TRECHO DE TESTE', '#ffd84a');
-    this.d.pveHud.hint(`Tempo ${min} · teias pisadas ${S.webs} · aranhas chamadas ${S.spiders} · agarradas ${S.grabs}`);
-    this.d.hintT = 9;
-    this.w.after(9, () => {
-      if (this.off || this.d.phase === 'dead') return;
-      this.d.placePlayers(0, 0, 1, Math.PI);
-      this.d.revivePlayers();
-      const A = this.w.arena;
-      A.webMesh.removeFromParent(); // as teias de volta
-      const q = new THREE.Quaternion(), e = new THREE.Euler();
-      A.webs.forEach((w, i) => { e.set(0, i * 1.7, 0); A.webMesh.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(w.x, 0.03, w.z), q.setFromEuler(e), new THREE.Vector3(w.r * 1.12, 1, w.r * 1.12))); });
-      A.webMesh.instanceMatrix.needsUpdate = true;
-      A.group.add(A.webMesh);
-      this.torn.clear();
-      this.stats = { t: 0, webs: 0, calls: 0, spiders: 0, grabs: 0, worst: 0 };
-      this.noise = 0; this.first = false; this.done = false;
-    });
-  }
-
   dispose() {
     this.off = true;
     this.unpace();
+    this.golpes.clear();
+    this.fuga?.dispose(); this.fight?.dispose(); this.fera?.dispose(); this.companheiro?.dispose();
     for (const L of this.spots) { this.w.scene.remove(L, L.target); L.dispose(); }
     for (const O of this.olhos) { this.w.scene.remove(O.m); O.m.material.dispose(); }
     this.eyeGeo.dispose();

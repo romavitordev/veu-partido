@@ -9,6 +9,7 @@ import { addLizIniciacaoProps, addLizDesconjuracaoProps } from './lizVersoesProp
 import { addThiagoProps, addMineradorProps, addPorteiroProps, addDoutorProps } from './santoBercoProps.js';
 import { addKenanProps } from './kenanProps.js';
 import { addMiguelProps } from './miguelProps.js';
+import { addGiovanniProps, addCleoProps, addTarrafaProps, addThiagoIniciacaoProps } from './transtornadosProps.js';
 import { addCarenteProps } from './carenteProps.js';
 import { addMarianaProps, addArthurFlorestaProps, addJouiFlorestaProps, addCesarFlorestaProps } from './florestaProps.js';
 import { addJaserProps, addDesassombradoProps } from './jaserProps.js';
@@ -93,6 +94,10 @@ const BLENDER_MODELS = {
   kenan_jovem: { url: 'models/kenan_jovem.glb', props: addKenanProps }, // Equipe Kelvin (v7.16): a pistola, as cargas, o detonador e o molotov (kenanProps.js)
   kenan_luta: { url: 'models/kenan.glb', props: addKenanProps }, // o Kenan velho da cela, no modo de luta
   mariana: { url: 'models/mariana.glb', props: addMarianaProps }, // Equipe Kelvin: a lança, a faca e as duas pistolas (florestaProps.js)
+  giovanni: { url: 'models/giovanni.glb', props: addGiovanniProps }, // Transtornados: o revólver de arame e os punhos (transtornadosProps.js)
+  cleo: { url: 'models/cleo.glb', props: addCleoProps },
+  tarrafa: { url: 'models/tarrafa.glb', props: addTarrafaProps },
+  thiago_iniciacao: { url: 'models/thiago_iniciacao.glb', props: addThiagoIniciacaoProps }, // o jornalista: a espada do Arnaldo e a pistola
   miguel: { url: 'models/miguel.glb', props: addMiguelProps }, // Equipe Kelvin: a Magnum e o machado da mestra (miguelProps.js); o Ferreiro é outro personagem
   arthur_osnf: { url: 'models/arthur_osnf.glb', props: addArthurFlorestaProps }, // o trio mais novo de O Segredo na Floresta
   joui_osnf: { url: 'models/joui_osnf.glb', props: addJouiFlorestaProps },

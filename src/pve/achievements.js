@@ -52,6 +52,11 @@ export function buildAchievements() {
   list.push({ id: 'sb_bunker_tudo', group: 'tarefas', icon: '▣', name: 'Arquivo morto', desc: 'O Segredo na Floresta: leia e escute tudo o que ficou no bunker.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_bunker_tudo') });
   list.push({ id: 'sb_lab_junto', group: 'tarefas', icon: '⚇', name: 'Mão no ombro', desc: 'O Segredo na Floresta: atravesse o Labirinto sem ninguém ficar para trás.', check: ({ data }) => task(data.campaign, 'santo_berco', 'sb_lab_junto') });
 
+  // A FLORESTA DAS ARANHAS (v7.22.0; PROPOSTA)
+  list.push({ id: 'flo_vivo', group: 'tarefas', icon: '✚', name: 'Ainda respirava', desc: 'A Floresta das Aranhas: tire quem está na bolsa da Aracnasita antes do tiro.', check: ({ data }) => task(data.campaign, 'floresta_aranhas', 'flo_vivo') });
+  list.push({ id: 'flo_leve', group: 'tarefas', icon: '☽', name: 'Pé leve', desc: 'A Floresta das Aranhas: saia da mata sem se prender em nenhuma teia.', secret: true, check: ({ data }) => task(data.campaign, 'floresta_aranhas', 'flo_leve') });
+  list.push({ id: 'flo_aracnofobia', group: 'tarefas', icon: '✺', name: 'Aracnofobia', desc: 'A Floresta das Aranhas: vença sem nenhuma aranha subir em você.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'floresta_aranhas', 'flo_aracnofobia') });
+
   // TREB CIACH (v6.9.0; dono, 2026-12-13: "mais ideias de conquistas")
   list.push({ id: 'treb_all', group: 'tarefas', icon: '♨', name: 'Nenhuma vela apagada', desc: 'Treb Ciach: vença com todos os aldeões vivos ao deixar a vila.', tier: 'gold', check: ({ data }) => feat(data.campaign, 'treb_all') });
   list.push({ id: 'bell5', group: 'tarefas', icon: '⍾', name: 'Badaleiro', desc: 'Treb Ciach: crave o Sino Amaldiçoado 5 vezes numa só tentativa.', check: ({ data }) => feat(data.campaign, 'bell5') });

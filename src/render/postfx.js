@@ -155,7 +155,7 @@ export class PostFX {
     c.vignette += (mood.vignette - c.vignette) * k;
     c.bloom += (mood.bloom - c.bloom) * k;
     c.aberration += ((reduce ? 0 : mood.aberration) - c.aberration) * k;
-    c.tint.lerp(TMP.set(mood.tint), k);
+    c.tint.lerp(TMP.set(mood === MOOD.outroLado && grade.tint !== undefined ? grade.tint : mood.tint), k); // (a borda roxa clareava a mata escura)
     c.sat += (grade.sat - c.sat) * k;
     c.contrast += (grade.contrast - c.contrast) * k;
     c.gain.lerp(TMPV.fromArray(grade.gain), k);

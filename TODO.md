@@ -63,31 +63,32 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 
 ### Parte E — Personagens
 
-- [ ] **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
+- [x] (v7.22.0) **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
       entra em `VERSION_GROUPS` como `['thiago_iniciacao', 'thiago']`, na ordem da história.
-- [ ] **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e os outros da lista já anotada na seção do Enigma do Medo. Wiki e 3–4 artes antes.
+- [x] (v7.22.0) **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e Tarrafa. A equipe está completa (Cristino, Mosto e os três).
+- [ ] **Coreografia própria do especial em equipe dos Transtornados** (hoje usa a cena padrão).
 - [x] (v7.21.0) **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta. `equipe_e` em `config/teamLinks.js` ganha as
       versões novas; `combat/equipeE.js` troca as armas (Joui de katana, Cesar de Desert Eagle, Arthur de Magnum).
 
 ### Parte F — Fase nova: O Segredo na Floresta, parte 1 (Floresta das Aranhas)
 
-> **EM DESENVOLVIMENTO desde 2026-12-24.** Planta completa, decisões e ordem de construção: `docs/FLORESTA-DAS-ARANHAS.md`. A Santo Berço de hoje passa a ser a PARTE 2.
+> **LANÇADA (v7.22.0).** Planta completa, decisões e ordem de construção: `docs/FLORESTA-DAS-ARANHAS.md`. A Santo Berço de hoje passa a ser a PARTE 2.
 
 - **Clima** ✅: noite, floresta densa de Carpazinha, perto do Bar Suvaco Seco; rastro de lodo no chão, sons finos, silhuetas atrás das árvores.
 - **Caminho**: trilha → mobs → confronto com a aranha gigante → perseguição → encurralados → duelo (chefe com mobs atrapalhando) → espólios → caminho até
   Santo Berço, com a cena da chegada no arco de madeira → tela "próxima fase: parte 2".
-- [ ] **Aranhas pequenas** (✅ Aranhas Desovadas: pretas, de lodo, patas como bracinhos humanos, viram poça ao morrer): sobem no corpo; **apertar B rápido** para tirar.
-- [ ] **Aranhas do tamanho de um humano**: batem as patas no chão para acertar (aviso no chão antes).
-- [ ] **Teias que caem das árvores** e prendem (✅ a teia é de lodo e fecha em casulo).
-- [ ] **A Aracnasita** (chefe; ✅ colossal, rosto cheio de olhos e dentes, bolsa translúcida nas costas, espiral vermelha no abdômen): **QTE** de acertar as pernas e, quando
+- [x] (v7.22.0) **Aranhas pequenas** (✅ Aranhas Desovadas: pretas, de lodo, patas como bracinhos humanos, viram poça ao morrer): sobem no corpo; **apertar B rápido** para tirar.
+- [x] (v7.22.0) **Aranhas do tamanho de um humano**: batem as patas no chão para acertar (aviso no chão antes).
+- [x] (v7.22.0) **Teias** que prendem (✅ a teia é de lodo e fecha em casulo).
+- [x] (v7.22.0) **A Aracnasita** (chefe; ✅ colossal, rosto cheio de olhos e dentes, bolsa translúcida nas costas, espiral vermelha no abdômen): **QTE** de acertar as pernas e, quando
       ela erra a investida com mordida e abaixa a cabeça, a cabeça. ✅ Golpes: mordida que prende, teia, desovar aranhas; sente quem pisa na teia.
       ✅ Morre com o sinalizador da Liz na boca, e as pequenas morrem junto (bom final para o duelo).
 - [ ] **A Aracnasita no modo de luta**, equipe Outro Lado.
 - [x] História decidida (dono, 2026-12-24): o jogador **salva o Thiago**; sem o Cristopher e sem o sacrifício. Fases separadas; lanterna e barulho.
 - [x] (v7.20.0) **Tensão no Labirinto de Santo Berço**: vinheta de galhos, coração, passos atrás e ruídos nas sebes (`pve/tensao.js`), sem vulto. A Floresta usa o mesmo módulo.
-- [~] **Protótipo em blocos da trilha e do teial** (fora dos menus; `npm run dev`, `/?fase=floresta`): lanterna, barulho e pequenas que agarram já funcionam. Falta: as pequenas
-      alcançarem quem corre (o robô atravessa em 33 s sem ser agarrado), alongar o trecho, clarear a noite no ponto certo, dupla e online (`stateOf` em `src/dev/coop.js`), e o modelo da Desovada no Blender.
-- [ ] Planta feita; faltam as medidas do corredor da perseguição e dos encurralados, número de mobs por dificuldade e no celular.
+- [x] (v7.22.0) **A fase inteira**: trilha, teial, clareira, brilho, perseguição, pátio, duelo e a manhã até o arco; cartão, conquistas, 13 idiomas e a opção de medo de aranha.
+- [ ] **Floresta: jogar online e no celular** (só testada no computador, sozinho e em dupla na mesma tela) e ajustar a dificuldade jogando (medida com robô em `src/dev/floresta.js`).
+- [ ] **O corpo do Thiago na bolsa e no resgate** podia ter o moletom rasgado da cena oficial (hoje é o modelo de Iniciação).
 
 ## Próximos pedidos (dono, 2026-12-23)
 
@@ -105,9 +106,9 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.19.0) **Miguel Cariad no modo de luta** (`miguel`, personagem separado do Ferreiro): fecha a Equipe Kelvin com a Mariana e o Kenan (`equipe_kelvin` em
       `teamLinks.js`). Elemento, nomes dos golpes, DISTRAÍDO e números são PROPOSTA.
 - [ ] **Coreografia própria do especial em equipe da Equipe Kelvin** (hoje usa a cena padrão).
-- [ ] **Jogar O Segredo na Floresta com o Kenan**: o companheiro Kenan da Caverna continua aparecendo (ficam dois). O Thiago já tem essa regra (`thiagoPlays`).
+- [x] (v7.22.0) **Jogar O Segredo na Floresta com o Kenan**: a cela dele fica vazia, a lembrança é de quem joga e a mochila fica com o grupo (`kenanPlays`).
 - [x] (v7.17.0) **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
-- [ ] **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (em desenvolvimento, Parte F). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
+- [x] (v7.22.0) **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (Parte F). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
 - [x] (v7.16.0) **Melhorar o modelo do Deus da Morte** (dono: a cena ficou muito boa, falta só o modelo). Ver as artes oficiais antes de refazer.
 - [x] (v7.16.0) **A fase "Santo Berço" agora se chama "O Segredo na Floresta"** no cartão, nos menus, nas conquistas e no Sobre. Santo Berço segue
       como nome do LUGAR (a vila, a arena de luta e a equipe).
@@ -524,7 +525,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
   Porta (1º/3º intruso do P1, 2º/4º do P2). Testado só por script, não com dois controles de verdade.
 - [x] (v7.4.0) **Mobs das Minas aos poucos** (2026-12-21): cada onda entra com uma leva pequena e o resto vem
   um de cada vez (até 4 vivos pelo tempo; mais só quando alguém cai).
-- [ ] Quando a Equipe E estiver completa, a fala que dá o nome "Equipe E" volta para a Liz (`scenes.js` bunker_porteiro, hoje do jogador).
+- [x] (v7.22.0) A fala que dá o nome "Equipe E" voltou para a Liz, em qualquer versão, se houver uma no grupo (`scenes.js` bunker_porteiro, `liz|player`).
 - [x] (v7.3.0) **Doutor dá o CRISTAL VERDE** (2026-12-21): cura 45% uma vez nas Minas quando alguém cai abaixo de 30% (`vila.js CURATIVO`, `minas.js updateCurativo`).
 - [x] (v7.3.0) **Doutor: cura grátis só para ferido, cristal por um favor** (2026-12-21): abaixo de 60% de vida ele cura de graça; o cristal
   verde (item do cânone) só depois de achar 4 ervas de folha azul pelo vilarejo (`vila.js DOUTOR`, `buildHerbs`). PROPOSTA: as ervas.
@@ -544,6 +545,8 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ªs versões de v7.22.0, a polir**: Giovanni (`char_giovanni.py`, os arames nos braços), Cleo (`char_cleo.py`, a franja), Tarrafa (`char_tarrafa.py`, a costura da barriga),
+      Thiago de Iniciação (`char_thiago_iniciacao.py`), Aranha Desovada, Aranha adulta e Aracnasita (`npc_desovada.py`, `npc_aranha_adulta.py`, `npc_aracnasita.py`).
 - [ ] **1ªs versões da v7.19.0, a polir**: Miguel (`char_miguel.py`), Hoteleiro (`char_hoteleiro.py`), Carente e a criança (`char_carente.py`, `char_carente_menino.py`).
 - [ ] **1ª versão da v7.18.0, a polir**: Luzidio (`npc_luzidio.py`), já refinado uma vez no Blender.
 - [ ] **1ªs versões da v7.17.0, a polir**: Mariana (`char_mariana.py`), Arthur, Joui e Cesar de O Segredo na Floresta (`char_arthur_osnf.py`, `char_joui_osnf.py`,
@@ -766,7 +769,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       corpo. Texturas em `textures.js` (`face_mosto`, `bag_mosto`, `apron_mosto`…). Retrato do Sobre/VS gerado.
 - [x] **Balanço do Mosto** (foco, 186 lutas por rodada): 26% com 1.0/1.0 → 65% com 1.2/0.88 → **48%** com
       `BALANCE.mosto` 1.12/0.93.
-- [ ] Próximos Transtornados: **Giovanni Opspor** (líder, gaiola de espinhos), **Cleo Brisa** (9 mm e pé de cabra) e
+- [x] (v7.22.0) Próximos Transtornados: **Giovanni Opspor** (líder, gaiola de espinhos), **Cleo Brisa** (9 mm e pé de cabra) e
       **Tarrafa** (Arpão do Pescador) — ler a página e 3–4 artes de cada um antes.
 - [ ] Polir o modelo do Mosto no Blender MCP (está jogável; ombros/braços ainda de boneco, mãos simples).
 
@@ -807,9 +810,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
 
 ### Personagens que podem entrar (levantamento de 2026-12-12, pela regra de fechar equipes)
 - **Elizabeth Webber** — entrou na v7.6.0 com a roupa de Santo Berço (Equipe E, não Força D); as versões de Iniciação e de Desconjuração entraram na v7.9.0.
-- **Transtornados** (Cristino e Mosto no jogo): faltam Giovanni Opspor (líder, gaiola de espinhos), Cleo Brisa (pistola
-  9 mm e pé de cabra) e Tarrafa (o Arpão do Pescador). Notas em
-  `lore/EQUIPES-HEXATOMBE.md`.
+- **Transtornados**: completos (Cristino, Mosto, Giovanni Opspor, Cleo Brisa e Tarrafa). Notas em `lore/EQUIPES-HEXATOMBE.md`.
 - **Couraças** (futuro, pedido de 2026-11-13): os donos do Ferro Velho; falta ler a wiki da equipe e de cada membro.
 - **Luzidios** (futuro, pedido do dono de 2026-12-13): o povo de Santo Berço como equipe jogável — **Minerador**,
   **Fazendeira**, **Porteiro** e **Ferreiro**. Hoje o Ferreiro já é jogável (em "Relíquias") e o Minerador e a

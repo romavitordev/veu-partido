@@ -4,6 +4,7 @@
 // Devorados (cópias do lutador do jogador), depois o chefe. Entre um encontro e outro o inimigo fica escondido na próxima
 // sala (`lurking`: invisível, sem agir e sem travar a mira). Os Devorados menores são NPCs (combat/npcs.js).
 import { storyName } from '../characters/storyName.js';
+import { ROSTER } from '../characters/index.js';
 import { bossBounty } from './economy.js';
 import { BossPressure } from './bossRules.js';
 import * as THREE from 'three';
@@ -32,6 +33,7 @@ import { createLabirinto, LabirintoAct, labChests, labDecoys, labMaze } from './
 import { dishMods, storyBuffs } from './bonuses.js';
 import { Luzidio } from '../combat/luzidioFoe.js';
 import { Desovada, DESOVADA } from '../combat/desovada.js';
+import { AranhaAdulta, ADULTA, AracnasitaFoe } from '../combat/aranhaAdulta.js';
 import { createFloresta, FlorestaAct } from './floresta.js';
 import { CarrierSight } from './carrierSight.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
@@ -152,7 +154,7 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { desovada: DESOVADA.hp, luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { desovada: DESOVADA.hp, aranhaAdulta: ADULTA.hp, aracnasita: 2900, luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
@@ -167,7 +169,7 @@ const MINION_DEALT = 1; // (antes 0,8; dono, 2026-12-18: "os personagens quase n
 // o QUIBUNGO no Aniquilação (por cima da escala da dificuldade): +40% de vida e +25% de dano (vale para o Kerberos que
 // nasce dele, na mesma onda). PROPOSTA.
 const QUIB_HARD = { hp: 1.4, dealt: 1.25 };
-const BOSS_FOES = new Set(['succ', 'labra', 'mineradorChefe', 'quibungo', 'ferreiroChefe', 'deusMorteChefe', 'carenteChefe']); // os chefes que são bichos (BOSS_DIFF.hp)
+const BOSS_FOES = new Set(['aracnasita', 'succ', 'labra', 'mineradorChefe', 'quibungo', 'ferreiroChefe', 'deusMorteChefe', 'carenteChefe']); // os chefes que são bichos (BOSS_DIFF.hp)
 // AS ONDAS (dono, 2026-11-21: "as criaturas das ondas estão meio fracas, bastante vida e pouco dano" e "não precisa
 // baixar [a vida], mantenha, ou ajuste por ondas, as primeiras com um pouco menos de vida do que as proximas"): os bichos
 // das ondas batem mais (dealt) e a vida SOBE ao longo da fase — da 1ª onda (hpFirst) até a de antes da última (100%).
@@ -696,7 +698,7 @@ export class Dungeon {
     this.props = [];
     for (const x of this.bossBoxes) x.dispose();
     this.bossBoxes = [];
-    if (M.pillars || M.maze) return; // o precipício e o labirinto: nada no chão
+    if (M.pillars || M.maze || this.D.waves?.forest) return; // o precipício e o labirinto: nada no chão
     // a fase de ONDAS não tem salas: os barris vão no miolo da praça
     const rects = M.rects || [{ minX: -9, maxX: 9, minZ: -9, maxZ: 9 }];
     const R = rects[M.kind === 'boss' ? 1 : 0] || rects[0];
@@ -998,6 +1000,10 @@ export class Dungeon {
 
   speakerOf(who) { return { who, ...this.speakerInfo(who) }; } // `who` acha a voz da fala (audio/voices.js)
   speakerInfo(who) {
+    if (who === 'liz|player') { // a Liz do grupo, em qualquer versão; sem ela, quem joga
+      const L = this.cloneDefs.find((d) => /^liz/.test(d.id));
+      return L ? { name: storyName(L), color: L.color, portrait: this.portraits[L.id] || '', voice: playerVoice(L.id) } : this.speakerInfo('player');
+    }
     // 'team': no coop quem responde é o 2º jogador; sozinho com time, o primeiro do time
     // 'bearer': quem se ofereceu para levar o Símbolo (pve/simbolo.js); 'bearer2': o 2º jogador
     const p2 = this.coop ? this.cloneDefs[1 + this.teamDefs.length] : null;
@@ -1008,6 +1014,8 @@ export class Dungeon {
     if (def) return { name: storyName(def), color: def.color, portrait: this.portraits[def.id] || '' }; // o Thiago tem a voz dele
     // quem não joga (a Fazendeira do Ato 1 de Santo Berço): pve/scenes.js SPEAKERS, o nome traduzido
     const N = SPEAKERS[who];
+    const C = N ? null : ROSTER.find((c) => c.id === who); // alguém do elenco que não está no grupo (a Floresta: quem está na bolsa)
+    if (C) return { name: storyName(C), color: C.color, portrait: this.portraits[who] || '', voice: playerVoice(who) };
     return N ? { name: t(N.name), color: N.color, portrait: this.portraits[who] || '' } : { name: who, color: '#fff', portrait: '' };
   }
 
@@ -1041,7 +1049,8 @@ export class Dungeon {
 
   startScene(scene) {
     if (this.run) this.run.scenes = [...(this.run.scenes || []), scene.id];
-    const lines = scene.lines.filter((l) => l.who !== 'thiago' || !(this.net || this.thiagoPlays)).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key), time: l.time && this.audio.canVoice(l.who, t(l.key)) ? l.time : 0 }));
+    const eu = this.kenanPlays && scene.lines.some((l) => l.who === 'kenan'); // o Kenan jogável não conversa com ele mesmo: as falas do jogador saem
+    const lines = scene.lines.filter((l) => (l.who !== 'thiago' || !(this.net || this.thiagoPlays)) && !(eu && l.who === 'player')).map((l) => ({ ...this.speakerOf(l.who), text: t(l.key), time: l.time && this.audio.canVoice(l.who, t(l.key)) ? l.time : 0 }));
     for (const q of this.players) { q.vel.set(0, 0, 0); if (q.state === 'run' || q.state === 'walk') q.setState('idle'); }
     this.scene = scene.id;
     // NADA MAIS NA TELA durante a fala (dono, 2026-12-13: "nenhum outro UI deve aparecer enquanto o diálogo com npc está na
@@ -1340,6 +1349,7 @@ export class Dungeon {
     // A FLORESTA DAS ARANHAS (pve/floresta.js): sem ondas; o cenário e o andamento são do ato
     if (W.forest) {
       this.waves.n = total;
+      if (this.items) { this.items.dispose(); this.items = null; } // o barril e as cadeiras do bar ficaram para trás
       this.swapArena(createFloresta, 'Floresta');
       this.floresta = new FlorestaAct(this);
     }
@@ -1531,8 +1541,9 @@ export class Dungeon {
     } else if (R.part === 'arvore') {
       S.n = S.total;
       this.resumeLater = () => { this.startTree(this.run.samhainLamps || 0); this.waves.n = Math.min(R.wave, this.waves.total - 1); this.waveObjective(); };
-    } else return;
-    const where = R.part === 'vila' ? 'A VILA DE SANTO BERÇO' : R.part === 'minas' ? 'AS MINAS' : R.part === 'bunker' ? 'O BUNKER' : R.part === 'labirinto' ? 'O LABIRINTO INFINITO' : R.part === 'caverna' ? 'A CAVERNA CENTRAL' : R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
+    } else if (R.part === 'patio' && this.floresta) S.n = S.total; // o ato já nasce lá (pve/floresta.js `retorna`)
+    else return;
+    const where = R.part === 'patio' ? 'OS FUNDOS DO BAR' : R.part === 'vila' ? 'A VILA DE SANTO BERÇO' : R.part === 'minas' ? 'AS MINAS' : R.part === 'bunker' ? 'O BUNKER' : R.part === 'labirinto' ? 'O LABIRINTO INFINITO' : R.part === 'caverna' ? 'A CAVERNA CENTRAL' : R.part === 'corredor' ? 'O CORREDOR DAS LAMPARINAS' : R.part === 'arvore' ? `A ÁRVORE ANCIÃ, ONDA ${R.wave + 1}` : `ONDA ${R.wave + 1}`;
     this.resumeNote = `RETOMANDO: ${where}`;
   }
 
@@ -2133,6 +2144,8 @@ export class Dungeon {
     else if (type === 'zumbiLodo') z = new ZumbiLodo(e, this.world, pos, opts);
     else if (type === 'luzidio') z = new Luzidio(e, this.world, pos, opts);
     else if (type === 'desovada') { z = new Desovada(e, this.world, pos, opts); z.act = this.floresta; }
+    else if (type === 'aranhaAdulta') { z = new AranhaAdulta(e, this.world, pos, opts); z.act = this.floresta; }
+    else if (type === 'aracnasita') z = new AracnasitaFoe(e, this.world, pos, opts);
     else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial' || type === 'carenteChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'carenteChefe' ? 'carente' : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
     else if (type === 'cobraLodo' || type === 'labra') z = new LodoSnake(e, this.world, pos, type === 'labra' ? { ...opts, kind: 'labra' } : opts);
     else if (type === 'nidere' || type === 'cavaloLodo' || type === 'toupeiraLodo' || type === 'morcegosa' || type === 'succ' || type === 'mineradorChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'nidere' ? 'nidere' : type === 'toupeiraLodo' ? 'toupeira' : type === 'morcegosa' ? 'morcegosa' : type === 'succ' ? 'succ' : type === 'mineradorChefe' ? 'minerador' : 'cavalo' });
@@ -2162,7 +2175,9 @@ export class Dungeon {
   }
 
   // alguém JOGA com o Thiago: o companheiro não entra (seriam dois dele na cena)
-  get thiagoPlays() { return this.players.some((p) => p?.def?.id === 'thiago'); }
+  // e alguém joga com o KENAN: a cela dele está vazia e a mochila fica com o grupo (caverna.js)
+  get kenanPlays() { return this.players.some((p) => /^kenan/.test(p?.def?.id || '')); }
+  get thiagoPlays() { return this.players.some((p) => /^thiago/.test(p?.def?.id || '')); }
 
   // a noite da Fazenda sem a Jennifer (não vale para a vila de dia nem para as Minas)
   get mourning() { return !!(this.farmLost && this.farm && !this.farm.day); }
@@ -2935,12 +2950,13 @@ export class Dungeon {
       else if (this.minas) { if (!this.minas.departing) yellow.push(this.minas.target()); } // as MINAS: o Minerador (ou a Porta)
       else if (this.bunker) { if (!this.bunker.departing) yellow.push(this.bunker.target()); } // o BUNKER: o próximo documento
       else if (this.labirinto) { const tg = this.labirinto.target(); if (tg) yellow.push(tg); } // o LABIRINTO: o Thiago portador
+      else if (this.floresta && this.phase !== 'bossDown') { const tg = this.floresta.target(V.p); if (tg) yellow.push(tg); } // a FLORESTA: só nos fundos do bar (na trilha, achar o rumo é parte do medo)
       else if (this.caverna && this.phase !== 'bossDown') { const tg = this.caverna.departing ? null : this.caverna.target(p); if (tg) yellow.push(tg); } // a CAVERNA CENTRAL: o próximo passo
       else if (this.reward && this.reward.alive) yellow.push(this.reward.pos);
       else if (this.exitDoor.unlocked) yellow.push(v3.set(this.D.exit.door.x, 0, this.D.exit.door.z));
       else if (!this.maze) for (const d of this.doors) if (d.exit && !d.locked) yellow.push(d.target(new THREE.Vector3())); // no labirinto, achar a saída é o desafio
     }
-    aimArrow(V.arrowChest, p, chest, dt, time, 1.0);
+    aimArrow(V.arrowChest, p, this.floresta && this.floresta.stage !== 'trilha' ? null : chest, dt, time, 1.0);
     V.arrowDoors.forEach((m, i) => aimArrow(m, p, yellow[i] || null, dt, time, 1.35));
   }
 
@@ -3065,6 +3081,7 @@ export class Dungeon {
     const e = this.enemy;
     // CÂMERA LIVRE: o jogador gira a câmera (mouse / analógico direito) e o personagem mira para onde ela aponta
     const out = { player: p, focus: null, free: !this.bossIntro && this.phase !== 'exit', look: V.inp.look };
+    if (this.floresta?.stage === 'duelo') { out.dist = 7.2; out.height = 3.5; } // a Aracnasita é enorme: mais longe, para as patas caberem na tela
     // o LABIRINTO DOS BECOS: vista de cima (CameraRig TOPDOWN_CFG)
     if (this.maze && !this.bossIntro && this.phase !== 'exit') { out.topDown = true; out.free = false; return out; }
     // o corredor: a câmera atrás, olhando o caminho (o jogador não gira a câmera)
@@ -3227,6 +3244,7 @@ export class Dungeon {
           if (dd < (T.reach || BUNKER.reach)) consider(T, dd, 1.9, this.bunker.verb(T));
         }
       }
+      if (this.floresta) for (const T of this.floresta.talkers(p)) { const dd = distXZ(T.pos, p.pos); if (dd < T.reach) consider(T, dd, 1.9, T.verb); }
       if (this.caverna) for (const T of this.caverna.talkers(p)) { // conversar só na calma; as cargas e o detonador, com bicho em cima
         const dd = distXZ(T.pos, p.pos);
         if ((safe || T.isAltar) && dd < T.reach) consider(T, dd, 1.9, this.caverna.verb(T));
@@ -4101,6 +4119,7 @@ export class Dungeon {
     const E = this.encounter && !this.encounter.done ? this.encounter : null;
     let level = 'explore';
     if (['dead', 'exit', 'bossDown'].includes(this.phase)) level = 'quiet';
+    else if (this.floresta?.musica()) level = this.floresta.musica();
     else if (this.vila?.hotel?.fight?.boss) level = 'boss'; // o Carente
     else if (this.hush || this.vila?.hotel?.night) level = 'hush'; // o silêncio antes do Quibungo; a noite no Hotel
     else if (this.bossIntro || (E && E.boss)) level = 'boss';

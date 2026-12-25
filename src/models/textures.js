@@ -2159,6 +2159,55 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 2, thick: 7, color: '#6a4a30' },
     mouth: { mouthW: 14, smile: 0.1 },
   }),
+  // THIAGO DE INICIAÇÃO (33 anos): a barba por fazer, as olheiras de fechamento e a sobrancelha levantada de quem pergunta
+  face_thiagoini: face((g) => {
+    stubble(g, 'rgba(52,34,24,0.4)', 1500, { y0: MOUTH_Y - 16, y1: 236, w: 66 });
+    for (const s of [-1, 1]) { g.strokeStyle = 'rgba(120,70,60,0.3)'; g.lineWidth = 4; g.beginPath(); g.arc(CX + s * 32, EYE_Y + 3, 17, 0.5, Math.PI - 0.5); g.stroke(); }
+  }, {
+    skin: '#d6a482',
+    eye: { iris: '#5a3a22', irisLight: '#8a5a32', h: 10.5, lid: 4.2, tilt: 0.02 },
+    brow: { angry: 1, thick: 6.5, color: '#4a3020' },
+    mouth: { mouthW: 14, smile: 0.35 },
+  }),
+  // GIOVANNI (Transtornados): por trás das barras, pálido, a sombra escura nos olhos claros e o sorriso fino; o arame riscou a testa
+  face_giovanni: face((g) => {
+    for (const s of [-1, 1]) { const q = g.createRadialGradient(CX + s * 32, EYE_Y, 6, CX + s * 32, EYE_Y, 34); q.addColorStop(0, 'rgba(40,14,20,0.75)'); q.addColorStop(1, 'rgba(40,14,20,0)'); g.fillStyle = q; g.fillRect(CX + s * 32 - 36, EYE_Y - 36, 72, 72); }
+    g.strokeStyle = 'rgba(150,24,30,0.85)'; g.lineWidth = 2.6; g.lineCap = 'round';
+    for (const [x, y, l] of [[-46, -46, 16], [-14, -52, 22], [30, -48, 15], [52, -40, 20]]) { g.beginPath(); g.moveTo(CX + x, EYE_Y + y); g.lineTo(CX + x + 2, EYE_Y + y + l); g.stroke(); }
+    stubble(g, 'rgba(40,24,20,0.25)', 700, { y0: MOUTH_Y - 14, y1: 232, w: 60 });
+  }, {
+    skin: '#d9b49c',
+    eye: { iris: '#a8b4a0', irisLight: '#e2e8d8', h: 9.5, lid: 5, tilt: 0.1 },
+    brow: { angry: 4, thick: 5, color: '#2c1c18' },
+    mouth: { mouthW: 17, smile: 0.5 },
+  }),
+  // CLEO (Transtornados, 23 anos): os olhos verdes atentos, o blush, as sardas e o curativo na bochecha
+  face_cleo: face((g) => {
+    for (const s of [-1, 1]) { const q = g.createRadialGradient(CX + s * 46, NOSE_Y + 2, 2, CX + s * 46, NOSE_Y + 2, 24); q.addColorStop(0, 'rgba(226,120,108,0.4)'); q.addColorStop(1, 'rgba(226,120,108,0)'); g.fillStyle = q; g.fillRect(CX + s * 46 - 24, NOSE_Y - 22, 48, 48); }
+    g.fillStyle = 'rgba(160,96,66,0.55)';
+    for (const [x, y] of [[-40, -8], [-32, -3], [-46, 0], [34, -7], [42, -2], [48, -9], [-6, -12], [8, -10]]) { g.beginPath(); g.arc(CX + x, NOSE_Y + y, 1.7, 0, Math.PI * 2); g.fill(); }
+  }, {
+    skin: '#efcbb2',
+    eye: { iris: '#5c7a3a', irisLight: '#a6c266', w: 18, h: 12.5, lid: 3.6, tilt: 0.05 },
+    brow: { angry: 2.5, thick: 4, color: '#a87c3c' },
+    mouth: { mouthW: 12, smile: -0.05, lip: '#c06a62' },
+  }),
+  // TARRAFA (Transtornados): magro, as olheiras roxas, o olho fundo e os riscos do arame no rosto
+  face_tarrafa: face((g) => {
+    for (const s of [-1, 1]) {
+      g.strokeStyle = 'rgba(84,44,62,0.6)'; g.lineWidth = 6; g.lineCap = 'round';
+      g.beginPath(); g.arc(CX + s * 32, EYE_Y + 3, 17, 0.4, Math.PI - 0.4); g.stroke();
+      g.strokeStyle = 'rgba(90,60,50,0.28)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(CX + s * 58, NOSE_Y - 6); g.lineTo(CX + s * 40, MOUTH_Y + 2); g.stroke();
+    }
+    g.strokeStyle = 'rgba(158,22,28,0.9)'; g.lineWidth = 2.8;
+    for (const [x, y, a, b] of [[-62, 14, -40, 22], [-60, 26, -42, 32], [38, -30, 56, -22], [20, 40, 34, 48]]) { g.beginPath(); g.moveTo(CX + x, EYE_Y + y); g.lineTo(CX + a, EYE_Y + b); g.stroke(); }
+  }, {
+    skin: '#cdb49c',
+    eye: { iris: '#4c5a5e', irisLight: '#8a9a9c', h: 9.5, lid: 5, tilt: -0.04 },
+    brow: { angry: 3, thick: 4.5, color: '#2a2420' },
+    mouth: { mouthW: 15, smile: 0.15 },
+  }),
   // ---------------- ELIZABETH WEBBER, A LIZ (wiki e as artes de Santo Berço): olhos grandes e pesados, castanho-escuros,
   // com as OLHEIRAS marcadas, a boca séria e a PINTA embaixo do canto esquerdo da boca (o esquerdo dela: x > CX)
   face_liz: face((g) => {

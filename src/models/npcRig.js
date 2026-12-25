@@ -48,6 +48,11 @@ export const NPC_MODELS = {
   coracao_santo: 'npcs/coracao_santo.glb', // o coração suspenso: J_heart bate; J_tent0…3 recebem as cargas
   armadura_ferreiro: 'npcs/armadura_ferreiro.glb', // a armadura do Ferreiro chefe (tools/blender/npc_armadura_ferreiro.py): J_* em cada osso, sai voando ao quebrar
   arvore_oca: 'npcs/arvore_oca.glb', // o esconderijo do Manancial no Ato 1 (tools/blender/npc_arvore_oca.py; pve/manancial.js)
+  // A FLORESTA DAS ARANHAS (O Segredo na Floresta, parte 1): as três aranhas (npc_aranha_lib.py) e as peças da mata (npc_mata.py)
+  aracnasita: 'npcs/aracnasita.glb',
+  aranha_adulta: 'npcs/aranha_adulta.glb',
+  desovada: 'npcs/desovada.glb',
+  mata: 'npcs/mata.glb',
   kerberos: 'npcs/kerberos.glb', // a 2ª forma do Quibungo no Aniquilação: 6 patas e 3 cabeças (tools/blender/npc_kerberos.py)
   // ARMAS feitas no Blender (peças rígidas, mesmo carregador): models/weapons.js usa o .glb e, sem ele, a versão em código
   xande_bat: 'npcs/xande_bat.glb', // o taco com arame farpado do Xande
@@ -78,6 +83,12 @@ export async function preloadNpcModels() {
       console.warn(`Modelo de invocação indisponível (${id}), usando o provisório.`, e);
     }
   }));
+}
+
+// a geometria de uma PEÇA pelo nome (as da mata, que o cenário repete às centenas): é compartilhada, quem usa não descarta
+export function npcPiece(id, name) {
+  const o = loaded[id]?.scene.getObjectByName(name);
+  return o?.isMesh ? o.geometry : null;
 }
 
 // contorno: casca de trás empurrada pela normal (as peças ficam longe da origem da junta, então escala não serve)

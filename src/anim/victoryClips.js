@@ -130,6 +130,10 @@ export function addVictoryClips(CLIPS, k) {
     // Mariana: a lança de pé ao lado, a mão esquerda na cintura e o queixo erguido
     vic_mariana: pose({ sp: [-0.05, 0.1, 0], hd: [-0.08, -0.15, 0], sR: [-0.75, 0.1, -0.3], eR: [-1.15, 0, 0], sL: [0.15, 0, 0.85], eL: [-1.9, 0, 0], lL: [-0.04, 0, 0.14], lR: [0.06, 0, -0.12] }),
     // Miguel: a pose de palco — o bíceps direito, a mão esquerda na cintura e o queixo para a plateia
+    vic_giovanni: pose({ sp: [-0.06, 0.1, 0], hd: [-0.1, -0.2, 0.1], sR: [-0.5, 0, -0.32], eR: [-1.35, 0, 0], sL: [0.35, -0.2, 0.2], eL: [-0.7, 0, 0], lL: [-0.12, 0, 0.1], kL: [0.1, 0, 0], lR: [0.06, 0, -0.1] }),
+    vic_cleo: pose({ sp: [-0.04, -0.18, 0], hd: [0.02, 0.2, -0.05], sR: [-0.62, 0.1, -0.3], eR: [-1.9, 0, 0], sL: [0.1, 0, 0.62], eL: [-1.5, 0, 0], lL: [-0.05, 0, 0.14], lR: [0.08, 0, -0.16], kR: [0.08, 0, 0] }),
+    vic_tarrafa: pose({ h: -0.05, sp: [0.18, 0.12, 0.05], hd: [-0.12, -0.2, 0.16], sR: [-0.35, 0, -0.42], eR: [-1.2, 0, 0], sL: [-0.25, 0, 0.25], eL: [-1.7, 0, 0], lL: [-0.2, 0, 0.2], kL: [0.3, 0, 0], lR: [0.05, 0, -0.2], kR: [0.2, 0, 0] }),
+    vic_thiago_iniciacao: pose({ sp: [-0.07, 0.14, -0.03], hd: [-0.06, -0.22, 0.1], sR: [0.12, 0, -0.28], eR: [-0.25, 0, 0], sL: [-0.95, -0.15, 0.2], eL: [-2.0, 0, 0], lL: [-0.06, 0, 0.12], lR: [0.07, 0, -0.12], kR: [0.1, 0, 0] }),
     vic_miguel: pose({ sp: [-0.08, 0.16, 0.04], hd: [-0.1, -0.5, 0.08], sR: [-0.2, 0, -1.4], eR: [-2.25, 0, 0], sL: [0.15, 0, 0.85], eL: [-1.9, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.06, 0, -0.14] }),
     // Arthur (Floresta): os dois braços abertos, chamando o próximo
     vic_arthur_osnf: pose({ sp: [-0.12, 0, 0], hd: [-0.12, 0.1, 0], sR: [-0.45, 0, -1.05], eR: [-0.5, 0, 0], sL: [-0.45, 0, 1.05], eL: [-0.5, 0, 0], lL: [-0.05, 0, 0.16], lR: [0.05, 0, -0.16] }),

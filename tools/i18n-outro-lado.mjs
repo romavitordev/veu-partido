@@ -3,8 +3,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-// FASE EM OBRA (dungeons.js `dev: true`): os textos dela só entram na conta quando a marca sair, antes do lançamento
-const EM_OBRA = /^floresta(Mapa)?\.js$/;
+// FASE EM OBRA (dungeons.js `dev: true`): os textos dela só entram na conta quando a marca sair, antes do lançamento. Hoje, nenhuma
+const EM_OBRA = /^$/;
 
 export async function outroLadoTexts() {
   const S = new Set();

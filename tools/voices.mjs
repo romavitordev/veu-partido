@@ -58,7 +58,7 @@ export async function collect() {
     if (/^(player|team|bearer)2?$/.test(who)) { add('voz_f', text, key); add('voz_m', text, key); return; }
     if (CAST[who] && text && !text.includes('${') && !/\{\w+\}/.test(text)) out.set(voiceKey(who, text), { who, text, key });
   };
-  for (const s of SCENES) for (const l of s.lines) add(l.who, pt[l.key], l.key);
+  for (const s of SCENES) for (const l of s.lines) add(l.who.split('|').pop(), pt[l.key], l.key); // 'liz|player': a Liz do grupo ou quem joga, com a voz de quem joga
   const str = /'((?:[^'\\]|\\.)*)'/g;
   const un = (s) => s.replace(/\\(['"\\])/g, '$1');
   const dir = join(root, 'src/pve');

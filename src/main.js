@@ -191,6 +191,7 @@ function toOptions(index = 0) {
     { ...pick('graphics', 'opt.gfx.label', GFX_OPTIONS, (v) => t('opt.gfx.' + v)), section: t('opt.sec.video'), desc: t('opt.desc.gfx', { auto: t('opt.gfx.' + autoGraphics()) }) },
     { ...pick('fps', 'opt.fps.label', FPS_OPTIONS, (v) => fpsLabel(v)), desc: t('opt.desc.fps') },
     { ...pick('reduceFx', 'opt.fx.label', FX_OPTIONS, (v) => t(v ? 'opt.fx.reduced' : 'opt.fx.normal')), section: t('opt.sec.video'), desc: t('opt.desc.fx') },
+    { ...pick('noSpiders', 'opt.spiders.label', FX_OPTIONS, (v) => t(v ? 'opt.spiders.off' : 'opt.spiders.on')), section: t('opt.sec.video'), desc: t('opt.desc.spiders') },
     { ...pick('blood', 'opt.blood.label', BLOOD_OPTIONS, (v) => t(v ? 'opt.blood.on' : 'opt.blood.off')), section: t('opt.sec.video'), desc: t('opt.desc.blood') },
     { ...pick('rumble', 'opt.rumble.label', RUMBLE_OPTIONS, (v) => t(v ? 'opt.rumble.on' : 'opt.rumble.off')), section: t('opt.sec.video'), desc: t('opt.desc.rumble') },
     { section: t('opt.sec.controls'), id: 'controls', kind: 'open', label: t('opt.controls.label'), button: t('opt.controls.open'), desc: t('opt.desc.controls'), get: () => null, set: () => {} },

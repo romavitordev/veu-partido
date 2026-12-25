@@ -9,6 +9,7 @@ import { VICTORY_LIZ } from './victoryLiz.js';
 import { VICTORY_KENAN } from './victoryKenan.js';
 import { VICTORY_MARIANA } from './victoryMariana.js';
 import { VICTORY_MIGUEL } from './victoryMiguel.js';
+import { TRANSTORNADOS_NAMES, TRANSTORNADOS_BASE, TRANSTORNADOS_VOICES, TRANSTORNADOS_EXCHANGES, VICTORY_TRANSTORNADOS, THIAGO_INI, FALLBACK_TRANSTORNADOS } from './falasTranstornados.js';
 import { VICTORY_CARENTE } from './victoryCarente.js';
 import { FLORESTA_NAMES, FLORESTA_BASE, FLORESTA_VOICES, FLORESTA_EXCHANGES, FLORESTA_VICTORY, FLORESTA_DEFAULT, FLORESTA_SKIP, FLORESTA_FALLBACK } from './falasFloresta.js';
 import { VICTORY_SUCC } from './victorySucc.js';
@@ -111,13 +112,14 @@ export const CHARACTER_NAMES = {
   fergus: 'Fergus',
   marban: 'Marban',
   aed: 'Aed',
+  ...TRANSTORNADOS_NAMES, // o Giovanni, a Cleo, o Tarrafa e o Thiago de Iniciação (config/falasTranstornados.js)
   ...LIZ_VERSION_NAMES, // a Liz nas outras duas fases (config/falasLiz.js)
   ...FLORESTA_NAMES, // o Arthur, o Joui e o Cesar de O Segredo na Floresta (config/falasFloresta.js)
   zuri: 'Zuri',
   eileen: 'Eileen',
 };
 
-export const BASE_CHARACTER = { ...FLORESTA_BASE, kenan_velho: 'kenan_thomas', liz_iniciacao: 'liz', liz_desconjuracao: 'liz', caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
+export const BASE_CHARACTER = { ...TRANSTORNADOS_BASE, ...FLORESTA_BASE, kenan_velho: 'kenan_thomas', liz_iniciacao: 'liz', liz_desconjuracao: 'liz', caito_odio: 'caito', mosto_sem_mascara: 'mosto', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', bran_inquebravel: 'bran', mael_heroi: 'mael', gwayne_morto: 'gwayne', zuri_guerreira: 'zuri', eileen_fantasia: 'eileen', maedb_assombracao: 'maedb', fergus_assombracao: 'fergus', marban_tuatha: 'marban', cathal: 'aed', tadg: 'aed', aed_assombracao: 'aed', deus_morte: 'ferreiro', diabo: 'o_diabo', fantasma: 'kemi', anfitriao: 'arnaldo', aguiar_mutilador: 'aguiar', erin_caos: 'erin', labirinto_elmo: 'labirinto', jae_x: 'jae', colosso: 'dalmo', guizo_et: 'guizo', kian_calamidade: 'kian', juan_odio: 'juan', guizo_bombado: 'guizo', guizo_velho: 'guizo', cristino_desertor: 'cristino', dante_aberto: 'dante', raziel_verdadeiro: 'raziel', celestine_magistrada: 'celestine', amphitruo: 'anfitriao', carina_leone: 'carina', luciano: 'fernando', veritus_rancor: 'veritus', calisto_enigma: 'calisto' };
 
 export const INTRO_IDS = Object.keys(CHARACTER_NAMES);
 // as equipes de cada lutador (a principal e as outras), pela ficha; o Anfitrião é o das Relíquias
@@ -146,8 +148,8 @@ const pick = (list, k) => list[k % list.length];
 // as duas cenas de um confronto sem cena do cânone: a 1ª é sobre QUEM o outro é (colega ou a equipe dele); a 2ª é da
 // personalidade de cada um
 export function voiceScenes(first, second) {
-  const vA = VOICES[first] || LIZ_VERSION_VOICES[first] || FLORESTA_VOICES[first];
-  const vB = VOICES[second] || LIZ_VERSION_VOICES[second] || FLORESTA_VOICES[second];
+  const vA = VOICES[first] || LIZ_VERSION_VOICES[first] || FLORESTA_VOICES[first] || TRANSTORNADOS_VOICES[first];
+  const vB = VOICES[second] || LIZ_VERSION_VOICES[second] || FLORESTA_VOICES[second] || TRANSTORNADOS_VOICES[second];
   const ally = sameTeam(first, second);
   const k = pairSeed(first, second);
   const sB = seen(second, first);
@@ -161,6 +163,7 @@ export function voiceScenes(first, second) {
 const INTRO_EXCHANGES = {
   ...LIZ_VERSION_EXCHANGES,
   ...FLORESTA_EXCHANGES,
+  ...TRANSTORNADOS_EXCHANGES,
   // RELAÇÕES DO CÂNONE (pedido do dono, 2026-11-15: "polir relações entre personagens"). Antes estes pares caíam na
   // fala genérica de rival (a Ivete chamava o Arthur, o filho dela, de "alguém da Ordem"). Fatos dos cabeçalhos de
   // cânone de cada characters/<id>.js; o texto é PROPOSTA.
@@ -4697,7 +4700,7 @@ for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
-for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA), ...Object.entries(VICTORY_MIGUEL), ...Object.entries(VICTORY_CARENTE)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
+for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA), ...Object.entries(VICTORY_MIGUEL), ...Object.entries(VICTORY_TRANSTORNADOS), ...Object.entries(VICTORY_CARENTE)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
 for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
@@ -5312,6 +5315,7 @@ const VICTORY_OUTRO_CHEFES = {
 for (const [w, m] of Object.entries(VICTORY_OUTRO_CHEFES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m };
 
 export const VICTORY_FALLBACKS = {
+  ...FALLBACK_TRANSTORNADOS,
   thiago: 'Todo mundo inteiro? Então valeu a pena.',
   liz: 'Caso encerrado. Agora deixa eu ver esse corte.',
   kenan_thomas: 'Caiu onde eu disse que ia cair.',
@@ -7190,6 +7194,7 @@ for (const winner of ORDO_IDS) {
 const VERSION_TALK = {
   ...Object.fromEntries(Object.keys(LIZ_VERSION_NAMES).map((v) => [v, { base: 'liz', own: LIZ_VERSION_VICTORY[v], skip: LIZ_VERSION_SKIP[v], spare: LIZ_VERSION_DEFAULT[v], versus: VS_LIZ_FALLBACK, inherit: true }])),
   ...Object.fromEntries(Object.keys(FLORESTA_NAMES).map((v) => [v, { base: FLORESTA_BASE[v], own: FLORESTA_VICTORY[v], skip: FLORESTA_SKIP[v], spare: FLORESTA_DEFAULT[v], versus: FLORESTA_FALLBACK[v] }])),
+  thiago_iniciacao: { base: 'thiago', ...THIAGO_INI, inherit: true },
 };
 for (const [v, { base, own, skip, spare, versus, inherit }] of Object.entries(VERSION_TALK)) {
   const two = (lines, extra) => [...new Set([...(lines || []).filter((l) => !skip.test(l)), ...extra])].slice(0, 2);

@@ -724,18 +724,26 @@ export const DUNGEONS = {
   // de Lodo no meio, Nidere e Cavalo de Lodo no fim (combat/lodoBeasts.js). AINDA FALTA do plano do ato: o Manancial que
   // fere a vaca e a PERSEGUIÇÃO até a árvore oca, a sirene, o Ferreiro no fim e os Atos 2+ (TODO).
   // PROPOSTA: as quantidades, a vida da vaca, o XP e os textos das cenas.
-  // A PARTE 1 de O Segredo na Floresta: EM DESENVOLVIMENTO (docs/FLORESTA-DAS-ARANHAS.md). `hidden`: fora dos menus, do sorteio e
-  // das conquistas; abre só no `npm run dev`, em /?fase=floresta (dev/floresta.js)
+  // A PARTE 1 de O Segredo na Floresta (v7.22.0; docs/FLORESTA-DAS-ARANHAS.md): patrulha com lanterna e barulho, a perseguição e o
+  // duelo com a Aracnasita. No `npm run dev`, /?fase=floresta abre direto nela (dev/floresta.js)
   floresta_aranhas: {
-    id: 'floresta_aranhas', hidden: true, dev: true, // `dev`: os textos ainda mudam, a checagem de tradução espera (tools/i18n-outro-lado.mjs)
+    id: 'floresta_aranhas',
     element: 'morte', storyOrder: 4.5,
     name: 'A Floresta das Aranhas', place: 'Carpazinha', cardName: 'A Floresta das Aranhas', color: '#8a9a8c',
     arena: 'suvaco', // o bar do posto (trechos 1 e 7); a mata entra por cima dele (Dungeon.startWaves)
-    models: [], boss: null, bossName: 'A FLORESTA', restricted: [],
+    models: ['thiago_iniciacao', 'liz'], boss: null, bossName: 'A ARACNASITA', restricted: [], // quem está na bolsa: o Thiago ou, se ele joga, a Liz
     waves: { foes: 'floresta', forest: true, count: { normal: 1 }, rest: 6, firstDelay: 5 },
-    about: 'Em desenvolvimento.', aboutShort: 'Em desenvolvimento', tips: [],
+    about: 'O SEGREDO NA FLORESTA, PARTE 1. Alguém da equipe sumiu nos fundos de um bar de estrada, e o rastro entra na mata. Atravesse a trilha no escuro, ache a Aracnasita e chegue ao outro lado.',
+    aboutShort: 'Atravesse a mata no escuro e tire alguém da bolsa da Aracnasita',
+    tips: [
+      '<b>A lanterna</b> afasta as aranhas pequenas. Perto da luz vermelha, apague a lanterna.',
+      '<b>O barulho chama.</b> Correr e lutar atraem mais aranhas. Ande quando puder.',
+      'Se uma aranha <b>subir em você</b>, aperte o botão da tela sem parar para arrancá-la.',
+      '<b>A Aracnasita:</b> desvie da estocada. A pata fica presa no chão, e é a hora de bater nela.',
+      'O sinalizador tem <b>um tiro só</b>. Rasgue a bolsa antes de atirar.',
+    ],
     minDepth: 3, minions: 'zumbi',
-    drops: { heal: { chance: 0.12, amount: 0.12 } }, xp: { desovada: 8, zumbi: 10, zumbiForte: 20, devorado: 20, copia: 8, boss: 200 },
+    drops: { heal: { chance: 0.12, amount: 0.12 } }, xp: { desovada: 8, aranhaAdulta: 60, aracnasita: 0, zumbi: 10, zumbiForte: 20, devorado: 20, copia: 8, boss: 260 },
     exploreHint: 'Ande com calma. Segurar a esquiva faz correr, e correr faz barulho', deathText: 'A MATA FICOU COM VOCÊ',
     endTitle: ['VOCÊ CAIU NA FLORESTA', 'VOCÊS CAÍRAM NA FLORESTA'], killsLabel: 'Aranhas', bossDownText: 'A FLORESTA SILENCIOU', exitCallout: null,
     route: { rooms: [0, 0], monsters: [0, 0] }, start: 'trilha', bossModule: 'trilha',
@@ -745,8 +753,8 @@ export const DUNGEONS = {
   santo_berco: {
     id: 'santo_berco',
     element: 'morte', // o Lodo Preto (as armas amaldiçoadas escolhem Energia)
-    storyOrder: 5, // a fase mais nova: abre ao vencer Treb Ciach (a ordem de lançamento, não a da série)
-    name: 'O Segredo na Floresta', // o dono, 2026-12-23 (era "Santo Berço"). Será a PARTE 2: a parte 1, a luta contra a aranha gigante, vem depois
+    storyOrder: 5, opensWith: 'samhain', // abre ao vencer Treb Ciach (a Floresta entrou antes dela na v7.22.0: quem já venceu Treb Ciach continua com ela aberta)
+    name: 'O Segredo na Floresta', // o dono, 2026-12-23 (era "Santo Berço"). É a PARTE 2: a parte 1 é a Floresta das Aranhas
     place: 'Santo Berço',
     cardName: 'O Segredo na Floresta', // o lugar segue Santo Berço (HUD da luta)
     color: '#b8c8a0',
@@ -1282,7 +1290,7 @@ export function phaseUnlocked(campaign, id) {
   // (v5.19.0) uma fase nova entrou no meio da ordem (Tipora antes da Torre): quem já venceu a de depois não a perde
   // campaign.revealed: as fases abertas por um REQUISITO SECRETO cumprido em outra fase (dono, 2026-11-21: "ou cumprir
   // algum requisito secreto nela (ainda pensaremos quais fases terão esse requisito)") — quem cumprir põe o id aqui
-  return i === 0 || (i > 0 && (phaseCleared(campaign, DUNGEON_ORDER[i - 1]) || phaseCleared(campaign, id) || (campaign.revealed || []).includes(id)));
+  return i === 0 || (i > 0 && (phaseCleared(campaign, DUNGEON_ORDER[i - 1]) || (DUNGEONS[id].opensWith && phaseCleared(campaign, DUNGEONS[id].opensWith)) || phaseCleared(campaign, id) || (campaign.revealed || []).includes(id)));
 }
 // DIFICULDADES TRANCADAS (pedido do dono, 2026-11-19: "para jogar no dificil o player tem que ter ganhado essa mesma
 // fase no normal, assim por diante, apenas o normal e fácil são liberados, mas fácil nao libera o dificil"): por FASE,

@@ -472,7 +472,7 @@ export class CavernaAct {
     this.kenan = null;
     preloadMemory(); // a lembrança do Kenan (pve/cavernaCenas.js)
     this.departing = false;
-    this.folk = CELLS.map((c) => (c.id === 'vazia' ? null : this.person(c.id === 'kenan' ? 'kenan' : 'manancial', at(c.s * 6.2, c.z + (c.id === 'velho' ? 0.9 : 0)), Math.atan2(-c.s, 0), c)));
+    this.folk = CELLS.map((c) => (c.id === 'vazia' || (c.id === 'kenan' && this.d.kenanPlays) ? null : this.person(c.id === 'kenan' ? 'kenan' : 'manancial', at(c.s * 6.2, c.z + (c.id === 'velho' ? 0.9 : 0)), Math.atan2(-c.s, 0), c)));
     this.cellItems = CELLS.map((c, i) => this.hold(at(c.s * 1.75, c.z), tb('Segure: forçar a grade'), CAVERNA.bars, () => this.forceBars(i), (k) => { this.A.bars[i].shake = k; }));
     this.talkItems = CELLS.map((c, i) => ({ id: c.id, cell: i, name: c.id, isTalker: true, host: this, reach: 2.3, pos: at(c.s * 6.2, c.z) }));
     this.bag = this.piece('mochila_kenan');
@@ -596,6 +596,7 @@ export class CavernaAct {
   // devolve onde o grupo recomeça
   restore(S) {
     if (!S) return null;
+    if (S.stage === 'celas' && this.d.kenanPlays && (S.opened || []).includes(5)) S = { ...S, stage: 'mochila' }; // saiu no meio da lembrança
     for (const i of S.opened || []) this.openCell(i, true);
     for (const i of S.charges || []) this.putCharge(i);
     const n = STAGES.indexOf(S.stage);
@@ -683,6 +684,7 @@ export class CavernaAct {
     this.d.checkpoint('caverna');
     this.d.waveObjective();
     if (c.id === 'vazia') this.w.after(0.6, () => this.d.playSceneById('santo_berco_cela_vazia', null, this.cellShot(i)));
+    if (c.id === 'kenan' && this.d.kenanPlays) this.w.after(0.6, () => this.kenanTells());
     // o que ATACA: a fala e o bote; contê-lo sem matar (D24)
     if (c.id === 'ataque') this.w.after(0.5, () => this.d.playSceneById('santo_berco_cela_ataque', () => { const P = this.folk[i]; P.said = true; P.moving = 'lunge'; P.play = 'run'; }, this.cellShot(i)));
   }
@@ -774,6 +776,7 @@ export class CavernaAct {
   // ele conta do Miguel e da Mariana: a lembrança (pve/cavernaCenas.js) e o resto da conversa; só então fica livre e salva
   kenanTells() {
     const { d } = this;
+    if (d.kenanPlays) { kenanMemory(this, () => this.freeKenan()); return; } // é ele quem lembra, de pé na cela que foi dele
     kenanMemory(this, () => d.playSceneById('santo_berco_cela_kenan_volta', () => {
       this.freeKenan();
       d.checkpoint('caverna');
@@ -783,10 +786,11 @@ export class CavernaAct {
   freeKenan() {
     this.joinKenan();
     this.setStage('mochila');
-    this.callout('KENAN SE JUNTOU A VOCÊS');
+    if (this.kenan) this.callout('KENAN SE JUNTOU A VOCÊS');
   }
   joinKenan() {
     const P = this.folk[5];
+    if (!P) { if (!this.opened.has(5)) this.openCell(5, true); return; } // alguém joga com o Kenan
     P.said = true;
     if (this.kenan) return;
     this.kenan = new KenanAlly(this.d);
@@ -1070,7 +1074,7 @@ export class CavernaAct {
     // as cenas de chegar a cada lugar
     const walk = d.players.filter((p) => p.state !== 'ko').map((p) => p.pos.z - O.z); // qualquer um dos dois abre a cena
     const free = !d.dialogue && !d.sceneQ && !d.partSwap && !this.hug && !this.fight;
-    if (free && this.stage === 'celas' && !this.seenCells && walk.some((z) => z < 11)) { this.seenCells = true; if (!this.opened.size) d.playSceneById('santo_berco_caverna_celas', () => this.say('kenan', tb('Ei! Aqui no fundo! Última porta à direita! Quem tem juízo vira as costas e vai embora!'), 6)); }
+    if (free && this.stage === 'celas' && !this.seenCells && walk.some((z) => z < 11)) { this.seenCells = true; if (!this.opened.size) d.playSceneById('santo_berco_caverna_celas', () => !d.kenanPlays && this.say('kenan', tb('Ei! Aqui no fundo! Última porta à direita! Quem tem juízo vira as costas e vai embora!'), 6)); }
     if (free && this.stage === 'cargas' && !this.seenHeart && walk.some((z) => z < -27.5) && !this.fighting()) {
       this.seenHeart = true;
       if (!this.charges.size) d.playSceneById('santo_berco_caverna_coracao', () => this.hint('Quando o anel vermelho vier pelo chão, pule por cima', 7));

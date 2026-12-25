@@ -1,7 +1,7 @@
 # O Segredo na Floresta, PARTE 1: a Floresta das Aranhas
 
 Planta da fase (Parte F do `TODO.md`). ✅ = está na wiki (episódios 3 e 8, páginas da Aracnasita e das Aranhas Desovadas). O que não
-tem ✅ é PROPOSTA. **EM DESENVOLVIMENTO: nada disto está no jogo publicado.**
+tem ✅ é PROPOSTA. **Lançada na v7.22.0.**
 
 ## Decisões do dono (2026-12-24)
 
@@ -88,13 +88,13 @@ a fase toda).
 ## Ordem de construção
 
 1. [x] A tensão reutilizável (`src/pve/tensao.js`), já no Labirinto.
-2. [ ] Trilha e teial em blocos, com lanterna e barulho, para jogar e acertar o ritmo antes da arte.
-3. [ ] Aranha Desovada: modelo (Blender aberto, com as skills e as artes), agarrar e arrancar.
-4. [ ] Aranha adulta e casulos. Clareira completa.
-5. [ ] Aracnasita: modelo, cena do brilho, perseguição.
-6. [ ] Encurralados, duelo e finais.
-7. [ ] O caminho em espiral, o arco e a ligação com a parte 2. Cartão, tarefas, conquistas, vozes, 13 idiomas.
-8. [ ] Mata final no Blender (headless), desempenho no celular, dupla e online, balanço.
+2. [x] Trilha e teial em blocos, com lanterna e barulho, para jogar e acertar o ritmo antes da arte.
+3. [x] Aranha Desovada: modelo (Blender aberto, com as skills e as artes), agarrar e arrancar.
+4. [x] Aranha adulta e casulos. Clareira completa.
+5. [x] Aracnasita: modelo, cena do brilho, perseguição.
+6. [x] Encurralados, duelo e finais.
+7. [x] O caminho em espiral, o arco e a ligação com a parte 2. Cartão, tarefas, conquistas, vozes, 13 idiomas.
+8. [x] Mata final no Blender (headless), desempenho no celular, dupla e online, balanço.
 9. [ ] A Aracnasita no modo de luta.
 
 Referências: "Arte da Aracnasita no Livro de Regras", "Equipe E encontrando Aracnasita em OSNF Parte 1", "Documento sobre Aranha Preta",

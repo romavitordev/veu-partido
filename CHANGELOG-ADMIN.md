@@ -1,5 +1,17 @@
 # Registro administrativo de alterações
 
+## v7.22.0 — Não Corra
+
+- Pedido do dono (2026-12-24): seguir o TODO com personagens novos, correções em Santo Berço e a fase das aranhas, e lançar. Decisões dele: salvar o Thiago, sem Cristopher e sem o sacrifício; lanterna e barulho; fases separadas.
+- Fase `floresta_aranhas` (`src/pve/floresta.js`, `florestaMapa.js`, `florestaCenario.js`, `florestaChefe.js`; inimigos em `src/combat/desovada.js` e `aranhaAdulta.js`; modelos `public/npcs/{desovada,aranha_adulta,aracnasita,mata}.glb`). Retoma no pátio. Planta em `docs/FLORESTA-DAS-ARANHAS.md`.
+- Lutadores: `src/characters/{giovanni,cleo,tarrafa,thiago_iniciacao}.js`, golpes em `src/combat/transtornadosPowers.js`, especiais em `src/combat/specials/transtornadosSpecials.js`, falas em `src/config/falasTranstornados.js`. Modelos feitos no Blender pelas artes oficiais (`tools/blender/char_*.py`), primeira versão.
+- PROPOSTA (não é cânone): elementos e nomes dos golpes, os números, as falas, as cenas dos especiais, as aranhas adultas como inimigo comum e o Thiago dentro da bolsa.
+- Santo Berço: `kenanPlays` em `Dungeon.js` e `caverna.js`; `liz|player` em `scenes.js`.
+- Correção: `Dungeon.js` usava `ROSTER` sem importar. A fita da espada do Arnaldo e do Thiago não atravessa mais o cenário esticada quando o personagem muda de lugar de uma vez.
+- Site: A Floresta das Aranhas deixa de ser "em desenvolvimento" e vira a fase 7; Santo Berço passa a ser a 8.
+- Conferido: 255 testes, check, build e smoke; a fase inteira com robô (Normal, Difícil, Aniquilação e dupla), a retomada, o modo sem aranhas; a Caverna do começo ao fim com o Kenan e com o Tarrafa; os quatro especiais em quadros. Balanço com robô: Giovanni 41%, Cleo 44%, Tarrafa 45% e Thiago de Iniciação 44% de vitórias.
+- Limitação: a Floresta não foi testada online nem no celular; a dificuldade só foi medida com robô.
+
 ## v7.21.0 — Ninguém Fica Para Trás
 
 - Pedido do dono (2026-12-24): "Faltou o especial em equipe da equipe E".

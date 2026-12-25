@@ -962,6 +962,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## THIAGO · INICIAÇÃO
+
+*O jornalista que foi atrás da matéria e achou a Ordem* · arma: A espada longa de fitas vermelhas que era do Arnaldo e a pistola
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Lide | 28 | 2.2 m |  |
+| ○ 2 | Segundo parágrafo | 28 | 2.2 m |  |
+| ○ 3 | Entre aspas | 32 | 2.5 m |  |
+| ○ 4 | Corte da redação | 31 | 2.2 m |  |
+| ○ 5 | Ponto final | 60 | 2.3 m | finalizador: lança |
+| Frente + ○ | Pé na porta da fonte | 32 | 2.2 m |  |
+| Trás + ○ | Sem comentários | 30 | 2.2 m | invulnerável no começo |
+| Lado + ○ | Outro ângulo | 28 | 2.2 m |  |
+| No ar + ○ | Edição extra | 33 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Manchete para cima | 35 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rodapé | 40 | 2.2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola
+
+- Dano 14 × 3 · alcance 28 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **A Pergunta Difícil** — R2 + △ / RT + Y · custo 20 · cooldown 12 s · dano 22 · alcance 6 m
+  Aponta e faz a pergunta que ninguém queria ouvir: quem estiver perto trava por um instante procurando a resposta.
+- **Furo de Reportagem** — △ + ○ / Y + B · custo 18 · cooldown 8 s · dano 56 · alcance 2.3 m
+  Chega antes de todo mundo: atravessa a distância com a espada na frente e joga o adversário para o alto.
+- **Fora do Ar** — △ + □ / Y + X · custo 18 · cooldown 9 s · dano 58 · alcance 2.5 m
+  Encosta a pistola no adversário e dispara: só funciona colado nele e joga longe.
+- **Um Trago** — △ + L2 / Y + LT · custo 26 · cooldown 24 s
+  Para, traga o cigarro e solta a fumaça devagar: recupera um pouco de vida enquanto pensa no próximo parágrafo.
+- **Fonte Confiável** — R2 + × / RT + A · custo 16 · cooldown 9 s · dano 46 · alcance 2.8 m
+  Abre a guarda de propósito: um golpe físico ou habilidade que chegar de frente é aparado, e ele devolve com a espada. Não segura projéteis nem especiais.
+- **Passiva:** golpes físicos pelas costas causam +18%
+
+### Especial: Manchete
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: A História da Minha Vida
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +8% de velocidade, recargas 33% mais rápidas, cura 8% na hora.
+
+---
+
 ## THIAGO FRITZ (OSNF)
 
 *O jornalista da Ordem que ficou para trás em Santo Berço para a equipe voltar* · arma: A espada longa da Ferraria, o escudo de ferro e os explosivos das Minas
@@ -2702,6 +2750,148 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Sem Máscara
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
+
+---
+
+## GIOVANNI OPSPOR
+
+*O líder dos Transtornados, dono do The Monica Club* · arma: Os punhos enrolados em arame farpado dourado e o revólver
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Tapa de arame | 25 | 1.9 m |  |
+| ○ 2 | Costas da mão | 25 | 1.9 m |  |
+| ○ 3 | Joelho no estômago | 29 | 1.8 m |  |
+| ○ 4 | Farpas na costela | 29 | 1.8 m |  |
+| ○ 5 | Coroa de espinhos | 56 | 1.9 m | finalizador: lança |
+| Frente + ○ | Com licença | 33 | 2.1 m |  |
+| Trás + ○ | Não me toque | 29 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Volta do anfitrião | 29 | 1.9 m |  |
+| No ar + ○ | Do alto da gaiola | 34 | 1.95 m | desce com impacto |
+| ↑ + ○ (no combo) | Gancho de arame | 36 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisa na mão | 41 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Revólver de Arame
+
+- Dano 35 · alcance 30 m · cooldown 2.6 s · custo 0
+
+### Habilidades
+
+- **Espelho** — △ + □ / Y + X · custo 30 · cooldown 22 s
+  O ritual das cópias: dois Giovannis de carne mole saem do lado dele, lutam por alguns segundos e derretem.
+- **Esconder dos Olhos** — △ + L2 / Y + LT · custo 22 · cooldown 16 s
+  Some da vista por até 5 s: anda um pouco mais rápido e o primeiro golpe pega o adversário desprevenido.
+- **Passarinho na Gaiola** — R2 + △ / RT + Y · custo 26 · cooldown 14 s · dano 36 · alcance 12 m
+  Aponta para o chão embaixo do adversário: um círculo dourado aparece e a gaiola cai ali. Quem não sair do círculo fica preso por um instante.
+- **Coleira** — △ + ○ / Y + B · custo 22 · cooldown 10 s · dano 48 · alcance 7 m
+  O arame dourado do braço enrola no pescoço da presa e puxa até ele: corta e faz sangrar. Errar deixa ele aberto.
+- **Ajoelha** — R2 + × / RT + A · custo 20 · cooldown 13 s · dano 12 · alcance 5.5 m
+  Dá uma ordem só, sem levantar a voz: quem estiver perto cai de joelhos e fica parado por um instante.
+
+### Especial: A Gaiola
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Jogo Continua
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +7% de velocidade, recargas 35% mais rápidas, cura 8% na hora.
+
+---
+
+## CLEO BRISA
+
+*A investigadora da polícia no meio dos Transtornados* · arma: O pé de cabra e a 9 mm de serviço
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Primeiro aviso | 25 | 2 m |  |
+| ○ 2 | Segundo aviso | 25 | 2 m |  |
+| ○ 3 | Chute na canela | 27 | 1.9 m |  |
+| ○ 4 | Coronhada | 27 | 1.8 m |  |
+| ○ 5 | Resistiu à prisão | 56 | 2.1 m | finalizador: lança |
+| Frente + ○ | Pé na porta | 33 | 2.1 m |  |
+| Trás + ○ | Abre distância | 29 | 2 m | invulnerável no começo |
+| Lado + ○ | Contorna o suspeito | 28 | 2 m |  |
+| No ar + ○ | Do telhado | 34 | 2 m | desce com impacto |
+| ↑ + ○ (no combo) | Alavanca | 36 | 2 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | No chão, agora | 40 | 2.1 m | finalizador: derruba |
+
+### Principal (□ / X): 9 mm de Serviço
+
+- Dano 12 × 3 · alcance 28 m · cooldown 2.1 s · custo 0
+
+### Habilidades
+
+- **Arrombar** — △ + ○ / Y + B · custo 22 · cooldown 10 s · dano 62 · alcance 2.4 m
+  Enfia o pé de cabra na guarda do adversário e força até abrir: quebra a defesa. Errar deixa ela aberta.
+- **Voz de Prisão** — R2 + × / RT + A · custo 25 · cooldown 12 s · alcance 1.8 m
+  Agarra o braço do adversário, dobra para trás com duas joelhadas e derruba. Não dá para defender: só esquivar.
+- **Perseguição a Pé** — △ + L2 / Y + LT · custo 18 · cooldown 9 s · dano 42 · alcance 1.9 m
+  Dispara atrás de quem tentou fugir e chega com o ombro: derruba e quebra a defesa.
+- **Perícia** — R2 + △ / RT + Y · custo 18 · cooldown 16 s · alcance 13 m
+  Junta as pistas do jeito que o adversário luta: por 7 s ele recebe 20% a mais de dano dos golpes físicos e dos tiros.
+- **Tiro de Parada** — △ + □ / Y + X · custo 20 · cooldown 10 s
+  Firma as duas mãos na 9 mm e atira no joelho: um tiro forte, que segura quem estava correndo.
+- **Passiva — Treinada em Atletismo:** derrubada, fica 40% menos tempo no chão e levanta mais rápido
+
+### Especial: Caso Encerrado
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Mandado de Busca
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +9% de velocidade, recargas 32% mais rápidas, cura 8% na hora.
+
+---
+
+## TARRAFA
+
+*O pescador dos Transtornados, o melhor amigo do Mosto* · arma: O Arpão do Pescador, a rede e a faca curva
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Cutucada | 24 | 2.7 m |  |
+| ○ 2 | Cabo na orelha | 25 | 2.5 m |  |
+| ○ 3 | Faca de limpar peixe | 26 | 1.8 m |  |
+| ○ 4 | Por cima da água | 28 | 2.8 m |  |
+| ○ 5 | Fisgou | 55 | 3.1 m | finalizador: lança |
+| Frente + ○ | Contra a maré | 33 | 2.9 m |  |
+| Trás + ○ | Dá linha | 29 | 2.9 m | invulnerável no começo |
+| Lado + ○ | Vira o remo | 29 | 2.7 m |  |
+| No ar + ○ | Mergulho | 34 | 2.5 m | desce com impacto |
+| ↑ + ○ (no combo) | Tira da água | 36 | 2.5 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Prega no barco | 41 | 2.5 m | finalizador: derruba |
+
+### Principal (□ / X): Arremesso do Arpão
+
+- Dano 33 · alcance 24 m · cooldown 2.5 s · custo 0
+
+### Habilidades
+
+- **Tarrafada** — △ + □ / Y + X · custo 22 · cooldown 12 s
+  Gira e joga a rede aberta: quem é pego fica enrolado, sem poder se mexer, por quase um segundo.
+- **Fisgada** — △ + ○ / Y + B · custo 22 · cooldown 10 s · dano 48 · alcance 7.5 m
+  O arpão voa preso na corda, fisga a presa e puxa até ele: faz sangrar. Errar deixa ele aberto.
+- **Redemoinho** — R2 + × / RT + A · custo 20 · cooldown 10 s · dano 54
+  Gira o arpão em volta do corpo: três voltas que abrem espaço, a última joga longe.
+- **Aperta o Arame** — R2 + △ / RT + Y · custo 18 · cooldown 16 s
+  Puxa o arame farpado contra a própria pele: por 7 s os golpes físicos causam 18% a mais e fazem sangrar, e ele corre mais.
+- **Maré Alta** — △ + L2 / Y + LT · custo 18 · cooldown 9 s · dano 42 · alcance 2.7 m
+  Corre com o arpão na frente: atravessa a distância, quebra a defesa e derruba.
+
+### Especial: O Que a Rede Trouxe
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Sangue na Água
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, distância, habilidades), −7% de dano recebido, +9% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
 
 ---
 

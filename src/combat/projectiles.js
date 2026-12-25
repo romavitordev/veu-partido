@@ -13,12 +13,14 @@ import { khopesh, spear, doubleDagger } from '../models/ordoWeapons.js';
 import { createMistZone } from './abilities.js';
 import { addBloodPool } from './bloodPools.js';
 import { inscribe } from './kianPowers.js';
+import { TRANSTORNADOS_VISUALS } from './transtornadosPowers.js';
 import { LOCO_KICKS } from '../anim/locomotionClips.js';
 
 // Gerencia projéteis (balas, faca arremessada, ondas de corte, ondas de impacto).
 // A aparência vem de `visual` na definição do ataque; a lógica é a mesma para todos.
 
 const VISUALS = {
+  ...TRANSTORNADOS_VISUALS, // o arpão e a rede do Tarrafa
   // Lodo da Morte (Nubi): uma massa compacta de Lodo Preto, brilho molhado, com tentáculos curtos que se mexem no voo
   lodoMass(color) {
     const g = new THREE.Group();

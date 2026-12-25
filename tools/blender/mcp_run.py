@@ -33,7 +33,7 @@ def soft_reset():
 
 def run(char):
     lib.reset = soft_reset
-    for m in ('sculpt_lib', 'calisto_hair'):
+    for m in ('sculpt_lib', 'calisto_hair', 'liz_common'):
         if m in sys.modules:
             importlib.reload(sys.modules[m])
     sys.argv = ['blender', '--', rf'C:/Users/Vitor/veu-partido/public/models/{char}.glb']
