@@ -3,7 +3,7 @@ REMUS, "O Cativante" (Ordo Calamitas, Calamidade) — public/models/remus.glb
 Refeito DO ZERO na v7.24 com a roupa_lib, pelas miniaturas da wiki ("Miniatura Remus em Calamidade" e a de combate):
   · cabelo castanho quase preto, liso, até a cintura: repartido à esquerda dele, a massa da direita cobre meio rosto e cai na frente do peito;
     à esquerda vai para trás da orelha, preso pelo fio da tiara; três brincos de gota;
-  · tiara de fio liso e contas com três losangos na testa; bigode fino;
+  · tiara de fio liso e contas com três losangos na testa; rosto liso, sem bigode (dono, 2026-12-25);
   · torso nu e definido, enrolado em fios de prata e fios de contas; dois braceletes de contas no braço esquerdo;
   · manto azul-acinzentado que sobe da cintura, passa no ombro DIREITO (com as pontas de pano arrepiadas) e cai até a coxa;
   · faixa torcida na cintura com o nó à esquerda, o pano do Símbolo na frente, saia de pregas verde-oliva até o joelho;

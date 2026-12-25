@@ -106,14 +106,23 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 **A grade cheia (ideia do dono, 2026-12-25; troca o plano anterior das quatro espiãs num cartão só):**
 - **Aaron** ocupa o espaço vazio da Ordem, ao lado do Calisto (24 cartões).
 - **As três Espiãs** (Clarissa, Alexia, Samantha) formam a fileira de baixo, um cartão cada (27). A Clarissa de Calamidade vira versão da Clarissa (RB/LB).
-- **Dois personagens ao lado do Jaser** no Culto do Medo, que hoje tem um cartão só.
+- **Jaser, Mia e Samuel Norte lado a lado** (dono, 2026-12-25; troca a ideia de dois do Culto do Medo): o trio de Enigma do Medo, na última fileira da página 4.
+- **Um lugar vago ao lado do Veríssimo**, na página 1, de onde a Mia saiu. O dono ainda não disse quem entra.
 - **A Aranha Gigante** ao lado da Carente, fechando a fileira do Outro Lado.
 - [ ] **Mudar a ordem das equipes junto** (simulado com a regra de `layout()` em `ui/Screens.js`): na ordem de hoje daria 8 páginas e 18 vazios. Nesta, 7 páginas e uma
       fileira vazia só, embaixo dos Transtornados (hoje são 10 vazios): Ordem + Culto do Medo · Os Cinco + Escriptas + Santo Berço · Mascarados + Transtornados ·
       Vampiros + A Vigília · Ordo Calamitas + Relíquias · PSIKOLERA + Outro Lado. A ordem só fecha com TODOS prontos: ligar aos poucos deixa buraco no meio.
-- [ ] **Escolher os dois do Culto do Medo.** Sugestão: **Abraão Strach**, o último líder (✅ alto, musculoso, cabelo longo escuro, barba, cicatrizes, um olho que parece de vidro,
-      regata cinza), e **Golias Strach**, chamado de Besta de Sangue (✅ cabelo curto loiro, venda nos olhos). Golias é vítima da família: usar a forma da Besta, não o menino.
-      Outros: Thiana (a música), Sofia Besatt (✅ ruiva, jaleco branco; é da Equipe Elite, irmã do Calisto e mãe da Mia).
+- [x] (v7.24.1) **Mia ao lado do Jaser.** Ela continua na Ordem (etiqueta, filtro, ligações); só a grade muda. `grade` e `vaga` na ficha do personagem, lidos por
+      `layout()` em `ui/Screens.js`: quando alguém ocupar o lugar do lado do Veríssimo, apagar o `vaga: 1` de `verissimo.js`.
+- [x] (v7.24.1) **Remus sem bigode** nem sombra de barba, com os retratos refeitos (a miniatura oficial tem uma sombra ali; o dono preferiu sem).
+- [ ] **Samuel Norte** (escolhido pelo dono para fechar a fileira do Jaser), jogável em Enigma do Medo. Lido na wiki e nas artes em 2026-12-25:
+      ✅ Hacker da Ordem, da Equipe de Pesquisa com o Kaiser e a Letícia Mantra; codinome Daylight Demon, inspirado no do Kaiser, que ele recrutou. ✅ Homem negro de 20 e poucos
+      anos, tranças presas no alto com elástico, barba rala, risco na sobrancelha direita, blusa verde de gola em V canelada, calça de moletom, chinelo com meia, luvas pretas,
+      fone cinza com microfone e luz verde. ✅ Sempre com um pacote de batatinhas; café e videogame. ✅ Brincalhão, e com medo do paranormal. ✅ Mia e Jaser chamam ele de Sam.
+      ✅ Guiava a Mia pelo rádio, decifrou os 20 itens do Perímetro e transcendeu: as frases na tela formavam a profecia do Desassombrado (o Jaser).
+      PROPOSTA de kit: não é brigão, luta com o notebook e o que tem à mão. □ pacote de batatinhas; invadir o alvo (trava um golpe dele por alguns segundos); rádio que mostra o
+      próximo golpe; armadilha de sinal no chão; café (acelera e treme a mira). Transformação: Transcender. Especial: a Profecia, com os 20 itens e os Sigilos na tela.
+      Ligações: trio com a Mia e o Jaser, dupla com o Kaiser; falas com Tristan, Beatrice, Rubens, Erin, Dante e Veríssimo. Elemento a decidir (Energia ou Conhecimento).
 
 ### Leva 1: Nando (feito), Aaron e a Clarissa
 - [x] (v7.23.0) **Nando Salles** (Transtornados + classe Sacrifícios, como o Caíto e o Damir), o sacrifício do Orgulho, Desprezo e Arrogância. Modelo pelas três artes de

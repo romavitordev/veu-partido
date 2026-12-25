@@ -347,6 +347,8 @@ const SEL_PAGE = 15; // até 15 lutadores por página (3 × 5), sem barra de rol
 //  - cell[k] = a CÉLULA (0..14, linha × 3 + coluna) do cartão k na página. Cada equipe começa numa LINHA NOVA (dono,
 //    2026-11-28: "tem uns personagens que tem 5 e fica ruim" — a equipe de 5 dividia a linha com a seguinte); a sobra da
 //    última linha da equipe fica vazia, e a equipe que não cabe nas linhas que restam vai para a página seguinte.
+//    O personagem pode pedir outro bloco só na grade (`grade`: a Mia, da Ordem, fica com o Jaser) e lugares vazios depois
+//    dele (`vaga`: o Veríssimo), para as linhas seguintes não andarem.
 const SEL_ROWS = SEL_PAGE / SEL_COLS;
 function layout(hide = null) {
   const shown = (k) => !hide || !hide(ROSTER[k]);
@@ -356,19 +358,21 @@ function layout(hide = null) {
   const pages = [[0, 0]];
   const cell = [];
   const n = grid.length;
-  const team = (k) => ROSTER[grid[k]].origin;
+  const team = (k) => ROSTER[grid[k]].grade || ROSTER[grid[k]].origin;
+  const vaga = (k) => ROSTER[grid[k]].vaga || 0;
   let row = 0; // a próxima linha livre da página atual
   let i = 0;
   while (i < n) {
-    let j = i;
-    while (j < n && team(j) === team(i)) j++;
-    const rows = Math.ceil((j - i) / SEL_COLS);
+    let j = i, vagas = 0;
+    while (j < n && team(j) === team(i)) vagas += vaga(j++);
+    const rows = Math.ceil((j - i + vagas) / SEL_COLS);
     if (row > 0 && row + rows > SEL_ROWS) { pages.push([i, i]); row = 0; }
     // a equipe começa na coluna 0 da linha livre; equipe maior que o resto da página quebra para a seguinte
     let c = row * SEL_COLS;
     for (let k = i; k < j; k++) {
       if (c >= SEL_PAGE) { pages.push([k, k]); c = 0; }
       cell[k] = c++;
+      c += vaga(k);
       pages[pages.length - 1][1] = k + 1;
     }
     row = Math.ceil(c / SEL_COLS);

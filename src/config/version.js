@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.24.0';
+export const VERSION = '7.24.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,15 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.24.1',
+    date: '2026-12-25',
+    title: "Lado a Lado",
+    items: [
+      "REMUS: Rosto limpo, sem o bigode, e com os retratos refeitos na escolha de personagem e na página Sobre.",
+      "MIA AO LADO DO JASER: Na escolha de personagem, a Mia foi para a página 4, junto do Jaser. Ela continua na Ordo Realitas.",
+    ],
+  },
   {
     v: '7.24.0',
     date: '2026-12-25',

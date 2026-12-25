@@ -872,53 +872,6 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
-## MIA
-
-*A Filha do Veríssimo: a investigadora que entrou no Perímetro atrás do pai, com o cachorro mais medroso da Ordem* · arma: O Pé de Cabra, a Pistola, a Lanterna UV, a Lanterna de Luz Paranormal, o Rádio do Déjà Vu e o Lupi
-
-### Físico (○ / B)
-
-| Comando | Golpe | Dano | Alcance | Observações |
-|---|---|---|---|---|
-| ○ 1 | Pé de Cabra, Jogo Bom | 25 | 1.8 m |  |
-| ○ 2 | Volta da Barra | 26 | 1.8 m |  |
-| ○ 3 | Ponta na Costela | 27 | 1.9 m |  |
-| ○ 4 | Chute Perseverante | 28 | 1.7 m |  |
-| ○ 5 | Quebra a Tábua | 54 | 2 m | finalizador: lança |
-| Frente + ○ | Corrida pelo Perímetro | 32 | 2 m |  |
-| Trás + ○ | Recua e Bate | 34 | 1.9 m | invulnerável no começo |
-| Lado + ○ | Giro da Barra | 28 | 2 m |  |
-| No ar + ○ | Pancada do Alto | 32 | 1.9 m | desce com impacto |
-| ↑ + ○ (no combo) | Alavanca | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
-| ↓ + ○ (no combo) | As Tábuas da Mansão | 42 | 1.9 m | finalizador: derruba |
-
-### Principal (□ / X): Pistola
-
-- Dano 14 × 2 · alcance 26 m · cooldown 1.6 s · custo 0
-
-### Habilidades
-
-- **Nocaute Furtivo** — △ + ○ / Y + B · custo 20 · cooldown 11 s · dano 30 · alcance 9 m
-  Apaga a lanterna, some no escuro e sai pelas costas do adversário (até 9 m) descendo o pé de cabra: 30 de dano e NOCAUTE (atordoado 1,2 s). Se ele estiver defendendo, só bate na guarda.
-- **Lanterna UV** — △ + □ / Y + X · custo 16 · cooldown 12 s · dano 8 · alcance 8 m
-  Aponta a Lanterna UV: quem estiver no feixe (até 8 m) ENVELHECE por 5 s — anda 25% mais devagar e leva 20% a mais dos golpes de perto (o pé de cabra quebra o que a luz apodreceu).
-- **Déjà Vu** — △ + L2 / Y + LT · custo 24 · cooldown 14 s
-  Liga o Rádio do Déjà Vu: some na estática e volta para onde estava 5 s atrás, intocável no salto, recuperando metade da vida que perdeu nesses 5 s.
-- **Lanterna de Luz Paranormal** — R2 + △ / RT + Y · custo 18 · cooldown 13 s · alcance 8 m
-  Acende a luz verde do Cristal Paranormal na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,4 s e ATORDOADO por 0,8 s.
-- **Lupi, Late!** — R2 + × / RT + A · custo 18 · cooldown 12 s · dano 10 · alcance 4.5 m
-  O Lupi pula na frente dela e late com tudo: quem estiver na frente (até 4,5 m) é empurrado e fica ATORDOADO de medo por 0,6 s. Quem estiver defendendo só é empurrado.
-
-### Especial: Ritual de Imersão
-
-250 de dano · custo 50 · cooldown 14 s.
-
-### Transformação: O Outro Final
-
-Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
-
----
-
 ## CRISTOPHER
 
 *O dublê do Van Damme e o paizão da Equipe E — no fim, o Último Sacrifício* · arma: Os punhos e os chutes de dublê; o carro dele na Direção Avançada
@@ -3263,6 +3216,53 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Especial: A Escolha Impossível
 
 250 de dano; postura: quem atacar é pego antes; na última volta ele escolhe outro final e recupera 20 de sanidade · custo 50 · cooldown 14 s.
+
+---
+
+## MIA
+
+*A Filha do Veríssimo: a investigadora que entrou no Perímetro atrás do pai, com o cachorro mais medroso da Ordem* · arma: O Pé de Cabra, a Pistola, a Lanterna UV, a Lanterna de Luz Paranormal, o Rádio do Déjà Vu e o Lupi
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Pé de Cabra, Jogo Bom | 25 | 1.8 m |  |
+| ○ 2 | Volta da Barra | 26 | 1.8 m |  |
+| ○ 3 | Ponta na Costela | 27 | 1.9 m |  |
+| ○ 4 | Chute Perseverante | 28 | 1.7 m |  |
+| ○ 5 | Quebra a Tábua | 54 | 2 m | finalizador: lança |
+| Frente + ○ | Corrida pelo Perímetro | 32 | 2 m |  |
+| Trás + ○ | Recua e Bate | 34 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Giro da Barra | 28 | 2 m |  |
+| No ar + ○ | Pancada do Alto | 32 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Alavanca | 34 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | As Tábuas da Mansão | 42 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola
+
+- Dano 14 × 2 · alcance 26 m · cooldown 1.6 s · custo 0
+
+### Habilidades
+
+- **Nocaute Furtivo** — △ + ○ / Y + B · custo 20 · cooldown 11 s · dano 30 · alcance 9 m
+  Apaga a lanterna, some no escuro e sai pelas costas do adversário (até 9 m) descendo o pé de cabra: 30 de dano e NOCAUTE (atordoado 1,2 s). Se ele estiver defendendo, só bate na guarda.
+- **Lanterna UV** — △ + □ / Y + X · custo 16 · cooldown 12 s · dano 8 · alcance 8 m
+  Aponta a Lanterna UV: quem estiver no feixe (até 8 m) ENVELHECE por 5 s — anda 25% mais devagar e leva 20% a mais dos golpes de perto (o pé de cabra quebra o que a luz apodreceu).
+- **Déjà Vu** — △ + L2 / Y + LT · custo 24 · cooldown 14 s
+  Liga o Rádio do Déjà Vu: some na estática e volta para onde estava 5 s atrás, intocável no salto, recuperando metade da vida que perdeu nesses 5 s.
+- **Lanterna de Luz Paranormal** — R2 + △ / RT + Y · custo 18 · cooldown 13 s · alcance 8 m
+  Acende a luz verde do Cristal Paranormal na cara do adversário: quem estiver de frente e olhando fica CEGO por 1,4 s e ATORDOADO por 0,8 s.
+- **Lupi, Late!** — R2 + × / RT + A · custo 18 · cooldown 12 s · dano 10 · alcance 4.5 m
+  O Lupi pula na frente dela e late com tudo: quem estiver na frente (até 4,5 m) é empurrado e fica ATORDOADO de medo por 0,6 s. Quem estiver defendendo só é empurrado.
+
+### Especial: Ritual de Imersão
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: O Outro Final
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → 250 de dano.
 
 ---
 

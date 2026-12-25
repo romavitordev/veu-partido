@@ -5236,13 +5236,8 @@ export const MATERIAL_TEXTURES = {
   tabard_marius: ordoTabard('#3a2422', '130,80,70', '#1a100e', 72, 0.55, 100),
   // REMUS: o Cativante — pele clara, o SORRISO CONSTANTE, os olhos verdes acesos e os cílios marcados
   face_remus: face((g) => {
-    // o bigode fino de duas pontas e o sombreado do queixo; os olhos acesos sem pupila (miniaturas da wiki)
-    g.strokeStyle = 'rgba(34,24,18,0.85)'; g.lineWidth = 1.7; g.lineCap = 'round';
-    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
-      const x = CX + s * (2 + i * 2.6);
-      g.beginPath(); g.moveTo(x, MOUTH_Y - 9 + i * 0.35); g.lineTo(x + s * 4.5, MOUTH_Y - 5.5 + i * 0.55); g.stroke();
-    }
-    stubble(g, 'rgba(60,44,36,0.2)', 500, { y0: 184, y1: 214, w: 34 });
+    // rosto liso: sem bigode nem barba (dono, 2026-12-25); os olhos acesos sem pupila (miniaturas da wiki)
+    g.lineCap = 'round';
     g.strokeStyle = 'rgba(96,58,48,0.5)'; g.lineWidth = 1.5;
     for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 17, EYE_Y + 12); g.quadraticCurveTo(CX + s * 32, EYE_Y + 19, CX + s * 48, EYE_Y + 9); g.stroke(); }
     auraEyes(g, '130,255,110');

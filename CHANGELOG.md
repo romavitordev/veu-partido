@@ -1,5 +1,10 @@
 # Changelog
 
+## v7.24.1 — Lado a Lado
+
+- **REMUS:** Rosto limpo, sem o bigode, e com os retratos refeitos na escolha de personagem e na página Sobre.
+- **MIA AO LADO DO JASER:** Na escolha de personagem, a Mia foi para a página 4, junto do Jaser. Ela continua na Ordo Realitas.
+
 ## v7.24.0 — No Três
 
 - **CLARISSA LEÃO:** Lutadora nova da Ordem, a Espiã. Desce do teto com o par de pistolas silenciadas, rola atirando e chama as amigas pelo aparelho: a Alexia derruba, a Samantha corta pelas costas.

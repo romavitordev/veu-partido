@@ -19,6 +19,7 @@ export default {
   model: 'jaser',
   color: COL,
   origin: 'Culto do Medo', // o Ídolo do Culto do Medo (cânone); antagonista de Enigma do Medo
+  grade: 'Enigma do Medo', // na seleção: Jaser, Mia e o lugar do Samuel Norte (dono, 2026-12-25)
   element: 'medo', // PROPOSTA (o Desassombrado do Deus do Medo, a cicatriz no símbolo do Medo)
   energyColor: GREEN,
   info: {

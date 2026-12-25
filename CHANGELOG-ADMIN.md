@@ -1,5 +1,13 @@
 # Registro administrativo de alterações
 
+## v7.24.1 — Lado a Lado
+
+- Dois pedidos do dono (2026-12-25), com imagem do Remus.
+- Remus: `face_remus` em `src/models/textures.js` sem bigode nem sombra de barba; o modelo não mudou. Retratos refeitos (seleção e Sobre).
+- Seleção: `layout()` em `src/ui/Screens.js` lê `grade` (outro bloco só na grade: Mia e Jaser) e `vaga` (lugares vazios depois do cartão: Veríssimo). A equipe da Mia não muda.
+- Conferido: 257 testes, check, build e smoke; as páginas 1, 4 e 7 vistas na tela e as setas passando pelo lugar vazio.
+- Limitação: não testado online nem no celular. O terceiro lugar da fileira do Jaser espera o Samuel Norte, que ainda não existe no jogo.
+
 ## v7.24.0 — No Três
 
 - Pedidos do dono (2026-12-25): as três Espiãs em cartões diferentes, a Clarissa de Calamidade como versão da Clarissa, nove personagens refeitos do zero ("parece que você só melhorou o modelo antigo") e o braço do Fernando.

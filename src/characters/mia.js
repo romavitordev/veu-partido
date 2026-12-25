@@ -33,6 +33,7 @@ export default {
   model: 'mia',
   color: RED,
   origin: 'Ordo Realitas', // a filha do líder da Ordem (cânone); protagonista de Enigma do Medo
+  grade: 'Enigma do Medo', // na seleção fica com o Jaser, sem deixar a Ordem (dono, 2026-12-25)
   element: 'conhecimento', // PROPOSTA (sem afinidade no cânone): a investigadora que resolve enigmas
   energyColor: LANTERN_GREEN,
   info: {

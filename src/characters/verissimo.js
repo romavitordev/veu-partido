@@ -19,6 +19,7 @@ export default {
   model: 'verissimo',
   color: '#6ab0e0',
   origin: 'Ordo Realitas',
+  vaga: 1, // na seleção, deixa um lugar vazio ao lado dele (era da Mia; dono, 2026-12-25)
   element: 'medo',
   energyColor: BLUE,
   info: {
