@@ -564,7 +564,7 @@ export class World {
 
   // o clima da tela (render/postfx.js): especial > despertar > Outro Lado > pouca vida > normal
   screenMood() {
-    if (this.cinematic) return MOOD.cinematic;
+    if (this.cinematic) return this.cinematic.mood || MOOD.cinematic; // a cena pode trazer o clima dela (specials/eliteShot.js)
     const fs = this.fighters || [];
     if (fs.some((f) => f.findBuff && f.findBuff('awakened'))) return MOOD.awakened;
     if (this.blind) return MOOD.blind;

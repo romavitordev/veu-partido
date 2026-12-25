@@ -1,5 +1,17 @@
 # Registro administrativo de alterações
 
+## v7.23.0 — Ninguém Viu de Onde
+
+- Pedidos do dono (2026-12-25): Nando Salles, o Aaron no espaço vazio da Ordem, o revólver do Arthur (OSNF), o especial do Arthur Cervero, a dica da aranha no corpo e remodelar quem estava há muito tempo sem atualização ("tipo o kaiser, erin, joui").
+- Lutadores: `src/characters/{aaron,nando}.js`, golpes em `src/combat/{aaronPowers,nandoPowers}.js`, especiais em `src/combat/specials/{silencio,transtornadosSpecials}.js`, falas em `src/config/{falasAaron,falasNando}.js`, cabo em `src/fx/cabo.js`. As "falas" do Aaron são gestos entre parênteses.
+- PROPOSTA (não é cânone): elementos, números, a Aposta Alta e Cala e Pega do Nando, o Cabo Esticado e a Cápsula de Fumaça do Aaron, as cenas dos especiais e os nomes dos especiais em equipe.
+- Modelos refeitos com a biblioteca nova `tools/blender/corpo_lib.py`: Kaiser, Erin, Joui, Arnaldo, Damir, Boris, Balu, Cristopher e Fernando/Luciano (um corpo só). Texturas em `src/models/textures.js`; retratos da seleção e do Sobre refeitos.
+- Armas: `src/anim/aim.js` alinha o cano com o alvo nos 32 personagens que atiram; `src/dev/gunCheck.js` mede. Especial do Arthur em `specials/eliteShot.js` e `anim/abutreClips.js`.
+- Outro Lado: o Aaron não tem voz nas cenas (`src/audio/voices.js`); a fala de quem joga continua escrita.
+- Compressão: 59 arquivos `.glb` exportados pelo Blender aberto tinham escapado do `npm run optimize`. O `check` agora acusa, e `tools/blender/mcp_run.py` comprime sozinho. `public/` foi de 240 MB (v7.22.0) para 174 MB.
+- Conferido: 257 testes, check, build e smoke; o especial de dez personagens com acerto, esquiva, defesa e interrupção; os especiais em equipe do Aaron; a estrutura dos 59 modelos antes e depois da compressão. Balanço do Aaron com robô: 36 vitórias em 72 lutas (50%).
+- Limitação: não testado online nem no celular; o especial em grupo dos Transtornados ainda usa a coreografia padrão.
+
 ## v7.22.0 — Não Corra
 
 - Pedido do dono (2026-12-24): seguir o TODO com personagens novos, correções em Santo Berço e a fase das aranhas, e lançar. Decisões dele: salvar o Thiago, sem Cristopher e sem o sacrifício; lanterna e barulho; fases separadas.

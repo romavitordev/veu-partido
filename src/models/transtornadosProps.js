@@ -8,6 +8,7 @@ import { SPEAR_REST } from '../config/shared.js';
 //   CLEO: a 9 mm prateada e o pé de cabra. TARRAFA: o Arpão do Pescador e a faca curva.
 //   THIAGO (Iniciação): a pistola e a espada longa do Arnaldo, com as fitas vermelhas.
 const GRIP = -1.35;
+const PISTOLA = { y: -0.02, x: -0.1 }; // arma de fogo: o cano segue o antebraço (a inclinação da espada deixava o cano para cima)
 const GOLD = 0xd6a344;
 const put = (rig, socket, name, obj, { y = -0.06, x = GRIP, visible = false } = {}) => {
   obj.position.y = y;
@@ -16,13 +17,6 @@ const put = (rig, socket, name, obj, { y = -0.06, x = GRIP, visible = false } = 
   rig.sockets[socket].add(obj);
   rig.props[name] = obj;
   return obj;
-};
-const withMuzzle = (g, x, y, z) => {
-  const m = new THREE.Object3D();
-  m.position.set(x, y, z);
-  g.add(m);
-  g.userData.muzzle = m;
-  return g;
 };
 
 // um anel de arame com farpas (raio r), no plano XZ
@@ -70,15 +64,16 @@ export function gaiola(r = 0.85, h = 2.5, bars = 14) {
   return g;
 }
 
+// o arame dourado enrolado numa arma: voltas no cano [frente, cima, raio] e no cabo, cada uma torta para um lado
+function arameNaArma(g, cano, cabo) {
+  cano.forEach(([f, u, r], i) => { const w = aroFarpado(r, { th: 0.0032, farpas: 5, tilt: 0 }); w.position.set(0, -f, u); w.rotation.set(i % 2 ? 0.5 : -0.5, 0, 0.12); g.add(w); });
+  cabo.forEach(([f, u, r], i) => { const w = aroFarpado(r, { th: 0.0032, farpas: 5, tilt: 0 }); w.position.set(0, -f, u); w.rotation.set(Math.PI / 2 + (i % 2 ? 0.3 : -0.25), 0, 0.1); g.add(w); });
+}
+
 export function addGiovanniProps(rig) {
-  const m = withMuzzle(magnum(), 0, -0.045, 0.28);
-  for (let i = 0; i < 4; i++) { // o arame dourado no cano e no cabo
-    const w = aroFarpado(0.017 + (i === 3 ? 0.012 : 0), { th: 0.0032, farpas: 3, tilt: 0.35 });
-    w.rotation.x += i === 3 ? 0 : Math.PI / 2;
-    w.position.set(0, i === 3 ? 0.03 : -0.045, i === 3 ? -0.01 : 0.11 + i * 0.05);
-    m.add(w);
-  }
-  put(rig, 'handR', 'revolver', m, { y: -0.02, x: GRIP + Math.PI / 2 - 0.1 });
+  const m = magnum({ steel: 0x4a4038, wood: 0x3a2018 });
+  arameNaArma(m, [[0.1, 0.05, 0.022], [0.15, 0.052, 0.021], [0.21, 0.054, 0.02]], [[-0.018, -0.03, 0.026]]);
+  put(rig, 'handR', 'revolver', m, PISTOLA);
   rig.muzzle = m.userData.muzzle;
   for (const h of ['handR', 'handL']) for (const [y, r] of [[-0.03, 0.05], [-0.075, 0.053]]) {
     const w = aroFarpado(r, { th: 0.0045, farpas: 7 });
@@ -105,11 +100,20 @@ export function peDeCabra() {
   return g;
 }
 
+// a PISTOLA TRANSTORNADA (cânone): uma pistola comum, manchada, com o arame farpado dourado enrolado em toda ela
+export function addNandoProps(rig) {
+  const g = glock17({ steel: 0x4a4644, frame: 0x2b2422 });
+  arameNaArma(g, [[0.02, 0.026, 0.029], [0.07, 0.022, 0.03], [0.12, 0.024, 0.028]], [[-0.004, -0.045, 0.036], [-0.012, -0.075, 0.03]]);
+  g.scale.setScalar(1.2);
+  put(rig, 'handR', 'pistol', g, PISTOLA);
+  rig.muzzle = g.userData.muzzle;
+}
+
 export function addCleoProps(rig) {
   put(rig, 'handR', 'crowbar', peDeCabra(), { visible: true });
   const g = glock17();
   g.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.material.color) { o.material = o.material.clone(); o.material.color.set(o.position.z < -0.02 ? 0x2a2a2e : 0xb9bdc4); } });
-  put(rig, 'handR', 'pistol', g, { y: -0.02 });
+  put(rig, 'handR', 'pistol', g, PISTOLA);
   rig.muzzle = g.userData.muzzle;
 }
 
@@ -154,6 +158,6 @@ export function addTarrafaProps(rig) {
 
 export function addThiagoIniciacaoProps(rig) {
   put(rig, 'handR', 'sword', swordArnaldo(), { visible: true });
-  const p = put(rig, 'handR', 'pistol', glock17(), { y: -0.02 });
+  const p = put(rig, 'handR', 'pistol', glock17(), PISTOLA);
   rig.muzzle = p.userData.muzzle;
 }

@@ -2,147 +2,121 @@
 O CASAL CARVALHO — Fernando e Luciano (Ordo Realitas, Equipe Brasa / Força D, Desconjuração). Um CORPO só para os dois:
 no cânone o Fernando vive dentro do corpo do marido, o Luciano, e só os OLHOS mostram quem está no controle — rosa no
 Fernando, amarelo no Luciano. Por isso char_fernando.py e char_luciano.py chamam este arquivo e só mudam o rosto
-(face_fernando / face_luciano em textures.js) e a bandoleira da M4 (o Luciano anda com o fuzil).
-Referências: wiki "Fernando Carvalho" e "Luciano Carvalho" (Aparência, Desconjuração) e as artes da HQ Desconjuração
-Pt. 1 e da campanha: homem negro, forte, 1,78 m, cabelo castanho escuro RASPADO estilo militar, barba rala, a CICATRIZ
-abaixo do olho direito (o tiro do Devorado, ep. 14); camisa social BRANCA com as MANGAS de FLORES vinho (textura
-sleeve_carvalho), por fora da calça, gola aberta; calça MARROM; sapatos ACINZENTADOS com CADARÇOS ROSA; os dois ANÉIS
-dos rituais (Reação e Descarnar) na mão direita. A M4, a Glock 17 e o canivete na mão são montados em código (props.js).
-TÉCNICA (a do Rubens): corpo pelo Builder; camisa como CASCA (shell_grid) com relevo; calça, sapatos e cabelo por
-ESCULTURA de metaballs.
+(face_fernando / face_luciano em textures.js), o colarinho (o Luciano anda de gola aberta) e a bandoleira da M4.
+Refeito em 2026-12-25 com o Corpo (corpo_lib), pelas artes da wiki: "Miniatura Fernando em Desconjuração", "Miniatura Luciano
+em combate" e "Luciano Carvalho Desconjuração":
+  · cabelo crespo curtinho, cheio em cima e com o contorno feito na navalha; barba rala; a cicatriz embaixo do olho direito;
+  · camisa social BRANCA amassada, com o corte dos ombros; as MANGAS estampadas de flores vinho (sleeve_carvalho), punhos cinza;
+    a barra solta, com as duas pontas na frente;
+  · calça MARROM justa embaixo, tênis cinza-esverdeado com CADARÇO vinho; os dois ANÉIS dos rituais na mão direita.
+A M4, a Glock 17 e o canivete são montados em código (props.js).
 """
-import sys, os, math, random
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from lib import *
-from sculpt_lib import Sculpt, ridge, n3, rod, outward, ring_pts, shell_grid, relief
-from mathutils import Vector
+from corpo_lib import *
 
 
 def build(variant, OUT):
     random.seed(1780)
-    b = Builder(width=1.02, bulk=1.1, height=0.99)  # 1,78 m, porte forte de ex-militar
-    sk = b.sk
-    H = sk.h
-    hz = sk['hips'].z
+    PELE, BRANCO, SOMBRA, CINZA, CAL, CAL_D, TENIS, SOLA, CADARCO, CAB = '#704833', '#d6d3cd', '#a9a59e', '#8d8b89', '#4d3828', '#33241a', '#7d8a8a', '#c9c8c2', '#a8385a', '#1f1512'
+    luc = variant == 'luciano'
+    C = Corpo(variant, (1.02, 1.08, 0.99), PELE, BRANCO,
+              [(-0.05, 0.164, 0.13), (0.03, 0.164, 0.13), (0.12, 0.165, 0.128), (0.26, 0.178, 0.132), (0.38, 0.193, 0.136), (0.47, 0.19, 0.13), (0.55, 0.146, 0.106), (0.595, 0.092, 0.088), (0.62, 0.08, 0.077)],
+              arm_r=(0.062, 0.053, 0.044), leg_r=(0.088, 0.069, 0.053), head_r=(0.134, 0.145, 0.157), peito=0.009, dobra=1.7, neck_r=0.064,
+              mats=lambda: {'flores': material('sleeve_carvalho', '#ffffff', 0.85), 'anel': material('ring_carvalho', '#c8c8d0', 0.3, metal=0.9)})
+    b, sk, H, hz, hc, m, P = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m, C.P
+    arma = lambda side: (lambda p, k='arm' + side: auto_weights(sk, p, k))
+    C.amassa(C.shirt, BRANCO, amp=0.0095, per=0.082, puxa=0.8, fase=1.3, forte=1.7)
+    C.vinco = 1.1
+    T0 = arvores(C.shirt)
 
-    skin = material('skin_carvalho', '#5a3a28', 0.8)
-    M = {
-        'skin': skin,
-        'face': material('face_' + variant, '#ffffff', 0.8),
-        'torso': material('shirt_carvalho', '#ece8e2', 0.85),
-        'arm': material('sleeve_carvalho', '#ffffff', 0.85),  # flores vinho (textura)
-        'hand': skin,
-        'legs': material('pants_carvalho', '#5c4232', 0.9),
-        'feet': material('shoe_carvalho', '#8a8a90', 0.6),
-    }
-    shirt = M['torso']
-    shirt_dk = material('shirt_carvalho_dk', '#cfcac2', 0.85)
-    button = material('button_carvalho', '#f4f2ee', 0.4)
-    hairm = material('hair_carvalho', '#1c1410', 0.8)
-    lace = material('lace_carvalho', '#ff6ab0', 0.6)
-    sole = material('sole_carvalho', '#3a3a3e', 0.8)
-    silver = material('ring_carvalho', '#c8c8d0', 0.3, metal=0.9)
-    strap = material('strap_carvalho', '#141416', 0.6)
-    PREVIEW = {'face_' + variant: '#5a3a28', 'sleeve_carvalho': '#e8d8d8'}
-    for m in bpy.data.materials:
-        for k, c in PREVIEW.items():
-            if m.name.endswith(k):
-                m['preview'] = c
+    # ============================================================ CALÇA marrom, os bolsos e o TÊNIS de cadarço vinho
+    C.calca(CAL, r=(0.099, 0.094, 0.078, 0.062), quadril=(0.172, 0.138, 0.112), barra=0.9, embola=1.25, dobras=1.3)
+    C.calcado(TENIS, SOLA, cano=0.02, r_cano=0.054, cadarco=CADARCO, biqueira='#a3adab', boca='#5d6868', larg=1.0, alto_sola=0.034)
+    TQ = arvores(C.quadril, *C.calcas.values())
+    for q in (1, -1):
+        C.vc(f'bolso{q}', rod([C.sup(TQ, q * (0.5 + 0.62 * i / 10), -0.03 - 0.09 * i / 10, 0.002) for i in range(11)], 0.0032 * H, 5), CAL_D, 'pano', C.WT)
 
-    TP = [(-0.11, 0.17), (0.0, 0.172), (0.14, 0.17), (0.28, 0.19), (0.4, 0.212), (0.5, 0.222), (0.57, 0.13), (0.63, 0.074)]
-    hc = b.body(M, TP, arm_r=(0.07, 0.06, 0.049), leg_r=(0.096, 0.077, 0.056), head_r=(0.136, 0.148, 0.16), neck_r=0.074)
+    # ============================================================ a CAMISA: a barra solta com as duas pontas, a carcela, o corte dos ombros
+    ab = lambda a: abs(math.atan2(math.sin(a), math.cos(a)))
+    fim = lambda a: lk(ab(a), [(0, -0.045), (0.07, -0.05), (0.3, -0.115), (0.42, -0.12), (0.8, -0.07), (1.4, -0.03), (1.9, -0.045), (2.6, -0.1), (3.14, -0.105)])
+    C.fralda('barraC', lambda p: lin('#aeaba4').lerp(lin('#c3c0b9'), smoothstep(0.14, 0.04, (p.z - hz) / H)), SOMBRA, fim, topo=0.17, folga=0.008, forte=1.7)
+    TB = arvores(C.part('barraC'), C.shirt)
+    g = [[C.sup(TB, 0.17 * (u / 4 - 0.5), 0.555 - 0.59 * v / 26, 0.006) for u in range(5)] for v in range(27)]
+    C.vc('carcela', shell_grid(g, 0.006 * H), '#dedbd5', 'pano', C.WC, forte=1.2)
+    for q in (1, -1):
+        C.vc(f'carcP{q}', rod([r[2 + 2 * q] for r in g], 0.0026 * H, 4), SOMBRA, 'pano', C.WC)
+    C.vc('botoes', merge(*[ellipsoid(tuple(C.sup(TB, 0.0, z, 0.012)), (0.0078 * H, 0.005 * H, 0.0078 * H), 10, 5) for z in (0.5, 0.41, 0.32, 0.23, 0.14, 0.05, -0.02)]), '#8f8c88', 'metal', C.WC)
+    # o COLARINHO: pé de gola e as duas pontas; o do Luciano abre
+    ab0 = 0.42 if luc else 0.16
+    if luc:
+        C.decote(lambda z: lk(z, [(0.5, 0.05), (0.55, 0.26), (0.6, 0.55), (0.63, 0.7)]), 0.5, 0.598, off=0.003)
+    C.gola('colarinho', '#dedbd5', SOMBRA, [(0.59, 0.095, 0.092, 0.02), (0.635, 0.086, 0.084, 0.015), (0.672, 0.082, 0.082, 0.01), (0.682, 0.09, 0.091, 0.012), (0.655, 0.104, 0.107, 0.025), (0.615, 0.118, 0.12, 0.045)], a0=ab0, thick=0.007)
+    for q in (1, -1):
+        base = [P(math.sin(q * a) * 0.093, -math.cos(a) * 0.096, 0.672 - 0.02 * math.cos(a)) for a in (ab0, ab0 + 0.25, ab0 + 0.5, ab0 + 0.75)]
+        ponta = C.sup(T0, q * (ab0 + 0.36), 0.548, 0.016)
+        lado = [ponta, ponta.lerp(C.sup(T0, q * (ab0 + 0.62), 0.575, 0.016), 0.35), C.sup(T0, q * (ab0 + 0.66), 0.582, 0.015), P(math.sin(q * (ab0 + 0.85)) * 0.12, -math.cos(ab0 + 0.85) * 0.122, 0.612)]
+        gg = [[a_.lerp(c_, j / 5) + D(q * (ab0 + 0.4)) * 0.012 * H * math.sin(math.pi * j / 5) for a_, c_ in zip(base, lado)] for j in range(6)]
+        C.vc(f'pontaG{q}', shell_grid(gg if q > 0 else [r[::-1] for r in gg], 0.007 * H), '#dedbd5', 'pano', C.WC, sub=1, forte=0.9)
+        C.vc(f'pontaGf{q}', rod([r[0] for r in gg] + [p for p in gg[-1]], 0.0026 * H, 4), SOMBRA, 'pano', C.WC)
 
-    def part(name):
-        return next(o for o in b.parts if o.name == name)
-
-    tor = part('torso')
-    ty = min(v.co.y for v in tor.data.vertices if abs(v.co.x) < 0.02 and abs(v.co.z - 1.5 * H) < 0.03 * H)
-
-    # ============================================================ CAMISA SOCIAL BRANCA por fora da calça
-    # o corpo da camisa desce da cintura até o quadril, solto (a barra cai por cima da calça)
-    SH = []
-    for k in range(6):
-        z = hz + 0.16 * H - k * 0.05 * H
-        flare = 1 + k * 0.035
-        SH.append(ring_pts(z, 0.2 * H * flare, 0.158 * H * flare, 0.0, TAU, 32))
-    sh = b.add('shirtHem', shell_grid(SH, 0.006), shirt, region='skirt', subdiv=1)
-    relief(sh, lambda p: 0.0035 * H * (ridge(math.atan2(p.x, -p.y) * 7 + n3(p, 9) * 1.5, 2) - 0.4))
-    # as dobras do tecido no peito e nas costas (o torso é a própria camisa)
-    relief(tor, lambda p: 0.0018 * H * (ridge(p.z / H * 26 + math.atan2(p.x, -p.y) * 2 + n3(p, 10) * 2, 2) - 0.45))
-    # a GOLA aberta: sobe em volta do pescoço e abre em V na frente
-    gola = [ring_pts(1.56 * H + k * 0.03 * H, (0.098 + k * 0.004) * H, (0.086 + k * 0.004) * H, 0.6, TAU - 0.6, 20) for k in range(3)]
-    b.add('collar', shell_grid(gola, 0.006), shirt, region='neck', subdiv=1)
-    for s in (1, -1):  # as pontas da gola dobradas para fora
-        b.add(f'collarTip{s}', rod([(s * 0.03 * H, ty - 0.004 * H, 1.6 * H), (s * 0.075 * H, ty + 0.01 * H, 1.555 * H), (s * 0.09 * H, ty + 0.03 * H, 1.6 * H)],
-                                   0.008 * H, 5, flat=(outward((0, 0)), 0.3)), shirt_dk, region='chest', subdiv=0)
-    # o V da pele no colarinho aberto
-    b.add('chestV', ellipsoid((0, ty + 0.002 * H, 1.555 * H), (0.03 * H, 0.006 * H, 0.04 * H), 10, 6), skin, region='chest', subdiv=0)
-    # a carcela e os botões descendo pela frente
-    b.add('placket', rod([(0, ty - 0.003 * H, 1.52 * H), (0, ty - 0.012 * H, 1.3 * H), (0, -0.152 * H, hz + 0.02 * H), (0, -0.16 * H, hz - 0.08 * H)],
-                         0.006 * H, 5, flat=(outward((0, 0)), 0.3)), shirt_dk, region='chest', subdiv=0)
-    for i, z in enumerate((1.48, 1.38, 1.28, 1.18, 1.08)):
-        b.add(f'btn{i}', ellipsoid((0, ty - 0.012 * H - 0.004 * i * H, z * H), (0.006 * H, 0.003 * H, 0.006 * H), 8, 4), button, region='chest', subdiv=0)
-    # os PUNHOS brancos da camisa (as mangas floridas terminam neles)
+    # ============================================================ as MANGAS estampadas: brancas em cima do ombro, as flores vinho da costura para baixo
     for side in ('L', 'R'):
-        e, h = sk['e' + side], sk['hand' + side]
-        b.add('cuff' + side, tube(limb_rings(e.lerp(h, 0.78), e.lerp(h, 0.9), 0.054 * H, 0.054 * H, n=1), 12), shirt, region='e' + side, subdiv=0)
+        s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
+        sx = 1 if side == 'L' else -1
+        kw = dict(ate=0.82, r=(0.073, 0.074, 0.068, 0.059), dobras=1.6, target=2800, ombro=0.022, junta=0.039)
+        co, no = Vector((s.x - sx * 0.04 * H, 0, s.z - 0.03 * H)), Vector((sx * 0.927, 0, -0.376)).normalized()  # a costura do ombro
+        o = C.manga(side, BRANCO, nome='ombreira', **kw)
+        C.fatia(o, co, no)
+        o = C.manga(side, BRANCO, nome='manga', **kw)
+        TM = arvores(o)
+        aro = []
+        for k in range(33):  # a costura: o aro em volta da cava
+            d = Vector((sx * 0.376 * math.sin(k / 32 * TAU), math.cos(k / 32 * TAU), 0.927 * math.sin(k / 32 * TAU)))
+            hit = TM[0].ray_cast(co + d * 0.2 * H, -d)[0]
+            if hit:
+                aro.append(hit + d * 0.001 * H)
+        C.fatia(o, co, -no)
+        C.uv_braco(o, side)
+        o.data.materials.clear(); o.data.materials.append(m['flores'])
+        if len(aro) > 20:
+            C.vc('cava' + side, rod(aro, 0.0034 * H, 5, caps=False), SOMBRA, 'pano', arma(side))
+        at = lambda t: e.lerp(h, t * 2 - 1)
+        ring = lambda t, r: [at(t) + D(q / 26 * TAU) * r * H for q in range(27)]
+        C.vc('punho' + side, shell_grid([ring(0.775, 0.058), ring(0.78, 0.0685), ring(0.86, 0.066), ring(0.955, 0.06), ring(0.965, 0.057), ring(0.965, 0.044)], 0.007 * H), CINZA, 'pano', arma(side), forte=1.2)
+        C.vc('punhoB' + side, merge(ellipsoid(tuple(at(0.91) + D(sx * 1.9) * 0.0635 * H), (0.007 * H, 0.007 * H, 0.007 * H), 8, 5)), '#e6e3dc', 'metal', arma(side))
 
-    # ============================================================ CALÇA MARROM
-    for side in ('L', 'R'):
-        l, k, f = sk['l' + side], sk['k' + side], sk['foot' + side]
-        P = Sculpt()
-        P.chain([l + Vector((0, 0, 0.07 * H)), l.lerp(k, 0.5), k + Vector((0, -0.003 * H, 0)), k.lerp(f, 0.6), k.lerp(f, 0.88)],
-                [0.1 * H, 0.084 * H, 0.068 * H, 0.062 * H, 0.06 * H], step=0.45)
-        c2 = (l.x, l.y)
-        fold = lambda p, c=c2, kz=k.z: 0.003 * H * (ridge(math.atan2(p.x - c[0], p.y - c[1]) * 4 + p.z / H * 28 + n3(p, 16), 2) - 0.35) * (1.6 if abs(p.z - kz) < 0.06 * H else 1)
-        b.add('pants' + side, P.mesh(res=0.009, smooth=3, disp=fold, target=1300), M['legs'], region='leg' + side, subdiv=0)
-    Hp = Sculpt()
-    Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.178 * H, 0.134 * H, 0.1 * H))
-    Hp.ell(Vector((0, 0.012 * H, hz - 0.06 * H)), (0.16 * H, 0.112 * H, 0.078 * H))
-    b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body',
-          weight_fn=lambda p: auto_weights(sk, p, None), subdiv=0)
-
-    # ============================================================ SAPATOS ACINZENTADOS com CADARÇOS ROSA
-    for side in ('L', 'R'):
-        k, f = sk['k' + side], sk['foot' + side]
-        S = Sculpt()
-        S.ell(f + Vector((0, -0.05 * H, 0.032 * H)), (0.054 * H, 0.118 * H, 0.04 * H))
-        S.ell(f + Vector((0, -0.128 * H, 0.024 * H)), (0.048 * H, 0.052 * H, 0.032 * H))
-        S.ell(f + Vector((0, 0.03 * H, 0.04 * H)), (0.05 * H, 0.05 * H, 0.048 * H))
-        b.add('shoe' + side, S.mesh(res=0.007, smooth=3, disp=lambda p: 0.0012 * H * n3(p, 12), target=900), M['feet'], region='k' + side, subdiv=0)
-        b.add('shoeSole' + side, sole_part((f.x, f.y - 0.045 * H, f.z - 0.012 * H), (0.104 * H, 0.25 * H, 0.026 * H), bevel=0.006), sole, region='k' + side, subdiv=0)
-        for i in range(3):  # os cadarços rosa cruzando o peito do pé
-            y = f.y - 0.06 * H - i * 0.022 * H
-            z = f.z + 0.064 * H - i * 0.008 * H
-            b.add(f'lace{side}{i}', rod([(f.x - 0.024 * H, y, z), (f.x + 0.024 * H, y - 0.006 * H, z)], 0.0032 * H, 4), lace, region='k' + side, subdiv=0)
-
-    # ============================================================ CABELO RASPADO (estilo militar): a calota bem rente
-    HC = Vector((hc.x, hc.y, hc.z))
-    Hr = Sculpt()
-    # a calota rente ao crânio (o miolo fica dentro da cabeça). Adiantada e mais longa (2026-11-09, "falha no topo"):
-    # medido no MCP, o crânio vai até y −0,169 e a calota antiga (centro +0,006 H, ry 0,159 H) só até −0,064, deixando a
-    # frente do alto careca até a testa
-    Hr.ell(HC + Vector((0, -0.02 * H, 0.008 * H)), (0.147 * H, 0.175 * H, 0.169 * H))
-    Hr.ell(HC + Vector((0, -0.13 * H, -0.07 * H)), (0.13 * H, 0.09 * H, 0.14 * H), neg=True)  # o rosto livre (testa até +0,07 H)
-    Hr.ell(HC + Vector((0, -0.03 * H, -0.12 * H)), (0.16 * H, 0.16 * H, 0.08 * H), neg=True)  # nada abaixo das orelhas
-    for s in (1, -1):  # as orelhas para fora
-        Hr.ell(HC + Vector((s * 0.14 * H, 0.0, -0.03 * H)), (0.03 * H, 0.05 * H, 0.06 * H), neg=True)
-    b.add('hair', Hr.mesh(res=0.006, smooth=2, disp=lambda p: 0.0012 * H * n3(p, 90), target=2500), hairm, region='head', subdiv=0)
-
-    # ============================================================ os DOIS ANÉIS dos rituais na mão direita (x < 0)
+    # ============================================================ CABELO crespo curtinho: a massa cheia, o contorno de navalha
+    low = lambda a: lk(abs(a), [(0, 38), (22, 38.5), (38, 37), (46, 33), (49, 14), (56, 10), (66, 9), (74, 2), (84, 0), (100, 4), (112, -10), (130, -27), (180, -34)])
+    gr, NA, NE = [], 120, 22
+    for i in range(NE + 1):
+        t = i / NE
+        row = []
+        for j in range(NA + 1):
+            a = -180 + 360 * j / NA
+            d = C.dir(a, low(a)).slerp(Vector((0, 0.12, 1)).normalized(), t ** 0.95 * 0.995).normalized()
+            vol = 0.004 + 0.036 * smoothstep(0.0, 0.3, t) + 0.018 * smoothstep(0.2, 1.0, t)
+            row.append(C.at(d, vol))
+        row[-1] = row[0].copy()
+        gr.append(row)
+    o = C.vc('crespo', shell_grid(gr, 0.006 * H), CAB, 'pelo', region='head', forte=0.6)
+    C.solda(o)
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=1, use_grid_fill=True, smooth=0.4)
+    bm.to_mesh(o.data); bm.free()
+    borda = lambda p: smoothstep(0.158, 0.172, (p - hc).length / H)
+    relief(o, lambda p: 0.0042 * H * borda(p) * (n3(p, 62) + 0.6 * n3(p, 120)))  # os cachinhos miúdos
+    C.pinta(o, lambda p: lin('#120c0a').lerp(lin('#33241d'), smoothstep(-0.25, 0.45, n3(p, 62))), 1.6, 0.05)
+    # os dois ANÉIS dos rituais na mão direita
     hR = sk['handR']
     for i, dz in enumerate((-0.035, -0.05)):
         c = hR + Vector((0.0, -0.012 * H + i * 0.014 * H, dz * H))
-        b.add(f'ring{i}', rod([(c.x + math.sin(a) * 0.012 * H, c.y + math.cos(a) * 0.012 * H, c.z) for a in [j / 12 * TAU for j in range(13)]],
-                              0.0028 * H, 4, caps=False), silver, region='eR', subdiv=0)
-
-    # ============================================================ LUCIANO: a BANDOLEIRA da M4 cruzando o peito
-    if variant == 'luciano':
-        sling = [(0.16 * H, 0.0, 1.6 * H), (0.12 * H, -0.15 * H, 1.5 * H), (0.0, -0.205 * H, 1.32 * H), (-0.12 * H, -0.18 * H, 1.12 * H),
-                 (-0.18 * H, -0.08 * H, 1.02 * H), (-0.17 * H, 0.1 * H, 1.1 * H), (-0.05 * H, 0.165 * H, 1.35 * H), (0.12 * H, 0.12 * H, 1.55 * H), (0.16 * H, 0.0, 1.6 * H)]
-        b.add('sling', rod(sling, 0.009 * H, 5, caps=False, flat=(outward((0, 0)), 0.3)), strap, region='torso', subdiv=0)
-
-    b.export(OUT)
-    src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonte')
-    os.makedirs(src, exist_ok=True)
-    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, variant + '.blend'), check_existing=False)
+        b.add(f'anel{i}', rod([(c.x + math.sin(a) * 0.0125 * H, c.y + math.cos(a) * 0.0125 * H, c.z) for a in [j / 12 * TAU for j in range(13)]], 0.003 * H, 4, caps=False), m['anel'], region='eR', subdiv=0)
+    # ============================================================ LUCIANO: a BANDOLEIRA da M4 pendurada nos dois ombros
+    if luc:
+        TT = arvores(C.shirt, C.part('barraC'), C.part('ombreiraL'), C.part('ombreiraR'))
+        pts = [C.sup(TT, a, z, 0.012) for a, z in ((0.62, 0.55), (0.66, 0.45), (0.5, 0.3), (0.25, 0.17), (-0.15, 0.07), (-0.7, 0.02), (-1.4, 0.05), (-2.1, 0.17), (-2.7, 0.33), (math.pi - 0.1 + 0.0, 0.42), (2.75, 0.5), (2.45, 0.575))]
+        C.fita('bandoleira', pts + [P(0.108, 0.02, 0.625), P(0.108, -0.03, 0.62), pts[0]], 0.022, '#19191c', 'couro', wf=C.WC, n=64, fl=0.16)
+        C.vc('bandoleiraF', gira(rod([Vector((x * H, 0, y * H)) for x, y in ((-0.02, -0.013), (0.02, -0.013), (0.02, 0.013), (-0.02, 0.013), (-0.02, -0.013))], 0.0042 * H, 5), 0.6, C.sup(TT, 0.6, 0.38, 0.02)), '#6d6f75', 'metal', C.WC)
+    C.fim(OUT, {'shirt': 6200, 'crespo': 6000, 'barraC': 2600})

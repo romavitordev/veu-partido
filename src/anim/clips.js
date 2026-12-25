@@ -15,6 +15,8 @@ import { addFormClips } from './formClips.js';
 import { addVictoryClips } from './victoryClips.js';
 import { addCharClips } from './charClips.js';
 import { addSacrificeClips } from './sacrificeClips.js';
+import { addAbutreClips } from './abutreClips.js';
+import { addAaronClips } from './aaronClips.js';
 import { addSpearClips } from './spearClips.js';
 import { addWeaponClips } from './weaponClips.js';
 import { addIdleClips } from './idleClips.js';
@@ -333,7 +335,7 @@ export const CLIPS = {
   ] },
 
   // ---------- poses de habilidade ----------
-  point: { dur: 0.5, keys: [k(0, GUARD), k(0.5, { ...LEGS, sp: [0.05, -0.4, 0], hd: [0, 0.3, 0], sR: [-1.6, -0.1, 0], eR: [0, 0, 0], sL: [-0.3, 0, 0.2], eL: [-0.6, 0, 0] }), k(1, { ...LEGS, sp: [0.05, -0.45, 0], hd: [0, 0.35, 0], sR: [-1.62, -0.1, 0], eR: [0, 0, 0], sL: [-0.3, 0, 0.2], eL: [-0.6, 0, 0] })] },
+  point: { dur: 0.5, keys: [k(0, GUARD), k(0.28, { ...LEGS, sp: [0.05, -0.4, 0], hd: [0, 0.3, 0], sR: [-1.6, -0.1, 0.36], eR: [0, 0, 0], sL: [-0.3, 0, 0.2], eL: [-0.6, 0, 0] }), k(1, { ...LEGS, sp: [0.05, -0.45, 0], hd: [0, 0.35, 0], sR: [-1.62, -0.1, 0.41], eR: [0, 0, 0], sL: [-0.3, 0, 0.2], eL: [-0.6, 0, 0] })] },
   concentrate: { dur: 0.9, loop: true, keys: [
     k(0, { ...LEGS, h: -0.05, sp: [0.15, 0, 0], hd: [0.45, 0, 0], sR: [-0.9, 0.7, 0], eR: [-1.9, 0, 0], sL: [-0.9, -0.7, 0], eL: [-1.9, 0, 0] }),
     k(1, { ...LEGS, h: -0.07, sp: [0.18, 0, 0], hd: [0.5, 0, 0], sR: [-0.92, 0.7, 0], eR: [-1.9, 0, 0], sL: [-0.92, -0.7, 0], eL: [-1.9, 0, 0] }),
@@ -730,6 +732,8 @@ CLIPS.idle = { dur: 3.2, loop: true, keys: [k(0, CALM), k(0.5, { ...CALM, h: -0.
 addFormClips(CLIPS, k, mirrorPose);
 addVictoryClips(CLIPS, k);
 addCharClips(CLIPS, k);
+addAbutreClips(CLIPS, k);
+addAaronClips(CLIPS, k); // o Aaron (Ordo Realitas, 2026-12-25)
 addSacrificeClips(CLIPS, k); // o Caíto e o Damir de Hexatombe (os Sacrifícios, 2026-12-12)
 addSpearClips(CLIPS, k, GUARD);
 addWeaponClips(CLIPS, k, GUARD);

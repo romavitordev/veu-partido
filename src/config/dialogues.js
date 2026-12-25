@@ -9,6 +9,7 @@ import { VICTORY_LIZ } from './victoryLiz.js';
 import { VICTORY_KENAN } from './victoryKenan.js';
 import { VICTORY_MARIANA } from './victoryMariana.js';
 import { VICTORY_MIGUEL } from './victoryMiguel.js';
+import { AARON_NAMES, AARON_VOICES, AARON_EXCHANGES, VICTORY_AARON } from './falasAaron.js';
 import { TRANSTORNADOS_NAMES, TRANSTORNADOS_BASE, TRANSTORNADOS_VOICES, TRANSTORNADOS_EXCHANGES, VICTORY_TRANSTORNADOS, THIAGO_INI, FALLBACK_TRANSTORNADOS } from './falasTranstornados.js';
 import { VICTORY_CARENTE } from './victoryCarente.js';
 import { FLORESTA_NAMES, FLORESTA_BASE, FLORESTA_VOICES, FLORESTA_EXCHANGES, FLORESTA_VICTORY, FLORESTA_DEFAULT, FLORESTA_SKIP, FLORESTA_FALLBACK } from './falasFloresta.js';
@@ -112,6 +113,7 @@ export const CHARACTER_NAMES = {
   fergus: 'Fergus',
   marban: 'Marban',
   aed: 'Aed',
+  ...AARON_NAMES, // o Aaron, que não fala (config/falasAaron.js)
   ...TRANSTORNADOS_NAMES, // o Giovanni, a Cleo, o Tarrafa e o Thiago de Iniciação (config/falasTranstornados.js)
   ...LIZ_VERSION_NAMES, // a Liz nas outras duas fases (config/falasLiz.js)
   ...FLORESTA_NAMES, // o Arthur, o Joui e o Cesar de O Segredo na Floresta (config/falasFloresta.js)
@@ -148,8 +150,8 @@ const pick = (list, k) => list[k % list.length];
 // as duas cenas de um confronto sem cena do cânone: a 1ª é sobre QUEM o outro é (colega ou a equipe dele); a 2ª é da
 // personalidade de cada um
 export function voiceScenes(first, second) {
-  const vA = VOICES[first] || LIZ_VERSION_VOICES[first] || FLORESTA_VOICES[first] || TRANSTORNADOS_VOICES[first];
-  const vB = VOICES[second] || LIZ_VERSION_VOICES[second] || FLORESTA_VOICES[second] || TRANSTORNADOS_VOICES[second];
+  const vA = VOICES[first] || LIZ_VERSION_VOICES[first] || FLORESTA_VOICES[first] || TRANSTORNADOS_VOICES[first] || AARON_VOICES[first];
+  const vB = VOICES[second] || LIZ_VERSION_VOICES[second] || FLORESTA_VOICES[second] || TRANSTORNADOS_VOICES[second] || AARON_VOICES[second];
   const ally = sameTeam(first, second);
   const k = pairSeed(first, second);
   const sB = seen(second, first);
@@ -164,6 +166,7 @@ const INTRO_EXCHANGES = {
   ...LIZ_VERSION_EXCHANGES,
   ...FLORESTA_EXCHANGES,
   ...TRANSTORNADOS_EXCHANGES,
+  ...AARON_EXCHANGES,
   // RELAÇÕES DO CÂNONE (pedido do dono, 2026-11-15: "polir relações entre personagens"). Antes estes pares caíam na
   // fala genérica de rival (a Ivete chamava o Arthur, o filho dela, de "alguém da Ordem"). Fatos dos cabeçalhos de
   // cânone de cada characters/<id>.js; o texto é PROPOSTA.
@@ -4700,7 +4703,7 @@ for (const [w, m] of Object.entries(VICTORY_MIA)) VICTORY_LINES[w] = { ...(VICTO
 for (const [w, m] of Object.entries(VICTORY_JASER)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Jaser (config/victoryJaser.js)
 for (const [w, m] of Object.entries(VICTORY_CALISTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Calisto nas duas versões (config/victoryCalisto.js)
 for (const [w, m] of Object.entries(VICTORY_MOSTO)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Mosto (config/victoryMosto.js)
-for (const [w, m] of [...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA), ...Object.entries(VICTORY_MIGUEL), ...Object.entries(VICTORY_TRANSTORNADOS), ...Object.entries(VICTORY_CARENTE)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
+for (const [w, m] of [...Object.entries(VICTORY_AARON), ...Object.entries(VICTORY_SANTO_BERCO), ...Object.entries(VICTORY_SUCC), ...Object.entries(VICTORY_DOUTOR), ...Object.entries(VICTORY_LIZ), ...Object.entries(VICTORY_KENAN), ...Object.entries(VICTORY_MARIANA), ...Object.entries(VICTORY_MIGUEL), ...Object.entries(VICTORY_TRANSTORNADOS), ...Object.entries(VICTORY_CARENTE)]) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // Santo Berço: Thiago, Minerador, Porteiro e Succ (config/victorySantoBerco.js, victorySucc.js)
 for (const [w, m] of Object.entries(VICTORY_SACRIFICES)) VICTORY_LINES[w] = { ...(VICTORY_LINES[w] || {}), ...m }; // o Caíto e o Damir de Hexatombe (config/victorySacrifices.js)
 
 
@@ -5316,6 +5319,7 @@ for (const [w, m] of Object.entries(VICTORY_OUTRO_CHEFES)) VICTORY_LINES[w] = { 
 
 export const VICTORY_FALLBACKS = {
   ...FALLBACK_TRANSTORNADOS,
+  aaron: '(ergue um dedo na frente da máscara)',
   thiago: 'Todo mundo inteiro? Então valeu a pena.',
   liz: 'Caso encerrado. Agora deixa eu ver esse corte.',
   kenan_thomas: 'Caiu onde eu disse que ia cair.',

@@ -62,13 +62,9 @@ export function addMiguelProps(rig) {
   rig.props.axeBack = back;
   const m = magnum();
   m.position.set(0, -0.02, 0);
-  m.rotation.x = GRIP + Math.PI / 2 - 0.1; // o cano dela sai em +Z
+  m.rotation.x = -0.1;
   m.visible = false;
-  const muzzle = new THREE.Object3D();
-  muzzle.position.set(0, -0.045, 0.28);
-  m.add(muzzle);
-  m.userData.muzzle = muzzle;
   rig.sockets.handR.add(m);
   rig.props.magnum = m;
-  rig.muzzle = muzzle;
+  rig.muzzle = m.userData.muzzle;
 }

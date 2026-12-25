@@ -236,7 +236,7 @@ export class CameraRig {
         const l = shot.look(k).clone();
         // plano com conta inválida (personagem sumido): fica onde está em vez de ir para NaN
         if (Number.isFinite(p.x + p.y + p.z) && Number.isFinite(l.x + l.y + l.z)) {
-          this.clampToArena(p);
+          this.clampToArena(p, shot.low); // low: a câmera rente ao chão
           this.avoidSolids(dt, l, p);
           s.blendT += dt;
           if (s.blendDur > 0 && s.blendT < s.blendDur) {
@@ -252,6 +252,7 @@ export class CameraRig {
           this.pos.copy(p);
           this.look.copy(l);
         }
+        if (shot.cut && s.lensOf !== shot) { s.lensOf = shot; cam.fov = shot.fov || 45; } // no corte seco a lente troca junto
         cam.fov += ((shot.fov || 45) - cam.fov) * Math.min(1, dt * 10);
       }
     } else if (this.chase) {
@@ -552,7 +553,7 @@ export class CameraRig {
   get arena() { const A = this.world.arena; return (A && A.annexAt && A.annexAt(this.target.x, this.target.z)) || A; }
 
   // Mantém a câmera dentro dos limites que a arena permitir (sem pulos bruscos)
-  clampToArena(p) {
+  clampToArena(p, minY = 0.4) {
     const arena = this.arena;
     if (!arena) return;
     if (arena.clampCamera) {
@@ -565,7 +566,7 @@ export class CameraRig {
         p.z *= maxR / r;
       }
     }
-    if (p.y < 0.4) p.y = 0.4;
+    if (p.y < minY) p.y = minY;
   }
 
   // Objetos entre a câmera e os lutadores ficam transparentes: raios até a cabeça, o peito e o quadril de cada um, e

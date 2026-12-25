@@ -90,6 +90,80 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [ ] **Floresta: jogar online e no celular** (só testada no computador, sozinho e em dupla na mesma tela) e ajustar a dificuldade jogando (medida com robô em `src/dev/floresta.js`).
 - [ ] **O corpo do Thiago na bolsa e no resgate** podia ter o moletom rasgado da cena oficial (hoje é o modelo de Iniciação).
 
+## Nando Salles, as Espiãs e o espaço vago da Ordem (dono, 2026-12-25)
+
+- [x] (v7.23.0) 🐞 **Floresta das Aranhas: não aparecia como tirar a aranha do corpo**, e no controle o B não fazia nada (estava na esquiva, LT). Agora o B
+      (L no teclado, ○ no toque, clique esquerdo no mouse) arranca, a esquiva também serve e o botão fica grande na tela enquanto houver aranha agarrada.
+- [x] (v7.23.0) Texto do menu do Outro Lado em português ainda falava só da "1ª dungeon".
+- [x] (v7.23.0) 🐞 **O revólver do Arthur (OSNF) parecia uma pistola com defeito**: refeito pela arte (tambor canelado, cão, guarda-mato e cabo de madeira). Valia para
+      todas as armas de fogo: a pegada era a da espada e o cano subia para o céu no tiro. Agora o cano aponta para o alvo nos 32 personagens que atiram
+      (`src/anim/aim.js`; conferir com `src/dev/gunCheck.js`) e há coice. Glock e Deagle refeitas junto.
+- [x] (v7.23.0) **Especial do Arthur Cervero refeito** (pedido do dono: animação, ângulo, cena e modelo). O rifle segue a arte oficial (grafite, bipé que abre, luneta
+      quadrada, coronha vazada, alça verde) e a cena é nova: tira da capa do violão → a sombra do abutre passa no alvo → deitado rente ao chão → a luneta com três notas →
+      a bala → reaparece com o rifle no ombro. `specials/eliteShot.js`, `anim/abutreClips.js`; conferir com `src/dev/cena.js`.
+
+✅ = está na wiki (lida em 2026-12-25); PROPOSTA = ideia nossa.
+**A grade cheia (ideia do dono, 2026-12-25; troca o plano anterior das quatro espiãs num cartão só):**
+- **Aaron** ocupa o espaço vazio da Ordem, ao lado do Calisto (24 cartões).
+- **As três Espiãs** (Clarissa, Alexia, Samantha) formam a fileira de baixo, um cartão cada (27). A Clarissa de Calamidade vira versão da Clarissa (RB/LB).
+- **Dois personagens ao lado do Jaser** no Culto do Medo, que hoje tem um cartão só.
+- **A Aranha Gigante** ao lado da Carente, fechando a fileira do Outro Lado.
+- [ ] **Mudar a ordem das equipes junto** (simulado com a regra de `layout()` em `ui/Screens.js`): na ordem de hoje daria 8 páginas e 18 vazios. Nesta, 7 páginas e uma
+      fileira vazia só, embaixo dos Transtornados (hoje são 10 vazios): Ordem + Culto do Medo · Os Cinco + Escriptas + Santo Berço · Mascarados + Transtornados ·
+      Vampiros + A Vigília · Ordo Calamitas + Relíquias · PSIKOLERA + Outro Lado. A ordem só fecha com TODOS prontos: ligar aos poucos deixa buraco no meio.
+- [ ] **Escolher os dois do Culto do Medo.** Sugestão: **Abraão Strach**, o último líder (✅ alto, musculoso, cabelo longo escuro, barba, cicatrizes, um olho que parece de vidro,
+      regata cinza), e **Golias Strach**, chamado de Besta de Sangue (✅ cabelo curto loiro, venda nos olhos). Golias é vítima da família: usar a forma da Besta, não o menino.
+      Outros: Thiana (a música), Sofia Besatt (✅ ruiva, jaleco branco; é da Equipe Elite, irmã do Calisto e mãe da Mia).
+
+### Leva 1: Nando (feito), Aaron e a Clarissa
+- [x] (v7.23.0) **Nando Salles** (Transtornados + classe Sacrifícios, como o Caíto e o Damir), o sacrifício do Orgulho, Desprezo e Arrogância. Modelo pelas três artes de
+      corpo inteiro (`char_nando.py`, no Blender aberto), kit em `combat/nandoPowers.js`, especial Eu Nunca Vou Morrer e as falas em `falasNando.js`.
+      ✅ Alto, pele clara, olhos azuis, óculos de armação escura, cabelo castanho com pontas azuis, tatuagem geométrica nos dois braços, camisa de linho creme aberta com sangue e
+      o Estigma sangrando no peito, gravata azul listrada solta nos ombros, calça azul, sapato marrom. ✅ Influenciador de finanças, apostava nas lutas do Colosso.
+      ✅ Pistola Transtornada (arame farpado dourado enrolado). ✅ **Arrogância Diabólica**: desafia o alvo; quem recusa perde sanidade.
+      ✅ Atira pelas costas; perde o braço para o Henri e morre pela própria pistola, na mão da Kemi.
+      PROPOSTA de kit: o desafio (quem não acertar o Nando em alguns segundos perde sanidade), a Aposta (gasta vida, devolve em dobro se acertar), tiro mais forte pelas
+      costas, "Você não pode me matar" (reduz o dano quando está com pouca vida). Especial: ele provoca, vira as costas e atira.
+      Ligações: Giovanni, Mosto, Cleo, Tarrafa, Cristino; falas com Dalmo (fã), Kemi e Henri (as mortes), Jae (rixa) e os outros sacrifícios.
+- [x] (v7.23.0) **Aaron** (escolhido pelo dono para o espaço vazio da Ordem). Modelo em `char_aaron.py`, kit em `combat/aaronPowers.js`, especial `specials/silencio.js`,
+      gestos em `falasAaron.js`, trio **Aniquiladores** (Veríssimo + Arnaldo + Aaron) e dupla com o Arthur. ✅ Atirador de elite de mais de 40 anos, mestre do Arthur Cervero, da antiga
+      equipe Aniquiladores (Veríssimo, Arnaldo, Chizue Akechi). ✅ NUNCA fala: as falas dele são gestos entre parênteses. ✅ Sabe Libras: troca o sinal de "oi" com o Arthur.
+      ✅ Máscara de gás preta de lentes vermelhas e filtro na boca, capuz grande com friso cinza, suéter canelado de gola alta, casaco longo aberto, luvas sem dedos, coturno.
+      ✅ Rifle .50 com silenciador longo, quase do tamanho dele, nas costas. ✅ Gancho: subiu numa árvore no Orfanato e atirou no Gal, que desviou.
+      ✅ No Coliseu acertou o BRAÇO do Kian da arquibancada, salvou a Agatha e a carregou para fora. ✅ Já transcendeu uma vez.
+      Kit (nomes, elemento e números PROPOSTA; o que vem do cânone está marcado):
+      · □ **Rifle de Precisão** ✅ silenciado. Segurar: sem laser, as LENTES acendem e um ponto vermelho segue o alvo; cheio, o tiro quebra a guarda.
+      · △+□ **Tiro no Braço** ✅ (o do Kian): o alvo fica sem o ataque à distância e bate mais fraco; pego no meio de um golpe, cambaleia por mais tempo.
+      · △+○ **Gancho** ✅: sobe no cabo e atira de cima. Se apanhar lá no alto, cai.
+      · R2+△ **Mudança de Posição** (gancho ✅): voa por cima do alvo; o próximo tiro sai rápido.
+      · △+L2 **Cabo Esticado** (PROPOSTA): uma armadilha de cabo que derruba quem cruza.
+      · R2+× **Cápsula de Fumaça** (PROPOSTA, pela máscara de gás): só ele enxerga lá dentro.
+      · Especial **Silêncio**: dedo na máscara, some no cabo, o alvo sozinho no escuro, dois tiros mudos de lados diferentes, as lentes piscam três vezes e a bala chega ANTES do som.
+      · Despertar **Transcendido** ✅ (o fato; a cena é PROPOSTA): as lentes acendem.
+- [x] (v7.23.0) **Nove modelos antigos refeitos** (pedido do dono, 2026-12-25: "que estão a um bom tempo sem atualizar o modelo"), pelas artes oficiais, no Blender aberto e
+      com a biblioteca nova `tools/blender/corpo_lib.py`: **Kaiser**, **Erin** (e a forma do Caos), **Joui** (e o Shinokage), **Arnaldo**, **Damir**, **Boris**, **Balu**, **Cristopher**
+      e **Fernando/Luciano** (um corpo só). Rosto, tatuagens e estampas em `models/textures.js`; retratos da seleção e do Sobre refeitos.
+      Pelo cânone: o tapa-olho do Damir passou para o olho ESQUERDO; o Balu perdeu a orelha direita; a queimadura do Cristopher é em faixas; a boina do Boris sai para o Elmo Sangrento.
+- [x] (v7.23.0) **Download 66 MB menor que o da v7.22.0** (`public/` de 240 para 174 MB): 59 modelos e cenários feitos no Blender aberto tinham escapado do compressor. O `check` agora acusa e o `mcp_run.py` comprime sozinho.
+- [x] (v7.23.0) **O Aaron não tem voz nas cenas do Outro Lado** (cânone: nunca fala).
+- [ ] **As falas de quem joga com o Aaron nas cenas do Outro Lado** ainda aparecem escritas: trocar por gestos entre parênteses ou por Libras.
+- [ ] **Próximos modelos antigos** (mesma técnica): Eloy, Tristan, Carina, Veríssimo, Dante, Fantasma e Ferreiro.
+- [ ] **Clarissa Leão, a Espiã** (Desconjuração). ✅ Loira de cabelo curto, macacão VERMELHO, colete preto com detalhes cinza e luzes, coldre na coxa, luvas e botas pretas,
+      óculos vermelhos. ✅ Par de pistolas silenciadas, luta corpo a corpo em sincronia com as amigas. PROPOSTA de kit: rápida, dupla de tiros, dispositivo de chamada.
+- [ ] **Clarissa em Calamidade** (versão no cartão da Clarissa, kit próprio). ✅ Lateral raspada, colete verde de bolsos, o casaco do Tristan nos ombros, bandanas amarelas da
+      Alexia nos braços, luvas verdes da Samantha, óculos vermelhos na gola, Amaldiçoar Tecnologia tatuado no braço esquerdo. ✅ Par de Uzis, granadas e a faca da Sam.
+      ✅ Tudo por vingança contra o Gal. Falas com Gal, Kian, Tristan, Rubens, Carina e O Diabo.
+
+### Leva 2: completa a Equipe Espiãs (a Ordem chega a 27)
+- [ ] **Alexia Grifo**. ✅ Cabelo curto e escuro, olhos castanhos, macacão AMARELO, óculos rosados presos no colete. ✅ Morre com o tiro da Clarissa controlada pelo Gal.
+- [ ] **Samantha Hale, a Sam**. ✅ A mais alta, ruiva de cabelo comprido, olhos verdes, macacão VERDE, óculos roxos na testa, faca verde com "Sam" no cabo. ✅ Morre pela espada do Gal.
+      A wiki não dá habilidades para as duas: os kits são PROPOSTA (Alexia: aparelhos e armadilhas; Sam: faca, furtividade e planejamento).
+- [ ] (mais para a frente) **Daniel Hartmann, o Escritor** (ideia nossa; com a Ordem em 27, só entra com mais dois, para fechar 30). ✅ Equipe de Varredura, com a Liz e o Thiago de Iniciação, que já estão no jogo.
+      ✅ 28 anos, ruivo, barba cheia, coque com laterais raspadas, sobretudo cinza, capuz azul, cantil que só tinha água, caderno de couro, revólver e espingarda.
+      ✅ Os contos dele enfraqueciam a Membrana. PROPOSTA de kit: os contos ganham forma por alguns segundos (a Mulher Afogada, a Criatura Carente).
+      Depois dele falta só o Alexsander Kothe para a Equipe de Varredura. Outros nomes para esse grupo: Chizue Akechi (mentora da Equipe Kelvin) e Guto Dohmer.
+- [ ] **Especial em equipe das Espiãs** (✅ as três atacam em sincronia) e o da Equipe de Varredura. Junto: a coreografia dos Transtornados, que ainda é a padrão.
+
 ## Próximos pedidos (dono, 2026-12-23)
 
 - [x] (v7.21.0) **Convidados dos especiais de grupo com o corpo certo**: desde a v7.8.0 o modelo de quem é da equipe e não foi escolhido não era baixado,
@@ -545,6 +619,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 Primeira versão jogável feita pelo Blender MCP vendo as artes da wiki; ficam para um polimento com as skills de
 modelagem (scenario-blender-expert/sculpting: silhueta → formas → detalhe, folha de revisão em 4 vistas, comparar com a
 arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, Carniçal).
+- [ ] **1ªs versões da próxima, a polir**: Nando (`char_nando.py`): a calça quase sem dobras na luta e o bico da gola; Aaron (`char_aaron.py`).
 - [ ] **1ªs versões de v7.22.0, a polir**: Giovanni (`char_giovanni.py`, os arames nos braços), Cleo (`char_cleo.py`, a franja), Tarrafa (`char_tarrafa.py`, a costura da barriga),
       Thiago de Iniciação (`char_thiago_iniciacao.py`), Aranha Desovada, Aranha adulta e Aracnasita (`npc_desovada.py`, `npc_aranha_adulta.py`, `npc_aracnasita.py`).
 - [ ] **1ªs versões da v7.19.0, a polir**: Miguel (`char_miguel.py`), Hoteleiro (`char_hoteleiro.py`), Carente e a criança (`char_carente.py`, `char_carente_menino.py`).
@@ -5607,7 +5682,7 @@ qualidade do Cristino / Cristopher / Dante v2 — um por vez, com o kit e as jun
 * [x] Arthur Cervero (v3.41.0)
 * [x] Balu (v3.40.0)
 * [x] Dalmo (v4.56.0: braços, manga arregaçada, calça e dreads esculpidos pela arte de Natal Macabro / Hexatombe; cabeça menor. O Colosso ficou o mesmo, com a capa ajustada ao braço novo. Falta refazer o retrato do Sobre)
-* [ ] Erin — PRÓXIMOS por idade do modelo (dono, 2026-11-17: "tem personagens mais antigos que precisam de remodel primeiro"): Erin e Labirinto (01/10), Ferreiro (02/10), Jae (09/10), Guizo (10/10), Amigo e Estrangeiro (11/10)
+* [x] (v7.23.0) Erin — PRÓXIMOS por idade do modelo (dono, 2026-11-17: "tem personagens mais antigos que precisam de remodel primeiro"): Erin e Labirinto (01/10), Ferreiro (02/10), Jae (09/10), Guizo (10/10), Amigo e Estrangeiro (11/10)
 * [ ] O Estrangeiro
 * [ ] Ferreiro
 * [x] Gal Sal (v3.34.0)

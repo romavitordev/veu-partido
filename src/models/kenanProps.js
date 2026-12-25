@@ -71,7 +71,7 @@ const add = (rig, socket, name, obj, { y = -0.04, x = -1.35, z = 0, visible = fa
 };
 
 export function addKenanProps(rig) {
-  const gun = add(rig, 'handR', 'glock', glock17(), { y: -0.02 });
+  const gun = add(rig, 'handR', 'glock', glock17(), { y: -0.02, x: -0.1 });
   rig.muzzle = gun.userData.muzzle;
   add(rig, 'handR', 'charge', kenanCharge(), { y: -0.09, x: 0.2 });
   add(rig, 'handL', 'detonator', detonator(), { x: 0.25 });

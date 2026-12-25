@@ -111,6 +111,8 @@ import { KENAN_TYPES } from './kenanPowers.js';
 import { FLORESTA_TYPES, marteloFloresta } from './florestaPowers.js';
 import { MIGUEL_TYPES } from './miguelPowers.js';
 import { TRANSTORNADOS_TYPES } from './transtornadosPowers.js';
+import { NANDO_TYPES } from './nandoPowers.js';
+import { AARON_TYPES, linkAaron } from './aaronPowers.js';
 import { CARENTE_TYPES } from './carentePowers.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
@@ -631,6 +633,8 @@ export const ABILITY_TYPES = {
           const muzzle = f.rig.props.sniperHand && f.rig.props.sniperHand.visible ? f.rig.muzzle.getWorldPosition(new THREE.Vector3()) : back();
           return muzzle;
         }, { color: a.color, count: 6, radius: 0.5, shape: 'skull', size: 0.24 });
+        const arma = f.rig.props.sniperHand && f.rig.props.sniperHand.userData.rebirth; // os raios agarrados no cano enquanto dura
+        if (arma) arma(true);
         f.rig.showProp('eyes', true);
         world.fx.flash(back(), { color: a.color, size: 2.5, life: 0.2 });
         let tick = 0;
@@ -652,6 +656,7 @@ export const ABILITY_TYPES = {
           },
           onEnd() {
             runes.stop();
+            if (arma) arma(false);
             f.rig.showProp('eyes', false);
             world.fx.burst(back(), { count: 16, color: a.color, speed: 2, life: 0.4, size: 0.2 });
           },
@@ -5341,6 +5346,9 @@ Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio 
 Object.assign(ABILITY_TYPES, SANTO_BERCO_TYPES); // Thiago, Minerador, Porteiro e Succ (combat/santoBercoPowers.js)
 Object.assign(ABILITY_TYPES, FLORESTA_TYPES, { marteloFloresta: marteloFloresta(ABILITY_TYPES) }); // a Mariana e o trio da Floresta (combat/florestaPowers.js)
 Object.assign(ABILITY_TYPES, TRANSTORNADOS_TYPES); // o Giovanni: Passarinho na Gaiola
+Object.assign(ABILITY_TYPES, NANDO_TYPES); // o Nando: o desafio, o estigma que passa, a aposta e as notas
+Object.assign(ABILITY_TYPES, AARON_TYPES); // o Aaron: o tiro no braço, o gancho, o cabo e a fumaça (combat/aaronPowers.js)
+linkAaron(createMistZone);
 Object.assign(ABILITY_TYPES, MIGUEL_TYPES); // o Miguel: a Boa Conversa (combat/miguelPowers.js)
 Object.assign(ABILITY_TYPES, CARENTE_TYPES); // o Carente: ferrão, rasteira, braços, forma infantil e o abraço (combat/carentePowers.js)
 Object.assign(ABILITY_TYPES, KENAN_TYPES); // o Kenan: cargas, detonador e Recuo Minado (combat/kenanPowers.js)

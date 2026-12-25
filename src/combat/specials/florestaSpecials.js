@@ -20,6 +20,7 @@ function shot(c, name, { sound = 'rifleShot', color = 0xffd27a, width = 0.04, sp
   const to = c.opp.chestPos();
   to.x += (Math.random() - 0.5) * spread;
   to.y += (Math.random() - 0.5) * spread;
+  c.f.anim.recoil = 1;
   c.world.fx.flash(from, { color, size: 0.9, life: 0.07 });
   c.world.fx.tracer(from, to, { color, life: 0.1, width });
   c.play(sound, 0.7, pitch);

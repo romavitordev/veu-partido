@@ -27,10 +27,20 @@ export async function portraits(ids = [...VILLAINS, ...ROSTER.map((c) => c.id)])
   let bytes = 0;
   for (const id of ids) {
     const def = ROSTER.find((c) => c.id === id) || getForm(id);
-    await ensureModels([def.model]);
+    await ensureModels([def.model || def.id]);
     bytes += await save(`retratos/${id}.webp`, renderPortraits([def], window.__game.renderer)[id], 0.86);
   }
   return { n: ids.length, kb: Math.round(bytes / 1024) };
+}
+
+// o retrato de 240×320 da página Sobre e do VS: sai em public/retratos/zz_<id>.webp; mover para public/sobre/elenco/<id>.webp
+export async function elenco(ids) {
+  for (const id of ids) {
+    const def = ROSTER.find((c) => c.id === id) || getForm(id);
+    await ensureModels([def.model || def.id]);
+    await save(`retratos/zz_${id}.webp`, renderPortraits([def], window.__game.renderer, { w: 240, h: 320 })[id], 0.86);
+  }
+  return ids.length;
 }
 
 export async function stages(ids = ARENA_ORDER) {

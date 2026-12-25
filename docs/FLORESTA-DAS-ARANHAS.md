@@ -83,7 +83,7 @@ a fase toda).
 - **Tela:** nada pisca mais de 2 vezes por segundo; com efeitos reduzidos, a vinheta não respira. No escuro, o contorno dos inimigos e os
   avisos no chão continuam legíveis.
 - **Online:** barulho, lanterna e agarradas entram na simulação (iguais nos dois lados). Vinheta, galhos e sons são só de cada tela.
-- **B** hoje esquiva: com aranha no corpo ele arranca, e a esquiva volta quando a última cai. No teclado e no toque, o mesmo botão da esquiva.
+- **B** (golpe físico; L no teclado, ○ no toque): com aranha no corpo ele arranca, e volta a bater quando a última cai. A esquiva também serve. O botão fica grande na tela enquanto houver aranha agarrada.
 
 ## Ordem de construção
 

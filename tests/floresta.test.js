@@ -18,3 +18,20 @@ test('Floresta das Aranhas: o mapa é sempre o mesmo (online)', () => {
   assert.deepEqual(teias(), teias());
   assert.deepEqual(troncos(), troncos());
 });
+
+test('com aranha no corpo o B arranca, a esquiva também serve, e nenhum dos dois vira golpe', async () => {
+  const { FlorestaAct } = await import('../src/pve/floresta.js');
+  for (const botao of ['physical', 'dodge']) {
+    const p = { state: 'idle', pos: {}, invuln: 0 }, z = { maxHp: 10, soltou: 0, cai() { this.soltou++; }, hitBy() {} };
+    const A = Object.assign(Object.create(FlorestaAct.prototype), {
+      d: { views: [] }, w: { audio: { at() {} } }, who: new Map(), presas: () => (z.soltou ? [] : [z]),
+    });
+    const aperta = () => { const inp = { pressed: { [botao]: true } }; A.input({ p, inp }); return inp.pressed[botao]; };
+    assert.equal(aperta(), false, `${botao}: o aperto é gasto arrancando`);
+    aperta();
+    assert.equal(z.soltou, 0);
+    aperta();
+    assert.equal(z.soltou, 1, `${botao}: três apertos soltam`);
+    assert.equal(aperta(), true, `${botao}: sem aranha no corpo o botão volta a ser golpe`);
+  }
+});

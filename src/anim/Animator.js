@@ -1,6 +1,7 @@
 import { CLIPS, JOINTS } from './clips.js';
 import { smooth } from '../core/util.js';
 import { styledClip } from './animStyles.js';
+import { aimGun } from './aim.js';
 
 // Toca clipes procedurais num rig (ver models/rig.js) com transição suave.
 // Quando os modelos definitivos chegarem com animações próprias, basta
@@ -72,6 +73,7 @@ export class Animator {
     if (this.blend < 1 && this.prevPose) mixPose(this.prevPose, this.pose, smooth(this.blend), this.pose);
     this.apply(dt);
     this.updateGrip(clip, t, dt);
+    aimGun(this, dt); // nos clipes de tiro, o cano no alvo
   }
 
   // PEGADA DA ARMA (2026-11-20, as lanças): o clipe pode girar a arma DENTRO da mão (clip.grip = [[t, ângulo], ...],

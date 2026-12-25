@@ -151,6 +151,26 @@ export const TEAM_LINKS = {
     order: ['verissimo', 'arnaldo'],
     color: 0xd01c30,
   },
+  // OS ANIQUILADORES (cânone: a equipe de 1997 do Senhor Veríssimo, do Arnaldo e do Aaron). PROPOSTA: o golpe em trio
+  aniquiladores: {
+    id: 'aniquiladores',
+    kind: 'trio',
+    name: 'ANIQUILADORES',
+    banner: 'Como em noventa e sete.',
+    members: ['verissimo', 'arnaldo', 'aaron'],
+    order: ['aaron', 'verissimo', 'arnaldo'],
+    color: 0xc9d2da,
+  },
+  // AARON + ARTHUR (cânone: o mestre e o aluno; os dois trocam o sinal de "oi" em Libras). PROPOSTA: o nome
+  aaron_arthur: {
+    id: 'aaron_arthur',
+    kind: 'duo',
+    name: 'DOIS TIROS, UM SOM',
+    banner: '(o sinal de "oi")',
+    members: ['aaron', 'arthur'],
+    order: ['arthur', 'aaron'],
+    color: 0xb8433c,
+  },
   // Dupla Balu + Rubens (pedido do dono, 2026-11-02; os dois amigos dos Abutres): o Balu avança gritando, o Rubens
   // corrige o nome e entra junto batendo (PROPOSTA dos golpes: machadadas do Balu, Salto Fantasma + martelada do Rubens)
   balu_rubens: {
@@ -195,9 +215,9 @@ export const TEAM_LINKS = {
     kind: 'group',
     name: 'TRANSTORNADOS',
     banner: 'O jogo é nosso!',
-    group: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino'],
+    group: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino', 'nando'],
     min: 3,
-    order: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino'],
+    order: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino', 'nando'],
     color: 0xd6a344,
   },
   // MOSTO + TARRAFA (cânone: os melhores amigos). PROPOSTA: o nome

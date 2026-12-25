@@ -1,7 +1,7 @@
 // O KIT DE UM LUTADOR EM FOTOS (dev): cada habilidade, o tiro e a pose de vitória, na câmera do jogo ou de lado, e o que cada uma
 // fez. const K = await import('/src/dev/kitSheet.js'); await K.kit('miguel')
 import { T } from './testkit.js';
-export async function kit(id, { foe = 'arthur', arena = 'sertao_dia', n = 5, every = 8, w = 226, h = 160, dist = 2.2, only = null } = {}) {
+export async function kit(id, { foe = 'arthur', arena = 'sertao_dia', n = 5, every = 8, w = 226, h = 160, dist = 2.2, only = null, longe = 3.8 } = {}) {
   const g = window.__game;
   await g.load([id, foe], arena);
   const box = document.getElementById('spx') || document.body.appendChild(Object.assign(document.createElement('div'), { id: 'spx' }));
@@ -22,7 +22,7 @@ export async function kit(id, { foe = 'arthur', arena = 'sertao_dia', n = 5, eve
       g.step(every); T.set(0, {});
       m.render();
       const cam = m.world.camera, mx = (a.pos.x + b.pos.x) / 2, mz = (a.pos.z + b.pos.z) / 2, dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z, l = Math.hypot(dx, dz) || 1;
-      const back = what === 'victory' ? 0 : 3.8;
+      const back = what === 'victory' ? 0 : longe;
       if (back) { cam.position.set(mx - (dz / l) * back, 1.5, mz + (dx / l) * back); cam.lookAt(mx, 1.05, mz); }
       else { cam.position.set(a.pos.x + Math.sin(a.yaw + 0.3) * 3, 1.4, a.pos.z + Math.cos(a.yaw + 0.3) * 3); cam.lookAt(a.pos.x, 1.05, a.pos.z); }
       cam.fov = 45; cam.updateProjectionMatrix(); cam.updateMatrixWorld();

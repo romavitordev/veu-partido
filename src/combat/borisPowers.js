@@ -164,7 +164,7 @@ export const BORIS_TYPES = {
       world.audio.play('blockHit', { volume: 0.8, pitch: 0.6 });
       tl.add(0.35, () => {
         const hasHelm = f.rig.props && f.rig.props.helmet;
-        if (hasHelm) f.rig.showProp('helmet', true);
+        if (hasHelm) { f.rig.showProp('helmet', true); f.rig.showProp('boina', false); } // a boina sai da cabeça antes do elmo
         const head = () => f.rig.joints.hd.getWorldPosition(new THREE.Vector3());
         world.fx.burst(head(), { count: 26, color: 0xb01020, speed: 2.6, life: 0.5, size: 0.16, gravity: 6 });
         world.fx.flash(head(), { color: 0xd01a1a, size: 1.6, life: 0.15 });
@@ -178,7 +178,7 @@ export const BORIS_TYPES = {
           // tiros e Sangue quase não passam (cânone do elmo)
           rangedTakenMult: a.rangedTakenMult,
           onEnd() {
-            if (hasHelm && !f.findBuff('awakened')?.keepProps?.includes('helmet')) f.rig.showProp('helmet', false);
+            if (hasHelm && !f.findBuff('awakened')?.keepProps?.includes('helmet')) { f.rig.showProp('helmet', false); f.rig.showProp('boina', true); }
             f.armorHits = Math.max(0, (f.armorHits || 0) - a.armor);
             if (f.buffTint && f.buffTint.color === 0x8a1010) f.buffTint = prevTint || null;
           },

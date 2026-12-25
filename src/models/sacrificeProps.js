@@ -34,9 +34,9 @@ function rectGlasses() {
 // CAÍTO: o REVÓLVER .38 na mão direita (a arte de frente) e os óculos finos
 export function addCaitoProps(rig) {
   const { sockets, props } = rig;
-  const gun = magnum();
-  gun.scale.setScalar(0.85); // o .38 é menor que o Magnum da Kemi
-  gun.rotation.x = -1.4;
+  const gun = magnum({ scale: 0.95 }); // o .38 é menor que o Magnum da Kemi
+  gun.position.y = -0.02;
+  gun.rotation.x = -0.1;
   sockets.handR.add(gun);
   props.revolver = gun;
   rig.muzzle = gun.userData.muzzle || rig.muzzle;

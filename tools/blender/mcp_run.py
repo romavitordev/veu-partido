@@ -12,7 +12,7 @@ comparar com as artes oficiais, corrigir o script e rodar de novo. O .glb sai em
 - Recarrega sculpt_lib/calisto_hair (mudanças nas bibliotecas valem sem reiniciar o Blender).
 - Pinta os materiais com a cor `preview` (as texturas são aplicadas pelo jogo; no Blender elas ficam brancas).
 """
-import sys, runpy, importlib, io, contextlib
+import subprocess, sys, runpy, importlib, io, contextlib
 import bpy
 
 D = r'C:/Users/Vitor/veu-partido/tools/blender'
@@ -50,6 +50,9 @@ def run(char):
     for o in bpy.data.objects:  # as peças trocáveis (orelhas do Ódio, rosto sem máscara…) escondidas na conferência
         if o.name.startswith('prop_'):
             o.hide_set(True)
+    # comprime como o build.mjs faz (sem isto o .glb sai 2 a 3 vezes maior)
+    r = subprocess.run(['node', 'tools/optimize-glb.mjs', sys.argv[2]], cwd='C:/Users/Vitor/veu-partido', capture_output=True, text=True, encoding='utf-8', creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+    buf.write('\n' + (('EXPORT comprimido: ' + r.stdout.strip().splitlines()[0]) if r.returncode == 0 else 'error ao comprimir: ' + r.stderr[-300:]))
     out = [l for l in buf.getvalue().splitlines() if 'EXPORT' in l or 'rror' in l]
     print('\n'.join(out[:8]))
 

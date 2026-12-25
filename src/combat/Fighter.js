@@ -1141,6 +1141,7 @@ export class Fighter {
         this._maskRevealed = reveal;
         this.rig.showProp('maskOn', !reveal);
         this.rig.showProp('maskSide', reveal);
+        if (this.rig.props.franja) this.rig.showProp('franja', reveal);
       }
     }
     // translucidez de buffs (névoa) / esquivas especiais
@@ -3058,7 +3059,7 @@ export class Fighter {
   // tiro vai para onde o laser está, não para onde o alvo está; com a mira cheia o laser TRAVA e pisca vermelho por
   // C.lockWarn s antes do disparo automático (aviso para esquivar).
   startChargeShot(base) {
-    const C = base.chargeShot;
+    let C = base.chargeShot;
     if (!this.spendEnergy(base.energyCost || 0)) {
       this.notify('SEM SANIDADE');
       return;
@@ -3069,6 +3070,12 @@ export class Fighter {
     this.setState('ranged');
     this.vel.x = 0;
     this.vel.z = 0;
+    // C.rapido (Aaron, depois da Mudança de Posição): a mira enche num instante
+    const pressa = C.rapido && this.findBuff(C.rapido.buff);
+    if (pressa) { pressa.time = 0; C = { ...C, draw: C.draw * C.rapido.mult, maxAim: C.maxAim * C.rapido.mult }; }
+    // C.lentes (Aaron): sem laser — as lentes da máscara acendem e um ponto vermelho anda no alvo
+    const lens = C.lentes ? this.rig.props.lentes : null;
+    const lensOff = () => { if (lens) { lens.userData.k(0); this.rig.showProp('lentes', !!this.findBuff('awakened')); } };
     this.anim.play('sniper_kneel', { restart: true, duration: C.draw });
     if (base.showProp) this.rig.showProp(base.showProp, true);
     if (base.hideProp) this.rig.showProp(base.hideProp, false);
@@ -3116,9 +3123,14 @@ export class Fighter {
           const blink = lockT >= 0 && Math.floor(lockT * 16) % 2 === 1;
           if (aiming && aimReady && t - lastLine > 0.05 && !blink) {
             lastLine = t;
+            if (lens) {
+              lens.visible = true;
+              lens.userData.k(k);
+              w.fx.flash(aim, { color: 0xff2418, size: 0.14 + k * 0.12, life: 0.07 });
+            }
             const from = self.rig.muzzle ? self.rig.muzzle.getWorldPosition(new THREE.Vector3()) : self.chestPos();
             const to = aim.clone().sub(from).multiplyScalar(1.15).add(from); // passa um pouco do ponto: mostra a linha do tiro
-            w.fx.tracer(from, to, { color: lockT >= 0 ? 0xff1010 : k > 0.6 ? 0xff5030 : 0xff9a60, life: 0.06, width: 0.01 + k * 0.03 });
+            if (!lens) w.fx.tracer(from, to, { color: lockT >= 0 ? 0xff1010 : k > 0.6 ? 0xff5030 : 0xff9a60, life: 0.06, width: 0.01 + k * 0.03 });
           }
           const release = aiming && (!self.input.held.ranged || lockT >= (C.lockWarn ?? 0.35));
           const quick = !aiming && t >= C.draw - 0.01 && !self.input.held.ranged;
@@ -3126,7 +3138,7 @@ export class Fighter {
             fired = true;
             self.fullCharge = false;
             const dmg = Math.round(C.minDamage + (C.maxDamage - C.minDamage) * k);
-            self.fireProjectile({ ...base, damage: dmg, knockback: base.knockback * (0.6 + k * 0.8), impactScale: (base.impactScale || 1) * (0.7 + k * 0.8), hitstun: base.hitstun * (0.7 + k * 0.6), aimAt: aimReady ? aim.clone() : undefined });
+            self.fireProjectile({ ...base, damage: dmg, knockback: base.knockback * (0.6 + k * 0.8), impactScale: (base.impactScale || 1) * (0.7 + k * 0.8), hitstun: base.hitstun * (0.7 + k * 0.6), ...(C.quebra && k >= 0.99 ? { guardCrush: C.quebra } : null), aimAt: aimReady ? aim.clone() : undefined });
             self.anim.play('sniper_fire', { restart: true, duration: C.recovery + 0.1 });
             if (k >= 0.99) self.notify('TIRO CARREGADO!', true);
             t = 0;
@@ -3134,12 +3146,12 @@ export class Fighter {
           return false;
         }
         if (t >= C.recovery) {
-          self.hideRangedProps();
+          self.hideRangedProps(); lensOff();
           return true;
         }
         return false;
       },
-      cancel() { self.hideRangedProps(); self.fullCharge = false; },
+      cancel() { self.hideRangedProps(); lensOff(); self.fullCharge = false; },
     };
   }
 
@@ -3193,6 +3205,7 @@ export class Fighter {
       dir.normalize();
     }
     this.world.projectiles.spawn(this, r, origin, dir);
+    this.anim.recoil = 1; // o coice (anim/aim.js; só aparece com uma arma de fogo na mão)
     if (r.afterFire) r.afterFire(this, r, origin, dir);
     this.world.audio.play(r.sound);
     // Trinitá: um clone (só um, para não somar 4 vezes) repete o principal com metade do dano

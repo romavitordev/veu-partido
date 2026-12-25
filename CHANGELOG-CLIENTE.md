@@ -2,6 +2,17 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.23.0 — Ninguém Viu de Onde
+
+- **AARON:** Lutador novo da Ordem: o atirador de elite que ensinou o Arthur Cervero e nunca diz uma palavra. O rifle silenciado mira pelas lentes da máscara e, com a mira cheia, quebra a defesa. Ele sobe no gancho para atirar de cima, estica um cabo que derruba quem passa e some numa fumaça onde só ele enxerga.
+- **NANDO SALLES:** O sacrifício dos Transtornados, do Orgulho, Desprezo e Arrogância. Ele desafia você a acertá-lo e cobra em sanidade se não conseguir, aposta a própria vida e atira pelas costas com a pistola de arame dourado.
+- **PERSONAGENS REFEITOS:** Dez modelos antigos refeitos pelas artes oficiais: Kaiser, Erin (e a forma Em Nome do Caos), Joui, Arnaldo, Damir, Boris, Balu, Cristopher, Fernando e Luciano.
+- **ESPECIAL DO ARTHUR CERVERO:** A cena e o rifle foram refeitos. Ele tira a arma da capa do violão, a sombra do abutre passa pelo alvo e o tiro sai de longe, deitado rente ao chão.
+- **ESPECIAIS EM EQUIPE:** Dois novos com o Aaron: os Aniquiladores, com o Senhor Veríssimo e o Arnaldo, e Dois Tiros, Um Som, com o Arthur. O Nando entra no especial dos Transtornados.
+- **ARMAS DE FOGO:** Em todos os personagens que atiram, o cano agora aponta para o alvo e a arma dá coice. O revólver do Arthur de O Segredo na Floresta foi refeito, e a Glock e a Desert Eagle também.
+- **ARANHAS NO CORPO:** Na Floresta das Aranhas, um botão grande na tela agora mostra como arrancar a aranha: L no teclado, B ou ○ no controle, ○ no toque ou o clique esquerdo. A esquiva também serve.
+- **JOGO MAIS LEVE:** Os modelos e cenários foram comprimidos: 66 MB a menos que na versão anterior.
+
 ## v7.22.0 — Não Corra
 
 - **A FLORESTA DAS ARANHAS:** Fase nova no Outro Lado: a parte 1 de O Segredo na Floresta, antes de Santo Berço. A mata de Carpazinha à noite, uma lanterna e o Thiago desaparecido. A luz afasta as aranhas pequenas, e todo barulho chama mais.

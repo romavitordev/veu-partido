@@ -40,7 +40,7 @@ export function run(id, { foe = 'arthur', dist = 3, mode = 'hit', arena, onFrame
   while ((a.state === 'specialStart' || a.state === 'special') && frames < 900) {
     if (mode === 'dodge' && a.state === 'special' && !cine) { b.invuln = 0.2; b.lastEvadeAt = m.world.inputTime; }
     if (mode === 'attack' && a.state === 'special' && !cine && frames % 12 === 0) T.set(1, { physical: true }); else T.set(1, mode === 'block' ? { block: true } : {});
-    if (mode === 'interrupt' && a.state === 'special' && cine === 0 && frames > 70) a.cancelAction();
+    if (mode === 'interrupt' && a.state === 'special' && cine === 0 && frames > 70) { a.cancelAction(); a.stun(0.5, 'stagger'); } // no jogo o cancelamento vem sempre com o atordoamento
     window.__game.step(1);
     frames++;
     if (m.world.cinematic) cine++;

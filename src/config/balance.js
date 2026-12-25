@@ -119,6 +119,8 @@ export const BALANCE = {
   arthur_osnf: { dealt: 1.14, taken: 0.91 }, // novo (v7.17): 23% sem ajuste → 38% (52 lutas cada)
   joui_osnf: { dealt: 1.12, taken: 0.92 }, // novo (v7.17): 24% sem ajuste → 52% (52 lutas)
   cesar_osnf: { dealt: 1.09, taken: 0.94 }, // novo (v7.17): 29% sem ajuste → 50% (52 lutas cada)
+  aaron: { dealt: 0.96, taken: 1.03 }, // novo (2026-12-25): 36 vitórias em 72 lutas contra 12 adversários
+  nando: { dealt: 1.22, taken: 0.84 }, // novo (2026-12-25): 12% (16) com 1.0/1.0; 50% assim (36)
   giovanni: { dealt: 1.04, taken: 0.98 }, // novo (v7.22): 75% (12 lutas) com 1.1/0.92; 41% assim (32)
   cleo: { dealt: 1.18, taken: 0.86 }, // novo (v7.22): 27% (15) com 1.1/0.92; 44% assim (32)
   tarrafa: { dealt: 1.23, taken: 0.83 }, // novo (v7.22): 12% (16) com 1.1/0.92; 45% assim (31)

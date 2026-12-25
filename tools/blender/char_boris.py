@@ -1,142 +1,142 @@
 """
-BORIS LUKIC — Escriptas (os Marcados do Kian, Calamidade) — public/models/boris.glb.
-Referência: wiki "Boris Lukic" (arte promocional de Calamidade e as cenas da campanha). Grande e largo (~1,90 m), 41 anos;
-a BOINA (flat cap) marrom, a BARBA CURTA CINZENTA (no rosto: face_boris), o rosto sereno; a GOLA ALTA PRETA (turtleneck);
-o SOBRETUDO LONGO cinza-esverdeado, aberto, até o joelho, com a gola larga e o BROCHE DOS LUKIC (o círculo dourado) no
-peito; a CALÇA MARROM; as botas escuras; as mãos tatuadas (a escrita sérvia: material das mãos mais escuro nas costas).
-A gadanha, a Foice Amaldiçoada e o Elmo Sangrento ficam em código (src/models/props.js → addBorisProps).
-TÉCNICA (a do Rubens e da Beatrice): corpo pelo Builder; sobretudo como CASCA (shell_grid); boina, calça, botas e mangas
-por ESCULTURA de metaballs com relevo.
-  node tools/blender/build.mjs boris   → public/models/boris.glb (+ tools/blender/fonte/boris.blend)
+BORIS LUKIC — Escriptas (os Marcados do Kian, Calamidade) — public/models/boris.glb (~1,90 m, largo)
+Refeito em 2026-12-25 com o Corpo (corpo_lib), pelas artes da wiki "Boris Lukic": a "Miniatura Boris Lukic em Calamidade" e o
+"Banner de Boris em Calamidade":
+  · a BOINA marrom estufada, de gomos, com a pala curta; o cabelo grisalho curto aparecendo dos lados e na nuca;
+  · a gola alta PRETA, amassada, com a barriga;
+  · o sobretudo CINZA-ESVERDEADO aberto até o joelho: gola larga, o broche dos Lukic e os dois riscos na lapela esquerda; a
+    manga esquerda enrolada no antebraço, com a ESCRITA sérvia tatuada do antebraço às costas da mão;
+  · calça cáqui-marrom e sapatos pretos.
+A gadanha, a Foice Amaldiçoada e o Elmo Sangrento são de código (models/props.js → addBorisProps); a boina é prop_boina para
+o Elmo não ficar com ela por dentro.
 """
-import sys, os, math, random
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from lib import *
-from sculpt_lib import Sculpt, ridge, n3, rod, outward, ring_pts, shell_grid, relief
-from mathutils import Vector
+from corpo_lib import *
+from lukic_common import broche, escrita
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'boris.glb'
 random.seed(41)
+PELE, MALHA, CASACO, CASACO_L, CASACO_D, FORRO, CAL, PRETO, BOINA, BOINA_D, CINZA = '#d3a68c', '#1f1f23', '#5e645d', '#7d847a', '#3c413b', '#262a27', '#5f4a30', '#18181a', '#6a533a', '#3c2d20', '#b9b7b0'
+C = Corpo('boris', (1.05, 1.12, 1.055), PELE, MALHA,
+          [(-0.05, 0.176, 0.142), (0.03, 0.175, 0.145), (0.13, 0.176, 0.148), (0.28, 0.186, 0.146), (0.4, 0.2, 0.146), (0.48, 0.197, 0.137), (0.555, 0.148, 0.11), (0.6, 0.096, 0.09), (0.62, 0.086, 0.082)],
+          arm_r=(0.064, 0.055, 0.045), leg_r=(0.09, 0.072, 0.056), head_r=(0.135, 0.147, 0.158), peito=0.006, barriga=0.02, dobra=1.7, neck_r=0.066,
+          mats=lambda: {'escrita': material('escrita_boris', '#ffffff', 0.8)})
+b, sk, H, hz, hc, m, P = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m, C.P
+arma = lambda side: (lambda p, k='arm' + side: auto_weights(sk, p, k))
+C.amassa(C.shirt, MALHA, amp=0.0095, per=0.066, puxa=0.6, fase=2.1)
+C.vinco = 1.0
+T0 = arvores(C.shirt)
 
-b = Builder(width=1.04, bulk=1.14, height=1.055)  # ~1,90 m, largo
-sk = b.sk
-H = sk.h
-hz = sk['hips'].z
+# ================================================================ a GOLA ALTA preta dobrada
+gl, NG = [], 72
+for z, r in ((0.57, 0.108), (0.6, 0.1), (0.635, 0.096), (0.67, 0.09), (0.7, 0.087), (0.708, 0.092), (0.7, 0.1), (0.665, 0.103), (0.63, 0.104), (0.618, 0.097)):
+    gl.append([P(math.sin(a) * r, -math.cos(a) * r + 0.004, z - 0.018 * max(0, math.cos(a)) + 0.004 * math.sin(a * 3 + z * 30)) for a in [math.pi + q / NG * TAU for q in range(NG + 1)]])
+C.vc('golaAlta', shell_grid(gl, 0.005 * H), MALHA, 'pano', lambda p: {'neck': 0.7, 'chest': 0.3}, forte=1.5)
 
-M = {
-    'skin': material('skin_boris', '#e0b89c', 0.8),
-    'face': material('face_boris', '#ffffff', 0.8),
-    'torso': material('turtleneck_boris', '#18181c', 0.9),
-    'arm': material('coat_boris', '#6c7068', 0.85),  # o braço base fica por dentro da manga
-    'hand': material('hand_boris', '#c89a80', 0.8),  # as mãos tatuadas (mais escuras)
-    'legs': material('pants_boris', '#4a3824', 0.9),
-    'feet': material('boot_boris', '#1e1814', 0.55),
-}
-coat = material('coat_boris', '#6c7068', 0.85)  # polimento 2026-11-13: o cinza do banner de Calamidade, verde só de leve
-coat_dk = material('coat_boris_dk', '#4a4e48', 0.85)
-cap = material('cap_boris', '#6a4a30', 0.9)
-cap_dk = material('cap_boris_dk', '#4a3220', 0.9)
-gold = material('brooch_boris', '#d8b040', 0.3, metal=0.9)
-beltm = material('belt_boris', '#1a1412', 0.6)
-sole = material('sole_boris', '#0c0a0a', 0.8)
-beardm = material('beard_boris', '#8a8680', 0.9)
-
-PREVIEW = {'face_boris': '#e0b89c'}
-for m in bpy.data.materials:
-    for k, c in PREVIEW.items():
-        if m.name.endswith(k):
-            m['preview'] = c
-
-hc = b.body(M, [(-0.11, 0.17), (0.0, 0.172), (0.17, 0.168), (0.32, 0.212), (0.45, 0.24), (0.55, 0.238), (0.61, 0.146), (0.66, 0.08)],
-            arm_r=(0.064, 0.056, 0.048), leg_r=(0.096, 0.076, 0.056), head_r=(0.138, 0.15, 0.162), neck_r=0.082)
+# ================================================================ CALÇA cáqui, SAPATOS pretos; a barra da malha por cima
+C.calca(CAL, r=(0.098, 0.094, 0.084, 0.074), quadril=(0.184, 0.15, 0.116), barra=0.9, embola=1.3, dobras=1.3)
+C.calcado(PRETO, '#0d0d0f', cano=0.014, r_cano=0.056, biqueira='#212124', boca='#29292d', larg=1.02, alto_sola=0.022)
+TQ = arvores(C.quadril, C.shirt, *C.calcas.values())
 
 
-def part(name):
-    return next(o for o in b.parts if o.name == name)
+def cai_(a, z, off):
+    rr = max((C.sup(TQ, a, zz, 0.0) - P(0, 0, zz)).length for zz in (0.08, 0.04, 0.0, -0.02))
+    return P(0, 0, z) + D(a) * (rr + (off + 0.006 * math.sin(a * 6 + 2) * smoothstep(0.05, -0.08, z)) * H)
 
 
-# ================================================================ a GOLA ALTA preta (turtleneck) dobrada no pescoço
-b.add('turtleneck', tube([(0, 0, 1.56 * H, 0.098 * H, 0.09 * H), (0, 0, 1.62 * H, 0.094 * H, 0.088 * H), (0, 0, 1.7 * H, 0.09 * H, 0.084 * H)], 16), M['torso'], region='neck', subdiv=1)
+AA = [math.pi + i / 80 * TAU for i in range(81)]
+C.vc('barraC', shell_grid([[cai_(a, z + 0.006 * math.sin(a * 3 + 1), o_) for a in AA] for z, o_ in ((0.12, -0.004), (0.08, 0.004), (0.03, 0.008), (-0.03, 0.01), (-0.078, 0.009), (-0.084, 0.0))], 0.006 * H), '#1b1b1f', 'pano', C.WT, forte=1.3)
+C.vc('barraCf', rod([cai_(a, -0.058 + 0.006 * math.sin(a * 3 + 1), 0.0115) for a in AA], 0.003 * H, 5, caps=False), '#34343a', 'pano', C.WT)
 
-# ================================================================ SOBRETUDO LONGO cinza-esverdeado, aberto até o joelho
-CT = [(0.0, 0.196, 0.15, 0.42), (0.12, 0.196, 0.152, 0.44), (0.24, 0.205, 0.158, 0.46), (0.36, 0.232, 0.17, 0.48),
-      (0.46, 0.244, 0.176, 0.52), (0.54, 0.212, 0.16, 0.6), (0.6, 0.14, 0.116, 0.78)]
-SKT = [(0.02, 0.198, 0.152, 0.42), (-0.1, 0.204, 0.156, 0.42), (-0.22, 0.212, 0.162, 0.42), (-0.36, 0.222, 0.17, 0.42)]
-for name, prof, reg in (('coat', CT, 'torso'), ('coatSkirt', SKT, 'skirt')):
-    rows = [ring_pts(hz + dz * H, rx * H, ry * H, gap, TAU - gap, 34) for dz, rx, ry, gap in prof]
-    ct = b.add(name, shell_grid(rows, 0.008), coat, region=reg, subdiv=1)
-    relief(ct, lambda p: 0.003 * H * (ridge(math.atan2(p.x, -p.y) * 7 + n3(p, 7) * 2, 2) - 0.4) * (1.4 if p.z < hz else 0.5))
-    for s in (1, -1):  # as bordas da abertura
-        pts = []
-        for dz, rx, ry, gap in prof:
-            a = gap if s > 0 else TAU - gap
-            pts.append(Vector((math.sin(a) * (rx + 0.003) * H, -math.cos(a) * (ry + 0.003) * H, hz + dz * H)))
-        b.add(f'{name}Edge{s}', rod(pts, 0.011 * H, 6, flat=(outward((0, 0)), 0.4)), coat_dk, region=reg, subdiv=0)
-for s in (1, -1):  # as LAPELAS largas
-    lap = [Vector((s * 0.07 * H, -0.165 * H, hz + 0.3 * H)), Vector((s * 0.12 * H, -0.168 * H, hz + 0.45 * H)), Vector((s * 0.11 * H, -0.12 * H, hz + 0.58 * H))]
-    b.add(f'lapel{s}', rod(lap, 0.03 * H, 6, flat=(outward((0, 0)), 0.25)), coat_dk, region='chest', subdiv=0)
-hem = [(math.sin(a) * 0.225 * H, -math.cos(a) * 0.173 * H, hz - 0.36 * H) for a in [0.42 + (TAU - 0.84) * i / 34 for i in range(35)]]
-b.add('coatHem', rod(hem, 0.012 * H, 6, flat=(outward((0, 0)), 0.35)), coat_dk, region='skirt', subdiv=0)
-# a gola larga do sobretudo, deitada nos ombros
-gola = [ring_pts(1.56 * H + k * 0.03 * H, (0.15 - k * 0.012) * H, (0.13 - k * 0.012) * H, 0.9, TAU - 0.9, 22) for k in range(3)]
-b.add('coatCollar', shell_grid(gola, 0.009), coat_dk, region='neck', subdiv=1)
-# o BROCHE DOS LUKIC no peito esquerdo (x > 0): o círculo dourado com a barra
-br = Vector((0.1 * H, -0.19 * H, hz + 0.47 * H))
-b.add('brooch', rod([(br.x + math.sin(a) * 0.02 * H, br.y, br.z + math.cos(a) * 0.02 * H) for a in [i / 16 * TAU for i in range(17)]], 0.004 * H, 5, caps=False), gold, region='chest', subdiv=0)
-b.add('broochBar', rod([(br.x, br.y - 0.002, br.z - 0.026 * H), (br.x, br.y - 0.002, br.z + 0.026 * H)], 0.0035 * H, 4), gold, region='chest', subdiv=0)
-# as MANGAS do sobretudo até o pulso
+# ================================================================ SOBRETUDO cinza-esverdeado
+C.coat(0.5, 0.36, [(-0.5, 0.8), (-0.2, 0.72), (0.0, 0.68), (0.2, 0.64), (0.38, 0.62), (0.5, 0.7), (0.6, 0.92)], m['pano'], m['pano'], lap=0.62, thick=0.014, mangas=False, solto=0.018, folds=1.7)
+o = C.part('coat')
+C.amassa(o, None, amp=0.0062, per=0.085, puxa=0.7, fase=3.1, zona=lambda x, z, a: smoothstep(-0.02, 0.1, z) * (0.35 + 0.65 * smoothstep(0.6, 1.4, abs(a))) + 0.3 * smoothstep(-0.02, -0.1, z), cuts=1)
+C.pinta(o, CASACO, 1.7, 0.09, barra=(-0.2, -0.5, '#4d524b'))
+f0 = lin(FORRO)
+for v, c in zip(o.data.vertices, o.data.color_attributes['Col'].data):
+    if v.normal.x * v.co.x + v.normal.y * v.co.y < 0:
+        c.color = list(f0) + [1]
+for n in ('coatEdge1', 'coatEdge-1', 'coatHem'):
+    C.pinta(C.part(n), CASACO_D, 0.6)
+TC = arvores(o)
+C.lapel(0.585, 0.14, 0.8, m['pano'], m['pano'])
+C.gola('golaC', '#6a7068', CASACO_L, [(0.6, 0.126, 0.118, 0.03), (0.655, 0.11, 0.11, 0.02), (0.676, 0.118, 0.12, 0.02), (0.655, 0.158, 0.154, 0.035), (0.59, 0.204, 0.186, 0.07)], a0=0.86, thick=0.011)
+for q in (1, -1):
+    C.pinta(C.part(f'lapel{q}'), '#6a7068', 1.0)
+    C.pinta(C.part(f'lapelEdge{q}'), CASACO_L, 0.4)
+TL = arvores(o, C.part('lapel1'), C.part('lapel-1'), C.part('golaC'))
+broche(C, 'broche', TL, 0.92, 0.515, 0.026, off=0.012)
+for i in range(2):
+    C.vc(f'risco{i}', rod([C.sup(TL, 0.86 + 0.04 * i + 0.17 * k / 4, 0.4 - 0.022 * i + 0.014 * k / 4, 0.006) for k in range(5)], 0.0045 * H, 5), '#8fa05c', 'pano', C.WC)
+C.vc('bolsoP', shell_grid([[C.sup(TC, 1.1 + 0.36 * u / 5, 0.33 - 0.013 * v + 0.004 * u / 5, 0.006) for u in range(6)] for v in range(3)], 0.006 * H), CASACO_D, 'pano', C.WC)
+for q in (1, -1):
+    g = [[C.sup(TC, q * (1.22 + 0.55 * (u / 6 - 0.5)), 0.05 - 0.05 * j / 3 - 0.004 * abs(u - 3) / 3, 0.006 + 0.004 * math.sin(math.pi * j / 3)) for u in range(7)] for j in range(4)]
+    C.vc(f'aba{q}', shell_grid(g if q > 0 else [r[::-1] for r in g], 0.007 * H), '#6a7068', 'pano', C.WC)
+    C.vc(f'abaf{q}', rod(g[-1], 0.0032 * H, 5), CASACO_L, 'pano', C.WC)
+C.vc('botoes', merge(*[ellipsoid(tuple(C.sup(TC, C.gap(z) + 0.1, z, 0.004)), (0.0115 * H, 0.006 * H, 0.0115 * H), 12, 6) for z in (0.12, 0.02, -0.09)]), '#1f221f', 'metal', C.WC)
+C.vc('costas', rod([C.sup(TC, math.pi, 0.55 - 0.66 * i / 20, 0.003) for i in range(21)], 0.0034 * H, 5), CASACO_D, 'pano', C.WC)
+C.vc('fenda', rod([r[28] + D(math.pi) * 0.012 * H for r, z in zip(C.grid, C.gridz) if z < -0.12], 0.006 * H, 6), CASACO_D, 'pano', C.WS)
 for side in ('L', 'R'):
-    s_, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
-    end = e.lerp(h, 0.82)
-    S = Sculpt()
-    S.chain([s_ + Vector((0, 0, 0.02 * H)), s_.lerp(e, 0.5), e, end], [0.044 * H, 0.04 * H, 0.04 * H, 0.037 * H], step=0.4)
-    S.ell(s_ + Vector((0, 0, 0.016 * H)), (0.045 * H, 0.045 * H, 0.038 * H))
-    ax = (e - s_).normalized()
-    fold = lambda p, a=s_, ax=ax: 0.0032 * H * (ridge((p - a).dot(ax) / H * 60 + n3(p, 12) * 2, 2) - 0.4)
-    b.add('sleeve' + side, S.mesh(res=0.008, smooth=3, disp=fold, target=1100), coat, region='arm' + side, subdiv=0)
-    b.add('sleeveCuff' + side, tube(limb_rings(end + (h - e).normalized() * 0.014 * H, end - (h - e).normalized() * 0.01 * H, 0.04 * H, 0.04 * H, n=1), 14), coat_dk, region='e' + side, subdiv=0)
+    e, h = sk['e' + side], sk['hand' + side]
+    fim = 0.63 if side == 'L' else 0.9
+    C.manga(side, CASACO, ate=fim, r=(0.079, 0.08, 0.075, 0.068), dobras=2.0, target=2600, ombro=0.026, junta=0.04)
+    at = lambda t: e.lerp(h, t * 2 - 1)
+    ring = lambda t, r, f=0.0: [at(t) + D(q / 26 * TAU) * r * H + UP * 0.008 * H * math.sin(q / 26 * TAU * 2 + f) for q in range(27)]
+    voltas = ((fim - 0.05, 0.075), (fim + 0.01, 0.0765), (fim + 0.065, 0.073)) if side == 'L' else ((fim - 0.03, 0.0675),)
+    for i, (t, r) in enumerate(voltas):  # as voltas da manga enrolada
+        w = 0.055 if side == 'L' else 0.1
+        C.vc(f'dobraM{side}{i}', shell_grid([ring(t - w / 2, r - 0.009, i), ring(t - w / 2 + 0.008, r, i), ring(t + w / 2 - 0.012, r + 0.001, i), ring(t + w / 2, r - 0.004, i), ring(t + w / 2 + 0.003, r - 0.014, i)], 0.008 * H), '#6a7068' if i % 2 == 0 else '#565c55', 'pano', arma(side), forte=1.2)
+        C.vc(f'dobraMf{side}{i}', rod(ring(t + w / 2 - 0.006, r + 0.001, i), 0.0036 * H, 5, caps=False), CASACO_L, 'pano', arma(side))
+escrita(C, 'escritaA', 'L', 0.68, 0.99, m['escrita'])
+escrita(C, 'escritaM', 'L', -0.012, 0.07, m['escrita'], a0=math.pi / 2 - 1.5, a1=math.pi / 2 + 1.5, mao=True)
 
-# ================================================================ CALÇA MARROM e BOTAS escuras
-for side in ('L', 'R'):
-    l, k, f = sk['l' + side], sk['k' + side], sk['foot' + side]
-    P = Sculpt()
-    P.chain([l + Vector((0, 0, 0.07 * H)), l.lerp(k, 0.5), k + Vector((0, -0.003 * H, 0)), k.lerp(f, 0.6)],
-            [0.086 * H, 0.074 * H, 0.064 * H, 0.058 * H], step=0.45)
-    c2 = (l.x, l.y)
-    fold = lambda p, c=c2, kz=k.z: 0.0028 * H * (ridge(math.atan2(p.x - c[0], p.y - c[1]) * 4 + p.z / H * 30 + n3(p, 16), 2) - 0.35) * (1.6 if abs(p.z - kz) < 0.06 * H else 1)
-    b.add('pants' + side, P.mesh(res=0.009, smooth=3, disp=fold, target=1300), M['legs'], region='leg' + side, subdiv=0)
-    B = Sculpt()
-    B.chain([k.lerp(f, 0.58), k.lerp(f, 0.82), f + Vector((0, 0.005 * H, 0.06 * H))], [0.062 * H, 0.058 * H, 0.056 * H], step=0.4)
-    B.ell(f + Vector((0, -0.05 * H, 0.032 * H)), (0.06 * H, 0.12 * H, 0.048 * H))
-    B.ell(f + Vector((0, -0.13 * H, 0.026 * H)), (0.054 * H, 0.054 * H, 0.038 * H))
-    B.ell(f + Vector((0, 0.035 * H, 0.04 * H)), (0.056 * H, 0.054 * H, 0.054 * H))
-    b.add('boot' + side, B.mesh(res=0.007, smooth=3, disp=lambda p: 0.0016 * H * (ridge(p.z / H * 40 + n3(p, 10), 2) - 0.4), target=1000), M['feet'], region='k' + side, subdiv=0)
-    b.add('bootSole' + side, sole_part((f.x, f.y - 0.048 * H, f.z - 0.014 * H), (0.112 * H, 0.26 * H, 0.034 * H), bevel=0.006), sole, region='k' + side, subdiv=0)
-Hp = Sculpt()
-Hp.ell(Vector((0, 0.0, hz - 0.02 * H)), (0.178 * H, 0.13 * H, 0.1 * H))
-Hp.ell(Vector((0, 0.012 * H, hz - 0.055 * H)), (0.16 * H, 0.11 * H, 0.075 * H))
-b.add('pantsHip', Hp.mesh(res=0.011, smooth=3, disp=lambda p: 0.0015 * H * n3(p, 14), target=800), M['legs'], region='body', weight_fn=lambda p: body_weights(sk, p), subdiv=0)
-belt_ring = [(math.sin(a) * 0.18 * H, -math.cos(a) * 0.132 * H, hz + 0.06 * H) for a in [i / 28 * TAU for i in range(29)]]
-b.add('belt', rod(belt_ring, 0.018 * H, 6, caps=False, flat=(outward((0, 0)), 0.3)), beltm, region='torso', subdiv=0)
+# ================================================================ CABELO grisalho curto embaixo da boina
+C.hair_tools((180, 60))
+low = lambda a: lk(abs(a), [(0, 40), (40, 34), (58, 14), (70, 2), (92, 0), (108, -14), (128, -26), (180, -34)])
+C.calota(low, '#8f8d88', 0.004)
+F = []
+for c_ in range(5):  # fios curtos penteados para trás e para baixo, em camadas
+    n = 46
+    for k in range(n):
+        a = 58 + 244 * (k + random.uniform(-0.4, 0.4)) / (n - 1)
+        a = a if a <= 180 else a - 360
+        e_ = low(a) + 34 - c_ * 7.5 + random.uniform(-3, 3)
+        s_ = random.uniform(5, 13) * (1 if a > 0 else -1) * smoothstep(180, 120, abs(a))
+        F.append(C.lock([C.on(a, e_, 0.005), C.on(a + s_ * 0.45, e_ - 9, 0.0135 - 0.0012 * c_), C.on(a + s_, max(e_ - 20, low(a + s_) - 3), 0.004)], 0.0086 * random.uniform(0.8, 1.2), 5, 0.5, r0=0.5, m=7, tip=0.03))
+random.shuffle(F)
+for i, t_ in enumerate((CINZA, '#94918a', '#cdcbc4')):
+    C.cabelo(F[i::3], t_, nome=f'cabelo{i}', raiz='#6d6b67')
 
-# ================================================================ a BARBA curta cinzenta (volume rente no queixo e nas bochechas)
-HC = Vector((hc.x, hc.y, hc.z))
-Vh = lambda x, y, z: HC + Vector((x * H, y * H, z * H))
-# a barba curta cinzenta é pintada no rosto (face_boris): o volume em metaballs ficava como um colar
-
-# ================================================================ a BOINA (flat cap) marrom: a copa achatada caindo para a frente e a aba curta
-Cp = Sculpt()
-Cp.ell(Vh(0, 0.0, 0.1), (0.158 * H, 0.17 * H, 0.08 * H))
-Cp.ell(Vh(0, -0.05, 0.11), (0.152 * H, 0.15 * H, 0.06 * H))
-Cp.ell(Vh(0, 0.0, 0.0), (0.135 * H, 0.15 * H, 0.1 * H), neg=True)
-b.add('cap', Cp.mesh(res=0.006, smooth=3, disp=lambda p: 0.0015 * H * (ridge(p.x / H * 50 + n3(p, 20), 2) - 0.4), target=1500), cap, region='head', subdiv=0)
-brim = []
-for k in range(3):
-    brim.append(ring_pts(hc.z + 0.07 * H - k * 0.006 * H, (0.15 + k * 0.008) * H, (0.16 + k * 0.03) * H, -1.0, 1.0, 14))
-b.add('capBrim', shell_grid(brim, 0.006), cap_dk, region='head', subdiv=1)
-
-b.export(OUT)
-
-src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonte')
-os.makedirs(src, exist_ok=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, 'boris.blend'), check_existing=False)
+# ================================================================ a BOINA de gomos, estufada, com a pala
+R_ = Matrix.Rotation(math.radians(-5), 3, 'X')
+cap = lambda x, y, z: hc + R_ @ Vector((x * H, y * H, z * H)) + UP * 0.05 * H
+NB = 96
+AB = [q / NB * TAU for q in range(NB + 1)]
+rows = []
+for r, z, dy in ((0.0, -0.004, 0.0), (0.06, -0.002, 0.0), (0.24, 0.014, 0.0), (0.4, 0.042, 0.002), (0.45, 0.075, 0.004), (0.36, 0.108, 0.008), (0.16, 0.136, 0.01), (-0.16, 0.155, 0.01), (-0.5, 0.166, 0.008), (-0.8, 0.17, 0.006), (-0.985, 0.171, 0.004)):
+    row = []
+    for a in AB:
+        k = 1 + r * (0.8 + 0.25 * max(0, -math.cos(a)) + 0.12 * math.sin(a) ** 2)
+        gomo = 0.006 * (abs(math.sin(a * 4)) ** 0.5 - 0.6) * smoothstep(0.02, 0.07, z)
+        cai = 0.03 * max(0, math.cos(a)) * smoothstep(0.05, 0.17, z) * max(0, k) if r > -0.9 else 0  # a frente deita na pala
+        k *= 1 + gomo * 4
+        row.append(cap(math.sin(a) * 0.138 * k, -math.cos(a) * 0.151 * k + dy, z - cai + 0.004 * n3((math.sin(a) * 2, math.cos(a) * 2, z * 9), 1.0)))
+    rows.append(row)
+BO = lambda p: lin(BOINA_D).lerp(lin(BOINA), smoothstep(0.05 * H, 0.17 * H, (p - hc).z))
+ps = [shell_grid(rows, 0.006 * H)]
+tg = lambda n, part, cor, mat='pano', **k: C.vc(n, part, cor, mat, region='head', **k)
+partes = [('prop_boina', ps[0], BO)]
+pala = []
+for t in (0.0, 0.3, 0.65, 1.0):
+    pala.append([cap(math.sin(a) * (0.143 + 0.02 * t), -math.cos(a) * (0.153 + 0.075 * t * max(0.0, math.cos(a * 1.05)) ** 0.7), 0.004 - 0.03 * t * max(0, math.cos(a))) for a in [-1.35 + 2.7 * i / 30 for i in range(31)]])
+costura = [rod([rows[i][q] + (rows[i][q] - hc).normalized() * 0.004 * H for i in range(3, 11)], 0.0026 * H, 4) for q in range(0, NB, NB // 8)]
+faixa = [[cap(math.sin(a) * 0.1435, -math.cos(a) * 0.1565, z) for a in AB] for z in (-0.012, 0.012)]
+o = tg('prop_boina', merge(ps[0], shell_grid(faixa, 0.006 * H), shell_grid(pala, 0.008 * H), rod(pala[-1], 0.0052 * H, 6), *costura, ellipsoid(tuple(cap(0, 0.004, 0.175)), (0.014 * H, 0.014 * H, 0.006 * H), 10, 5)), BO, forte=1.0, var=0.08)
+cor0 = [tuple(c.color) for c in o.data.color_attributes['Col'].data]
+n0 = len(ps[0][0]) + len(shell_grid(faixa, 0.006 * H)[0])
+for i, c in enumerate(o.data.color_attributes['Col'].data):  # a pala e as costuras, mais escuras
+    if n0 <= i < n0 + len(shell_grid(pala, 0.008 * H)[0]) + 400 or i < n0 and i >= len(ps[0][0]):
+        c.color = tuple(q * 0.62 for q in cor0[i][:3]) + (1,)
+C.fim(OUT, {'shirt': 7000, 'coat': 9000, 'prop_boina': 5200, 'golaAlta': 2600})

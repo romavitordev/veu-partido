@@ -25,7 +25,7 @@ const STYLE_OF = {
   xande: 'caotico', guizo: 'caotico', guizo_et: 'caotico', guizo_bombado: 'caotico', guizo_velho: 'caotico', arnaldo: 'caotico', anfitriao: 'caotico', erin_caos: 'caotico', juan_odio: 'caotico',
   // os que estavam no padrão (2026-11-01): agentes de arma controlados, quem luta de faca no ritmo da esgrima, as criaturas
   // e o Diabo pesados ou caóticos, os conjuradores elegantes
-  kenan_thomas: 'militar', mariana: 'militar', kenan_velho: 'militar', miguel: 'pesado', giovanni: 'elegante', cleo: 'militar', tarrafa: 'caotico', thiago_iniciacao: 'esgrima', carente: 'caotico', erin: 'militar', kemi: 'militar', amalia: 'militar',
+  kenan_thomas: 'militar', mariana: 'militar', kenan_velho: 'militar', miguel: 'pesado', giovanni: 'elegante', nando: 'caotico', aaron: 'militar', cleo: 'militar', tarrafa: 'caotico', thiago_iniciacao: 'esgrima', carente: 'caotico', erin: 'militar', kemi: 'militar', amalia: 'militar',
   // ORDO CALAMITAS (v5.32.0): os soldados e o general militares, os brutos pesados, os duelistas na esgrima, o imperador
   // e o líder elegantes
   faustus: 'militar', cornelius: 'militar', cascadia: 'militar', marius: 'pesado', veritus_rancor: 'pesado',

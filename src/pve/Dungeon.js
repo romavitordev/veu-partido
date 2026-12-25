@@ -3192,7 +3192,8 @@ export class Dungeon {
       if (!interactionHeld) V.interactLatch = false;
       else { held.block = false; pr.block = false; pr.physical = false; pr.interact = false; }
     }
-    const able = !V.passing && !V.busy && !this.transit && !this.choosing && !this.bossIntro && ['explore', 'fight', 'bossDown'].includes(this.phase) && !['ko', 'intro', 'hitstun', 'stun', 'grabbed', 'downed'].includes(p.state);
+    const able = !V.passing && !V.busy && !this.transit && !this.choosing && !this.bossIntro && ['explore', 'fight', 'bossDown'].includes(this.phase) && !['ko', 'intro', 'hitstun', 'stun', 'grabbed', 'downed'].includes(p.state)
+      && !this.floresta?.presas(p).length; // com aranha no corpo o B é para arrancar, não para abrir
     const calm = able && !fighting;
     let best = null;
     let bd = Infinity;
@@ -3514,7 +3515,7 @@ export class Dungeon {
       try { this.vila?.hortas.input(V, !this.dialogue && !this.choosing && ['idle', 'block', 'dashing'].includes(q.state) && !this.vila.departing); } catch (e) { console.error('Hortas', e); }
       if (V.busy) { try { V.busy(dt, V.inp); } catch (e) { console.error('Tarefa da vila', e); V.busy = null; } stillInput(V.inp); }
       if (this.minis && this.minis.input) this.minis.input(V); // os sacos de farinha do Rastropoda (pega/arremessa)
-      if (this.floresta) this.floresta.input(V); // com aranha no corpo, a esquiva arranca
+      if (this.floresta) this.floresta.input(V); // com aranha no corpo, o B arranca
       if (this.items && this.phase !== 'dead') this.items.input(V); // os itens da Vigília no Samhain (pega/arremessa)
     }
     const prev = this.players.map((q) => [q.pos.x, q.pos.z]);

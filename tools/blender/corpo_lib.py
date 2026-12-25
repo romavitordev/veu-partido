@@ -162,9 +162,10 @@ class Corpo(LizBody):
         def dsp(p):
             near = math.exp(-((p.z - e.z) / (0.1 * H)) ** 2)
             top = smoothstep(s.z - 0.02 * H, s.z - 0.14 * H, p.z)
-            return 0.0088 * dobras * H * (ridge(p.z / H * 17 + math.atan2(p.y, p.x - e.x) * 1.35 + n3(p, 7) * 1.7, 2) - 0.4) * (0.2 + 0.3 * top + near)
+            v = 0.0078 * self.vinco * H * self.fio(p.z / H, math.atan2(p.x - e.x, -(p.y - e.y)), 0.052, sx * 1.7) * (0.3 + 0.35 * top + near) if self.vinco else 0.0
+            return v + 0.0088 * dobras * H * (ridge(p.z / H * 17 + math.atan2(p.y, p.x - e.x) * 1.35 + n3(p, 7) * 1.7, 2) - 0.4) * (0.2 + 0.3 * top + near) * (1 - 0.35 * min(1, self.vinco))
         wf = lambda p, k='arm' + side: auto_weights(sk, p, k)
-        o = self.b.add(nome + side, C.mesh(res=0.0075, smooth=2, target=target, disp=dsp), self.m[mat], region='body', subdiv=0, weight_fn=wf)
+        o = self.b.add(nome + side, C.mesh(res=0.0062 if self.vinco else 0.0075, smooth=2, target=int(target * (1 + 0.6 * min(1, self.vinco))), disp=dsp), self.m[mat], region='body', subdiv=0, weight_fn=wf)
         self.pinta(o, cor)
         if punho:
             c = at(ate)
@@ -215,7 +216,8 @@ class Corpo(LizBody):
             bar = math.exp(-((p.z - k.lerp(f, barra).z - 0.05 * H) / (0.08 * H)) ** 2) * embola
             vir = math.exp(-((p.z - hz + 0.06 * H) / (0.07 * H)) ** 2)
             a = math.atan2(p.x - k.x, -(p.y - k.y))
-            return H * dobras * (0.0115 * (ridge(p.z / H * 13 + math.sin(a * 2) * 1.6 + n3(p, 6) * 2, 2) - 0.4) * (0.35 + joe + 0.5 * vir) + 0.014 * bar * (ridge(p.z / H * 34 + math.sin(a) * 1.8 + n3(p, 8) * 1.7, 2) - 0.4))
+            v = 0.0075 * self.vinco * H * self.fio(p.z / H, a, 0.056, 2.3 if s == 'L' else 4.1) * min(1.2, 0.12 + 0.85 * joe + 0.9 * bar + 0.7 * vir) if self.vinco else 0.0
+            return v + H * dobras * (0.0115 * (ridge(p.z / H * 13 + math.sin(a * 2) * 1.6 + n3(p, 6) * 2, 2) - 0.4) * (0.35 + joe + 0.5 * vir) + 0.014 * bar * (ridge(p.z / H * 34 + math.sin(a) * 1.8 + n3(p, 8) * 1.7, 2) - 0.4))
         q = self.b.add('calca', Clay(0.03).ell(self.P(0, 0.004, -0.02), [x * H for x in quadril]).mesh(res=0.0085, smooth=1, target=1300, disp=rug), self.m[mat], region='body', subdiv=0, weight_fn=WP)
         self.pinta(q, cor)
         self.calcas = {}
@@ -225,7 +227,7 @@ class Corpo(LizBody):
             C = Clay(0.03).chain([l + sx + Vector((0, 0.004 * H, 0.02 * H)), l.lerp(k, 0.35) + sx * 1.3, l.lerp(k, 0.75) + sx, k + sx, k.lerp(f, barra) + sx * 0.8],
                                  [r[0] * 0.95 * H, r[0] * H, r[1] * H, r[2] * H, r[3] * H])
             wf = lambda p, g='leg' + side: auto_weights(sk, p, g)
-            self.calcas[side] = o = self.b.add('calca' + side, C.mesh(res=0.0085, smooth=2, target=target, disp=rug), self.m[mat], region='body', subdiv=0, weight_fn=wf)
+            self.calcas[side] = o = self.b.add('calca' + side, C.mesh(res=0.0068 if self.vinco else 0.0085, smooth=2, target=int(target * (1 + 0.6 * min(1, self.vinco))), disp=rug), self.m[mat], region='body', subdiv=0, weight_fn=wf)
             self.pinta(o, joelho(side) if joelho else cor)
             if any(x.name == 'leg' + side for x in self.b.parts):
                 z1 = k.lerp(f, barra).z
@@ -427,6 +429,147 @@ class Corpo(LizBody):
         hz, H = self.hz, self.H
         nf = nf or (lambda p: Vector((p.x * 0.8, p.y * 1.5, max(0.0, p.z - hz - 0.54 * H) * 5)))
         return self.vc(nome, rod([catmull(pts, i / n) for i in range(n + 1)], larg * H, 6, flat=(nf, fl)), cor, mat, wf or self.WC)
+
+    def trilho(self, T, az, n, off, eixo=None):
+        """correia que segue a superfície: interpola (ângulo, altura) e encosta em cada ponto"""
+        q = [catmull([Vector((a, z, 0)) for a, z in az], i / n) for i in range(n + 1)]
+        return [self.sup(T, v.x, v.y, off, eixo) for v in q]
+
+    def disco(self, c, n, r, prof, seg=28, esp=0.0025):
+        """anéis de um perfil [(raio, avanço em H)] em volta do eixo n: lente, filtro, botão, tampa"""
+        n = Vector(n).normalized()
+        u = n.cross(UP).normalized()
+        v = u.cross(n)
+        return shell_grid([[c + (u * math.cos(a) + v * math.sin(a)) * rr * r + n * av * self.H for a in [q / seg * TAU for q in range(seg + 1)]] for rr, av in prof], esp * self.H)
+
+    def desfia(self, pts, r, comp, abre=0.008, seed=3, sobe=False, fora=None):
+        """fios soltos ao longo de uma barra: pts = a barra (quanto mais pontos, mais fios)"""
+        H, rnd, out = self.H, random.Random(seed), []
+        for p in pts:
+            d = (Vector((p.x, p.y, 0)) if fora is None else Vector((p.x - fora[0], p.y - fora[1], 0))).normalized()
+            L = rnd.uniform(comp * 0.3, comp) * H * (1 if sobe else -1)
+            out.append(cone(tuple(p - UP * L * 0.15), tuple(p + d * rnd.uniform(-0.002, abre) * H + UP * L + Vector((rnd.uniform(-1, 1), rnd.uniform(-1, 1), 0)) * 0.006 * H), r * H, 4))
+        return merge(*out)
+
+    def costura(self, pts, r=0.0022, passo=2):
+        """pesponto: tracinhos ao longo do caminho"""
+        return merge(*[rod([pts[i], pts[i + 1]], r * self.H, 4) for i in range(0, len(pts) - 1, passo)])
+
+    def corda(self, pts, R, passo=0.045, fios=3, fecha=False, seg=6):
+        """corda torcida: devolve os fios (um `part` por fio, para pintar em tons alternados). pts: caminho (Vectors, m); R e passo em H"""
+        H = self.H
+        L = [0.0]
+        for a, c in zip(pts, pts[1:]):
+            L.append(L[-1] + (c - a).length)
+        n = max(12, int(L[-1] / (passo * H) * 7))
+        def em(s):
+            i = next((k for k in range(1, len(L)) if L[k] >= s), len(L) - 1)
+            return pts[i - 1].lerp(pts[i], (s - L[i - 1]) / max(1e-9, L[i] - L[i - 1]))
+        Q = [em(L[-1] * i / n) for i in range(n + 1)]
+        T = [(Q[min(n, i + 1)] - Q[max(0, i - 1)]).normalized() for i in range(n + 1)]
+        N = [T[0].orthogonal().normalized()]
+        for t in T[1:]:
+            v = N[-1] - t * N[-1].dot(t)
+            N.append(v.normalized())
+        voltas = max(1, round(L[-1] / (passo * H))) if fecha else L[-1] / (passo * H)
+        out = []
+        for f in range(fios):
+            w = [f / fios * TAU + i / n * voltas * TAU for i in range(n + 1)]
+            out.append(rod([Q[i] + (N[i] * math.cos(w[i]) + T[i].cross(N[i]) * math.sin(w[i])) * R * 0.5 * H for i in range(n + 1)], R * 0.62 * H, seg, caps=not fecha))
+        return out
+
+    def solda(self, o):
+        """fecha a EMENDA de uma casca que dá a volta (shell_grid com a primeira e a última coluna iguais): junta os vértices e tira
+        a parede de dentro, senão aparece um risco claro nas costas"""
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=3e-4 * self.H)
+        dentro = [f for f in bm.faces if sum(len(e.link_faces) > 2 for e in f.edges) >= 2]
+        bmesh.ops.delete(bm, geom=dentro, context='FACES')
+        bm.to_mesh(o.data); bm.free()
+        return o
+
+    def fatia(self, o, co, no):
+        """corta a peça por um PLANO (borda reta) e joga fora o lado para onde `no` aponta"""
+        import bmesh
+        bm = bmesh.new(); bm.from_mesh(o.data)
+        bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=co, plane_no=no, clear_outer=True)
+        bm.to_mesh(o.data); bm.free()
+
+    def uv_braco(self, o, side):
+        """UV em volta do braço (a malha de barro não tem): u dá a volta, v desce do ombro ao punho — para mangas ESTAMPADAS"""
+        H, sk = self.H, self.sk
+        s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
+        uv = (o.data.uv_layers.active or o.data.uv_layers.new(name='UVMap')).data
+
+        def ponto(p):
+            c = s.lerp(e, max(0.0, (s.z - p.z) / (s.z - e.z))) if p.z > e.z else e.lerp(h, (e.z - p.z) / (e.z - h.z))
+            return math.atan2(p.x - c.x, -(p.y - c.y)) / TAU, (s.z - p.z) / (s.z - h.z)
+        for f in o.data.polygons:
+            q = [ponto(o.data.vertices[o.data.loops[i].vertex_index].co) for i in f.loop_indices]
+            u0 = q[0][0]
+            for i, (u, v) in zip(f.loop_indices, q):
+                uv[i].uv = (u + round(u0 - u), 1 - v)
+
+    def fralda(self, nome, cor, borda, fim, topo=0.12, off=0.0, thick=0.006, n=96, folga=0.006, forte=1.3, wf=None):
+        """a BARRA da camisa por fora da calça: cai reta do quadril, sem colar na virilha. fim(a) = z da barra; borda = cor do pesponto"""
+        H = self.H
+        T = arvores(self.quadril, self.shirt, *self.calcas.values())
+        A = [math.pi + i / n * TAU for i in range(n + 1)]
+        rmax = [max((self.sup(T, a, zz, 0.0) - self.P(0, 0, zz)).length for zz in (0.08, 0.04, 0.0, -0.02)) for a in A]
+
+        T1 = arvores(self.shirt)
+
+        def q(i, z, o_):
+            a = A[i]
+            k = smoothstep(topo, topo * 0.35, z)  # em cima ela sai da própria camisa, sem degrau na cintura
+            r0 = (self.sup(T1, a, z, 0.0) - self.P(0, 0, z)).length if k < 1 else 0.0
+            return self.P(0, 0, z) + D(a) * (r0 * (1 - k) + rmax[i] * k + (o_ + off + folga * math.sin(a * 6 + 1.3) * smoothstep(0.05, -0.08, z)) * H)
+        rows = []
+        for t, o_ in ((0.0, -0.004), (0.18, 0.004), (0.4, 0.008), (0.62, 0.01), (0.82, 0.01), (0.97, 0.009), (1.0, 0.0)):
+            rows.append([q(i, topo + (fim(A[i]) - topo) * t, o_) for i in range(n + 1)])
+        o = self.vc(nome, shell_grid(rows, thick * H), cor, 'pano', wf or self.WT, forte=forte)
+        self.solda(o); self.pinta(o, cor, forte)
+        if borda:
+            self.vc(nome + 'P', rod([q(i, fim(A[i]) + 0.012, 0.0115) for i in range(n + 1)], 0.0024 * H, 4, caps=False), borda, 'pano', wf or self.WT)
+        return q
+
+    def sag(self, lat, phi, off):
+        """ponto na cabeça por arco SAGITAL (cabelo penteado para trás): lat = lado (graus), phi = 0 na frente, 90 no alto, 180 atrás"""
+        l, f = lat * D2R, phi * D2R
+        return self.at(Vector((math.sin(l), -math.cos(l) * math.cos(f), math.cos(l) * math.sin(f))), off)
+
+    # ------------------------------------------------------------ VINCOS: a segunda camada de dobras (finas), por cima das ondas largas
+    vinco = 0.0  # ligar com C.vinco = 1 antes de manga()/calca(); os personagens antigos ficam como estavam
+
+    def fio(self, ao_longo, a, per=0.06, fase=0.0, falha=0.0):
+        """perfil 0..1 de um vinco: linhas a cada `per` (H) ao longo do eixo, tortas e interrompidas (nunca um anel perfeito)"""
+        q = (math.sin(a) * 1.3, math.cos(a) * 1.3)
+        w = ao_longo + 0.55 * per * n3((q[0] * 1.6, q[1] * 1.6, ao_longo * 3 + fase), 1.0) + 0.45 * per * math.sin(a * 2 + fase)
+        m = smoothstep(-0.12 + falha, 0.3 + falha, n3((q[0] * 1.1 + 5, q[1] * 1.1 + fase, ao_longo / per * 0.42), 1.0))
+        return (ridge(w / per * TAU, 3) - 0.3) * (0.18 + 0.82 * m)
+
+    def amassa(self, o, cor=None, amp=0.0075, per=0.062, puxa=0.4, fase=0.0, forte=1.3, zona=None, cuts=1, eixo=None):
+        """vincos numa peça pronta (camisa, casaco): afina a malha e puxa as dobras em diagonal, dos lados para o meio.
+        zona(x, z, a) = onde eles aparecem (0..1); eixo = centro (x, y) em metros, para manga ou perna"""
+        import bmesh
+        H, hz = self.H, self.hz
+        if cuts:
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=cuts, use_grid_fill=True, smooth=0.6)
+            bm.to_mesh(o.data); bm.free()
+            for f in o.data.polygons:
+                f.use_smooth = True
+        cx, cy = eixo or (0.0, 0.0)
+
+        def f(p):
+            x, z, a = (p.x - cx) / H, (p.z - hz) / H, math.atan2(p.x - cx, -(p.y - cy))
+            k = zona(x, z, a) if zona else 1.0
+            return amp * H * k * self.fio(z + puxa * abs(x) * math.sin(z * 8 + 0.8 + fase), a, per, fase) if k > 0.01 else 0.0
+        relief(o, f)
+        if cor:
+            self.pinta(o, cor, forte)
+        bpy.context.view_layer.update()
 
     def anel_osso(self, nome, side, t, r, larg, cor, osso='arm', mat='couro', fl=0.4, incl=0.0, objs=None, n=22):
         """tira em volta do braço (t 0..1 ombro→punho) ou da perna (t 0..1 quadril→tornozelo)"""

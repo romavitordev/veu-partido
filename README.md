@@ -182,15 +182,15 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 
 ## Elenco
 
-**85 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
+**87 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
 
-- **Ordo Realitas (24):** **Miguel Cariad** (o líder da Equipe Kelvin antes de Santo Berço: punhos, Magnum e o machado da mestra), **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (25):** **Aaron** (o atirador que nunca fala: rifle silenciado, gancho e cabo de aço), **Miguel Cariad** (o líder da Equipe Kelvin antes de Santo Berço: punhos, Magnum e o machado da mestra), **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.
 - **Os Cinco (6):** Xande, Guizo, Lírio, Dara, Chico, Morato.
 - **Mascarados (7):** Dalmo, Aguiar, Jae, Kemi, Labirinto, Henri, Juan.
-- **Transtornados (5):** Cristino, Mosto, **Giovanni Opspor** (o anfitrião, com a gaiola na cabeça), **Cleo Brisa** (pé de cabra e 9 mm) e **Tarrafa** (arpão e rede).
+- **Transtornados (6):** Cristino, Mosto, **Nando Salles** (o sacrifício: desafia, aposta a própria vida e atira pelas costas), **Giovanni Opspor** (o anfitrião, com a gaiola na cabeça), **Cleo Brisa** (pé de cabra e 9 mm) e **Tarrafa** (arpão e rede).
 - **PSIKOLERA (5):** Eloy Furtado, Cindy Lopes, Caio Teles, Franco, Alê.
 - **Vampiros (5):** Raziel, Sabara, Alvira, Velisar, Zéfero.
 - **A Vigília (9):** Bran, Mael, Gwayne, Zuri, Eileen, Maedb, Fergus, Marban e o trio **Aed · Cathal · Tadg**. O trio

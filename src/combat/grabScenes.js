@@ -356,9 +356,11 @@ GRAB_SCENES.liz = scene({ ...S('dual_r', 0.28), fx: { kind: 'slash' }, sound: 'b
 GRAB_SCENES.carnical = scene({ ...S('db_claw_r'), fx: { kind: 'claw' }, sound: 'clawHit' }, { ...S('db_claw_l'), fx: { kind: 'claw', flip: true }, sound: 'clawHit' }, { anim: 'db_rend', fx: 'mind', sound: 'clawHit' });
 // os Mascarados já com a máscara (selectableForms.js) agarram como o personagem
 // os Transtornados e o Thiago de Iniciação (2026-12-24)
+GRAB_SCENES.nando = scene({ ...S('jab', 0.26), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('hook_r', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'point', fx: 'slam', sound: 'sniper' });
 GRAB_SCENES.giovanni = scene({ ...S('hook_r', 0.3), fx: { kind: 'punch' }, sound: 'bladeHit' }, { ...S('knee', 0.3), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'headbutt', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.cleo = scene({ ...S('knee', 0.28), fx: { kind: 'punch' }, sound: 'kick' }, { ...S('sway_elbow', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'mace_final', fx: 'slam', sound: 'heavyPunch' });
 GRAB_SCENES.tarrafa = scene({ ...S('slash_h_L', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('knee', 0.3), fx: { kind: 'punch' }, sound: 'kick' }, { anim: 'spear_lunge', fx: 'slam', sound: 'bladeHit' });
 GRAB_SCENES.thiago_iniciacao = scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('kick_front', 0.32), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'arn_final', fx: 'slam', sound: 'slashFinal' });
 GRAB_SCENES.aguiar_mutilador = GRAB_SCENES.aguiar;
 GRAB_SCENES.labirinto_elmo = GRAB_SCENES.labirinto;
+GRAB_SCENES.aaron = scene({ ...S('knee', 0.28), fx: { kind: 'punch' }, sound: 'kick' }, { ...S('aaron_cotovelo', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'shove', fx: 'slam', sound: 'silenciador' });

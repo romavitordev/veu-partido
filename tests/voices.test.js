@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { collect, spoken } from '../tools/voices.mjs';
 import { VOICE_LINES } from '../src/audio/voiceLines.js';
+import { playerVoice, hasVoice } from '../src/audio/voices.js';
 
 test('cada fala de NPC de Santo Berço tem voz (node tools/voices.mjs gera as que faltam)', async () => {
   const lines = await collect();
@@ -17,4 +18,11 @@ test('cada fala de NPC de Santo Berço tem voz (node tools/voices.mjs gera as qu
 test('nenhuma palavra sem vogal chega à voz (ela soletra: "Hm" virava "agá eme")', async () => {
   const bad = [...(await collect()).values()].flatMap((l) => (spoken(l.text).match(/[\p{L}]+/gu) || []).filter((w) => w.length > 1 && !/[aeiouyáàâãéêíóôõú]/i.test(w)));
   assert.deepEqual(bad, []);
+});
+
+test('o Aaron nunca fala: a fala de quem joga fica sem voz com ele', async () => {
+  const l = [...(await collect()).values()].find((x) => x.who === 'voz_m');
+  assert.equal(hasVoice(playerVoice('kaiser').who, l.text), true);
+  assert.equal(playerVoice('aaron'), null);
+  for (const who of ['player', 'team', 'bearer', 'aaron']) assert.equal(hasVoice(who, l.text), false);
 });

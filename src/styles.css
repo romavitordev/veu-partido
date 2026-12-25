@@ -2952,6 +2952,27 @@ body.pve-blind #vignette, body.pve-blind .minas-suspense-vignette, body.pve-blin
 #hud .tensao { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
 #hud .tensao i { position: absolute; inset: 0; background: radial-gradient(ellipse var(--r, 82%) var(--r, 82%) at 50% 50%, rgba(4,6,4,0) 52%, rgba(4,6,4,var(--d, 0)) 100%); }
 #hud .tensao canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: var(--g, 0); transform: scale(var(--z, 1.42)); will-change: transform; }
+/* ARANHA NO CORPO (pve/floresta.js placa): o botão que arranca, ao lado da pessoa, enquanto houver aranha agarrada */
+#pvehud .pv-tear { position: absolute; left: calc(var(--at, 50%) + 15%); top: 44%; transform: translate(-50%, -50%); display: none; justify-items: center; gap: 8px; width: max-content; max-width: 220px; }
+#pvehud .pv-tear.split { left: calc(var(--at) + 12%); }
+#pvehud .pv-tear.on { display: grid; }
+#pvehud .pt-key { position: relative; width: 116px; height: 116px; display: grid; place-items: center; border-radius: 50%; background: rgba(12, 6, 7, .9); animation: ptBate .26s ease-in-out infinite alternate; }
+#pvehud .pt-key svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+#pvehud .pt-key circle { fill: none; stroke: #5a1c1c; stroke-width: 8; }
+#pvehud .pt-key .run { stroke: #ffd84a; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .08s; }
+#pvehud .pt-key b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 44px; line-height: 1; color: #fff; }
+#pvehud .pt-key svg.mouse { position: static; display: block; width: 44px; height: 62px; transform: none; fill: none; stroke: #fff; stroke-width: 4; }
+#pvehud .pt-key svg.mouse path { fill: #ffd84a; stroke: none; }
+#pvehud .pv-tear p { margin: 0; padding: 6px 12px; border-radius: 6px; background: rgba(12, 6, 7, .86); color: #fff; font-size: 15px; font-weight: 600; line-height: 1.25; text-align: center; }
+#pvehud .pv-tear span { display: flex; gap: 8px; }
+#pvehud .pv-tear span i { width: 13px; height: 13px; border: 2px solid #0a0607; background: #ff5a3a; transform: rotate(45deg); }
+@keyframes ptBate { from { transform: scale(1); } to { transform: scale(.88); } }
+body.touch-ui #pvehud .pv-tear { left: 33%; }
+body.touch-ui #pvehud .pt-key { width: 84px; height: 84px; }
+body.touch-ui #pvehud .pt-key b { font-size: 34px; }
+body.touch-ui #pvehud .pv-tear p { font-size: 13px; }
+body.pv-tearing #touch .c-atk { border-color: #ffd84a; color: #ffd84a; box-shadow: 0 0 0 4px rgba(255, 216, 74, .55); }
+@media (prefers-reduced-motion: reduce) { #pvehud .pt-key { animation: none; } }
 /* a Caverna Central (pve/cavernaFights.js): o tempo parado e o clarão da explosão */
 .sb-cav-time { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s; z-index: 16; backdrop-filter: grayscale(1) contrast(1.15); box-shadow: inset 0 0 180px rgba(20,18,26,.9); }
 .sb-cav-time.on { opacity: 1; }

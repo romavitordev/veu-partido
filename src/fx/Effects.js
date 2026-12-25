@@ -574,7 +574,7 @@ export class Effects {
 
 let _skullTex = null;
 // caveirinha de energia (Rebirth)
-function skullTexture() {
+export function skullTexture() {
   if (_skullTex) return _skullTex;
   const c = document.createElement('canvas');
   c.width = c.height = 64;

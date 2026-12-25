@@ -2,6 +2,7 @@ import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
 import { buildNpcModel } from './npcRig.js';
+import { skullTexture } from '../fx/Effects.js';
 
 // Armas PROVISÓRIAS. Convenção: empunhadura na origem, lâmina/cano apontando
 // para -Y local (continuação do braço) e "topo" da arma em +Z local.
@@ -465,26 +466,105 @@ export function m4() {
   return g;
 }
 
+// O RIFLE DE PRECISÃO DO ARTHUR (arte "Rifle de precisão do Arthur", Calamidade): grafite inteiro, cano grosso com freio de boca,
+// bipé dobrado embaixo, luneta curta e quadrada, carregador com nervuras, coronha vazada e a alça verde. Mão na origem, cano em −Y
 export function sniper() {
+  // Medidas tiradas da arte (px → m, a mão no punho vazado): P(x, y) = [para a frente, para cima]
+  const K = 0.00138;
+  const P = (x, y, cx, cy) => (cx == null ? [(740 - x) * K, (275 - y) * K] : [(740 - x) * K, (275 - y) * K, (740 - cx) * K, (275 - cy) * K]);
   const g = new THREE.Group();
-  const wood = 0x3a2a1e;
-  const metal = 0x1c1c1e;
-  const body = part(new THREE.BoxGeometry(0.06, 0.5, 0.08), wood);
-  body.position.y = -0.1;
-  g.add(body);
-  const barrel = part(new THREE.CylinderGeometry(0.014, 0.016, 0.7, 8), metal);
-  barrel.position.y = -0.68;
-  g.add(barrel);
-  const scope = part(new THREE.CylinderGeometry(0.025, 0.025, 0.28, 10), metal);
-  scope.position.set(0, -0.15, 0.08);
-  g.add(scope);
-  const stock = part(new THREE.BoxGeometry(0.05, 0.25, 0.11), wood);
-  stock.position.set(0, 0.25, -0.02);
-  g.add(stock);
+  const graf = toon(0x3a464b, { emissive: 0x080b0c });
+  const claro = toon(0x5d6f76, { emissive: 0x0a0d0e });
+  const preto = toon(0x1a2023);
+  const alca = toon(0x2f6664);
+  const at = (geo, mat, [f, u], x = 0, outline = true) => { const m = part(geo, 0, { mat, outline }); m.position.set(x, -f, u); g.add(m); return m; };
+  const tubo = (x0, x1, y, r0, r1 = r0, mat = graf, seg = 14, dx = 0) => at(new THREE.CylinderGeometry(r1, r0, Math.abs(x1 - x0) * K, seg), mat, P((x0 + x1) / 2, y), dx); // r1 = o lado da coronha
+  // a caixa e o guarda-mão, numa peça só, com o friso claro de cada lado
+  perfil(g, [P(337, 190), P(352, 186), P(600, 188), P(645, 198), P(674, 213), P(700, 214), P(706, 262), P(668, 268), P(592, 262), P(572, 240), P(554, 238), P(557, 262), P(364, 268), P(350, 236)], 0.036, graf);
+  for (const l of [-1, 1]) {
+    const f = perfil(g, [P(398, 208), P(404, 214), P(560, 214), P(618, 205), P(600, 201), P(540, 206)], 0.003, claro, false);
+    f.position.x = l * 0.0225;
+  }
+  // o carregador com as nervuras inclinadas
+  perfil(g, [P(574, 256), P(668, 262), P(674, 308), P(592, 312), P(580, 288)], 0.027, preto);
+  for (let i = 0; i < 4; i++) for (const l of [-1, 1]) {
+    const n = at(new THREE.BoxGeometry(0.003, 0.011, 0.045), claro, P(596 + i * 21, 285), l * 0.0185, false);
+    n.rotation.x = 0.45;
+  }
+  // o punho vazado da coronha (o furo do polegar) e a soleira inclinada
+  perfil(g, [P(684, 224), P(700, 206), P(765, 200, 728, 202), P(806, 206), P(838, 232), P(830, 268), P(806, 306, 822, 296), P(736, 328, 776, 326), P(706, 310, 716, 328), P(688, 266)], 0.028, graf, true,
+    [P(724, 262), P(744, 244, 728, 244), P(784, 262, 780, 240), P(764, 286, 786, 286), P(730, 276, 742, 284)]);
+  const sol = perfil(g, [P(812, 206), P(852, 208), P(884, 238), P(894, 278), P(880, 304), P(834, 298), P(840, 286), P(850, 262), P(838, 230)], 0.034, graf);
+  sol.position.x = 0;
+  for (const l of [-1, 1]) perfil(g, [P(822, 210), P(832, 209), P(866, 262), P(858, 270)], 0.002, claro, false).position.x = l * 0.0215;
+  // o cano grosso, os anéis e o freio de boca
+  tubo(66, 346, 193, 0.0215, 0.0225);
+  tubo(38, 70, 193, 0.0245, 0.0245, preto);
+  tubo(28, 40, 192, 0.017, 0.017, claro);
+  tubo(2, 30, 191, 0.0235, 0.021, preto);
+  tubo(-1, 3, 191, 0.0125, 0.0125, toon(0x050607), 10);
+  // a luneta curta e quadrada, com a lente verde e a alça lateral
+  perfil(g, [P(502, 153), P(538, 153), P(547, 158), P(640, 158), P(651, 166), P(650, 182), P(640, 188), P(546, 187), P(538, 186), P(508, 186)], 0.03, preto);
+  tubo(538, 652, 171, 0.019, 0.019, graf);
+  for (const l of [-1, 1]) perfil(g, [P(553, 168), P(566, 161), P(600, 163), P(606, 187), P(553, 187)], 0.003, claro, false).position.x = l * 0.0205;
+  const lente = at(new THREE.CircleGeometry(0.0155, 18), glowMat(0x1f6a52), P(499.5, 169.5), 0, false);
+  lente.rotation.x = Math.PI / 2;
+  at(new THREE.BoxGeometry(0.02, 0.09, 0.012), preto, P(592, 190), 0, false);
+  // o BIPÉ: dobrado embaixo do cano; userData.bipe(k) abre (1 = no chão) — a cena do especial (specials/eliteShot.js)
+  const pes = [-1, 1].map((l) => {
+    const eixo = new THREE.Group();
+    const [f, u] = P(362, 250);
+    eixo.position.set(l * 0.012, -f, u);
+    const len = 180 * K;
+    const h = part(new THREE.CylinderGeometry(0.0062, 0.0062, len, 8), 0, { mat: claro });
+    h.position.y = -len / 2;
+    const pe = part(new THREE.CylinderGeometry(0.0085, 0.015, 0.026, 9), 0, { mat: preto });
+    pe.position.y = -len; pe.rotation.x = Math.PI;
+    eixo.add(h, pe);
+    g.add(eixo);
+    return { eixo, l };
+  });
+  const dir = new THREE.Vector3(), menosY = new THREE.Vector3(0, -1, 0);
+  g.userData.bipe = (k) => { for (const { eixo, l } of pes) eixo.quaternion.setFromUnitVectors(menosY, dir.set(l * (0.03 + 0.36 * k), -Math.cos(k * 1.45), -Math.sin(k * 1.45)).normalize()); };
+  g.userData.bipe(0);
+  // a alça verde: o laço atrás da soleira e a volta por baixo do guarda-mão
+  const fita = (pts, r = 0.0055) => {
+    const t = part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y]) => { const [f, u] = P(x, y); return new THREE.Vector3(0, -f, u); })), 22, r, 5, false), 0, { mat: alca });
+    t.scale.x = 2.1;
+    g.add(t);
+  };
+  fita([[848, 214], [905, 212], [962, 228], [986, 246], [978, 280], [940, 288], [888, 284]]);
+  fita([[462, 264], [512, 272], [556, 288], [586, 302]], 0.0045);
+  at(new THREE.BoxGeometry(0.03, 0.03, 0.04), claro, P(979, 258));
   const muzzle = new THREE.Object3D();
-  muzzle.position.y = -1.04;
+  muzzle.position.set(0, -P(-4, 0)[0], P(0, 191)[1]);
   g.add(muzzle);
-  g.userData.muzzle = muzzle;
+  const olho = new THREE.Object3D(); // a ocular da luneta
+  olho.position.set(0, -P(500, 0)[0], P(0, 170)[1]);
+  g.add(olho);
+  // o REBIRTH na arma: os raios verdes agarrados no cano (três desenhos que se alternam) e as caveirinhas ao longo dele
+  const raio = new THREE.MeshBasicMaterial({ color: 0x3aff6a });
+  const energia = new THREE.Group();
+  const formas = [0, 1, 2].map((n) => {
+    const pts = [];
+    for (let i = 0; i <= 26; i++) {
+      const y = -0.12 - i * 0.034, a = i * 1.15 + n * 2.1, r = (i < 10 ? 0.044 : 0.03) + ((i * 7 + n * 3) % 5) * 0.004;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, y, 0.1 + Math.sin(a) * r * (i < 10 ? 1.25 : 1)));
+    }
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0), 78, 0.0036, 4, false), raio);
+    energia.add(m);
+    return m;
+  });
+  for (let i = 0; i < 7; i++) {
+    const c = new THREE.Sprite(new THREE.SpriteMaterial({ map: skullTexture(), color: 0x3aff6a, transparent: true, depthWrite: false }));
+    c.scale.setScalar(0.075 + (i % 3) * 0.014);
+    c.position.set((i % 2 ? 1 : -1) * 0.05, -0.16 - i * 0.125, 0.12 + (i % 3) * 0.022);
+    energia.add(c);
+  }
+  energia.visible = false;
+  formas[0].onBeforeRender = () => { const k = Math.floor(performance.now() / 70) % 3; formas.forEach((m, i) => { m.scale.setScalar(i === k || i === 0 ? 1 : 0.0001); }); formas[0].rotation.y = k * 1.7; };
+  g.add(energia);
+  Object.assign(g.userData, { muzzle, olho, rebirth: (v) => { energia.visible = v; }, butt: 0.2, fore: 0.3, altura: P(0, 193)[1] });
   return g;
 }
 
@@ -1268,24 +1348,55 @@ export function mac10() {
   return g;
 }
 
+// PEÇA DE ARMA recortada de lado: pts = [frente, cima] ou [frente, cima, controle, controle] (curva); depth no eixo X. Com chanfro
+export function perfil(g, pts, depth, mat, outline = true, furo = null) {
+  const risca = (s, l) => { l.forEach(([f, u, cf, cu], k) => (k ? (cf == null ? s.lineTo(f, u) : s.quadraticCurveTo(cf, cu, f, u)) : s.moveTo(f, u))); return s; };
+  const s = risca(new THREE.Shape(), pts);
+  if (furo) s.holes.push(risca(new THREE.Path(), furo));
+  const geo = extrude(s, depth);
+  geo.applyMatrix4(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0)));
+  const m = part(geo, 0, { mat, outline });
+  g.add(m);
+  return m;
+}
+
 // MAGNUM: revólver grande (o .38 da Kemi) de cano longo, preto com cabo de madeira
-export function magnum() {
+export function magnum({ steel = 0x33353c, wood = 0x5a3a22, engraved = false, scale = 1.15 } = {}) {
   const g = new THREE.Group();
-  const grip = part(new THREE.BoxGeometry(0.03, 0.11, 0.045), 0x5a3a22);
-  grip.position.set(0, 0.03, -0.01);
-  grip.rotation.x = 0.25;
-  g.add(grip);
-  const frame = part(new THREE.BoxGeometry(0.03, 0.06, 0.07), 0x1c1c20);
-  frame.position.set(0, -0.04, 0.02);
-  g.add(frame);
-  const drum = part(new THREE.CylinderGeometry(0.026, 0.026, 0.05, 6), 0x2a2a30);
-  drum.rotation.x = Math.PI / 2;
-  drum.position.set(0, -0.05, 0.05);
-  g.add(drum);
-  const barrel = part(new THREE.CylinderGeometry(0.011, 0.011, 0.2, 8), 0x1c1c20);
-  barrel.rotation.x = Math.PI / 2;
-  barrel.position.set(0, -0.045, 0.17);
-  g.add(barrel);
+  const metal = toon(steel, { emissive: 0x08080a });
+  const dark = toon(0x17171b);
+  const at = (m, x, f, u) => { m.position.set(x, -f, u); g.add(m); return m; }; // f = para a frente do cano, u = para cima
+  const lado = (pts, depth, mat, outline) => perfil(g, pts, depth, mat, outline);
+  const tubo = (r0, r1, len, f, u, mat, seg = 12) => at(part(new THREE.CylinderGeometry(r0, r1, len, seg), 0, { mat }), 0, f, u);
+  // o cabo de madeira: desce para trás, com a barriga e o pé largo
+  lado([[0.012, 0.03], [-0.03, 0.036, -0.012, 0.05], [-0.058, -0.066, -0.026, -0.012], [-0.022, -0.08, -0.05, -0.086], [0.004, -0.02, -0.02, -0.036], [0.012, 0.03, 0.004, 0.004]], 0.022, toon(wood));
+  // a armação: escudo do recuo, a ponte por cima do tambor e a parte de baixo
+  lado([[-0.028, 0.034], [-0.012, 0.074, -0.026, 0.066], [0.09, 0.078], [0.094, 0.018], [0.02, 0.004], [0, 0.014]], 0.016, metal);
+  tubo(0.0245, 0.0245, 0.052, 0.055, 0.044, metal, 14); // o tambor
+  for (let i = 0; i < 6; i++) { // as seis caneluras e as seis câmaras
+    const a = (i + 0.5) / 6 * Math.PI * 2;
+    at(part(new THREE.CylinderGeometry(0.0062, 0.0062, 0.036, 6), 0, { mat: dark, outline: false }), Math.cos(a) * 0.0225, 0.064, 0.044 + Math.sin(a) * 0.0225);
+  }
+  tubo(0.0125, 0.0135, 0.165, 0.172, 0.058, metal); // o cano, a vareta por baixo e a fita ventilada por cima
+  tubo(0.0085, 0.0095, 0.14, 0.158, 0.037, metal, 9);
+  at(part(new THREE.BoxGeometry(0.009, 0.162, 0.008), 0, { mat: metal, outline: false }), 0, 0.17, 0.074);
+  for (let i = 0; i < 4; i++) at(part(new THREE.BoxGeometry(0.0098, 0.02, 0.0036), 0, { mat: dark, outline: false }), 0, 0.118 + i * 0.034, 0.0725);
+  lado([[0.226, 0.076], [0.248, 0.092, 0.244, 0.09], [0.252, 0.076]], 0.004, dark, false); // a massa de mira
+  tubo(0.0082, 0.0082, 0.004, 0.2555, 0.058, dark, 10);
+  const guarda = part(new THREE.TorusGeometry(0.0245, 0.0036, 6, 22), 0, { mat: metal });
+  guarda.rotation.y = Math.PI / 2;
+  at(guarda, 0, 0.034, -0.01);
+  lado([[0.03, 0.008], [0.036, -0.02, 0.026, -0.008], [0.031, -0.021], [0.023, 0.008, 0.021, -0.008]], 0.005, metal, false); // o gatilho
+  lado([[-0.014, 0.05], [-0.034, 0.088, -0.02, 0.078], [-0.04, 0.082], [-0.03, 0.052, -0.03, 0.066]], 0.008, dark); // o cão
+  if (engraved) for (const x of [-0.0125, 0.0125]) for (const [f, u, r, a] of [[0.004, 0.036, 0.011, 4.6], [0.022, 0.022, 0.008, 5], [0.108, 0.052, 0.0075, 4.2], [0.13, 0.05, 0.006, 4.8], [0.15, 0.052, 0.0055, 4.4]]) { // os arabescos gravados
+    const v = part(new THREE.TorusGeometry(r, 0.0011, 4, 16, a), 0x3c4149, { outline: false });
+    v.rotation.set(f * 40, Math.PI / 2, 0, 'YXZ');
+    at(v, x * (f > 0.1 ? 1.06 : 1.06), f, u);
+  }
+  const muzzle = new THREE.Object3D();
+  at(muzzle, 0, 0.262, 0.058);
+  g.userData.muzzle = muzzle;
+  g.scale.setScalar(scale);
   return g;
 }
 
@@ -3013,23 +3124,35 @@ export function balestra() {
 
 // GLOCK 17 DO CASAL CARVALHO (wiki "Fernando Carvalho" / "Luciano Carvalho", Arsenal: "pistola semiautomática com
 // capacidade do carregador de 17 cartuchos 9mm"): a Glock preta comum, sem silenciador. Cano para -Y, como as outras
-export function glock17() {
+export function glock17({ steel = 0x232329, frame = 0x17171a, muzzleAt = 0.16 } = {}) {
+  return semiauto({ steel, frame, L: 0.158, h: 0.03, w: 0.02, scale: 1 }, muzzleAt);
+}
+
+// A PISTOLA SEMIAUTOMÁTICA de lado: ferrolho com as estrias de armar e a janela de ejeção, armação, guarda-mato, gatilho, punho
+// inclinado e as miras. L = do punho à boca do cano; h/w = altura e largura do ferrolho
+export function semiauto({ steel, frame, L, h, w, scale }, muzzleAt = L) {
   const g = new THREE.Group();
-  const black = toon(0x1a1a1e);
-  const slide = part(new THREE.BoxGeometry(0.03, 0.19, 0.036), 0, { mat: black });
-  slide.position.set(0, -0.06, 0.03);
-  g.add(slide);
-  const frame = part(new THREE.BoxGeometry(0.028, 0.15, 0.022), 0x2a2a2e);
-  frame.position.set(0, -0.05, 0.004);
-  g.add(frame);
-  const grip = part(new THREE.BoxGeometry(0.028, 0.048, 0.1), 0, { mat: black });
-  grip.position.set(0, 0.004, -0.04);
-  grip.rotation.x = -0.22;
-  g.add(grip);
+  const st = toon(steel, { emissive: 0x060608 }), fr = toon(frame), dk = toon(0x0c0c0e);
+  const at = (geo, mat, x, f, u, outline = false) => { const m = part(geo, 0, { mat, outline }); m.position.set(x, -f, u); g.add(m); return m; };
+  const u0 = 0.018, u1 = u0 + h;
+  perfil(g, [[-0.034, u0], [-0.036, u1 - 0.004], [-0.03, u1], [L - 0.006, u1], [L, u1 - 0.007], [L, u0 + 0.004], [L - 0.012, u0]], w, st);
+  // a armação com o rabo de castor, o punho inclinado para trás e a base do carregador
+  perfil(g, [[-0.038, 0.016], [L - 0.02, 0.016], [L - 0.022, 0.002], [0.05, 0], [0.026, -0.004], [0.006, -0.082, 0.02, -0.04], [-0.036, -0.084], [-0.026, -0.02, -0.036, -0.046], [-0.044, 0.008, -0.03, -0.002]], w * 0.86, fr);
+  perfil(g, [[0.01, -0.082], [0.008, -0.091], [-0.04, -0.093], [-0.038, -0.084]], w * 0.95, dk);
+  // o guarda-mato (a frente reta e o gatilho dentro)
+  for (const seg of [[[0.026, -0.026], [0.066, -0.028], [0.066, -0.0225], [0.026, -0.0205]], [[0.062, -0.027], [0.0675, -0.025], [0.0665, 0.004], [0.061, 0.004]]]) perfil(g, seg, w * 0.3, fr);
+  perfil(g, [[0.04, 0.002], [0.045, -0.018, 0.037, -0.008], [0.04, -0.019], [0.034, 0.002, 0.032, -0.008]], w * 0.25, dk, false);
+  for (let i = 0; i < 5; i++) at(new THREE.BoxGeometry(w + 0.011, 0.0028, h * 0.68), dk, 0, -0.027 + i * 0.0065, u0 + h * 0.52); // estrias
+  at(new THREE.BoxGeometry(w * 0.55, 0.034, 0.003), dk, -w * 0.32, 0.052, u1 + 0.0035); // janela de ejeção
+  at(new THREE.BoxGeometry(0.0035, 0.034, h * 0.42), dk, -w / 2 - 0.0035, 0.052, u1 - h * 0.18);
+  at(new THREE.BoxGeometry(w * 0.8, 0.007, 0.008), dk, 0, -0.028, u1 + 0.006); // alça e massa de mira
+  at(new THREE.BoxGeometry(0.0045, 0.006, 0.008), dk, 0, L - 0.012, u1 + 0.006);
+  at(new THREE.CylinderGeometry(h * 0.24, h * 0.24, 0.006, 10), dk, 0, L + 0.003, u0 + h * 0.52);
   const muzzle = new THREE.Object3D();
-  muzzle.position.set(0, -0.16, 0.03);
+  muzzle.position.set(0, -muzzleAt, u0 + h * 0.52);
   g.add(muzzle);
   g.userData.muzzle = muzzle;
+  g.scale.setScalar(scale);
   return g;
 }
 

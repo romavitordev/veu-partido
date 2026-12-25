@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { toon, part } from './rig.js';
-import { glock17, karambit, katana, magnum, scabbard, shotgun } from './weapons.js';
+import { glock17, karambit, katana, magnum, perfil, scabbard, semiauto, shotgun } from './weapons.js';
 import { spear } from './ordoWeapons.js';
 import { survivalKnife } from './lizVersoesProps.js';
 import { SPEAR_REST } from '../config/shared.js';
@@ -11,6 +11,7 @@ import { SPEAR_REST } from '../config/shared.js';
 //   JOUI: as soqueiras, a espingarda do Rodolfo e a katana de cabo preto. CESAR: a Desert Eagle, a karambit vermelha e a funda.
 const FIST = -0.06;
 const GRIP = -1.35;
+const PISTOLA = { y: -0.02, x: -0.1 }; // arma de fogo: o cano segue o antebraço
 
 const add = (rig, socket, name, obj, { y = FIST, x = GRIP, z = 0, visible = false } = {}) => {
   obj.position.set(0, y, z);
@@ -44,9 +45,9 @@ export function addMarianaProps(rig) {
   back.visible = false;
   rig.sockets.back.add(back);
   rig.props.spearBack = back;
-  const gun = add(rig, 'handR', 'gunR', glock17(), { y: -0.02 });
+  const gun = add(rig, 'handR', 'gunR', glock17(), PISTOLA);
   rig.muzzle = gun.userData.muzzle;
-  add(rig, 'handL', 'gunL', glock17(), { y: -0.02 });
+  add(rig, 'handL', 'gunL', glock17(), PISTOLA);
   add(rig, 'handR', 'knife', survivalKnife());
 }
 
@@ -97,12 +98,9 @@ export function marteloEspiral() {
 }
 
 export function addArthurFlorestaProps(rig) {
-  const m = add(rig, 'handR', 'magnum', magnum(), { y: -0.02, x: -0.1 });
-  const muzzle = new THREE.Object3D();
-  muzzle.position.set(0, -0.045, 0.28);
-  m.children[0].parent.add(muzzle);
-  rig.muzzle = muzzle;
-  m.rotation.x = GRIP + Math.PI / 2 - 0.1; // o cano dela sai em +Z
+  // a arte "Magnum.44 de Brúlio e Arthur": prata toda gravada e o cabo de madeira entalhada
+  const m = add(rig, 'handR', 'magnum', magnum({ steel: 0x8f96a0, wood: 0x8a4a20, engraved: true, scale: 1.25 }), PISTOLA);
+  rig.muzzle = m.userData.muzzle;
   add(rig, 'handR', 'martelo', marteloEspiral());
   add(rig, 'handR', 'shuriken', shuriken(), { y: -0.1 });
 }
@@ -150,25 +148,8 @@ export function addJouiFlorestaProps(rig) {
 }
 
 export function desertEagle() {
-  const g = new THREE.Group();
-  const steel = toon(0x6c6f77, { emissive: 0x08080a });
-  const slide = part(new THREE.BoxGeometry(0.036, 0.25, 0.044), 0, { mat: steel });
-  slide.position.set(0, -0.09, 0.034);
-  g.add(slide);
-  const rib = part(new THREE.BoxGeometry(0.018, 0.16, 0.012), 0, { mat: steel, outline: false });
-  rib.position.set(0, -0.12, 0.06);
-  g.add(rib);
-  const frame = part(new THREE.BoxGeometry(0.032, 0.17, 0.026), 0x3c3e44);
-  frame.position.set(0, -0.06, 0.004);
-  g.add(frame);
-  const grip = part(new THREE.BoxGeometry(0.034, 0.056, 0.115), 0x1d1b1a);
-  grip.position.set(0, 0.006, -0.046);
-  grip.rotation.x = -0.2;
-  g.add(grip);
-  const muzzle = new THREE.Object3D();
-  muzzle.position.set(0, -0.23, 0.034);
-  g.add(muzzle);
-  g.userData.muzzle = muzzle;
+  const g = semiauto({ steel: 0x6c6f77, frame: 0x34363c, L: 0.215, h: 0.04, w: 0.026, scale: 1.05 });
+  perfil(g, [[0.06, 0.058], [0.07, 0.068], [0.19, 0.068], [0.2, 0.058]], 0.008, toon(0x565962), false); // a crista por cima do cano
   return g;
 }
 
@@ -201,7 +182,7 @@ export function addCesarFlorestaProps(rig) {
   kar.position.y += FIST;
   rig.sockets.handL.add(kar);
   rig.props.karambit = kar;
-  const gun = add(rig, 'handR', 'deagle', desertEagle(), { y: -0.02, visible: true });
+  const gun = add(rig, 'handR', 'deagle', desertEagle(), { ...PISTOLA, visible: true });
   rig.muzzle = gun.userData.muzzle;
   add(rig, 'handL', 'funda', funda(), { y: -0.05, x: 0.2 });
   const cel = new THREE.Group();

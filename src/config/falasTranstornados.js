@@ -1,10 +1,13 @@
 // AS FALAS DOS TRANSTORNADOS (Giovanni, Cleo, Tarrafa) e do THIAGO DE INICIAÇÃO. Fatos (wiki): o Giovanni lidera o grupo e conduz
 // o jogo do Hexatombe no The Monica Club; a Cleo é investigadora da polícia; o Tarrafa é pescador e o melhor amigo do Mosto; o
 // Thiago é jornalista, filho do Arnaldo, no caso da Escola Nostradamus com a Liz. O texto é PROPOSTA.
-export const TRANSTORNADOS_NAMES = { giovanni: 'Giovanni', cleo: 'Cleo', tarrafa: 'Tarrafa', thiago_iniciacao: 'Thiago' };
+import { NANDO_VOICE, NANDO_EXCHANGES, NANDO_POOL, NANDO_OWN, VERSUS_NANDO } from './falasNando.js';
+
+export const TRANSTORNADOS_NAMES = { nando: 'Nando', giovanni: 'Giovanni', cleo: 'Cleo', tarrafa: 'Tarrafa', thiago_iniciacao: 'Thiago' };
 export const TRANSTORNADOS_BASE = { thiago_iniciacao: 'thiago' };
 
 export const TRANSTORNADOS_VOICES = {
+  nando: NANDO_VOICE,
   giovanni: {
     open: {
       ally: (o) => `Endireita as costas, ${o.name}. Temos convidados.`,
@@ -57,6 +60,7 @@ export const TRANSTORNADOS_VOICES = {
 
 // chave = os dois ids em ordem alfabética (config/dialogues.js INTRO_EXCHANGES)
 export const TRANSTORNADOS_EXCHANGES = {
+  ...NANDO_EXCHANGES,
   'giovanni+mosto': [
     { starter: 'giovanni', line: 'Mosto. A porta. Quem está cuidando da minha porta?', response: 'mosto', responseLine: 'Ninguém.' },
     { starter: 'mosto', line: 'Chefe.', response: 'giovanni', responseLine: 'Não faz essa cara. Eu sei que tem uma aí embaixo.' },
@@ -137,6 +141,7 @@ export const TRANSTORNADOS_EXCHANGES = {
 
 // VITÓRIAS. `own` = contra quem tem história com ele; o resto sai do repertório de cada um (duas por confronto, sorteadas pelo par)
 const OWN = {
+  nando: NANDO_OWN,
   giovanni: {
     mosto: ['Volta para a porta, Mosto. Sem ressentimento.', 'Leal até no chão. Eu escolhi bem.'],
     tarrafa: ['A linha tem dono, Tarrafa. Sempre teve.', 'Descansa. Amanhã você pesca para mim.'],
@@ -186,6 +191,7 @@ const OWN = {
   },
 };
 const POOL = {
+  nando: NANDO_POOL,
   giovanni: ['O jogo segue. Tirem isso do meu tapete.', 'Bem-vindo à minha gaiola.', 'Que a próxima rodada seja mais elegante.', 'Você apostou alto. Eu sou a banca.', 'Aplausos. Agora, a conta.', 'Todo passarinho cansa de bater asa.',
     'A casa sempre fica com tudo.', 'Sangue no meu tapete. De novo.', 'Quer revanche? Entra na fila.', 'Ajoelhado você até parece educado.', 'Fecha a porta quando for arrastado.', 'Eu avisei que ninguém sai antes do fim.', 'Arame não aperta quem fica quieto.', 'Sirvam uma bebida. Para mim.'],
   cleo: ['Caso encerrado.', 'Tudo no relatório. Quase tudo.', 'Resistiu à prisão. Está escrito.', 'Senta e fica. A viatura demora.', 'Eu pedi com educação primeiro.', 'Prova número um: você, no chão.', 'Vinte e três anos e eu ainda tenho que correr atrás disso.',
@@ -215,7 +221,7 @@ const VERSUS = {
 };
 
 const seed = (s) => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-export const VICTORY_TRANSTORNADOS = { giovanni: {}, cleo: {}, tarrafa: {} };
+export const VICTORY_TRANSTORNADOS = { nando: {}, giovanni: {}, cleo: {}, tarrafa: {} };
 for (const me of Object.keys(POOL)) {
   const p = POOL[me];
   for (const id of [...Object.keys(VERSUS), ...Object.keys(POOL)]) {
@@ -223,7 +229,8 @@ for (const me of Object.keys(POOL)) {
     const a = seed(`${me}|${id}`) % p.length;
     const b = (a + 1 + seed(`${id}|${me}`) % (p.length - 1)) % p.length;
     VICTORY_TRANSTORNADOS[me][id] = OWN[me][id] || [p[a], p[b]];
-    if (VERSUS[id]) (VICTORY_TRANSTORNADOS[id] ||= {})[me] = VERSUS[id];
+    const de = me === 'nando' ? VERSUS_NANDO[id] : VERSUS[id]; // o Nando não é da gaiola: cada um tem fala própria para ele
+    if (de) (VICTORY_TRANSTORNADOS[id] ||= {})[me] = de;
   }
 }
 
@@ -246,4 +253,4 @@ export const THIAGO_INI = {
   spare: ['Obrigado pela entrevista.', 'Fechou a edição. Próximo.', 'Essa vai na capa.', 'Sem mais perguntas.', 'Erro de português eu corrijo. De guarda, não.', 'Alguém tem fogo?', 'Título: o que cai. Subtítulo: você.', 'Eu só queria uma declaração.'],
   versus: ['A imprensa caiu. Que notícia.', 'Sem mais perguntas, Fritz.'],
 };
-export const FALLBACK_TRANSTORNADOS = { giovanni: 'O jogo segue. Tirem isso do meu tapete.', cleo: 'Caso encerrado.', tarrafa: 'Olha o que a rede trouxe.' };
+export const FALLBACK_TRANSTORNADOS = { nando: 'Eu nunca vou morrer!', giovanni: 'O jogo segue. Tirem isso do meu tapete.', cleo: 'Caso encerrado.', tarrafa: 'Olha o que a rede trouxe.' };

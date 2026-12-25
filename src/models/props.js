@@ -72,10 +72,13 @@ export function addArthurProps(rig) {
   // olhos amaldiçoados do Rebirth
   const eyes = new THREE.Group();
   for (const s of [-1, 1]) {
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), glowMat(0x3aff6a, 1)); // os raios verdes do Rebirth (a cor da HQ)
+    // os raios verdes do Rebirth (a cor da HQ). Sem luz somada: no rosto claro dele o verde virava branco
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.017, 10, 8), new THREE.MeshBasicMaterial({ color: 0x5dff8a }));
+    e.scale.set(1.25, 0.7, 0.8);
     e.position.set(s * 0.05, 0.175, 0.14);
     eyes.add(e);
-    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), glowMat(0x3aff6a, 0.35));
+    const halo = new THREE.Mesh(new THREE.SphereGeometry(0.034, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1fc552, transparent: true, opacity: 0.42, depthWrite: false }));
+    halo.scale.set(1.25, 0.8, 0.7);
     halo.position.copy(e.position);
     eyes.add(halo);
   }
@@ -395,9 +398,9 @@ function kemiProps(rig, ghost) {
   sockets.handR.add(hand);
   props.sniperHand = hand;
   rig.muzzle = hand.userData.muzzle;
-  const gun = magnum();
-  gun.scale.setScalar(0.9);
-  gun.rotation.x = -1.4;
+  const gun = magnum({ scale: 1 });
+  gun.position.y = -0.02;
+  gun.rotation.x = -0.1;
   gun.visible = false;
   sockets.handR.add(gun);
   props.pistol = gun;
@@ -844,6 +847,7 @@ export function addJouiProps(rig) {
   sockets.handR.add(blade);
   props.katana = blade;
   if (props.maskSide) rig.showProp('maskSide', false);
+  if (props.franja) rig.showProp('franja', false); // a franja só aparece com o rosto à mostra (Fighter.js)
 }
 
 // JOUI COM A SHI NO KAGE (a Transformação; a fase depois do ep. 9 de Calamidade): ele ENTREGOU a máscara à Magistrada —

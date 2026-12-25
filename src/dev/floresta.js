@@ -23,7 +23,7 @@ export async function abrir({ quem = 'arthur', dif = 'normal', coop = null } = {
 export function jogar() { const q = new URLSearchParams(location.search); return abrir({ quem: q.get('quem') || 'arthur', dif: q.get('dif') || 'normal', coop: q.get('coop') }); }
 
 // um robô atravessa o trecho: 'calma' (anda, desvia das teias, vira a lanterna para quem chega), 'pressa' (corre reto e não olha),
-// 'agarrar' (fica parado e não arranca). `arranca`: aperta a esquiva 5 vezes por segundo
+// 'agarrar' (fica parado e não arranca). `arranca`: aperta o golpe físico (B) 5 vezes por segundo
 export async function testar(modo = 'calma', { sec = 240, dif = 'normal', arranca = modo !== 'agarrar', luta = true, coop = null, fotos = null } = {}) {
   const erros = [];
   addEventListener('error', (e) => erros.push(e.message));
@@ -48,7 +48,7 @@ export async function testar(modo = 'calma', { sec = 240, dif = 'normal', arranc
     const q = { moveX: 0, moveY: 0, held: {}, pressed: {} };
     if (go && !(modo === 'calma' && luta && zd < 2.6)) { q.moveY = (ax * fx + az * fz) / l; q.moveX = (-ax * fz + az * fx) / l; }
     if (modo === 'pressa') q.held.dodge = true;
-    if (on && arranca && k % 2 === 0) q.pressed.dodge = true;
+    if (on && arranca && k % 2 === 0) q.pressed.physical = true;
     else if (luta && modo === 'calma' && zd < 2.2 && k % 4 === 0) q.pressed.physical = true;
     inp.setVirtual(q);
     g.step(1); inp.setVirtual({ ...q, pressed: {} }); g.step(5);
@@ -107,7 +107,7 @@ export async function tudo({ dif = 'normal', quem = 'arthur', de = 'trilha', rea
     let luta = false;
     const T = A.talkers(p).sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z));
     if (E) q.pressed = E.R.limit - E.R.left > react && f % 2 ? { [E.R.want]: true } : {};
-    else if (on) { if (f % 12 === 0) q.pressed.dodge = true; } else if (['trilha', 'manha', 'fuga'].includes(A.stage)) {
+    else if (on) { if (f % 12 === 0) q.pressed.physical = true; } else if (['trilha', 'manha', 'fuga'].includes(A.stage)) {
       const z = A.vivas().filter((o) => o.state !== 'cling').map((o) => [Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z), o]).sort((a, b) => a[0] - b[0])[0];
       if (z && z[0] < 3 && A.stage === 'trilha') luta = true;
       else { const s = Math.min(TOTAL - 0.5, n.s + 2.2), a = s > FLO.teial[0] - 3 && s < FLO.teial[1] + 3 ? vao(s) : ponto(s); vai(a.x, a.z); if (A.stage === 'fuga') { q.held.dodge = true; if (QUEDAS.some((k) => k - n.s > 0 && k - n.s < 2.4) && f % 8 === 0) q.pressed.jump = true; } }

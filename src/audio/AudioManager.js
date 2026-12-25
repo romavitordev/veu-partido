@@ -485,6 +485,15 @@ const SYNTHS = {
     a.tone(t, 0.55, { vol: 0.75 * v, freq: f, freqEnd: f * 0.98, type: 'sawtooth', attack: 0.01 });
     a.tone(t, 0.5, { vol: 0.5 * v, freq: f * 2, freqEnd: f * 1.96, type: 'triangle', attack: 0.01 });
   },
+  // a GUITARRA do Arthur (Solo do Abutre): a palhetada, a corda com a quinta por cima e a afinação cedendo no fim
+  guitarNote: (a, t, v, o = {}) => {
+    const f = o.freq ?? 196, d = o.dur ?? 0.9;
+    a.noise(t, 0.025, { vol: 0.3 * v, type: 'bandpass', freq: 2600, q: 1.5, attack: 0.002 });
+    a.tone(t, d, { vol: 0.3 * v, freq: f, freqEnd: f * 0.985, type: 'sawtooth', attack: 0.004 });
+    a.tone(t, d * 0.8, { vol: 0.2 * v, freq: f * 1.004, freqEnd: f * 0.99, type: 'square', attack: 0.004 });
+    a.tone(t, d * 0.65, { vol: 0.13 * v, freq: f * 1.5, freqEnd: f * 1.48, type: 'sawtooth', attack: 0.006 });
+    a.tone(t, d * 0.5, { vol: 0.1 * v, freq: f * 3, freqEnd: f * 2.96, type: 'triangle', attack: 0.004 });
+  },
   scream: (a, t, v) => {
     a.noise(t, 0.6, { vol: 0.55 * v, type: 'bandpass', freq: 1400, freqEnd: 2600, q: 3, attack: 0.03 });
     a.tone(t, 0.55, { vol: 0.35 * v, freq: 620, freqEnd: 900, type: 'sawtooth', attack: 0.03 });
@@ -559,6 +568,12 @@ const SYNTHS = {
   maskOn: (a, t, v) => {
     a.tone(t, 0.6, { vol: 0.35 * v, freq: 70, freqEnd: 40, type: 'sawtooth' });
     a.noise(t, 0.5, { vol: 0.25 * v, freq: 400, freqEnd: 120, attack: 0.2 });
+  },
+  silenciador: (a, t, v) => { // o .50 silenciado do Aaron: o sopro curto, o ferrolho e nada de estrondo
+    a.noise(t, 0.09, { vol: 0.55 * v, freq: 2600, freqEnd: 420 });
+    a.tone(t, 0.07, { vol: 0.5 * v, freq: 190, freqEnd: 60, type: 'sine', attack: 0.001 });
+    a.tone(t + 0.055, 0.03, { vol: 0.16 * v, freq: 2300, freqEnd: 1500, type: 'square' });
+    a.tone(t + 0.1, 0.03, { vol: 0.12 * v, freq: 1700, type: 'square' });
   },
   sniper: (a, t, v) => {
     a.noise(t, 0.6, { vol: 1.0 * v, freq: 5000, freqEnd: 120 });

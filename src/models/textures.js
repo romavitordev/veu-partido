@@ -17,6 +17,18 @@ const NOSE_Y = 146;
 const MOUTH_Y = 170;
 
 // sorteio repetível (mesma semente → mesmos números): para cor e brilho baterem
+// A PELE DERRETIDA do Kaiser (artes: placas em gota, de contorno marrom, no tom da própria pele)
+function derretida(g, rnd, x0, y0, w, h, n) {
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rnd() * w, y = y0 + rnd() * h, r = 5 + rnd() * 10, a = -0.5 + rnd(), al = 1.3 + rnd() * 1.2;
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(al, 1);
+    g.beginPath(); g.moveTo(-r, 0); g.bezierCurveTo(-r * 0.8, -r * 0.8, r * 0.3, -r * 0.9, r, -r * 0.1); g.bezierCurveTo(r * 0.6, r * 0.5, -r * 0.2, r * 0.8, -r, 0); g.closePath();
+    g.fillStyle = rnd() < 0.45 ? 'rgba(122,62,46,0.62)' : 'rgba(222,166,142,0.5)'; g.fill();
+    g.strokeStyle = 'rgba(92,44,32,0.7)'; g.lineWidth = 1.3; g.stroke();
+    g.restore();
+  }
+}
+
 function seeded(seed) {
   let s = seed >>> 0;
   return () => {
@@ -207,6 +219,14 @@ function noseMouth(g, o) {
       g.closePath();
       g.fill();
     }
+  }
+}
+
+// a trama do linho: fios claros e escuros cruzados
+function linhoTrama(g, w, h) {
+  for (let i = 0; i < (w * h) / 60; i++) {
+    g.fillStyle = localRandom() < 0.5 ? 'rgba(255,252,238,0.10)' : 'rgba(92,82,60,0.09)';
+    if (localRandom() < 0.5) g.fillRect(localRandom() * w, localRandom() * h, 7, 1); else g.fillRect(localRandom() * w, localRandom() * h, 1, 7);
   }
 }
 
@@ -552,6 +572,68 @@ function burnPatches(g, spots, seed = 1) {
 
 // O rosto do casal Carvalho (um corpo só): pele negra, barba rala, a cicatriz abaixo do olho direito (x < CX) e os
 // olhos de quem está no controle (iris/irisLight); smile > 0 = boca gentil (Fernando), < 0 = fechada (Luciano)
+// pele com linhas de texto em sérvio tatuadas (os irmãos Lukic), escritas ao longo do braço
+function escritaLukic(pele) {
+  return canvasTex(512, 256, (g) => {
+    g.fillStyle = pele; g.fillRect(0, 0, 512, 256);
+    const palavras = ['крв', 'братство', 'судбина', 'на звук', 'ноћ', 'синови', 'мач и крст', 'ћутање', 'завет', 'отац', 'знање', 'дуг', 'камен', 'памти'];
+    const rnd = seeded(1941);
+    g.fillStyle = 'rgba(38,24,24,0.86)';
+    g.textBaseline = 'middle';
+    for (let x = 14, k = 0; x < 512; x += 34, k++) {
+      g.save(); g.translate(x, 256); g.rotate(-Math.PI / 2);
+      g.font = `${k % 3 === 1 ? 'italic ' : ''}bold ${26 + Math.floor(rnd() * 5)}px Georgia, serif`;
+      for (let y = -Math.floor(rnd() * 40); y < 256;) { const w = palavras[Math.floor(rnd() * palavras.length)]; g.fillText(w, y, 0); y += g.measureText(w).width + 12; }
+      g.restore();
+    }
+  }, { wrap: true });
+}
+
+// CRISTOPHER: as escamas (dragão ou cobra) da tatuagem das costas, em fileiras desencontradas
+function escamasCris(g, dentro) {
+  for (let y = 0, k = 0; y < 256; y += 11, k++) {
+    for (let x = (k % 2) * 8; x < 512; x += 16) {
+      if (!dentro(x, y)) continue;
+      g.fillStyle = k % 3 ? 'rgba(58,98,62,0.88)' : 'rgba(74,118,70,0.88)';
+      g.beginPath(); g.moveTo(x - 8, y); g.quadraticCurveTo(x - 7, y + 12, x, y + 15); g.quadraticCurveTo(x + 7, y + 12, x + 8, y); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(20,34,24,0.9)'; g.lineWidth = 1.8; g.stroke();
+    }
+  }
+}
+
+function tribalCris(escamas) {
+  return canvasTex(512, 512, (g, w, h) => {
+    g.fillStyle = '#d8a080'; g.fillRect(0, 0, w, h);
+    g.translate(0, h); g.scale(1, -1); // no braço nu o ombro fica embaixo do desenho
+    if (escamas) escamasCris(g, (x, y) => { const d = Math.abs(((x / 512 - 0.95 + 1.5) % 1) - 0.5); return y < 190 * (1 - (d / 0.27) ** 2); }); // só atrás do ombro
+    g.fillStyle = 'rgba(20,20,24,0.94)';
+    // uma lâmina curva: começa grossa, dobra e acaba em ponta
+    const lamina = (x, y, dx, dy, gr, vira) => {
+      for (const o of [-w, 0, w]) {
+        g.beginPath(); g.moveTo(x + o + gr, y);
+        g.bezierCurveTo(x + o + gr + vira, y + dy * 0.4, x + o + dx * 0.8 + vira, y + dy * 0.6, x + o + dx, y + dy);
+        g.bezierCurveTo(x + o + dx * 0.4 + vira * 0.3, y + dy * 0.7, x + o - gr + vira * 0.3, y + dy * 0.5, x + o - gr, y);
+        g.closePath(); g.fill();
+      }
+    };
+    // duas argolas quebradas (acima do cotovelo e no antebraço) com as lâminas saindo para cima e para baixo
+    for (const [y0, sobe, desce, k] of [[226, -58, 70, 5], [352, -52, 84, 4]]) {
+      g.beginPath();
+      for (let x = 0; x <= w; x += 8) g.lineTo(x, y0 - 9 + 5 * Math.sin(x / w * Math.PI * 2 * k));
+      for (let x = w; x >= 0; x -= 8) g.lineTo(x, y0 + 9 + 5 * Math.sin(x / w * Math.PI * 2 * k + 0.9));
+      g.closePath(); g.fill();
+      for (let i = 0; i < k; i++) {
+        const x = (i + 0.3) * w / k;
+        lamina(x, y0 + 4, 46, desce, 21, 30); lamina(x + w / k * 0.5, y0 - 4, -40, sobe, 19, -24);
+        lamina(x + w / k * 0.55, y0 + 6, 26, desce * 0.55, 11, 14);
+      }
+    }
+    for (let i = 0; i < 4; i++) lamina(30 + i * 128, 452, 40, 44, 15, 20);
+    g.strokeStyle = 'rgba(130,70,52,0.3)'; g.lineWidth = 2.4; // veias do antebraço
+    for (let i = 0; i < 5; i++) { const x = 60 + i * 92; g.beginPath(); g.moveTo(x, 330); g.bezierCurveTo(x + 14, 390, x - 12, 440, x + 8, 505); g.stroke(); }
+  }, { wrap: true });
+}
+
 function carvalhoFace(iris, irisLight, browO, smile) {
   return face((g) => {
     stubble(g, 'rgba(20,12,8,0.42)', 1500, { y0: 140, y1: 222, w: 80 });
@@ -561,7 +643,7 @@ function carvalhoFace(iris, irisLight, browO, smile) {
     g.strokeStyle = 'rgba(140,96,80,0.5)'; g.lineWidth = 1.2;
     g.beginPath(); g.moveTo(CX - 51, EYE_Y + 11); g.lineTo(CX - 27, EYE_Y + 28); g.stroke();
   }, {
-    skin: '#5a3a28',
+    skin: '#704833',
     eye: { iris, irisLight, w: 14, h: 7, tilt: 0.04, lid: 3 },
     brow: browO,
     mouth: { mouthW: 12, smile, lip: 'rgba(60,30,24,0.5)' },
@@ -1048,9 +1130,9 @@ export const MATERIAL_TEXTURES = {
   // 50% de exposição os olhos ficaram roxos
   face_cineraria: face((g) => {
     // a sobrancelha esquerda (x > CX) sumiu na queimadura: a pele queimada cobre o lugar dela
-    g.fillStyle = '#9a4a32';
+    g.fillStyle = '#b3745d';
     g.beginPath(); g.ellipse(CX + 22, EYE_Y - 20, 17, 7, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = 'rgba(40,12,8,0.6)'; g.lineWidth = 1.2;
+    g.strokeStyle = 'rgba(92,44,32,0.7)'; g.lineWidth = 1.2;
     for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(CX + 12 + i * 5, EYE_Y - 20 + (i % 2) * 3, 4, 3, 0.4, 0, Math.PI * 2); g.stroke(); }
   }, {
     skin: '#c49478',
@@ -1068,21 +1150,13 @@ export const MATERIAL_TEXTURES = {
       g.bezierCurveTo(CX + 18, 80, CX - 4, 60, CX + 6, 30);
       g.closePath();
       const burn = g.createRadialGradient(CX + 60, 120, 10, CX + 60, 120, 110);
-      burn.addColorStop(0, '#8e3a26');
-      burn.addColorStop(0.6, '#a75236');
-      burn.addColorStop(1, '#b8775a');
+      burn.addColorStop(0, '#b0705a');
+      burn.addColorStop(0.65, '#b97d64');
+      burn.addColorStop(1, '#c08a70');
       g.fillStyle = burn;
       g.fill();
       g.clip();
-      // placas e rachaduras com contorno escuro (como nas artes)
-      for (let i = 0; i < 70; i++) {
-        const x = CX + 10 + localRandom() * 105;
-        const y = 30 + localRandom() * 225;
-        const r = 4 + localRandom() * 11;
-        g.fillStyle = localRandom() < 0.5 ? 'rgba(110,40,28,0.55)' : 'rgba(200,120,90,0.35)';
-        g.beginPath(); g.ellipse(x, y, r, r * 0.7, localRandom() * 3, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = 'rgba(40,12,8,0.7)'; g.lineWidth = 1.2; g.stroke();
-      }
+      derretida(g, seeded(41), CX + 4, 26, 118, 236, 62);
       g.restore();
     },
   }),
@@ -1134,16 +1208,8 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true }),
   // a pele QUEIMADA do braço esquerdo (as mesmas placas e rachaduras do rosto)
   skin_burn_kaiser: () => canvasTex(256, 256, (g) => {
-    const rnd = seeded(66);
-    const grd = g.createLinearGradient(0, 0, 0, 256);
-    grd.addColorStop(0, '#9a4a32'); grd.addColorStop(1, '#b26a50');
-    g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 90; i++) {
-      const x = rnd() * 256, y = rnd() * 256, r = 4 + rnd() * 12;
-      g.fillStyle = rnd() < 0.5 ? 'rgba(110,40,28,0.55)' : 'rgba(210,140,110,0.35)';
-      g.beginPath(); g.ellipse(x, y, r, r * 0.7, rnd() * 3, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = 'rgba(40,12,8,0.7)'; g.lineWidth = 1.2; g.stroke();
-    }
+    g.fillStyle = '#ba7c63'; g.fillRect(0, 0, 256, 256);
+    derretida(g, seeded(66), 0, 0, 256, 256, 120);
   }, { wrap: true }),
 
   // ---------------- ARTHUR: heterocromia (direito castanho, esquerdo verde), cicatriz diagonal
@@ -1805,7 +1871,8 @@ export const MATERIAL_TEXTURES = {
       for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(CX + s * 58, EYE_Y - 4 + k * 5); g.lineTo(CX + s * 68, EYE_Y - 7 + k * 7); g.stroke(); }
       g.beginPath(); g.moveTo(CX + s * 26, 150); g.quadraticCurveTo(CX + s * 34, 166, CX + s * 30, 180); g.stroke();
     }
-    g.beginPath(); g.moveTo(CX - 18, EYE_Y - 34); g.lineTo(CX + 18, EYE_Y - 34); g.stroke(); // ruga da testa
+    for (const [y, w] of [[-37, 26], [-44, 30], [-51, 22]]) { g.beginPath(); g.moveTo(CX - w, EYE_Y + y + 2); g.quadraticCurveTo(CX, EYE_Y + y - 2, CX + w, EYE_Y + y + 2); g.stroke(); } // as rugas da testa
+    g.fillStyle = 'rgba(96,58,44,0.2)'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 12, 17, 5, 0, 0, Math.PI * 2); g.fill(); } // o cansaço embaixo dos olhos
   }, {
     skin: '#d4a484',
     eye: { iris: '#4a3018', irisLight: '#7a5a38', tilt: 0.02, h: 7, lid: 3.6 },
@@ -2181,6 +2248,83 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 4, thick: 5, color: '#2c1c18' },
     mouth: { mouthW: 17, smile: 0.5 },
   }),
+  // NANDO (Transtornados): o sorriso torto de dentes à mostra, os olhos azuis e a covinha de quem se acha
+  face_nando: face((g) => {
+    g.save(); g.translate(CX, MOUTH_Y); g.scale(1.28, 1.28); g.translate(-CX, -MOUTH_Y);
+    const y = MOUTH_Y;
+    g.fillStyle = '#3a1214'; // a boca aberta, puxada para a esquerda dele
+    g.beginPath(); g.moveTo(CX - 19, y); g.quadraticCurveTo(CX - 2, y + 2, CX + 25, y - 8); g.quadraticCurveTo(CX + 14, y + 12, CX - 4, y + 11); g.quadraticCurveTo(CX - 14, y + 9, CX - 19, y); g.fill();
+    g.fillStyle = '#f3ede1';
+    g.beginPath(); g.moveTo(CX - 17, y + 0.8); g.quadraticCurveTo(CX - 2, y + 3, CX + 23, y - 6.4); g.quadraticCurveTo(CX + 13, y + 8, CX - 3, y + 7.4); g.quadraticCurveTo(CX - 12, y + 6, CX - 17, y + 0.8); g.fill();
+    g.strokeStyle = 'rgba(90,50,46,0.45)'; g.lineWidth = 0.8;
+    for (let i = -2; i <= 3; i++) { g.beginPath(); g.moveTo(CX + i * 6, y + 1.6 - Math.max(0, i) * 1.3); g.lineTo(CX + i * 6, y + 7 - Math.max(0, i) * 1.2); g.stroke(); }
+    g.strokeStyle = 'rgba(110,52,44,0.6)'; g.lineWidth = 1.8; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(CX + 27, y - 14); g.quadraticCurveTo(CX + 33, y - 7, CX + 28, y + 2); g.stroke(); // a covinha do lado que sobe
+    g.beginPath(); g.moveTo(CX - 23, y - 4); g.quadraticCurveTo(CX - 26, y + 1, CX - 22, y + 5); g.stroke();
+    g.fillStyle = 'rgba(170,84,72,0.4)'; g.beginPath(); g.ellipse(CX, y + 14, 11, 3, -0.1, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.strokeStyle = 'rgba(120,70,58,0.35)'; g.lineWidth = 2; // os sulcos do nariz à boca
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 13, NOSE_Y + 3); g.quadraticCurveTo(CX + s * 24, y - 10, CX + s * 26, y - 3); g.stroke(); }
+    stubble(g, 'rgba(70,44,34,0.13)', 500, { y0: MOUTH_Y - 6, y1: 232, w: 62 });
+  }, {
+    skin: '#d9a284',
+    eye: { iris: '#2f6ea6', irisLight: '#7ab8e2', h: 9, lid: 4.6, tilt: 0.1 },
+    brow: { angry: 2, thick: 6, arch: 4, color: '#38251c' },
+    mouth: { mouthW: 1, lipLine: 'rgba(0,0,0,0)', lip: 'rgba(0,0,0,0)' },
+  }),
+  // os ANTEBRAÇOS do Nando: a tatuagem de circuito (faixas paralelas que dobram em ângulo, os nós redondos e as pulseiras).
+  // No UV do braço o alto da tela é o ombro e o cotovelo cai em y = 271; o desenho se repete duas vezes em volta
+  arm_nando: () => canvasTex(256, 512, (g) => {
+    g.fillStyle = '#d9a284'; g.fillRect(0, 0, 256, 512);
+    g.strokeStyle = '#4a3026'; g.fillStyle = '#4a3026'; g.lineJoin = 'miter'; g.lineCap = 'butt';
+    const p = (w, ...q) => { g.lineWidth = w; g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+    for (const x of [-128, 0, 128]) {
+      for (let i = 0; i < 3; i++) p(6, [x + 14 + i * 13, 262], [x + 14 + i * 13, 318 - i * 9], [x + 58 + i * 13, 362 - i * 9], [x + 58 + i * 13, 404 - i * 6]);
+      p(7, [x + 112, 262], [x + 112, 306], [x + 134, 328], [x + 134, 372], [x + 104, 402], [x + 104, 440]);
+      p(6, [x + 8, 352], [x + 30, 374], [x + 30, 418], [x + 48, 436]);
+      p(6, [x + 44, 340], [x + 44, 392]);
+      p(6, [x + 71, 410], [x + 71, 446]);
+      g.beginPath(); g.arc(x + 71, 408, 9, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(x + 104, 446, 8, 0, Math.PI * 2); g.fill();
+      for (const dx of [18, 34, 86, 118]) p(6, [x + dx, 474], [x + dx, 512]);
+    }
+    p(8, [0, 458], [256, 458]); p(5, [0, 471], [256, 471]);
+  }, { wrap: true }),
+  // a CAMISA de linho: a trama e o sangue do estigma manchando em volta do decote (a frente é o meio da tela, a cintura é o alto)
+  shirt_nando: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#cbc4b0'; g.fillRect(0, 0, 256, 256);
+    linhoTrama(g, 256, 256);
+    for (const [x, y, r, a] of [[104, 142, 22, 0.5], [152, 136, 26, 0.6], [98, 176, 16, 0.4], [160, 170, 18, 0.45], [128, 112, 20, 0.4]]) {
+      const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, `rgba(158,30,28,${a})`); q.addColorStop(1, 'rgba(158,30,28,0)');
+      g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    const rnd = seeded(66);
+    g.lineCap = 'round';
+    for (let i = 0; i < 16; i++) { // o que escorreu para baixo (y menor)
+      const x = 128 + (rnd() - 0.5) * 66, y = 118 + rnd() * 26, l = 8 + rnd() * 26;
+      g.strokeStyle = `rgba(140,20,22,${0.2 + rnd() * 0.3})`; g.lineWidth = 0.8 + rnd() * 1.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 3, y - l); g.stroke();
+    }
+  }, { wrap: true }),
+  // as beiras viradas da camisa aberta: o vermelho entra pela borda do corte
+  lapela_nando: () => canvasTex(64, 128, (g) => {
+    g.fillStyle = '#cbc4b0'; g.fillRect(0, 0, 64, 128);
+    linhoTrama(g, 64, 128);
+    const rnd = seeded(13);
+    for (let i = 0; i < 7; i++) {
+      const x = rnd() * 64, y = rnd() * 128, r = 12 + rnd() * 14;
+      const q = g.createRadialGradient(x, y, 1, x, y, r); q.addColorStop(0, `rgba(158,30,28,${0.2 + rnd() * 0.3})`); q.addColorStop(1, 'rgba(158,30,28,0)');
+      g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+  }),
+  // a GRAVATA: listras na diagonal, azul-marinho e azul-petróleo
+  tie_nando: () => canvasTex(128, 128, (g) => {
+    g.fillStyle = '#1c2f4a'; g.fillRect(0, 0, 128, 128);
+    for (let i = -2; i < 4; i++) {
+      g.fillStyle = '#3b87ab'; g.beginPath(); g.moveTo(0, i * 64); g.lineTo(128, i * 64 + 64); g.lineTo(128, i * 64 + 92); g.lineTo(0, i * 64 + 28); g.fill();
+      g.fillStyle = '#7cc0d8'; g.beginPath(); g.moveTo(0, i * 64 + 34); g.lineTo(128, i * 64 + 98); g.lineTo(128, i * 64 + 102); g.lineTo(0, i * 64 + 38); g.fill();
+    }
+  }, { wrap: true }),
   // CLEO (Transtornados, 23 anos): os olhos verdes atentos, o blush, as sardas e o curativo na bochecha
   face_cleo: face((g) => {
     for (const s of [-1, 1]) { const q = g.createRadialGradient(CX + s * 46, NOSE_Y + 2, 2, CX + s * 46, NOSE_Y + 2, 24); q.addColorStop(0, 'rgba(226,120,108,0.4)'); q.addColorStop(1, 'rgba(226,120,108,0)'); g.fillStyle = q; g.fillRect(CX + s * 46 - 24, NOSE_Y - 22, 48, 48); }
@@ -3399,18 +3543,21 @@ export const MATERIAL_TEXTURES = {
   // RUBENS NALUTI: pardo, olhos CASTANHOS (wiki), o rosto sério e fechado de quem fala por palavras-chave
   // ---------------- DAMIR LUKIC (wiki: careca, pálido, o TAPA-OLHO preto sobre o olho direito; o esquerdo castanho,
   // as sobrancelhas finas e o ar de deboche)
+  // (2026-12-25) o tapa-olho é malha e fica no olho ESQUERDO dele, como nas miniaturas: aqui só a sombra da órbita
   face_damir: face((g) => {
-    // o tapa-olho (o olho direito do personagem fica à esquerda da textura, s = −1) e a tira subindo para as têmporas
-    g.fillStyle = '#0e0e10';
-    g.beginPath(); g.ellipse(CX - 32, EYE_Y + 2, 21, 17, -0.12, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#0e0e10'; g.lineWidth = 4;
-    g.beginPath(); g.moveTo(CX - 52, EYE_Y - 6); g.lineTo(CX - 110, EYE_Y - 30); g.stroke();
-    g.beginPath(); g.moveTo(CX - 14, EYE_Y - 10); g.lineTo(CX + 40, EYE_Y - 58); g.lineTo(CX + 110, EYE_Y - 62); g.stroke();
+    g.fillStyle = 'rgba(40,20,20,0.35)';
+    g.beginPath(); g.ellipse(CX + 33, EYE_Y + 2, 24, 19, 0, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = 'rgba(130,80,66,0.5)'; g.lineWidth = 1.5;
+    for (const s of [-1, 1]) { // o vinco do sorriso e os pés de galinha
+      g.beginPath(); g.moveTo(CX + s * 20, 146); g.quadraticCurveTo(CX + s * 34, 162, CX + s * 28, 182); g.stroke();
+      if (s < 0) for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(CX + s * 56, EYE_Y - 3 + k * 5); g.lineTo(CX + s * 67, EYE_Y - 7 + k * 7); g.stroke(); }
+    }
+    g.fillStyle = 'rgba(196,96,84,0.22)'; g.beginPath(); g.ellipse(CX, EYE_Y + 26, 15, 11, 0, 0, Math.PI * 2); g.fill(); // o nariz corado
   }, {
-    skin: '#e4c8b4',
-    eye: { iris: '#4a3020', irisLight: '#7a5434', w: 14, h: 6, tilt: 0.06, lid: 3.6 },
-    brow: { angry: 0.6, thick: 2.6, color: '#6a5444' },
-    mouth: { mouthW: 13, smile: 3, lip: 'rgba(140,80,80,0.5)' },
+    skin: '#dcb9a2',
+    eye: { iris: '#2f6470', irisLight: '#6fa8b0', w: 14, h: 6.5, tilt: 0.07, lid: 4 },
+    brow: { angry: 0.9, thick: 3.6, color: '#4a3a34' },
+    mouth: { mouthW: 19, smile: 5, smirk: true, teeth: true, lip: 'rgba(140,70,70,0.6)' },
   }),
   // ---------------- DAMIR NO HEXATOMBE (o Sacrifício da Culpa; artes "Damir Lukic em Hexatombe"): sem o tapa-olho — a
   // CICATRIZ de Calamidade cruzando o rosto por cima do olho direito (esbranquiçado), o rosto sujo de SANGUE seco
@@ -3526,15 +3673,25 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true }),
   // ---------------- BORIS LUKIC (wiki: a barba curta cinzenta, o rosto sereno e o sorriso meigo)
   face_boris: face((g) => {
-    stubble(g, 'rgba(110,108,104,0.75)', 2600, { y0: 150, y1: 236, w: 88 });
-    g.fillStyle = 'rgba(120,118,114,0.6)';
-    g.beginPath(); g.ellipse(CX, MOUTH_Y - 9, 26, 6, 0, 0, Math.PI * 2); g.fill(); // o bigode
+    stubble(g, 'rgba(120,116,110,0.4)', 1500, { y0: 154, y1: 236, w: 86 });
+    g.strokeStyle = 'rgba(126,72,58,0.3)'; g.lineWidth = 1.6;
+    for (const s of [-1, 1]) { // as rugas dos 41 anos mal dormidos: olhos, sorriso e bochecha
+      for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(CX + s * 56, EYE_Y - 4 + k * 5); g.lineTo(CX + s * 70, EYE_Y - 9 + k * 8); g.stroke(); }
+      g.beginPath(); g.moveTo(CX + s * 20, 144); g.quadraticCurveTo(CX + s * 36, 162, CX + s * 29, 186); g.stroke();
+      g.beginPath(); g.moveTo(CX + s * 18, EYE_Y + 14); g.quadraticCurveTo(CX + s * 32, EYE_Y + 21, CX + s * 48, EYE_Y + 13); g.stroke();
+      g.beginPath(); g.moveTo(CX + s * 58, 150); g.quadraticCurveTo(CX + s * 50, 166, CX + s * 54, 184); g.stroke();
+    }
+    for (const [y, w] of [[-38, 28], [-46, 24]]) { g.beginPath(); g.moveTo(CX - w, EYE_Y + y + 2); g.quadraticCurveTo(CX, EYE_Y + y - 2, CX + w, EYE_Y + y + 2); g.stroke(); }
+    g.fillStyle = 'rgba(196,96,84,0.2)'; g.beginPath(); g.ellipse(CX, EYE_Y + 26, 16, 12, 0, 0, Math.PI * 2); g.fill();
   }, {
-    skin: '#e0b89c',
-    eye: { iris: '#4a5a54', irisLight: '#7a8a80', w: 13, h: 6, tilt: -0.04, lid: 3.4 },
-    brow: { angry: -0.4, thick: 4, color: '#7a7670' },
-    mouth: { mouthW: 14, smile: 5, lip: 'rgba(140,80,70,0.45)' },
+    skin: '#d3a68c',
+    eye: { iris: '#2f6a5c', irisLight: '#6fae98', w: 14, h: 7, tilt: -0.03, lid: 3.4 },
+    brow: { angry: -0.2, thick: 7, color: '#3a2820' },
+    mouth: { mouthW: 17, smile: 5, teeth: true, lip: 'rgba(140,80,70,0.55)' },
   }),
+  // a ESCRITA dos Lukic tatuada na pele (o antebraço e a mão do Boris, as costas da mão do Damir): palavras em sérvio
+  escrita_lukic: () => escritaLukic('#dcb9a2'),
+  escrita_boris: () => escritaLukic('#d3a68c'),
   // ---------------- ARTEMIS (wiki: os olhos CINZENTOS, o olhar fixo e o sorriso torto da "Mamãe")
   face_artemis: face((g) => {
     g.strokeStyle = 'rgba(90,60,60,0.35)'; g.lineWidth = 1.4;
@@ -4740,15 +4897,30 @@ export const MATERIAL_TEXTURES = {
     g.moveTo(CX + 18, 40); g.quadraticCurveTo(CX + 50, 26, CX + 104, 44); g.lineTo(CX + 130, 150); g.quadraticCurveTo(CX + 118, 224, CX + 66, 238);
     g.quadraticCurveTo(CX + 44, 206, CX + 40, 176); g.quadraticCurveTo(CX + 24, 150, CX + 22, 120); g.quadraticCurveTo(CX + 14, 80, CX + 18, 40); g.closePath();
     g.clip();
-    g.fillStyle = '#6e2c38'; g.fillRect(0, 0, W, HT);
+    g.fillStyle = '#7d3f42'; g.fillRect(0, 0, W, HT);
     let sd = 5;
     const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-    for (let i = 0; i < 30; i++) {
-      const y = 28 + i * 7.5 + rnd() * 4;
-      g.strokeStyle = i % 2 ? `rgba(70,18,32,${0.5 + rnd() * 0.3})` : `rgba(150,74,80,${0.45 + rnd() * 0.3})`; g.lineWidth = 2 + rnd() * 3;
-      g.beginPath(); g.moveTo(CX + 10, y + 12); g.bezierCurveTo(CX + 44, y - 8 + rnd() * 10, CX + 84, y + 16 - rnd() * 10, CX + 140, y - 6); g.stroke();
-    }
+    // as faixas repuxadas: cada uma é uma língua de pele que afina para o meio do rosto, clara no lombo e escura na dobra
+    const faixa = (x0, y, alt, cor) => {
+      g.fillStyle = cor;
+      g.beginPath(); g.moveTo(x0, y + 5);
+      g.bezierCurveTo(CX + 46, y - alt * 0.7, CX + 84, y + alt * 0.5, CX + 140, y - alt);
+      g.lineTo(CX + 140, y + alt * 0.2); g.bezierCurveTo(CX + 84, y + alt * 1.5, CX + 50, y + alt * 0.6, x0, y + 5);
+      g.closePath(); g.fill();
+    };
+    const faixas = (dx) => {
+      for (let y = 30; y < 246; y += 9 + rnd() * 5) {
+        const x0 = CX + 16 + dx + rnd() * 16 + Math.max(0, y - 140) * 0.45;
+        faixa(x0, y, 10 + rnd() * 4, rnd() < 0.3 ? '#a4615a' : '#94504f');
+        faixa(x0 + 14, y + 1, 4 + rnd() * 2, 'rgba(204,146,124,0.75)');
+        faixa(x0 + 4, y + 8, 3.2, 'rgba(66,20,32,0.85)');
+      }
+    };
+    faixas(6);
     g.restore();
+    g.globalAlpha = 0.8; // a borda não é uma linha reta: as pontas das faixas entram na pele boa
+    for (let y = 44; y < 214; y += 13 + rnd() * 6) faixa(CX + 8 + rnd() * 10 + Math.max(0, y - 140) * 0.5, y, 4 + rnd() * 3, '#9a5650');
+    g.globalAlpha = 1;
     // o olho esquerdo continua lá dentro da cicatriz (um pouco caído): o branco, a íris azul e a pálpebra repuxada
     g.fillStyle = '#e8ddd4';
     g.beginPath(); g.ellipse(CX + 32, EYE_Y + 1, 13, 6, 0.12, 0, Math.PI * 2); g.fill();
@@ -4756,8 +4928,6 @@ export const MATERIAL_TEXTURES = {
     g.fillStyle = '#0a0608'; g.beginPath(); g.arc(CX + 31, EYE_Y + 1, 2.4, 0, Math.PI * 2); g.fill();
     g.strokeStyle = 'rgba(40,10,18,0.9)'; g.lineWidth = 3;
     g.beginPath(); g.moveTo(CX + 18, EYE_Y - 1); g.quadraticCurveTo(CX + 32, EYE_Y - 9, CX + 46, EYE_Y + 2); g.stroke();
-    g.strokeStyle = 'rgba(96,36,44,0.55)'; g.lineWidth = 2;
-    g.beginPath(); g.moveTo(CX + 18, 40); g.quadraticCurveTo(CX + 14, 80, CX + 22, 120); g.quadraticCurveTo(CX + 24, 150, CX + 40, 176); g.quadraticCurveTo(CX + 44, 206, CX + 66, 238); g.stroke();
     // rugas da idade
     g.strokeStyle = 'rgba(110,60,40,0.4)'; g.lineWidth = 1.4;
     for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(CX - 26, EYE_Y - 38 + k * 6); g.lineTo(CX + 4, EYE_Y - 40 + k * 6); g.stroke(); }
@@ -4769,40 +4939,14 @@ export const MATERIAL_TEXTURES = {
     brow: { angry: 0, thick: 6, color: '#a8a49c' },
     mouth: { mouthW: 21, smile: 4, lip: 'rgba(150,80,70,0.5)' },
   }),
-  // o tronco: pele (aparece no decote e nas cavas) e as ESCAMAS tatuadas nas costas (u perto de 0/1 = costas, em cima)
+  // o tronco: pele e as ESCAMAS VERDES tatuadas nas costas, subindo pelo ombro esquerdo (u = 0/1 nas costas; x > 256 = esquerda)
   skin_torso_cristopher: () => canvasTex(512, 256, (g, w, h) => {
     g.fillStyle = '#d8a080'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(30,36,40,0.85)'; g.lineWidth = 2.2;
-    for (const [x0, x1] of [[0, 120], [392, 512]]) {
-      for (let y = 6; y < 120; y += 13) {
-        for (let x = x0 + ((y / 13) % 2) * 9; x < x1; x += 18) {
-          g.beginPath(); g.arc(x, y, 9, 0.1 * Math.PI, 0.9 * Math.PI); g.stroke(); // uma escama (meia-lua)
-        }
-      }
-    }
-    g.fillStyle = 'rgba(60,30,24,0.25)';
-    for (let i = 0; i < 40; i++) { g.beginPath(); g.arc(localRandom() * w, localRandom() * h, 1 + localRandom() * 2, 0, Math.PI * 2); g.fill(); } // pintas e poeira
+    escamasCris(g, (x, y) => (x < 118 || x > 352) && y > 24 && y < 172 && !(x > 352 && x < 392 && y > 96));
   }, { wrap: true }),
-  // os braços: TATUAGENS TRIBAIS em faixas pontudas no alto do braço e no antebraço
-  arms_cristopher: () => canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#d8a080'; g.fillRect(0, 0, w, h);
-    g.fillStyle = 'rgba(22,24,28,0.88)';
-    const band = (y0, hgt) => {
-      for (let x = 0; x < w; x += 32) {
-        g.beginPath();
-        g.moveTo(x, y0 + hgt * 0.5);
-        g.quadraticCurveTo(x + 10, y0 - hgt * 0.4, x + 30, y0);
-        g.quadraticCurveTo(x + 18, y0 + hgt * 0.4, x + 34, y0 + hgt);
-        g.quadraticCurveTo(x + 12, y0 + hgt * 0.8, x, y0 + hgt * 0.5);
-        g.fill();
-      }
-    };
-    band(30, 34); // o alto do braço
-    band(92, 22);
-    band(160, 26); // o antebraço
-    g.strokeStyle = 'rgba(120,70,50,0.35)'; g.lineWidth = 1.2; // veias
-    for (let i = 0; i < 6; i++) { const x = 100 + i * 10; g.beginPath(); g.moveTo(x, 150); g.bezierCurveTo(x + 6, 180, x - 6, 210, x + 4, 250); g.stroke(); }
-  }, { wrap: true }),
+  // os braços: TRIBAIS pretos em lâminas em volta do cotovelo e do antebraço; o esquerdo tem as escamas no alto do ombro
+  arms_cristopher: () => tribalCris(false),
+  arms_cristopher_e: () => tribalCris(true),
   // a REGATA branca: canelada, encardida, com manchas de sangue e de terra da floresta
   tank_cristopher: () => canvasTex(256, 256, (g, w, h) => {
     g.fillStyle = '#ebe6dc'; g.fillRect(0, 0, w, h);

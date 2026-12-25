@@ -69,6 +69,8 @@ export const PALCO_LINES = {
     thiago: ['Um jornalista no meu palco! Anota aí: o apresentador é LINDO. Fritz, né? Que sobrenome familiar...'],
     kenan_thomas: ['Um homem com uma mochila de EXPLOSIVOS no meu palco! Plateia, as saídas de emergência são... decorativas.'],
     mariana: ['Uma PERSONAL TRAINER no meu palco! Plateia, encolham a barriga. Eu já encolhi a minha.'],
+    aaron: ['AARON! Trinta anos na primeira fila e nem uma risada! Plateia, aplaudam por ele, que ele não vai!'],
+    nando: ['Um INVESTIDOR no meu palco! Plateia, segurem o ingresso com as DUAS mãos!'],
     giovanni: ['Um colega de casa de espetáculos! A gaiola é linda, meu caro. A bilheteria, uma vergonha!'],
     cleo: ['Senhora policial! Prometo que o coelho saiu da cartola por vontade própria!'],
     tarrafa: ['Um pescador no meu palco! Plateia, segurem as carteiras e as sardinhas!'],

@@ -4,11 +4,11 @@
 // Thiago, sem o Cristopher e sem sacrifício.
 //  · LANTERNA: um facho para onde a pessoa olha. As pequenas fogem dele e dão a volta pelo escuro. Falha às vezes, nunca no meio de um bote.
 //  · BARULHO (0..1, do grupo): andar não faz; correr, bater e pisar em teia fazem. Alto, chama as aranhas. Sem medidor na tela.
-//  · AGARRADAS: cada uma deixa a pessoa mais lenta e tira vida; o botão da ESQUIVA, apertado sem parar, arranca. Com três, ajoelha.
+//  · AGARRADAS: cada uma deixa a pessoa mais lenta e tira vida; o B (golpe físico) apertado sem parar arranca, com o botão na tela. Com três, ajoelha.
 // O barulho, a luz e as agarradas são da simulação (iguais nos dois computadores do online); a vinheta, os olhos e os sons são de cada tela.
 import * as THREE from 'three';
 import { angleDiff } from '../core/util.js';
-import { tPhrase } from '../i18n/index.js';
+import { tHud, tPhrase } from '../i18n/index.js';
 import { localRandom } from '../core/localRandom.js';
 import { gfxProfile } from '../config/settings.js';
 import { actionLabel, deviceOf } from '../ui/labels.js';
@@ -174,36 +174,53 @@ export class FlorestaAct {
     this.stats.worst = Math.max(this.stats.worst, on.length + 1);
     this.w.audio.at(p.pos, () => this.w.audio.play('scream', { volume: 0.55, pitch: 1.7 }));
     this.tremor(p, 0.12);
-    this.aviso(p);
     return 'pegou';
   }
   tremor(p, a) { const V = this.d.views.find((v) => v.p === p); V?.rig?.shake?.(a, 0.2); }
-  aviso(p) {
-    const V = this.d.views.find((v) => v.p === p);
-    if (!V || (this.d.local !== null && this.d.eye() !== V)) return;
-    this.d.pveHud.hint(`${actionLabel(this.d.views.indexOf(V), 'dodge', deviceOf(p.input?.source))} sem parar para arrancar`);
-    this.d.hintT = 2.5;
+  precisa(n) { return n >= FL.cling.many ? FL.cling.manyPresses : FL.cling.presses; }
+  // a PLACA DO BOTÃO: fica na tela enquanto houver aranha no corpo (o texto de antes sumia em 2,5 s e ninguém via). O anel
+  // enche a cada aperto; com mais de uma, os losangos contam quantas faltam. Em rede, só a de quem está nesta tela
+  placa(V) {
+    if (this.d.local !== null && this.d.eye() !== V) return;
+    const p = V.p, q = this.st(p), n = p.state === 'ko' || this.d.phase === 'dead' ? 0 : this.presas(p).length, i = this.d.views.indexOf(V);
+    // com o mouse capturado, quem bate é o clique esquerdo: o desenho do mouse no lugar da tecla
+    const dev = deviceOf(p.input?.source), btn = !n ? '' : i === 0 && dev === 'keyboard' && document.pointerLockElement ? 'mouse' : actionLabel(i, 'physical', dev), key = n ? `${btn} ${n} ${q.presses}` : '';
+    if (key === (q.placa || '')) return;
+    q.placa = key;
+    if (!q.el) {
+      q.el = document.createElement('div');
+      q.el.className = 'pv-tear';
+      q.el.innerHTML = '<div class="pt-key"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="run" cx="60" cy="60" r="54" pathLength="100"/></svg><b></b></div><p></p><span></span>';
+      if (this.d.views.length > 1 && this.d.local === null) { q.el.classList.add('split'); q.el.style.setProperty('--at', i ? '75%' : '25%'); }
+      this.d.pveHud.root.querySelector('#pvehud').appendChild(q.el);
+    }
+    q.el.classList.toggle('on', n > 0);
+    document.body.classList.toggle('pv-tearing', [...this.who.values()].some((o) => o.placa));
+    if (!n) return;
+    q.el.querySelector('b').innerHTML = btn === 'mouse' ? '<svg class="mouse" viewBox="0 0 40 56"><rect x="3" y="3" width="34" height="50" rx="17"/><path d="M20 3A17 17 0 0 0 3 20v5h17z"/></svg>' : btn;
+    q.el.querySelector('p').textContent = tHud('Aperte sem parar para arrancar');
+    q.el.querySelector('span').innerHTML = n > 1 ? '<i></i>'.repeat(n) : '';
+    q.el.querySelector('.run').style.strokeDashoffset = `${100 * (1 - q.presses / this.precisa(n))}`;
   }
 
-  // antes do mundo andar: com aranha no corpo, o botão da esquiva arranca (e não esquiva)
+  // antes do mundo andar: com aranha no corpo, o B (golpe físico) arranca em vez de bater; a esquiva também serve
   input(V) {
     const p = V.p, inp = V.inp;
-    if (!inp?.pressed?.dodge || p.state === 'ko') return;
+    if (!(inp?.pressed?.physical || inp?.pressed?.dodge) || p.state === 'ko') return;
     const on = this.presas(p);
     if (!on.length) return;
-    inp.pressed.dodge = false;
-    const q = this.st(p), C = FL.cling;
+    inp.pressed.physical = inp.pressed.dodge = false;
+    const q = this.st(p);
     q.presses++;
     this.w.audio.at(p.pos, () => this.w.audio.play('swing', { volume: 0.4, pitch: 1.3 }));
     this.tremor(p, 0.05);
-    this.aviso(p);
-    if (q.presses < (on.length >= C.many ? C.manyPresses : C.presses)) return;
+    if (q.presses < this.precisa(on.length)) return;
     q.presses = 0;
     const z = on[on.length - 1];
     z.cai(p);
     z.hitBy(p, z.maxHp * 0.55, { kind: 'melee', arranca: true });
     this.w.audio.at(p.pos, () => this.w.audio.play('punch', { volume: 0.7, pitch: 1.4 }));
-    if (on.length === 1) { this.d.hintT = 0.01; p.invuln = Math.max(p.invuln, 0.8); }
+    if (on.length === 1) p.invuln = Math.max(p.invuln, 0.8);
   }
 
   // ------------------------------------------------ o barulho
@@ -272,6 +289,7 @@ export class FlorestaAct {
       this.corpo(dt, p, vivas);
     }
     this.far = far;
+    for (const V of d.views) this.placa(V);
     if (!busy && group.length && d.phase !== 'dead') {
       this.stats.t += dt;
       if (!this.comecou) { this.comecou = true; if (this.retoma) this.retorna(); else { this.abertura(); return; } }
@@ -565,6 +583,8 @@ export class FlorestaAct {
     for (const L of this.spots) { this.w.scene.remove(L, L.target); L.dispose(); }
     for (const O of this.olhos) { this.w.scene.remove(O.m); O.m.material.dispose(); }
     this.eyeGeo.dispose();
+    for (const q of this.who.values()) q.el?.remove();
+    document.body.classList.remove('pv-tearing');
     this.tensao.dispose();
   }
 }

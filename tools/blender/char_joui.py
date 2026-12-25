@@ -1,391 +1,273 @@
 """
-JOUI JOUKI (Calamidade) — public/models/joui.glb. Refeito com a técnica atual (sculpt_lib: roupa a partir do corpo,
-metaballs, relevo, peças coladas na superfície por raio), a partir das ARTES OFICIAIS "Miniatura Joui Jouki em
-Calamidade", "Miniatura de Joui Jouki em combate em Calamidade" e "Miniatura Joui após receber a Shinokage" (wiki
-"Joui Jouki") e do texto da wiki.
-
-Referência (de cima a baixo):
-  - cabelo preto RASPADO nas laterais e maior no topo, repartido no meio e caindo para os lados em mechas grossas;
-    a cicatriz em X na bochecha esquerda (textura face_mascarado); a máscara preta estilo oni com as marcas vermelhas
-    e as fendas brancas — duas versões (prop_maskOn no rosto / prop_maskSide puxada para o lado), o jogo mostra UMA;
-  - a corda com o nó de forca no pescoço (Seita das Máscaras); a túnica cinza de gola chinesa (Tangzhuang) com os
-    fechos vermelhos; por cima, o casaco/capa longo cinza-escuro ABERTO, com a borda vermelha em toda a volta, mangas
-    até o cotovelo com o punho vermelho e o capuz caído com a borda vermelha;
-  - a corda vermelha trançada amarrada na cintura, com o nó e as pontas e laçadas penduradas; faixas no antebraço;
-    luvas sem dedos; a pulseira com as bandeiras do Brasil, Itália e Japão (punho esquerdo);
-  - calça cinza larga presa por faixas na canela; CHINELOS COM MEIAS.
-A katana e a bainha continuam em código (models/props.js).
-  node tools/blender/build.mjs joui   → public/models/joui.glb (+ tools/blender/fonte/joui.blend)
+JOUI JOUKI (Calamidade) — public/models/joui.glb (1,80 m)
+Refeito em 2026-12-25 com o Corpo (corpo_lib), pelas artes da wiki "Joui Jouki" (as miniaturas "mascarado em Calamidade" e "após receber
+a Shinokage", e a de combate):
+  · cabelo preto cheio, repartido perto do meio e caindo para os lados; a franja em fios sobre a testa; orelhas de fora; o X na bochecha
+    esquerda (textura face_mascarado);
+  · a MÁSCARA preta lisa de bico, com o cordão trançado na beirada de cima, os chifres vermelhos nas têmporas, as três riscas de cada
+    lado e as fendas brancas (prop_maskOn no rosto / prop_maskSide puxada para o lado: o jogo mostra UMA; a prop_franja só sem ela no rosto);
+  · a corda de forca no pescoço; a túnica cinza de gola chinesa com o vivo e os alamares vermelhos; o cinto de corda vermelha trançada, com
+    as duas laçadas no quadril esquerdo;
+  · o casaco comprido cinza-escuro, aberto, de forro preto e debrum vermelho em toda a volta, o capuz caído, as mangas largas até o
+    cotovelo com a cava amarrada em cordão preto;
+  · manga justa cinza, faixas pretas no pulso e luvas sem dedos; calça cinza fofa presa em faixas; meias pretas de dedão e chinelos.
+As lâminas e as bainhas são de código (models/props.js → addJouiProps e addJouiShinokageProps).
 """
-import sys, os, math, random
+import sys, os
 sys.path.insert(0, os.path.dirname(__file__))
-from lib import *
-from sculpt_lib import Sculpt, ridge, n3, rod, outward, relief, clothe
-from mathutils import Vector
-from mathutils.bvhtree import BVHTree
+from corpo_lib import *
 
 OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else 'joui.glb'
 random.seed(1803)
-
-b = Builder(width=0.98, bulk=1.0, height=1.0)  # 1,80 m, esguio e atlético
-sk = b.sk
-H = sk.h
-hz = sk['hips'].z
-top = 1.55 * H
-
-M = {
-    'skin': material('skin_mascarado', '#d0a888', 0.8),
-    'face': material('face_mascarado', '#ffffff', 0.8),
-    'torso': material('tunic', '#3e3d42', 0.85),
-    'arm': material('tunic', '#3e3d42', 0.85),
-    'hand': material('gloves', '#141416', 0.7),
-    'legs': material('pants', '#3a3a3f', 0.9),
-    'feet': material('socks', '#232327', 0.9),  # meias escuras (os chinelos por cima)
-}
-tunic = M['torso']
-coat = material('coat', '#26252a', 0.9)
-red = material('trim_red', '#8a1018', 0.7)
-twist_red = material('rope_twist_red', '#ffffff', 0.85)    # corda trançada vermelha e escura (textura)
-twist_cream = material('rope_twist_cream', '#ffffff', 0.9)  # cordão cru trançado (textura)
-rope = material('rope', '#b8a07a', 0.9)
-wrapm = material('wraps', '#2a2a2e', 0.9)
-hairm = material('hair', '#0e0e10', 0.6)
-shaved = material('hair_shaved', '#2a2628', 0.9)
-maskm = material('mask', '#1c1b1f', 0.45)
-glow = material('eyeglow', '#ffffff', 0.5, emission='#ffffff', strength=3)
-sandal = material('sandal', '#cfccc4', 0.8)
-sandal_strap = material('sandal_strap', '#2c2c30', 0.7)
-PREVIEW = {'face_mascarado': '#d0a888', 'rope_twist_red': '#8a1018', 'rope_twist_cream': '#d8c8a8'}
-for m in bpy.data.materials:
-    for k, c in PREVIEW.items():
-        if m.name.endswith(k):
-            m['preview'] = c
-
-TP = [(-0.12, 0.165), (0.0, 0.165), (0.18, 0.16), (0.38, 0.21), (0.5, 0.222), (0.6, 0.12), (0.66, 0.07)]
-hc = b.body(M, TP, leg_r=(0.1, 0.085, 0.07), feet='bare')
+PELE, TUN, TUN_D, CASACO, CASACO_D, FORRO, VERM, VERM_D, PRETO, CALCA, CORDA, CORDA_D, SOLA = '#d0a888', '#5b5a5d', '#434246', '#3a393d', '#232226', '#111114', '#8f1420', '#560a13', '#19191c', '#4c4b4e', '#b0936a', '#7c6243', '#c9c5bb'
+C = Corpo('joui', (0.98, 1.0, 1.0), PELE, TUN,
+          [(-0.05, 0.158, 0.12), (0.03, 0.153, 0.117), (0.13, 0.15, 0.115), (0.28, 0.166, 0.122), (0.4, 0.186, 0.13), (0.48, 0.184, 0.125), (0.555, 0.138, 0.1), (0.6, 0.088, 0.082), (0.62, 0.079, 0.075)],
+          arm_r=(0.057, 0.048, 0.04), leg_r=(0.083, 0.066, 0.052), head_r=(0.131, 0.143, 0.157), peito=0.01, maos={'L': 'luva', 'R': 'luva'},
+          mats=lambda: {'skin': material('skin_mascarado', PELE, 0.8), 'face': material('face_mascarado', '#ffffff', 0.8), 'luva': vcol_material('gloves_joui', 0.8),
+                        'mascara': vcol_material('mask_joui', 0.4), 'marca': material('fine_marca_joui', '#a01826', 0.6), 'olho': material('fine_olho_joui', '#ffffff', 0.5, emission='#ffffff', strength=1.6)})
+b, sk, H, hz, hc, m, P = C.b, C.sk, C.H, C.hz, Vector(C.hc), C.m, C.P
+rnd = random.Random(18)
+arma = lambda side: (lambda p, k='arm' + side: auto_weights(sk, p, k))
+perna = lambda side: (lambda p, k='leg' + side: auto_weights(sk, p, k))
+NK = lambda p: {'neck': 0.55, 'chest': 0.45}
 
 
-def part(name):
-    return next(o for o in b.parts if o.name == name)
+def torcida(nome, pts, R, passo, cores, wf, mat='pano', fecha=False, fios=3):
+    for i, part in enumerate(C.corda(pts, R, passo, fios, fecha)):
+        C.vc(f'{nome}{i}', part, cores[i % len(cores)], mat, wf, var=0.16)
 
 
-def W(reg):
-    return lambda p: auto_weights(sk, p, reg)
+# ================================================================ TÚNICA cinza: a gola chinesa, o vivo, os alamares e a barra
+relief(C.shirt, lambda p: 0.006 * H * (ridge(p.z / H * 13 + math.sin(math.atan2(p.x, -p.y) * 2) * 1.6 + n3(p, 6) * 1.8, 2) - 0.4))
+C.pinta(C.shirt, TUN, 1.6)
+T0 = arvores(C.shirt)
+gola = lambda r, z: [P(math.sin(a) * r, -math.cos(a) * r * 0.97 + 0.004, z - 0.02 * max(0, math.cos(a))) for a in [0.1 + (TAU - 0.2) * q / 36 for q in range(37)]]
+C.vc('golaT', shell_grid([gola(r, z) for z, r in ((0.6, 0.094), (0.63, 0.083), (0.665, 0.08), (0.668, 0.075))], 0.005 * H), TUN, 'pano', NK, forte=1.2)
+C.vc('golaV', merge(rod(gola(0.082, 0.667), 0.0052 * H, 6), *[rod([gola(r, z)[i] for z, r in ((0.604, 0.096), (0.635, 0.086), (0.665, 0.082))], 0.0045 * H, 5) for i in (0, -1)]), VERM, 'pano', NK)
+C.vc('golaC', merge(*[rod([gola(0.087, z)[0] + Vector((0, -0.004 * H, 0)), gola(0.087, z + 0.012)[-1] + Vector((0, -0.004 * H, 0))], 0.0028 * H, 4) for z in (0.61, 0.624, 0.638, 0.652)]), PRETO, 'couro', NK)
+xv = -0.2  # o vivo do fecho, um pouco para a direita dele
+C.vc('vivo', rod(C.trilho(T0, ((-0.02, 0.585), (-0.12, 0.555), (xv, 0.5), (xv, 0.36), (xv, 0.2), (xv, 0.08)), 30, 0.002), 0.0052 * H, 6, flat=(outward((0, 0)), 0.55)), VERM, 'pano', C.WC)
+al = []
+for z in (0.485, 0.405, 0.325, 0.245, 0.165):
+    ln = lambda a0, a1, dz=0.0: [C.sup(T0, a0 + (a1 - a0) * i / 8, z + dz * math.sin(math.pi * i / 8), 0.004) for i in range(9)]
+    al.append(rod(ln(xv - 0.22, 0.3), 0.0052 * H, 6))
+    for a, s in ((xv - 0.22, -1), (0.3, 1)):  # a ponta em laço
+        al.append(rod([C.sup(T0, a + s * (0.035 - 0.035 * math.cos(t)), z + 0.011 * math.sin(t), 0.004) for t in [i / 10 * TAU for i in range(11)]], 0.004 * H, 5, caps=False))
+    al.append(ellipsoid(tuple(C.sup(T0, xv, z, 0.008)), (0.0085 * H, 0.007 * H, 0.0085 * H), 10, 6))
+C.vc('alamares', merge(*al), VERM, 'pano', C.WC)
+C.calca(CALCA, r=(0.097, 0.1, 0.09, 0.07), quadril=(0.17, 0.134, 0.108), barra=0.62, embola=2.1, dobras=1.55)
+TQ = arvores(C.quadril, C.shirt, *C.calcas.values())
+C.solta('barraT', TUN, [(0.08, 0.165, 0.128), (0.0, 0.182, 0.144), (-0.1, 0.196, 0.16)], fim=lambda a: -0.1 - 0.025 * abs(math.sin(a)), vao=lambda z: lk(z, [(-0.13, 0.2), (0.02, 0.03), (0.1, 0.0)]), dobra=0.008, nd=9, thick=0.008, n=80, m=12, wf=C.WS, forte=1.4)
+TS = arvores(C.part('barraT'))
+C.vc('barraV', rod([C.sup(TS, a, -0.1 - 0.025 * abs(math.sin(a)) + 0.004, 0.0) for a in [0.21 + (TAU - 0.42) * i / 70 for i in range(71)]], 0.0058 * H, 6), VERM, 'pano', C.WS)
 
+# ================================================================ CINTO de corda vermelha, as laçadas e as pontas no quadril esquerdo
+TC_ = arvores(C.part('barraT'), C.shirt)
+cinta = [C.sup(TC_, i / 48 * TAU, 0.075 - 0.012 * math.cos(i / 48 * TAU), 0.013) for i in range(49)]
+torcida('cintoC', cinta, 0.0175, 0.055, (VERM, VERM_D, '#7a1019'), C.WC, fecha=True)
 
-HEAD = lambda p: {'hd': 1.0}
-_bvh = {}
+# ================================================================ CASACO comprido, de forro preto e debrum vermelho
+C.coat(0.53, 0.56, [(-0.45, 0.98), (-0.2, 0.86), (0.0, 0.72), (0.2, 0.6), (0.4, 0.55), (0.5, 0.6), (0.6, 0.8)], m['pano'], m['pano'], lap=0.6, thick=0.013, mangas=False, solto=0.018, folds=1.7)
+o = C.part('coat')
+C.pinta(o, CASACO, 1.7, 0.08)
+for v, c_ in zip(o.data.vertices, o.data.color_attributes['Col'].data):
+    if v.normal.x * v.co.x + v.normal.y * v.co.y < 0:
+        c_.color = lin(FORRO)[:] + (1,) if len(lin(FORRO)[:]) == 3 else lin(FORRO)[:]
+for n in ('coatEdge1', 'coatEdge-1', 'coatHem'):
+    C.tira_peca(n)
+G_ = C.grid
+nb = len(G_[0]) - 1
+debrum = [r[0] for r in G_] + [p for p in G_[-1][1:-1]] + [r[-1] for r in reversed(G_)]
+C.vc('debrum', rod(debrum, 0.0135 * H, 6, flat=(outward((0, 0)), 0.5)), VERM, 'pano', C.WS, var=0.14)
+C.lapel(0.585, 0.16, 0.62, m['pano'], m['pano'])
+for n in ('lapel1', 'lapel-1'):
+    C.pinta(C.part(n), '#242327', 1.3)
+C.tira_peca('lapelEdge1', 'lapelEdge-1')
+TK = arvores(o, C.part('lapel1'), C.part('lapel-1'))
+for q in (1, -1):  # o debrum largo da lapela, do ombro à barriga
+    pts = C.trilho(TK, [(q * a, z) for a, z in ((1.28, 0.585), (1.27, 0.55), (1.2, 0.5), (1.12, 0.43), (0.95, 0.34), (0.76, 0.24), (0.62, 0.16))], 34, 0.003)
+    C.vc(f'lapV{q}', rod(pts, 0.0145 * H, 6, flat=(outward((0, 0)), 0.42)), VERM, 'pano', C.WC, var=0.14)
+C.vc('costC', merge(C.costura(C.trilho(TK, ((2.0, 0.43), (math.pi, 0.415), (TAU - 2.0, 0.43)), 40, 0.004), 0.002), *[C.costura(C.trilho(TK, ((q * 1.62, 0.42), (q * 1.66, 0.2), (q * 1.66, 0.0)), 36, 0.004), 0.002) for q in (1, -1)]), '#5d5c61', 'pano', C.WC)
 
-
-def bvh(name):
-    if name not in _bvh:
-        o = part(name)
-        dg = bpy.context.evaluated_depsgraph_get()
-        me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
-        me.transform(o.matrix_world)
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        _bvh[name] = BVHTree.FromBMesh(bm)
-        bm.free()
-        bpy.data.meshes.remove(me)
-    return _bvh[name]
-
-
-def surf(name, origin, direction, off=0.0):
-    hit = bvh(name).ray_cast(Vector(origin), Vector(direction).normalized())
-    return None if hit[0] is None else hit[0] + hit[1] * off
-
-
-def front(name, x, z, off=0.0, back=False):
-    s = 1 if back else -1
-    return surf(name, Vector((x, s * 0.6 * H, z)), Vector((0, -s, 0)), off)
-
-
-def around(name, z, off, n=40, a0=0.0, a1=TAU):
-    pts = []
-    for i in range(n + 1):
-        a = a0 + (a1 - a0) * i / n
-        d = Vector((math.sin(a), -math.cos(a), 0))
-        q = surf(name, Vector((0, 0, z)) + d * 0.6 * H, -d, off)
-        if q:
-            pts.append(q)
-    return pts
-
-
-def limb_ring(name, c, ax, off, n=24):
-    ax = ax.normalized()
-    u = ax.orthogonal().normalized()
-    v = ax.cross(u)
-    out = []
-    for k in range(n + 1):
-        a = k / n * TAU
-        d = u * math.cos(a) + v * math.sin(a)
-        q = surf(name, c + d * 0.4 * H, -d, off)
-        out.append(q if q else c + d * 0.08 * H)
-    return out
-
-
-def lim(x):
-    return max(0.0, min(1.0, x))
-
-
-tor = part('torso')
-# ================================================================ a TÚNICA de gola chinesa: dobras leves, a gola em pé e os fechos vermelhos
-relief(tor, lambda p: 0.004 * H * (ridge(p.z / H * 14 + n3(p, 8) * 1.4, 2) - 0.4))
-b.add('mandarinCollar', clothe(part('neck'), lambda p: p.z < top + 0.09 * H, 0.012 * H, cuts=1), tunic, region='body', weight_fn=lambda p: {'neck': 1.0}, subdiv=0)
-b.add('collarTrim', rod(around('neck', top + 0.09 * H, 0.014 * H, 24), 0.007 * H, 5, caps=False), red, region='body', weight_fn=lambda p: {'neck': 1.0}, subdiv=0)
-frogs = []
-for i in range(5):
-    c = front('torso', 0.0, hz + (0.2 + 0.075 * i) * H, 0.008 * H)
-    if c:
-        frogs.append(rod([c + Vector((-0.06 * H, 0, 0)), c + Vector((-0.02 * H, -0.003 * H, 0.004 * H)), c + Vector((0.02 * H, -0.003 * H, 0.004 * H)), c + Vector((0.06 * H, 0, 0))], 0.008 * H, 5))
-        frogs.append(ellipsoid(tuple(c + Vector((0, -0.006 * H, 0.004 * H))), (0.01 * H, 0.008 * H, 0.01 * H), 6, 4))
-b.add('frogs', merge(*frogs), red, region='body', weight_fn=W('torso'), subdiv=0)
-
-# ================================================================ o CASACO longo cinza-escuro, ABERTO na frente: a parte de cima vem do tronco,
-# a saia comprida é uma casca que desce do quadril até a canela, abrindo e caindo em dobras
-open_front = lambda p: p.y < -0.06 * H and abs(p.x) < 0.07 * H + 0.06 * lim((top - p.z) / (top - hz)) * H
-coat_up = b.add('coat', clothe(tor, lambda p: hz - 0.05 * H < p.z < top + 0.02 * H and not open_front(p), 0.024 * H, cuts=1), coat, region='body', weight_fn=W('torso'), subdiv=0)
-relief(coat_up, lambda p: 0.005 * H * (ridge(p.z / H * 12 + n3(p, 7) * 1.3, 2) - 0.4))
-GAP = 0.085
-SK_Z = [hz + 0.02 * H, hz - 0.2 * H, hz - 0.42 * H, hz - 0.6 * H]
-skirt_rings = []
-for k, z in enumerate(SK_Z):
-    flare = 1.0 + 0.1 * k
-    skirt_rings.append((z, 0.205 * H * flare, 0.152 * H * flare))
-skirt = b.add('coatSkirt', open_tube(skirt_rings, gap=GAP, seg=40), coat, region='skirt', subdiv=1)
-relief(skirt, lambda p: (0.004 + 0.01 * lim((hz - p.z) / (0.6 * H))) * H * ridge(math.atan2(p.x, -p.y) * 6 + n3(p, 5) * 1.2, 2))  # só para fora
-# o forro vermelho por dentro (bem recuado: as dobras de fora não deixam ele vazar)
-b.add('coatSkirtIn', open_tube([(z, rx * 0.93, ry * 0.93) for z, rx, ry in skirt_rings], gap=GAP + 0.004, seg=40), red, region='skirt', subdiv=1)
-# a BORDA vermelha: a barra da saia e as duas bordas da abertura, do peito à barra
-hem_z = SK_Z[-1]
-hem = [Vector((math.sin(a) * skirt_rings[-1][1] * 1.01, -math.cos(a) * skirt_rings[-1][2] * 1.01, hem_z + 0.01 * H)) for a in [(GAP + (1 - 2 * GAP) * k / 48) * TAU for k in range(49)]]
-b.add('coatHem', rod(hem, 0.016 * H, 6, caps=False), red, region='skirt', subdiv=0)
-for s in (1, -1):
-    edge = []
-    a = (GAP if s > 0 else 1 - GAP) * TAU
-    for z, rx, ry in skirt_rings:
-        edge.append(Vector((math.sin(a) * rx * 1.012, -math.cos(a) * ry * 1.012, z)))
-    ed_up = [front('coat', s * (0.07 + 0.06 * lim((top - z) / (top - hz))) * H, z, 0.004 * H) for z in [hz + (top - hz) * k / 10 for k in range(11)]]
-    ed_up = [q for q in ed_up if q]
-    b.add(f'coatEdgeUp{s}', rod(ed_up, 0.014 * H, 6, caps=False, flat=(outward((0, 0)), 0.45)), red, region='body', weight_fn=W('torso'), subdiv=0)
-    b.add(f'coatEdgeSkirt{s}', rod(list(reversed(edge)), 0.014 * H, 6, caps=False), red, region='skirt', subdiv=0)
-# as MANGAS do casaco até o cotovelo, com o punho vermelho
+# as MANGAS largas até o cotovelo, a cava amarrada em cordão preto
 for side in ('L', 'R'):
-    arm = part('arm' + side)
-    s_, e_, h_ = sk['s' + side], sk['e' + side], sk['hand' + side]
-    sl = b.add('coatSleeve' + side, clothe(arm, lambda p, e_=e_: p.z > e_.z - 0.01 * H, 0.013 * H, cuts=1), coat, region='body', weight_fn=W('arm' + side), subdiv=0)
-    relief(sl, lambda p: 0.005 * H * (ridge(p.z / H * 20 + n3(p, 9), 2) - 0.4))
-    b.add('coatCuff' + side, rod(limb_ring('coatSleeve' + side, e_ + (h_ - e_).normalized() * -0.01 * H, h_ - e_, 0.006 * H), 0.016 * H, 6, caps=False), red, region='body', weight_fn=W('arm' + side), subdiv=0)
-    # as FAIXAS no antebraço (espiral colada) e a luva sem dedos
-    wr = []
-    ax = (h_ - e_)
-    for i in range(121):
-        t = i / 120
-        c = e_.lerp(h_, 0.15 + 0.75 * t)
-        u = ax.normalized().orthogonal().normalized()
-        v = ax.normalized().cross(u)
-        a = t * 6.5 * TAU
-        d = u * math.cos(a) + v * math.sin(a)
-        q = surf('arm' + side, c + d * 0.4 * H, -d, 0.004 * H) or surf('hand' + side, c + d * 0.4 * H, -d, 0.004 * H)
-        if q:
-            wr.append(q)
-    if len(wr) > 3:
-        b.add('wrap' + side, rod(wr, 0.011 * H, 5, caps=False, flat=(outward((e_.x, e_.y)), 0.7)), wrapm, region='body', weight_fn=W('e' + side), subdiv=0)
-# o CAPUZ caído nas costas, com a borda vermelha e a costura no meio
-Hd = Sculpt()
-nb = front('coat', 0.0, top - 0.02 * H, 0.0, back=True) or Vector((0, 0.13 * H, top))
-Hd.ell(nb + Vector((0, 0.05 * H, 0.0)), (0.15 * H, 0.06 * H, 0.08 * H))
-Hd.ell(nb + Vector((0, 0.065 * H, -0.09 * H)), (0.12 * H, 0.05 * H, 0.08 * H))
-Hd.ell(nb + Vector((0, 0.06 * H, -0.17 * H)), (0.06 * H, 0.04 * H, 0.05 * H))
-for s in (1, -1):
-    Hd.ell(nb + Vector((s * 0.11 * H, -0.02 * H, 0.02 * H)), (0.06 * H, 0.06 * H, 0.05 * H))
-b.add('hood', Hd.mesh(res=0.006, smooth=2, disp=lambda p: 0.004 * H * (ridge(p.z / H * 30, 2) - 0.4), target=1300), coat, region='body', weight_fn=W('torso'), subdiv=0)
-hr = [q for q in (surf('hood', nb + Vector((math.sin(a) * 0.2 * H, 0.0, 0.06 * H + math.cos(a) * 0.02 * H)) + Vector((0, 0.3 * H, 0)), Vector((0, -1, 0)), 0.003 * H) for a in [(-1.3 + 2.6 * k / 16) for k in range(17)]) if q]
-if len(hr) > 3:
-    b.add('hoodTrim', rod(hr, 0.012 * H, 5, caps=False), red, region='body', weight_fn=W('torso'), subdiv=0)
+    s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
+    C.manga(side, TUN_D, ate=0.95, r=(0.06, 0.056, 0.053, 0.047), dobras=1.5, de=0.36, nome='justa', target=1700)
+    C.manga(side, CASACO, ate=0.52, r=(0.071, 0.08, 0.094, 0.102), dobras=1.7, target=2200, ombro=0.022, junta=0.04)
+    c = s.lerp(e, 0.98)
+    C.corta(C.part('manga' + side), lambda q, z=c.z: q.z < z + 0.004 * H)
+    if any(x.name == 'arm' + side for x in b.parts):
+        C.corta(C.part('arm' + side), lambda q: True)
+    anel = lambda r, dz=0.0: [c + D(q / 26 * TAU) * r * H + UP * (dz + 0.004 * math.sin(q * 0.9)) * H for q in range(27)]
+    C.vc('mangaB' + side, shell_grid([anel(0.09, 0.014), anel(0.101, 0.006), anel(0.102, -0.006), anel(0.092, -0.008), anel(0.082, 0.01), anel(0.055, 0.035)], 0.004 * H), CASACO_D, 'pano', arma(side), forte=1.0)
+    TM = arvores(C.part('manga' + side))
+    sx = 1 if side == 'L' else -1
+    co_, nn = Vector((sx * 0.142 * H, 0.0, s.z - 0.035 * H)), Vector((sx, 0, -0.34)).normalized()  # a cava: o anel em volta do ombro
+    uu = Vector((sx * 0.34, 0, 1)).normalized()
+    TM += arvores(C.part('coat'))
 
-# ================================================================ a CORDA com o nó de forca no pescoço e o cordão cru cruzado no peito
-nr = around('mandarinCollar', top + 0.03 * H, 0.012 * H, 24)
-b.add('neckRope', rod(nr, 0.011 * H, 6, caps=False), rope, region='body', weight_fn=lambda p: {'neck': 1.0}, subdiv=0)
-kn = front('torso', 0.0, top - 0.06 * H, 0.03 * H)
-if kn:
-    K = Sculpt()
-    K.ell(kn, (0.03 * H, 0.022 * H, 0.04 * H))
-    K.chain([kn, kn + Vector((0.008 * H, -0.006 * H, -0.12 * H))], [0.013 * H, 0.011 * H], step=0.5)
-    K.chain([kn, kn + Vector((-0.012 * H, -0.006 * H, -0.1 * H))], [0.013 * H, 0.011 * H], step=0.5)
-    b.add('ropeKnot', K.mesh(res=0.004, smooth=2, disp=lambda p: 0.002 * H * (ridge(p.z / H * 200, 2) - 0.4), target=700), rope, region='body', weight_fn=W('torso'), subdiv=0)
+    def lado(t, dz, off=0.003):
+        c_, d = co_ + nn * dz * H, uu * math.cos(t) + Vector((0, -1, 0)) * math.sin(t)
+        hs = [x[0] for x in (T.ray_cast(c_ + d * 0.3 * H, -d) for T in TM) if x[0] is not None]
+        return c_ + d * (max(((x - c_).dot(d) for x in hs), default=0.08 * H) + off * H)
+    aa, cr = [-1.75 + 3.5 * i / 24 for i in range(25)], []
+    for dz in (0.017, -0.017):
+        cr.append(rod([lado(a, dz) for a in aa], 0.0046 * H, 5))
+    for i in range(len(aa) - 1):
+        cr.append(rod([lado(aa[i], 0.018, 0.005), lado(aa[i + 1], -0.018, 0.005)], 0.0036 * H, 4))
+    C.vc('cava' + side, merge(*cr), PRETO, 'couro', arma(side))
+    # as faixas pretas do pulso e a luva sem dedos
+    r_ = lambda t: lk(t, [(0.0, 0.0535), (1.0, 0.0445)]) * H
+    pts = [e.lerp(h, 0.5 + 0.54 * i / 90) + D(i / 90 * 6 * TAU * sx) * r_(i / 90) + UP * 0.008 * H * math.sin(i / 90 * 6 * TAU + i * 0.05) for i in range(91)]
+    C.vc('faixaB' + side, rod(pts, 0.0125 * H, 6, flat=(outward((e.x, e.y)), 0.34)), PRETO, 'pano', arma(side), var=0.25, forte=0.9)
+    cp, cl, cb = lin(PELE), lin('#1d1d20'), lin('#3a393e')
+    C.pinta(C.part('hand' + side), lambda p, z=h.z: cl if (p.z - z) / H > -0.056 else (cb if (p.z - z) / H > -0.063 else cp), 1.0)
 
-# ================================================================ a CORDA VERMELHA trançada na cintura (três voltas), o nó, as pontas e as laçadas
-belt = []
-for k, dz in enumerate((0.03, 0.065, 0.1)):
-    ring = around('coat', hz + dz * H, 0.014 * H, 36) or around('torso', hz + dz * H, 0.04 * H, 36)
-    if ring:
-        belt.append(rod(ring, 0.017 * H, 6, caps=False))
-b.add('beltRope', merge(*belt), twist_red, region='body', weight_fn=W('torso'), subdiv=0)
-bk = front('coat', 0.11 * H, hz + 0.065 * H, 0.03 * H) or front('torso', 0.11 * H, hz + 0.065 * H, 0.05 * H)
-if bk:
-    R = Sculpt()
-    R.ell(bk, (0.04 * H, 0.03 * H, 0.04 * H))
-    for dx in (0.0, 0.03):
-        R.chain([bk, bk + Vector((dx * H + 0.02 * H, -0.01 * H, -0.18 * H)), bk + Vector((dx * H + 0.01 * H, -0.012 * H, -0.36 * H))], [0.014 * H, 0.013 * H, 0.011 * H], step=0.5)
-    b.add('beltKnot', R.mesh(res=0.004, smooth=2, disp=lambda p: 0.002 * H * (ridge((p.x + p.z) / H * 160, 2) - 0.4), target=1200), twist_red, region='body', weight_fn=W('torso'), subdiv=0)
-loops = []
-side_pt = surf('coat', Vector((0.6 * H, 0.0, hz + 0.02 * H)), Vector((-1, 0, 0)), 0.03 * H)
-if side_pt:
-    for k in range(3):
-        c = side_pt + Vector((0.004 * H * k, (-0.02 + k * 0.025) * H, -0.04 * H * k))
-        pts = [c + Vector((0, math.sin(j / 12 * TAU) * 0.05 * H, -0.09 * H + math.cos(j / 12 * TAU) * 0.09 * H)) for j in range(13)]
-        loops.append(rod(pts, 0.011 * H, 6, caps=False))
-    b.add('ropeLoops', merge(*loops), twist_red, region='body', weight_fn=W('torso'), subdiv=0)
+# ================================================================ CAPUZ caído: o saco nas costas e a boca com o debrum vermelho
+K = Clay(0.035)
+boca = [P(0.108, -0.06, 0.585), P(0.13, -0.01, 0.612), P(0.122, 0.062, 0.634), P(0.068, 0.118, 0.646), P(0.0, 0.134, 0.648)]
+for q in (1, -1):
+    K.chain([Vector((p.x * q, p.y, p.z)) for p in boca], [r * H for r in (0.018, 0.031, 0.038, 0.04, 0.041)])
+    K.chain([P(q * 0.112, 0.07, 0.605), P(q * 0.088, 0.135, 0.545), P(0, 0.168, 0.5)], [0.044 * H, 0.054 * H, 0.056 * H])
+K.chain([P(0, 0.14, 0.62), P(0, 0.172, 0.55), P(0, 0.17, 0.475)], [0.038 * H, 0.054 * H, 0.04 * H])
+o = b.add('capuz', K.mesh(res=0.0085, smooth=2, target=3400, disp=lambda p: 0.011 * H * (ridge(p.z / H * 13 + abs(p.x) / H * 12 + n3(p, 6) * 1.7, 2) - 0.4)), m['pano'], region='body', subdiv=0, weight_fn=C.WC)
+C.pinta(o, CASACO, 1.6)
+C.vc('capuzV', merge(*[rod([catmull([Vector((p.x * q * 0.9, p.y - 0.01 * H * (p.y < 0), p.z + 0.03 * H)) for p in boca], i / 24) for i in range(25)], 0.0095 * H, 6) for q in (1, -1)]), VERM, 'pano', C.WC, var=0.12)
+C.vc('capuzF', shell_grid([[P(math.sin(a) * r, -math.cos(a) * r + 0.006, z) for a in [1.15 + (TAU - 2.3) * q / 28 for q in range(29)]] for z, r in ((0.648, 0.114), (0.618, 0.105), (0.586, 0.1))], 0.003 * H), FORRO, 'pano', C.WC)
 
-# ================================================================ a PULSEIRA de miçangas com as bandeiras do Brasil, Itália e Japão (punho esquerdo)
-flags = [('#1f9a3a', '#f2d22a'), ('#1f9a3a', '#f4f4f0', '#d42a2a'), ('#f4f4f0', '#d42a2a')]
-cols = [c for f in flags for c in f]
-wrp = limb_ring('armL', sk['handL'].lerp(sk['eL'], 0.08), sk['handL'] - sk['eL'], 0.012 * H, len(cols) * 2)
-for c in set(cols):
-    bead = [ellipsoid(tuple(q), (0.012 * H, 0.012 * H, 0.011 * H), 6, 4) for i, q in enumerate(wrp[:-1]) if (cols * 2)[i] == c]
-    if bead:
-        b.add('bracelet' + c[1:], merge(*bead), material('bead' + c[1:], c, 0.5), region='body', weight_fn=W('eL'), subdiv=0)
+# ================================================================ a CORDA DE FORCA: por fora da gola, o V no peito, o nó e a ponta
+TP = arvores(C.shirt)
+meia = lambda q: [P(0, 0.1, 0.655), P(q * 0.07, 0.078, 0.648), P(q * 0.108, 0.02, 0.632), P(q * 0.1, -0.045, 0.606)] + [C.sup(TP, q * a, z, 0.013) for a, z in ((0.62, 0.56), (0.36, 0.5), (0.13, 0.445), (0.05, 0.42))]
+for q in (1, -1):
+    torcida(f'forca{q}', [catmull(meia(q), i / 40) for i in range(41)], 0.0135, 0.04, (CORDA, CORDA_D, '#977a52'), C.WC)
+no = [C.sup(TP, 0.02, 0.42 - 0.075 * i / 60, 0.016) + (Vector((math.sin(i / 60 * 5.5 * TAU), -math.cos(i / 60 * 5.5 * TAU) * 0.8, 0)) * 0.0185 * H) for i in range(61)]
+C.vc('forcaN', rod(no, 0.0092 * H, 6), CORDA, 'pano', C.WC, var=0.2)
+torcida('forcaP', [C.sup(TP, 0.03, 0.345 - 0.085 * i / 10, 0.014 + 0.002 * i / 10) for i in range(11)], 0.0125, 0.04, (CORDA, CORDA_D, '#977a52'), C.WC)
+C.vc('forcaF', C.desfia([C.sup(TP, 0.03 + 0.05 * math.sin(i * 1.3), 0.262, 0.014 + 0.006 * math.cos(i * 1.3)) for i in range(10)], 0.0036, 0.03, 0.004), CORDA, 'pano', C.WC, var=0.2)
 
-# ================================================================ CALÇA cinza larga com dobras, presa por faixas na canela
+# as duas LAÇADAS vermelhas saindo por cima da abertura do casaco, o nó e as duas pontas
+TL = arvores(C.part('coat'), C.part('barraT'), C.part('lapel1'))
+ln_ = C.sup(TL, 0.62, 0.08, 0.02)
+pr = lambda x, z, y=0.0: ln_ + D(0.62).cross(UP) * -x * H + UP * z * H + D(0.62) * y * H
+for i, (gx, L, w) in enumerate(((-0.5, 0.115, 0.036), (0.45, 0.125, 0.04))):  # as argolas para cima
+    d, e_ = Vector((math.sin(gx), math.cos(gx))), Vector((math.cos(gx), -math.sin(gx)))
+    pts = [pr(d.x * L * (0.5 - 0.5 * math.cos(t)) + e_.x * w * math.sin(t), d.y * L * (0.5 - 0.5 * math.cos(t)) + e_.y * w * math.sin(t), 0.008 + 0.012 * math.sin(t / 2)) for t in [k / 22 * TAU for k in range(23)]]
+    torcida(f'lacada{i}', pts, 0.0135, 0.045, (VERM, VERM_D, '#7a1019'), C.WC)
+C.vc('lacoN', rod([pr(0.024 * math.cos(t), 0.004 * math.sin(3 * t) + 0.018 * math.sin(t), 0.012 + 0.008 * math.cos(2 * t)) for t in [k / 20 * TAU for k in range(21)]], 0.0135 * H, 7, caps=False), VERM, 'pano', C.WC, var=0.16)
+for i, (x1, z1) in enumerate(((-0.02, -0.2), (0.035, -0.25))):
+    pts = [pr(x1 * t, z1 * t, 0.01 + 0.02 * t + 0.006 * math.sin(t * 5 + i)) for t in [k / 14 for k in range(15)]]
+    torcida(f'pontaC{i}', pts, 0.0115, 0.042, (VERM, VERM_D, '#7a1019'), C.WS)
+    C.vc(f'pontaF{i}', C.desfia([pts[-1] + D(k) * 0.006 * H for k in range(9)], 0.0036, 0.034, 0.005, seed=i), VERM, 'pano', C.WS, var=0.25)
+
+# ================================================================ CANELAS enfaixadas, MEIAS de dedão e CHINELOS
 for side in ('L', 'R'):
-    leg = part('leg' + side)
-    k, f = sk['k' + side], sk['foot' + side]
-    pl = b.add('pants' + side, clothe(leg, lambda p, f=f: p.z > f.z + 0.1 * H, 0.02 * H, cuts=1), M['legs'], region='body', weight_fn=W('leg' + side), subdiv=0)
-    relief(pl, lambda p: 0.008 * H * (ridge(p.z / H * 16 + n3(p, 8) * 1.6, 2) - 0.4))
-    sw = []
-    for i in range(101):
-        t = i / 100
-        c = k.lerp(f, 0.5 + 0.38 * t)
-        a = t * 6.0 * TAU + (0.6 if side == 'L' else 2.1)
-        d = Vector((math.sin(a), -math.cos(a), 0))
-        q = surf('pants' + side, c + d * 0.4 * H, -d, 0.003 * H)
-        if q:
-            sw.append(q)
-    if len(sw) > 3:
-        b.add('shinWrap' + side, rod(sw, 0.012 * H, 5, caps=False, flat=(outward((k.x, k.y)), 0.72)), wrapm, region='body', weight_fn=W('k' + side), subdiv=0)
+    s, k, f = (1 if side == 'L' else -1), sk['k' + side], sk['foot' + side]
+    wf = lambda p, g='k' + side: auto_weights(sk, p, g)
+    tp = lambda x, y, z=0.0: Vector((f.x + s * x * H, f.y - y * H, f.z + z * H))
+    U = Clay(0.02)
+    U.chain([tp(0, -0.03, 0.018), tp(0, 0.045, 0.03), tp(0.004, 0.1, 0.006)], [0.043 * H, 0.043 * H, 0.036 * H])
+    U.chain([tp(0, 0.0, 0.02), Vector((f.x, f.y, f.z + 0.06 * H)).lerp(k, 0.0), f.lerp(k, 0.42)], [0.044 * H, 0.05 * H, 0.058 * H])
+    U.ell(tp(-0.021, 0.15, 0.0), (0.0185 * H, 0.034 * H, 0.021 * H))  # o dedão
+    U.ell(tp(0.021, 0.138, -0.001), (0.0265 * H, 0.034 * H, 0.02 * H))
+    U.ell(tp(0, 0.05, -0.09), (0.2 * H, 0.3 * H, 0.067 * H), neg=True)
+    if any(x.name == 'leg' + side for x in b.parts):
+        C.corta(C.part('leg' + side), lambda c: True)
+    o = C.vc('meia' + side, U.mesh(res=0.0055, smooth=2, target=1500, disp=lambda p: 0.0032 * H * (ridge((p.z - f.z) / H * 26 + (p.y - f.y) / H * 12 + n3(p, 8), 2) - 0.4)), PRETO, 'pano', wf, forte=1.2)
+    C.vc('sola' + side, sole_part((f.x + s * 0.003 * H, f.y - 0.058 * H, f.z - 0.03 * H), (0.098 * H, 0.27 * H, 0.02 * H)), SOLA, 'couro', wf)
+    C.vc('solaB' + side, sole_part((f.x + s * 0.003 * H, f.y - 0.058 * H, f.z - 0.041 * H), (0.1 * H, 0.272 * H, 0.009 * H)), '#55524c', 'couro', wf)
+    TM = arvores(o)
+    top = lambda x, y: (TM[0].ray_cast(tp(x, y, 0.3), Vector((0, 0, -1)))[0] or tp(x, y, 0.03)) + UP * 0.004 * H
+    C.vc('tira' + side, merge(*[rod([catmull([tp(-0.001, 0.128, -0.012), top(0.0, 0.112), top(q * 0.022, 0.085), tp(q * 0.047, 0.05, 0.004), tp(q * 0.05, 0.03, -0.02)], i / 14) for i in range(15)], 0.0085 * H, 6, flat=(lambda p: UP, 0.6)) for q in (1, -1)]), '#2e2d33', 'couro', wf)
+    x_ = lambda a, z, off=0.003: C.sup(TM, a, (f.z + z * H - hz) / H, off, (f.x, f.y))
+    fx = [rod([x_(q * (-1.5 + 3.0 * i / 12), 0.085 + 0.085 * i / 12) for i in range(13)], 0.0105 * H, 6, flat=(outward((f.x, f.y)), 0.35)) for q in (1, -1)]  # as faixas em X da canela
+    fx += [rod([x_(q / 22 * TAU, z + 0.005 * math.sin(q / 22 * TAU), 0.003) for q in range(23)], 0.0115 * H, 6, caps=False, flat=(outward((f.x, f.y)), 0.35)) for z in (0.078, 0.18)]
+    C.vc('faixaP' + side, merge(*fx), '#323137', 'pano', wf, var=0.2)
+    c = k.lerp(f, 0.62)
+    C.vc('barraP' + side, rod([c + D(q / 24 * TAU) * (0.069 + 0.004 * math.sin(q * 1.9)) * H for q in range(25)], 0.017 * H, 7, caps=False), CALCA, 'pano', perna(side), var=0.14, forte=1.0)
 
-# ================================================================ MEIAS e CHINELOS: o pé de meia esculpido, o solado claro e a tira em V
-for side in ('L', 'R'):
-    s = 1 if side == 'L' else -1
-    f = sk['foot' + side]
-    heel = Vector((f.x, f.y + 0.035 * H, f.z + 0.02 * H))
-    toe = Vector((f.x - s * 0.004 * H, f.y - 0.15 * H, f.z + 0.006 * H))
-    U = Sculpt()
-    U.chain([heel, heel.lerp(toe, 0.5) + Vector((0, 0, 0.01 * H)), toe], [0.048 * H, 0.05 * H, 0.04 * H], step=0.45)
-    U.ell(toe + Vector((0, 0.008 * H, 0.008 * H)), (0.044 * H, 0.04 * H, 0.026 * H))
-    U.chain([Vector((f.x, f.y + 0.012 * H, f.z + 0.03 * H)), Vector((f.x, f.y + 0.008 * H, f.z + 0.1 * H))], [0.05 * H, 0.05 * H], step=0.45)
-    b.add('sock' + side, U.mesh(res=0.006, smooth=2, target=900), M['feet'], region='body', weight_fn=W('k' + side), subdiv=0)
-    S = Sculpt()
-    S.chain([heel + Vector((0, 0.012 * H, -0.024 * H)), toe + Vector((0, -0.016 * H, -0.006 * H))], [0.054 * H, 0.05 * H], step=0.35)
-    so = S.mesh(res=0.006, smooth=2, target=500)
-    so = ([(x, y, max(z, f.z - 0.036 * H) if z < f.z - 0.014 * H else min(z, f.z - 0.006 * H)) for x, y, z in so[0]], so[1], so[2])
-    b.add('sandal' + side, so, sandal, region='body', weight_fn=W('k' + side), subdiv=0)
-    tip = surf('sock' + side, Vector((f.x, f.y - 0.5 * H, f.z + 0.01 * H)), Vector((0, 1, 0)), 0.003 * H)
-    for s2 in (1, -1):
-        side_q = surf('sock' + side, Vector((f.x + s2 * 0.4 * H, f.y - 0.02 * H, f.z - 0.004 * H)), Vector((-s2, 0, 0)), 0.003 * H)
-        top_q = surf('sock' + side, Vector((f.x + s2 * 0.012 * H, f.y - 0.08 * H, f.z + 0.4 * H)), Vector((0, 0, -1)), 0.003 * H)
-        pts = [q for q in (side_q, top_q, tip) if q]
-        if len(pts) > 2:
-            b.add(f'sandalStrap{side}{s2}', rod(pts, 0.008 * H, 5), sandal_strap, region='body', weight_fn=W('k' + side), subdiv=0)
-
-# ================================================================ CABELO: laterais RASPADAS (a sombra curta rente) e o topo maior, repartido no
-# meio, caindo para os lados em mechas grossas que passam da sobrancelha
-HCv = Vector((hc.x, hc.y, hc.z))
-
-
-def on_head(a, el, off):
-    d = Vector((math.sin(a) * math.cos(el), -math.cos(a) * math.cos(el), math.sin(el)))
-    return surf('head', HCv + d * 0.6 * H, -d, off)
-
-
-Sh = Sculpt()
-for i in range(28):
-    for j in range(5):
-        a = (i / 28 - 0.5) * TAU
-        el = 0.25 + 0.55 * j / 4
-        if math.cos(a) > 0.5 and el < 0.8:
+# ================================================================ CABELO preto cheio, a risca perto do meio
+C.hair_tools((14, 68))
+CAB, CAB_R = '#232328', '#0b0b0e'
+low = lambda a: lk(abs(a), [(0, 47), (24, 43), (46, 27), (62, 13), (80, 9), (100, 2), (125, -18), (180, -34)])
+C.calota(low, '#131317', 0.032)
+M = []
+for t0, base, n, r, desce in ((0.5, 0.018, 34, 0.0185, 0.0), (0.24, 0.032, 28, 0.021, 0.0), (0.02, 0.041, 20, 0.022, 0.0)):
+    for k in range(n):
+        a = -180 + 360 * (k + random.uniform(-0.25, 0.25)) / n
+        if abs(a) < 40:
             continue
-        if abs(math.sin(a)) > 0.8 and el < 0.3:
-            continue
-        q = on_head(a, el, 0.009 * H)
-        if q:
-            Sh.ell(q, (0.026 * H, 0.026 * H, 0.02 * H))
-# a nuca raspada desce até a base do crânio
-for i in range(15):
-    a = math.pi + (i - 7) * 0.2
-    for el in (-0.32, -0.18, -0.04, 0.1, 0.22):
-        q = on_head(a, el, 0.008 * H)
-        if q:
-            Sh.ell(q, (0.026 * H, 0.026 * H, 0.022 * H))
-b.add('hairShaved', Sh.mesh(res=0.0045, smooth=3, target=2500), shaved, region='body', weight_fn=HEAD, subdiv=0)
-D = Sculpt()
-D.ell(HCv + Vector((0, 0.01 * H, 0.15 * H)), (0.13 * H, 0.15 * H, 0.06 * H))  # o volume do topo
-for s in (1, -1):
-    for j in range(7):
-        # da RISCA no meio, cada mecha desce para o seu lado e abre para fora (as da frente viram a franja repartida
-        # em cortina; as de trás cobrem a lateral até a orelha)
-        a0 = s * (0.1 + j * 0.22)
-        a1 = a0 + s * 0.4 * (1 - j / 7)
-        pts = [on_head(s * 0.04, 1.4 - j * 0.04, 0.03 * H), on_head(a0 * 0.8, 1.08, 0.036 * H), on_head((a0 + a1) * 0.5, 0.74 - j * 0.03, 0.03 * H), on_head(a1, 0.46 - j * 0.04, 0.024 * H)]
-        pts = [q for q in pts if q]
-        if len(pts) > 2:
-            D.chain(pts, [0.026 * H, 0.032 * H, 0.024 * H, 0.006 * H][:len(pts)], step=0.5)
-# a RISCA: um sulco fino do alto da testa até o meio da cabeça
-for t in range(9):
-    q = on_head(0.0, 0.95 + t * 0.08, 0.05 * H)
-    if q:
-        D.ell(q, (0.008 * H, 0.03 * H, 0.03 * H), neg=True)
-# atrás: o topo cai sobre a nuca raspada em pontas curtas
-for i in range(9):
-    a = math.pi + (i - 4) * 0.25
-    pts = [on_head(a * 0.9 if abs(a) < 0.1 else a, 1.25, 0.03 * H), on_head(a, 0.85, 0.03 * H), on_head(a, 0.6, 0.02 * H)]
-    pts = [q for q in pts if q]
-    if len(pts) > 1:
-        D.chain(pts, [0.03 * H, 0.024 * H, 0.006 * H][:len(pts)], step=0.5)
-b.add('hair', D.mesh(res=0.0045, smooth=2, disp=lambda p: 0.002 * H * (ridge(p.x / H * 100 + p.z / H * 30 + n3(p, 30), 2) - 0.4), target=4500), hairm, region='body', weight_fn=HEAD, subdiv=0)
+        fim_ = lk(abs(a), [(40, 40), (52, 27), (64, 12), (76, 4), (95, -2), (125, -24), (180, -36)]) + (0 if t0 > 0.4 else 5 if t0 > 0.1 else 11) + random.uniform(-4, 4)
+        x = lk(abs(a), [(40, 0.006), (70, 0.004), (100, -0.004), (140, -0.009), (180, -0.007)]) * (1 if t0 < 0.4 else 0.6)
+        M.append(C.lock([C.from_part(a, fim_, t0, base), C.from_part(a, fim_, (t0 + 1) / 2 - 0.05, base + 0.014 + x), C.from_part(a, fim_, 0.86, base + 0.008 + x), C.on(a + random.uniform(-4, 4), fim_, base * 0.3 + x * 0.5)], r * random.uniform(0.85, 1.15), 6, 0.45, r0=0.6, tip=0.02, m=13, full=0.55))
+for q in (1, -1):  # o topete partido: sobe da risca, contorna a testa e cai atrás da têmpora
+    for i in range(9):  # i = 0 é a mecha da beirada; as outras vêm atrás dela
+        dv, tr_ = 0.012 * math.sin(i * 1.9) + 0.004, i * 5.5
+        ate_ = 66 + i * 5
+        meio = lambda t, el, o_: C.on(14 + (q * (ate_ * t + tr_ * 0.3) - 14) * 1.0, el + tr_ * 0.35, o_ + dv)
+        M.append(C.lock([C.on(14 + q * 2, 66 + i * 1.5, 0.026), meio(0.3, 61, 0.05), meio(0.62, 49, 0.052), meio(0.86, 32, 0.04), meio(1.0, 14 - (i % 3) * 4, 0.022), meio(1.03, 5 - (i % 3) * 4, 0.01)], 0.0225 * random.uniform(0.85, 1.1), 6, 0.46, r0=0.55, tip=0.02, m=16, full=0.6))
+C.cabelo(M, CAB, raiz=CAB_R)
+F = []  # a FRANJA em fios sobre a testa: só sem a máscara no rosto
+for a0, a1, e1, r in ((22, 58, 4, 0.019), (19, 47, 12, 0.0185), (17, 41, 2, 0.014), (16, 33, 20, 0.016), (14, 25, 15, 0.012), (12, 15, 27, 0.0125), (11, 4, 21, 0.0135), (9, -2, 10, 0.0095), (7, -14, 20, 0.0155), (4, -25, 12, 0.0165), (2, -32, 1, 0.012), (0, -41, 13, 0.0185), (-4, -54, 3, 0.019)):
+    F.append(C.lock([C.on(a0, 62, 0.036), C.on((a0 * 2 + a1) / 3, 53, 0.058), C.on((a0 + a1 * 2) / 3, (53 + e1) / 2 + 6, 0.052), C.on(a1 + (4 if a1 > 14 else -4), e1, 0.022)], r, 6, 0.42, r0=0.8, tip=0.02, m=13, full=0.6))
+C.cabelo(F, CAB, nome='prop_franja', raiz=CAB_R)
+
+# ================================================================ a MÁSCARA: casca lisa de bico, colada no rosto
+TF = arvores(C.head)
+hz_ = (hc.z - hz) / H
+NU, NV = 32, 30
+ZT, ZB = 0.122, -0.152
+zv = lambda v: ZT + (ZB - ZT) * v
+LA = [Vector((x, 0, 0)) for x in (0.4, 0.86, 1.06, 1.16, 1.18, 1.14, 1.04, 0.88, 0.68, 0.45, 0.16)]
+la = lambda v: catmull(LA, min(0.9999, max(0.0, v))).x  # meia largura (rad)
+raio = [[(C.sup(TF, la(j / NV) * (i / NU * 2 - 1), hz_ + max(-0.128, zv(j / NV)), 0.0) - Vector((0, 0, hc.z + max(-0.128, zv(j / NV)) * H))).length / H for i in range(NU + 1)] for j in range(NV + 1)]
+for _ in range(14):  # some com o nariz, a boca e as órbitas
+    raio = [[raio[j][i] * 0.4 + 0.15 * (raio[max(0, j - 1)][i] + raio[min(NV, j + 1)][i] + raio[j][max(0, i - 1)] + raio[j][min(NU, i + 1)]) for i in range(NU + 1)] for j in range(NV + 1)]
 
 
-# ================================================================ a MÁSCARA oni: só a frente do rosto, com relevo de nariz/sobrancelha
-def mask_parts(fn):
-    shell = ellipsoid((hc.x, hc.y - 0.014, hc.z - 0.006), (0.15, 0.156, 0.168), 20, 14, theta_max=math.pi * 0.8, phi=(0.29, 0.71))
+def MK(a, z, off=0.0):  # ponto da máscara pelo ângulo e pela altura (H, a partir do centro da cabeça)
+    v = max(0.0, min(1.0, (ZT - z) / (ZT - ZB)))
+    u = max(-1.0, min(1.0, a / la(v)))
+    x, y = (u + 1) / 2 * NU, v * NV
+    i, j = min(NU - 1, int(x)), min(NV - 1, int(y))
+    fx, fy = x - i, y - j
+    r = (raio[j][i] * (1 - fx) + raio[j][i + 1] * fx) * (1 - fy) + (raio[j + 1][i] * (1 - fx) + raio[j + 1][i + 1] * fx) * fy
+    xx = abs(math.sin(a) * r)
+    bico = lk(z, [(-0.152, -0.012), (-0.12, 0.004), (-0.05, 0.05), (-0.035, 0.046), (0.01, 0.022), (0.04, 0.007), (0.07, 0.0)]) * max(0.0, 1 - xx / lk(z, [(-0.16, 0.07), (-0.05, 0.04), (0.02, 0.022)]))
+    orb = -0.005 * math.exp(-((xx - 0.052) / 0.022) ** 2 - ((z - 0.012) / 0.014) ** 2)
+    d = D(a)
+    return Vector((0, 0, hc.z + z * H)) + d * (r + 0.011 + off + orb) * H + Vector((0, -bico * H, 0))
 
-    def rel(p):
-        brow = math.exp(-((p.z - (hc.z + 0.055)) ** 2) / 0.0004) * 0.012
-        nose = math.exp(-((p.x) ** 2) / 0.0006 - ((p.z - (hc.z - 0.02)) ** 2) / 0.0025) * 0.03
-        return Vector((p.x, p.y - brow - nose, p.z))
-    shell = xform(shell, rel)
-    marks = []
+
+def fita_(topo, base, n=16, off=0.0022, esp=0.0022):  # remendo entre duas linhas (a, z) sobre a máscara
+    A = [catmull([Vector((a, z, 0)) for a, z in topo], i / n) for i in range(n + 1)]
+    B = [catmull([Vector((a, z, 0)) for a, z in base], i / n) for i in range(n + 1)]
+    g = [[MK(*(A[i].lerp(B[i], t)[:2]), off) for i in range(n + 1)] for t in (0, 0.33, 0.67, 1)]
+    return shell_grid(g if topo[0][0] < topo[-1][0] else [r[::-1] for r in g], esp * H)
+
+
+def side_fn(p):  # a mesma máscara girada para o lado direito dele e mais alta
+    d = p - hc
+    a = math.radians(-93)
+    return hc + Vector(((d.x * math.cos(a) - d.y * math.sin(a)) * 1.19, (d.x * math.sin(a) + d.y * math.cos(a)) * 1.19 + 0.006 * H, d.z * 0.94 + 0.05 * H))
+
+
+for nome, fn in (('prop_maskOn', None), ('prop_maskSide', side_fn)):
+    tr = (lambda part: xform(part, fn)) if fn else (lambda part: part)
+    casca = shell_grid([[MK(la(j / NV) * (i / NU * 2 - 1), zv(j / NV)) for i in range(NU + 1)] for j in range(NV + 1)], 0.005 * H)
+    C.vc(nome + '_casca', tr(casca), '#1b1b1f', 'mascara', region='head', forte=0.7, var=0.03)
+    beira = [MK(la(v) * q, zv(v), 0.002) for q, vs in ((-1, [0.42 - 0.42 * i / 14 for i in range(15)]), (1, [0.42 * i / 14 for i in range(15)])) for v in vs]
+    beira = beira[:15] + [MK(-0.4 + 0.8 * i / 8, ZT, 0.002) for i in range(1, 8)] + beira[15:]
+    for i, part in enumerate(C.corda(beira, 0.0085, 0.03, 2)):
+        C.vc(f'{nome}_tranca{i}', tr(part), ('#2c2b31', '#0e0e11')[i], 'mascara', region='head', var=0.12)
+    vm = []
     for s in (1, -1):
-        marks.append(xform(box((s * 0.058, -0.17, hc.z + 0.07), (0.075, 0.01, 0.016)), lambda p, s=s: Vector((p.x, p.y, p.z + (p.x - s * 0.058) * 0.35 * s))))
-        marks.append(xform(box((s * 0.075, -0.158, hc.z - 0.03), (0.012, 0.01, 0.07)), lambda p, s=s: Vector((p.x + (p.z - (hc.z - 0.03)) * -0.4 * s, p.y, p.z))))
-    eyes = [xform(ellipsoid((s * 0.052, -0.168, hc.z + 0.03), (0.026, 0.006, 0.01), 8, 6), lambda p, s=s: Vector((p.x, p.y, p.z + (p.x - s * 0.052) * 0.35 * s))) for s in (1, -1)]
-    return xform(shell, fn), xform(merge(*marks), fn), xform(merge(*eyes), fn)
-
-
-def side_fn(p):
-    # gira ~80° para o lado direito do personagem e sobe (a máscara fica presa na faixa)
-    c = Vector((hc.x, hc.y, hc.z))
-    d = p - c
-    a = math.radians(-82)
-    x = d.x * math.cos(a) - d.y * math.sin(a)
-    y = d.x * math.sin(a) + d.y * math.cos(a)
-    return c + Vector((x * 1.04, y * 1.04, d.z * 0.9 + 0.06))
-
-
-for variant, fn in (('prop_maskOn', lambda p: p), ('prop_maskSide', side_fn)):
-    shell, marks, eyes = mask_parts(fn)
-    b.add(variant + '_shell', shell, maskm, region='head', subdiv=1)
-    b.add(variant + '_marks', marks, red, region='head', subdiv=0)
-    if variant == 'prop_maskOn':
-        b.add(variant + '_eyes', eyes, glow, region='head', subdiv=0)
-    b.group(variant)
-# a faixa que prende a máscara (aparece nas duas versões)
-b.add('mask_band', tube([(0, 0.0, hc.z + 0.065, 0.152, 0.162), (0, 0.0, hc.z + 0.09, 0.153, 0.163)], 22), maskm, region='head', subdiv=0)
-
-b.export(OUT)
-
-src = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fonte')
-os.makedirs(src, exist_ok=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(src, 'joui.blend'), check_existing=False)
+        o_ = lambda l: [(s * a, z) for a, z in l]
+        vm.append(fita_(o_([(0.5, 0.034), (0.6, 0.055), (0.7, 0.078), (0.8, 0.105)]), o_([(0.52, 0.032), (0.8, 0.03), (1.08, 0.036), (0.82, 0.105)])))  # o chifre da têmpora
+        vm.append(fita_(o_([(0.3, 0.022), (0.5, 0.03), (0.75, 0.02), (1.1, 0.016)]), o_([(0.3, 0.02), (0.5, 0.021), (0.75, 0.009), (1.1, 0.014)])))  # a sobrancelha
+        for z0, z1, a0, a1 in ((-0.008, 0.002, 0.42, 1.12), (-0.03, -0.018, 0.4, 1.1), (-0.055, -0.04, 0.44, 1.02)):  # as riscas da bochecha
+            vm.append(fita_(o_([(a0, z0), (a0 + 0.2, z0 + 0.002), ((a0 + a1) / 2 + 0.1, z0 - 0.004), (a1, z1)]), o_([(a0, z0 - 0.002), (a0 + 0.2, z0 - 0.012), ((a0 + a1) / 2 + 0.1, z0 - 0.013), (a1, z1 - 0.001)])))
+    b.add(nome + '_marcas', tr(merge(*vm)), m['marca'], region='head', subdiv=0)
+    olhos = merge(*[fita_([(s * a, z) for a, z in ((0.22, 0.004), (0.32, 0.013), (0.45, 0.018), (0.58, 0.017))], [(s * a, z) for a, z in ((0.22, 0.003), (0.32, 0.0), (0.45, 0.004), (0.58, 0.015))], off=0.004) for s in (1, -1)])
+    b.add(nome + '_olhos', tr(olhos), m['olho'], region='head', subdiv=0)
+    b.group(nome)
+C.fim(OUT, {'capuz': 3000, 'barraT': 2200})

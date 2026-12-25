@@ -1531,6 +1531,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## AARON
+
+*O atirador veterano da Ordem, mestre do Arthur Cervero* · arma: Rifle de precisão silenciado e um gancho de escalar
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Palma no queixo | 24 | 1.7 m |  |
+| ○ 2 | Cotovelo curto | 29 | 1.6 m |  |
+| ○ 3 | Joelho nas costelas | 31 | 1.7 m |  |
+| ○ 4 | Coturno no joelho | 31 | 1.9 m |  |
+| ○ 5 | Afasta | 58 | 2.05 m | finalizador: lança |
+| Frente + ○ | Ombro | 33 | 1.9 m |  |
+| Trás + ○ | Recua e chuta | 36 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Chute de lado | 32 | 1.95 m |  |
+| No ar + ○ | Coturno de cima | 35 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Cotovelo de baixo | 36 | 1.8 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 40 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Rifle de Precisão
+
+- Dano 95 · alcance 70 m · cooldown 4.4 s · custo 0
+
+### Habilidades
+
+- **Tiro no Braço** — △ + □ / Y + X · custo 24 · cooldown 11 s · dano 44 · alcance 34 m
+  Mira no braço: o adversário fica sem o ataque à distância e bate mais fraco por alguns segundos. Se ele estava no meio de um golpe, cambaleia por mais tempo.
+- **Gancho** — △ + ○ / Y + B · custo 26 · cooldown 12 s · dano 66 · alcance 40 m
+  Lança o gancho, sobe no cabo e atira de cima: derruba. Se levar um golpe lá no alto, o cabo solta e ele cai.
+- **Mudança de Posição** — R2 + △ / RT + Y · custo 18 · cooldown 10 s
+  Atravessa a arena no cabo, por cima do adversário ou para onde o direcional apontar. Logo depois, o rifle mira muito mais rápido.
+- **Cabo Esticado** — △ + L2 / Y + LT · custo 18 · cooldown 12 s · dano 40
+  Estica um cabo de aço na altura da canela. O primeiro que cruzar cai. Dá para ver o brilho e pular por cima.
+- **Cápsula de Fumaça** — R2 + × / RT + A · custo 24 · cooldown 16 s · alcance 9 m
+  Joga uma cápsula de fumaça. Lá dentro o adversário anda devagar e bate mais fraco. O Aaron enxerga pelas lentes e atira mais forte em quem está nela.
+- **Passiva:** golpes físicos pelas costas causam +20%
+
+### Especial: Silêncio
+
+250 de dano · custo 50 · cooldown 15 s.
+
+### Transformação: Transcendido
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (distância, habilidades), −10% de dano recebido, +8% de velocidade, recargas 50% mais rápidas, cura 8% na hora.
+
+---
+
 ## XANDE
 
 *Brigão versátil: amaldiçoa o taco, puxa ou repele com magnetismo e se protege com a Tela de Ruído* · arma: Taco com arame farpado e o Skate Caótico
@@ -2892,6 +2940,54 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Sangue na Água
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, distância, habilidades), −7% de dano recebido, +9% de velocidade, recargas 30% mais rápidas, cura 8% na hora.
+
+---
+
+## NANDO SALLES
+
+*O sacrifício dos Transtornados, do Orgulho, Desprezo e Arrogância* · arma: A Pistola Transtornada, enrolada em arame farpado dourado
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Tapinha | 21 | 1.75 m |  |
+| ○ 2 | Tapa na cara | 26 | 1.8 m |  |
+| ○ 3 | Sai da frente | 25 | 1.7 m |  |
+| ○ 4 | Sapato italiano | 30 | 1.95 m |  |
+| ○ 5 | Coronhada dourada | 54 | 1.9 m | finalizador: lança |
+| Frente + ○ | Abre caminho | 31 | 1.9 m |  |
+| Trás + ○ | Amassou a camisa | 28 | 1.85 m | invulnerável no começo |
+| Lado + ○ | De lado | 28 | 1.95 m |  |
+| No ar + ○ | De cima, como sempre | 32 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Queixo erguido | 35 | 1.85 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Pisa no fracassado | 40 | 1.85 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola Transtornada
+
+- Dano 15 × 2 · alcance 26 m · cooldown 2 s · custo 0
+
+### Habilidades
+
+- **Arrogância Diabólica** — △ + □ / Y + X · custo 24 · cooldown 15 s · dano 26 · alcance 14 m
+  Desafia o adversário: ele tem 5 s para acertar o Nando. Se não acertar, a vergonha queima e leva um pedaço grande da sanidade dele.
+- **Bate Aqui** — △ + L2 / Y + LT · custo 20 · cooldown 13 s · dano 18
+  Oferece o rosto por um instante. O golpe quase não dói e o estigma passa para quem bateu: sangra, perde sanidade e cambaleia.
+- **Aposta Alta** — R2 + △ / RT + Y · custo 16 · cooldown 16 s
+  Aposta um pouco da própria vida. Se acertar um golpe em 5 s, recebe o dobro de volta e bate mais forte; se não acertar, quebra.
+- **Pelas Costas** — △ + ○ / Y + B · custo 26 · cooldown 12 s · dano 52 · alcance 4.2 m
+  Joga dinheiro para o alto, some no meio das notas e reaparece atrás do adversário, já atirando.
+- **Cala e Pega** — R2 + × / RT + A · custo 16 · cooldown 9 s · dano 20 · alcance 3.6 m
+  Joga um maço de notas na cara de quem está perto: tapa a vista, trava por um instante e abre espaço.
+- **Passiva:** golpes físicos pelas costas causam +25%
+
+### Especial: Eu Nunca Vou Morrer
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Orgulho, Desprezo e Arrogância
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, distância, habilidades), −10% de dano recebido, +6% de velocidade, recargas 40% mais rápidas, cura 8% na hora.
 
 ---
 
