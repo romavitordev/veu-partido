@@ -40,9 +40,8 @@ export function disposeCables(root) {
 
 // os feixes de cabos pendurados no teto de uma sala da Torre (paredes de 3,2 m: tools/blender/arena_torre.py HH): de
 // parede a parede pelo lado curto, em grupos de 2–3, alguns com o brilho de transmissão. rects: a área andável da sala
-export function torreRoomCables(world, rects, rng = Math.random) {
+export function torreRoomCables(world, rects, rng = Math.random, H = 3.15) {
   const g = new THREE.Group();
-  const H = 3.15;
   for (const r of rects) {
     const w = r.maxX - r.minX;
     const d = r.maxZ - r.minZ;

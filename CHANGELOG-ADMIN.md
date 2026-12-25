@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.24.2 — Olhos Fechados
+
+- Pedidos do dono em 2026-12-25; a reforma da Floresta das Aranhas segue em andamento e NÃO está nesta versão.
+- Dante e A Marionete: `char_dante.py` e `npc_marionette.py` escritos do zero no Blender aberto; as poses de golpe da Marionete estão em `src/combat/npcs.js` (MARIONETTE_FRAMES). `src/dev/invocacao.js` fotografa a invocação lutando.
+- Sala dos armários: `teto: 5.55` em `dungeons.js`, os fios acompanham (`cables.js`) e as luzes foram refeitas (`configs.js`).
+- Vozes: o edge-tts manda `xml:lang='en-US'` fixo e as vozes multilíngues liam frases curtas em inglês; `tools/falar_ptbr.py` pede pt-BR. `node tools/voices.mjs --who a,b` refaz as falas de quem se quer.
+- Pele: `cloneMat` (`src/models/glbRig.js`) mantém o tratamento da pele nas formas; `Material.clone()` o perdia.
+- Conferido: 257 testes, check, build e smoke; fotos em jogo do Dante, da Marionete, da sala e das formas.
+- Limitação: as falas novas não foram ouvidas uma a uma. Não testado online nem no celular.
+
 ## v7.24.1 — Lado a Lado
 
 - Dois pedidos do dono (2026-12-25), com imagem do Remus.

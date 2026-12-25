@@ -90,6 +90,69 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [ ] **Floresta: jogar online e no celular** (só testada no computador, sozinho e em dupla na mesma tela) e ajustar a dificuldade jogando (medida com robô em `src/dev/floresta.js`).
 - [ ] **O corpo do Thiago na bolsa e no resgate** podia ter o moletom rasgado da cena oficial (hoje é o modelo de Iniciação).
 
+## Floresta das Aranhas: a reforma (dono, 2026-12-25) — plano aprovado em 2026-12-25
+
+> O dono jogou a fase e pediu a lista abaixo; depois: "não precisa ser feito agora, por enquanto só planeje". ✅ = cânone conferido na wiki
+> (Aracnasita, Aranhas Desovadas, episódio 3). PROPOSTA = ideia minha, para o dono aprovar. A planta da fase: `docs/FLORESTA-DAS-ARANHAS.md`.
+
+**O que já se sabe (medido no jogo ou lido no código)**
+- **Câmera**: ela se vira sozinha. O olhar é puxado 30% para o inimigo mais perto (`Dungeon.chaseTarget` → `CameraRig.updateChase`), e aqui o mais perto
+  é uma aranhinha que corre em volta ou está GRUDADA no corpo (85% do tempo no teste). Parado, sem tocar em nada: gira até 79°/s; sem esse puxão, 8°/s.
+- **Falas mudas**: 14 falas da fase não têm arquivo. `tools/voices.mjs` só acha `who: 'x', text: 'y'` escrito direto; não vê `this.dele(…)`, `? :`, `who: id` nem
+  as listas do caminho. O mesmo defeito cala falas do **final da Caverna Central** (`cavernaFights.js` 1410 a 1483) e do **Hotel** (`hotelCarente.js` 134 e 330).
+- **Madeiras**: os troncos caídos não têm colisão. Só há uma trava na fuga, vindo de frente e pelo meio; quem cai em cima passa por dentro.
+- **Seta**: `FlorestaAct.target` só responde no pátio e no duelo. Depois de vencer a aranha ela some, e a saída é um vão lateral.
+- **Baús**: existe UM na fase inteira, e falta `chestSkin` em `dungeons.js` (cai no baú e na poção comuns).
+- **O "trailer"** são os fundos do bar Suvaco Seco: um bloco com porta e janela desenhadas, sem função. Ninguém entende onde está: isso é parte do problema.
+- **Golpes sem corpo**: nos `Golpes` (`pve/cavernaGolpes.js`) quem dá o dano é a marca no chão. O que se vê depende de cada golpe lembrar de animar.
+
+- **Chefe invisível** (achado jogando com o robô): ela só aparecia no 3º plano da cena de entrada; quem PULAVA a cena lutava contra nada.
+
+**Etapa 0 — o que faltou do estudo**
+- [ ] Jogar a fase inteira à mão e com o robô (`src/dev/floresta.js`), fotografar cada trecho e completar esta lista. (O limite de uso acabou antes.)
+
+**Etapa 1 — consertos**
+- [ ] **Câmera**: aranha pequena, grudada, morrendo ou fugindo não puxa o olhar; a mira travada também pula as grudadas. Tremor menor na perseguição. Repetir a medição.
+- [ ] **Falas**: o gerador passa a ler os quatro formatos; gerar as 14 e as da Caverna e do Hotel; o teste de vozes acusa fala sem arquivo.
+- [ ] **Madeiras sólidas** em todos os trechos, seguindo o ângulo do tronco: pula-se por cima ou para-se nelas. Conferir caçamba, freezer, caixotes e a pilha da saída.
+- [ ] **Depois da aranha**: cena curta em que o fogo derruba a pilha e a câmera mostra a trilha aberta; seta até o arco.
+
+**Etapa 2 — casulos, baús e ambiente**
+- [ ] **Casulos de 3 para cerca de 18**, no chão, em troncos e pendurados. Dentro: aranhas, **esqueleto de quem morreu ali com XP ou moedas**, item, ou nada. Um aviso
+      honesto antes de abrir (mexe = aranha). PROPOSTA: num deles há alguém vivo, tarefa secundária.
+- [ ] **Baú da fase** (mochila ou baú enrolado em teia, com mãozinhas segurando a tampa) e **poção da fase**; de 1 para 4 ou 5 baús, alguns fora do caminho.
+- [ ] **Ambiente**: véus de teia entre as árvores, fios que balançam, carcaças, roupas e motos dos Abutres perto do bar, lodo mais grosso perto dela, neblina baixa. Medir no celular.
+
+**Etapa 3 — aranhas com mecânicas diferentes** (hoje: a pequena e a adulta)
+- [ ] **A do rosto** ✅ (pulam no rosto): cobre parte da tela até ser arrancada.
+- [ ] **Tecelã** (PROPOSTA): desce por um fio sobre o caminho; a lanterna mostra o fio, e cortar ou atirar nele a derruba.
+- [ ] **Cuspideira** (PROPOSTA): fica no tronco e lança teia de longe; a teia fecha em casulo ✅ e pede botão para sair.
+- [ ] **Prenhe** (PROPOSTA): lenta, estoura em filhotes; melhor matar de longe.
+- [ ] **Cega** (✅ sentem o que toca a teia): ignora a lanterna e só ataca quem pisa em teia ou faz barulho.
+
+**Etapa 4 — os fundos do Suvaco Seco (o "trailer")**
+- [ ] **Explicar**: cena de chegada que mostra o letreiro, a parede fechada e as pilhas onde procurar; objetivo com contagem.
+- [ ] **O bar ganha função**: a porta está trancada e avisa; a chave está numa das buscas; dentro, sala pequena com baú, rádio dos Abutres e munição. PROPOSTA.
+- [ ] **Defesa e ataque enquanto procura** (PROPOSTA): lâmpada do pátio com gerador (acesa, afasta as pequenas; elas tentam apagar), galão de gasolina para uma linha de
+      fogo, tábuas para fechar dois vãos. Ondas anunciadas, com respiro entre elas.
+
+**Etapa 5 — a Aracnasita**
+- [ ] **O Thiago na parte de trás**: bolsa no abdômen, com ele visível dentro. ✅ A wiki diz que a vítima fica guardada no abdômen. Refazer `npc_aracnasita.py` no Blender aberto,
+      com 3 ou 4 artes antes e o moletom rasgado; a bolsa e o resgate passam para trás dela.
+- [ ] **Andar natural**: pata que planta e só então levanta, corpo com peso, cabeça que procura quem fez barulho.
+- [ ] **Teia de verdade** ✅: ela vira o abdômen e LANÇA o projétil; ele voa, prende em casulo e deixa teia no chão. Dá para desviar, bloquear e cortar.
+- [ ] **QTE**: agarrão com a mordida e o lodo que estaca ✅; pular da pisada; subir nela quando cai e golpear a cabeça no tempo certo.
+
+**Etapa 6 — o sinalizador**
+- [ ] **Mais útil**: achado antes, com 3 cargas. Um tiro afasta as pequenas, ilumina e queima teia; guardar a última para ela.
+- [ ] **O tiro final**: câmera lenta, ela arma a mordida, a boca abre e o anel fecha; apertar na hora acerta. Cedo ou tarde: ela fecha a boca, bate e abre de novo. Primeiro o Thiago sai.
+
+**Etapa 7 — TODOS os chefes: a marca no chão precisa de um golpe que se vê**
+- [ ] Rever um por um: o corpo avança, o membro desce, o projétil voa ou o chão explode NA forma marcada, e o dano sai no quadro do contato.
+- [ ] Um teste que acusa golpe com marca sem movimento nem efeito. Onde há marcas hoje: `src/combat/aranhaAdulta.js` (2), `src/pve/cavernaFights.js` (11), `src/pve/floresta.js` (1), `src/pve/florestaChefe.js` (5), `src/pve/hotelCarente.js` (7). Falta conferir os chefes que não usam esse módulo.
+
+**Etapa 8 — fechar**: fase inteira nas cinco dificuldades com o robô, à mão, em dupla, online e no celular; 13 idiomas; site e changelog. Lançar só quando o dono pedir.
+
 ## Nando Salles, as Espiãs e o espaço vago da Ordem (dono, 2026-12-25)
 
 - [x] (v7.23.0) 🐞 **Floresta das Aranhas: não aparecia como tirar a aranha do corpo**, e no controle o B não fazia nada (estava na esquiva, LT). Agora o B
@@ -156,7 +219,11 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.23.0) **Download 66 MB menor que o da v7.22.0** (`public/` de 240 para 174 MB): 59 modelos e cenários feitos no Blender aberto tinham escapado do compressor. O `check` agora acusa e o `mcp_run.py` comprime sozinho.
 - [x] (v7.23.0) **O Aaron não tem voz nas cenas do Outro Lado** (cânone: nunca fala).
 - [ ] **As falas de quem joga com o Aaron nas cenas do Outro Lado** ainda aparecem escritas: trocar por gestos entre parênteses ou por Libras.
-- [ ] **Próximos modelos antigos** (mesma técnica): Eloy, Tristan, Carina, Veríssimo, Dante, Fantasma e Ferreiro.
+- [x] (v7.24.2) **Dante e A Marionete refeitos do zero** (dono, 2026-12-25: "nao quero que edite o modelo atual, quero que crie um novo melhorado").
+- [x] (v7.24.2) **Teto da sala dos armários da TV Varminho** mais alto: os arquivos pendurados tampavam a visão.
+- [x] (v7.24.2) 🐞 **Aghata misturava português com inglês**: as falas das vozes multilíngues foram gravadas de novo pedindo pt-BR.
+- [x] (v7.24.2) 🐞 **Pele alaranjada nas formas** (Olhos Abertos, Carina, Caíto) e nos braços pintados do Caíto, do Eloy e do Mosto.
+- [ ] **Próximos modelos antigos** (mesma técnica): Eloy, Carina, Veríssimo, Fantasma e Ferreiro.
 ### Leva 2: as três Espiãs (escolhidas pelo dono em 2026-12-25 para a próxima versão)
 Uniforme igual nas três, só muda a cor (arte do trio e as miniaturas): macacão na cor delas aparecendo nos ombros, no peito e nas coxas; colete preto tipo espartilho com
 alças grossas pespontadas, tira fina com fivela no peito e frisos de LUZ na cor; mangas pretas do meio do braço para baixo; luvas pretas vazadas nos dedos; dois cintos com

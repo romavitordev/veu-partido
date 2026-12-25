@@ -2,6 +2,7 @@ import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { glowMat, toon } from './rig.js';
 import { MATERIAL_TEXTURES } from './textures.js';
+import { cloneMat } from './glbRig.js';
 import { katana, scabbard, shiNoKage, relicScabbard, relicBlade, m4, sniper, guitarCase, bloodArm, bloodForearmBlade, knife, karambit, machineGun, sickleBlade, mutilatorAxe, shotgun, handGrenade, antenna, daraSmg, mac10, barbedBat, chaosSkate, leonora, magnum, espadaConsumidora, facaPredadora, sniperFantasma, baluAxe, demonMace, gasMask, swordArnaldo, pocketWatch, roundGlasses, neonWraps, pulseEmitter, bandolier, bengala, mustache, socadeira, peixeira, spikedLantern, tenebrisPendant, chainHatchet, despairMask, seitaMask, SEITA_MASKS, energyFlames, ironMace, amphitruoMask, alienPistol, amaliaBow, nunchaku, glockLeone, mangual, leoneKnife, martelo, glockSilenciada, balestra, glock17, molotov, flameTanks, flameLance, glockTatica, ivetePump, barBottle, poolCue, gadanha, elmoSangrento, bengalaDamir, caderninho, apache, rifleArtemis, baqueta, espadaSabara, adagaSabara, fuzilBaixo, espadaMicrofone, guitarraLancaChamas, mascaraFranco, tanqueFranco, laminaKeytar, cajadoCruzSangue } from './weapons.js';
 
 // Armas e acessórios adicionados em código sobre os modelos do Blender.
@@ -1165,7 +1166,7 @@ export function addDanteProps(rig) {
 
 // DANTE — OLHOS ABERTOS (a Transformação): o mesmo modelo com os olhos pretos e as duas faixas no rosto, as tatuagens
 // de volta no pescoço e nos braços e as orelhas pontudas — "uma aparência bastante similar à de um Luzidio" (wiki)
-const DANTE_OPEN = { face_dante: 'face_dante_open', skin_dante: 'skin_dante_open' };
+const DANTE_OPEN = { face_dante: 'face_dante_open', skin_dante: 'skin_dante_open', skin_dante_dir: 'skin_dante_dir_open', skin_dante_esq: 'skin_dante_esq_open' };
 const danteOpenTex = {};
 export function addDanteAbertoProps(rig) {
   rig.showProp('eartip_L+eartip_R', true);
@@ -1175,7 +1176,7 @@ export function addDanteAbertoProps(rig) {
     const key = Object.keys(DANTE_OPEN).find((k) => o.material.name.endsWith(k));
     if (!key) return;
     if (!swapped.has(o.material)) {
-      const m = o.material.clone();
+      const m = cloneMat(o.material);
       const id = DANTE_OPEN[key];
       if (!danteOpenTex[id]) {
         const t = MATERIAL_TEXTURES[id]();
@@ -1509,7 +1510,7 @@ export function addCarinaLeoneProps(rig) {
     const key = Object.keys(CARINA_GOLD).find((k) => o.material.name.endsWith(k));
     if (!key) return;
     if (!swapped.has(o.material)) {
-      const m = o.material.clone();
+      const m = cloneMat(o.material);
       const id = CARINA_GOLD[key];
       if (!carinaGoldTex[id]) {
         const t = MATERIAL_TEXTURES[id]();
@@ -1638,7 +1639,7 @@ export function addBeatriceExistidaProps(rig) {
     const key = Object.keys(EXISTIDA).find((k) => o.material.name.endsWith(k));
     if (!key) return;
     if (!swapped.has(o.material)) {
-      const m = o.material.clone();
+      const m = cloneMat(o.material);
       const id = EXISTIDA[key];
       if (!existidaTex[id]) {
         const t = MATERIAL_TEXTURES[id]();

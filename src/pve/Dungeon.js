@@ -568,7 +568,7 @@ export class Dungeon {
     // TORRE: os feixes de cabos no teto de cada sala (dono, 2026-11-14: "cheias de tubos e fios ligados")
     if (this.roomCables) { w.scene.remove(this.roomCables); disposeCables(this.roomCables); this.roomCables = null; }
     // (o poço das pilastras não tem teto: sem os cabos lá em cima)
-    if (this.D.id === 'estrangeiro' && !M.maze && !M.pillars && M.kind !== 'boss') this.roomCables = torreRoomCables(w, M.rects);
+    if (this.D.id === 'estrangeiro' && !M.maze && !M.pillars && M.kind !== 'boss') this.roomCables = torreRoomCables(w, M.rects, Math.random, M.teto); // (`teto`: a sala dos armários é mais alta)
     // o CHIADO DE TV na fase toda da Torre (dono, 2026-11-14: "esse filtro da cutscene poderia ter em toda a fase, todas
     // as salas, mas um pouco mais fraco, e na última sala do boss fica mais forte"); styles.css #sigamb
     if (this.D.id === 'estrangeiro') {

@@ -98,7 +98,8 @@ const run = (cmd, args) => new Promise((ok, no) => {
 // o que a voz LÊ (a legenda não muda): sem vogal ela soletra ("Hm" saía "agá eme"), então a interjeição vai como se fala
 const SAY = [[/\bH+m+\b/gi, 'Hum'], [/\bSh+\b/gi, 'Xiiu'], [/\bHa\b/g, 'Rá'], [/\bDr\./g, 'Doutor'], [/\b01\b/g, 'zero um']];
 export const spoken = (t) => SAY.reduce((s, [re, to]) => s.replace(re, to), t.replace(/["“”()]/g, '').replace(/…/g, '...')).trim();
-const speak = (C, text, file) => run('python', ['-m', 'edge_tts', `--voice=${C.voice}`, `--rate=${C.rate}`, `--text=${text}`, `--write-media=${file}`]);
+// tools/falar_ptbr.py: o edge-tts pedindo pt-BR (a linha de comando dele pede inglês e as vozes multilíngues erravam frases curtas)
+const speak = (C, text, file) => run('python', [join(root, 'tools/falar_ptbr.py'), C.voice, C.rate, file, text]);
 
 async function make(key, { who, text, key: line }, dir) {
   const C = CAST[who];
@@ -128,8 +129,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const dir = join(root, 'public/voices/pt-BR');
     mkdirSync(dir, { recursive: true });
     const w = process.argv.indexOf('--who');
-    const redo = w > 0 ? process.argv[w + 1] : null;
-    const todo = [...lines].filter(([k, l]) => l.who === redo || !existsSync(join(dir, `${k}.mp3`)));
+    const redo = w > 0 ? process.argv[w + 1].split(',') : []; // --who aghata,kenan: refaz as falas deles
+    const todo = [...lines].filter(([k, l]) => redo.includes(l.who) || !existsSync(join(dir, `${k}.mp3`)));
     for (const f of readdirSync(dir)) if (!lines.has(f.replace('.mp3', ''))) rmSync(join(dir, f));
     let n = 0, bad = 0;
     const work = async () => { for (let j; (j = todo.pop());) { try { await make(...j, dir); n++; } catch (e) { bad++; console.warn(j[1].text, e.message); } } };

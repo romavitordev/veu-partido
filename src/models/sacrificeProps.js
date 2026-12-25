@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { part } from './rig.js';
 import { MATERIAL_TEXTURES } from './textures.js';
+import { cloneMat } from './glbRig.js';
 import { magnum, bengalaDamir, caderninho } from './weapons.js';
 
 const FIST = -0.06;
@@ -56,7 +57,7 @@ function swapTextures(rig, map) {
     const key = Object.keys(map).find((k) => o.material.name.endsWith(k));
     if (!key) return;
     if (!swapped.has(o.material)) {
-      const m = o.material.clone();
+      const m = cloneMat(o.material);
       const id = map[key];
       if (!swapCache[id]) {
         const t = MATERIAL_TEXTURES[id]();

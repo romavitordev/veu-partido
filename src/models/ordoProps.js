@@ -1,5 +1,6 @@
 import { Color, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, Mesh, DoubleSide } from 'three';
 import { MATERIAL_TEXTURES } from './textures.js';
+import { cloneMat } from './glbRig.js';
 import { SPEAR_REST } from '../config/shared.js';
 import { energyFlames } from './weapons.js';
 import { gladius, gauntlet, claws, khopesh, straightSword, spear, corneliusShield, doubleDagger, mascarilha, rapier, neroSword, neroShield, laurelCrown, veritusSword } from './ordoWeapons.js';
@@ -158,7 +159,7 @@ export function addVeritusKianProps(rig) {
     if (!o.isMesh || !o.material || !o.material.name || o.userData.isOutline || !o.material.name.endsWith('face_veritus')) return;
     if (!swapped.has(o.material)) {
       if (!kianFaceTex) { kianFaceTex = MATERIAL_TEXTURES.face_veritus_kian(); kianFaceTex.flipY = false; kianFaceTex.needsUpdate = true; }
-      const m = o.material.clone();
+      const m = cloneMat(o.material);
       m.map = kianFaceTex;
       m.userData.sharedMap = true;
       swapped.set(o.material, m);

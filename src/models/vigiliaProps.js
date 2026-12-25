@@ -4,6 +4,7 @@ import { SPEAR_REST } from '../config/shared.js';
 import { spear } from './ordoWeapons.js';
 import { woodAxe, maedbHatchet } from './weapons.js';
 import { MATERIAL_TEXTURES } from './textures.js';
+import { cloneMat } from './glbRig.js';
 
 // AS PEÇAS EM CÓDIGO DA VIGÍLIA (Treb Ciach, 890; lore/A-VIGILIA.md). O corpo, o manto, o cabelo e a fantasia vêm do
 // Blender (tools/blender/char_bran.py); aqui as armas: a lança "JUSTIÇA" (cabo de madeira, ponta de metal), o BROQUEL
@@ -727,7 +728,7 @@ let tuathaFaceTex = null;
 function tuathaMat(mat) {
   if (tuathaMats.has(mat)) return tuathaMats.get(mat);
   const n = mat.name || '';
-  const m = mat.clone();
+  const m = cloneMat(mat);
   if (n.endsWith('face_marban')) {
     if (!tuathaFaceTex) { tuathaFaceTex = MATERIAL_TEXTURES.face_marban_tuatha(); tuathaFaceTex.flipY = false; tuathaFaceTex.needsUpdate = true; }
     m.map = tuathaFaceTex;

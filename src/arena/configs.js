@@ -659,7 +659,7 @@ export const TORRE = {
     fluo(25, 37, 11, true), fluo(32, 37), // o editorial
     fluo(45, 37, 11), green(53, 37, 11), // o estúdio
     green(5, 57, 13, true), green(12.5, 57, 11), // o laboratório verde
-    fluo(25, 57, 10, true), green(32, 57, 10), fluo(45, 57, 10, true), fluo(52, 57), // casulos e armários
+    fluo(25, 57, 10, true), green(32, 57, 10), { ...fluo(45, 57, 16, true), distance: 10, pos: [45, 3.7, 57] }, { ...fluo(52, 57, 17), distance: 10, pos: [52, 3.7, 57] }, // casulos e armários (o teto dos armários é alto)
     green(5, 77, 11, true), fluo(12.5, 77, 9), // a análise (o Rastropoda)
     { type: 'point', color: 0xc8d0a0, intensity: 4, distance: 6, pos: [28.5, 2.8, 77], flicker: true }, // o quarto escuro (o Bilu): quase nada
     fluo(63, 35, 10, true), fluo(72, 35, 10), fluo(67, 55, 9, true), { type: 'point', color: 0xff3a2a, intensity: 8, distance: 6, pos: [71, 1.2, 55], flicker: true }, // Becos e o Fusca (o alarme)

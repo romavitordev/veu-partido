@@ -234,6 +234,42 @@ function jerk(t, k, rate = 5) {
   return (x - Math.floor(x)) * 2 - 1;
 }
 
+// OS GOLPES DA MARIONETE em quadros: [instante (s), giro de cada junta]. Contas do modelo: a foice pende do cotovelo erguido, então eR[0]
+// negativo a joga para a frente e para cima, sR[1] positivo varre da direita dela para a frente e sR[0] positivo derruba o cotovelo.
+const MPOSE = { ch: [0, 0, 0], nk: [0, 0, 0], sL: [0, 0, 0], eL: [0, 0, 0], hL: [0, 0, 0], sR: [0, 0, 0], eR: [0, 0, 0], hR: [0, 0, 0] };
+const M0 = {};
+const MARIONETTE_FRAMES = {
+  // estalo do braço da foice, quase sem preparo
+  reflex: (a) => { const w = a.windup, f = w + a.active, e = f + a.recovery; return [[0, M0], [w, { ch: [0, -0.25, 0], sR: [0, -0.35, 0], eR: [-0.2, 0, 0] }], [w + 0.06, { ch: [0.1, 0.5, 0], sR: [0.1, 1.0, 0], eR: [-0.55, 0, 0.1] }], [f + a.recovery * 0.4, { ch: [0.08, 0.55, 0], sR: [0.1, 1.15, 0], eR: [-0.45, 0, 0.1] }], [e, M0]]; },
+  // corte na horizontal: o corpo torce para trás e o braço inteiro varre a frente
+  quick: (a) => { const w = a.windup, f = w + a.active, e = f + a.recovery; return [[0, M0], [w * 0.75, { ch: [-0.05, -0.55, 0.05], nk: [0, 0.4, 0], sR: [0, -0.6, 0], eR: [-0.45, 0, -0.25] }], [w, { ch: [-0.05, -0.6, 0.05], nk: [0, 0.4, 0], sR: [0, -0.65, 0], eR: [-0.5, 0, -0.25] }], [f, { ch: [0.18, 0.65, -0.05], nk: [0, -0.3, 0], sR: [0.25, 1.35, 0], eR: [-0.85, 0, 0.1], sL: [-0.2, 0.3, 0.2] }], [f + a.recovery * 0.35, { ch: [0.18, 0.75, -0.05], nk: [0, -0.3, 0], sR: [0.2, 1.5, 0], eR: [-0.7, 0, 0.1], sL: [-0.2, 0.3, 0.2] }], [e, M0]]; },
+  // a foice sobe por cima da cabeça, para um instante, e crava à frente
+  heavy: (a) => { const w = a.windup, f = w + a.active, e = f + a.recovery; return [[0, M0], [w * 0.65, { ch: [-0.22, -0.2, 0], nk: [-0.35, 0, 0], sR: [-0.15, 0.25, 0], eR: [-2.35, 0, 0], sL: [-0.2, 0.1, 0.1] }], [w, { ch: [-0.28, -0.22, 0], nk: [-0.4, 0, 0], sR: [-0.2, 0.25, 0], eR: [-2.6, 0, 0], sL: [-0.2, 0.1, 0.1] }], [w + a.active * 0.7, { ch: [0.42, 0.25, 0], nk: [0.1, 0, 0], sR: [0.95, 0.75, 0], eR: [-1.35, 0, 0.1], sL: [0.2, 0, 0] }], [f + a.recovery * 0.45, { ch: [0.46, 0.25, 0], nk: [0.15, 0, 0], sR: [1.0, 0.75, 0], eR: [-1.2, 0, 0.1], sL: [0.2, 0, 0] }], [e, M0]]; },
+  // investida: os dois braços se abrem para trás e fecham na frente
+  lunge: (a) => { const w = a.windup, f = w + a.active, e = f + a.recovery; return [[0, M0], [w, { ch: [-0.2, 0, 0], sL: [-0.2, 0.55, 0], eL: [-0.4, 0, 0], sR: [-0.2, -0.55, 0], eR: [-0.35, 0, 0] }], [w + 0.1, { ch: [0.4, 0, 0], nk: [-0.4, 0, 0], sL: [0.75, -0.75, 0], eL: [-1.75, 0, 0], hL: [-0.4, 0, 0], sR: [0.6, 0.8, 0], eR: [-1.35, 0, 0] }], [f + a.recovery * 0.35, { ch: [0.4, 0, 0], nk: [-0.4, 0, 0], sL: [0.75, -0.85, 0], eL: [-1.6, 0, 0], hL: [-0.4, 0, 0], sR: [0.6, 1.0, 0], eR: [-1.2, 0, 0] }], [e, M0]]; },
+  // ironia do destino: corta, corta de volta e a mão de garras agarra
+  irony: (a) => {
+    const [h1, h2] = a.hits || [0.35, 0.62], g = a.grabAt || 0.82, vai = { ch: [0.15, 0.6, 0], sR: [0.2, 1.3, 0], eR: [-0.8, 0, 0.1] }, vem = { ch: [0.1, -0.35, 0], sR: [0.1, 0.05, 0], eR: [-0.95, 0, -0.3] };
+    return [[0, M0], [h1 - 0.08, { ch: [-0.05, -0.55, 0], sR: [0, -0.6, 0], eR: [-0.5, 0, -0.25] }], [h1 + 0.03, vai], [h2 - 0.08, { ...vai, sR: [0.2, 1.45, 0] }], [h2 + 0.03, vem], [g - 0.1, { ...vem, sL: [-0.1, 0.35, 0], eL: [-0.5, 0, 0] }], [g, { ch: [0.35, -0.5, 0], nk: [-0.3, 0, 0], sR: [-0.1, 0.1, 0], eR: [-1.4, 0, 0], sL: [0.8, -0.95, 0], eL: [-1.8, 0, 0], hL: [-0.5, 0, 0] }], [g + 0.4, { ch: [0.3, -0.45, 0], sR: [-0.1, 0.1, 0], eR: [-1.2, 0, 0], sL: [0.8, -0.95, 0], eL: [-1.7, 0, 0] }], [g + 0.8, M0]];
+  },
+  // segurando a vítima: a garra na frente, a foice armada por cima, a boca escancarada
+  drag: () => { const seg = { ch: [0.32, -0.45, 0], nk: [-0.35, 0, 0], sR: [-0.1, 0.35, 0], eR: [-2.2, 0, 0], sL: [0.8, -0.95, 0], eL: [-1.75, 0, 0], hL: [-0.5, 0, 0] }; return [[0, seg], [9, seg]]; },
+  // Fios do Luto: os braços sobem com os fios e jogam tudo para a frente
+  strings: (a) => { const w = a.windup, e = w + a.recovery; return [[0, M0], [w * 0.7, { ch: [-0.25, 0, 0], nk: [-0.45, 0, 0], sL: [-0.25, 0.2, 0.28], eL: [-0.3, 0, 0.6], sR: [-0.25, -0.2, -0.28], eR: [-0.3, 0, -0.35] }], [w, { ch: [-0.3, 0, 0], nk: [-0.5, 0, 0], sL: [-0.3, 0.25, 0.3], eL: [-0.35, 0, 0.7], sR: [-0.3, -0.25, -0.3], eR: [-0.35, 0, -0.4] }], [w + 0.1, { ch: [0.3, 0, 0], nk: [-0.3, 0, 0], sL: [0.6, -0.6, 0], eL: [-1.7, 0, 0], hL: [-0.4, 0, 0], sR: [0.35, 0.5, 0], eR: [-1.0, 0, 0] }], [e, M0]]; },
+};
+const M_ZERO = [0, 0, 0];
+// interpola os quadros do golpe em `P` (a lista de quadros de cada golpe fica guardada no próprio golpe)
+function marionetteFrame(name, a, st, P) {
+  const make = MARIONETTE_FRAMES[name];
+  if (!make) return;
+  const F = a.framesOf === name ? a.frames : ((a.framesOf = name), (a.frames = make(a)));
+  let i = 0;
+  while (i < F.length - 2 && st >= F[i + 1][0]) i++;
+  const u = Math.max(0, Math.min(1, (st - F[i][0]) / Math.max(1e-4, F[i + 1][0] - F[i][0])));
+  const k = u * u * (3 - 2 * u), A = F[i][1], B = F[i + 1][1];
+  for (const n in P) { const x = A[n] || M_ZERO, y = B[n] || M_ZERO; for (let q = 0; q < 3; q++) P[n][q] = x[q] + (y[q] - x[q]) * k; }
+}
+
 export class Marionette {
   constructor(owner, world, pos, o = {}) {
     const cfg = this.configFor(o);
@@ -519,7 +555,7 @@ export class Marionette {
     this.trailClock = (this.trailClock || 0) + 1;
     if (this.trailClock % 4 || Math.hypot(this.pos.x - px, this.pos.z - pz) < 1e-3) return;
     this.model.root.updateMatrixWorld(true);
-    const tip = J.blade.localToWorld(v.set(-0.5, -2.15, 0.6));
+    const tip = J.blade.localToWorld(v.set(0.86, -1.46, 0.58)); // a ponta da foice (tools/blender/npc_marionette.py)
     if (tip.y > 0.45) return;
     tip.y = 0.06;
     this.world.fx.burst(tip, { count: 2, color: 0x2a2630, kind: 'smoke', speed: 0.4, up: 0.3, life: 0.5, size: 0.22 });
@@ -686,67 +722,32 @@ export class Marionette {
     });
   }
 
-  // modelo do Blender: pose de marionete (braços erguidos por fios invisíveis), tudo aos trancos
+  // modelo do Blender: com as juntas em zero ela JÁ está pendurada na pose da arte (cotovelos erguidos por fios que ninguém vê, a cabeça
+  // tombada, a foice pendurada até o chão). Aqui entram os trancos dos fios e, por cima, os quadros de cada golpe
   posePuppet(J) {
     const t = this.t;
     const j = (k, r) => jerk(t, k + this.seed, r);
     const sway = Math.sin(t * 1.7);
-    J.chest.rotation.set(0.12 + j(2) * 0.05, 0, sway * 0.06 + j(3) * 0.06);
-    J.neck.rotation.set(0.4 + j(4) * 0.14, j(5) * 0.3, 0.18 + j(6) * 0.2); // cabeça tombada de lado, sacudindo
-    J.jaw.rotation.x = 0.05 + Math.abs(Math.sin(t * 11)) * 0.12 * (j(12, 2) > 0 ? 1 : 0.2); // dentes batendo
-    J.hair.rotation.x = -J.neck.rotation.x * 0.8 + Math.sin(t * 2.4) * 0.06; // o cabelo cai por trás, deixando o crânio à mostra
-    // repouso: esquerdo com o cotovelo erguido e a garra pendurada; a foice pende até o chão
-    let ls = [-0.2 + j(7) * 0.12, 0, 2.3 + j(8) * 0.12], le = -2.6;
-    let rs = [j(9) * 0.1, 0, -2.1 + j(10) * 0.1], re = 1.6;
-    let twist = 0;
-    for (const [i, l] of J.legs.entries()) {
-      l.hip.rotation.set(0.12 + Math.sin(t * 1.9 + i * 2) * 0.18 + j(13 + i) * 0.1, 0, (i ? -1 : 1) * 0.05);
-      l.knee.rotation.x = 0.35 + Math.sin(t * 2.3 + i) * 0.15 + j(15 + i) * 0.1;
-    }
+    const P = MPOSE;
+    for (const k in P) P[k][0] = P[k][1] = P[k][2] = 0;
     const a = this.atk;
-    if (a && (this.state === 'attack' || this.state === 'drag')) {
-      const st = this.stateT;
-      const k = Math.min(1, st / a.windup);
-      const after = st > a.windup;
-      switch (a.name) {
-        case 'reflex': // estalo do braço da foice
-          rs = after ? [-1.3, 0, -1.0] : [0.3 * k, 0, -2.1 - 0.4 * k]; re = after ? 0.3 : 1.6;
-          twist = after ? -0.4 : 0.2;
-          break;
-        case 'quick': // corte horizontal com a foice
-          rs = after ? [-1.4, 0, -1.3] : [0.5 * k, 0, -2.1 - 0.5 * k]; re = after ? 0.4 : 1.2;
-          twist = after ? -0.7 : 0.5 * k;
-          break;
-        case 'heavy': // ergue a foice acima da cabeça e crava à frente
-          rs = after ? [-1.15, 0, -0.3] : [-0.4 * k, 0, -2.1 - 0.9 * k]; re = after ? 0.5 : 1.6 - 1.0 * k;
-          J.chest.rotation.x = after ? 0.45 : 0.12 - 0.2 * k;
-          break;
-        case 'lunge': // investida com os dois braços à frente
-          ls = [-1.5, 0, 0.5]; le = -0.3; rs = [-1.5, 0, -0.5]; re = 0.3;
-          J.chest.rotation.x = 0.35;
-          break;
-        case 'irony': {
-          if (this.state === 'drag') { // segura com a garra e a foice por cima
-            ls = [-1.5, 0, 0.35]; le = -0.5; rs = [-0.6, 0, -2.6]; re = 1.0;
-            J.chest.rotation.x = 0.3;
-            J.jaw.rotation.x = 0.35;
-          } else {
-            const second = st > (a.hits[0] + a.hits[1]) / 2;
-            rs = second ? [-1.2, 0, -2.3] : after ? [-1.4, 0, -1.2] : [0.5 * k, 0, -2.4 * k - 0.1];
-            re = second ? 1.4 : 0.5;
-            twist = second ? 0.6 : after ? -0.7 : 0.4 * k;
-            if (st > a.grabAt - 0.12) { ls = [-1.3, 0, 0.5]; le = -0.6; }
-          }
-          break;
-        }
-        default: break;
-      }
+    if (a && (this.state === 'attack' || this.state === 'drag')) marionetteFrame(this.state === 'drag' ? 'drag' : a.name, a, this.stateT, P);
+    const solto = 1 - Math.min(1, Math.abs(P.eR[0]) + Math.abs(P.sR[1])); // no golpe, os fios puxam firme: menos tremor
+    J.chest.rotation.set(0.04 + j(2) * 0.05 + P.ch[0], P.ch[1], sway * 0.05 + j(3) * 0.05 + P.ch[2]);
+    J.neck.rotation.set(j(4) * 0.13 + P.nk[0], j(5) * 0.24 + P.nk[1], 0.1 + j(6) * 0.17 + P.nk[2]); // a cabeça pende e sacode
+    J.jaw.rotation.x = -0.06 + Math.abs(Math.sin(t * 11)) * 0.13 * (j(12, 2) > 0 ? 1 : 0.15) + P.nk[0] * 0.3; // os dentes batendo
+    // o cabelo cai reto, seja qual for o tranco da cabeça e do corpo
+    J.hair.rotation.set(-J.neck.rotation.x - J.chest.rotation.x + Math.sin(t * 2.4) * 0.06, 0, -J.neck.rotation.z - J.chest.rotation.z + Math.sin(t * 1.9 + 1) * 0.05);
+    for (const [i, l] of J.legs.entries()) {
+      l.hip.rotation.set(Math.sin(t * 1.9 + i * 2) * 0.16 + j(13 + i) * 0.09 - J.chest.rotation.x * 0.8, 0, (i ? -1 : 1) * 0.04 + sway * 0.05);
+      l.knee.rotation.x = 0.1 + Math.sin(t * 2.3 + i) * 0.14 + j(15 + i) * 0.1;
     }
-    J.chest.rotation.y = twist;
-    J.armL.sh.rotation.set(ls[0], ls[1], ls[2]);
-    J.armR.sh.rotation.set(rs[0], rs[1], rs[2]);
-    J.armL.el.rotation.set(0, 0, le);
-    J.armR.el.rotation.set(0, 0, re);
+    J.armL.sh.rotation.set(P.sL[0] + j(7) * 0.07, P.sL[1], P.sL[2] + sway * 0.04 + j(8) * 0.07);
+    J.armL.el.rotation.set(P.eL[0] + Math.sin(t * 2.1) * 0.07, P.eL[1], P.eL[2] - sway * 0.05);
+    J.armL.hand.rotation.set(P.hL[0] + Math.sin(t * 2.7 + 1) * 0.12, P.hL[1], P.hL[2] + j(17) * 0.1);
+    J.armR.sh.rotation.set(P.sR[0] + j(9) * 0.05 * solto, P.sR[1], P.sR[2] + j(10) * 0.05 * solto);
+    J.armR.el.rotation.set(P.eR[0] + Math.sin(t * 1.5) * 0.04 * solto, P.eR[1], P.eR[2] - sway * 0.03 * solto);
+    J.armR.hand.rotation.set(P.hR[0], P.hR[1], P.hR[2]);
   }
 
   // modelo provisório (feito em código): a animação antiga

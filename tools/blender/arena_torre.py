@@ -81,6 +81,7 @@ M = {
 }
 
 HH = 3.2   # altura das paredes
+HA = 5.6   # a sala dos armários: os arquivos pendurados ficam acima da câmera (dono, 2026-12-25)
 T = 0.22   # espessura
 
 
@@ -92,12 +93,12 @@ def wall(name, x0, x1, z0, z1, mat=None, h=HH):
     col_box(name, (cx, h / 2, cz), (w, h, d))
 
 
-def closed_room(name, x0, x1, z0, z1, floor='carpet', wmat=None, gaps=()):
+def closed_room(name, x0, x1, z0, z1, floor='carpet', wmat=None, gaps=(), hh=HH):
     """sala fechada; gaps = vãos nas paredes laterais (lado 'L'|'R', meia largura) centrados em z=0"""
     if floor:
         box(f'FLOOR_{name}', ((x0 + x1) / 2, -0.05, (z0 + z1) / 2), (x1 - x0, 0.1, z1 - z0), M[floor])
-    wall(f'{name}_back', x0 - T / 2, x1 + T / 2, z0 - T / 2, z0 - T / 2, wmat)
-    wall(f'{name}_front', x0 - T / 2, x1 + T / 2, z1 + T / 2, z1 + T / 2, wmat)
+    wall(f'{name}_back', x0 - T / 2, x1 + T / 2, z0 - T / 2, z0 - T / 2, wmat, hh)
+    wall(f'{name}_front', x0 - T / 2, x1 + T / 2, z1 + T / 2, z1 + T / 2, wmat, hh)
     g = dict(gaps)
     for side, x in (('L', x0 - T / 2), ('R', x1 + T / 2)):
         if side in g:
@@ -105,12 +106,12 @@ def closed_room(name, x0, x1, z0, z1, floor='carpet', wmat=None, gaps=()):
             wall(f'{name}_{side}a', x, x, z0, -h, wmat)
             wall(f'{name}_{side}b', x, x, h, z1, wmat)
         else:
-            wall(f'{name}_{side}', x, x, z0, z1, wmat)
+            wall(f'{name}_{side}', x, x, z0, z1, wmat, hh)
 
 
-def lamp(name, x, z, flicker=False, w=1.3):
-    box(f'{name}_housing', (x, 2.95, z), (w + 0.1, 0.06, 0.32), M['steel'])
-    box(f'{"FLICKER_" if flicker else ""}{name}_tube', (x, 2.9, z), (w, 0.05, 0.12), M['lamp'])
+def lamp(name, x, z, flicker=False, w=1.3, y=2.95):
+    box(f'{name}_housing', (x, y, z), (w + 0.1, 0.06, 0.32), M['steel'])
+    box(f'{"FLICKER_" if flicker else ""}{name}_tube', (x, y - 0.05, z), (w, 0.05, 0.12), M['lamp'])
 
 
 def crt(name, x, y, z, rot_y=0.0, s=0.45, mat=None):
@@ -267,7 +268,7 @@ def col(name, x, z, w, d, h, ry=0.0):
     col_box(nm(name), (x, h / 2, z), (w, h, d))
 
 
-def trims(x0, x1, z0, z1, m='trim', doors=None, h=0.16, top=True):
+def trims(x0, x1, z0, z1, m='trim', doors=None, h=0.16, top=True, hh=HH):
     """rodapé e a sanca no alto, com o vão das portas: doors = {'N'|'S'|'W'|'E': [(centro, largura)]}"""
     doors = doors or {}
     for side in 'NSWE':
@@ -290,9 +291,9 @@ def trims(x0, x1, z0, z1, m='trim', doors=None, h=0.16, top=True):
         if top:
             fix = {'N': z0 + 0.04, 'S': z1 - 0.04, 'W': x0 + 0.04, 'E': x1 - 0.04}[side]
             if side in 'NS':
-                bx(m, ((a + b) / 2, HH - 0.05, fix), (b - a, 0.1, 0.08))
+                bx(m, ((a + b) / 2, hh - 0.05, fix), (b - a, 0.1, 0.08))
             else:
-                bx(m, (fix, HH - 0.05, (a + b) / 2), (0.08, 0.1, b - a))
+                bx(m, (fix, hh - 0.05, (a + b) / 2), (0.08, 0.1, b - a))
 
 
 def pc(x, y, z, ry, on=True, tower=False, mat=None):
@@ -822,8 +823,8 @@ scatter(-10, 3.2, 6, 1.6)
 RW, RD = 17, 14
 
 
-def dress(name, x0, z0, trim='trim', east=7.0):
-    trims(x0, x0 + RW, z0, z0 + RD, trim, {'W': [(z0 + 3.5, 1.7)], 'N': [(x0 + 9.4, 1.7)], 'S': [(x0 + 7.6, 1.7)], 'E': [(z0 + east, 1.7)]})
+def dress(name, x0, z0, trim='trim', east=7.0, hh=HH):
+    trims(x0, x0 + RW, z0, z0 + RD, trim, {'W': [(z0 + 3.5, 1.7)], 'N': [(x0 + 9.4, 1.7)], 'S': [(x0 + 7.6, 1.7)], 'E': [(z0 + east, 1.7)]}, hh=hh)
 
 
 def fight_room(name, x0, z0, floor='carpet', wmat=None, trim='trim', east=7.0):
@@ -1030,16 +1031,16 @@ scatter(X + 8, Z + 8.6, 6, 1.4)
 
 
 # OS BECOS (5º andar): o papel de parede amarelo-esverdeado e as fluorescentes que zumbem
-def becos_room(name, x0, z0, w=RW, d=RD, lamps=True, doors=None):
-    closed_room(name, x0, x0 + w, z0, z0 + d, floor='becos_floor', wmat=M['becos'])
+def becos_room(name, x0, z0, w=RW, d=RD, lamps=True, doors=None, hh=HH, ly=2.95):
+    closed_room(name, x0, x0 + w, z0, z0 + d, floor='becos_floor', wmat=M['becos'], hh=hh)
     if lamps:
         for i in range(int(w // 4)):
             for j, lz in enumerate((d * 0.3, d * 0.7)):
-                lamp(f'{name}_lamp{i}{j}', x0 + 2 + i * 4, z0 + lz, flicker=((i + j) % 2 == 1))
+                lamp(f'{name}_lamp{i}{j}', x0 + 2 + i * 4, z0 + lz, flicker=((i + j) % 2 == 1), y=ly)
     if doors:
-        trims(x0, x0 + w, z0, z0 + d, 'trim_b', doors)
+        trims(x0, x0 + w, z0, z0 + d, 'trim_b', doors, hh=hh)
     else:
-        dress(name, x0, z0, 'trim_b')
+        dress(name, x0, z0, 'trim_b', hh=hh)
 
 
 # a SALA DOS CASULOS (20, 50): fileiras de casulos em concha encostados nas paredes (os Interflorados saem daqui)
@@ -1058,13 +1059,19 @@ for k in range(7):  # os cabos que ligam os casulos pelo chão
 
 # a SALA DOS ARMÁRIOS (40, 50): arquivos de aço de ponta-cabeça pendurados no teto, em fileiras (cânone: 7 × 6)
 X, Z = 40, 50
-becos_room('armarios', X, Z)
+becos_room('armarios', X, Z, hh=HA, ly=3.95)
+for i in range(4):  # as lâmpadas descem por hastes, abaixo dos arquivos
+    for q in (0.3, 0.7):
+        for s in (-1, 1):
+            bx('steel', (X + 2 + i * 4 + s * 0.55, (3.98 + HA) / 2, Z + RD * q), (0.025, HA - 3.98, 0.025))
+for i in range(7):  # os trilhos em que os arquivos estão presos: de longe se vê que é um teto
+    bx('steel', (X + 2.0 + i * 2.15, HA - 0.03, Z + RD / 2), (0.12, 0.06, RD))
 for i in range(7):
     for j in range(6):
         x, z = X + 2.0 + i * 2.15, Z + 1.7 + j * 2.12
         n = 3 if (i * 5 + j * 3) % 4 else 4
         # colados no teto; as gavetas de um ou outro caíram abertas
-        cabinet(x, z, (0, math.pi)[j % 2] + R(-0.05, 0.05), n=n, y=3.2 - (0.33 * n + 0.06), flip=True, open_=(1 if (i * 3 + j) % 9 == 0 else None), papers=False)
+        cabinet(x, z, (0, math.pi)[j % 2] + R(-0.05, 0.05), n=n, y=HA - 0.06 - (0.33 * n + 0.06), flip=True, open_=(1 if (i * 3 + j) % 9 == 0 else None), papers=False)
 for k, (lx, lz) in enumerate(((4.2, 3.0), (12.6, 9.4), (6.6, 11.0), (13.4, 4.4))):
     scatter(X + lx, Z + lz, 7, 0.8)
 # um que caiu

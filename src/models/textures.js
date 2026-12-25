@@ -895,30 +895,65 @@ function leather(g, w, h, base, seed, { dark = '40,16,8', light = '200,130,90', 
   return rnd;
 }
 
-// DANTE (Calamidade): as tatuagens de "pele de onça" — pintas graúdas e irregulares, o pontilhado fino entre elas e as
-// espirais (a miniatura em combate). Só aparecem com os OLHOS ABERTOS.
-function danteTattoos(g, area = { x: 0, y: 0, w: 512, h: 512 }, base = '#dcc0b4') {
-  const { x: x0, y: y0, w, h } = area;
-  if (base) { g.fillStyle = base; g.fillRect(x0, y0, w, h); }
+// AS TATUAGENS DO DANTE (Olhos Abertos, pelas artes da wiki): no pescoço e no braço ESQUERDO, pintas de onça e espirais; no DIREITO, as
+// fórmulas, os átomos e os triângulos do cientista. area = onde pinta; base = cor da pele (null = por cima do que já existe)
+const DANTE_PELE = '#d9b9ac';
+const DANTE_TINTA = 'rgba(28,16,20,0.9)';
+function dantePele(g, w, h) {
+  g.fillStyle = DANTE_PELE; g.fillRect(0, 0, w, h);
   const rnd = seeded(1265);
-  const ink = 'rgba(30,18,22,0.88)';
-  g.fillStyle = ink;
-  for (let i = 0; i < (w * h) / 170; i++) {
-    const x = x0 + rnd() * w, y = y0 + rnd() * h;
-    if (Math.sin(x * 0.045) + Math.cos(y * 0.037) < -0.7) continue; // respiros de pele
-    // a pinta de onça: um anel aberto com o miolo mais claro
-    const rx = 2.5 + rnd() * 4, ry = 2 + rnd() * 3, a = rnd() * Math.PI;
-    g.beginPath(); g.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); g.fill();
-    if (rx > 4.5) { g.fillStyle = 'rgba(200,150,140,0.85)'; g.beginPath(); g.ellipse(x, y, rx * 0.45, ry * 0.45, a, 0, Math.PI * 2); g.fill(); g.fillStyle = ink; }
+  for (let i = 0; i < 90; i++) { // a pele fina, rosada nas juntas
+    const x = rnd() * w, y = rnd() * h, r = 14 + rnd() * 40, gr = g.createRadialGradient(x, y, 1, x, y, r);
+    gr.addColorStop(0, 'rgba(190,120,112,0.1)'); gr.addColorStop(1, 'rgba(190,120,112,0)');
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
-  for (let i = 0; i < (w * h) / 100; i++) { const x = x0 + rnd() * w, y = y0 + rnd() * h; g.beginPath(); g.arc(x, y, 0.7 + rnd() * 1.1, 0, Math.PI * 2); g.fill(); }
-  g.strokeStyle = ink; g.lineWidth = 2.6;
-  for (let k = 0; k < (w * h) / 14000; k++) {
-    const cx = x0 + 20 + rnd() * (w - 40), cy = y0 + 20 + rnd() * (h - 40), sc = 1.6 + rnd() * 1.4;
-    g.beginPath();
-    for (let t = 0; t < 15; t += 0.15) g.lineTo(cx + Math.cos(t) * t * sc, cy + Math.sin(t) * t * sc);
+}
+function dantePintas(g, { x: x0, y: y0, w, h }, k = 1, semente = 77) {
+  const rnd = seeded(semente);
+  const giros = [];
+  for (let t = 0; t < 400 && giros.length < (w * h) / (15000 * k * k); t++) { // as espirais primeiro; as pintas desviam delas
+    const x = x0 + rnd() * w, y = y0 + rnd() * h, r = (18 + rnd() * 20) * k;
+    if (giros.every((q) => Math.hypot(q[0] - x, q[1] - y) > q[2] + r + 6 * k)) giros.push([x, y, r, rnd() * 6.28, rnd() < 0.5 ? 1 : -1]);
+  }
+  g.strokeStyle = DANTE_TINTA; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [x, y, r, f, s] of giros) {
+    g.lineWidth = 3.4 * k; g.beginPath();
+    for (let i = 0; i <= 70; i++) { const t = i / 70, a = f + s * t * 14, q = r * t ** 0.85; if (i) g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); else g.moveTo(x, y); }
     g.stroke();
   }
+  g.fillStyle = DANTE_TINTA;
+  for (let i = 0; i < (w * h) / (105 * k * k); i++) {
+    const x = x0 + rnd() * w, y = y0 + rnd() * h;
+    if (giros.some((q) => Math.hypot(q[0] - x, q[1] - y) < q[2] + 5 * k)) continue;
+    const rx = (2 + rnd() * 4.4) * k, a = rnd() * 3.14;
+    g.beginPath(); g.ellipse(x, y, rx, rx * (0.45 + rnd() * 0.4), a, 0, 6.3); g.fill();
+  }
+}
+function danteFormulas(g, w, h) {
+  const rnd = seeded(314);
+  const F = ['∫ f(x) dx', 'x = 4,7²', '∑ n=0', 'E = mc²', 'π r²', '√ 1265', 'a²+b²=c²', 'Δt → 0', '6,02·10²³', 'H₂O', 'λ = h/p', '∂y / ∂t', '3,1415', 'CLH', 'C₂O'];
+  g.fillStyle = DANTE_TINTA; g.strokeStyle = DANTE_TINTA; g.lineCap = 'round'; g.lineJoin = 'round'; g.textBaseline = 'middle';
+  g.save(); g.translate(w, h); g.rotate(Math.PI); // no braço a textura sobe do punho para o ombro
+  for (let y = 18; y < h; y += 27) {
+    for (let x = -rnd() * 60; x < w;) {
+      const q = rnd();
+      if (q < 0.14) { // o átomo
+        const r = 15 + rnd() * 6; g.lineWidth = 2.2;
+        for (let i = 0; i < 3; i++) { g.beginPath(); g.ellipse(x + r, y, r, r * 0.36, i * 1.047 + 0.3, 0, 6.3); g.stroke(); }
+        g.beginPath(); g.arc(x + r, y, 3, 0, 6.3); g.fill(); x += r * 2 + 12;
+      } else if (q < 0.27) { // o triângulo com o risco
+        const r = 13 + rnd() * 7; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x + r, y - r); g.lineTo(x + r * 2, y + r * 0.8); g.lineTo(x, y + r * 0.8); g.closePath(); g.moveTo(x + r, y - r * 0.4); g.lineTo(x + r, y + r * 0.8); g.stroke(); x += r * 2 + 12;
+      } else if (q < 0.38) { // o gráfico: eixos e curva
+        g.lineWidth = 2.2; g.beginPath(); g.moveTo(x, y - 13); g.lineTo(x, y + 12); g.lineTo(x + 38, y + 12); g.moveTo(x + 2, y + 9); g.quadraticCurveTo(x + 20, y + 8, x + 34, y - 12); g.stroke(); x += 50;
+      } else {
+        g.font = `${q > 0.8 ? 'italic ' : ''}bold ${17 + Math.floor(rnd() * 9)}px Georgia, serif`;
+        const t = F[Math.floor(rnd() * F.length)]; g.fillText(t, x, y); x += g.measureText(t).width + 14;
+      }
+    }
+  }
+  g.lineWidth = 2;
+  for (let i = 0; i < 26; i++) { const x = rnd() * w, y = rnd() * h, d = 16 + rnd() * 46, a = rnd() < 0.7 ? 0.12 : 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); g.stroke(); }
+  g.restore();
 }
 
 // NUBI: o rosto normal (olhos pretos de íris, faixas pretas descendo) e o da AFINIDADE COM A MORTE (a Transformação):
@@ -963,64 +998,56 @@ function nubiFace(open) {
   });
 }
 
-// o rosto do Dante: fechado (a cegueira, sereno) ou ABERTO (olhos pretos, as faixas, as tatuagens no pescoço)
+// o rosto do Dante (miniaturas de Calamidade): FECHADO, as pálpebras escuras e pesadas, o sobrolho grosso, os riscos claros ao lado do olho
+// esquerdo e a cicatriz que desce para o maxilar; ABERTO, os olhos inteiros pretos, a faixa da testa com o infinito, a linha que corta o olho
+// direito até o queixo, a que vem da orelha esquerda até a boca e as pintas no pescoço
 function danteFace(open) {
   return face((g) => {
-    // o sigilo do infinito na testa, com o traço vertical curto
-    g.strokeStyle = '#2a1c1c'; g.lineWidth = 2.6; g.lineCap = 'round';
-    g.beginPath();
-    for (let t = 0; t <= Math.PI * 2 + 0.01; t += 0.1) {
-      const x = CX + 13 * Math.sin(t);
-      const y = 72 + 5.5 * Math.sin(t) * Math.cos(t);
-      if (t === 0) g.moveTo(x, y); else g.lineTo(x, y);
-    }
-    g.stroke();
-    g.beginPath(); g.moveTo(CX - 40, 72); g.lineTo(CX - 18, 72); g.moveTo(CX + 18, 72); g.lineTo(CX + 40, 72); g.stroke();
-    g.beginPath(); g.moveTo(CX + 46, 66); g.lineTo(CX + 46, 78); g.stroke();
-    // a cicatriz na têmpora direita (x < 256), descendo para a maçã do rosto
-    g.strokeStyle = 'rgba(150,96,92,0.75)'; g.lineWidth = 2.2;
-    g.beginPath(); g.moveTo(CX - 66, EYE_Y - 24); g.quadraticCurveTo(CX - 62, EYE_Y + 2, CX - 52, EYE_Y + 22); g.stroke();
-    g.strokeStyle = 'rgba(150,96,92,0.5)'; g.lineWidth = 1.4;
-    for (let k = 0; k < 4; k++) { const y = EYE_Y - 16 + k * 10; g.beginPath(); g.moveTo(CX - 69, y); g.lineTo(CX - 57, y + 3); g.stroke(); }
-    if (!open) {
-      // OLHOS FECHADOS: a linha da pálpebra curvada para baixo, os cílios e a sombra leve
-      for (const s of [-1, 1]) {
-        const x = CX + s * 32;
-        const sh = g.createRadialGradient(x, EYE_Y - 2, 2, x, EYE_Y - 2, 18);
-        sh.addColorStop(0, 'rgba(150,100,100,0.22)'); sh.addColorStop(1, 'rgba(150,100,100,0)');
-        g.fillStyle = sh; g.beginPath(); g.ellipse(x, EYE_Y - 2, 19, 10, 0, 0, Math.PI * 2); g.fill();
-        g.strokeStyle = '#2a1a16'; g.lineWidth = 2.6;
-        g.beginPath(); g.moveTo(x - 14, EYE_Y - 1); g.quadraticCurveTo(x, EYE_Y + 6, x + 14, EYE_Y - 2); g.stroke();
-        g.lineWidth = 1.2;
-        for (let k = 0; k < 4; k++) { const t = 0.2 + k * 0.2, lx = x - 14 + 28 * t, ly = EYE_Y - 1 + 6 * Math.sin(t * Math.PI) * 0.9; g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + s * 1.5, ly + 4); g.stroke(); }
-        g.strokeStyle = 'rgba(80,50,46,0.4)'; g.lineWidth = 1.2; // a dobra da pálpebra
-        g.beginPath(); g.moveTo(x - 12, EYE_Y - 7); g.quadraticCurveTo(x, EYE_Y - 10, x + 12, EYE_Y - 8); g.stroke();
-      }
-      return;
-    }
-    // OLHOS ABERTOS: completamente pretos (sem branco nem íris), com um brilho fino
+    const tr = (cor, lw, x0, y0, ...c) => { g.strokeStyle = cor; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y0); if (c.length === 2) g.lineTo(...c); else if (c.length === 4) g.quadraticCurveTo(...c); else g.bezierCurveTo(...c); g.stroke(); };
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const mancha = (x, y, rx, ry, cor, a) => { g.save(); g.translate(x, y); g.scale(1, ry / rx); const q = g.createRadialGradient(0, 0, 1, 0, 0, rx); q.addColorStop(0, `rgba(${cor},${a})`); q.addColorStop(1, `rgba(${cor},0)`); g.fillStyle = q; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore(); };
+    mancha(CX, NOSE_Y - 4, 17, 24, '176,84,80', 0.34); // o nariz avermelhado
+    mancha(CX, 214, 74, 30, '92,56,62', 0.28);
     for (const s of [-1, 1]) {
       const x = CX + s * 32;
-      g.fillStyle = '#060406';
-      g.beginPath(); g.moveTo(x - 15, EYE_Y); g.quadraticCurveTo(x, EYE_Y - 11, x + 15, EYE_Y - 1); g.quadraticCurveTo(x, EYE_Y + 8, x - 15, EYE_Y); g.fill();
-      g.fillStyle = 'rgba(120,130,150,0.5)'; g.beginPath(); g.arc(x + 4, EYE_Y - 4, 1.6, 0, Math.PI * 2); g.fill();
-      g.strokeStyle = '#0a0606'; g.lineWidth = 3.4;
-      g.beginPath(); g.moveTo(x - 16, EYE_Y + 0.5); g.quadraticCurveTo(x, EYE_Y - 12, x + 17, EYE_Y - 1.5); g.stroke();
+      mancha(x - s * 2, EYE_Y - 1, 27, 17, '74,50,56', open ? 0.5 : 0.55); // a órbita funda
+      mancha(CX + s * 62, 176, 30, 36, '120,70,68', 0.26); // a maçã do rosto seca
+      // o sobrolho: grosso no meio, fino na ponta
+      g.fillStyle = '#4a3222'; g.beginPath(); g.moveTo(CX + s * 13, EYE_Y - (open ? 13 : 18)); g.quadraticCurveTo(CX + s * 30, EYE_Y - 29, CX + s * 57, EYE_Y - 19); g.quadraticCurveTo(CX + s * 32, EYE_Y - 22, CX + s * 14, EYE_Y - (open ? 7 : 12)); g.closePath(); g.fill();
+      tr('rgba(70,36,38,0.5)', 1.3, CX + s * 12, EYE_Y + 11, x, EYE_Y + 20, CX + s * 46, EYE_Y + 12);
+      if (!open) {
+        g.fillStyle = 'rgba(166,124,116,0.7)'; g.beginPath(); g.moveTo(x - 17, EYE_Y - 2); g.quadraticCurveTo(x, EYE_Y - 13, x + 17, EYE_Y - 3); g.quadraticCurveTo(x, EYE_Y + 9, x - 17, EYE_Y - 2); g.fill();
+        tr('rgba(58,28,28,0.85)', 1.8, x - 16, EYE_Y - 6, x, EYE_Y - 13, x + 16, EYE_Y - 7);
+        tr('#1c0f0e', 3.6, x - 17, EYE_Y - 2, x, EYE_Y + 8, x + 17, EYE_Y - 3); // a pálpebra fechada
+        for (let k = 0; k < 4; k++) { const t = 0.3 + k * 0.17, lx = x - s * 17 + s * 34 * t, ly = EYE_Y - 2 + 10 * t * (1 - t) * 2; tr('#1c0f0e', 1.5, lx, ly, lx + s * 3, ly + 4.5); }
+      } else {
+        g.fillStyle = '#050305'; g.beginPath(); g.moveTo(x - 18, EYE_Y + 1); g.quadraticCurveTo(x - 2, EYE_Y - 13, x + 18, EYE_Y - 2); g.quadraticCurveTo(x, EYE_Y + 11, x - 18, EYE_Y + 1); g.fill();
+        tr('#0a0606', 4, x - 19, EYE_Y + 1, x - 2, EYE_Y - 14, x + 19, EYE_Y - 3);
+        g.fillStyle = 'rgba(150,160,180,0.55)'; g.beginPath(); g.ellipse(x + 5, EYE_Y - 4, 2.6, 1.5, -0.3, 0, 6.3); g.fill();
+        tr('rgba(60,30,30,0.8)', 1.8, CX + s * 6, EYE_Y - 20, CX + s * 8, EYE_Y - 12, CX + s * 5, EYE_Y - 4); // a testa franzida
+      }
     }
-    // a FAIXA vertical pelo olho direito: da testa (por baixo do sigilo) até a bochecha
-    g.strokeStyle = 'rgba(12,8,10,0.92)'; g.lineWidth = 5; g.lineCap = 'butt';
-    g.beginPath(); g.moveTo(CX - 32, 52); g.bezierCurveTo(CX - 33, 95, CX - 31, 140, CX - 28, 188); g.stroke();
-    // e a faixa HORIZONTAL atravessando os lábios, de bochecha a bochecha
-    g.lineWidth = 4.4;
-    g.beginPath(); g.moveTo(CX - 58, MOUTH_Y - 2); g.quadraticCurveTo(CX, MOUTH_Y + 3, CX + 58, MOUTH_Y - 2); g.stroke();
-    // as tatuagens subindo pelo pescoço (a parte de baixo do canvas)
-    danteTattoos(g, { x: CX - 120, y: 212, w: 240, h: 44 }, null);
+    // o nariz comprido: a sombra de um lado e a ponta
+    tr('rgba(112,54,52,0.55)', 2.2, CX - 7, EYE_Y + 2, CX - 10, NOSE_Y - 10, CX - 12, NOSE_Y + 2);
+    // a boca fina, caída, com o traço embaixo
+    tr('#40201e', 2.8, CX - 19, MOUTH_Y + 2, CX - 2, MOUTH_Y - 3, CX + 20, MOUTH_Y + (open ? -1 : 3));
+    tr('rgba(96,46,44,0.6)', 1.8, CX - 8, MOUTH_Y + 11, CX, MOUTH_Y + 14, CX + 9, MOUTH_Y + 11);
+    // as cicatrizes do lado esquerdo: os riscos claros junto do olho e a linha do maxilar
+    for (const [x, y, x1, y1] of [[54, -3, 72, -10], [55, 5, 76, 1], [52, 13, 70, 14]]) { tr('rgba(120,62,60,0.55)', 4, CX + x, EYE_Y + y + 1, CX + x1, EYE_Y + y1 + 1); tr('#f0d6cc', 2, CX + x, EYE_Y + y, CX + x1, EYE_Y + y1); }
+    if (!open) { tr('rgba(70,34,36,0.85)', 2.4, CX + 84, MOUTH_Y - 20, CX + 72, MOUTH_Y - 4, CX + 62, MOUTH_Y + 16); return; }
+    // a faixa da testa: o traço, o infinito no meio e as pontinhas
+    const FY = 83;
+    tr(DANTE_TINTA, 3, CX - 74, FY + 3, CX - 22, FY); tr(DANTE_TINTA, 3, CX + 22, FY, CX + 74, FY + 3);
+    tr(DANTE_TINTA, 3, CX - 22, FY - 4, CX - 22, FY + 4); tr(DANTE_TINTA, 3, CX + 22, FY - 4, CX + 22, FY + 4);
+    g.lineWidth = 3.2; g.beginPath(); for (let i = 0; i <= 40; i++) { const t = i / 40 * 6.2832, x = CX + 14 * Math.sin(t), y = FY + 11 * Math.sin(t) * Math.cos(t); if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke();
+    tr('#0a0608', 6, CX - 34, 56, CX - 36, 96, CX - 33, 150, CX - 24, 204); // a linha que corta o olho direito
+    tr('#0a0608', 5, CX + 96, EYE_Y + 14, CX + 88, MOUTH_Y - 16, CX + 52, MOUTH_Y + 4, CX + 4, MOUTH_Y + 1); // da orelha esquerda à boca
+    dantePintas(g, { x: CX - 130, y: 214, w: 260, h: 42 }, 0.6, 9);
   }, {
-    skin: '#e2c8bc',
-    noEyes: !open,
-    eye: { iris: '#060406', irisLight: '#060406', sclera: '#060406', tilt: -0.02, lid: 3.4 },
-    brow: { angry: 1, thick: 3, color: '#a88a58' },
-    mouth: { mouthW: 13, smile: 0, smirk: 0 },
+    skin: DANTE_PELE,
+    noEyes: true,
+    eye: {},
+    mouth: { mouthW: 1, smile: 0, lip: 'rgba(0,0,0,0)', lipLine: 'rgba(0,0,0,0)' },
   });
 }
 
@@ -4763,10 +4790,8 @@ export const MATERIAL_TEXTURES = {
     return { map, emissiveMap, emissive: 0xffd27a };
   },
 
-  // ---------------- DANTE (Calamidade): de OLHOS FECHADOS, pele pálida, sem as tatuagens à mostra, a cicatriz na têmpora
-  // direita (x < 256) e o sigilo do infinito na testa. OLHOS ABERTOS (a Transformação, dante_aberto): os olhos ficam
-  // COMPLETAMENTE PRETOS, surgem as duas FAIXAS (uma passando pelo olho direito, da testa à bochecha, e outra na
-  // horizontal pelos lábios) e as tatuagens de pintas e espirais voltam (pescoço e braços) — "como um Luzidio"
+  // ---------------- DANTE (Calamidade), refeito em 2026-12-25: FECHADO, a pele limpa; ABERTO (forma dante_aberto), as tatuagens voltam: as
+  // fórmulas no braço direito, as pintas e espirais no esquerdo e no pescoço (props.js → DANTE_OPEN troca os materiais)
   face_dante: danteFace(false),
   face_dante_open: danteFace(true),
 
@@ -4807,52 +4832,12 @@ export const MATERIAL_TEXTURES = {
       g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x + 9, 0, 2, 256);
     }
   }, { wrap: true }),
-  skin_dante: () => canvasTex(512, 512, (g) => {
-    g.fillStyle = '#e2c8bc';
-    g.fillRect(0, 0, 512, 512);
-    // pele pálida com um leve manchado (sem as tatuagens: elas só aparecem de olhos abertos)
-    const rnd = seeded(1265);
-    for (let i = 0; i < 260; i++) {
-      const x = rnd() * 512, y = rnd() * 512, r = 6 + rnd() * 18;
-      const gr = g.createRadialGradient(x, y, 1, x, y, r);
-      gr.addColorStop(0, 'rgba(200,150,140,0.10)'); gr.addColorStop(1, 'rgba(200,150,140,0)');
-      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-  }, { wrap: true }),
-  skin_dante_open: () => canvasTex(512, 512, (g) => danteTattoos(g), { wrap: true }),
-  // o xale BRANCO: tecido grosso com as dobras sombreadas em azul-acinzentado (como no traço da miniatura)
-  shawl_dante: () => canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#eeede8';
-    g.fillRect(0, 0, w, h);
-    const rnd = seeded(77);
-    for (let i = 0; i < 46; i++) {
-      const x = rnd() * w, y0 = rnd() * h * 0.3, len = 120 + rnd() * 320, wd = 6 + rnd() * 18;
-      const gr = g.createLinearGradient(x - wd, 0, x + wd, 0);
-      gr.addColorStop(0, 'rgba(150,158,172,0)'); gr.addColorStop(0.5, `rgba(150,158,172,${0.18 + rnd() * 0.22})`); gr.addColorStop(1, 'rgba(150,158,172,0)');
-      g.fillStyle = gr;
-      g.beginPath(); g.moveTo(x - wd, y0); g.quadraticCurveTo(x + (rnd() - 0.5) * 40, y0 + len / 2, x - wd * 0.3, y0 + len); g.lineTo(x + wd * 0.3, y0 + len); g.quadraticCurveTo(x + (rnd() - 0.5) * 40 + wd, y0 + len / 2, x + wd, y0); g.fill();
-    }
-    g.strokeStyle = 'rgba(70,76,90,0.35)'; g.lineWidth = 1.4; // traços de dobra (o nanquim da HQ)
-    for (let i = 0; i < 40; i++) {
-      const x = rnd() * w, y = rnd() * h;
-      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (rnd() - 0.5) * 20, y + 30, x + (rnd() - 0.5) * 16, y + 50 + rnd() * 60); g.stroke();
-    }
-    for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(120,120,110,${rnd() * 0.06})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } // trama do tecido
-  }, { wrap: true }),
-  // as faixas dos pés: pano cru encardido, com as voltas marcadas
-  wraps_dante: () => canvasTex(256, 256, (g, w, h) => {
-    g.fillStyle = '#cfc8b8';
-    g.fillRect(0, 0, w, h);
-    const rnd = seeded(31);
-    g.strokeStyle = 'rgba(110,98,80,0.45)'; g.lineWidth = 2;
-    for (let y = 8; y < h; y += 16 + rnd() * 6) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + (rnd() - 0.5) * 6); g.stroke(); }
-    for (let i = 0; i < 30; i++) {
-      const x = rnd() * w, y = rnd() * h, r = 8 + rnd() * 20;
-      const gr = g.createRadialGradient(x, y, 1, x, y, r);
-      gr.addColorStop(0, 'rgba(110,90,70,0.28)'); gr.addColorStop(1, 'rgba(110,90,70,0)');
-      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-    }
-  }, { wrap: true }),
+  skin_dante: () => canvasTex(256, 256, (g) => dantePele(g, 256, 256), { wrap: true }),
+  skin_dante_dir: () => canvasTex(256, 256, (g) => dantePele(g, 256, 256), { wrap: true }),
+  skin_dante_esq: () => canvasTex(256, 256, (g) => dantePele(g, 256, 256), { wrap: true }),
+  skin_dante_open: () => canvasTex(512, 512, (g) => { dantePele(g, 512, 512); dantePintas(g, { x: 0, y: 0, w: 512, h: 512 }, 1.1, 5); }, { wrap: true }),
+  skin_dante_dir_open: () => canvasTex(512, 512, (g) => { dantePele(g, 512, 512); danteFormulas(g, 512, 512); }, { wrap: true }),
+  skin_dante_esq_open: () => canvasTex(512, 512, (g) => { dantePele(g, 512, 512); dantePintas(g, { x: 0, y: 0, w: 512, h: 512 }, 1, 21); }, { wrap: true }),
 
   // ---------------- CRISTINO (Transtornados, Hexatombe): 45 anos, pele curtida de sol, barba por fazer, o olho DIREITO
   // cego (leitoso, atravessado por uma cicatriz de combate) e outras cicatrizes; bigode grosso (volume no modelo)

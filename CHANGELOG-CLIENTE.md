@@ -2,6 +2,14 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.24.2 — Olhos Fechados
+
+- **DANTE REFEITO DO ZERO:** Esculpido de novo pelas artes de Calamidade, também de Olhos Abertos: pintas de onça e espirais num braço, as fórmulas do cientista no outro. Retratos novos.
+- **A MARIONETE REFEITA DO ZERO:** Pendurada pelos cotovelos por fios que ninguém vê, com a foice arrastando no chão, e cada golpe dela ganhou movimento próprio.
+- **SALA DOS ARMÁRIOS, NA TORRE DA TV VARMINHO:** O teto subiu de 3 para mais de 5 metros: os arquivos pendurados de ponta-cabeça não tampam mais a visão.
+- **VOZES SÓ EM PORTUGUÊS:** A Aghata misturava inglês em algumas frases. As falas dela, de mais sete personagens e de quem está jogando foram gravadas de novo.
+- **COR DA PELE:** Dante de Olhos Abertos, Carina, Caíto, Eloy e Mosto ficavam com o rosto ou os braços alaranjados. Agora a pele é uma só.
+
 ## v7.24.1 — Lado a Lado
 
 - **REMUS:** Rosto limpo, sem o bigode, e com os retratos refeitos na escolha de personagem e na página Sobre.

@@ -39,6 +39,13 @@ function keepSkinHue(m) {
   };
   m.customProgramCacheKey = () => 'skinKeep';
 }
+// cópia de um material que NÃO perde o tratamento da pele: Material.clone() não leva o onBeforeCompile, e o rosto e os braços trocados numa
+// forma (Olhos Abertos do Dante, Carina dourada, Tuatha…) saíam alaranjados
+export function cloneMat(src) {
+  const m = src.clone();
+  if (src.customProgramCacheKey() === 'skinKeep') keepSkinHue(m);
+  return m;
+}
 
 // baixa pela fila com tempo limite e progresso (models/netLoad.js) e monta o .glb
 export function loadGLB(url, opts) {
@@ -232,7 +239,7 @@ export function rigFromGLB(gltf, { scale = 1, outline = 0.012 } = {}) {
         side: src.side,
       });
       m.name = src.name;
-      if (/^MAT_SKIN_/.test(src.name)) keepSkinHue(m);
+      if (/^MAT_SKIN_|arm_(caito|eloy|mosto)/.test(src.name)) keepSkinHue(m); // (o braço pintado desses três é pele, com nome de pano)
       if (ORDO_METAL.test(key)) applyOrdoMetal(m, { dark: key.endsWith('_dark') });
       if (emissive) m.userData.glow = true;
       if (emissiveMap) m.userData.baseEmissive = { color: new THREE.Color(texEmissive), intensity: 1 };

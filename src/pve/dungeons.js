@@ -625,7 +625,7 @@ export const DUNGEONS = {
       estudio: torreRoom(40, 30, 'Estúdio do apresentador', { front: 38.8, foes: 'doppel' }),
       laboratorio: torreRoom(0, 50, 'Laboratório de análises', { foes: 'monstro' }),
       casulos: torreRoom(20, 50, 'Os Becos: sala dos casulos', { foes: 'casulos' }),
-      armarios: torreRoom(40, 50, 'Os Becos: sala dos armários', { foes: 'doppel' }),
+      armarios: { ...torreRoom(40, 50, 'Os Becos: sala dos armários', { foes: 'doppel' }), teto: 5.55 }, // (o dono, 2026-12-25: os arquivos do teto tampavam a visão)
       // o ESCRITÓRIO DE ANÁLISE (4º andar): a casa do RASTROPODA (no ep. 7 ele pulou do teto daqui) — a chance maior
       analise: torreRoom(0, 70, 'Escritório de análise', { foes: 'doppel', pods: ['far'] }),
       // o QUARTO ESCURO dos Becos: a casa do BILU (só ouvido no ep. 7)
