@@ -9,7 +9,7 @@ import { MODEL_IDS } from './index.js';
 export const BY_TYPE = { summonMasks: ['seita'], summonDoppels: ['doppel'], summonMananciais: ['manancial'] };
 // aliados que entram na cena do especial (combat/specials/propriosVigilia.js, florestaSpecials.js) e outros corpos do mesmo
 // lutador (a forma infantil do Carente), por lutador
-export const BY_CHAR = { mael: ['bran'], aed: ['cathal', 'tadg'], miguel: ['mariana', 'kenan_jovem'], carente: ['carente_menino'] };
+export const BY_CHAR = { mael: ['bran'], aed: ['cathal', 'tadg'], miguel: ['mariana', 'kenan_jovem'], carente: ['carente_menino'], clarissa: ['alexia', 'samantha'], clarissa_calamidade: ['alexia', 'samantha'] };
 
 export function modelsFor(defs) {
   const ids = new Set();

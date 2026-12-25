@@ -1579,6 +1579,187 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ---
 
+## CLARISSA LEÃO
+
+*A espiã da Ordem que entra sorrindo e sai pelo teto* · arma: Duas pistolas silenciadas e o aparelho que chama as amigas
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Licença | 26 | 1.9 m |  |
+| ○ 2 | Opa | 27 | 2 m |  |
+| ○ 3 | Joelhinho | 28 | 1.7 m |  |
+| ○ 4 | Meia-volta | 31 | 2 m |  |
+| ○ 5 | Queima-roupa | 59 | 2.1 m | finalizador: lança |
+| Frente + ○ | Dois pés | 33 | 2 m |  |
+| Trás + ○ | Nem tenta | 34 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Pirueta | 31 | 2 m |  |
+| No ar + ○ | Salto alto | 34 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Bicuda no queixo | 36 | 1.9 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Par de Pistolas
+
+- Dano 13 × 6 · alcance 26 m · cooldown 3.4 s · custo 0
+
+### Habilidades
+
+- **Aparelho de Chamada** — △ + □ / Y + X · custo 24 · cooldown 9 s · dano 44
+  Aperta o botão e uma amiga aparece: a Alexia dá uma rasteira; na vez seguinte, a Samantha corta pelas costas e faz sangrar.
+- **Em Sincronia** — △ + ○ / Y + B · custo 22 · cooldown 9 s · dano 18,20,34 · alcance 2.2 m
+  Avança com três chutes; o último joga longe. Se uma amiga estiver em campo, ou for da sua equipe, as duas batem no mesmo instante e doem mais.
+- **Cambalhota** — △ + L2 / Y + LT · custo 18 · cooldown 8 s · dano 12 · alcance 24 m
+  Mergulha para o lado que o direcional apontar atirando com as duas pistolas. Ninguém a acerta no ar; termina de joelho com um último tiro.
+- **Piscadinha** — R2 + × / RT + A · custo 16 · cooldown 9 s · dano 68
+  Abre a guarda e pisca. Um golpe físico ou habilidade que chegar de frente é recebido com as duas pistolas no peito. Não segura projéteis nem especiais.
+
+### Especial: Entrada Sem Convite
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Lente Laranja
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +10% de velocidade, recargas 40% mais rápidas, cura 8% na hora.
+
+---
+
+## CLARISSA · CALAMIDADE
+
+*A espiã que sobrou, atrás de um nome só* · arma: Duas Uzis, duas granadas e a faca que era da Samantha
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Coturno | 28 | 1.9 m |  |
+| ○ 2 | Coronhada | 30 | 1.8 m |  |
+| ○ 3 | Outra | 30 | 1.8 m |  |
+| ○ 4 | Joelho | 32 | 1.7 m |  |
+| ○ 5 | Descarga | 62 | 2.1 m | finalizador: lança |
+| Frente + ○ | Arromba | 35 | 2 m |  |
+| Trás + ○ | Não encosta | 36 | 1.9 m | invulnerável no começo |
+| Lado + ○ | Sai da frente | 33 | 2 m |  |
+| No ar + ○ | Peso morto | 36 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Coronha no queixo | 38 | 1.85 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Fica no chão | 42 | 1.8 m | finalizador: derruba |
+
+### Principal (□ / X): Par de Uzis
+
+- Dano 6.5 × 16 · alcance 22 m · cooldown 4.2 s · custo 0
+
+### Habilidades
+
+- **Tiro nas Pernas** — △ + □ / Y + X · custo 22 · cooldown 11 s · dano 8 · alcance 22 m
+  Uma rajada baixa. Quem leva sangra, manca e não consegue correr por alguns segundos.
+- **A Faca da Sam** — △ + ○ / Y + B · custo 22 · cooldown 10 s · dano 30,40 · alcance 2 m
+  Avança, crava a faca que era da Samantha e a arranca com um chute. Sangra.
+- **Duas Granadas** — △ + L2 / Y + LT · custo 28 · cooldown 14 s · dano 74 · alcance 11 m
+  A primeira cega quem estiver olhando para ela; a segunda explode logo atrás. Vire o rosto da primeira e saia de perto da outra.
+- **O Casaco do Tristan** — R2 + × / RT + A · custo 24 · cooldown 18 s
+  Fecha o casaco que era do Tristan: por alguns segundos os golpes doem menos e os três primeiros não a fazem parar.
+
+### Especial: Você Tirou Tudo de Mim
+
+250 de dano · custo 50 · cooldown 15 s.
+
+### Transformação: Amaldiçoar Tecnologia
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +16% de dano (distância, habilidades), −8% de dano recebido, +6% de velocidade, recargas 45% mais rápidas, cura 6% na hora.
+
+---
+
+## ALEXIA GRIFO
+
+*A espiã que decora o prédio antes de entrar* · arma: Escutas, aparelho de choque, a planta do lugar e uma pistola no coldre
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Porta A | 25 | 1.75 m |  |
+| ○ 2 | Porta B | 27 | 1.8 m |  |
+| ○ 3 | Escada | 28 | 1.7 m |  |
+| ○ 4 | Corredor | 31 | 2 m |  |
+| ○ 5 | Queda de energia | 58 | 2 m | finalizador: lança |
+| Frente + ○ | Porta dos fundos | 33 | 1.9 m |  |
+| Trás + ○ | Desvio | 34 | 1.8 m | invulnerável no começo |
+| Lado + ○ | Contorna | 31 | 2 m |  |
+| No ar + ○ | Claraboia | 34 | 1.9 m | desce com impacto |
+| ↑ + ○ (no combo) | Duto de ar | 36 | 1.85 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Piso molhado | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola Silenciada
+
+- Dano 23 × 3 · alcance 28 m · cooldown 3 s · custo 0
+
+### Habilidades
+
+- **Grampo** — △ + □ / Y + X · custo 14 · cooldown 12 s
+  Joga uma escuta que gruda no adversário. Cada tiro, habilidade ou especial que ele usar, ela ouve: ganha sanidade e as recargas dela andam.
+- **Choque** — △ + ○ / Y + B · custo 22 · cooldown 9 s · dano 50 · alcance 2 m
+  Entra por baixo da guarda com o aparelho de choque e trava o adversário. Se ele estiver grampeado, a escuta dá curto: dói mais, atravessa a defesa e trava por mais tempo.
+- **Planta Baixa** — △ + L2 / Y + LT · custo 28 · cooldown 13 s · dano 30,32,40
+  Risca três marcas no chão: onde o adversário está, para onde ele vai e por onde voltaria. Elas estouram em ordem, e a última joga para o alto.
+- **Holograma** — R2 + △ / RT + Y · custo 20 · cooldown 11 s · dano 42
+  Desliza para o lado que o direcional apontar e deixa uma Alexia de luz no lugar. Quem bater perto dela leva o choque.
+
+### Especial: Tudo no Papel
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Lente Magenta
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +7% de velocidade, recargas 50% mais rápidas, cura 8% na hora.
+
+---
+
+## SAMANTHA HALE
+
+*A espiã que fala pouco e corta certo* · arma: A faca com o nome dela no cabo e uma pistola silenciada no coldre
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Passo um | 26 | 1.9 m |  |
+| ○ 2 | Passo dois | 26 | 1.9 m |  |
+| ○ 3 | Joelho | 28 | 1.7 m |  |
+| ○ 4 | Revisão | 30 | 1.95 m |  |
+| ○ 5 | Execução | 58 | 2.1 m | finalizador: lança |
+| Frente + ○ | Atalho | 33 | 2 m |  |
+| Trás + ○ | Recuo calculado | 33 | 2 m | invulnerável no começo |
+| Lado + ○ | Ponto cego | 30 | 1.95 m |  |
+| No ar + ○ | Do telhado | 35 | 1.95 m | desce com impacto |
+| ↑ + ○ (no combo) | De baixo para cima | 36 | 1.95 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Rasteira | 39 | 2 m | finalizador: derruba |
+
+### Principal (□ / X): Pistola Silenciada
+
+- Dano 33 × 2 · alcance 28 m · cooldown 3 s · custo 0
+
+### Habilidades
+
+- **Faca no Cabo** — △ + □ / Y + X · custo 20 · cooldown 10 s · dano 30 · alcance 18 m
+  Arremessa uma faca presa num cabo de aço. Se cravar, use de novo: o cabo a puxa até o adversário com os dois pés na frente.
+- **Chave de Perna** — △ + ○ / Y + B · custo 26 · cooldown 12 s · dano 46 · alcance 1.7 m
+  Rola por baixo, fecha as pernas no pescoço do adversário, tira o ar e leva os dois ao chão. Não dá para defender; dá para esquivar ou pular.
+- **Camuflagem** — △ + L2 / Y + LT · custo 24 · cooldown 16 s
+  Apaga as luzes do uniforme e quase some. O primeiro golpe dado assim pega o adversário desprevenido, e bater pelas costas dói mais.
+- **O Plano É Este** — R2 + × / RT + A · custo 12 · cooldown 16 s · dano 62
+  Três passos, nesta ordem: um golpe, um tiro, uma habilidade. Cumprindo antes de o tempo acabar, ela recupera sanidade e fecha com um corte.
+- **Passiva:** golpes físicos pelas costas causam +20%
+
+### Especial: Três Riscos
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Lente Roxa
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades), −8% de dano recebido, +12% de velocidade, recargas 35% mais rápidas, cura 8% na hora.
+
+---
+
 ## XANDE
 
 *Brigão versátil: amaldiçoa o taco, puxa ou repele com magnetismo e se protege com a Tela de Ruído* · arma: Taco com arame farpado e o Skate Caótico

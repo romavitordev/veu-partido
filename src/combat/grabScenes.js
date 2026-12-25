@@ -363,4 +363,9 @@ GRAB_SCENES.tarrafa = scene({ ...S('slash_h_L', 0.3), fx: { kind: 'slash' }, sou
 GRAB_SCENES.thiago_iniciacao = scene({ ...S('slash_h', 0.3), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('kick_front', 0.32), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'arn_final', fx: 'slam', sound: 'slashFinal' });
 GRAB_SCENES.aguiar_mutilador = GRAB_SCENES.aguiar;
 GRAB_SCENES.labirinto_elmo = GRAB_SCENES.labirinto;
+// as Espiãs (2026-12-25): a Clarissa e a de Calamidade fecham com as armas encostadas, a Alexia com o choque, a Sam com a faca
+GRAB_SCENES.clarissa = scene({ ...S('knee', 0.28), fx: { kind: 'punch' }, sound: 'kick' }, { ...S('kick_low', 0.28), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'espia_despede', fx: 'slam', sound: 'pistolaSilenciada' });
+GRAB_SCENES.clarissa_calamidade = scene({ ...S('hook_r', 0.3), fx: { kind: 'punch' }, sound: 'heavyPunch' }, { ...S('knee', 0.3), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'espia_despede', fx: 'slam', sound: 'uzi' });
+GRAB_SCENES.alexia = scene({ ...S('jab', 0.26), fx: { kind: 'punch' }, sound: 'punch' }, { ...S('knee', 0.28), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'espia_choque', fx: 'slam', sound: 'shock' });
+GRAB_SCENES.samantha = scene({ ...S('knife_1', 0.28), fx: { kind: 'slash' }, sound: 'bladeHit' }, { ...S('knee', 0.28), fx: { kind: 'punch', flip: true }, sound: 'kick' }, { anim: 'knife_final', fx: 'slam', sound: 'slashFinal' });
 GRAB_SCENES.aaron = scene({ ...S('knee', 0.28), fx: { kind: 'punch' }, sound: 'kick' }, { ...S('aaron_cotovelo', 0.3), fx: { kind: 'punch', flip: true }, sound: 'punch' }, { anim: 'shove', fx: 'slam', sound: 'silenciador' });

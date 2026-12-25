@@ -89,6 +89,10 @@ import miguel from './miguel.js';
 import giovanni from './giovanni.js';
 import nando from './nando.js';
 import aaron from './aaron.js';
+import clarissa from './clarissa.js';
+import clarissaCalamidade from './clarissa_calamidade.js';
+import alexia from './alexia.js';
+import samantha from './samantha.js';
 import cleo from './cleo.js';
 import tarrafa from './tarrafa.js';
 import thiagoIniciacao from './thiago_iniciacao.js';
@@ -115,7 +119,7 @@ import { colossoVersao, mutiladorVersao, jaeXVersao, fantasmaVersao, labirintoEl
 // Para adicionar um personagem: crie o arquivo de definição aqui, registre o modelo em models/index.js e coloque-o
 // junto da equipe dele nesta lista.
 export const ROSTER = [
-  arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiagoIniciacao, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, miguel, arnaldo, calisto, calistoEnigma, aaron, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
+  arthurOsnf, arthur, jouiOsnf, joui, cesarOsnf, kaiser, dante, erin, aghata, balu, carina, rubens, beatrice, fernando, tristan, ivete, verissimo, mia, cristopher, thiagoIniciacao, thiago, lizIniciacao, liz, lizDesconjuracao, kenanThomas, kenanVelhoVersao, mariana, miguel, arnaldo, calisto, calistoEnigma, aaron, clarissa, clarissaCalamidade, alexia, samantha, // Ordo Realitas (o Calisto nas duas versões ao lado do Arnaldo, o mestre dele — 2026-12-08) (o Cris fecha a Equipe E de OSNF; Carina e Rubens, dos Abutres, ao lado do Balu; a Beatrice, da Força D; o Arnaldo por último — 2026-11-20, sem a etiqueta de Portadores: são 16, ele abre a página 2)
   xande, guizo, lirio, dara, chico, morato, // Os Cinco (Sinais do Outro Lado) — o Guizo do lado do melhor amigo; a Dara, a médica (acima das Escriptas: dono, 2026-12-08)
   kian, gal_sal, nubi, damir, boris, artemis, // Escriptas
   dalmo, colossoVersao, aguiar, mutiladorVersao, jae, jaeXVersao, kemi, fantasmaVersao, labirinto, labirintoElmoVersao, juan, juanPortador, // Mascarados (Hexatombe) — o HENRI (id juan); no ódio ele vira o Juan
@@ -163,6 +167,7 @@ export const VERSION_GROUPS = [
   ['aed', 'aed_assombracao'], // Aed · Cathal · Tadg → a Assombração de Aed (só o Aed se transforma)
   ['jaser', 'jaser_desassombrado'], // Jaser → O Desassombrado (depois do Outro Final; também a Transformação dele)
   ['marban', 'marban_tuatha'],
+  ['clarissa', 'clarissa_calamidade'], // Clarissa de Desconjuração → de Calamidade: dois kits (dono, 2026-12-25)
   ['liz_iniciacao', 'liz', 'liz_desconjuracao'], // Liz de Iniciação → O Segredo na Floresta → Desconjuração, na ordem da história (dono, 2026-12-24): três fases, três kits
   ['thiago_iniciacao', 'thiago'], // Thiago de Iniciação (o jornalista, a espada do Arnaldo) → O Segredo na Floresta: dois kits
   ['calisto', 'calisto_enigma'], // Calisto (SDOL, 22 anos) → Calisto, o Obcecado (Enigma do Medo, 47 anos) // Marban → Tuatha Dé Danann (a forma real: o cadáver cinza e comprido do ep. 2)

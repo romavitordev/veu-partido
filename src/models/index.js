@@ -1,5 +1,6 @@
 import { addKaiserProps, addArthurProps, addJouiProps, addAghataProps, addGalSalProps, addKianProps, addErinProps, addAguiarProps, addLabirintoProps, addXandeProps, addLirioProps, addFerreiroProps, addJuanProps, addKemiProps, addFantasmaProps, addBaluProps, addErinCaosProps, addLabirintoElmoProps, addAguiarMutiladorProps, addArnaldoProps, addAnfitriaoProps, addVerissimoProps, addJaeProps, addJaeXProps, addDalmoProps, addColossoProps, addGuizoProps, addGuizoETProps, addKianCalamidadeProps, addJuanOdioProps, addMagistradaProps, addGuizoBombadoProps, addGuizoVelhoProps, addCristinoProps, addCristinoDesertorProps, addDanteProps, addDanteAbertoProps, addJouiShinokageProps, addRazielProps, addRazielVerdadeiroProps, addCelestineProps, addCelestineMagistradaProps, addSeitaProps, addGaiusProps, addAmphitruoProps, addDoppelProps, addAmaliaProps, addMoratoProps, addDaraProps, addChicoProps, addCarinaProps, addCarinaLeoneProps, addRubensProps, addBeatriceProps, addBeatriceExistidaProps, addEspreitadorProps, addDegolificadaProps, addFernandoProps, addLucianoProps, addTristanProps, addIveteProps, addBorisProps, addDamirProps, addArtemisProps, addEloyProps, addSabaraProps, addAlviraProps, addCindyProps, addCaioProps, addFrancoProps, addAleProps, addZeferoProps } from './props.js';
 import { addAaronProps } from './aaronProps.js';
+import { addClarissaProps, addAlexiaProps, addSamanthaProps, addClarissaCalamidadeProps } from './espiasProps.js';
 import { addBranProps, addBranInquebravelProps, addMaelProps, addMaelHeroiProps, addGwayneProps, addGwayneMortoProps, addZuriProps, addZuriGuerreiraProps, addEileenProps, addEileenFantasiaProps, addMaedbProps, addMaedbAssombracaoProps, addFergusProps, addFergusAssombracaoProps, addMarbanProps, addMarbanTuathaProps, addAedProps, addCathalProps, addTadgProps, addAedAssombracaoProps, addCathalAssombracaoProps, addTadgAssombracaoProps } from './vigiliaProps.js';
 import { addVeritusProps, addVeritusKianProps, addVeritusRancorProps, addNeroProps, addFaustusProps, addMariusProps, addRemusProps, addCascadiaProps, addCorneliusProps, addKariseProps, addMarcellusProps } from './ordoProps.js';
 import { addMiaProps, addMiaOutroProps, addCalistoEnigmaProps } from './miaProps.js';
@@ -96,6 +97,10 @@ const BLENDER_MODELS = {
   kenan_luta: { url: 'models/kenan.glb', props: addKenanProps }, // o Kenan velho da cela, no modo de luta
   mariana: { url: 'models/mariana.glb', props: addMarianaProps }, // Equipe Kelvin: a lança, a faca e as duas pistolas (florestaProps.js)
   aaron: { url: 'models/aaron.glb', props: addAaronProps }, // o Aaron (Ordo Realitas): o rifle .50 silenciado e o gancho (aaronProps.js)
+  clarissa: { url: 'models/clarissa.glb', props: addClarissaProps }, // as três Espiãs (Ordo Realitas): pistolas, óculos, faca, Uzis e aparelhos (espiasProps.js)
+  alexia: { url: 'models/alexia.glb', props: addAlexiaProps },
+  samantha: { url: 'models/samantha.glb', props: addSamanthaProps },
+  clarissa_calamidade: { url: 'models/clarissa_calamidade.glb', props: addClarissaCalamidadeProps },
   nando: { url: 'models/nando.glb', props: addNandoProps }, // Nando Salles (Transtornados, Sacrifício do Orgulho): a pistola no arame (transtornadosProps.js)
   giovanni: { url: 'models/giovanni.glb', props: addGiovanniProps }, // Transtornados: o revólver de arame e os punhos (transtornadosProps.js)
   cleo: { url: 'models/cleo.glb', props: addCleoProps },

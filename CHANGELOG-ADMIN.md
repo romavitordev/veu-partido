@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v7.24.0 — No Três
+
+- Pedidos do dono (2026-12-25): as três Espiãs em cartões diferentes, a Clarissa de Calamidade como versão da Clarissa, nove personagens refeitos do zero ("parece que você só melhorou o modelo antigo") e o braço do Fernando.
+- Lutadoras: `src/characters/{clarissa,alexia,samantha,clarissa_calamidade}.js`, golpes em `src/combat/espiasPowers.js`, especiais em `src/combat/specials/espiasSpecials.js`, especial em equipe em `src/combat/equipeEspias.js`, falas em `src/config/falasEspias.js`, armas e óculos em `src/models/espiasProps.js`.
+- Do cânone: o par de pistolas silenciadas, o aparelho que chama as três, o ataque em sincronia, as Uzis, a faca da Sam, o tiro nas pernas, o casaco do Tristan e a tatuagem de Amaldiçoar Tecnologia. PROPOSTA (a wiki não dá): os kits da Alexia e da Samantha, os números e as cenas dos especiais.
+- Modelos refeitos do zero no Blender com `tools/blender/{corpo_lib,roupa_lib}.py`; os quatro novos usam o molde `espias_common.py`. Retratos da seleção e do Sobre refeitos.
+- Seleção: o corte do título comia os acentos (`.plate .pn b` em `src/styles.css`).
+- Combate: um efeito novo tira a corrida e o avanço de quem está com a perna ferida (`Fighter.js`).
+- Balanço com robô contra 26 adversários (52 lutas por medição): Clarissa 58%, Samantha 48% e Clarissa de Calamidade 50%; a Alexia deu 38% e subiu mais um passo, sem medir de novo.
+- Conferido: 257 testes, check, build e smoke; os quatro especiais com acerto, esquiva, ataque, defesa e interrupção; o especial em equipe com as duas Clarissas; os avisos e as falas de luta traduzidos nos 13 idiomas.
+- Tamanho: `public/` foi de 174 MB (v7.23.0) para 182 MB, pelos quatro modelos novos e pelos nove refeitos.
+- Limitação: não testado online nem no celular. A skin do Kaiser de Desconjuração, sem a cicatriz, fica para uma próxima versão.
+
 ## v7.23.0 — Ninguém Viu de Onde
 
 - Pedidos do dono (2026-12-25): Nando Salles, o Aaron no espaço vazio da Ordem, o revólver do Arthur (OSNF), o especial do Arthur Cervero, a dica da aranha no corpo e remodelar quem estava há muito tempo sem atualização ("tipo o kaiser, erin, joui").

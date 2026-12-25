@@ -18,7 +18,7 @@ from corpo_lib import *
 
 def build(variant, OUT):
     random.seed(1780)
-    PELE, BRANCO, SOMBRA, CINZA, CAL, CAL_D, TENIS, SOLA, CADARCO, CAB = '#704833', '#d6d3cd', '#a9a59e', '#8d8b89', '#4d3828', '#33241a', '#7d8a8a', '#c9c8c2', '#a8385a', '#1f1512'
+    PELE, BRANCO, SOMBRA, CINZA, CAL, CAL_D, TENIS, SOLA, CADARCO, CAB = '#704833', '#d6d3cd', '#a9a59e', '#5c5b5d', '#4d3828', '#33241a', '#7d8a8a', '#c9c8c2', '#a8385a', '#1f1512'
     luc = variant == 'luciano'
     C = Corpo(variant, (1.02, 1.08, 0.99), PELE, BRANCO,
               [(-0.05, 0.164, 0.13), (0.03, 0.164, 0.13), (0.12, 0.165, 0.128), (0.26, 0.178, 0.132), (0.38, 0.193, 0.136), (0.47, 0.19, 0.13), (0.55, 0.146, 0.106), (0.595, 0.092, 0.088), (0.62, 0.08, 0.077)],
@@ -64,7 +64,8 @@ def build(variant, OUT):
     for side in ('L', 'R'):
         s, e, h = sk['s' + side], sk['e' + side], sk['hand' + side]
         sx = 1 if side == 'L' else -1
-        kw = dict(ate=0.82, r=(0.073, 0.074, 0.068, 0.059), dobras=1.6, target=2800, ombro=0.022, junta=0.039)
+        # (2026-12-25) justa até o pulso, como nas artes: larga demais ela inchava no cotovelo dobrado e engolia o antebraço
+        kw = dict(ate=0.93, r=(0.0655, 0.0605, 0.0535, 0.0455), dobras=0.75, target=3000, ombro=0.022, junta=0.039)
         co, no = Vector((s.x - sx * 0.04 * H, 0, s.z - 0.03 * H)), Vector((sx * 0.927, 0, -0.376)).normalized()  # a costura do ombro
         o = C.manga(side, BRANCO, nome='ombreira', **kw)
         C.fatia(o, co, no)
@@ -83,8 +84,8 @@ def build(variant, OUT):
             C.vc('cava' + side, rod(aro, 0.0034 * H, 5, caps=False), SOMBRA, 'pano', arma(side))
         at = lambda t: e.lerp(h, t * 2 - 1)
         ring = lambda t, r: [at(t) + D(q / 26 * TAU) * r * H for q in range(27)]
-        C.vc('punho' + side, shell_grid([ring(0.775, 0.058), ring(0.78, 0.0685), ring(0.86, 0.066), ring(0.955, 0.06), ring(0.965, 0.057), ring(0.965, 0.044)], 0.007 * H), CINZA, 'pano', arma(side), forte=1.2)
-        C.vc('punhoB' + side, merge(ellipsoid(tuple(at(0.91) + D(sx * 1.9) * 0.0635 * H), (0.007 * H, 0.007 * H, 0.007 * H), 8, 5)), '#e6e3dc', 'metal', arma(side))
+        C.vc('punho' + side, shell_grid([ring(0.875, 0.047), ring(0.878, 0.0545), ring(0.93, 0.0535), ring(0.985, 0.0515), ring(0.992, 0.049), ring(0.992, 0.036)], 0.006 * H), CINZA, 'pano', arma(side), forte=1.2)
+        C.vc('punhoB' + side, merge(ellipsoid(tuple(at(0.935) + D(sx * 1.9) * 0.0545 * H), (0.007 * H, 0.007 * H, 0.007 * H), 8, 5)), '#e6e3dc', 'metal', arma(side))
 
     # ============================================================ CABELO crespo curtinho: a massa cheia, o contorno de navalha
     low = lambda a: lk(abs(a), [(0, 38), (22, 38.5), (38, 37), (46, 33), (49, 14), (56, 10), (66, 9), (74, 2), (84, 0), (100, 4), (112, -10), (130, -27), (180, -34)])

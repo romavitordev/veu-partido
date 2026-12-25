@@ -1,6 +1,7 @@
 import { localRandom } from '../core/localRandom.js';
 import * as THREE from 'three';
 import { part, toon, glowMat } from './rig.js';
+import { MATERIAL_TEXTURES } from './textures.js';
 import { buildNpcModel } from './npcRig.js';
 import { skullTexture } from '../fx/Effects.js';
 
@@ -1759,64 +1760,51 @@ export function chainHatchet() {
 // A MÁSCARA DO DESESPERO (a Relíquia de Conhecimento — wiki "Relíquias da Calamidade"): branca, com TRÊS GRANDES SULCOS
 // descendo dos olhos e da boca até a borda, a fenda em CORAÇÃO INVERTIDO no nariz (como uma caveira) e o Símbolo da
 // Relíquia de Conhecimento cravado na testa. A Celestine a coloca na Transformação (a forma Celestine, a Magistrada).
-let despairTex = null;
-function despairTexture() {
-  if (despairTex) return despairTex;
-  const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 256;
-  const x = c.getContext('2d');
-  x.fillStyle = '#f2efe8';
-  x.fillRect(0, 0, 256, 256);
-  // o mapa da meia-esfera: u = de um lado ao outro (centro = 128), v = de cima (0) para baixo
-  x.fillStyle = '#0a0808';
-  for (const s of [-1, 1]) {
-    // os olhos: fendas fundas e o SULCO que desce dela até a borda
-    x.beginPath(); x.ellipse(128 + s * 34, 112, 16, 9, s * 0.15, 0, Math.PI * 2); x.fill();
-    x.beginPath(); x.moveTo(128 + s * 26, 116); x.quadraticCurveTo(128 + s * 36, 180, 128 + s * 30, 256); x.lineTo(128 + s * 44, 256); x.quadraticCurveTo(128 + s * 46, 180, 128 + s * 42, 116); x.fill();
+// A malha e o desenho são os mesmos do modelo dela (tools/blender/char_magistrada.py; textura mask_magistrada): os sulcos de
+// costelas são afundados de verdade. Medidas em H (a cabeça do modelo), com a origem no meio do rosto.
+const gauss = (q, w) => Math.exp(-((q / w) ** 2));
+const degrau = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const seno8 = (t) => Math.max(0, Math.sin(Math.PI * t)) ** 0.8;
+// [z de cima, z de baixo, x do meio(t), meia largura(t), fundura]
+const SULCOS = [
+  ...[1, -1].flatMap((s) => [
+    [0.038, -0.102, (t) => s * (0.02 + 0.045 * Math.sin(Math.PI * t ** 0.8 * 0.75)), (t) => 0.021 * seno8(t ** 0.85) + 0.001, 0.017],
+    [-0.012, -0.108, (t) => s * (0.106 - 0.04 * t ** 1.5), (t) => 0.0105 * seno8(t) + 0.0008, 0.011],
+  ]),
+  [-0.05, -0.142, () => 0, (t) => 0.0145 * seno8(t) + 0.001, 0.014],
+];
+function fundoMascara(x, z) {
+  let d = 0.012 * degrau(1, 0.3, Math.hypot(x / 0.012, (z + 0.018) / 0.02)); // o nariz
+  for (const [z0, z1, xc, lg, f] of SULCOS) {
+    const t = (z - z0) / (z1 - z0);
+    if (t > 0 && t < 1) d = Math.max(d, f * degrau(1, 0.45, Math.abs(x - xc(t)) / lg(t)) * degrau(0, 0.12, t) * degrau(1, 0.88, t));
   }
-  // a boca e o sulco do meio até a borda
-  x.beginPath(); x.ellipse(128, 176, 18, 7, 0, 0, Math.PI * 2); x.fill();
-  x.beginPath(); x.moveTo(122, 178); x.lineTo(118, 256); x.lineTo(138, 256); x.lineTo(134, 178); x.fill();
-  // a fenda de CORAÇÃO INVERTIDO no nariz
-  x.beginPath(); x.moveTo(128, 128); x.bezierCurveTo(110, 136, 116, 156, 128, 150); x.bezierCurveTo(140, 156, 146, 136, 128, 128); x.fill();
-  // o Símbolo da Relíquia de Conhecimento na testa (círculo duplo com o triângulo e os traços)
-  x.strokeStyle = '#7a6a30';
-  x.lineWidth = 3;
-  x.beginPath(); x.arc(128, 62, 20, 0, Math.PI * 2); x.stroke();
-  x.beginPath(); x.arc(128, 62, 13, 0, Math.PI * 2); x.stroke();
-  x.beginPath(); x.moveTo(128, 46); x.lineTo(142, 72); x.lineTo(114, 72); x.closePath(); x.stroke();
-  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; x.beginPath(); x.moveTo(128 + Math.cos(a) * 20, 62 + Math.sin(a) * 20); x.lineTo(128 + Math.cos(a) * 27, 62 + Math.sin(a) * 27); x.stroke(); }
-  despairTex = new THREE.CanvasTexture(c);
-  despairTex.colorSpace = THREE.SRGBColorSpace;
-  return despairTex;
+  return d;
 }
+let despairGeo = null, despairMat = null;
 export function despairMask() {
   const g = new THREE.Group();
-  const mat = new THREE.MeshToonMaterial({ map: despairTexture(), color: 0xffffff });
-  // a metade da frente (+z): com phi de 0 a π, o meio da textura (u = 0,5) cai bem na frente
-  // ESCULPIDA pelo próprio desenho (2026-10-31): onde a textura é escura (os olhos, os três SULCOS, a boca e o coração
-  // do nariz) a casca AFUNDA — o relevo nunca sai do lugar do desenho; a testa e as maçãs um pouco para fora
-  const geo = new THREE.SphereGeometry(0.118, 64, 48, 0, Math.PI, 0, Math.PI);
-  const img = despairTexture().image.getContext('2d').getImageData(0, 0, 256, 256).data;
-  const pos = geo.attributes.position;
-  const uv = geo.attributes.uv;
-  const v = new THREE.Vector3();
-  for (let i = 0; i < pos.count; i++) {
-    const px = Math.min(255, Math.floor(uv.getX(i) * 256));
-    const py = Math.min(255, Math.floor((1 - uv.getY(i)) * 256));
-    const dark = 1 - img[(py * 256 + px) * 4] / 255;
-    v.fromBufferAttribute(pos, i);
-    const front = Math.max(0, v.z / 0.118);
-    const k = 1 - 0.09 * dark * front + 0.03 * front * Math.exp(-((v.y - 0.06) ** 2) / 0.002);
-    pos.setXYZ(i, v.x * k, v.y * k, v.z * k);
+  if (!despairGeo) {
+    const NA = 48, NE = 56, raw = new THREE.PlaneGeometry(1, 1, NA, NE), pos = raw.attributes.position, uv = raw.attributes.uv;
+    for (let j = 0, q = 0; j <= NE; j++) for (let i = 0; i <= NA; i++, q++) {
+      const z = 0.172 - 0.342 * (j / NE), ang = (-1 + (2 * i) / NA) * 1.32;
+      const alto = z > 0.03 ? Math.sqrt(Math.max(0, 1 - ((z - 0.03) / 0.143) ** 2)) : 1 - 0.36 * degrau(0.03, -0.17, z) - 0.2 * degrau(-0.12, -0.175, z);
+      const x = (0.129 * alto * Math.sin(ang)) / Math.sin(1.32);
+      const prof = 0.166 * (z > 0.02 ? Math.max(0, 1 - ((z - 0.02) / 0.158) ** 2) ** 0.375 : 1 - 0.13 * degrau(0, -0.17, z));
+      let y = prof * Math.cos(ang) ** 0.8 * 0.93 + 0.006;
+      y += 0.012 * gauss(x, 0.016) * gauss(z - 0.012, 0.045) + 0.006 * gauss(Math.abs(x) - 0.062, 0.03) * gauss(z - 0.045, 0.022) + 0.006 * gauss(Math.abs(x) - 0.088, 0.018) * gauss(z + 0.03, 0.05);
+      pos.setXYZ(q, x, z, y - fundoMascara(x, z));
+      uv.setXY(q, 0.5 + x / 0.34, (z + 0.2) / 0.4);
+    }
+    raw.computeVertexNormals();
+    despairGeo = raw;
+    const map = MATERIAL_TEXTURES.mask_magistrada();
+    map.flipY = true; map.needsUpdate = true; // nas malhas do jogo o v cresce para cima (no .glb é o contrário)
+    despairMat = new THREE.MeshToonMaterial({ map, side: THREE.DoubleSide });
   }
-  geo.computeVertexNormals();
-  const shell = new THREE.Mesh(geo, mat);
-  shell.scale.set(1, 1.24, 0.82);
-  shell.position.set(0, 0.03, -0.03);
-  shell.userData.outline = true;
-  g.add(shell);
+  const casca = new THREE.Mesh(despairGeo, despairMat.clone()); // o material é de cada um: o clarão do golpe mexe na cor
+  casca.userData.outline = true;
+  g.add(casca);
   return g;
 }
 

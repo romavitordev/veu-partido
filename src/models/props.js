@@ -980,13 +980,7 @@ export function addMagistradaProps(rig) {
   const cane = bengala();
   inFist(cane, 0);
   sockets.handR.add(cane);
-  props.cane = cane;
-  // a MÁSCARA DO DESESPERO em relevo (a mesma da Celestine): os sulcos e o coração do nariz afundados no rosto
-  const mask = despairMask();
-  mask.scale.setScalar(1.08);
-  mask.position.set(0, -0.02, -0.015);
-  sockets.mouth.add(mask);
-  props.despairMask = mask;
+  props.cane = cane; // a Máscara do Desespero vem esculpida no modelo (char_magistrada.py)
 }
 
 // GUIZO BOMBADO (Distorcer Aparência, uma das versões sorteadas): o mesmo Guizo, só que INFLADO — ombros e peito largos,
@@ -1241,7 +1235,8 @@ export function addCelestineProps(rig) {
     props['hatchet' + side] = h;
   }
   const mask = despairMask();
-  mask.position.set(0, -0.02, -0.02);
+  mask.scale.setScalar(1.05 * (rig.H || 1));
+  mask.position.set(0, 0.07, -0.128).multiplyScalar(rig.H || 1); // da boca ao meio da cabeça
   mask.visible = false;
   sockets.mouth.add(mask);
   props.despairMask = mask;
@@ -1631,7 +1626,7 @@ export function addBeatriceProps(rig) {
 // BEATRICE — A EXISTIDA (a Transformação, wiki: a 90% de exposição a pele emagrece e se enche de TEXTOS como os das
 // criaturas do Orfanato, os olhos ficam esbranquiçados; atacada, olhos e boca brilham em amarelo). O Orpheu não está
 // mais lá (a morte dele devolveu as memórias)
-const EXISTIDA = { face_beatrice: 'face_beatrice_existida', skin_beatrice: 'skin_beatrice_existida' };
+const EXISTIDA = { face_beatrice: 'face_beatrice_existida', skin_beatrice: 'skin_beatrice_existida', skin_beatrice_colo: 'skin_beatrice_existida' };
 const existidaTex = {};
 export function addBeatriceExistidaProps(rig) {
   beatriceWeapons(rig);

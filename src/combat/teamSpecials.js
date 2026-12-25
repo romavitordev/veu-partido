@@ -8,6 +8,7 @@ import { ROSTER } from '../characters/index.js';
 import { bateriaEloy } from '../models/weapons.js';
 import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry, linkGuests } from '../config/teamLinks.js';
 import { equipeE } from './equipeE.js';
+import { equipeEspias } from './equipeEspias.js';
 import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
 // ESPECIAL EM EQUIPE = CINEMÁTICA DA EQUIPE INTEIRA (pedido do dono, 2026-11-01: "não são apenas assistências atacando no
@@ -553,6 +554,7 @@ function splitDamage(total, count) {
 const CHOREO = {
   // ESPERANÇA (a Equipe E): combat/equipeE.js
   equipe_e: (ctx) => equipeE(ctx, { choreographyTools, sayer, propSwapper, splitDamage }),
+  espias: (ctx) => equipeEspias(ctx, { choreographyTools, sayer, propSwapper, splitDamage }), // combat/equipeEspias.js
   forca_d({ tl, S, f, opp, world, crew, guests, color, crewTotal, live }) {
     const tools = choreographyTools({ f, opp, world, crew, guests, live, end: S + 8.3 });
     const kaiser = tools.get('kaiser'), joui = tools.get('joui'), dante = tools.get('dante'), arthur = tools.get('arthur');

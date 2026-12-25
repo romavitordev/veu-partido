@@ -148,21 +148,61 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.23.0) **O Aaron não tem voz nas cenas do Outro Lado** (cânone: nunca fala).
 - [ ] **As falas de quem joga com o Aaron nas cenas do Outro Lado** ainda aparecem escritas: trocar por gestos entre parênteses ou por Libras.
 - [ ] **Próximos modelos antigos** (mesma técnica): Eloy, Tristan, Carina, Veríssimo, Dante, Fantasma e Ferreiro.
-- [ ] **Clarissa Leão, a Espiã** (Desconjuração). ✅ Loira de cabelo curto, macacão VERMELHO, colete preto com detalhes cinza e luzes, coldre na coxa, luvas e botas pretas,
-      óculos vermelhos. ✅ Par de pistolas silenciadas, luta corpo a corpo em sincronia com as amigas. PROPOSTA de kit: rápida, dupla de tiros, dispositivo de chamada.
-- [ ] **Clarissa em Calamidade** (versão no cartão da Clarissa, kit próprio). ✅ Lateral raspada, colete verde de bolsos, o casaco do Tristan nos ombros, bandanas amarelas da
-      Alexia nos braços, luvas verdes da Samantha, óculos vermelhos na gola, Amaldiçoar Tecnologia tatuado no braço esquerdo. ✅ Par de Uzis, granadas e a faca da Sam.
-      ✅ Tudo por vingança contra o Gal. Falas com Gal, Kian, Tristan, Rubens, Carina e O Diabo.
-
-### Leva 2: completa a Equipe Espiãs (a Ordem chega a 27)
-- [ ] **Alexia Grifo**. ✅ Cabelo curto e escuro, olhos castanhos, macacão AMARELO, óculos rosados presos no colete. ✅ Morre com o tiro da Clarissa controlada pelo Gal.
-- [ ] **Samantha Hale, a Sam**. ✅ A mais alta, ruiva de cabelo comprido, olhos verdes, macacão VERDE, óculos roxos na testa, faca verde com "Sam" no cabo. ✅ Morre pela espada do Gal.
-      A wiki não dá habilidades para as duas: os kits são PROPOSTA (Alexia: aparelhos e armadilhas; Sam: faca, furtividade e planejamento).
+### Leva 2: as três Espiãs (escolhidas pelo dono em 2026-12-25 para a próxima versão)
+Uniforme igual nas três, só muda a cor (arte do trio e as miniaturas): macacão na cor delas aparecendo nos ombros, no peito e nas coxas; colete preto tipo espartilho com
+alças grossas pespontadas, tira fina com fivela no peito e frisos de LUZ na cor; mangas pretas do meio do braço para baixo; luvas pretas vazadas nos dedos; dois cintos com
+fivela de metal; tiras em V no quadril com LED; coldre numa coxa, dois bolsos na outra; botas pretas. Molde comum em `tools/blender/espias_common.py`.
+- [x] (v7.24.0) **Clarissa Leão, a Espiã** (Desconjuração, id `clarissa`). ✅ 20 a 30 anos, loira de cabelo repicado no queixo repartido no meio, olhos azuis, macacão VERMELHO de gola alta,
+      óculos aviador de lente laranja-avermelhada. ✅ Alegre e extrovertida, amiga de infância do Tristan, treinada pelo Veríssimo. ✅ Par de pistolas silenciadas. ✅ Deu à Erin o
+      aparelho que chama as três. ✅ Ataca em sincronia com as amigas. Kit (nomes e números PROPOSTA):
+      · □ **Par de Pistolas** ✅ silenciadas: tiros alternados, uma mão de cada vez.
+      · △+□ **Aparelho de Chamada** ✅: chama a Alexia (derruba) e, na vez seguinte, a Samantha (corta pelas costas). As duas se revezam.
+      · △+○ **Em Sincronia** ✅ (o jeito delas de bater): investida de chutes; se uma amiga estiver em campo, as duas batem juntas.
+      · △+L2 **Cambalhota** (PROPOSTA): rola para o lado atirando; o direcional escolhe.
+      · R2+× **Piscadinha** (PROPOSTA, pelo jeito dela): provoca; quem cair e bater leva o contragolpe.
+      · Especial **Entrada Sem Convite** (PROPOSTA): desce de cabeça para baixo por um cabo, atira girando, cai nos ombros do alvo e põe os óculos antes da explosão.
+- [x] (v7.24.0) **Clarissa em Calamidade** (id `clarissa_calamidade`, versão no cartão da Clarissa, kit próprio). ✅ Cabelo todo jogado para o lado direito, lateral esquerda raspada com dois riscos,
+      brincos; colete verde-escuro de bolsos com alças vermelhas, plaquinha no pescoço; o casaco do Tristan nos ombros; bandanas amarelas da Alexia nos braços; luvas verdes da
+      Samantha; óculos vermelhos dela pendurados na gola; tatuagem de Amaldiçoar Tecnologia no antebraço esquerdo; calça cinza camuflada, tiras amarelas nas coxas, coturno.
+      ✅ Par de Uzis de cabo verde, granadas (uma redonda e uma cilíndrica) e a faca da Sam. Fria, impaciente; tudo por vingança contra o Gal. Kit:
+      · □ **Par de Uzis** ✅: rajada longa, abre conforme atira.
+      · △+□ **Tiro nas Pernas** ✅ (o que ela fez com o Gal): o alvo sangra, anda devagar e não consegue correr.
+      · △+○ **A Faca da Sam** ✅: crava e puxa; sangra.
+      · △+L2 **Duas Granadas** ✅: a cilíndrica cega, a redonda explode logo depois.
+      · R2+× **O Casaco do Tristan** ✅ (o casaco; o efeito é PROPOSTA): fecha o casaco e aguenta os golpes.
+      · Passiva **Por Elas** (PROPOSTA): quanto menos vida, mais forte. Despertar **Amaldiçoar Tecnologia**: ✅ a tatuagem; ela NUNCA usou no RPG, então acender é PROPOSTA.
+      · Especial **Você Tirou Tudo de Mim** ✅ (o nome do tema dela): larga o casaco, as duas Uzis nas pernas, a faca, e as duas amigas aparecem só como luz amarela e verde.
+- [x] (v7.24.0) **Alexia Grifo** (id `alexia`). ✅ Pele morena, cabelo bem curto e escuro com franja de lado, olhos castanhos, sorriso torto, macacão AMARELO de gola aberta, óculos magenta presos no
+      peito. ✅ Estudava as plantas do lugar na base. ✅ Morre com o tiro da Clarissa controlada pelo Gal. A wiki não dá habilidades: o kit é PROPOSTA, em cima das plantas e dos aparelhos.
+      · □ **Pistola Silenciada** ✅ · △+□ **Grampo**: gruda uma escuta; cada habilidade que o alvo usar carrega a energia dela · △+○ **Choque**: investida com o aparelho de choque ·
+        △+L2 **Planta Baixa**: marca três pontos do chão que estouram em ordem · R2+△ **Holograma**: some e deixa uma cópia de luz que estoura no golpe.
+      · Especial **Tudo no Papel**: a arena vira a planta azul, ela risca o caminho do alvo e aperta o botão.
+- [x] (v7.24.0) **Samantha Hale, a Sam** (id `samantha`). ✅ A mais alta, ruiva acobreada de cabelo comprido com trança fina e grampos do lado, olhos verdes, macacão VERDE de gola fechada, óculos roxos
+      na cabeça, faca de detalhes verdes com "Sam" no cabo. ✅ Morre pela espada do Gal. Sem habilidades na wiki: o kit é PROPOSTA, em cima da faca e do planejamento.
+      · □ **Pistola Silenciada** ✅ · △+□ **Faca no Cabo**: a faca crava no alvo; de novo, ela puxa o cabo e chega junto · △+○ **Chave de Perna**: agarra e derruba ·
+        △+L2 **Camuflagem**: some e o próximo golpe pega pelas costas · R2+× **O Plano É Este**: três passos na ordem (golpe, tiro, habilidade); cumprir devolve energia e fecha com dano.
+      · Especial **Três Riscos**: apaga a luz; só o verde do colete aparece, em três lugares, e a faca volta para a mão.
+- [x] (v7.24.0) **Especial em equipe das Espiãs** (✅ as três atacam em sincronia): as três luzes, vermelha, amarela e verde, e o mesmo golpe ao mesmo tempo. Vale com qualquer Clarissa.
+- [x] (v7.24.0) Falas próprias: entre elas, com o Gal (as mortes), Kian (o acordo), Tristan, Veríssimo, Erin, Rubens, Carina, Dante, Balu e O Diabo.
+- [x] (v7.24.0) 🐞 **O título da escolha de personagem cortava os acentos** (LEAO, LIRIO).
+- [ ] O especial em equipe da Equipe de Varredura e a coreografia dos Transtornados, que ainda é a padrão.
 - [ ] (mais para a frente) **Daniel Hartmann, o Escritor** (ideia nossa; com a Ordem em 27, só entra com mais dois, para fechar 30). ✅ Equipe de Varredura, com a Liz e o Thiago de Iniciação, que já estão no jogo.
       ✅ 28 anos, ruivo, barba cheia, coque com laterais raspadas, sobretudo cinza, capuz azul, cantil que só tinha água, caderno de couro, revólver e espingarda.
       ✅ Os contos dele enfraqueciam a Membrana. PROPOSTA de kit: os contos ganham forma por alguns segundos (a Mulher Afogada, a Criatura Carente).
       Depois dele falta só o Alexsander Kothe para a Equipe de Varredura. Outros nomes para esse grupo: Chizue Akechi (mentora da Equipe Kelvin) e Guto Dohmer.
-- [ ] **Especial em equipe das Espiãs** (✅ as três atacam em sincronia) e o da Equipe de Varredura. Junto: a coreografia dos Transtornados, que ainda é a padrão.
+
+## Personagens refeitos do zero (dono, 2026-12-25)
+
+O dono achou que estes nove pareciam o modelo antigo só melhorado. Refazer DO ZERO, no padrão da Clarissa e do Nando, olhando as artes
+oficiais (biblioteca nova: `tools/blender/roupa_lib.py`):
+
+- [x] (v7.24.0) Balu, Aghata, Kaiser, Kian, Tristan, Beatrice, Remus, Cascadia e Magistrada
+- [x] (v7.24.0) O braço do Fernando (e do Luciano): a manga estufava no cotovelo e o punho cobria meio antebraço
+- [x] (v7.24.0) Kaiser: olhar também as fanarts dele com a cicatriz (dono): a queimadura sobe até a têmpora e abre falha no cabelo, barba por fazer
+- [x] (v7.24.0) A Máscara do Desespero da Celestine (a mesma Relíquia) ganhou a escultura e o desenho da nova Magistrada
+- [ ] **Skin do Kaiser de Desconjuração, SEM a cicatriz (dono, para depois dos nove):** cabelo preto comprido, barba, o casaco cinza inteiro com
+      as duas mangas e os frisos roxos, mochila de alça roxa, Polaroid (artes: "Arte promocional de Kaiser em Desconjuração" e "Miniatura Kaiser
+      em combate"). Ver na wiki se a versão pede kit próprio.
 
 ## Próximos pedidos (dono, 2026-12-23)
 

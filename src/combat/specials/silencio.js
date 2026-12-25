@@ -17,12 +17,12 @@ const musica = (world, k) => { const a = world.audio; if (a && a.ctx && a.buses 
 const tira = (o) => { o.removeFromParent(); o.traverse((m) => { if (m.geometry) m.geometry.dispose(); if (m.material) { if (m.material.map) m.material.map.dispose(); m.material.dispose(); } }); };
 
 // o ESCURO: um quadro por cima da imagem, mais fechado nas bordas (as lentes são desenhadas depois dele)
-function escuro(world) {
+export function escuro(world, { fundo = 0.5 } = {}) { // fundo: o quanto escurece no meio da tela
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthTest: false, depthWrite: false, toneMapped: false, fog: false,
-    uniforms: { uK: { value: 0 }, uFecha: { value: 0 } },
+    uniforms: { uK: { value: 0 }, uFecha: { value: 0 }, uFundo: { value: fundo } },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy * vec2(projectionMatrix[1][1] / projectionMatrix[0][0], 1.0); gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: 'varying vec2 vP; uniform float uK; uniform float uFecha; void main(){ float r = length(vP * vec2(0.8, 1.0)); float a = mix(0.5, 0.97, smoothstep(mix(0.35, 0.05, uFecha), mix(1.25, 0.75, uFecha), r)); gl_FragColor = vec4(0.006, 0.008, 0.014, a * uK); }',
+    fragmentShader: 'varying vec2 vP; uniform float uK; uniform float uFecha; uniform float uFundo; void main(){ float r = length(vP * vec2(0.8, 1.0)); float a = mix(uFundo, 0.97, smoothstep(mix(0.35, 0.05, uFecha), mix(1.25, 0.75, uFecha), r)); gl_FragColor = vec4(0.006, 0.008, 0.014, a * uK); }',
   });
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
   m.frustumCulled = false;

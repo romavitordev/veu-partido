@@ -161,6 +161,18 @@ export const TEAM_LINKS = {
     order: ['aaron', 'verissimo', 'arnaldo'],
     color: 0xc9d2da,
   },
+  // AS TRÊS ESPIÃS (cânone: a equipe do colégio, sob o Veríssimo; atacam em sincronia). Vale com qualquer Clarissa: com a de Calamidade as
+  // outras duas também entram em cena. PROPOSTA: a cena do golpe
+  espias: {
+    id: 'espias',
+    kind: 'trio',
+    name: 'EQUIPE ESPIÃS',
+    banner: 'No três. Vermelho, amarelo, verde.',
+    members: ['clarissa', 'alexia', 'samantha'],
+    order: ['clarissa', 'alexia', 'samantha'],
+    color: 0xff5a4a,
+    choreo: 'espias', // combat/teamSpecials.js: as três luzes no escuro, o mesmo golpe no mesmo instante
+  },
   // AARON + ARTHUR (cânone: o mestre e o aluno; os dois trocam o sinal de "oi" em Libras). PROPOSTA: o nome
   aaron_arthur: {
     id: 'aaron_arthur',

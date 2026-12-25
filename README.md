@@ -182,9 +182,9 @@ Sem placa de vídeo, `npm run smoke -- --soft` usa o WebGL por software (bem mai
 
 ## Elenco
 
-**87 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
+**90 lutadores em 11 equipes** (sem contar as versões do mesmo personagem):
 
-- **Ordo Realitas (25):** **Aaron** (o atirador que nunca fala: rifle silenciado, gancho e cabo de aço), **Miguel Cariad** (o líder da Equipe Kelvin antes de Santo Berço: punhos, Magnum e o machado da mestra), **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
+- **Ordo Realitas (28):** **Clarissa Leão**, a Espiã (par de pistolas silenciadas e o aparelho que chama as amigas; a versão de Calamidade tem outro kit, com Uzis e granadas), **Alexia Grifo** (escuta, planta baixa e holograma), **Samantha Hale** (faca no cabo, camuflagem e um plano de três passos), **Aaron** (o atirador que nunca fala: rifle silenciado, gancho e cabo de aço), **Miguel Cariad** (o líder da Equipe Kelvin antes de Santo Berço: punhos, Magnum e o machado da mestra), **Mariana Larona** (a tenente da Equipe Kelvin: lança, faca e duas pistolas), **Elizabeth Webber**, a Liz (três fases da vida, três kits), **Kenan Thomas** (o técnico em detonação da Equipe Kelvin: cargas plantadas e um detonador), **Thiago Fritz** (o jornalista da Equipe E: espada, escudo de ferro e explosivos das Minas), Arthur Cervero, Joui Jouki, Kaiser, Dante, Erin Parker, Aghata, Balu, Carina Leone,
   Rubens Naluti, Beatrice Portinari, Fernando Carvalho, Tristan Monteiro, Ivete Beicur, Senhor Veríssimo, Mia (com o Lupi), Cristopher,
   Arnaldo Fritz, Calisto Besatt (SDOL) e Calisto, o Obcecado (Enigma do Medo; também do Culto do Medo).
 - **Escriptas (6):** Kian, Gal Sal, Nubi, Damir Lukic, Boris Lukic, Artemis.

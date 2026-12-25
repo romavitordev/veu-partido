@@ -38,6 +38,7 @@ const ACTIVE_BUFF_TYPES = {
   shuffle: ['shuffle'], // Guizo: não refaz o Embaralhar com cópias em campo
   deadlySpeedTrail: ['deadlySpeed'],
   whisperZone: ['whisperZone'], // Jae: não refaz a Zona dos Sussurros enquanto está dentro de uma
+  oPlano: ['oPlano'], // Samantha: um plano de cada vez
   shadowVeil: ['veil'], // Jae: não some de novo enquanto já está escondida
   // Ordo Calamitas (combat/ordoCalamitas.js): não refaz o estado que já está valendo
   helmetOff: ['helmetOff'], riskAll: ['riskAll'], shortFuse: ['shortFuse'], ordoSacrifice: ['ordoSacrifice'], duelRing: ['duel', 'grandDuel'],
@@ -57,7 +58,7 @@ export function kitProfile(def) {
   let p = KIT_PROFILES.get(def);
   if (p) return p;
   const r = def.ranged;
-  const shot = r && (r.type === undefined || r.type === 'projectile');
+  const shot = r && (r.type === undefined || r.type === 'projectile' || r.type === 'duasMaos');
   const burst = !shot ? 0 : r.chargeShot ? r.chargeShot.maxDamage || 0 : (r.damage || 0) * (r.count || 1);
   const reach = shot ? r.aiRange ?? r.range ?? 0 : 0;
   // atirador de verdade: tiro CARREGADO (sniper) ou arma AUTOMÁTICA de longe (rajada de 3+); def.ai.style força o jeito
@@ -158,6 +159,9 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'calmEvade') return threat ? 1.8 : 0;
   // Aliança Falsa (Celestine): a armadilha só vale com o adversário perto e prestes a atacar (janela longa: um pouco antes)
   if (a.type === 'falseAlliance') return distance < 3.5 && (threat || opp.state === 'attack' || opp.state === 'ability') ? 2 : distance < 2.5 ? 0.25 : 0;
+  // Alexia: grampeia uma vez e guarda o Choque para quem já está grampeado (dá curto)
+  if (a.type === 'grampo') return opp.findBuff?.('grampeado') ? 0 : 1.5;
+  if (a.type === 'choque') return distance > 4.5 ? 0 : opp.findBuff?.('grampeado') ? 1.9 : 1;
   // Queima-Roupa (Rubens): só encostado — de longe a pistola nem sai
   if (a.type === 'pointBlank') return distance < a.range + 0.3 ? 1.6 : 0;
   // Explosão (Calisto, o Obcecado): o círculo em volta dele — só com o alvo dentro do raio (vale mais na guarda: quebra)
@@ -317,7 +321,7 @@ const isModAbility = (a) => a.input.startsWith('block+') || a.input.startsWith('
 // tipos que não precisam do adversário perto (buffs, invocações, regras do jogo...)
 const SELF_TYPES = ['memoryStone', 'partnerSwap', 'weaponState', 'blink', 'mistCloud', 'healOverTime', 'hatredTemple', 'shadowClones', 'heavyProtection', 'noiseScreen', 'selfBuff', 'gameRule',
   'chaosRule', 'hostTime', 'hostAudience', 'hostButton', 'orphanGame', 'hostClones', 'whisperZone', 'shadowVeil', 'shuffle', 'deadlySpeedTrail', 'agingHeal', 'calmEvade', 'falseAlliance',
-  'ordoSacrifice', 'helmetOff', 'riskAll', 'shortFuse'];
+  'ordoSacrifice', 'helmetOff', 'riskAll', 'shortFuse', 'oPlano'];
 
 export class CpuController {
   constructor({ level = 'normal' } = {}) {

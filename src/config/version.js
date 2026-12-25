@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.23.0';
+export const VERSION = '7.24.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,22 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.24.0',
+    date: '2026-12-25',
+    title: "No Três",
+    items: [
+      "CLARISSA LEÃO: Lutadora nova da Ordem, a Espiã. Desce do teto com o par de pistolas silenciadas, rola atirando e chama as amigas pelo aparelho: a Alexia derruba, a Samantha corta pelas costas.",
+      "ALEXIA GRIFO: Estuda a planta antes de entrar. Gruda uma escuta que carrega a energia dela a cada habilidade sua, marca três pontos do chão que estouram em ordem e deixa um holograma no lugar.",
+      "SAMANTHA HALE: Tem um plano para tudo. A faca vai e volta no cabo, a chave de perna derruba, a camuflagem some com ela e cumprir os três passos do plano devolve energia.",
+      "CLARISSA DE CALAMIDADE: No cartão da Clarissa, troque com RB/LB. Outro kit: par de Uzis, tiro nas pernas que tira a sua corrida, a faca da Sam, duas granadas e o casaco do Tristan.",
+      "EQUIPE ESPIÃ: Especial em equipe das três, com qualquer uma das duas Clarissas: a luz apaga, as linhas do uniforme acendem em vermelho, amarelo e verde e o mesmo golpe pega no mesmo instante.",
+      "NOVE PERSONAGENS REFEITOS DO ZERO: Balu, Aghata, Kaiser, Kian, Tristan, Beatrice, Remus, Cascadia e a Magistrada, esculpidos de novo pelas artes oficiais e com retratos novos.",
+      "FERNANDO E LUCIANO: O braço foi corrigido: a manga estufava no cotovelo e o punho cobria meio antebraço.",
+      "CELESTINE: A Máscara do Desespero dela ganhou a mesma escultura e o mesmo desenho da nova Magistrada.",
+      "NOMES COM ACENTO: Na escolha de personagem, o título grande cortava o til e os acentos.",
+    ],
+  },
   {
     v: '7.23.0',
     date: '2026-12-25',

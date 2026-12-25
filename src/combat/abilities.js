@@ -113,6 +113,7 @@ import { MIGUEL_TYPES } from './miguelPowers.js';
 import { TRANSTORNADOS_TYPES } from './transtornadosPowers.js';
 import { NANDO_TYPES } from './nandoPowers.js';
 import { AARON_TYPES, linkAaron } from './aaronPowers.js';
+import { ESPIAS_TYPES, linkEspias } from './espiasPowers.js';
 import { CARENTE_TYPES } from './carentePowers.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
@@ -5349,6 +5350,8 @@ Object.assign(ABILITY_TYPES, TRANSTORNADOS_TYPES); // o Giovanni: Passarinho na 
 Object.assign(ABILITY_TYPES, NANDO_TYPES); // o Nando: o desafio, o estigma que passa, a aposta e as notas
 Object.assign(ABILITY_TYPES, AARON_TYPES); // o Aaron: o tiro no braço, o gancho, o cabo e a fumaça (combat/aaronPowers.js)
 linkAaron(createMistZone);
+Object.assign(ABILITY_TYPES, ESPIAS_TYPES); // as três Espiãs e a Clarissa de Calamidade (combat/espiasPowers.js)
+linkEspias(blindFighter);
 Object.assign(ABILITY_TYPES, MIGUEL_TYPES); // o Miguel: a Boa Conversa (combat/miguelPowers.js)
 Object.assign(ABILITY_TYPES, CARENTE_TYPES); // o Carente: ferrão, rasteira, braços, forma infantil e o abraço (combat/carentePowers.js)
 Object.assign(ABILITY_TYPES, KENAN_TYPES); // o Kenan: cargas, detonador e Recuo Minado (combat/kenanPowers.js)

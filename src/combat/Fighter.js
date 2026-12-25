@@ -1271,6 +1271,8 @@ export class Fighter {
   // kind 'chase': × no meio do combo — persegue o alvo (inclusive no ar)
   startDash(kind) {
     if (this.runDir) return; // O CORREDOR DAS LAMPARINAS: só correr de lado e esquivar (ver handleCommands)
+    const ferida = this.buffs.find((b) => b.noDash && b.time > 0); // Tiro nas Pernas (Clarissa em Calamidade)
+    if (ferida && kind !== 'step') { this.notify(ferida.lockMsg || 'SEM CORRER'); return; }
     const cfg = COMBAT.dash[kind === 'chase' ? 'short' : kind];
     const key = 'dash';
     if (this.cooldowns[key] > 0 && kind !== 'chase') return;
@@ -2746,6 +2748,7 @@ export class Fighter {
     this.setState('ability');
     // IAI (Joui, Tomado pelo Ódio): em vez de agarrar, ele saca primeiro (combat/jouiPowers.js)
     if (r.iai) { this.seq = ABILITY_TYPES.iaiRiposte.start(this, r, this.world, attacker); return; }
+    if (r.contra) { this.seq = ABILITY_TYPES[r.contra].start(this, r, this.world, attacker); return; } // a Piscadinha da Clarissa (combat/espiasPowers.js)
     this.seq = ABILITY_TYPES.arenaGrab.start(this, r.riposte, this.world);
   }
 

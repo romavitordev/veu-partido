@@ -965,7 +965,7 @@ body.touch-ui .dmg small, body.touch-ui .dmg i { font-size: 13px; }
   .plate.p1 .pn .ptag { color: var(--p1); }
   .plate.p2 .pn .ptag { color: var(--p2); }
   .plate .pn b { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; letter-spacing: .05em; filter: drop-shadow(0 4px 0 rgba(0,0,0,.75)) drop-shadow(0 0 20px color-mix(in srgb, var(--c) 70%, transparent));
-    background: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--c) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    background: linear-gradient(180deg, #fff 35%, color-mix(in srgb, var(--c) 55%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-top: .2em; margin-top: -.2em; } /* o respiro em cima: sem ele o corte comia o til e os acentos (LEÃO, LÍRIO) */
   .plate.ok .pn::after { content: '✔'; color: #3ad17a; font-size: .4em; align-self: center; }
   .plate .po { margin-top: 6px; font-size: clamp(11px, 1.3vh, 14px); letter-spacing: .16em; text-transform: uppercase; color: #cfc4e2; }
   .plate .pt { font-size: clamp(12px, 1.5vh, 16px); color: #b8acd0; }

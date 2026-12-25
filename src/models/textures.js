@@ -29,6 +29,28 @@ function derretida(g, rnd, x0, y0, w, h, n) {
   }
 }
 
+// A QUEIMADURA do Kaiser vista de perto (arte da wiki e fanarts): placas de pele repuxada que correm em volta do OLHO,
+// bem encostadas umas nas outras, mais vermelhas perto dele e no tom da pele longe; sulcos escuros entre elas
+function queimadura(g, rnd, x0, y0, w, h, { ox = x0 + w / 2, oy = y0 + h / 2, raio = 90, passo = 11 } = {}) {
+  const P = [];
+  for (let k = 0; k < 2600; k++) {
+    const x = x0 + rnd() * w, y = y0 + rnd() * h, d = passo * (0.72 + rnd() * 0.75);
+    if (P.every((q) => (q[0] - x) ** 2 * 0.55 + (q[1] - y) ** 2 > ((q[2] + d) * 0.5) ** 2)) P.push([x, y, d]);
+  }
+  for (const [x, y, d] of P) {
+    const perto = Math.max(0, 1 - Math.hypot(x - ox, y - oy) / raio);
+    const a = Math.atan2(y - oy, x - ox) + Math.PI / 2 + (rnd() - 0.5) * 0.9, r = d * 0.6, al = 1.5 + rnd() * 1.1, fundo = rnd() < 0.2;
+    const mix = (p, q) => Math.round(p + (q - p) * perto);
+    g.save(); g.translate(x, y); g.rotate(a); g.scale(al, 1);
+    const forma = (s) => { g.beginPath(); g.moveTo(-r * s, 0); g.bezierCurveTo(-r * 0.9 * s, -r * 0.95 * s, r * 0.35 * s, -r * 0.8 * s, r * s, -r * 0.15 * s); g.bezierCurveTo(r * 0.75 * s, r * 0.75 * s, -r * 0.35 * s, r * 0.9 * s, -r * s, 0); };
+    forma(1);
+    g.fillStyle = fundo ? `rgb(${mix(158, 138)},${mix(108, 74)},${mix(88, 60)})` : `rgb(${mix(200, 190)},${mix(154, 122)},${mix(130, 100)})`; g.fill();
+    g.strokeStyle = 'rgba(98,52,40,0.62)'; g.lineWidth = 1.3; g.stroke();
+    if (!fundo) { g.translate(-r * 0.12, -r * 0.2); forma(0.5); g.fillStyle = `rgba(${mix(214, 206)},${mix(172, 146)},${mix(148, 122)},0.55)`; g.fill(); }
+    g.restore();
+  }
+}
+
 function seeded(seed) {
   let s = seed >>> 0;
   return () => {
@@ -546,6 +568,36 @@ function face(paintExtras, o) {
 
 // QUEIMADURAS (Tristan): manchas irregulares de pele rosada repuxada, com a borda escura e as faixas de cicatriz por
 // dentro. spots = [[x, y, raioX, raioY]]
+// SARDAS de tamanhos diferentes: onde(rnd) sorteia o ponto; fora(x, y) = onde não pinta
+function sardas(g, semente, n, onde, fora) {
+  const rnd = seeded(semente);
+  for (let i = 0; i < n; i++) {
+    const [x, y] = onde(rnd), r = 0.7 + rnd() ** 3 * 2.1;
+    if (fora(x, y)) continue;
+    g.fillStyle = `rgba(${112 + Math.floor(rnd() * 26)},${56 + Math.floor(rnd() * 16)},38,${0.45 + rnd() * 0.35})`;
+    g.beginPath(); g.ellipse(x, y, r * 1.15, r, rnd() * 3, 0, Math.PI * 2); g.fill();
+  }
+}
+// QUEIMADURA ANTIGA (Tristan, pelas miniaturas da wiki): mancha vermelha de borda escura, com os veios da pele repuxada correndo
+// ao longo dela. spots: [x, y, raio x, raio y, giro]
+function peleRepuxada(g, spots, rnd) {
+  for (const [x, y, rx, ry, giro = 0] of spots) {
+    g.save(); g.translate(x, y); g.rotate(giro);
+    const N = 26, R = Array.from({ length: N }, () => 0.78 + rnd() * 0.34);
+    const forma = (k) => { g.beginPath(); for (let i = 0; i <= N; i++) { const a = (i / N) * Math.PI * 2, r = R[i % N] * k; if (i) g.lineTo(Math.cos(a) * rx * r, Math.sin(a) * ry * r); else g.moveTo(Math.cos(a) * rx * r, Math.sin(a) * ry * r); } g.closePath(); };
+    forma(1.16); g.fillStyle = 'rgba(150,84,70,0.3)'; g.fill();
+    forma(1); g.fillStyle = '#8c4f45'; g.fill();
+    g.save(); g.clip();
+    for (let yy = -ry * 1.1, i = 0; yy < ry * 1.1; yy += 5 + rnd() * 5, i++) {
+      g.strokeStyle = i % 3 === 1 ? 'rgba(180,116,100,0.6)' : i % 3 ? 'rgba(108,54,48,0.5)' : 'rgba(158,92,80,0.6)'; g.lineWidth = 1.6 + rnd() * 2.6;
+      const j = () => yy + (rnd() - 0.5) * 9;
+      g.beginPath(); g.moveTo(-rx * 1.1, j()); g.bezierCurveTo(-rx * 0.4, j(), rx * 0.3, j(), rx * 1.1, j()); g.stroke();
+    }
+    g.restore();
+    forma(1); g.strokeStyle = 'rgba(88,42,36,0.7)'; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+    g.restore();
+  }
+}
 function burnPatches(g, spots, seed = 1) {
   let sd = seed * 7919 + 13;
   const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
@@ -710,6 +762,37 @@ function glyphs(g, x0, y0, w, h, color, size = 11, density = 0.7) {
 }
 
 const LATIN = 'iustitia lex propterea moveat fiat justitia ruat caelum dura lex sed lex nemo iudex in causa sua veritas audi alteram partem poena culpa ius vindicta sententia ';
+
+// a ESCRITA do Kian (miniaturas da wiki): sinais caligráficos inventados, de barras, ganchos e pontos, corridos numa linha
+function sinal(g, x, y, s, rnd) {
+  const L = (...p) => { g.beginPath(); p.forEach(([a, b], i) => (i ? g.lineTo(x + a * s, y + b * s) : g.moveTo(x + a * s, y + b * s))); g.stroke(); };
+  const k = Math.floor(rnd() * 7), j = () => (rnd() - 0.5) * 0.12;
+  if (k === 0) { L([-0.4, -0.32 + j()], [0.4, -0.36]); L([0.02, -0.34], [0 + j(), 0.42], [-0.22, 0.3]); L([-0.3, 0.02], [0.32, -0.02 + j()]); }
+  else if (k === 1) { L([-0.34, -0.3], [0.34, -0.32], [0.3, 0.12], [-0.3, 0.14], [-0.34, -0.3]); L([0, -0.44], [0.02, 0.44]); L([-0.2, 0.3], [0.24, 0.28 + j()]); }
+  else if (k === 2) { L([-0.36, 0.4], [-0.3, -0.1], [0, -0.4], [0.3, -0.08], [0.38, 0.4]); L([-0.2, 0.06], [0.22, 0.04]); L([0, -0.1], [0, 0.34]); }
+  else if (k === 3) { g.beginPath(); g.arc(x - 0.06 * s, y - 0.1 * s, 0.24 * s, 2.4, 7.4); g.stroke(); L([0.1, 0.1], [0.34, 0.4]); L([-0.36, 0.38], [0.04, 0.34 + j()]); }
+  else if (k === 4) { L([-0.36, -0.34], [0.34, -0.38]); L([-0.3, 0], [0.3, -0.04 + j()]); L([-0.38, 0.36], [0.38, 0.3]); L([0.06, -0.36], [-0.06, 0.32]); }
+  else if (k === 5) { L([-0.32, -0.38], [0.3, 0.36]); L([0.32, -0.36], [-0.3, 0.38]); L([0, -0.44], [0, 0.42]); L([-0.4, 0 + j()], [0.4, 0]); }
+  else { L([-0.26, -0.42], [-0.3, 0.38], [0.1, 0.4]); L([0.24, -0.4], [0.2, 0.2]); L([-0.3, -0.06], [0.34, -0.12 + j()]); }
+}
+function escrita(g, x0, y0, x1, y1, s, color, rnd, dens = 0.96) {
+  const n = Math.max(1, Math.floor(Math.hypot(x1 - x0, y1 - y0) / (s * 0.92))), a = Math.atan2(y1 - y0, x1 - x0);
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  g.strokeStyle = color; g.lineWidth = Math.max(1.1, s * 0.125); g.lineCap = 'round'; g.lineJoin = 'round';
+  for (let i = 0; i < n; i++) if (rnd() < dens) sinal(g, (i + 0.5) * s * 0.92, 0, s * (0.82 + rnd() * 0.2), rnd);
+  g.restore();
+}
+// traço de PINCEL: afina nas pontas (as listras pretas do rosto dele)
+function pincel(g, pts, w, color) {
+  g.fillStyle = color;
+  const N = 60;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N * (pts.length - 1), k = Math.min(pts.length - 2, Math.floor(u)), f = u - k;
+    const P = (q) => pts[Math.max(0, Math.min(pts.length - 1, q))];
+    const cr = (c) => { const [a, b, d, e] = [P(k - 1)[c], P(k)[c], P(k + 1)[c], P(k + 2)[c]]; return 0.5 * (2 * b + (d - a) * f + (2 * a - 5 * b + 4 * d - e) * f * f + (3 * b - a - 3 * d + e) * f ** 3); };
+    g.beginPath(); g.arc(cr(0), cr(1), Math.max(0.5, w * 0.5 * Math.sin(Math.PI * Math.min(1, 0.08 + (i / N) * 0.9)) ** 0.8), 0, Math.PI * 2); g.fill();
+  }
+}
 
 // desenha um padrão de labirinto (linhas retas que viram em ângulo reto) numa área
 function mazeLines(g, x0, y0, w, h, cell, color, width = 1.6) {
@@ -1129,6 +1212,7 @@ export const MATERIAL_TEXTURES = {
   // KAISER depois do orfanato (wiki): a metade ESQUERDA do rosto queimada, sem barba e sem a sobrancelha esquerda; com
   // 50% de exposição os olhos ficaram roxos
   face_cineraria: face((g) => {
+    stubble(g, 'rgba(24,18,16,0.34)', 1500, { y0: 150, y1: 226, w: 78 }); // a barba por fazer
     // a sobrancelha esquerda (x > CX) sumiu na queimadura: a pele queimada cobre o lugar dela
     g.fillStyle = '#b3745d';
     g.beginPath(); g.ellipse(CX + 22, EYE_Y - 20, 17, 7, 0, 0, Math.PI * 2); g.fill();
@@ -1143,20 +1227,21 @@ export const MATERIAL_TEXTURES = {
       // queimadura: pele derretida e rachada do lado esquerdo (testa → olho → bochecha → pescoço)
       g.save();
       g.beginPath();
-      g.moveTo(CX + 6, 30);
-      g.bezierCurveTo(CX + 70, 20, CX + 120, 60, CX + 112, 130);
+      g.moveTo(CX + 2, 0);
+      g.lineTo(CX + 118, 0);
+      g.bezierCurveTo(CX + 124, 40, CX + 122, 80, CX + 114, 130);
       g.bezierCurveTo(CX + 106, 200, CX + 60, 250, CX + 24, 256);
       g.bezierCurveTo(CX + 30, 200, CX + 8, 150, CX + 14, 110);
-      g.bezierCurveTo(CX + 18, 80, CX - 4, 60, CX + 6, 30);
+      g.bezierCurveTo(CX + 18, 80, CX - 2, 50, CX + 2, 0);
       g.closePath();
-      const burn = g.createRadialGradient(CX + 60, 120, 10, CX + 60, 120, 110);
-      burn.addColorStop(0, '#b0705a');
-      burn.addColorStop(0.65, '#b97d64');
-      burn.addColorStop(1, '#c08a70');
+      const burn = g.createRadialGradient(CX + 34, 122, 8, CX + 34, 122, 110);
+      burn.addColorStop(0, '#a4654f');
+      burn.addColorStop(0.5, '#b07a62');
+      burn.addColorStop(1, '#ba8a70');
       g.fillStyle = burn;
       g.fill();
       g.clip();
-      derretida(g, seeded(41), CX + 4, 26, 118, 236, 62);
+      queimadura(g, seeded(41), CX - 4, 0, 130, 256, { ox: CX + 34, oy: 122, raio: 74, passo: 17 });
       g.restore();
     },
   }),
@@ -1208,8 +1293,8 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true }),
   // a pele QUEIMADA do braço esquerdo (as mesmas placas e rachaduras do rosto)
   skin_burn_kaiser: () => canvasTex(256, 256, (g) => {
-    g.fillStyle = '#ba7c63'; g.fillRect(0, 0, 256, 256);
-    derretida(g, seeded(66), 0, 0, 256, 256, 120);
+    g.fillStyle = '#b07a62'; g.fillRect(0, 0, 256, 256);
+    queimadura(g, seeded(66), 0, 0, 256, 256, { ox: 60, oy: 90, raio: 90, passo: 24 });
   }, { wrap: true }),
 
   // ---------------- ARTHUR: heterocromia (direito castanho, esquerdo verde), cicatriz diagonal
@@ -1306,6 +1391,49 @@ export const MATERIAL_TEXTURES = {
     eye: { iris: '#2c2a2c', irisLight: '#6c7074', w: 18, h: 12, lid: 4, tilt: 0.03, lashes: true },
     brow: { angry: 0.4, thick: 5, color: '#4e2a1c' },
     mouth: { mouthW: 13, smile: -0.05, lip: 'rgba(190,96,92,0.55)' },
+  }),
+  // ---------------- AS TRÊS ESPIÃS (as miniaturas e a arte do trio): a Clarissa de olhos azuis e meio sorriso, a Alexia de sobrancelha
+  // grossa e sorriso torto, a Samantha de olhos verde-acinzentados; na Calamidade a Clarissa não sorri mais
+  face_clarissa: face((g) => {
+    for (const s of [-1, 1]) { g.fillStyle = 'rgba(226,120,104,0.16)'; g.beginPath(); g.ellipse(CX + s * 44, EYE_Y + 28, 15, 9, 0, 0, Math.PI * 2); g.fill(); } // corada
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(CX + 1, MOUTH_Y + 5, 4, 1.2, 0, 0, Math.PI * 2); g.fill();
+  }, {
+    skin: '#efc9b2',
+    eye: { iris: '#2f6a9a', irisLight: '#86bfe2', w: 15, h: 8.4, tilt: 0.09, lid: 3.6, lashes: true },
+    brow: { angry: -1.4, thick: 3.6, arch: 3.4, len: 23, color: '#8a5f36' },
+    mouth: { mouthW: 14, smile: 5, smirk: 2.6, lip: 'rgba(172,80,74,0.62)', lipLine: '#6a2c2a' },
+  }),
+  face_alexia: face((g) => {
+    g.strokeStyle = 'rgba(86,44,32,0.26)'; g.lineWidth = 2.4; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 57, NOSE_Y - 6); g.quadraticCurveTo(CX + s * 46, NOSE_Y + 10, CX + s * 36, NOSE_Y + 15); g.stroke(); } // maçãs altas
+    g.beginPath(); g.moveTo(CX + 17, MOUTH_Y - 7); g.quadraticCurveTo(CX + 22, MOUTH_Y - 3, CX + 20, MOUTH_Y + 2); g.stroke(); // o canto que sobe
+  }, {
+    skin: '#c08f70',
+    eye: { iris: '#4a2016', irisLight: '#93502e', w: 15, h: 7.4, tilt: 0.12, lid: 4, lashes: true },
+    brow: { angry: 3, thick: 5.4, arch: 3.6, len: 24, color: '#1c1413' },
+    mouth: { mouthW: 14.5, smile: 3, smirk: 5, lip: 'rgba(116,44,42,0.72)', lipLine: '#401a1a' },
+  }),
+  face_samantha: face((g) => {
+    for (const s of [-1, 1]) { g.fillStyle = 'rgba(214,112,92,0.12)'; g.beginPath(); g.ellipse(CX + s * 44, EYE_Y + 28, 14, 8, 0, 0, Math.PI * 2); g.fill(); }
+    g.strokeStyle = 'rgba(120,64,48,0.2)'; g.lineWidth = 1.5; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 21, NOSE_Y + 6); g.quadraticCurveTo(CX + s * 25, NOSE_Y + 14, CX + s * 22, NOSE_Y + 20); g.stroke(); }
+  }, {
+    skin: '#efc8b0',
+    eye: { iris: '#557a66', irisLight: '#a6c4ae', w: 15, h: 7.6, tilt: 0.05, lid: 3.4, lashes: true },
+    brow: { angry: 0.6, thick: 3.8, arch: 2.6, len: 23, color: '#8a4426' },
+    mouth: { mouthW: 13.5, smile: 3.6, lip: 'rgba(148,72,58,0.6)', lipLine: '#5c2a22' },
+  }),
+  face_clarissa_calamidade: face((g) => {
+    g.strokeStyle = 'rgba(80,44,44,0.36)'; g.lineWidth = 1.8; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 19, EYE_Y + 13); g.quadraticCurveTo(CX + s * 32, EYE_Y + 21, CX + s * 47, EYE_Y + 12); g.stroke(); } // noites sem dormir
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 4, EYE_Y - 21); g.lineTo(CX + s * 5, EYE_Y - 30); g.stroke(); } // a testa franzida
+    g.strokeStyle = 'rgba(150,72,64,0.5)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(CX - 47, NOSE_Y + 2); g.lineTo(CX - 38, NOSE_Y + 12); g.stroke();
+  }, {
+    skin: '#ecc4ac',
+    eye: { iris: '#2c5f8c', irisLight: '#78aed4', w: 15, h: 6.6, tilt: 0.12, lid: 4.2, lashes: true },
+    brow: { angry: 7, thick: 4, arch: 1.6, len: 23, color: '#7a5330' },
+    mouth: { mouthW: 13.5, smile: -3.2, lip: 'rgba(150,72,68,0.5)', lipLine: '#5a2626' },
   }),
   face_erin: face((g) => {
     // sardas no nariz e nas bochechas
@@ -1859,7 +1987,7 @@ export const MATERIAL_TEXTURES = {
   }, {
     skin: '#c8946e',
     eye: { iris: '#3a2a20', irisLight: '#6a5040', tilt: -0.04, h: 6 },
-    brow: { angry: -1, thick: 8, color: '#17110f' },
+    brow: { angry: -1, thick: 11, color: '#17110f' },
     mouth: { mouthW: 20, smile: 6, teeth: true },
   }),
   // ---------------- ARNALDO FRITZ (Desconjuração/Calamidade): ~50 anos, barba castanha bem aparada, olhar confiante de
@@ -3369,23 +3497,27 @@ export const MATERIAL_TEXTURES = {
     }
   }, { wrap: true }),
   // BEATRICE PORTINARI: as SARDAS (rosto, mais nas bochechas e no nariz arrebitado), olhos castanhos, semblante gentil
+  // miniaturas de Desconjuração (wiki): sardas de muitos tamanhos nas maçãs e no nariz, olhos castanho-escuros cansados, sobrancelha
+  // escura caída para o meio e a boca séria
   face_beatrice: face((g) => {
-    const rnd = seeded(169);
-    g.fillStyle = 'rgba(150,84,52,0.55)';
-    for (let i = 0; i < 140; i++) {
-      const s = rnd() < 0.5 ? -1 : 1;
-      const x = CX + s * (8 + rnd() * 64), y = EYE_Y + 16 + rnd() * 38;
-      if (Math.abs(y - MOUTH_Y) < 8 && Math.abs(x - CX) < 22) continue;
-      g.beginPath(); g.arc(x, y, 1 + rnd() * 1.3, 0, Math.PI * 2); g.fill();
-    }
+    sardas(g, 169, 230, (rnd) => { const s = rnd() < 0.5 ? -1 : 1; return [CX + s * (4 + rnd() * 74), EYE_Y + 14 + rnd() * 44]; }, (x, y) => Math.abs(y - MOUTH_Y) < 9 && Math.abs(x - CX) < 24);
+    sardas(g, 170, 26, (rnd) => [CX - 70 + rnd() * 140, 60 + rnd() * 44], () => false);
+    g.strokeStyle = 'rgba(120,64,48,0.5)'; g.lineWidth = 1.4; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 18, EYE_Y + 11); g.quadraticCurveTo(CX + s * 32, EYE_Y + 17, CX + s * 46, EYE_Y + 10); g.stroke(); }
   }, {
-    skin: '#eac6aa',
-    eye: { iris: '#5a3a24', irisLight: '#8a6040', w: 14, h: 8, tilt: 0.04, lid: 3, lashes: true },
-    brow: { angry: 0, thick: 3.6, color: '#4a2e1e' },
-    mouth: { mouthW: 12, smile: 2, lip: 'rgba(170,96,90,0.45)' },
+    skin: '#cf9f86',
+    eye: { iris: '#33241a', irisLight: '#5e4632', w: 15, h: 8, tilt: 0.0, lid: 3.4, lashes: true },
+    brow: { angry: 1.6, thick: 5.4, color: '#2a1b13' },
+    mouth: { mouthW: 13, smile: -2, lip: 'rgba(150,80,72,0.6)', lipLine: '#5a2c26' },
   }),
-  // a EXISTIDA (wiki): pele magra e pálida, cheia de TEXTOS como os das criaturas do Orfanato Santa Menefreda, os olhos
-  // esbranquiçados com o brilho amarelo (atacada, olhos e boca brilham em amarelo)
+  // o colo sardento no V da blusa
+  skin_beatrice_colo: () => canvasTex(256, 256, (g) => {
+    g.fillStyle = '#cf9f86'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(120,64,48,0.45)'; g.lineWidth = 2.4; g.lineCap = 'round';
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(128 + s * 10, 44); g.quadraticCurveTo(128 + s * 60, 34, 128 + s * 118, 18); g.stroke(); }
+    g.beginPath(); g.moveTo(128, 60); g.lineTo(128, 130); g.stroke();
+    sardas(g, 44, 150, (rnd) => [rnd() * 256, rnd() * 256], () => false);
+  }),
   face_beatrice_existida: face((g) => {
     const rnd = seeded(1690);
     g.fillStyle = 'rgba(24,18,20,0.75)';
@@ -3425,23 +3557,32 @@ export const MATERIAL_TEXTURES = {
   // clara, olhos escuros, barba rala, e as QUEIMADURAS das missões antigas nos braços e no peito (manchas rosadas de
   // pele repuxada, com a borda mais escura) — o rosto fica limpo, só uma queimada subindo do pescoço do lado direito
   face_tristan: face((g) => {
-    stubble(g, 'rgba(60,38,26,0.5)', 1700, { y0: 146, y1: 228, w: 82 });
-    burnPatches(g, [[CX - 96, 236, 26, 14]], 3);
+    stubble(g, 'rgba(44,32,26,0.4)', 2600, { y0: 146, y1: 230, w: 84 });
+    g.strokeStyle = 'rgba(96,52,40,0.5)'; g.lineWidth = 1.5; g.lineCap = 'round'; // o olhar cansado: a bolsa e o risco do lado do olho
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 16, EYE_Y + 12); g.quadraticCurveTo(CX + s * 32, EYE_Y + 19, CX + s * 48, EYE_Y + 11); g.stroke(); g.beginPath(); g.moveTo(CX + s * 54, EYE_Y + 4); g.lineTo(CX + s * 61, EYE_Y + 9); g.stroke(); }
+    peleRepuxada(g, [[CX + 104, 232, 30, 17, -0.5]], seeded(3));
   }, {
-    skin: '#e2b49c',
-    eye: { iris: '#3a2618', irisLight: '#6a4a32', w: 14, h: 7, tilt: 0.02, lid: 3 },
-    brow: { angry: 0.2, thick: 3.6, color: '#3a2a1e' },
-    mouth: { mouthW: 13, smile: 2, lip: 'rgba(150,80,70,0.5)' },
+    skin: '#d0a088',
+    eye: { iris: '#2c241c', irisLight: '#57483a', w: 14, h: 7, tilt: -0.02, lid: 3 },
+    brow: { angry: 0.6, thick: 5.6, color: '#2a1c14' },
+    mouth: { mouthW: 15, smile: 3, smirk: 2, lip: 'rgba(140,72,62,0.55)', lipLine: '#5a2c24' },
   }),
-  // tronco (só aparece no V da regata e nos ombros): as queimaduras no peito e nas clavículas
-  skin_torso_tristan: () => canvasTex(512, 512, (g, w, h) => {
-    g.fillStyle = '#e2b49c'; g.fillRect(0, 0, w, h);
-    burnPatches(g, [[236, 468, 34, 22], [282, 420, 20, 26], [140, 492, 40, 16], [380, 488, 34, 16]], 11);
+  // tronco, por (ângulo, altura) como o do Kian: as manchas da clavícula, do V da regata e dos ombros
+  skin_torso_tristan: () => canvasTex(512, 512, (g) => {
+    const P = (a, z, rx, ry, r) => [(0.5 + a / (Math.PI * 2)) * 512, (0.78 - z) / 0.86 * 512, rx, ry, r];
+    g.fillStyle = '#d0a088'; g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = 'rgba(110,62,48,0.5)'; g.lineWidth = 2.2; g.lineCap = 'round';
+    const L = (...p) => { g.beginPath(); p.forEach(([a, z], i) => { const [x, y] = P(a, z); if (i) g.lineTo(x, y); else g.moveTo(x, y); }); g.stroke(); };
+    for (const s of [-1, 1]) { L([s * 0.12, 0.56], [s * 0.6, 0.6], [s * 1.2, 0.62]); L([s * 0.14, 0.7], [s * 0.1, 0.6]); L([s * 0.05, 0.38], [s * 0.4, 0.365], [s * 0.9, 0.4]); }
+    L([0, 0.53], [0, 0.38]);
+    peleRepuxada(g, [P(0.62, 0.63, 30, 22, 0.6), P(-0.55, 0.6, 26, 14, -0.4), P(0.42, 0.5, 13, 9, 0.3), P(-0.36, 0.49, 12, 9, -0.6), P(1.3, 0.5, 34, 18, 0.2), P(-1.4, 0.44, 24, 26, 0)], seeded(11));
   }, { wrap: true }),
-  // braços: as queimaduras grandes no alto do braço e no antebraço (as da miniatura)
-  arms_tristan: () => canvasTex(256, 512, (g, w, h) => {
-    g.fillStyle = '#e2b49c'; g.fillRect(0, 0, w, h);
-    burnPatches(g, [[70, 80, 44, 36], [190, 120, 36, 46], [60, 320, 34, 40], [196, 360, 40, 30]], 23);
+  // braços: a mancha comprida por fora, do ombro ao cotovelo, e a do antebraço
+  arms_tristan: () => canvasTex(512, 1024, (g) => {
+    g.fillStyle = '#d0a088'; g.fillRect(0, 0, 512, 1024);
+    g.strokeStyle = 'rgba(110,62,48,0.4)'; g.lineWidth = 3; g.lineCap = 'round';
+    for (const [x, y, x2, y2] of [[300, 300, 330, 380], [230, 470, 290, 484], [250, 640, 262, 760], [210, 690, 216, 780]]) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + 12, (y + y2) / 2, x2, y2); g.stroke(); }
+    peleRepuxada(g, [[395, 250, 70, 150, 0.12], [120, 330, 62, 105, -0.2], [360, 620, 78, 92, 0.3], [150, 760, 60, 80, -0.3], [470, 880, 40, 40, 0]], seeded(23));
   }, { wrap: true }),
   // ---------------- IVETE BEICUR (Desconjuração; wiki + a arte promocional): entre 50 e 60 anos, pele morena clara e
   // marcada (pés de galinha, as linhas do nariz à boca, a testa), olhos escuros e semicerrados, sobrancelha fina e
@@ -3520,24 +3661,26 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true }),
   // a camisa social branca do casal com as MANGAS de FLORES vinho (as artes da HQ e da campanha): flores de cinco pétalas
   // com o miolo claro, espalhadas, e folhinhas escuras
-  sleeve_carvalho: () => canvasTex(256, 256, (g) => {
-    g.fillStyle = '#ece8e2';
+  sleeve_carvalho: () => canvasTex(256, 256, (g) => { // as flores vinho grandes e juntas da manga (artes do Fernando); dá a volta sem emenda
+    g.fillStyle = '#e4e0d9';
     g.fillRect(0, 0, 256, 256);
-    const rnd = seeded(178);
-    for (let i = 0; i < 26; i++) {
-      const x = rnd() * 256, y = rnd() * 256, r = 9 + rnd() * 9, rot = rnd() * 6.28;
-      g.fillStyle = '#3a1418';
-      for (let k = 0; k < 2; k++) { // folhinhas
-        const a = rot + k * 2.6;
-        g.beginPath(); g.ellipse(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3, r * 0.5, r * 0.22, a, 0, Math.PI * 2); g.fill();
-      }
-      g.fillStyle = '#6a1a26';
+    const rnd = seeded(178), ps = [];
+    for (let t = 0; t < 900 && ps.length < 17; t++) {
+      const x = rnd() * 256, y = rnd() * 256, r = 19 + rnd() * 13;
+      const d = (a, b) => { const q = Math.abs(a - b); return Math.min(q, 256 - q); };
+      if (ps.every((q) => Math.hypot(d(q.x, x), d(q.y, y)) > (q.r + r) * 0.92)) ps.push({ x, y, r, rot: rnd() * 6.28 });
+    }
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) for (const { x, y, r, rot } of ps) {
+      g.save(); g.translate(x + ox, y + oy); g.rotate(rot);
+      g.fillStyle = '#2c1016';
+      for (const a of [0.6, 2.7, 4.4]) { g.beginPath(); g.ellipse(Math.cos(a) * r * 1.15, Math.sin(a) * r * 1.15, r * 0.42, r * 0.17, a, 0, Math.PI * 2); g.fill(); } // folhinhas
       for (let p = 0; p < 5; p++) {
-        const a = rot + p * 1.2566;
-        g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.36, a, 0, Math.PI * 2); g.fill();
+        const a = p * 1.2566;
+        g.fillStyle = '#571223'; g.beginPath(); g.ellipse(Math.cos(a) * r * 0.55, Math.sin(a) * r * 0.55, r * 0.46, r * 0.36, a, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#e4e0d9'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.25, Math.sin(a) * r * 0.25); g.lineTo(Math.cos(a) * r * 0.72, Math.sin(a) * r * 0.72); g.stroke();
       }
-      g.fillStyle = '#e8d0d0';
-      g.beginPath(); g.arc(x, y, r * 0.18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#e9cfd2'; g.beginPath(); g.arc(0, 0, r * 0.15, 0, Math.PI * 2); g.fill();
+      g.restore();
     }
   }, { wrap: true, repeat: [2, 2] }),
   // RUBENS NALUTI: pardo, olhos CASTANHOS (wiki), o rosto sério e fechado de quem fala por palavras-chave
@@ -4301,7 +4444,7 @@ export const MATERIAL_TEXTURES = {
   }, { wrap: true, repeat: [3, 1] }),
   // camisa de flanela CÁQUI amarrada na cintura (a arte de corpo inteiro): fundo mostarda e o xadrez marrom fino
   plaid: () => canvasTex(128, 128, (g) => {
-    g.fillStyle = '#a88e58'; g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#7f693f'; g.fillRect(0, 0, 128, 128);
     g.fillStyle = 'rgba(90,64,32,0.35)';
     for (let i = 0; i < 128; i += 32) { g.fillRect(i, 0, 10, 128); g.fillRect(0, i, 128, 10); }
     g.fillStyle = 'rgba(60,40,20,0.7)';
@@ -4383,55 +4526,50 @@ export const MATERIAL_TEXTURES = {
   // forma de folha descendo dos olhos e da boca até a borda, a fenda de coração invertido no nariz (como uma caveira) e
   // o Símbolo da Relíquia de Conhecimento na testa. Em volta, a pele escura (as laterais e a nuca são cobertas pelas
   // tranças). Inspirada em "O Grito".
-  face_magistrada: () => canvasTex(W, HT, (g) => {
-    g.fillStyle = '#4a2e22'; g.fillRect(0, 0, W, HT);
-    // a máscara
-    const my = 132, rx = 74, ry = 104;
-    const grd = g.createRadialGradient(CX - 10, my - 30, 10, CX, my, ry);
-    grd.addColorStop(0, '#f2efe8'); grd.addColorStop(0.7, '#dedad0'); grd.addColorStop(1, '#a8a296');
-    g.fillStyle = grd;
-    g.beginPath(); g.ellipse(CX, my, rx, ry, 0, 0, Math.PI * 2); g.fill();
-    g.strokeStyle = '#2a2224'; g.lineWidth = 3; g.stroke();
-    // manchas de uso
-    g.fillStyle = 'rgba(120,100,90,0.18)';
-    for (let i = 0; i < 26; i++) { g.beginPath(); g.arc(CX + (localRandom() - 0.5) * rx * 1.5, my + (localRandom() - 0.5) * ry * 1.5, 2 + localRandom() * 6, 0, Math.PI * 2); g.fill(); }
-    // três sulcos: dos dois olhos e da boca até a borda de baixo (folhas escuras com o veio claro no meio)
-    const groove = (x0, y0, x1, y1, w) => {
-      g.fillStyle = '#231c20';
-      g.beginPath(); g.moveTo(x0, y0);
-      g.quadraticCurveTo(x0 + w, (y0 + y1) / 2, x1, y1);
-      g.quadraticCurveTo(x0 - w, (y0 + y1) / 2, x0, y0);
-      g.fill();
-      g.strokeStyle = 'rgba(200,190,180,0.5)'; g.lineWidth = 1.4;
-      for (let k = 1; k <= 3; k++) {
-        const t = k / 4;
-        g.beginPath(); g.moveTo(x0 + (x1 - x0) * t - w * 0.5, y0 + (y1 - y0) * t); g.lineTo(x0 + (x1 - x0) * t + w * 0.5, y0 + (y1 - y0) * t - 6); g.stroke();
-      }
-    };
-    groove(CX - 30, EYE_Y - 6, CX - 40, my + ry - 8, 16);
-    groove(CX + 30, EYE_Y - 6, CX + 40, my + ry - 8, 16);
-    groove(CX, MOUTH_Y - 8, CX, my + ry - 2, 13);
-    // olhos: fendas fundas no alto de cada sulco
-    g.fillStyle = '#0c0a0c';
-    for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(CX + sx * 30, EYE_Y - 2, 13, 7, sx * -0.25, 0, Math.PI * 2); g.fill(); }
-    // nariz: fenda de coração invertido
-    g.beginPath(); g.moveTo(CX, NOSE_Y + 10);
-    g.bezierCurveTo(CX - 12, NOSE_Y, CX - 10, NOSE_Y - 12, CX - 3, NOSE_Y - 8);
-    g.lineTo(CX, NOSE_Y - 4); g.lineTo(CX + 3, NOSE_Y - 8);
-    g.bezierCurveTo(CX + 10, NOSE_Y - 12, CX + 12, NOSE_Y, CX, NOSE_Y + 10);
-    g.fill();
-    // o Símbolo da Relíquia de Conhecimento na testa (círculo, triângulos entrelaçados e o olho no centro)
-    const sy = 70, sr = 22;
-    g.strokeStyle = '#3a1c22'; g.lineWidth = 2;
-    g.beginPath(); g.arc(CX, sy, sr, 0, Math.PI * 2); g.stroke();
-    for (const rot of [0, Math.PI]) {
-      g.beginPath();
-      for (let k = 0; k < 3; k++) { const a = rot + (k / 3) * Math.PI * 2 - Math.PI / 2; g[k ? 'lineTo' : 'moveTo'](CX + Math.cos(a) * sr * 0.95, sy + Math.sin(a) * sr * 0.95); }
-      g.closePath(); g.stroke();
+  face_magistrada: () => canvasTex(W, HT, (g) => { g.fillStyle = '#4a2e22'; g.fillRect(0, 0, W, HT); }), // só a pele: o rosto é a máscara
+  // A MÁSCARA DO DESESPERO (miniatura de Desconjuração e Livro de Regras): osso, o Símbolo riscado muitas vezes na testa com a mancha
+  // avermelhada, os sulcos de costelas dos olhos ao queixo, o do meio na boca e os dois da mandíbula, o nariz em coração invertido.
+  // Mesma conta da malha (char_magistrada.py): u = 0,5 + x / 0,34 H; de cima (z = 0,2 H) para baixo (z = -0,2 H)
+  mask_magistrada: () => canvasTex(870, 1024, (g, w, h) => {
+    const rnd = seeded(1313), X = (x) => (0.5 + x / 0.34) * w, Z = (z) => (0.2 - z) / 0.4 * h, U = w / 0.34;
+    const gr = g.createRadialGradient(X(-0.02), Z(0.07), 30, X(0), Z(0), h * 0.52);
+    gr.addColorStop(0, '#d9d4ca'); gr.addColorStop(0.65, '#bcb6ab'); gr.addColorStop(1, '#8b857c');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.085; g.fillStyle = `rgba(${120 + rnd() * 30 | 0},${40 + rnd() * 20 | 0},48,${0.12 + rnd() * 0.2})`; g.beginPath(); g.arc(X(Math.cos(a) * r), Z(0.1 + Math.sin(a) * r * 0.8), 2 + rnd() * 7, 0, Math.PI * 2); g.fill(); }
+    // o Símbolo: círculos e triângulos repassados à mão
+    g.strokeStyle = 'rgba(20,10,14,0.85)'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const cx = X(0), cy = Z(0.098), R = 0.044 * U, tre = () => (rnd() - 0.5) * R * 0.12;
+    for (let k = 0; k < 4; k++) {
+      g.lineWidth = 4 + rnd() * 3.4;
+      for (const q of [1, 0.62, 0.3]) { g.beginPath(); g.ellipse(cx + tre(), cy + tre(), R * q * (0.95 + rnd() * 0.1), R * q * (0.95 + rnd() * 0.1), rnd(), 0, Math.PI * 2); g.stroke(); }
+      for (const rot of [0, Math.PI]) { g.beginPath(); for (let i = 0; i < 4; i++) { const a = rot + i / 3 * Math.PI * 2 - Math.PI / 2; g[i ? 'lineTo' : 'moveTo'](cx + Math.cos(a) * R * 1.32 + tre(), cy + Math.sin(a) * R * 1.32 + tre()); } g.stroke(); }
     }
-    g.beginPath(); g.arc(CX, sy, 5, 0, Math.PI * 2); g.fillStyle = '#3a1c22'; g.fill();
-    g.strokeStyle = 'rgba(120,40,50,0.35)'; g.lineWidth = 6;
-    g.beginPath(); g.arc(CX, sy, sr + 6, 0, Math.PI * 2); g.stroke(); // a mancha avermelhada em volta do símbolo
+    g.fillStyle = 'rgba(20,10,14,0.9)';
+    for (const d of [-1.34, 1.34]) { g.beginPath(); g.arc(cx, cy + d * R, 8, 0, Math.PI * 2); g.fill(); }
+    // os sulcos, com as costelas em arco
+    const sulco = (xc, z0, z1, larg) => {
+      const N = 60, borda = (s) => Array.from({ length: N + 1 }, (_, i) => { const t = i / N; return [X(xc(t) + s * larg(t)), Z(z0 + (z1 - z0) * t)]; });
+      const L = borda(-1), D = borda(1);
+      const cam = () => { g.beginPath(); L.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); D.reverse().forEach(([x, y]) => g.lineTo(x, y)); D.reverse(); g.closePath(); };
+      cam(); g.strokeStyle = 'rgba(60,50,48,0.35)'; g.lineWidth = 26; g.stroke();
+      cam(); g.fillStyle = '#1b1517'; g.fill();
+      g.save(); cam(); g.clip();
+      g.strokeStyle = 'rgba(150,140,130,0.75)'; g.lineWidth = 3.4;
+      for (let i = 1; i < N; i += 2) { const [x0, y0] = L[i], [x1, y1] = D[i]; g.beginPath(); g.moveTo(x0 - 4, y0 - 5); g.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + 13, x1 + 4, y1 - 5); g.stroke(); }
+      g.restore();
+      cam(); g.strokeStyle = '#0d090b'; g.lineWidth = 5; g.stroke();
+    };
+    const seno = (t, p = 0.8) => Math.sin(Math.PI * t) ** p;
+    for (const s of [-1, 1]) {
+      sulco((t) => s * (0.02 + 0.045 * Math.sin(Math.PI * t ** 0.8 * 0.75)), 0.038, -0.102, (t) => 0.021 * seno(t ** 0.85) + 0.001);
+      sulco((t) => s * (0.106 - 0.04 * t ** 1.5), -0.012, -0.108, (t) => 0.0105 * seno(t) + 0.0008);
+    }
+    sulco(() => 0, -0.05, -0.142, (t) => 0.0145 * seno(t) + 0.001);
+    g.fillStyle = '#0d090b'; // o nariz: o coração de cabeça para baixo
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(X(0), Z(0.012)); g.quadraticCurveTo(X(s * 0.003), Z(-0.008), X(s * 0.0125), Z(-0.024)); g.quadraticCurveTo(X(s * 0.008), Z(-0.036), X(0), Z(-0.024)); g.fill(); }
+    // o rachado e a sujeira das beiras
+    g.strokeStyle = 'rgba(50,40,38,0.55)'; g.lineWidth = 2.4;
+    for (const pts of [[[0.115, 0.12], [0.1, 0.085], [0.108, 0.05], [0.098, 0.03]], [[-0.12, 0.06], [-0.105, 0.045], [-0.108, 0.02]], [[0.05, 0.185], [0.043, 0.165], [0.05, 0.15]]]) { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z)))); g.stroke(); }
   }),
   // O ESTRANGEIRO: a máscara cinza "em forma de cabeça humana" (os olhos verdes e a divisão do meio são malha; aqui só o
   // relevo: maçãs e testa marcadas, arranhões e o cinza frio) — a cabeça inteira é a máscara
@@ -4486,107 +4624,120 @@ export const MATERIAL_TEXTURES = {
     g.strokeStyle = 'rgba(30,30,30,0.3)'; g.lineWidth = 1;
     for (let i = 0; i < 40; i++) { const x = CX - 140 + localRandom() * 280, y = localRandom() * HT; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (localRandom() - 0.5) * 18, y + localRandom() * 12); g.stroke(); }
   }),
+  // KIAN: olhos dourados; do lado DIREITO dele o losango de penas na testa e o risco branco que cruza o olho e desce até a
+  // boca; do lado esquerdo as listras PRETAS de pincel, da testa ao queixo; barba por fazer
   face_desconjurado: () => {
     const map = face((g) => {
-      // três riscos escuros na diagonal, do lado esquerdo do rosto (sob o olho, descendo para a bochecha)
-      g.strokeStyle = 'rgba(14,8,6,0.85)'; g.lineCap = 'round';
-      for (let i = 0; i < 3; i++) {
-        g.lineWidth = 6 - i;
-        g.beginPath(); g.moveTo(CX + 26 + i * 12, 104 + i * 2); g.quadraticCurveTo(CX + 30 + i * 13, 140, CX + 24 + i * 14, 176 - i * 6); g.stroke();
-      }
-      // a cicatriz abaixo do olho direito: o corpo é o do Luciano Carvalho (o mesmo traço do carvalhoFace)
-      g.strokeStyle = 'rgba(40,22,16,0.85)'; g.lineWidth = 3;
-      g.beginPath(); g.moveTo(CX - 52, EYE_Y + 12); g.lineTo(CX - 26, EYE_Y + 30); g.stroke();
-      g.strokeStyle = 'rgba(140,96,80,0.5)'; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(CX - 51, EYE_Y + 11); g.lineTo(CX - 27, EYE_Y + 28); g.stroke();
-      paintKianSigils(g, '#f2e2b0');
+      stubble(g, 'rgba(10,6,4,0.5)', 2000, { y0: 146, y1: 228, w: 82 });
+      g.strokeStyle = 'rgba(28,15,10,0.5)'; g.lineWidth = 1.8; g.lineCap = 'round'; // as rugas entre as sobrancelhas e a cicatriz do Luciano (o corpo é o dele)
+      for (const [x0, y0, x1, y1] of [[CX - 6, 92, CX - 8, 104], [CX + 6, 91, CX + 7, 103], [CX - 58, EYE_Y + 14, CX - 46, EYE_Y + 24]]) { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+      pincel(g, [[CX + 26, 84], [CX + 25, 102], [CX + 29, 128], [CX + 36, 152], [CX + 32, 186]], 10, 'rgba(12,8,7,0.9)');
+      pincel(g, [[CX + 50, 86], [CX + 46, 104], [CX + 48, 130], [CX + 58, 150], [CX + 55, 180]], 11, 'rgba(12,8,7,0.9)');
+      pincel(g, [[CX + 24, 158], [CX + 27, 176], [CX + 18, 202]], 9, 'rgba(12,8,7,0.9)');
+      paintKianSigils(g, '#f4ead2');
     }, {
       skin: '#5a3a28', // o tom do casal Carvalho (o corpo é o do Luciano)
-      eye: { iris: '#b8761a', irisLight: '#ffcf5a', tilt: 0.06 },
-      brow: { angry: 5, thick: 7, color: '#120c0a' },
+      eye: { iris: '#c47e18', irisLight: '#ffd45a', tilt: 0.06, bags: true },
+      brow: { angry: 4, thick: 8, color: '#120c0a' },
       mouth: { mouthW: 16, smile: -1, lipLine: '#1e100c', lip: 'rgba(70,30,24,0.55)' },
-      // sem barba (Desconjuração); a barba de Calamidade é malha e cresce na Transformação
+      // sem barba cheia (Desconjuração); a de Calamidade é malha e cresce na Transformação
     })();
     const emissiveMap = canvasTex(W, HT, (g) => {
       g.fillStyle = '#000'; g.fillRect(0, 0, W, HT);
-      paintKianSigils(g, '#ffd27a');
+      paintKianSigils(g, '#b9a274');
     }, { wrap: true });
-    return { map, emissiveMap, emissive: 0xffd27a };
+    return { map, emissiveMap, emissive: 0xffe2a8 };
   },
-  // tronco do Kian (miniaturas de Desconjuração/Calamidade): pele escura com o peito e o abdômen marcados, as LINHAS
-  // DOURADAS que descem dos lados do pescoço, passam pelos ombros (setas), cruzam o peito em V até o esterno, uma faixa
-  // sob o peitoral e a linha que desce pelo abdômen; colunas de escrita escura entre elas. O pescoço é o fim da textura
-  // (o tubo do tronco vai do quadril ao pescoço): desenha de cabeça para baixo
+  // TRONCO do Kian, pintado por coordenada: P(a, z) = ângulo (0 = frente, + = esquerda dele) e altura em H acima do quadril
+  // (o char_kian.py grava o UV com a mesma conta). Copia a "Miniatura Kian marcado": o V é uma FAIXA de escrita preta entre
+  // dois fios brancos, do ombro ao esterno; os fios que descem do pescoço; os que riscam o peitoral; as colunas de escrita
   skin_torso_kian: () => {
-    // referências "desconjurado" / "desconjurado sério" / miniaturas: duas linhas paralelas de cada lado do pescoço que
-    // descem até a clavícula e correm por cima dela até o ombro (seta na ponta); do ombro, a diagonal que cruza o
-    // peitoral até o ESTERNO (o V, no meio do peito); a faixa sob o peitoral (setas nas pontas); as diagonais de baixo que
-    // fecham o losango no umbigo; a linha do esterno até a cintura. Escrita escura: colunas dos dois lados da linha do
-    // meio e fileiras ao longo das clavículas. Coordenadas "em pé": y = 0 no pescoço (≈ 588 px por unidade de altura).
-    const paint = (g, glow) => {
-      g.fillStyle = glow ? '#000' : '#5a3a28'; g.fillRect(0, 0, 512, 512);
-      g.save();
-      g.translate(0, 512); g.scale(1, -1);
+    const paint = (N, glow) => canvasTex(N, N, (g) => {
+      const rnd = seeded(77), S2 = N / 1024;
+      g.scale(S2, S2);
+      const P = (a, z) => [(0.5 + a / (Math.PI * 2)) * 1024, (0.78 - z) / 0.86 * 1024];
+      g.fillStyle = glow ? '#000' : '#5a3a28'; g.fillRect(0, 0, 1024, 1024);
+      g.lineCap = 'round'; g.lineJoin = 'round';
       if (!glow) {
-        // volume: peitoral, serrátil e os gomos do abdômen
-        g.fillStyle = 'rgba(20,10,6,0.28)';
-        for (const s2 of [-1, 1]) { g.beginPath(); g.ellipse(256 + s2 * 58, 192, 56, 26, s2 * 0.18, 0, Math.PI); g.fill(); }
-        for (let r = 0; r < 3; r++) for (const s2 of [-1, 1]) g.fillRect(256 + (s2 < 0 ? -50 : 8), 262 + r * 50, 42, 4);
-        g.fillStyle = 'rgba(255,220,180,0.05)';
-        for (const s2 of [-1, 1]) { g.beginPath(); g.ellipse(256 + s2 * 58, 150, 50, 34, 0, 0, Math.PI * 2); g.fill(); }
-        // escrita escura: colunas dos dois lados da linha do meio, nas laterais e nas costas; fileiras nas clavículas
-        for (const x of [222, 270]) glyphs(g, x, 160, 22, 300, 'rgba(14,8,4,0.82)', 14, 0.9);
-        for (const x of [130, 362]) glyphs(g, x, 250, 24, 200, 'rgba(14,8,4,0.7)', 13, 0.7);
-        for (const x of [10, 470]) glyphs(g, x, 60, 30, 400, 'rgba(14,8,4,0.75)', 13, 0.8);
-        for (const s2 of [-1, 1]) glyphs(g, s2 < 0 ? 150 : 290, 76, 72, 14, 'rgba(14,8,4,0.8)', 12, 0.9);
+        // o traço de nanquim dos músculos: peitoral, gomos, oblíquos, clavículas, escápulas e a coluna
+        const tinta = (w, ...pts) => { g.strokeStyle = 'rgba(26,14,9,0.62)'; g.lineWidth = w; g.beginPath(); pts.forEach(([a, z], i) => (i ? g.lineTo(...P(a, z)) : g.moveTo(...P(a, z)))); g.stroke(); };
+        for (const s of [-1, 1]) {
+          tinta(5, [s * 0.08, 0.385], [s * 0.35, 0.37], [s * 0.7, 0.375], [s * 0.98, 0.41]);
+          for (const z of [0.3, 0.225, 0.15]) tinta(3.4, [s * 0.05, z], [s * 0.2, z - 0.008], [s * 0.38, z + 0.008]);
+          tinta(3, [s * 0.5, 0.33], [s * 0.46, 0.2], [s * 0.5, 0.08]);
+          for (let k = 0; k < 4; k++) tinta(3, [s * (0.85 + k * 0.05), 0.33 - k * 0.045], [s * (1.02 + k * 0.05), 0.345 - k * 0.045]);
+          tinta(4, [s * 0.4, 0.1], [s * 0.2, 0.0], [s * 0.1, -0.05]);
+          tinta(3, [s * 0.12, 0.7], [s * 0.1, 0.64], [s * 0.16, 0.59]);
+          tinta(4, [s * 2.0, 0.5], [s * 2.35, 0.4], [s * 2.6, 0.44]);
+        }
+        tinta(4, [0, 0.36], [0, 0.04]); tinta(4, [Math.PI, 0.5], [Math.PI, 0.05]); tinta(4, [-Math.PI, 0.5], [-Math.PI, 0.05]);
+        // a escrita preta: a faixa do V (três linhas), as colunas do peito e da barriga, as costas
+        const preto = 'rgba(12,7,5,0.88)';
+        const fila = (a0, z0, a1, z1, s, n, passo) => { const [x0, y0] = P(a0, z0), [x1, y1] = P(a1, z1), l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l, ny = (x1 - x0) / l; for (let k = 0; k < n; k++) { const d = (k - (n - 1) / 2) * passo; escrita(g, x0 + nx * d, y0 + ny * d, x1 + nx * d, y1 + ny * d, s, preto, rnd); } };
+        for (const s of [-1, 1]) {
+          const e = s < 0 ? [-1.55, 0.6, -0.1, 0.475] : [0.1, 0.475, 1.55, 0.6];
+          fila(...e, 21, 3, 22);
+          fila(s * 2.0, 0.6, s * 3.0, 0.42, 21, 2, 24); // as costas repetem o V
+          fila(s * 2.86, 0.4, s * 2.86, 0.03, 18, 1, 20);
+        }
+        fila(-0.06, 0.41, -0.05, -0.02, 20, 3, 21);
+        fila(0.44, 0.42, 0.74, 0.06, 23, 2, 24);
+        fila(-0.56, 0.43, -0.72, 0.24, 21, 2, 22);
       }
-      // cada linha: um halo largo e o traço brilhante por cima
-      const line = (pts, w = 1) => {
-        for (const [lw, st] of glow ? [[14 * w, 'rgba(255,190,90,0.35)'], [6 * w, '#ffd27a']] : [[9 * w, 'rgba(255,214,150,0.35)'], [4 * w, '#fff1c8']]) {
-          g.strokeStyle = st; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
-          g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+      // os fios brancos, com um brilho só na beira
+      const fio = (...pts) => {
+        for (const [lw, st] of glow ? [[9, '#a5946c']] : [[13, 'rgba(255,238,200,0.22)'], [6.5, '#fbf4e2']]) {
+          g.strokeStyle = st; g.lineWidth = lw; g.beginPath(); pts.forEach(([a, z], i) => (i ? g.lineTo(...P(a, z)) : g.moveTo(...P(a, z)))); g.stroke();
         }
       };
-      const arrow = (x, y, dx, dy) => {
-        const l = Math.hypot(dx, dy); const ux = dx / l; const uy = dy / l;
-        line([[x - ux * 16 - uy * 9, y - uy * 16 + ux * 9], [x, y], [x - ux * 16 + uy * 9, y - uy * 16 - ux * 9]]);
+      const seta = (a, z, da, dz) => { // a ponta cheia, no fim do fio
+        const [x, y] = P(a, z), [x2, y2] = P(a + da, z + dz), l = Math.hypot(x2 - x, y2 - y), ux = (x2 - x) / l, uy = (y2 - y) / l;
+        g.fillStyle = glow ? '#a5946c' : '#fbf4e2';
+        g.beginPath(); g.moveTo(x + ux * 20, y + uy * 20); g.lineTo(x - uy * 12, y + ux * 12); g.lineTo(x + uy * 12, y - ux * 12); g.fill();
       };
-      for (const s2 of [-1, 1]) {
-        const X = (dx) => 256 + s2 * dx;
-        // pescoço → clavícula → ombro (duas paralelas), seta no ombro
-        line([[X(40), 0], [X(44), 42], [X(150), 56]]); arrow(X(150), 56, s2, 0.13);
-        line([[X(60), 0], [X(64), 30], [X(118), 38]]);
-        // do ombro ao esterno: o V no meio do peito
-        line([[X(124), 72], [256, 150]]);
-        // diagonais de baixo: das costelas ao umbigo (fecham o losango)
-        line([[X(130), 232], [256, 345]], 0.85);
-        // costas: o V entre as escápulas e a linha da coluna
-        const bx = s2 < 0 ? 0 : 512;
-        line([[bx - s2 * 110, 70], [bx, 190]]);
-      }
-      // faixa sob o peitoral, com setas, e a linha do esterno até a cintura
-      line([[118, 230], [394, 230]]); arrow(394, 230, 1, 0); arrow(118, 230, -1, 0);
-      line([[256, 150], [256, 480]]);
-      line([[0, 190], [0, 470]]); line([[512, 190], [512, 470]]);
-      g.restore();
-    };
-    const map = canvasTex(512, 512, (g) => paint(g, false), { wrap: true });
-    const emissiveMap = canvasTex(512, 512, (g) => paint(g, true), { wrap: true });
-    return { map, emissiveMap, emissive: 0xffd27a };
+      fio([-1.42, 0.645], [-0.16, 0.515]); seta(-0.16, 0.515, 0.1, -0.012);
+      fio([0.16, 0.515], [1.36, 0.64]); seta(1.36, 0.64, 0.1, 0.01);
+      fio([-1.62, 0.575], [0, 0.42], [0.5, 0.34]); seta(-1.2, 0.535, 0.1, -0.012);
+      fio([-0.3, 0.418], [0.12, 0.424], [1.62, 0.575]);
+      fio([-0.98, 0.76], [-1.12, 0.66], [-1.02, 0.608]); fio([-0.7, 0.76], [-0.78, 0.586]);
+      fio([0.62, 0.76], [0.66, 0.572]); fio([0.98, 0.76], [1.0, 0.606]);
+      fio([-0.42, 0.46], [-0.6, 0.35]); seta(-0.52, 0.4, -0.02, -0.02); fio([-1.5, 0.42], [-0.56, 0.4]);
+      fio([0.36, 0.455], [0.62, 0.25]); seta(0.62, 0.25, 0.012, -0.012);
+      fio([0.66, 0.345], [1.05, 0.315], [1.5, 0.325]);
+      fio([-0.2, 0.17], [-0.16, 0.07]);
+      for (const s of [-1, 1]) { fio([s * 1.62, 0.575], [s * Math.PI, 0.38]); fio([s * 1.75, 0.65], [s * 2.95, 0.485]); fio([s * 2.6, 0.36], [s * 2.74, 0.16]); }
+    }, { wrap: true });
+    return { map: paint(1024, false), emissiveMap: paint(512, true), emissive: 0xffe2a8 };
   },
-  // braços, mãos e pés do Kian: fileiras de escrita que brilha, cobrindo tudo (a referência "desconjurado pose")
+  // braços e mãos do Kian: pele preta de tão escrita, fileiras de tamanhos diferentes, os fios brancos com setas entre elas
   arms_kian: () => {
-    const paint = (g, glow) => {
-      g.fillStyle = glow ? '#000' : '#452d1f'; g.fillRect(0, 0, 256, 512);
-      for (let y = 6; y < 512; y += 24) glyphs(g, 0, y, 256, 17, glow ? 'rgba(255,214,130,0.95)' : 'rgba(255,244,214,0.95)', 16, 0.5);
-      // anéis dourados contínuos em volta do braço, de tempos em tempos (como nas artes)
-      g.strokeStyle = glow ? '#ffd27a' : '#fff1c8'; g.lineWidth = glow ? 4 : 3;
-      for (const y of [120, 300]) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
-    };
-    const map = canvasTex(256, 512, (g) => paint(g, false), { wrap: true });
-    const emissiveMap = canvasTex(256, 512, (g) => paint(g, true), { wrap: true });
-    return { map, emissiveMap, emissive: 0xffd27a };
+    const paint = (k, glow) => canvasTex(512 * k, 1024 * k, (g) => {
+      const rnd = seeded(204);
+      g.scale(k, k);
+      g.fillStyle = glow ? '#000' : '#1c120d'; g.fillRect(0, 0, 512, 1024);
+      const cor = glow ? '#6e6248' : '#f1e7d0';
+      let y = 14;
+      for (let i = 0; y < 1016; i++) {
+        const s = [22, 26, 19, 34, 24, 20, 17, 17][i % 8];
+        escrita(g, 0, y, 512, y, s, cor, rnd, 0.97);
+        y += s * 1.06;
+        if (i % 7 === 6) { // o fio branco, com a seta
+          y += 6;
+          g.strokeStyle = glow ? '#a5946c' : '#fbf4e2'; g.lineWidth = 6; g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+          g.fillStyle = g.strokeStyle;
+          for (const x of [150, 420]) { g.beginPath(); g.moveTo(x + 15, y); g.lineTo(x - 12, y - 12); g.lineTo(x - 12, y + 12); g.fill(); }
+          y += 22;
+        }
+      }
+    }, { wrap: true });
+    return { map: paint(1, false), emissiveMap: paint(0.5, true), emissive: 0xffe2a8 };
   },
+  // os pés: a pele com a escrita PRETA (no pé ela não brilha)
+  feet_kian: () => canvasTex(256, 256, (g) => {
+    const rnd = seeded(31);
+    g.fillStyle = '#5a3a28'; g.fillRect(0, 0, 256, 256);
+    for (let y = 8; y < 256; y += 19) escrita(g, 0, y, 256, y, 17, 'rgba(12,7,5,0.88)', rnd, 0.94);
+  }, { wrap: true }),
   skin_desconjurado: () => {
     const paint = (g, glowOnly) => {
       g.fillStyle = glowOnly ? '#000' : '#5e4234';
@@ -5085,31 +5236,82 @@ export const MATERIAL_TEXTURES = {
   tabard_marius: ordoTabard('#3a2422', '130,80,70', '#1a100e', 72, 0.55, 100),
   // REMUS: o Cativante — pele clara, o SORRISO CONSTANTE, os olhos verdes acesos e os cílios marcados
   face_remus: face((g) => {
-    stubble(g, 'rgba(60,36,20,0.18)', 700, { y0: 160, y1: 222, w: 70 });
-    auraEyes(g, '90,255,120');
-  }, {
-    skin: '#e6c2a4',
-    eye: { iris: '#3ae86a', irisLight: '#d8ffe0', tilt: 0.05, lashes: true },
-    brow: { angry: 0, thick: 3, color: '#4a2c18' },
-    mouth: { mouthW: 19, smile: 6, smirk: 2, lip: 'rgba(170,96,90,0.55)' },
-  }),
-  // CASCADIA: o aspecto CANSADO (as olheiras fundas, as linhas da testa) e os olhos azuis acesos
-  face_cascadia: face((g) => {
-    g.strokeStyle = 'rgba(120,70,60,0.35)'; g.lineWidth = 1.6;
-    for (let i = 0; i < 2; i++) { g.beginPath(); g.moveTo(CX - 34, EYE_Y - 36 - i * 7); g.quadraticCurveTo(CX, EYE_Y - 41 - i * 7, CX + 34, EYE_Y - 36 - i * 7); g.stroke(); }
-    for (const s of [-1, 1]) {
-      const gr = g.createRadialGradient(CX + s * 32, EYE_Y + 18, 2, CX + s * 32, EYE_Y + 18, 20);
-      gr.addColorStop(0, 'rgba(110,60,80,0.4)'); gr.addColorStop(1, 'rgba(110,60,80,0)');
-      g.fillStyle = gr; g.beginPath(); g.ellipse(CX + s * 32, EYE_Y + 18, 22, 10, 0, 0, Math.PI * 2); g.fill();
+    // o bigode fino de duas pontas e o sombreado do queixo; os olhos acesos sem pupila (miniaturas da wiki)
+    g.strokeStyle = 'rgba(34,24,18,0.85)'; g.lineWidth = 1.7; g.lineCap = 'round';
+    for (const s of [-1, 1]) for (let i = 0; i < 9; i++) {
+      const x = CX + s * (2 + i * 2.6);
+      g.beginPath(); g.moveTo(x, MOUTH_Y - 9 + i * 0.35); g.lineTo(x + s * 4.5, MOUTH_Y - 5.5 + i * 0.55); g.stroke();
     }
-    auraEyes(g, '80,180,255');
+    stubble(g, 'rgba(60,44,36,0.2)', 500, { y0: 184, y1: 214, w: 34 });
+    g.strokeStyle = 'rgba(96,58,48,0.5)'; g.lineWidth = 1.5;
+    for (const s of [-1, 1]) { g.beginPath(); g.moveTo(CX + s * 17, EYE_Y + 12); g.quadraticCurveTo(CX + s * 32, EYE_Y + 19, CX + s * 48, EYE_Y + 9); g.stroke(); }
+    auraEyes(g, '130,255,110');
   }, {
-    skin: '#e8cab4',
-    eye: { iris: '#4ab4ff', irisLight: '#d8f0ff', tilt: -0.06, lashes: true, lid: 5 },
-    brow: { angry: 0, thick: 3, color: '#a88a50' },
-    mouth: { mouthW: 14, smile: -2, lip: 'rgba(160,96,90,0.5)' },
+    skin: '#bd9480',
+    eye: { iris: '#eaffdf', irisLight: '#ffffff', sclera: '#f2ffe8', glow: 'rgba(120,255,90,0.55)', w: 16, h: 6.5, tilt: 0.04, lid: 3.6 },
+    brow: { angry: 1.4, thick: 4, color: '#1e1611', arch: 2 },
+    mouth: { mouthW: 13, smile: -1, lip: 'rgba(132,78,72,0.6)', lipLine: '#4e2822' },
   }),
-  tabard_cascadia: ordoTabard('#2c3644', '90,110,140', '#141a22', 73),
+  // o torso nu: o traço de nanquim dos músculos (mesma conta de ângulo e altura do Kian)
+  skin_torso_remus: () => canvasTex(1024, 1024, (g) => {
+    const P = (a, z) => [(0.5 + a / (Math.PI * 2)) * 1024, (0.78 - z) / 0.86 * 1024];
+    g.fillStyle = '#bd9480'; g.fillRect(0, 0, 1024, 1024);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    const curva = (pts) => { g.beginPath(); pts.forEach(([a, z], i) => (i ? g.lineTo(...P(a, z)) : g.moveTo(...P(a, z)))); g.stroke(); };
+    const tinta = (w, ...pts) => { g.strokeStyle = 'rgba(120,70,56,0.3)'; g.lineWidth = w * 4; curva(pts); g.strokeStyle = 'rgba(70,38,30,0.62)'; g.lineWidth = w; curva(pts); };
+    for (const s of [-1, 1]) {
+      tinta(4.5, [s * 0.08, 0.398], [s * 0.36, 0.385], [s * 0.72, 0.39], [s * 1.0, 0.43]);
+      for (const z of [0.303, 0.23, 0.156]) tinta(3, [s * 0.05, z], [s * 0.2, z - 0.008], [s * 0.4, z + 0.008]);
+      tinta(2.8, [s * 0.5, 0.34], [s * 0.46, 0.2], [s * 0.5, 0.08]);
+      for (let k = 0; k < 4; k++) tinta(2.6, [s * (0.85 + k * 0.05), 0.34 - k * 0.045], [s * (1.02 + k * 0.05), 0.355 - k * 0.045]);
+      tinta(3.4, [s * 0.42, 0.1], [s * 0.2, 0.0], [s * 0.1, -0.05]);
+      tinta(2.8, [s * 0.14, 0.7], [s * 0.1, 0.64], [s * 0.16, 0.592]);
+      tinta(3, [s * 0.2, 0.585], [s * 0.7, 0.598], [s * 1.2, 0.605]);
+      tinta(3.6, [s * 2.0, 0.5], [s * 2.35, 0.4], [s * 2.6, 0.44]);
+      g.fillStyle = 'rgba(120,66,58,0.8)'; g.beginPath(); g.ellipse(...P(s * 0.62, 0.435), 9, 7, 0, 0, Math.PI * 2); g.fill();
+    }
+    tinta(3.4, [0, 0.37], [0, 0.04]); tinta(3.6, [Math.PI, 0.5], [Math.PI, 0.05]); tinta(3.6, [-Math.PI, 0.5], [-Math.PI, 0.05]);
+    g.fillStyle = 'rgba(80,44,36,0.7)'; g.beginPath(); g.ellipse(...P(0, 0.13), 4, 8, 0, 0, Math.PI * 2); g.fill();
+  }),
+  tabard_remus: ordoTabard('#4a5438', '120,136,96', '#262c1c', 75, 1.1, 225),
+  // CASCADIA: o rosto CANSADO das miniaturas: olheira funda em três dobras, a ruga que desce do nariz, a boca seca e os olhos brancos acesos
+  face_cascadia: face((g) => {
+    const ruga = (w, a, ...p) => { g.strokeStyle = `rgba(74,42,42,${a})`; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(p[0], p[1]); g.quadraticCurveTo(p[2], p[3], p[4], p[5]); g.stroke(); };
+    for (const s of [-1, 1]) {
+      const x = CX + s * 32;
+      const gr = g.createRadialGradient(x, EYE_Y + 12, 2, x, EYE_Y + 12, 30);
+      gr.addColorStop(0, 'rgba(84,56,64,0.36)'); gr.addColorStop(1, 'rgba(84,56,64,0)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(x, EYE_Y + 10, 30, 20, 0, 0, Math.PI * 2); g.fill();
+      for (let i = 0; i < 3; i++) ruga(1.7 - i * 0.3, 0.6 - i * 0.12, CX + s * (15 - i), EYE_Y + 10 + i * 5, x, EYE_Y + 20 + i * 6, CX + s * (50 + i), EYE_Y + 9 + i * 6);
+      ruga(1.7, 0.5, CX + s * 13, NOSE_Y + 2, CX + s * 23, NOSE_Y + 12, CX + s * 24, MOUTH_Y + 8);
+      ruga(1.3, 0.4, CX + s * 50, EYE_Y - 2, CX + s * 58, EYE_Y - 6, CX + s * 63, EYE_Y - 4);
+      ruga(1.3, 0.4, CX + s * 50, EYE_Y + 3, CX + s * 58, EYE_Y + 5, CX + s * 63, EYE_Y + 9);
+    }
+    for (let i = 0; i < 2; i++) ruga(1.4, 0.35, CX - 28, EYE_Y - 40 - i * 8, CX, EYE_Y - 45 - i * 8, CX + 28, EYE_Y - 40 - i * 8);
+    for (let i = -3; i <= 3; i++) ruga(1, 0.4, CX + i * 4, MOUTH_Y - 6, CX + i * 4.2, MOUTH_Y - 2, CX + i * 4.4, MOUTH_Y + 1);
+    auraEyes(g, '110,150,255', 0.45);
+  }, {
+    skin: '#b58d7f',
+    eye: { iris: '#eef4ff', irisLight: '#ffffff', sclera: '#f4f8ff', glow: 'rgba(90,130,255,0.6)', w: 15, h: 6, tilt: -0.05, lid: 3.4 },
+    brow: { angry: 0.6, thick: 3.6, color: '#4a3226', arch: 2 },
+    mouth: { mouthW: 13, smile: -2, lip: 'rgba(120,72,68,0.6)', lipLine: '#43211e' },
+  }),
+  // o pano do peito à canela: o Símbolo a nanquim ocupa o peito inteiro; as dobras compridas e a barra acesa de azul
+  tabard_cascadia: () => canvasTex(512, 1024, (g, w, h) => {
+    const rnd = seeded(73);
+    const gr = g.createLinearGradient(0, 0, 0, h);
+    gr.addColorStop(0, '#4d5557'); gr.addColorStop(0.45, '#38434f'); gr.addColorStop(1, '#223c72');
+    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 90; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.1)' : 'rgba(130,150,165,0.08)'; g.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 5, 60 + rnd() * 200); }
+    const c = document.createElement('canvas'); c.width = c.height = 320;
+    const q = c.getContext('2d');
+    calamitasSymbol(q, 160, 160, 2.2);
+    q.globalCompositeOperation = 'source-in'; q.fillStyle = '#101418'; q.fillRect(0, 0, 320, 320);
+    g.drawImage(c, w / 2 - 235, 205 - 82, 470, 164);
+    g.lineCap = 'round';
+    for (const [x0, y0, x1, y1] of [[90, 350, 150, 530], [420, 345, 350, 550], [250, 560, 210, 960], [360, 600, 400, 980], [120, 620, 90, 900], [300, 470, 310, 700]]) { g.strokeStyle = 'rgba(8,12,20,0.6)'; g.lineWidth = 7; g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo((x0 + x1) / 2 + 20, (y0 + y1) / 2, x1, y1); g.stroke(); }
+    g.strokeStyle = 'rgba(8,12,18,0.7)'; g.lineWidth = 16; g.strokeRect(10, -30, w - 20, h + 20);
+  }),
   // CORNELIUS: meia-idade, o BIGODE castanho grosso (wiki), a testa franzida de pavio curto e os olhos azuis acesos
   face_cornelius: face((g) => {
     g.strokeStyle = 'rgba(120,70,56,0.45)'; g.lineWidth = 2;
@@ -5276,18 +5478,17 @@ export const MATERIAL_TEXTURES = {
 };
 
 function paintKianSigils(g, color) {
-  // referências "desconjurado" / "desconjurado sério": o sigilo anguloso no alto da testa (lado direito dele = x < 256)
-  // e o traço luminoso que desce do olho direito pela bochecha, com um gancho no fim
-  g.strokeStyle = color;
-  g.lineWidth = 3.4;
-  g.lineCap = 'round';
-  g.lineJoin = 'round';
-  const x = CX - 36, y = 80;
-  g.beginPath();
-  g.moveTo(x - 11, y - 7); g.lineTo(x + 4, y - 11); g.lineTo(x + 11, y + 1); g.lineTo(x, y + 10); g.lineTo(x - 12, y + 2); g.closePath();
-  g.moveTo(x + 4, y - 11); g.lineTo(x + 9, y - 18);
-  g.moveTo(x + 11, y + 1); g.lineTo(x + 18, y - 3);
-  g.moveTo(x - 4, y - 2); g.lineTo(x + 3, y + 3);
-  g.stroke();
-  g.beginPath(); g.moveTo(CX - 31, EYE_Y + 9); g.quadraticCurveTo(CX - 34, 145, CX - 36, 168); g.lineTo(CX - 45, 174); g.stroke();
+  // "Miniatura Kian marcado" (wiki), lado direito dele = x < 256: o losango de penas na testa, a ponta por cima do olho, o arco por
+  // baixo e o risco que desce até o canto da boca
+  g.strokeStyle = color; g.fillStyle = color; g.lineCap = 'round'; g.lineJoin = 'round';
+  const L = (w, ...p) => { g.lineWidth = w; g.beginPath(); p.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  const x = CX - 36, y = 74, e = CX - 32;
+  L(3, [x - 1, y - 18], [x - 17, y - 2], [x + 1, y + 20]); // a metade lisa do losango
+  L(2.4, [x + 2, y - 13], [x + 15, y - 6]); L(2.4, [x + 1, y - 4], [x + 18, y + 4]); L(2.4, [x, y + 5], [x + 13, y + 16]); // as penas
+  L(2, [x + 9, y - 16], [x + 5, y - 5]); L(2, [x + 15, y - 3], [x + 9, y + 7]); L(2, [x + 12, y + 7], [x + 4, y + 14]); L(2, [x - 5, y - 2], [x + 3, y + 1]);
+  g.beginPath(); g.moveTo(e - 3, EYE_Y - 27); g.lineTo(e + 2, EYE_Y - 16); g.lineTo(e + 11, EYE_Y - 10); g.lineTo(e - 11, EYE_Y - 10); g.lineTo(e - 5, EYE_Y - 16); g.fill();
+  g.lineWidth = 3.2; g.beginPath(); g.moveTo(e - 21, EYE_Y + 6); g.quadraticCurveTo(e, EYE_Y + 24, e + 21, EYE_Y + 11); g.stroke();
+  L(2.4, [e - 17, EYE_Y + 5], [e - 22, EYE_Y + 14]); L(2.4, [e + 18, EYE_Y + 8], [e + 20, EYE_Y + 18]);
+  g.beginPath(); g.moveTo(e - 7, EYE_Y + 10); g.lineTo(e + 7, EYE_Y + 10); g.lineTo(e, EYE_Y + 21); g.fill();
+  g.lineWidth = 3.2; g.beginPath(); g.moveTo(e, EYE_Y + 16); g.quadraticCurveTo(e - 2, 152, e + 9, 172); g.stroke();
 }

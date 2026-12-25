@@ -575,6 +575,21 @@ const SYNTHS = {
     a.tone(t + 0.055, 0.03, { vol: 0.16 * v, freq: 2300, freqEnd: 1500, type: 'square' });
     a.tone(t + 0.1, 0.03, { vol: 0.12 * v, freq: 1700, type: 'square' });
   },
+  shock: (a, t, v, o = {}) => { // choque elétrico (o Amuleto da Erin, o aparelho da Alexia): estalos curtos por cima de um zumbido
+    const p = o.pitch ?? 1;
+    a.tone(t, 0.26, { vol: 0.24 * v, freq: 118 * p, freqEnd: 96 * p, type: 'sawtooth' });
+    for (let i = 0; i < 5; i++) a.noise(t + i * 0.045, 0.028, { vol: (0.5 - i * 0.07) * v, freq: 5200 * p, freqEnd: 1800 * p });
+  },
+  pistolaSilenciada: (a, t, v) => { // as pistolas das Espiãs: o "tuf" curto e o ferrolho leve
+    a.noise(t, 0.055, { vol: 0.5 * v, freq: 3400, freqEnd: 700 });
+    a.tone(t, 0.045, { vol: 0.34 * v, freq: 260, freqEnd: 90, type: 'sine', attack: 0.001 });
+    a.tone(t + 0.035, 0.022, { vol: 0.13 * v, freq: 3100, freqEnd: 2200, type: 'square' });
+  },
+  uzi: (a, t, v) => { // a Uzi da Clarissa em Calamidade: seca e rápida (a rajada soma os tiros)
+    a.noise(t, 0.075, { vol: 0.62 * v, freq: 4600, freqEnd: 420 });
+    a.tone(t, 0.05, { vol: 0.4 * v, freq: 210, freqEnd: 55, type: 'square', attack: 0.001 });
+    a.tone(t + 0.028, 0.018, { vol: 0.1 * v, freq: 2600, type: 'square' });
+  },
   sniper: (a, t, v) => {
     a.noise(t, 0.6, { vol: 1.0 * v, freq: 5000, freqEnd: 120 });
     a.tone(t, 0.35, { vol: 0.8 * v, freq: 160, freqEnd: 30, type: 'square' });

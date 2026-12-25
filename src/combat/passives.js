@@ -11,6 +11,7 @@ import { downAttackTick } from './canonPowers.js';
 import { LIZ_PASSIVES } from './lizPowers.js';
 import { MIGUEL_PASSIVES } from './miguelPowers.js';
 import { CARENTE_PASSIVES } from './carentePowers.js';
+import { ESPIAS_PASSIVES } from './espiasPowers.js';
 
 /**
  * Regra do Injustiça (determinística, sem aleatoriedade):
@@ -104,6 +105,7 @@ export const PASSIVES = {
   // FRENTE dói menos — ele encara
   ...MIGUEL_PASSIVES, // o adversário distraído (miguelPowers.js)
   ...CARENTE_PASSIVES, // a Regeneração e a Carência (carentePowers.js)
+  ...ESPIAS_PASSIVES, // as três Espiãs e a Clarissa de Calamidade (espiasPowers.js)
   ...LIZ_PASSIVES, // Vestígios (Liz de Iniciação): lizPowers.js
   frontLine: {
     damageTakenMod({ attacker, victim, kind, passive }) {

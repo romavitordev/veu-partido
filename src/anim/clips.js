@@ -17,6 +17,7 @@ import { addCharClips } from './charClips.js';
 import { addSacrificeClips } from './sacrificeClips.js';
 import { addAbutreClips } from './abutreClips.js';
 import { addAaronClips } from './aaronClips.js';
+import { addEspiasClips } from './espiasClips.js';
 import { addSpearClips } from './spearClips.js';
 import { addWeaponClips } from './weaponClips.js';
 import { addIdleClips } from './idleClips.js';
@@ -734,6 +735,7 @@ addVictoryClips(CLIPS, k);
 addCharClips(CLIPS, k);
 addAbutreClips(CLIPS, k);
 addAaronClips(CLIPS, k); // o Aaron (Ordo Realitas, 2026-12-25)
+addEspiasClips(CLIPS, k); // as três Espiãs e a Clarissa em Calamidade (2026-12-25)
 addSacrificeClips(CLIPS, k); // o Caíto e o Damir de Hexatombe (os Sacrifícios, 2026-12-12)
 addSpearClips(CLIPS, k, GUARD);
 addWeaponClips(CLIPS, k, GUARD);

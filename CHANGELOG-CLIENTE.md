@@ -2,6 +2,18 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.24.0 — No Três
+
+- **CLARISSA LEÃO:** Lutadora nova da Ordem, a Espiã. Desce do teto com o par de pistolas silenciadas, rola atirando e chama as amigas pelo aparelho: a Alexia derruba, a Samantha corta pelas costas.
+- **ALEXIA GRIFO:** Estuda a planta antes de entrar. Gruda uma escuta que carrega a energia dela a cada habilidade sua, marca três pontos do chão que estouram em ordem e deixa um holograma no lugar.
+- **SAMANTHA HALE:** Tem um plano para tudo. A faca vai e volta no cabo, a chave de perna derruba, a camuflagem some com ela e cumprir os três passos do plano devolve energia.
+- **CLARISSA DE CALAMIDADE:** No cartão da Clarissa, troque com RB/LB. Outro kit: par de Uzis, tiro nas pernas que tira a sua corrida, a faca da Sam, duas granadas e o casaco do Tristan.
+- **EQUIPE ESPIÃ:** Especial em equipe das três, com qualquer uma das duas Clarissas: a luz apaga, as linhas do uniforme acendem em vermelho, amarelo e verde e o mesmo golpe pega no mesmo instante.
+- **NOVE PERSONAGENS REFEITOS DO ZERO:** Balu, Aghata, Kaiser, Kian, Tristan, Beatrice, Remus, Cascadia e a Magistrada, esculpidos de novo pelas artes oficiais e com retratos novos.
+- **FERNANDO E LUCIANO:** O braço foi corrigido: a manga estufava no cotovelo e o punho cobria meio antebraço.
+- **CELESTINE:** A Máscara do Desespero dela ganhou a mesma escultura e o mesmo desenho da nova Magistrada.
+- **NOMES COM ACENTO:** Na escolha de personagem, o título grande cortava o til e os acentos.
+
 ## v7.23.0 — Ninguém Viu de Onde
 
 - **AARON:** Lutador novo da Ordem: o atirador de elite que ensinou o Arthur Cervero e nunca diz uma palavra. O rifle silenciado mira pelas lentes da máscara e, com a mira cheia, quebra a defesa. Ele sobe no gancho para atirar de cima, estica um cabo que derruba quem passa e some numa fumaça onde só ele enxerga.
