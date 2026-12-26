@@ -7,7 +7,9 @@ import { HUD } from './ui/HUD.js';
 import { HomeScreen, BattleConfigScreen, VictoryScreen, MODES, SelectScreen, MenuScreen, StageSelectScreen, LoadingScreen, CommandsScreen, ChangelogScreen, LanScreen, TowerScreen, TowerSelectScreen, TournamentSetupScreen, TournamentScreen, NET_UI } from './ui/Screens.js';
 import { createTournament, nextMatch, setWinner, isCpuMatch, simulateMatch } from './game/tournament.js';
 import { buildTower, pickBoss, towerFloorCount, isTowerUnlocked, bestDifficulty, saveTowerClear, TOWERS, TOWER_DIFFICULTIES, VILLAINS } from './game/tower.js';
+import { TITLES, needOf, loadRoster, isFree, wouldFree, leftFor, freeByWin, rewardClear } from './game/towerRoster.js';
 import { TowerStage } from './ui/towerStage.js';
+import { soltarMouse, aoPerderMouse } from './input/mouse.js';
 import { getForm } from './characters/forms/index.js';
 import { NetSession, Lobby, packInput, unpackInput, seededRandom } from './net/NetSession.js';
 import { setLabelNetplay } from './ui/labels.js';
@@ -144,6 +146,8 @@ const game = {
   arenaId: null,
   lastSelect: null,
 };
+// Outro Lado e Explorar com o mouse preso: o Esc que o navegador gasta soltando o ponteiro também pausa (ou sai). Alt+Tab não: perdeu o foco
+aoPerderMouse(() => { if (((game.state === 'fight' && game.match && game.match.isDungeon) || game.explorer) && document.hasFocus()) input.tapped.add('Escape'); });
 window.__game = game; // depuração / testes
 window.__startMatch = (...a) => startMatch(...a); // depuração / testes: começa a luta com game.pick e game.mode já montados
 game.input = input;
@@ -225,7 +229,7 @@ function toOptions(index = 0) {
 function toSelect() {
   endMatch();
   setOverlay(null, null);
-  const locked = game.mode.kind === 'pve' && game.pve ? game.pve.lockedChars() : null;
+  const locked = game.mode.kind === 'pve' && game.pve ? game.pve.lockedChars() : game.mode.kind === 'tower' ? towerLocked() : null;
   setScreen('select', new SelectScreen(screens, { portraits, audio, prev: game.lastSelect, mode: game.mode.kind === 'pve' && game.mode.coop ? 'pvecoop' : game.mode.kind, team: !!game.mode.team, locked, hide: game.mode.kind === 'pve' ? pveBanned : null }));
 }
 
@@ -304,6 +308,8 @@ async function startMatch() {
     arenaId: game.arenaId || DEFAULT_ARENA,
     onEnd: ({ winner, def, loser, team }) => {
       if (game.mode.kind === 'tournament' && game.tourMatch) game.tourMatch.winner = winner; // lado que venceu (0/1)
+      // TORRE: vencer libera o adversário na hora, mesmo que a torre se perca depois
+      const freed = game.mode.kind === 'tower' && winner === 0 && towerFree();
       // torneio com as Lutas da CPU = RODAR: sem tela de vitória — volta para a chave mostrando quem venceu
       if (game.tourRun) {
         match.world.after(0.3, () => { if (game.match === match && game.tourRun) finishTourRun(winner); });
@@ -324,10 +330,12 @@ async function startMatch() {
           winner: def, loser, slot: game.mode.kind === 'tournament' ? game.tourMatch.names[winner] : MODES[game.mode.kind].slots[winner], team: team ? lineup : null,
           line,
           speaker: alt ? { name: alt.name, color: alt.color || def.color } : null,
+          notice: freed ? `🔓 ${t('tower.new_char', { name: freed })}` : null,
           audio,
           options: game.mode.kind === 'tournament' ? [{ id: 'tour_next', label: t('tour.continue') }] : game.mode.kind === 'tower'
             ? (winner === 0
-              ? [{ id: 'tower_next', label: t('tower.next') }, { id: 'tower_quit', label: t('tower.quit') }]
+              // caiu o vilão do topo: só CONTINUAR. Desistir aqui jogava fora a torre zerada, as moedas e o título
+              ? game.towerRun.floor + 1 >= game.towerRun.floors.length ? [{ id: 'tower_next', label: t('tour.continue') }] : [{ id: 'tower_next', label: t('tower.next') }, { id: 'tower_quit', label: t('tower.quit') }]
               : [{ id: 'rematch', label: t('tower.retry') }, { id: 'tower_quit', label: t('tower.quit') }])
             : [
               { id: 'rematch', label: t('ui.rematch') },
@@ -454,6 +462,21 @@ function towerArenas() {
   return ARENA_ORDER.filter((id) => ARENAS[id].available);
 }
 
+// quem ainda está bloqueado na Torre → o que fazer para liberar
+function towerLocked() {
+  const data = loadRoster(ROSTER);
+  return new Map(ROSTER.filter((c) => !isFree(data, c.id)).map((c) => [c.id, t('tower.char_locked', { v: cpuLabel(needOf(c)) })]));
+}
+
+// venceu a luta do andar da vez: o nome de quem foi liberado, ou null
+function towerFree() {
+  const run = game.towerRun;
+  const { def } = run.floors[run.floor];
+  if (!freeByWin(loadRoster(ROSTER), ROSTER, def, run.difficulty)) return null;
+  run.freed.push(def.name);
+  return def.name;
+}
+
 function closeTowerStage() {
   if (game.towerStage) { game.towerStage.dispose(); game.towerStage = null; }
 }
@@ -474,7 +497,12 @@ function toTowerMenu(index = 0) {
       best: best ? cpuLabel(best) : null,
     };
   });
-  setScreen('towers', new TowerSelectScreen(screens, { towers, index }));
+  const data = loadRoster(ROSTER);
+  setScreen('towers', new TowerSelectScreen(screens, {
+    towers, index,
+    roster: { free: ROSTER.filter((c) => isFree(data, c.id)).length, total: ROSTER.length },
+    titles: TITLES.map((id) => ({ name: t(`tower.title.${id}`), won: Number.isInteger(data.titles[id]) })),
+  }));
 }
 
 // entrou numa torre: sorteia os andares e o vilão desta subida e mostra a câmera subindo
@@ -486,7 +514,7 @@ function openTower(index) {
   game.towerRun = buildTower({ tower, player: null, roster: ROSTER, getForm, arenas: towerArenas(), difficulty: 'normal', seed, boss });
   closeTowerStage();
   game.towerStage = new TowerStage({ color: tower.color, floors: game.towerRun.floors.length - 1 });
-  game.towerStage.setFloors(game.towerRun.floors, portraits);
+  game.towerStage.setFloors(game.towerRun.floors, portraits, !tower.gauntlet);
   game.towerStage.setProgress(-1);
   game.towerStage.intro();
   toTowerView('intro');
@@ -506,14 +534,17 @@ function toTowerView(mode, extra = {}) {
     mode, run, stage, portraits, cpuLabel,
     difficulties: TOWER_DIFFICULTIES,
     best: bestDifficulty(tower.id),
+    left: (d) => leftFor(loadRoster(ROSTER), ROSTER, d),
     ...extra,
   }));
 }
 
-// escolheu a dificuldade: monta os andares de novo com ela (mesma semente → mesmos adversários e mesmo vilão)
+// escolheu a dificuldade: monta os andares com ela (o mesmo vilão; os adversários são os que ela pode liberar)
 function startTowerRun(difficulty) {
   const old = game.towerRun;
-  game.towerRun = buildTower({ tower: old.tower, player: old.player, roster: ROSTER, getForm, arenas: towerArenas(), difficulty, seed: old.seed, boss: old.boss });
+  const data = loadRoster(ROSTER);
+  game.towerRun = buildTower({ tower: old.tower, player: old.player, roster: ROSTER, getForm, arenas: towerArenas(), difficulty, seed: old.seed, boss: old.boss, frees: (def) => wouldFree(data, ROSTER, def, difficulty) });
+  game.towerRun.freed = [];
   game.towerStage.setFloors(game.towerRun.floors, portraits);
   toTowerView('map');
 }
@@ -527,7 +558,8 @@ function towerWin() {
   const nextWasOpen = i + 1 >= TOWERS.length || isTowerUnlocked(i + 1);
   const newBest = saveTowerClear(run.tower.id, run.difficulty);
   const unlockedNext = !nextWasOpen && isTowerUnlocked(i + 1) ? TOWERS[i + 1].numeral : null;
-  toTowerView('done', { newBest, unlockedNext });
+  const { coins, title } = rewardClear(loadRoster(ROSTER), run);
+  toTowerView('done', { newBest, unlockedNext, prize: { coins, title: title && t(`tower.title.${title}`), freed: run.freed } });
 }
 
 function startTowerFloor() {
@@ -694,7 +726,7 @@ function openPause(by = game.pausedBy) {
   const tut = game.tutorial;
   const tr = !tut && game.match && game.match.training ? game.match.trainingOpts : null;
   const dungeon = game.match && game.match.isDungeon;
-  if (document.pointerLockElement) document.exitPointerLock(); // câmera livre: solta o mouse para o menu
+  soltarMouse(); // câmera livre: solta o mouse para o menu
   setOverlay('pause', new MenuScreen(screens, {
     audio,
     title: tut ? t('menu.tutorial') : tr ? t('menu.training') : t('pause.title'),
@@ -1330,7 +1362,7 @@ function tick(dt) {
         suspendPauseController(runMenuBy);
         audio.stopAllLoops();
         audio.play('select');
-        if (document.pointerLockElement) document.exitPointerLock();
+        soltarMouse();
         setOverlay('pause', new PveRunMenu(screens, { audio, dungeon: game.match, owner: runMenuBy }));
         break;
       }

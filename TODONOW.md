@@ -5,7 +5,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Como usar:** terminou uma tarefa? Apague a linha daqui e marque `[x]` com a versão no `TODO.md`. Pedido novo entra nos dois.
 
-- **Lançada:** v7.26.0 (Badala o Sino), 2026-12-26.
+- **Lançada:** v7.27.0 (Quem Cai, Sobe), 2026-12-26.
 - **PROPOSTA** = ideia nossa, o dono pode mudar.
 - **[dono]** = depende de uma decisão, de um aparelho ou de uma conta do dono.
 
@@ -20,22 +20,15 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 ## 2. Personagens
 
-**Começado**
-- [ ] **Cenas dos especiais em equipe** (Transtornados, Kelvin e Varredura): o código está guardado no computador (`git stash`, "Cenas dos especiais em equipe"). Falta terminar,
-      traduzir as falas, ver as cenas e passar pelo Juiz.
-
 **Novos**
 - [ ] **Equipe dos Couraças** (Hexatombe, donos do Ferro Velho): pedida em 2026-12-26. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`; ordem e kits propostos no
-      `TODO.md`. Próximo passo: modelos de Escarlata, Ana e Argano. **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
+      `TODO.md`. Próximo passo: modelos de Escarlata, Ana e Argano, com o Blender aberto e conectado (nada modelado ainda). **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
 - [ ] **Samuel Norte**, para fechar a fileira do Jaser e da Mia. O dono disse "agora não". Aparência, kit e ligações já planejados no `TODO.md`.
 - [ ] **Aracnasita jogável**, equipe Outro Lado, ao lado do Carente.
 - [ ] **Nova ordem das equipes na seleção**: só quando todos acima estiverem prontos, senão ficam buracos.
 - [ ] **Skin do Kaiser de Desconjuração**, sem a cicatriz.
 - [ ] Mais para a frente: protagonistas de O Segredo na Ilha, os outros membros da Vigília, versões por temporada, Daniel Hartmann
       (ideia nossa).
-
-**Especiais em equipe com cena própria** (hoje usam a cena padrão)
-- [ ] Transtornados · [ ] Equipe Kelvin · [ ] Equipe de Varredura
 
 **Especial próprio**: 35 personagens ainda usam o padrão (contado no código em 2026-12-25)
 - [ ] Ordem: Balu, Rubens, Beatrice, Fernando, Tristan, Ivete, Veríssimo, Cristopher, Calisto (Enigma do Medo)
@@ -49,6 +42,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 **Kits**
 - [ ] Lista dos kits antigos que ficaram para trás, para o dono escolher por onde começar. **[dono]**
 - [ ] Bateria de balanço do Calisto, as duas versões.
+- [ ] Torre: gravação com o armazenamento cheio: hoje o jogo anuncia o liberado, mas não grava (achado do Juiz).
 - [ ] Kaiser: a C.R.I.S (Joui, Beatrice e Gal já estão resolvidos no código).
 
 **Falas e vozes**
@@ -77,7 +71,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Ferramentas de modelagem** (as três últimas vieram de outro projeto)
 - [ ] A mão padrão tem uma face presa entre os dedos em todos os personagens.
-- [ ] Conferir sozinho, no `build.mjs`, se algum pedaço da malha ficou do avesso.
 - [ ] Osso auxiliar de ombro e pesos espalhados para corpos largos: Ferreiro, Mosto, Rancor.
 - [ ] Mão que fecha até tocar a arma. Começar pelas de cena de perto: revólver, sinalizador, espadas.
 
@@ -90,8 +83,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Ato 1 de Santo Berço: a cena do Ferreiro na Ferraria e os favores.
 - [ ] Requisitos secretos de fase: quais fases e quais requisitos. **[dono]**
 - [ ] Painel do baú: passa sozinho de item em item ou o jogador escolhe? **[dono]**
-- [ ] Teclas ainda fixas: 1 a 5, Z, G, C, F, Q, R e os cliques do mouse.
-- [ ] Conferir se é preciso apertar Esc duas vezes para pausar jogando com o mouse.
 - [ ] Samhain: inimigos fantasiados, em que acertar um aldeão de verdade custa caro.
 - [ ] Mais para a frente: uma fase só do Carente, dupla online com até 4 jogadores, fusões do kit do personagem, outros mapas de ondas.
 

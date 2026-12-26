@@ -1,7 +1,7 @@
 // O GOLPE NO TEMPO CERTO: um anel fecha em volta do alvo e o botão (o golpe físico) vale quando ele encosta. Subir na cabeça da
 // Aracnasita e o tiro do sinalizador (pve/florestaChefe.js; dono, 2026-12-25: "clicar no tempo certo … esperar ela dar a abertura e
 // atirar"). As regras são sem tela (tests/floresta.test.js) e no passo da simulação: iguais no online. PROPOSTA: os números.
-import { actionLabel, deviceOf } from '../ui/labels.js';
+import { hitMark, deviceOf } from '../ui/labels.js';
 import { tHud } from '../i18n/index.js';
 
 export class RitmoRules {
@@ -34,7 +34,7 @@ export class Ritmo {
     (document.getElementById('pvehud') || document.body).appendChild(el);
     this.anel = el.querySelector('.rt-anel');
     const dev = deviceOf(p.input?.source);
-    el.querySelector('b').innerHTML = i === 0 && dev === 'keyboard' && document.pointerLockElement ? '<svg class="mouse" viewBox="0 0 40 56"><rect x="3" y="3" width="34" height="50" rx="17"/><path d="M20 3A17 17 0 0 0 3 20v5h17z"/></svg>' : actionLabel(i, 'physical', dev);
+    el.querySelector('b').innerHTML = hitMark(i, dev);
     this.pips();
   }
   pips() { if (this.el && this.R.need > 1) this.el.querySelector('span').innerHTML = Array.from({ length: this.R.need }, (_, k) => `<i class="${k < this.R.hits ? 'on' : ''}"></i>`).join(''); }

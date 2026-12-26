@@ -253,7 +253,8 @@ export class HUD {
           el.classList.toggle('active', !!a.active);
           el.querySelector('.acd').textContent = a.cooldown > 0 ? Math.ceil(a.cooldown) : '';
           el.style.setProperty('--p', `${(a.cooldown / 18) * 100}%`);
-          el.querySelector('.ak').textContent = actionLabel(i, k ? 'assist2' : 'assist1', f.input.source);
+          const ol = f.simpleKeys && f.input.source === 'keyboard' ? 'ol.' : ''; // Outro Lado: as teclas próprias de lá
+          el.querySelector('.ak').textContent = actionLabel(i, ol + (k ? 'assist2' : 'assist1'), f.input.source);
           // troca de personagem (analógico direito): mostra a tecla e se está liberada
           const sk = el.querySelector('.sk');
           sk.textContent = f.noSwitch ? '' : `⇄ ${actionLabel(i, k ? 'switch2' : 'switch1', f.input.source)}`; // Outro Lado: só assistência
@@ -288,13 +289,13 @@ export class HUD {
       }
       const simple = !!f.simpleKeys && source === 'keyboard'; // Outro Lado com teclado + mouse: uma tecla por habilidade
       // a tecla da sanidade na própria barra (pedido do dono, 2026-11-06: uma tecla no teclado para carregar)
-      const holdC = simple ? tHud('segure C') : '';
+      const holdC = simple ? t('hud.hold', { key: actionLabel(i, 'ol.carga') }) : '';
       if (e.en && e.en.parentNode.dataset.key !== holdC) e.en.parentNode.dataset.key = holdC;
       const srcKey = simple ? 'simple' : source;
       let qi = 0;
       e.abil.forEach((a, k) => {
         const el = e.abEls[k];
-        const quick = simple ? (a.key === 'ranged' ? tHud('Clique dir.') : a.key === 'special' ? 'Z' : a.key === 'dodge' ? 'Shift' : String(++qi)) : null;
+        const quick = simple ? actionLabel(i, a.key === 'ranged' ? 'ol.ranged' : a.key === 'special' ? 'ol.quickSp' : a.key === 'dodge' ? 'dodge' : `ol.quick${++qi}`) : null;
         if (e.lastSource !== srcKey) el.querySelector('.k').textContent = a.none ? '' : quick || this.keyText(i, a.action, source);
         if (a.none) return;
         if (a.key === 'special' && f.specialUsedUp()) {

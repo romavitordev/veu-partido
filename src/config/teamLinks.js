@@ -210,7 +210,7 @@ export const TEAM_LINKS = {
     choreo: 'brasa', // combat/teamSpecials.js CHOREO.brasa (o fogo, a Supernova dentro dele, o Luciano no ar, o lança-chamas)
   },
   // EQUIPE KELVIN (O Segredo na Floresta, cânone: os três alunos do Arnaldo, juntos desde 2010): o Miguel, a Mariana e o Kenan.
-  // Sem coreografia própria ainda: cada um entra com o golpe dele. O Ferreiro NÃO conta como o Miguel
+  // A cena é PROPOSTA (combat/equipeKelvin.js). O Ferreiro NÃO conta como o Miguel
   equipe_kelvin: {
     id: 'equipe_kelvin',
     kind: 'trio',
@@ -219,9 +219,22 @@ export const TEAM_LINKS = {
     members: ['miguel', 'mariana', 'kenan_thomas'],
     order: ['miguel', 'mariana', 'kenan_thomas'],
     priority: 1,
+    choreo: 'equipe_kelvin',
     color: 0xd8b06a,
   },
-  // TRANSTORNADOS (Hexatombe): vale com 3 do grupo. Sem coreografia própria ainda: cada um entra com o golpe dele
+  // EQUIPE DE VARREDURA (A Ordem Paranormal e Iniciação; wiki "Elizabeth Webber"): a Liz e o Thiago no caso da Escola Nostradamus. O
+  // Daniel e o Alex, os outros dois da equipe, não estão no elenco: quando entrarem, isto vira grupo. Só valem as versões de Iniciação;
+  // com 3 da Equipe E ganha a Equipe E. A cena é PROPOSTA
+  equipe_varredura: {
+    id: 'equipe_varredura',
+    kind: 'duo',
+    name: 'EQUIPE DE VARREDURA',
+    banner: 'Equipe de Varredura!',
+    members: ['liz_iniciacao', 'thiago_iniciacao'],
+    color: 0xf2c21a,
+    choreo: 'equipe_varredura', // combat/equipeVarredura.js: a reconstituição antes do crime
+  },
+  // TRANSTORNADOS (Hexatombe): vale com 3 do grupo e aparecem os seis. A cena é PROPOSTA
   transtornados: {
     id: 'transtornados',
     kind: 'group',
@@ -231,6 +244,7 @@ export const TEAM_LINKS = {
     min: 3,
     order: ['giovanni', 'mosto', 'tarrafa', 'cleo', 'cristino', 'nando'],
     color: 0xd6a344,
+    choreo: 'transtornados', // combat/equipeTranstornados.js: a cerca de arame, ninguém sai, os lampiões
   },
   // MOSTO + TARRAFA (cânone: os melhores amigos). PROPOSTA: o nome
   mosto_tarrafa: {

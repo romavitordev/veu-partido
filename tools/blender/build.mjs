@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { otimizar } from '../optimize-glb.mjs';
+import { avesso, texto } from '../avesso.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -36,6 +37,8 @@ for (const j of jobs) {
   // comprime com meshopt (tools/optimize-glb.mjs) — o jogo descompacta no GLTFLoader
   if (ok) await otimizar(j.out);
   console.log(ok ? `ok (${((Date.now() - t0) / 1000).toFixed(1)}s)` : 'FALHOU');
+  // vira sozinho: um pedaço virado para dentro some ou fica preto no jogo (os cenários têm paredes assim de propósito)
+  if (ok && !j.file.startsWith('arena_')) { const r = await avesso(j.out, { desvirar: true }); if (r.length) console.log(`   ⚠ ${r.length} pedaço(s) do avesso, já virados\n${texto(r)}`); }
   if (!ok) {
     const lines = log.split('\n');
     const at = lines.findIndex((l) => l.includes('Traceback'));

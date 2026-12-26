@@ -1,4 +1,4 @@
-import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PLAYER_DEVICES, QUICK_KEYS, quickKey } from '../config/controls.js';
+import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PLAYER_DEVICES, QUICK_KEYS } from '../config/controls.js';
 
 const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock', 'quick6', 'quick7', 'quick8', 'quick9'];
 const DIRS = ['up', 'down', 'left', 'right'];
@@ -74,7 +74,8 @@ export class InputManager {
       this.tapped.add(`Mouse${e.button}`);
       e.preventDefault();
     });
-    window.addEventListener('mouseup', (e) => this.mouseHeld.delete(e.button));
+    // os botões do lado (3 e 4) voltariam a página do navegador ao soltar
+    window.addEventListener('mouseup', (e) => { if (this.mouseHeld.delete(e.button) && e.button > 2) e.preventDefault(); });
     window.addEventListener('contextmenu', (e) => { if (this.freeLook && locked()) e.preventDefault(); });
   }
 
@@ -175,8 +176,8 @@ export class InputManager {
           }
           L.mx = this.mouseDX;
           L.my = this.mouseDY;
-          // TRAVA NO INIMIGO (Outro Lado, pedido do dono 2026-11-06): F, botão do meio do mouse ou R3 liga/desliga
-          L.lockBtn = !!held.lock || this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed);
+          // TRAVA NO INIMIGO (Outro Lado, pedido do dono 2026-11-06): F, botão do meio do mouse (trocáveis) ou R3 liga/desliga
+          L.lockBtn = !!held.lock || !!(pad && pad.buttons[11] && pad.buttons[11].pressed);
         } else L.lockBtn = false;
         this.mouseDX = 0;
         this.mouseDY = 0;
@@ -225,21 +226,22 @@ export class InputManager {
     const kbHeld = (codes) => codes && codes.some((c) => this.keys.has(c) || taps.has(c));
     // INTERAGIR só vale no Outro Lado (lido logo abaixo); fora dele a tecla não vira comando
     for (const a of ACTIONS) held[a] = a !== 'interact' && kbHeld(layout[a]);
-    // mouse travado (câmera livre): esquerdo = físico, direito = à distância
-    if (i === 0 && this.freeLook && document.pointerLockElement) {
-      if (this.mouseHeld.has(0) || taps.has('Mouse0')) held.physical = true;
-      if (this.mouseHeld.has(2) || taps.has('Mouse2')) held.ranged = true;
-    }
-    // TECLADO + MOUSE SIMPLES (Outro Lado, pedido do dono 2026-11-06): cada habilidade numa tecla só — 1 a 9 as
-    // habilidades, Z o especial, G o agarrão, C também carrega a sanidade; as assistências ficam só no Q e no R
+    // TECLADO + MOUSE SIMPLES (Outro Lado, pedido do dono 2026-11-06): cada habilidade numa tecla só — por padrão 1 a 9 as
+    // habilidades, Z o especial, G o agarrão, C também carrega a sanidade; as assistências ficam só no Q e no R; o clique
+    // esquerdo é o golpe e o direito o tiro. Todas trocáveis nas Opções (as 'ol.*' de config/controls.js)
     if (i === 0 && this.freeLook) {
-      for (let k = 1; k <= QUICK_KEYS; k++) held['quick' + k] = kbHeld([quickKey(k)]);
-      held.quickSp = kbHeld(['KeyZ']);
-      held.grab = kbHeld(['KeyG']);
+      const mouse = !!document.pointerLockElement; // os cliques só valem com o ponteiro travado
+      const ol = (a) => layout['ol.' + a].some((c) => (c.startsWith('Mouse') ? mouse && (this.mouseHeld.has(+c.slice(5)) || taps.has(c)) : kbHeld([c])));
+      held.physical = held.physical || ol('physical');
+      held.ranged = held.ranged || ol('ranged');
+      for (let k = 1; k <= QUICK_KEYS; k++) held['quick' + k] = ol('quick' + k);
+      held.quickSp = ol('quickSp');
+      held.grab = ol('grab');
       held.interact = kbHeld(layout.interact || ['KeyE']); // INTERAGIR (portas, gavetas, baús): a Dungeon decide se vira defesa
-      held.carga = held.carga || kbHeld(['KeyC']);
-      held.assist1 = kbHeld(['KeyQ']);
-      held.assist2 = kbHeld(['KeyR']);
+      held.carga = held.carga || ol('carga');
+      held.assist1 = ol('assist1');
+      held.assist2 = ol('assist2');
+      held.lock = ol('lock');
       held.switch1 = false;
       held.switch2 = false;
     }
@@ -302,7 +304,7 @@ export class InputManager {
       const pad = pads[PLAYER_DEVICES[0].gamepadSlot];
       const rx = pad ? pad.axes[2] || 0 : 0;
       const ry = pad ? pad.axes[3] || 0 : 0;
-      d.look = { x: cameraStickAxis(rx), y: cameraStickAxis(ry), mx: this.mouseDX, my: this.mouseDY, lockBtn: !!d.held.lock || this.keys.has('KeyF') || this.mouseHeld.has(1) || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
+      d.look = { x: cameraStickAxis(rx), y: cameraStickAxis(ry), mx: this.mouseDX, my: this.mouseDY, lockBtn: !!d.held.lock || !!(pad && pad.buttons[11] && pad.buttons[11].pressed) };
     }
     this.mouseDX = 0;
     this.mouseDY = 0;

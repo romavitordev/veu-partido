@@ -34,6 +34,7 @@ export function evidenceTent(n) {
     h.add(p);
     g.add(h);
   }
+  g.userData.placa = true; // o especial em equipe da Varredura esconde as da passiva e põe as dele
   g.userData.dispose = () => { geo.dispose(); mat.dispose(); };
   return g;
 }

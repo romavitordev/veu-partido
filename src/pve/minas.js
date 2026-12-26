@@ -30,6 +30,7 @@ import { tPhrase } from '../i18n/index.js';
 import { SimboloAct } from './simbolo.js';
 import { SuccFight, MineradorFight, MINER } from './minasFights.js';
 import { descentScene, cardScene, succArrival, doorScene } from './minasCenas.js';
+import { actionLabel, deviceOf } from '../ui/labels.js';
 
 // as falas e avisos daqui são escritos em pt-BR; os 13 idiomas ficam nas chaves minas.* (achadas pelo texto)
 const tm = (text) => { const a = tPhrase('minas.', text); return a === text ? tPhrase('sb3.', text) : a; }; // (as frases da v7.6 estão no grupo sb3.*)
@@ -1634,6 +1635,7 @@ export class MinasAct {
     for (const V of d.views || []) V.prompt?.hide();
     const P = new DoorPuzzle({
       hints: true, // o Porteiro está do lado e ajuda (D20)
+      golpe: actionLabel(0, 'physical', deviceOf(d.players[0]?.input?.source)), // o botão que pula, no aparelho de quem joga
       noClick: !!this.d.net, // coop em rede: o mesmo painel nas duas telas, só pelos controles sincronizados
       coop: d.players.filter((q) => q.state !== 'ko').length > 1, // a ordem repartida entre os dois (cada um aperta os seus)
       onShock: () => { for (const q of d.players) q.addEnergy(-q.maxEnergy * DOOR_PUZZLE.shock); },

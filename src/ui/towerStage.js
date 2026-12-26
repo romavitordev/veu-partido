@@ -191,7 +191,8 @@ export class TowerStage {
   }
 
   // placas dos andares: retrato do adversário de cada andar (floors = torre montada; portraits = imagens)
-  setFloors(floors, portraits = {}) {
+  // sealed: antes de escolher a dificuldade os adversários ainda não existem (ela decide quem falta liberar): placa com "?"
+  setFloors(floors, portraits = {}, sealed = false) {
     for (const mk of this.markers) { this.tower.remove(mk.sprite); mk.tex.dispose(); mk.sprite.material.dispose(); }
     this.markers = floors.map((f, i) => {
       const canvas = document.createElement('canvas');
@@ -207,8 +208,9 @@ export class TowerStage {
       sprite.scale.set(boss ? 2.2 : 1.25, boss ? 2.75 : 1.56, 1);
       sprite.renderOrder = 5;
       this.tower.add(sprite);
-      const mk = { sprite, tex, canvas, def: f.def, boss, img: null, state: 'next' };
-      const src = portraits[f.def.id];
+      const hidden = sealed && !boss;
+      const mk = { sprite, tex, canvas, def: hidden ? {} : f.def, boss, img: null, state: 'next', hidden };
+      const src = !hidden && portraits[f.def.id];
       if (src) {
         const img = new Image();
         img.onload = () => { mk.img = img; this.drawMarker(mk); };
@@ -231,6 +233,12 @@ export class TowerStage {
       c.globalAlpha = mk.state === 'won' ? 0.45 : 1;
       c.drawImage(mk.img, 10, 10, W - 20, H - 20);
       c.globalAlpha = 1;
+    }
+    if (mk.hidden) {
+      c.fillStyle = 'rgba(191,179,214,.55)';
+      c.font = "120px 'Bebas Neue', sans-serif";
+      c.textAlign = 'center';
+      c.fillText('?', W / 2, H / 2 + 42);
     }
     c.lineWidth = mk.state === 'now' || mk.boss ? 10 : 6;
     c.strokeStyle = col;

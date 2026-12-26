@@ -14,9 +14,9 @@ A comparação item a item fica só no computador do dono.
 - [x] **Floresta**: lanterna que mede a distância; som abafado de longe, atrás da câmera e do outro lado da parede; eco próprio na sala do bar. PROPOSTA: a pata da Aracnasita entrando pela porta do bar. (v7.25.0)
 - [ ] **Som abafado e eco por sala** no Labirinto, no Hotel, na Mansão e no bunker.
 - [ ] **Olhos que seguem o jogador** na Aracnasita, no Estrangeiro, no Anfitrião e no Carente.
-- [ ] **Blender**: conferir no `build.mjs` se algum pedaço ficou do avesso; osso auxiliar de ombro para corpos largos; mão que fecha até tocar a arma.
+- [ ] **Blender**: osso auxiliar de ombro para corpos largos; mão que fecha até tocar a arma.
 - [ ] **Retratos por acúmulo de quadros** (sombra macia, borda lisa).
-- [ ] Conferir se é preciso apertar Esc duas vezes para pausar jogando com o mouse.
+- [x] (v7.27.0) Era preciso apertar Esc duas vezes para pausar com o mouse preso. Agora basta um, e no Explorar também.
 - [ ] **O dono decide**: vozes do Piper no lugar do serviço atual (ouvir uma amostra antes).
 
 **Decisões do dono sobre as ideias (2026-12-25)**
@@ -25,6 +25,18 @@ A comparação item a item fica só no computador do dono.
   - [ ] Sons gravados de verdade para a Floresta (passos na mata, galho, vento), de uma biblioteca livre: mostrar a lista antes de baixar.
   - [ ] Perfil com estatísticas: vitórias por personagem, mais usado, maior combo, tempo jogado.
   - [ ] Desafios de combo dentro do Treino. [ ] Galeria com a história de cada personagem.
+  - [x] (v7.27.0) **Torre: vencer para liberar** (ideia do dono, 2026-12-26: "você vai começar com alguns personagens liberados e para liberar mais personagens e ganhar outras
+        recompensas você tem que derrotar eles em uma dificuldade especifica. Se eu derrotei a magistrada em X dificuldade, eu libero ela para usar na torre").
+        O cadeado vale só na Torre; luta livre, online e Outro Lado ficam como estão. APROVADO pelo dono em 2026-12-26 ("Pode fazer"); jogada do começo ao fim por script e aprovada pelo Juiz:
+        - **Quem começa liberado (8):** Chico, Dara, Guizo, Lírio, Morato, Xande, Cristopher e Balu, os mais fracos da lista do Outro Lado (`src/pve/unlocks.js`).
+        - **Dificuldade para liberar cada um**, pela mesma ordem de força: gente comum no Normal; agentes, vampiros e campeões no Difícil; Portadores, Mascarados e
+          Ordo Calamitas no Muito Difícil; Magistrada, Relíquias e as criaturas do Outro Lado no Super Difícil. Vencer numa dificuldade maior também vale.
+        - **Vale na hora:** derrotou no andar, liberou, mesmo que depois perca a torre. O próprio lutador pode ser enfrentado, mas não se libera de novo.
+        - **Os andares puxam quem falta:** a subida sorteia primeiro quem ainda está bloqueado e pode ser liberado na dificuldade escolhida. O andar mostra "LIBERA" e o rosto;
+          a seleção mostra o cadeado e em que dificuldade vencer. São 120 para liberar; uma volta pelas 8 torres tem 51 lutas.
+        - **Outras recompensas:** zerar uma torre dá moedas do Outro Lado (mais na dificuldade maior) e cada vilão do topo dá um título para o perfil.
+        - **Quem já zerou torres** não perde nada: as torres continuam abertas, e cada uma já zerada libera alguns personagens da dificuldade em que foi zerada.
+        - Código: `src/game/tower.js` (regras e gravação própria), o `locked` que a `SelectScreen` já tem, a tela da torre em `src/ui/Screens.js`, textos nos 13 idiomas, `tests/tower.test.js`.
   - [ ] Torre: recompensas, modificadores, escolha de caminho e continuar de onde parou.
   - [ ] Música nas lutas e nos menus (hoje só no Outro Lado).
 - **A decidir** (ele não tinha entendido, foi explicada): luta 2 contra 2 com troca, um de cada vez, com um botão que chama o parceiro.
@@ -91,7 +103,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.22.0) **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
       entra em `VERSION_GROUPS` como `['thiago_iniciacao', 'thiago']`, na ordem da história.
 - [x] (v7.22.0) **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e Tarrafa. A equipe está completa (Cristino, Mosto e os três).
-- [ ] **Coreografia própria do especial em equipe dos Transtornados** (hoje usa a cena padrão); meio feita em 2026-12-26, junto da Kelvin e da Varredura, guardada fora da v7.26.0 (o dono: "Lançar sem elas").
+- [x] (v7.27.0) **Coreografia própria do especial em equipe dos Transtornados** (`src/combat/equipeTranstornados.js`).
 - [x] (v7.21.0) **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta. `equipe_e` em `config/teamLinks.js` ganha as
       versões novas; `combat/equipeE.js` troca as armas (Joui de katana, Cesar de Desert Eagle, Arthur de Magnum).
 
@@ -343,7 +355,7 @@ fivela de metal; tiras em V no quadril com LED; coldre numa coxa, dois bolsos na
 - [x] (v7.24.0) **Especial em equipe das Espiãs** (✅ as três atacam em sincronia): as três luzes, vermelha, amarela e verde, e o mesmo golpe ao mesmo tempo. Vale com qualquer Clarissa.
 - [x] (v7.24.0) Falas próprias: entre elas, com o Gal (as mortes), Kian (o acordo), Tristan, Veríssimo, Erin, Rubens, Carina, Dante, Balu e O Diabo.
 - [x] (v7.24.0) 🐞 **O título da escolha de personagem cortava os acentos** (LEAO, LIRIO).
-- [ ] O especial em equipe da Equipe de Varredura e a coreografia dos Transtornados, que ainda é a padrão.
+- [x] (v7.27.0) O especial em equipe da Equipe de Varredura e a coreografia dos Transtornados.
 - [ ] (mais para a frente) **Daniel Hartmann, o Escritor** (ideia nossa; com a Ordem em 27, só entra com mais dois, para fechar 30). ✅ Equipe de Varredura, com a Liz e o Thiago de Iniciação, que já estão no jogo.
       ✅ 28 anos, ruivo, barba cheia, coque com laterais raspadas, sobretudo cinza, capuz azul, cantil que só tinha água, caderno de couro, revólver e espingarda.
       ✅ Os contos dele enfraqueciam a Membrana. PROPOSTA de kit: os contos ganham forma por alguns segundos (a Mulher Afogada, a Criatura Carente).
@@ -377,7 +389,7 @@ oficiais (biblioteca nova: `tools/blender/roupa_lib.py`):
       `src/combat/kenanPowers.js`, especial `demolicaoControlada`. Pistola, elemento, nomes e números são PROPOSTA.
 - [x] (v7.19.0) **Miguel Cariad no modo de luta** (`miguel`, personagem separado do Ferreiro): fecha a Equipe Kelvin com a Mariana e o Kenan (`equipe_kelvin` em
       `teamLinks.js`). Elemento, nomes dos golpes, DISTRAÍDO e números são PROPOSTA.
-- [ ] **Coreografia própria do especial em equipe da Equipe Kelvin** (hoje usa a cena padrão).
+- [x] (v7.27.0) **Coreografia própria do especial em equipe da Equipe Kelvin** (`src/combat/equipeKelvin.js`).
 - [x] (v7.22.0) **Jogar O Segredo na Floresta com o Kenan**: a cela dele fica vazia, a lembrança é de quem joga e a mochila fica com o grupo (`kenanPlays`).
 - [x] (v7.17.0) **Skins de O Segredo na Floresta: Arthur, Cesar (Kaiser) e Joui mais novos.** Conferir na wiki se a versão pede kit próprio, como nas Liz.
 - [x] (v7.22.0) **O Segredo na Floresta, parte 1: a luta contra a aranha gigante** (Parte F). A fase de hoje, Santo Berço, passa a ser a PARTE 2.
@@ -1852,7 +1864,7 @@ baixado sem o OK do dono.
       a HUD, a lista de golpes e o rodapé do menu leem a tecla escolhida. Testes em `tests/controls-remap.test.js`.
       **Conferido (2026-11-26):** ataque físico do P1 trocado de L para U, numa luta (Dara × Chico, U ataca e L não) e
       numa sala do Outro Lado (Torre da TV Varminho, U ataca), e a troca continua depois de recarregar.
-      - [ ] Ainda fixas no Outro Lado (P1, teclado e mouse): 1–5 habilidades, Z especial, G agarrão, C carga, F trava,
+      - [x] (v7.27.0): trocam na tela TECLAS E BOTÕES. Eram fixas no Outro Lado (P1, teclado e mouse): 1–5 habilidades, Z especial, G agarrão, C carga, F trava,
         Q/R assistências, cliques do mouse. A tela avisa quando uma troca bate nelas; trocar também essas fica para depois.
       - [ ] Não testado com controle de verdade (não havia um conectado): a escuta do botão novo e o mapa por jogador.
 - [x] **3. Música por camadas** (audio-design) (v5.47.0). O dono escolheu música **composta por código**

@@ -12,6 +12,7 @@
 // não conta nem erra. PROPOSTA.
 
 import { t } from '../i18n/index.js';
+import { soltarMouse } from '../input/mouse.js';
 
 const GLYPH = {
   // os do SÍMBOLO original
@@ -37,7 +38,7 @@ export class DoorPuzzle {
   // hints: o Porteiro do lado dá dicas a cada erro (D20)
   // noClick: no coop em rede o painel é o MESMO nas duas telas e só anda pelos controles sincronizados (o pulo de
   // qualquer um dos dois aperta o sigilo sob a luz); clicar é de um computador só
-  constructor({ onShock = null, onSound = null, hints = false, noClick = false, coop = false } = {}) {
+  constructor({ onShock = null, onSound = null, hints = false, noClick = false, coop = false, golpe = 'L' } = {}) {
     this.hints = hints;
     this.coop = coop;
     this.noClick = noClick;
@@ -53,7 +54,7 @@ export class DoorPuzzle {
     this.done = false;
     this.solved = false;
     this.skipped = false;
-    if (!noClick && document.pointerLockElement) document.exitPointerLock(); // o mouse solto para clicar nos sigilos
+    if (!noClick) soltarMouse(); // o mouse solto para clicar nos sigilos
     const el = document.createElement('div');
     el.className = 'door-puzzle';
     const R = 41.5; // % do mostrador
@@ -74,7 +75,7 @@ export class DoorPuzzle {
       </div>
       <div class="dp-steps">${this.order.map((_, i) => (coop ? `<i data-p="P${(i % 2) + 1}"></i>` : '<i></i>')).join('')}</div>
       <div class="dp-hint"></div>
-      <div class="dp-skip">${t('door.skip')} <b>L</b></div>
+      <div class="dp-skip">${t('door.skip')} <b>${golpe}</b></div>
     </div>`;
     document.body.appendChild(el);
     this.el = el;

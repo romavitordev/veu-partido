@@ -12,7 +12,7 @@ import { angleDiff } from '../core/util.js';
 import { tHud, tPhrase } from '../i18n/index.js';
 import { localRandom } from '../core/localRandom.js';
 import { SETTINGS, gfxProfile } from '../config/settings.js';
-import { actionLabel, deviceOf } from '../ui/labels.js';
+import { hitMark, deviceOf } from '../ui/labels.js';
 import { PEGAS } from '../combat/desovada.js';
 import { isModelLoaded } from '../models/index.js';
 import { body, cavernaRage, cutscene, place } from './bossBase.js';
@@ -258,8 +258,7 @@ export class FlorestaAct {
   placa(V) {
     if (this.d.local !== null && this.d.eye() !== V) return;
     const p = V.p, q = this.st(p), n = ['ko', 'grabbed'].includes(p.state) || this.d.phase === 'dead' ? 0 : this.presas(p).length, i = this.d.views.indexOf(V);
-    // com o mouse capturado, quem bate é o clique esquerdo: o desenho do mouse no lugar da tecla
-    const dev = deviceOf(p.input?.source), btn = !n ? '' : i === 0 && dev === 'keyboard' && document.pointerLockElement ? 'mouse' : actionLabel(i, 'physical', dev), key = n ? `${btn} ${n} ${q.presses}` : '';
+    const dev = deviceOf(p.input?.source), btn = !n ? '' : hitMark(i, dev), key = n ? `${btn} ${n} ${q.presses}` : '';
     if (key === (q.placa || '')) return;
     q.placa = key;
     if (!q.el) {
@@ -272,7 +271,7 @@ export class FlorestaAct {
     q.el.classList.toggle('on', n > 0);
     document.body.classList.toggle('pv-tearing', [...this.who.values()].some((o) => o.placa));
     if (!n) return;
-    q.el.querySelector('b').innerHTML = btn === 'mouse' ? '<svg class="mouse" viewBox="0 0 40 56"><rect x="3" y="3" width="34" height="50" rx="17"/><path d="M20 3A17 17 0 0 0 3 20v5h17z"/></svg>' : btn;
+    q.el.querySelector('b').innerHTML = btn;
     const cara = this.presas(p).some((z) => z.face);
     q.el.querySelector('p').textContent = tHud(cara ? 'Arranque do rosto' : 'Aperte sem parar para arrancar');
     q.el.querySelector('span').innerHTML = n > 1 ? '<i></i>'.repeat(n) : '';

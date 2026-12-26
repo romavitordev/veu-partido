@@ -177,6 +177,7 @@ export default {
     // o ritual do fim: o adversário fica TONTO (recebe mais dano por 5 s)
     afterBuff: { type: 'analyzed', name: 'DESACORDANDO', duration: 5, takenMult: 1.2 },
     bannerAt: 0.2,
+    length: 3.1, // sem isto a cena não acabava e a luta travava
   },
 
   // a Barra de Transformação: IMERSÃO (o 4º ritual dele em Enigma do Medo, cânone; o efeito é PROPOSTA) — ele mergulha no

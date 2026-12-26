@@ -122,6 +122,47 @@ function camera() {
   return g;
 }
 
+// O QUE A LIZ GUARDOU DO PRIMEIRO CASO (cânone): o cantil do Daniel e os óculos do Alex. Aparecem no especial em equipe da Varredura
+export function cantilDoDaniel() {
+  const g = new THREE.Group();
+  const corpo = part(new THREE.CylinderGeometry(0.1, 0.1, 0.055, 20), 0x4e5a38);
+  corpo.rotation.x = Math.PI / 2;
+  corpo.position.y = 0.1;
+  g.add(corpo);
+  const cinta = part(new THREE.TorusGeometry(0.1, 0.009, 6, 24), 0x2e2a20, { outline: false });
+  cinta.position.y = 0.1;
+  g.add(cinta);
+  const gargalo = part(new THREE.CylinderGeometry(0.02, 0.026, 0.035, 10), 0x8a8e90);
+  gargalo.position.y = 0.212;
+  g.add(gargalo);
+  const tampa = part(new THREE.CylinderGeometry(0.026, 0.026, 0.026, 10), 0x1c1b1a);
+  tampa.position.y = 0.24;
+  g.add(tampa);
+  return g;
+}
+
+export function oculosDoAlex() {
+  const g = new THREE.Group();
+  const lente = new THREE.MeshToonMaterial({ color: 0xbfd6dc, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false });
+  for (const s of [-1, 1]) {
+    const aro = part(new THREE.TorusGeometry(0.052, 0.007, 6, 20), 0x1b1a1c);
+    aro.position.set(s * 0.064, 0.06, 0);
+    g.add(aro);
+    const l = new THREE.Mesh(new THREE.CircleGeometry(0.05, 20), lente);
+    l.position.copy(aro.position);
+    g.add(l);
+    const haste = part(new THREE.BoxGeometry(0.007, 0.007, 0.15), 0x1b1a1c);
+    haste.position.set(s * 0.116, 0.066, -0.075);
+    haste.rotation.x = -0.4; // aberta, com a ponta no chão
+    haste.position.y = 0.036;
+    g.add(haste);
+  }
+  const ponte = part(new THREE.BoxGeometry(0.028, 0.007, 0.007), 0x1b1a1c);
+  ponte.position.y = 0.068;
+  g.add(ponte);
+  return g;
+}
+
 const add = (rig, hand, name, obj, on = false) => {
   obj.visible = on;
   rig.sockets[hand].add(obj);

@@ -9,6 +9,9 @@ import { bateriaEloy } from '../models/weapons.js';
 import { getTeamLink, linkId, inLink as inLinkOf, matchesEntry, linkGuests } from '../config/teamLinks.js';
 import { equipeE } from './equipeE.js';
 import { equipeEspias } from './equipeEspias.js';
+import { equipeTranstornados } from './equipeTranstornados.js';
+import { equipeKelvin } from './equipeKelvin.js';
+import { equipeVarredura } from './equipeVarredura.js';
 import { sigilMap, emberBurst } from '../fx/vigiliaFx.js';
 
 // ESPECIAL EM EQUIPE = CINEMÁTICA DA EQUIPE INTEIRA (pedido do dono, 2026-11-01: "não são apenas assistências atacando no
@@ -509,17 +512,19 @@ function choreographyTools({ f, opp, world, crew, guests, live, end }) {
     actor.face(opp);
     return at;
   };
-  const impact = (actor, damage, { sound = 'heavyPunch', color = actor && actor.color, slash = false } = {}) => {
+  // cam: false = a cena já escolheu o plano; pose: a reação de quem apanha; poupa: o alvo só cai no golpe final (o que faltar sai nele); clarao: o tamanho do brilho do acerto
+  const impact = (actor, damage, { sound = 'heavyPunch', color = actor && actor.color, slash = false, cam = true, pose = 'hit', poupa = false, clarao = 1.3 } = {}) => {
     if (!actor || !live()) return;
+    if (poupa && opp.health <= damage * 2) damage = opp.health > 5 ? 1 : 0;
     const tint = color ?? 0xc4241c;
     const point = opp.chestPos();
-    if (distXZ(actor.pos, opp.pos) <= 4.5) {
+    if (cam && distXZ(actor.pos, opp.pos) <= 4.5) {
       world.cameraRig.playShots([{ ...impactClose(actor, opp), cut: true }]);
     }
     if (slash) world.fx.slash(point, actor.yaw, { color: tint, radius: 1.8, arc: 2.6, life: 0.32, width: 0.45, roll: 0.2 });
-    world.fx.burst(point, { count: 18, color: tint, speed: 4, life: 0.38, size: 0.17 });
-    if (damage > 0) applyHit(world, f, opp, { damage, kind: 'special', reaction: false, ignoreInvuln: true, sound, color: tint, scale: 1.3 });
-    opp.anim.play('hit', { restart: true, blend: 0.03 });
+    world.fx.burst(point, { count: Math.round(14 * clarao), color: tint, speed: 4, life: 0.38, size: 0.17 });
+    if (damage > 0) applyHit(world, f, opp, { damage, kind: 'special', reaction: false, ignoreInvuln: true, sound, color: tint, scale: clarao });
+    opp.anim.play(pose, { restart: true, blend: 0.03 });
     world.cameraRig.shake(0.18, 0.12);
     world.hitstop(0.05);
   };
@@ -551,10 +556,13 @@ function splitDamage(total, count) {
 }
 
 // COREOGRAFIAS PRÓPRIAS DAS LIGAÇÕES (link.choreo). Recebem a cena e devolvem o instante do golpe final.
-const CHOREO = {
+export const CHOREO = {
   // ESPERANÇA (a Equipe E): combat/equipeE.js
   equipe_e: (ctx) => equipeE(ctx, { choreographyTools, sayer, propSwapper, splitDamage }),
   espias: (ctx) => equipeEspias(ctx, { choreographyTools, sayer, propSwapper, splitDamage }), // combat/equipeEspias.js
+  transtornados: (ctx) => equipeTranstornados(ctx, { choreographyTools, sayer, propSwapper, splitDamage }), // combat/equipeTranstornados.js
+  equipe_kelvin: (ctx) => equipeKelvin(ctx, { choreographyTools, sayer, propSwapper, splitDamage }), // combat/equipeKelvin.js
+  equipe_varredura: (ctx) => equipeVarredura(ctx, { choreographyTools, sayer, propSwapper, splitDamage }), // combat/equipeVarredura.js
   forca_d({ tl, S, f, opp, world, crew, guests, color, crewTotal, live }) {
     const tools = choreographyTools({ f, opp, world, crew, guests, live, end: S + 8.3 });
     const kaiser = tools.get('kaiser'), joui = tools.get('joui'), dante = tools.get('dante'), arthur = tools.get('arthur');
@@ -3302,10 +3310,12 @@ export function teamScene(f, world, TS) {
   let openingEnd = 0;
   let playerStruck = false;
   const formed = [];
+  const ends = []; // a limpeza que a coreografia pede (ctx.aoFim): roda no fim e em qualquer corte
   const cleanup = () => {
     for (const a of formed.splice(0)) a.revertEmpower();
     undoSceneProps();
     undoSceneProps = () => {};
+    for (const fn of ends.splice(0)) fn();
     for (const a of crew) if (a.active) a.leave();
     guests.forEach((g) => g.reset());
     if (f.teamGuests === guests) f.teamGuests = null;
@@ -3349,9 +3359,10 @@ export function teamScene(f, world, TS) {
     const S = TS.banner + TS.cards;
     const crewTotal = Math.round(total * TS.crewShare);
     const choreo = link && CHOREO[link.choreo];
+    const ctx = { tl: scene, S, f, opp, world, crew, guests, color, crewTotal, live: () => inScene && opp.state !== 'ko', aoFim: (fn) => ends.push(fn), clarao: 2.2 }; // clarao: o brilho do golpe final
     const F = choreo
-      ? choreo({ tl: scene, S, f, opp, world, crew, guests, color, crewTotal, live: () => inScene && opp.state !== 'ko' })
-      : genericParts({ tl: scene, S, f, opp, world, crew, guests, color, crewTotal, TS, live: () => inScene && opp.state !== 'ko' });
+      ? choreo(ctx)
+      : genericParts({ ...ctx, TS });
     if (link) scene.add(F, () => { if (inScene) world.showBanner(link.name, color); });
     scene.add(F + 0.4, () => {
       if (!inScene) return;
@@ -3359,15 +3370,16 @@ export function teamScene(f, world, TS) {
       const rest = Math.max(Math.round(total * 0.3), total - dealt);
       inScene = false;
       world.endCinematic();
-      if (opp.state === 'ko') return;
+      if (opp.state === 'ko') { cleanup(); return; } // a rodada acaba aqui e larga a sequência: a limpeza não pode esperar
       opp.comboHits = 0;
       const dir = new THREE.Vector3().subVectors(opp.pos, f.pos).setY(0).normalize();
-      applyHit(world, f, opp, { damage: rest, kind: 'special', knockback: 7, launch: true, dir, ignoreInvuln: true, unblockable: true, sound: 'slashFinal', color, scale: 2.2 });
+      applyHit(world, f, opp, { damage: rest, kind: 'special', knockback: 7, launch: true, dir, ignoreInvuln: true, unblockable: true, sound: 'slashFinal', color, scale: ctx.clarao });
       world.fx.ring(opp.chestPos(), { color, radius: 2.4, life: 0.4, vertical: true, yaw: f.yaw + Math.PI / 2 });
-      world.fx.burst(opp.chestPos(), { count: 40, color, speed: 6, life: 0.5, size: 0.2 });
+      world.fx.burst(opp.chestPos(), { count: Math.round(18 * ctx.clarao), color, speed: 6, life: 0.5, size: 0.2 });
       world.screenFlash && world.screenFlash(color, 0.18);
       world.cameraRig.shake(0.45, 0.3);
       world.hitstop(0.14);
+      if (opp.state === 'ko') cleanup();
     });
     scene.add(F + 0.75, () => { f.invuln = Math.min(f.invuln, 0.3); cleanup(); });
     scene.end(F + 0.9);

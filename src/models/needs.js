@@ -6,10 +6,11 @@ import { getForm } from '../characters/forms/index.js';
 import { MODEL_IDS } from './index.js';
 
 // invocações cujo modelo está escrito na habilidade (combat/abilities.js, npcs.js), pelo `type` dela
-export const BY_TYPE = { summonMasks: ['seita'], summonDoppels: ['doppel'], summonMananciais: ['manancial'] };
+// e o especial `cuidadoBran`, em que o irmão entra na cena: pelo `type`, vale para o Fergus e para a skin dele
+export const BY_TYPE = { summonMasks: ['seita'], summonDoppels: ['doppel'], summonMananciais: ['manancial'], cuidadoBran: ['bran'] };
 // aliados que entram na cena do especial (combat/specials/propriosVigilia.js, florestaSpecials.js) e outros corpos do mesmo
 // lutador (a forma infantil do Carente), por lutador
-export const BY_CHAR = { mael: ['bran'], aed: ['cathal', 'tadg'], miguel: ['mariana', 'kenan_jovem'], carente: ['carente_menino'], clarissa: ['alexia', 'samantha'], clarissa_calamidade: ['alexia', 'samantha'] };
+export const BY_CHAR = { aed: ['cathal', 'tadg'], miguel: ['mariana', 'kenan_jovem'], carente: ['carente_menino'], clarissa: ['alexia', 'samantha'], clarissa_calamidade: ['alexia', 'samantha'] };
 
 export function modelsFor(defs) {
   const ids = new Set();

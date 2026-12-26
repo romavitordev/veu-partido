@@ -64,6 +64,41 @@ export function gaiola(r = 0.85, h = 2.5, bars = 14) {
   return g;
 }
 
+// a CERCA de arame farpado dourado (o especial em equipe): as estacas tortas e os quatro fios, de raio r. userData: estacas (o grupo
+// delas, que fica quando os fios fecham) e farpas (a malha única das pontas)
+export function cercaDeArame(r = 2.9, { fios = [0.32, 0.72, 1.12, 1.52], estacas = 11 } = {}) {
+  const g = new THREE.Group();
+  const mat = toon(GOLD, { emissive: 0x3a2408 });
+  const N = 46;
+  const farpas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.013, 0.16, 4), mat, fios.length * N);
+  const m = new THREE.Object3D();
+  fios.forEach((y, k) => {
+    const pts = Array.from({ length: 60 }, (_, i) => { const a = i / 60 * Math.PI * 2; return new THREE.Vector3(Math.cos(a) * r, y + Math.sin(a * 11 + k * 2) * 0.035, Math.sin(a) * r); });
+    g.add(part(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 150, 0.013, 5, true), 0, { mat, outline: false }));
+    for (let i = 0; i < N; i++) {
+      const a = (i + k * 0.5) / N * Math.PI * 2;
+      m.position.set(Math.cos(a) * r, y + Math.sin(a * 11 + k * 2) * 0.035, Math.sin(a) * r);
+      m.rotation.set(i * 2.4, a, i * 1.7);
+      m.updateMatrix();
+      farpas.setMatrixAt(k * N + i, m.matrix);
+    }
+  });
+  farpas.frustumCulled = false;
+  g.add(farpas);
+  const paus = new THREE.Group();
+  for (let i = 0; i < estacas; i++) {
+    const a = (i + 0.5) / estacas * Math.PI * 2;
+    const p = part(new THREE.CylinderGeometry(0.035, 0.055, 1.85, 6), i % 2 ? 0x4a3526 : 0x3c2a1f);
+    p.position.set(Math.cos(a) * r, 0.88, Math.sin(a) * r);
+    p.rotation.set(Math.sin(i * 5.1) * 0.13, i, Math.cos(i * 3.7) * 0.13);
+    paus.add(p);
+  }
+  g.add(paus);
+  g.userData.estacas = paus;
+  g.userData.farpas = farpas;
+  return g;
+}
+
 // o arame dourado enrolado numa arma: voltas no cano [frente, cima, raio] e no cabo, cada uma torta para um lado
 function arameNaArma(g, cano, cabo) {
   cano.forEach(([f, u, r], i) => { const w = aroFarpado(r, { th: 0.0032, farpas: 5, tilt: 0 }); w.position.set(0, -f, u); w.rotation.set(i % 2 ? 0.5 : -0.5, 0, 0.12); g.add(w); });

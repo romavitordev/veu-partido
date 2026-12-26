@@ -67,7 +67,7 @@ export default {
   ranged: {
     name: 'Duas Pistolas',
     description: 'Joga a lança nas costas, saca as duas pistolas e dá quatro tiros alternados.',
-    type: 'projectile', anim: 'dual_shoot', showProp: 'gunR+gunL+spearBack', hideProp: 'spear', origin: 'chest',
+    type: 'projectile', anim: 'espia_duas', showProp: 'gunR+gunL+spearBack', hideProp: 'spear', origin: 'chest', maos: ['gunR', 'gunL'],
     windup: 0.22, recovery: 0.26, count: 4, interval: 0.1, damage: 10, range: 26, speed: 92, radius: 0.24, spread: 0.035,
     knockback: 0.6, hitstun: 0.24, cooldown: 2.2, energyCost: 0, visual: 'bullet', color: 0xffe08a, sound: 'rifleShot', hitSound: 'impact',
   },

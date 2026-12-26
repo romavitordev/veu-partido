@@ -51,6 +51,25 @@ export const KEYBOARD_LAYOUTS = {
     start: ['Escape'],
     interact: ['KeyE'], // Outro Lado: portas, baús, gavetas (a Dungeon decide se vira defesa)
     lock: ['KeyF'], // Campo de Batalha: liga/desliga a mira travada no adversário (como o R3)
+    // OUTRO LADO, teclado e mouse (só do Jogador 1, só com a câmera livre — InputManager.readDevice): uma tecla por
+    // habilidade, na ordem da ficha. MouseN é o botão N do mouse, com o ponteiro travado
+    'ol.physical': ['Mouse0'], // além da tecla do Ataque Físico
+    'ol.ranged': ['Mouse2'], // além da tecla do ataque principal
+    'ol.quick1': ['Digit1'],
+    'ol.quick2': ['Digit2'],
+    'ol.quick3': ['Digit3'],
+    'ol.quick4': ['Digit4'],
+    'ol.quick5': ['Digit5'],
+    'ol.quick6': ['Digit6'],
+    'ol.quick7': ['Digit7'],
+    'ol.quick8': ['Digit8'],
+    'ol.quick9': ['Digit9'],
+    'ol.quickSp': ['KeyZ'], // o especial
+    'ol.grab': ['KeyG'],
+    'ol.carga': ['KeyC'], // além da tecla da Carga de Poder
+    'ol.assist1': ['KeyQ'], // no lugar das assistências da luta
+    'ol.assist2': ['KeyR'],
+    'ol.lock': ['KeyF', 'Mouse1'],
   },
   // Jogador 2 — setas + teclado numérico (alternativas para notebook)
   // Jogador 2 — setas + teclado numérico, com o MESMO losango (8 △ · 4 □ · 6 ○ · 2 ×)
@@ -143,15 +162,17 @@ export const REMAP_ACTIONS = {
 // teclas e botões que não podem ser usados: Esc/Backspace pausam, Enter confirma nos menus; Select/Start do controle
 export const RESERVED_KEYS = ['Escape', 'Enter', 'Backspace', 'Tab', 'F5', 'F11', 'F12'];
 export const RESERVED_BUTTONS = [8, 9];
-// no Outro Lado, o P1 no teclado ainda tem estas teclas fixas (uma tecla por habilidade): avisamos se repetir
-export const QUICK_KEYS = 9; // uma tecla numérica por habilidade, na ordem da ficha (o Anfitrião e o Estrangeiro têm 9)
-export const OUTRO_LADO_KEYS = { Digit1: 'quick1', Digit2: 'quick2', Digit3: 'quick3', Digit4: 'quick4', Digit5: 'quick5', Digit6: 'quick6', Digit7: 'quick7', Digit8: 'quick8', Digit9: 'quick9', KeyZ: 'quickSp', KeyG: 'grab', KeyC: 'carga', KeyF: 'lock' };
+export const QUICK_KEYS = 9; // uma tecla por habilidade no Outro Lado (o Anfitrião e o Estrangeiro têm 9)
+// as ações do grupo OUTRO LADO da tela de troca, na ordem (só o teclado e o mouse do P1)
+export const OUTRO_ACTIONS = Object.keys(KEYBOARD_LAYOUTS.left).filter((a) => a.startsWith('ol.'));
+const kbActions = (player) => (player === 0 ? [...REMAP_ACTIONS.kb, ...OUTRO_ACTIONS] : REMAP_ACTIONS.kb);
 
-// no Outro Lado as assistências e as trocas do P1 ficam fixas (Q/R, sem troca): ali elas não brigam com 1–4
-const FIXED_IN_OUTRO = ['assist1', 'assist2', 'switch1', 'switch2'];
-// 6 a 9 chegaram depois da tela de troca (as de 1 a 5 sempre avisaram): quem já tinha posto uma delas em outra ação continua só com a ação
-const quickTaken = (code) => Object.entries(KEYBOARD_LAYOUTS).some(([k, L]) => Object.keys(L).some((a) => L[a].includes(code) && !(k === 'left' && FIXED_IN_OUTRO.includes(a))));
-export const quickKey = (k) => (k > 5 && quickTaken('Digit' + k) ? null : 'Digit' + k);
+// no Outro Lado o P1 tem assistências próprias (ol.assist1/2) e não troca de personagem: as da luta não valem ali
+const OFF_IN_OUTRO = ['assist1', 'assist2', 'switch1', 'switch2'];
+// 6 a 9 chegaram depois da tela de troca (as de 1 a 5 sempre avisaram): quem já tinha posto uma delas numa ação da luta
+// continua só com a ação, e a habilidade fica sem tecla até o jogador escolher uma
+const quickTaken = (code) => Object.entries(KEYBOARD_LAYOUTS).some(([k, L]) => Object.keys(L).some((a) => !a.startsWith('ol.') && L[a].includes(code) && !(k === 'left' && OFF_IN_OUTRO.includes(a))));
+const yields = (action) => /^ol\.quick[6-9]$/.test(action) && quickTaken(DEFAULT_KEYBOARD.left[action][0]);
 
 const kbName = (i) => PLAYER_DEVICES[i].keyboard;
 
@@ -173,8 +194,8 @@ export function applyControlBindings(saved) {
     const kb = saved.kb && saved.kb[i];
     const L = KEYBOARD_LAYOUTS[kbName(i)];
     // o que sobrar vazio (só tecla reservada ou lixo) fica no padrão: nenhuma ação pode ficar sem tecla
-    if (kb && L) for (const a of REMAP_ACTIONS.kb) {
-      const ok = Array.isArray(kb[a]) ? kb[a].filter((c) => typeof c === 'string' && !RESERVED_KEYS.includes(c)) : [];
+    if (kb && L) for (const a of kbActions(i)) {
+      const ok = Array.isArray(kb[a]) ? kb[a].filter((c) => typeof c === 'string' && !RESERVED_KEYS.includes(c) && (a.startsWith('ol.') || !c.startsWith('Mouse'))) : [];
       if (ok.length) L[a] = ok;
     }
     const pad = saved.pad && saved.pad[i];
@@ -184,6 +205,8 @@ export function applyControlBindings(saved) {
       if (ok.length) GAMEPAD_LAYOUTS[i][a] = ok;
     }
   });
+  const own = (saved.kb && saved.kb[0]) || {};
+  for (const a of OUTRO_ACTIONS) if (!own[a] && yields(a)) KEYBOARD_LAYOUTS.left[a] = [];
 }
 
 // liga UMA tecla/botão a uma ação (substitui as que ela tinha) e devolve o objeto salvo atualizado
@@ -192,7 +215,7 @@ export function setBinding(saved, device, player, action, code) {
   out[device] = out[device] || [{}, {}];
   out[device][player] = out[device][player] || {};
   const def = defaultBinding(device, player, action);
-  if (def.length === 1 && def[0] === code) delete out[device][player][action];
+  if (def.length === 1 && def[0] === code && !yields(action)) delete out[device][player][action];
   else out[device][player][action] = [code];
   return out;
 }
@@ -209,21 +232,27 @@ export function currentBinding(device, player, action) {
 }
 
 // TECLA REPETIDA: quem mais (deste ou do outro jogador — o teclado é um só) usa esta tecla/botão.
-// Devolve [{ player, action }]. No controle, cada jogador tem o seu, então só conta o mesmo jogador.
+// Devolve [{ player, action }]; as do grupo OUTRO LADO vêm sem o "ol." e com outroLado: true. No controle, cada jogador
+// tem o seu, então só conta o mesmo jogador.
 // Ficam de fora as duplas de propósito: interagir com a defesa (a Dungeon decide) e interagir com o físico no controle.
 const SHARED_ON_PURPOSE = [['interact', 'block'], ['interact', 'physical']];
+// uma ação da luta e uma do grupo OUTRO LADO valem ao mesmo tempo? Não, se a da luta fica desligada lá ou se as duas são
+// a mesma ação (a Carga pela tecla dela e pelo C)
+function together(p, a, q, b) {
+  if (a.startsWith('ol.') === b.startsWith('ol.')) return true;
+  const [who, fight, ol] = a.startsWith('ol.') ? [q, b, a] : [p, a, b];
+  return who !== 0 || !(OFF_IN_OUTRO.includes(fight) || ol === 'ol.' + fight);
+}
 export function bindingConflicts(device, player, action, code) {
   const out = [];
   const players = device === 'kb' ? [0, 1] : [player];
   for (const p of players) {
-    for (const a of REMAP_ACTIONS[device]) {
-      if (p === player && a === action) continue;
+    for (const a of device === 'kb' ? kbActions(p) : REMAP_ACTIONS.pad) {
+      if ((p === player && a === action) || !together(player, action, p, a)) continue;
       if (p === player && SHARED_ON_PURPOSE.some(([x, y]) => (x === a && y === action) || (y === a && x === action))) continue;
-      if (currentBinding(device, p, a).includes(code)) out.push({ player: p, action: a });
+      if (currentBinding(device, p, a).includes(code)) out.push(a.startsWith('ol.') ? { player: p, action: a.slice(3), outroLado: true } : { player: p, action: a });
     }
   }
-  // de 6 a 9 não há repetição: a habilidade cede a tecla (quickKey)
-  if (device === 'kb' && player === 0 && OUTRO_LADO_KEYS[code] && OUTRO_LADO_KEYS[code] !== action && !FIXED_IN_OUTRO.includes(action) && !/^Digit[6-9]$/.test(code)) out.push({ player: 0, action: OUTRO_LADO_KEYS[code], outroLado: true });
   return out;
 }
 

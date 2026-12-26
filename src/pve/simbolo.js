@@ -14,6 +14,7 @@ import { t } from '../i18n/index.js';
 import { actionLabel, deviceOf } from '../ui/labels.js';
 import { sceneById } from './scenes.js';
 import { MarkScene } from './luzidio.js';
+import { soltarMouse } from '../input/mouse.js';
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -74,7 +75,7 @@ class ChoicePanel {
     this.index = 0;
     this.lock = 0.35; // o botão que fechou a fala não escolhe
     this.onSound = onSound;
-    if (!noClick && document.pointerLockElement) document.exitPointerLock();
+    if (!noClick) soltarMouse();
     const el = document.createElement('div');
     el.className = 'simbolo';
     el.innerHTML = `<div class="sb-panel">

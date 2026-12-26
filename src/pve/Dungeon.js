@@ -87,7 +87,7 @@ import { InkScreen } from './inkScreen.js';
 import { DreadScreen, DREAD } from './dread.js';
 import { TvStatic } from './tvStatic.js';
 import { SertaoHush, HUSH } from './sertaoHush.js';
-import { actionLabel, deviceOf } from '../ui/labels.js';
+import { actionLabel, deviceOf, outroKeys } from '../ui/labels.js';
 import { EstrangeiroIntro, RastropodaIntro, BiluIntro } from './torreIntros.js';
 import { AmigoInkIntro } from './amigoInkIntro.js';
 import { GoldFever, rollFever } from './goldFever.js';
@@ -101,6 +101,7 @@ import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { t, tl, tPhrase } from '../i18n/index.js';
 import { ThiagoAlly } from './thiago.js';
+import { soltarMouse } from '../input/mouse.js';
 
 const CHEST_INTERACT_HOLD_TIME = 0.45;
 const CHEST_INGR_CHANCE = 0.06; // v6.5.0: era 0.12 ("tá muito fácil de comprar tudo")
@@ -3041,7 +3042,7 @@ export class Dungeon {
       this.popup(V.i, V.lockOn ? 'MIRA TRAVADA' : 'MIRA LIVRE', '#f2c230');
     }
     V.lockBtnPrev = L.lockBtn;
-    if (this.local === null || this.local === V.i) this.pveHud.setLock(V.i, V.lockOn, V.p.input?.source === 'gamepad' ? 'R3' : 'F', this.views.length > 1 && !this.net); // online: só a minha mira
+    if (this.local === null || this.local === V.i) this.pveHud.setLock(V.i, V.lockOn, V.p.input?.source === 'gamepad' ? 'R3' : actionLabel(0, 'ol.lock'), this.views.length > 1 && !this.net); // online: só a minha mira
     const busy = this.bossIntro || this.transit || V.p.state === 'ko' || ['intro', 'dead', 'exit', 'over'].includes(this.phase);
     if (!V.lockOn || busy) { V.lockT = null; this.updateLockMark(dt, V); return; }
     if (!this.validLock(V.lockT, V.p)) V.lockT = this.pickLock(V);
@@ -3575,7 +3576,7 @@ export class Dungeon {
           this.phase = 'explore';
           this.hud.banner(this.D.name.toUpperCase(), this.D.color);
           if (this.D.waves) { this.pveHud.hint(this.D.exploreHint || this.D.aboutShort); this.hintT = 6; this.waveObjective(); break; }
-          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : this.player.input?.source === 'touch' || (typeof document !== 'undefined' && document.body.classList.contains('touch-ui')) ? 'Arraste a metade direita para olhar · ▤ mapa e build · ◎ trava a mira · perto de porta ou baú aparece o botão de interagir' : 'Clique esq. golpe · clique dir. tiro · 1–9 habilidades · Z especial · G agarrão · E defesa · Shift esquiva · C (segure) sanidade · Q/R assistências · F liga/desliga a trava de mira');
+          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : this.player.input?.source === 'touch' || (typeof document !== 'undefined' && document.body.classList.contains('touch-ui')) ? 'Arraste a metade direita para olhar · ▤ mapa e build · ◎ trava a mira · perto de porta ou baú aparece o botão de interagir' : tl('{golpe} golpe · {tiro} tiro · {hab} habilidades · {esp} especial · {agarra} agarrão · {defesa} defesa · {esquiva} esquiva · {sanidade} (segure) sanidade · {as1}/{as2} assistências · {mira} liga/desliga a trava de mira', outroKeys()));
           this.hintT = 8;
         }
         break;
@@ -4161,7 +4162,7 @@ export class Dungeon {
     this.input.teamMode = false;
     this.input.freeLook = false;
     if (this.player) this.player.aimYaw = null;
-    if (document.pointerLockElement) document.exitPointerLock();
+    soltarMouse();
     this.bossIntro && this.bossIntro.dispose();
     this.fever && this.fever.dispose();
     this.rescue && this.rescue.dispose();

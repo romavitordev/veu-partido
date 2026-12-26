@@ -97,14 +97,16 @@ export const loadTeam = (team, { foe = 'doutor', arena = 'sertao_dia' } = {}) =>
   const guests = guestsOfTeam(team.map((id) => ROSTER.find((c) => c.id === id)), ROSTER).map((d) => d.id);
   return window.__game.load([...new Set([...team, foe, ...guests])].filter((id) => ROSTER.some((c) => c.id === id)), arena);
 };
-export function runTeam(team, { foe = 'doutor', arena = 'sertao_dia', dist = 3, onFrame } = {}) {
+// lado: 0 = a equipe é o jogador da esquerda, 1 = o da direita; onde: [x, z] de quem ataca
+export function runTeam(team, { foe = 'doutor', arena = 'sertao_dia', dist = 3, lado = 0, onde = [0, 0], onFrame } = {}) {
   errors.length = 0;
-  const m = window.__game.quick(team[0], foe, false, arena);
+  const m = lado ? window.__game.quick(foe, team[0], false, arena) : window.__game.quick(team[0], foe, false, arena);
   T.set(0); T.set(1);
   T.sec(3.1);
-  const [a, b] = m.fighters;
+  const [a, b] = lado ? [m.fighters[1], m.fighters[0]] : m.fighters;
   a.assists = team.slice(1).map((id, slot) => new Assist(ROSTER.find((c) => c.id === id), a, m.world, slot));
-  a.pos.set(0, 0, 0); b.pos.set(0, 0, dist); a.yaw = 0; b.yaw = Math.PI;
+  const chao = (x, z) => (m.world.arena.terrain ? m.world.arena.terrain.heightAt(x, z) : 0);
+  a.pos.set(onde[0], chao(onde[0], onde[1]), onde[1]); b.pos.set(onde[0], chao(onde[0], onde[1] + dist), onde[1] + dist); a.yaw = 0; b.yaw = Math.PI;
   a.teamGauge = COMBAT.teamGauge.max;
   a.energy = a.maxEnergy;
   a.cooldowns.special = 0;

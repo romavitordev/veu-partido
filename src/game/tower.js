@@ -58,7 +58,8 @@ export function floorLevel(difficulty) {
 
 // tower: um item de TOWERS; roster: lutadores jogáveis; getForm(id): definição dos vilões; arenas: ids dos cenários
 // boss: id do vilão (pickBoss); o próprio lutador do jogador PODE aparecer nos andares (Kaiser × Kaiser vale)
-export function buildTower({ tower, player, roster, getForm, arenas, difficulty = 'normal', seed = Date.now(), boss = pickBoss(tower, seed) }) {
+// frees(def): vencer esta luta libera o lutador (game/towerRoster.js)? Quem libera vem primeiro no sorteio dos andares
+export function buildTower({ tower, player, roster, getForm, arenas, difficulty = 'normal', seed = Date.now(), boss = pickBoss(tower, seed), frees = () => false }) {
   const rand = rng(seed);
   const arena = () => arenas[Math.floor(rand() * arenas.length)];
   let defs;
@@ -69,14 +70,15 @@ export function buildTower({ tower, player, roster, getForm, arenas, difficulty 
       const j = Math.floor(rand() * (i + 1));
       [pool[i], pool[j]] = [pool[j], pool[i]];
     }
+    pool.sort((a, b) => frees(b) - frees(a)); // ordem estável: dentro de cada grupo continua o sorteio
     defs = Array.from({ length: tower.floors }, (_, i) => pool[i % pool.length]);
   }
-  const floors = defs.map((def) => ({ def, level: floorLevel(difficulty), arenaId: arena(), boss: false }));
+  const floors = defs.map((def) => ({ def, level: floorLevel(difficulty), arenaId: arena(), boss: false, frees: frees(def) }));
   const d = Math.max(0, TOWER_DIFFICULTIES.indexOf(difficulty));
   const b = BOSS_BUFF[d];
   const extra = tower.bossBuff || 1;
   floors.push({
-    def: getForm(boss), level: difficulty, arenaId: arena(), boss: true,
+    def: getForm(boss), level: difficulty, arenaId: arena(), boss: true, frees: frees(getForm(boss)),
     buff: { hp: b.hp * extra, dealt: b.dealt * extra, taken: b.taken / extra },
   });
   return { tower, player, difficulty, floors, floor: 0, seed, boss };

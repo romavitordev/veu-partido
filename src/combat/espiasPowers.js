@@ -24,7 +24,7 @@ const AGINDO = new Set(['ability', 'ranged', 'special', 'grab']);
 const VERMELHO = 0xff4a3c, AMARELO = 0xffb02e, VERDE = 0x3dffa8;
 
 // o disparo de UMA das mãos: sai do cano dela e só ela dá o coice
-function atira(f, peca, r) {
+export function atira(f, peca, r) {
   const g = f.rig.props[peca];
   const antes = f.rig.muzzle, coice = f.anim.recoil;
   if (g && g.userData.muzzle) f.rig.muzzle = g.userData.muzzle;

@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 import { getTeamLink, TEAM_LINKS, recommendNext, guestsOfTeam } from '../src/config/teamLinks.js';
 import { ROSTER } from '../src/characters/index.js';
 import xande from '../src/characters/xande.js';
+import { readFileSync } from 'node:fs';
+import { CHOREO } from '../src/combat/teamSpecials.js';
+import { ORDEM as TRANSTORNADOS } from '../src/combat/equipeTranstornados.js';
+import { ORDEM as KELVIN } from '../src/combat/equipeKelvin.js';
+import { ORDEM as VARREDURA } from '../src/combat/equipeVarredura.js';
 
 test('team links identify Mascarados group', () => {
   const team = ['dalmo', 'aguiar', 'juan'];
@@ -119,4 +124,32 @@ test('a Equipe Kelvin fecha com o Miguel, e o Ferreiro não conta como ele', () 
   assert.equal(getTeamLink(['mariana', 'kenan_thomas', 'miguel']).id, 'equipe_kelvin');
   assert.notEqual(getTeamLink(['mariana', 'kenan_thomas', 'ferreiro'])?.id, 'equipe_kelvin');
   assert.equal(recommendNext(['kenan_thomas', 'mariana']), 'miguel');
+});
+
+test('Transtornados, Kelvin e Varredura têm cena própria, e todo integrante aparece e age nela', () => {
+  const casos = [
+    ['transtornados', ['giovanni', 'nando', 'tarrafa'], TRANSTORNADOS, 'equipeTranstornados'],
+    ['equipe_kelvin', ['mariana', 'kenan_thomas', 'miguel'], KELVIN, 'equipeKelvin'],
+    ['equipe_varredura', ['liz_iniciacao', 'thiago_iniciacao', 'kemi'], VARREDURA, 'equipeVarredura'],
+  ];
+  const pessoa = (id) => ROSTER.find((d) => d.id === id)?.baseId || id;
+  for (const [id, escolhidos, ordem, arquivo] of casos) {
+    const time = escolhidos.map((x) => ROSTER.find((d) => d.id === x));
+    const link = getTeamLink(time);
+    assert.equal(link?.id, id);
+    assert.equal(typeof CHOREO[link.choreo], 'function', id + ' voltou à cena padrão');
+    assert.deepEqual([...ordem].sort(), [...(link.group || link.members)].map(pessoa).sort(), id + ': falta alguém na cena');
+    const cena = readFileSync(new URL(`../src/combat/${arquivo}.js`, import.meta.url), 'utf8');
+    for (const quem of ordem) {
+      const nome = quem.replace('_thomas', '');
+      assert.match(cena, new RegExp(`\\b${nome}\\.play\\(`), `${id}: ${quem} não faz nada na cena`);
+    }
+  }
+});
+
+test('a Equipe de Varredura é só a Liz e o Thiago de Iniciação, e não tira a vez da Equipe E', () => {
+  const of = (...ids) => ids.map((id) => ROSTER.find((d) => d.id === id));
+  assert.notEqual(getTeamLink(of('liz', 'thiago', 'kemi'))?.id, 'equipe_varredura');
+  assert.equal(getTeamLink(of('liz_iniciacao', 'thiago_iniciacao', 'cristopher')).id, 'equipe_e');
+  assert.equal(recommendNext(of('liz_iniciacao')), 'thiago'); // a sugestão continua a do grupo: a dupla não passa na frente
 });

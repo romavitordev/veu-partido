@@ -20,7 +20,7 @@ test('cada lutador pede o próprio modelo e nunca um que não existe', () => {
 
 test('formas, invocações e aliados entram na conta', () => {
   assert.ok(modelsFor([byId('dante')]).includes('dante_aberto'));
-  assert.ok(modelsFor([byId('mael')]).includes('bran'));
+  for (const id of ['fergus', 'fergus_assombracao']) assert.ok(modelsFor([byId(id)]).includes('bran'), id); // "Cuidado, Bran!": estava no Mael, e a cena do Fergus saía com outro corpo
   assert.deepEqual(['cathal', 'tadg'].filter((m) => !modelsFor([byId('aed')]).includes(m)), []);
   assert.ok(modelsFor([byId('boris')]).includes('damir'));
 });
@@ -33,6 +33,18 @@ test('nenhum modelo escrito no código de combate ficou fora da lista', () => {
     const src = readFileSync(`src/combat/${f}`, 'utf8');
     for (const m of src.matchAll(/(?:\bmodel: ?|buildModel\(|allyIn\([a-z]+, ?)'([a-z_]+)'/g)) assert.ok(known.has(m[1]), `${f}: ${m[1]}`);
   }
+});
+
+// o aliado da cena tem de estar na conta de QUEM tem o especial, com as skins dele: o Bran estava na lista, mas na do Mael
+test('quem chama um aliado na cena do especial carrega o modelo dele', () => {
+  let vistos = 0;
+  for (const f of readdirSync('src/combat/specials').filter((x) => x.endsWith('.js'))) {
+    for (const cena of readFileSync(`src/combat/specials/${f}`, 'utf8').split(/^export const /m).slice(1)) {
+      const type = cena.match(/^\w+/)[0];
+      for (const [, model] of cena.matchAll(/allyIn\(c, '(\w+)'/g)) for (const d of ROSTER.filter((x) => x.special?.type === type)) { vistos++; assert.ok(modelsFor([d]).includes(model), `${d.id}: ${model}`); }
+    }
+  }
+  assert.ok(vistos >= 7, `só ${vistos} aliados lidos`);
 });
 
 test('retratos e prévias prontos para todos (src/dev/bakeImages.js)', () => {

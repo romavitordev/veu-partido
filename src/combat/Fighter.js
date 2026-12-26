@@ -18,6 +18,7 @@ import { findSubstitutionSpot, resolveBody } from './positioning.js';
 import { TERRAIN } from '../arena/terrain.js';
 import { startChargeFx } from './chargeFx.js';
 import { ABILITY_TYPES, rejectMistFor, conjureSeq } from './abilities.js';
+import { atira } from './espiasPowers.js';
 import './hostAbilities.js'; // registra as habilidades do Anfitrião em ABILITY_TYPES
 import './guizoAbilities.js'; // e as do Guizo (Embaralhar, Decadência, Espirais da Perdição...)
 import { detonateLanterns } from './cristinoAbilities.js'; // e as do Cristino (lampiões, fogo no chão)
@@ -2886,7 +2887,8 @@ export class Fighter {
           }
         }
         while (fired < r.count && this.t >= r.windup + fired * r.interval) {
-          self.fireProjectile(r);
+          if (r.maos) atira(self, r.maos[fired % r.maos.length], r); // uma arma em cada mão: tiros alternados
+          else self.fireProjectile(r);
           fired++;
           // Cristino: o tiro da Socadeira detona em cadeia os lampiões dele que estão à frente
           if (fired === 1 && r.ignitesLanterns) detonateLanterns(self.world, self, r.ignitesLanterns);

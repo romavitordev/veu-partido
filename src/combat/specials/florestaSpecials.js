@@ -50,7 +50,7 @@ export const ultimaSerie = cena({
     [1.5, (c) => {
       c.around(0.2, 1.7);
       props(c, { spear: false, spearBack: true, gunR: true, gunL: true });
-      c.anim('dual_shoot', 0.75);
+      c.anim('espia_duas', 0.75);
       c.shots(overShoulder(c.f, c.opp, { dur: 0.85, back: 1.7, side: 0.8, height: 1.75, fov: 48 }));
       c.say('NÃO SENTA.');
     }],

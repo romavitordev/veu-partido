@@ -6,6 +6,7 @@ import { acousticsFor } from '../audio/acoustics.js';
 import { viewSize } from '../core/viewport.js';
 import { gradeFor } from '../render/grade.js';
 import { addGroundDecals } from '../arena/groundDecals.js';
+import { soltarMouse } from '../input/mouse.js';
 
 // celular/tablet (o mesmo critério de ui/touchControls.js; ?touch=1 força para testar no PC)
 const touchScreen = () => {
@@ -321,7 +322,7 @@ export class Explorer {
   dispose() {
     this.input.freeLook = false;
     window.removeEventListener('keydown', this.onKey);
-    if (document.pointerLockElement && document.exitPointerLock) document.exitPointerLock();
+    soltarMouse();
     this.el.remove();
     if (this.touchEl) this.touchEl.remove();
     if (this.backBtn) this.backBtn.removeEventListener('click', this.onBack);

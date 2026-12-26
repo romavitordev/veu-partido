@@ -394,7 +394,7 @@ const escAttr = (s) => String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;
 
 export class SelectScreen {
   // heading: título no lugar do padrão (TORNEIO: "VEZ DE: JOGADOR 3")
-  // locked: Map id → texto (OUTRO LADO: os personagens ainda bloqueados e como desbloquear)
+  // locked: Map id → texto (OUTRO LADO e TORRE: os personagens ainda bloqueados e como desbloquear)
   constructor(root, { portraits, audio, prev, mode = 'pvp', team = false, heading = null, locked = null, hide = null }) {
     this.G = layout(hide);
     this.audio = audio;
@@ -623,7 +623,7 @@ export class SelectScreen {
     this.startEl.classList.toggle('on', this.ready[0] && this.ready[1]);
     const keys = { move: moveLabel(0), jump: actionLabel(0, 'jump'), phys: actionLabel(0, 'physical'), jump2: actionLabel(1, 'jump'), phys2: actionLabel(1, 'physical') };
     const lk = this.lockedFor(0) && this.lockedFor(0).get(ROSTER[this.cursor[0]].id);
-    this.hint.innerHTML = lk ? `🔒 <b>${ROSTER[this.cursor[0]].name}</b> ainda está bloqueado no Outro Lado · ${lk}` : this.mode === 'pve' ? `<b>P1</b> escolhe quem entra no Outro Lado · <kbd>${keys.jump}</kbd>/<kbd>Enter</kbd> confirma · <kbd>${keys.phys}</kbd>/<kbd>Esc</kbd> volta` : t(this.M.soloPick ? 'tower.sel_hint' : this.cpu ? 'sel.hint_cpu' : 'sel.hint_pvp', keys)
+    this.hint.innerHTML = lk && this.mode === 'tower' ? `🔒 <b>${ROSTER[this.cursor[0]].name}</b> · ${lk}` : lk ? `🔒 <b>${ROSTER[this.cursor[0]].name}</b> ainda está bloqueado no Outro Lado · ${lk}` : this.mode === 'pve' ? `<b>P1</b> escolhe quem entra no Outro Lado · <kbd>${keys.jump}</kbd>/<kbd>Enter</kbd> confirma · <kbd>${keys.phys}</kbd>/<kbd>Esc</kbd> volta` : t(this.M.soloPick ? 'tower.sel_hint' : this.cpu ? 'sel.hint_cpu' : 'sel.hint_pvp', keys)
       + t('sel.hint_common', { ok: OK, rand: RAND, back: BACK })
       + (this.home.some((h) => this.G.vers(h).length > 1) ? t('sel.hint_version', { l: actionLabel(0, 'pageL'), r: actionLabel(0, 'pageR') }) : '');
   }
@@ -883,13 +883,14 @@ export class BattleConfigScreen {
 
 // Tela de vitória sobre a arena: a equipe fica em pose no cenário e só o lutador ativo fala.
 export class VictoryScreen {
-  constructor(root, { winner, loser, slot, team = null, line, speaker = null, options, audio = null }) {
+  // notice: aviso embaixo do "VENCE" (TORRE: quem esta vitória liberou)
+  constructor(root, { winner, loser, slot, team = null, line, speaker = null, notice = null, options, audio = null }) {
     this.options = options;
     this.audio = audio;
     this.index = 0;
     this.el = el(root, 'screen', 'victory', `
       <div class="vbg" style="--c:${winner.color}"></div>
-      <div class="vtop"><small>${slot}</small> ${t('vic.wins')}</div>
+      <div class="vtop"><small>${slot}</small> ${t('vic.wins')}${notice ? `<div class="vnotice">${notice}</div>` : ''}</div>
       <div class="vteam">${(team || [winner]).map((member) => `<span style="--c:${member.color}">${member.name}</span>`).join('')}</div>
       <div class="vquote">
         <div class="vname" style="--c:${(speaker || winner).color}">${(speaker || winner).name}</div>
@@ -1301,11 +1302,14 @@ const towerSvg = (color, n) => {
 };
 
 export class TowerSelectScreen {
-  constructor(root, { towers, progress, getName, index = 0 }) {
+  // roster: { free, total } lutadores liberados na Torre; titles: [{ name, won }] um por vilão do topo
+  constructor(root, { towers, roster, titles, index = 0 }) {
     this.towers = towers;
     this.index = index;
     this.el = el(root, 'screen', 'towers', `
       <h2>${t('tower.select_title')}</h2>
+      <div class="tws-sum"><b>${t('tower.roster', { a: roster.free, b: roster.total })}</b><b>${t('tower.titles', { a: titles.filter((x) => x.won).length, b: titles.length })}</b>
+        ${titles.map((x) => `<span class="${x.won ? 'won' : ''}">${x.won ? x.name : '???'}</span>`).join('')}</div>
       <div class="tws-grid">${towers.map((tw) => `
         <div class="tws-card ${tw.unlocked ? '' : 'locked'}" style="--c:${tw.color}">
           <div class="tws-art">${towerSvg(tw.color, Math.min(8, tw.floorCount))}${tw.unlocked ? '' : '<span class="tws-lock">🔒</span>'}</div>
@@ -1315,7 +1319,6 @@ export class TowerSelectScreen {
         </div>`).join('')}
       </div>
       <div class="hint">${t('tower.select_hint', { ok: OK, back: BACK })}</div>`);
-    void progress; void getName;
     this.cards = [...this.el.querySelectorAll('.tws-card')];
     this.cards.forEach((c, i) => onTap(this, c, 1 + i, () => { if (this.index === i) this.clicked = i; else { this.index = i; this.render(); this.moved = true; } }));
     this.cards.forEach((c, i) => onHover(c, () => { if (this.index !== i) { this.index = i; this.render(); this.moved = true; } }));
@@ -1351,8 +1354,9 @@ export class TowerSelectScreen {
 //   diff:  o lutador escolhido + as 5 dificuldades ('diff:<id>' | 'reselect')
 //   map:   andares, o da vez em destaque ('fight' | 'quit')
 //   done:  topo alcançado ('done')
+// left(dificuldade): quantos ainda dá para liberar nela; prize: { coins, title, freed: [nomes] } ao zerar
 export class TowerScreen {
-  constructor(root, { mode, run, stage, portraits, cpuLabel: label = cpuLabel, difficulties = [], best = null, newBest = false, unlockedNext = null }) {
+  constructor(root, { mode, run, stage, portraits, cpuLabel: label = cpuLabel, difficulties = [], best = null, newBest = false, unlockedNext = null, left = () => 0, prize = null }) {
     this.mode = mode;
     this.run = run;
     this.stage = stage;
@@ -1370,7 +1374,7 @@ export class TowerScreen {
       panel = `<div class="tw-panel tw-center">${head}</div>`;
     } else if (mode === 'diff') {
       const P = run.player;
-      opts = difficulties.map((d) => [`diff:${d}`, `${label(d)}${d === best ? ' ★' : ''}`]).concat([['reselect', t('ui.back')]]);
+      opts = difficulties.map((d) => [`diff:${d}`, `${label(d)}${d === best ? ' ★' : ''}<small>${left(d) ? `🔓 ${t('tower.free_n', { n: left(d) })}` : t('tower.free_none')}</small>`]).concat([['reselect', t('ui.back')]]);
       panel = `<div class="tw-panel">${head}
         <div class="tw-fighter" style="--c:${P.color}"><img src="${portraits[P.id] || ''}" alt=""><div><b>${P.name}</b><small>${t('tower.fighter_fixed')}</small></div></div>
         <h3>${t('tower.choose_diff')}</h3></div>`;
@@ -1379,10 +1383,10 @@ export class TowerScreen {
       const P = run.player;
       const list = run.floors.map((f, i) => {
         const st = mode === 'done' || i < run.floor ? 'won' : i === run.floor ? 'now' : 'next';
-        return `<div class="tw-floor ${st}${f.boss ? ' boss' : ''}" style="--c:${f.def.color}"><span class="tw-n">${f.boss ? t('tower.boss') : t('tower.floor', { n: i + 1 })}</span><img src="${portraits[f.def.id] || ''}" alt=""><b>${f.def.name}</b><small>${label(f.level)}</small><i class="tw-mark">${st === 'won' ? '✔' : st === 'now' ? '◀' : ''}</i></div>`;
+        return `<div class="tw-floor ${st}${f.boss ? ' boss' : ''}" style="--c:${f.def.color}"><span class="tw-n">${f.boss ? t('tower.boss') : t('tower.floor', { n: i + 1 })}</span><img src="${portraits[f.def.id] || ''}" alt=""><b>${f.def.name}</b><small class="${f.frees ? 'tw-frees' : ''}">${f.frees ? (st === 'won' ? t('tower.freed') : `🔓 ${t('tower.frees')}`) : label(f.level)}</small><i class="tw-mark">${st === 'won' ? '✔' : st === 'now' ? '◀' : ''}</i></div>`;
       }).reverse().join('');
       opts = mode === 'done' ? [['done', t('tower.continue')]] : [['fight', t('tower.fight')], ['quit', t('tower.quit')]];
-      const doneTxt = mode === 'done' ? `<h3 class="tw-done">${t('tower.done')}</h3><p>${t('tower.done_sub', { name: P.name, n: run.floors.length })}</p>${newBest ? `<p class="tw-gold">${t('tower.new_best')}</p>` : ''}${unlockedNext ? `<p class="tw-gold">🔓 ${t('tower.unlocked_next', { n: unlockedNext })}</p>` : ''}` : '';
+      const doneTxt = mode === 'done' ? `<h3 class="tw-done">${t('tower.done')}</h3><p>${t('tower.done_sub', { name: P.name, n: run.floors.length })}</p>${newBest ? `<p class="tw-gold">${t('tower.new_best')}</p>` : ''}${unlockedNext ? `<p class="tw-gold">🔓 ${t('tower.unlocked_next', { n: unlockedNext })}</p>` : ''}${prize.title ? `<p class="tw-gold">${t('tower.new_title', { name: prize.title })}</p>` : ''}<p class="tw-gold">${t('tower.coins', { n: prize.coins })}</p>${prize.freed.length ? `<p>${t('tower.run_freed', { list: prize.freed.join(', ') })}</p>` : ''}` : '';
       panel = `<div class="tw-panel">${head}
         <div class="tw-fighter" style="--c:${P.color}"><img src="${portraits[P.id] || ''}" alt=""><div><b>${P.name}</b><small>${label(run.difficulty)}</small></div></div>
         ${doneTxt}<div class="tw-list">${list}</div></div>`;

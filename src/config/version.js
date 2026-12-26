@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.26.0';
+export const VERSION = '7.27.0';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,23 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.27.0',
+    date: '2026-12-26',
+    title: "Quem Cai, Sobe",
+    items: [
+      "TORRE: VENCER PARA LIBERAR: Você começa com oito lutadores: Chico, Dara, Guizo, Lírio, Morato, Xande, Cristopher e Balu. Para usar os outros na Torre, derrote cada um na dificuldade dele, do Normal ao Super Difícil. A vitória vale na hora, mesmo que você caia no andar seguinte, e quem falta aparece primeiro nos andares.",
+      "PRÊMIOS DA TORRE: Zerar uma torre dá moedas do Outro Lado, e cada vilão do topo dá um título. Quem já tinha zerado torres começa com mais gente liberada. O cadeado só existe na Torre: nos outros modos, todos continuam abertos.",
+      "ESPECIAL DOS TRANSTORNADOS: Agora tem cena própria. A cerca de arame fecha o campo, os seis aparecem e ninguém sai até a última lanterna.",
+      "ESPECIAL DA EQUIPE KELVIN: Kenan, Mariana e Miguel discutem o plano, e o plano é explodir.",
+      "EQUIPE DE VARREDURA: Liz e Thiago, os dois de Iniciação, ganharam um especial em equipe: a Liz numera a cena antes de ela acontecer.",
+      "TECLAS E BOTÕES: No Outro Lado, agora dá para trocar tudo: habilidades, especial, agarrão, sanidade, assistências, mira e até os cliques do mouse. A tela avisa quando uma tecla está repetida, e as dicas da fase mostram a tecla que você escolheu.",
+      "PAUSAR COM UM ESC: Com o mouse preso na fase, eram precisos dois Esc para pausar. Agora basta um, e no Explorar também.",
+      "CALISTO (ENIGMA DO MEDO): O especial dele não terminava e travava a luta. Agora termina.",
+      "MARIANA: O tiro com as duas pistolas e o especial estavam sem animação. Agora ela mira com as duas mãos e alterna os tiros.",
+      "FERGUS: Na cena do especial, o irmão que aparece é mesmo o Bran.",
+    ],
+  },
   {
     v: '7.26.0',
     date: '2026-12-26',

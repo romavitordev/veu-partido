@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v7.27.0 — Quem Cai, Sobe
+
+- Pedidos do dono (2026-12-26): a Torre de vencer para liberar ("Pode fazer"), "faça os itens do TODONOW" e "faça tudo que falta e lance a versão, planeje oque cabe dentro do limite".
+- Torre: regras e gravação em `src/game/towerRoster.js` (`arena_torre_elenco`), sorteio em `src/game/tower.js`, telas em `src/ui/Screens.js` e `src/ui/towerStage.js`. O cadeado vale só na Torre. Quem já tinha zerado torres ganha personagens na primeira abertura. PROPOSTA: a dificuldade de cada um, as moedas (20 a 160) e os oito títulos.
+- Torre jogada do começo ao fim por script: perder, tentar de novo, zerar, desistir, save antigo, alemão, russo e celular deitado.
+- Mouse preso: `src/input/mouse.js` separa o Esc do jogador do mouse que o próprio jogo soltou.
+- Ferramentas: `npm run kits` (todos os golpes de todos, sem janela), `npm run balance -- <id>`, `node tools/avesso.mjs` (malha do avesso; o `build.mjs` chama sozinho).
+- Defeitos achados pelo teste dos kits: `length` faltando no especial do Calisto de Enigma, clipe `dual_shoot` que não existe na Mariana, Bran errado na cena do Fergus. `tests/clipes-existem.test.js` e `tests/modelos-da-luta.test.js` não deixam voltar.
+- Juiz (agente): Torre, Esc e teclas PASSAM. Depois dele: a vitória sobre o vilão do topo só mostra CONTINUAR (desistir ali jogava fora a torre zerada) e o Arnaldo, Portador, foi para o Muito Difícil, como no plano.
+- Cinco modelos antigos têm pedaços do avesso (Carniçal, manto do Portador do Trono, marionete, coração do Santo e o Carniçal das salas); no jogo, com o contorno, não se vê diferença. O `build.mjs` agora vira sozinho quando gera.
+- Couraças: não couberam no limite de uso desta versão; nada modelado ainda.
+- Conferido: 339 testes, check, build e smoke. Não testado: celular de verdade, controle físico e dois computadores.
+
 ## v7.26.0 — Badala o Sino
 
 - Pedidos do dono (2026-12-26): "siga o TODONOW", "veja se não tem uns mapas que já estão prontos e poderiam ser adicionados para o modo de luta" e "Só os dois fáceis".
