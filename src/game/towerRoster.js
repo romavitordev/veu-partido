@@ -41,6 +41,7 @@ export const towerCoins = (tower, difficulty) => Math.round((COINS[Math.max(0, r
 const KEY = 'arena_torre_elenco';
 
 export function loadRoster(roster, progress = loadTowerProgress()) {
+  if (naMemoria) return naMemoria;
   let raw = null;
   try { raw = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { raw = null; }
   if (raw && Array.isArray(raw.free)) return { free: raw.free.filter((x) => typeof x === 'string'), titles: raw.titles && typeof raw.titles === 'object' ? raw.titles : {} };
@@ -49,8 +50,11 @@ export function loadRoster(roster, progress = loadTowerProgress()) {
   return data;
 }
 
+// armazenamento cheio ou bloqueado: o que se ganhou vale até fechar o jogo, em vez de sumir na tela seguinte
+let naMemoria = null;
+
 function saveRoster(data) {
-  try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* sem armazenamento */ }
+  try { localStorage.setItem(KEY, JSON.stringify(data)); naMemoria = null; } catch { naMemoria = data; }
 }
 
 // quem já tinha zerado torres antes do cadeado: cada torre zerada libera um personagem por andar, dos mais difíceis que

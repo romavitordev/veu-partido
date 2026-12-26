@@ -4,6 +4,7 @@ Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
 ## v7.27.0 — Quem Cai, Sobe
 
+- **ESCARLATA:** A líder dos Couraças entra no jogo e abre a equipe nova. Garras longas e douradas, coroa de espinhos e saia-gaiola de ferro. Ela se cura com a dor do adversário e dá ordens que ele cumpre.
 - **TORRE: VENCER PARA LIBERAR:** Você começa com oito lutadores: Chico, Dara, Guizo, Lírio, Morato, Xande, Cristopher e Balu. Para usar os outros na Torre, derrote cada um na dificuldade dele, do Normal ao Super Difícil. A vitória vale na hora, mesmo que você caia no andar seguinte, e quem falta aparece primeiro nos andares.
 - **PRÊMIOS DA TORRE:** Zerar uma torre dá moedas do Outro Lado, e cada vilão do topo dá um título. Quem já tinha zerado torres começa com mais gente liberada. O cadeado só existe na Torre: nos outros modos, todos continuam abertos.
 - **ESPECIAL DOS TRANSTORNADOS:** Agora tem cena própria. A cerca de arame fecha o campo, os seis aparecem e ninguém sai até a última lanterna.
@@ -11,7 +12,8 @@ Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 - **EQUIPE DE VARREDURA:** Liz e Thiago, os dois de Iniciação, ganharam um especial em equipe: a Liz numera a cena antes de ela acontecer.
 - **TECLAS E BOTÕES:** No Outro Lado, agora dá para trocar tudo: habilidades, especial, agarrão, sanidade, assistências, mira e até os cliques do mouse. A tela avisa quando uma tecla está repetida, e as dicas da fase mostram a tecla que você escolheu.
 - **PAUSAR COM UM ESC:** Com o mouse preso na fase, eram precisos dois Esc para pausar. Agora basta um, e no Explorar também.
-- **CALISTO (ENIGMA DO MEDO):** O especial dele não terminava e travava a luta. Agora termina.
+- **SOM DE CADA LUGAR:** No Outro Lado, as Minas, o bunker, o Labirinto, a Caverna, o Hotel e as casas têm eco próprio, e o que está atrás de uma parede soa abafado.
+- **CALISTO:** O comum ficou bem mais forte: perdia quase todas. O de Enigma do Medo ficou um pouco mais fraco, e o especial dele, que travava a luta, agora termina.
 - **MARIANA:** O tiro com as duas pistolas e o especial estavam sem animação. Agora ela mira com as duas mãos e alterna os tiros.
 - **FERGUS:** Na cena do especial, o irmão que aparece é mesmo o Bran.
 

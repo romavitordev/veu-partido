@@ -48,6 +48,9 @@ export function addIdleClips(CLIPS, k) {
   const JAS = { h: -0.01, hip: [0, -0.1, 0], sp: [0.04, 0.1, 0], hd: [0.18, -0.1, -0.12], sR: [-0.12, 0, -0.12], eR: [-0.25, 0, 0], sL: [0.04, 0, 0.1], eL: [-0.15, 0, 0], lL: [-0.04, 0, 0.08], kL: [0.06, 0, 0], lR: [0.04, 0, -0.08], kR: [0.06, 0, 0] };
   const VER = { h: -0.03, hip: [0, -0.25, 0], sp: [0, 0.25, 0], hd: [0, -0.25, 0], sR: [-0.55, 0, -0.15], eR: [-0.3, 0, 0], sL: [0.5, 0.2, 0.3], eL: [-1.6, 0, 0], ...EASY };
 
+  // ESCARLATA: o queixo erguido, uma garra aberta ao lado e a outra na altura do peito, longe da saia de aros
+  const ESC = { h: -0.02, hip: [0, -0.22, 0.04], sp: [-0.06, 0.2, -0.04], hd: [-0.14, -0.12, 0.1], sR: [-0.4, 0, -0.62], eR: [-0.7, 0, 0], sL: [-0.55, 0, 0.42], eL: [-1.45, 0, 0], ...EASY };
+
   // ---------------- PUNHOS / SEM ARMA ----------------
   // CRISTOPHER: dublê e boxeador — guarda alta e o gingado nos pés
   const CRS = { h: -0.1, hip: [0, -0.3, 0], sp: [0.15, 0.3, 0], hd: [0.15, -0.3, 0], sL: [-1.0, 0, 0.3], eL: [-2.2, 0, 0], sR: [-0.8, 0, -0.3], eR: [-2.3, 0, 0], ...LEGS };
@@ -81,6 +84,7 @@ export function addIdleClips(CLIPS, k) {
     idle_dante: idle(k, 2.4, DAN, { h: -0.04, sR: [-0.96, 0.3, -0.2], hd: [0.05, -0.1, 0.1] }),
     idle_guizo_bombado: idle(k, 1.6, GBO, { h: -0.1, sL: [-0.25, 0, 1.35], sR: [-0.25, 0, -1.35], eL: [-2.35, 0, 0], eR: [-2.35, 0, 0] }),
     idle_kaiser: idle(k, 2.0, KAI, { h: -0.12 }, [[0.25, { hd: [0, -0.55, 0] }], [0.75, { hd: [0, -0.15, 0] }]]),
+    idle_escarlata: idle(k, 3.0, ESC, { h: 0, sR: [-0.46, 0, -0.68], sL: [-0.6, 0, 0.46] }, [[0.72, { hd: [-0.1, 0.12, 0.14] }]]),
     idle_kian: idle(k, 3.0, KIA, { h: 0.02, sL: [-0.12, 0, 0.4], sR: [-0.12, 0, -0.4] }),
   });
 }

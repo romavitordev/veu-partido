@@ -10,7 +10,10 @@
 - Defeitos achados pelo teste dos kits: `length` faltando no especial do Calisto de Enigma, clipe `dual_shoot` que não existe na Mariana, Bran errado na cena do Fergus. `tests/clipes-existem.test.js` e `tests/modelos-da-luta.test.js` não deixam voltar.
 - Juiz (agente): Torre, Esc e teclas PASSAM. Depois dele: a vitória sobre o vilão do topo só mostra CONTINUAR (desistir ali jogava fora a torre zerada) e o Arnaldo, Portador, foi para o Muito Difícil, como no plano.
 - Cinco modelos antigos têm pedaços do avesso (Carniçal, manto do Portador do Trono, marionete, coração do Santo e o Carniçal das salas); no jogo, com o contorno, não se vê diferença. O `build.mjs` agora vira sozinho quando gera.
-- Couraças: não couberam no limite de uso desta versão; nada modelado ainda.
+- Pedido do dono depois do primeiro envio: "Faça mais coisas e lance nessa mesma versao". O commit `3954b7e8` levou a primeira parte ao site; os aplicativos só foram gerados no envio final, com a tag v7.27.0 movida para ele.
+- Escarlata (Couraças): modelo do zero pelo Blender (`tools/blender/char_escarlata.py`, 102 mil triângulos), kit em `src/combat/couracasPowers.js`, especial em `src/combat/specials/couracasSpecials.js`. PROPOSTA: altura de 1,75 m e o que o código marca. Ana, Argano, Chispa e Torvo ainda faltam.
+- Balanço (CPU × CPU): Calisto 8% → 52% (64 lutas), Calisto de Enigma 70% → 45%. `balanceOf` ignorava a linha própria de quem é versão de outro (Calisto de Enigma e Thiago de Iniciação): consertado, com `tests/balance-linhas.test.js`.
+- Som: `src/pve/eco.js` troca o eco pelo lugar e usa as paredes do cenário. Torre: com o armazenamento cheio, o liberado vale até fechar o jogo.
 - Conferido: 339 testes, check, build e smoke. Não testado: celular de verdade, controle físico e dois computadores.
 
 ## v7.26.0 — Badala o Sino

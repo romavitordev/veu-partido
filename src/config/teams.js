@@ -6,6 +6,7 @@ export const TEAM_COLORS = {
   'Os Cinco': '#3ec878',
   Mascarados: '#e83a42',
   Transtornados: '#d0702c',
+  'Couraças': '#b8863a', // os donos do Ferro Velho em Hexatombe (Escarlata; Ana e Argano depois): o latão gasto das armaduras (PROPOSTA)
   PSIKOLERA: '#c6f03a', // a banda de Hexatombe (Eloy; Cindy, Franco... depois): verde-ácido de pôster de show (PROPOSTA)
   Vampiros: '#b01020', // os Vampiros de Hexatombe (Raziel e a ceia na Igreja Antiga): vermelho-sangue escuro // a equipe do Cristino em Hexatombe (ApÃ³stolos de Sangue): ferrugem/laranja do lampiÃ£o
   // (2026-10-27) PORTADORES â‰  RELÃQUIAS: quem CARREGA a RelÃ­quia (Juan / Sangue, Arnaldo / Energia, Ferreiro / Morte) fica

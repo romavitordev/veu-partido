@@ -316,7 +316,7 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 ## DANTE
 
-*Ocultista da Morte: decadência, cópias, lodo e cura* · arma: Rituais (sem armas)
+*Ocultista da Morte: decadência, cópias, lodo e cura* · arma: Rituais, faca e Glock
 
 ### Físico (○ / B)
 
@@ -346,8 +346,14 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
   Põe a mão no chão: tentáculos de Lodo Preto brotam embaixo do inimigo, prendem e comprimem.
 - **Cicatrização "Paradiso"** — R2 + △ / RT + Y · custo 30 · cooldown 26 s
   Acelera o tempo nas feridas: recupera vida em instantes. A névoa preta sai em espiral da boca dele.
-- **Destruição Temporal "Rotura"** — △ + L2 / Y + LT · custo 25 · cooldown 14 s · dano 58 · alcance 9 m
-  Concentra-se no Símbolo: espirais de Morte surgem em volta do alvo, apertam e ele APODRECE (dano de Morte e uma decomposição que continua). Dá para esquivar quando as espirais fecham.
+- **Mergulho Mental "Inferno"** — △ + L2 / Y + LT · custo 30 · cooldown 14 s · dano 54
+  Avança e crava os dedos na testa do alvo: os dois entram em transe, ele vê o INFERNO, perde sanidade e cai. Atravessa a defesa, mas dá para esquivar no avanço; se errar, Dante fica exposto.
+- **Leitura Psíquica** — R2 + × / RT + A · custo 25 · cooldown 18 s · dano 55
+  Lê a intenção do adversário: por 4 s, o próximo golpe (menos especial e agarrão) é evitado e Dante responde com uma palma de Lodo.
+- **Glock** — Trás + □ / Trás + X · custo 10 · cooldown 7 s
+  Dá um passo para trás, saca a Glock e atira duas vezes.
+- **Faca** — Frente + □ / Frente + X · custo 15 · cooldown 8 s · dano 46 · alcance 1.7 m
+  Puxa a faca e dá o bote: o corte sangra.
 
 ### Especial: Invocação: A Marionete
 
@@ -2698,10 +2704,14 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Labirinto Mental** — △ + □ / Y + X · custo 30 · cooldown 18 s · alcance 11 m
   Prende a mente do alvo num labirinto: por alguns segundos ele anda numa direção que muda sozinha. Com o capacete vira Labirinto Abissal.
-- **Mapa Sanguíneo** — △ + ○ / Y + B · custo 20 · cooldown 20 s
-  Desenha um mapa com gotas de sangue que mostra onde a vítima está: por alguns segundos ele a rastreia, anda mais rápido e os ataques contra ela ficam mais fortes. Com o capacete vira Revelação Sanguínea.
-- **Capturar Momento** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
-  Marca o lugar com um símbolo que capta imagens e sons: ele vê o que vem — recupera 2 esquivas e fica mais atento por alguns segundos.
+- **Mapa Sanguíneo** — △ + ○ / Y + B · custo 20 · cooldown 16 s · alcance 6 m
+  Puxa o arame farpado da Antena como a corda de um arco e laça a vítima: corta, arrasta até ele e deixa sangrando. Laçada, ela entra no mapa: por alguns segundos ele a rastreia, anda mais rápido e bate mais forte nela. Com o capacete vira Revelação Sanguínea.
+- **Capturar Momento** — △ + L2 / Y + LT · custo 25 · cooldown 16 s · dano 55
+  Risca no chão um símbolo em espiral de lodo que capta imagens e sons: ele vê o que vem, recupera 2 esquivas e fica mais atento. Quem pisar na espiral abre um olho debaixo dos pés, e ele estoura. Uma por vez.
+- **Aparar com a Parabólica** — R2 + × / RT + A · custo 10 · cooldown 9 s
+  A parabólica gira na frente dele. Se um golpe de perto bater nela, ele devolve com a ponta de ferro da haste, de baixo para cima. Se ninguém bater, fica aberto.
+- **Fincada do Cabo** — Trás + □ / Trás + X · custo 15 · cooldown 10 s · dano 65 · alcance 2.8 m
+  No ar, desce com a ponta de ferro da Antena no chão; de perto, no chão, salta primeiro. Um labirinto de muretas corre em volta e lança quem estiver em cima. De longe, no chão, o comando é a Rajada.
 
 ### Especial: O Labirinto é a Resposta
 
@@ -2741,10 +2751,14 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 
 - **Labirinto Mental** — △ + □ / Y + X · custo 30 · cooldown 18 s · alcance 11 m
   Prende a mente do alvo num labirinto: por alguns segundos ele anda numa direção que muda sozinha. Com o capacete vira Labirinto Abissal.
-- **Mapa Sanguíneo** — △ + ○ / Y + B · custo 20 · cooldown 20 s
-  Desenha um mapa com gotas de sangue que mostra onde a vítima está: por alguns segundos ele a rastreia, anda mais rápido e os ataques contra ela ficam mais fortes. Com o capacete vira Revelação Sanguínea.
-- **Capturar Momento** — △ + L2 / Y + LT · custo 25 · cooldown 22 s
-  Marca o lugar com um símbolo que capta imagens e sons: ele vê o que vem — recupera 2 esquivas e fica mais atento por alguns segundos.
+- **Mapa Sanguíneo** — △ + ○ / Y + B · custo 20 · cooldown 16 s · alcance 6 m
+  Puxa o arame farpado da Antena como a corda de um arco e laça a vítima: corta, arrasta até ele e deixa sangrando. Laçada, ela entra no mapa: por alguns segundos ele a rastreia, anda mais rápido e bate mais forte nela. Com o capacete vira Revelação Sanguínea.
+- **Capturar Momento** — △ + L2 / Y + LT · custo 25 · cooldown 16 s · dano 55
+  Risca no chão um símbolo em espiral de lodo que capta imagens e sons: ele vê o que vem, recupera 2 esquivas e fica mais atento. Quem pisar na espiral abre um olho debaixo dos pés, e ele estoura. Uma por vez.
+- **Aparar com a Parabólica** — R2 + × / RT + A · custo 10 · cooldown 9 s
+  A parabólica gira na frente dele. Se um golpe de perto bater nela, ele devolve com a ponta de ferro da haste, de baixo para cima. Se ninguém bater, fica aberto.
+- **Fincada do Cabo** — Trás + □ / Trás + X · custo 15 · cooldown 10 s · dano 65 · alcance 2.8 m
+  No ar, desce com a ponta de ferro da Antena no chão; de perto, no chão, salta primeiro. Um labirinto de muretas corre em volta e lança quem estiver em cima. De longe, no chão, o comando é a Rajada.
 
 ### Especial: O Labirinto é a Resposta
 
@@ -3815,6 +3829,52 @@ Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanida
 ### Transformação: Sacrifício da Culpa
 
 Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +14% de dano (físico, habilidades, especial, distância), recargas 35% mais rápidas, sanidade regenera +30%, cura 12% na hora.
+
+---
+
+## ESCARLATA
+
+*Camila Perez, a líder dos Couraças* · arma: As garras longas e douradas, a coroa de espinhos e a saia-gaiola
+
+### Físico (○ / B)
+
+| Comando | Golpe | Dano | Alcance | Observações |
+|---|---|---|---|---|
+| ○ 1 | Unha direita | 25 | 2.1 m |  |
+| ○ 2 | Unha esquerda | 25 | 2.1 m |  |
+| ○ 3 | Tapa de garra | 30 | 2.1 m |  |
+| ○ 4 | Dez unhas | 55 | 2.2 m | finalizador: lança |
+| Frente + ○ | Passo de rainha | 33 | 2.2 m |  |
+| Trás + ○ | Não encosta | 30 | 2.1 m | invulnerável no começo |
+| Lado + ○ | Roda da saia | 30 | 2.1 m |  |
+| No ar + ○ | Do alto do salto | 35 | 2.1 m | desce com impacto |
+| ↑ + ○ (no combo) | Levanta essa cabeça | 36 | 2.1 m | finalizador: lança alto (combo aéreo) |
+| ↓ + ○ (no combo) | Salto no chão | 41 | 1.9 m | finalizador: derruba |
+
+### Principal (□ / X): Hastes da Coroa
+
+- Dano 13 × 3 · alcance 13 m · cooldown 2.6 s · custo 0
+
+### Habilidades
+
+- **Transfusão Vital** — △ + □ / Y + X · custo 26 · cooldown 17 s · dano 18 · alcance 8 m
+  Lança um fio de sangue. Se pegar, por 7 s parte de todo o dano que ela causar volta como vida. O fio rompe se o adversário se afastar bastante.
+- **Obediência** — R2 + △ / RT + Y · custo 24 · cooldown 14 s · dano 12 · alcance 8 m
+  Uma coroa de espinhos desce na cabeça do adversário. Se fechar, ele cumpre uma ordem: baixa a guarda se estiver defendendo, vem andando se estiver longe ou ajoelha se estiver perto. Esquivar na hora, sair de perto ou acertar a Escarlata antes desfaz a ordem.
+- **Saia-Gaiola** — △ + L2 / Y + LT · custo 20 · cooldown 11 s · dano 50
+  Bate o salto e a saia se abre em espinhos para todos os lados. Enquanto está aberta, ela recebe metade do dano e quem encostar é furado e jogado para trás.
+- **Unha na Carne** — △ + ○ / Y + B · custo 18 · cooldown 9 s · dano 50 · alcance 2.1 m
+  Desliza até o adversário e crava as dez unhas de uma vez: corta e faz sangrar.
+- **Caminho de Espinhos** — R2 + × / RT + A · custo 22 · cooldown 10 s · dano 52 · alcance 9 m
+  Crava as garras no chão e os espinhos brotam em linha reta até 9 m. Quem estiver no caminho é furado e derrubado. Dá para pular ou sair de lado.
+
+### Especial: Todo Mundo Me Ama
+
+250 de dano · custo 50 · cooldown 14 s.
+
+### Transformação: Vontade da Armadura
+
+Barra de Transformação cheia + vida ≤ 35%: segurar △ até passar da sanidade cheia → desperta até o fim do round: +13% de dano (físico, distância, habilidades), −8% de dano recebido, +7% de velocidade, recargas 35% mais rápidas, cura 8% na hora.
 
 ---
 

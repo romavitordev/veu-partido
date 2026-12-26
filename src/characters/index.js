@@ -87,6 +87,7 @@ import kenanThomas from './kenan_thomas.js';
 import mariana from './mariana.js';
 import miguel from './miguel.js';
 import giovanni from './giovanni.js';
+import escarlata from './escarlata.js';
 import nando from './nando.js';
 import aaron from './aaron.js';
 import clarissa from './clarissa.js';
@@ -127,6 +128,7 @@ export const ROSTER = [
   jaser, jaserDesassombradoVersao, mia, // Enigma do Medo: a Mia continua da Ordem, mas fica ao lado do Jaser (dono, 2026-12-25; o 3º lugar é do Samuel Norte) · Culto do Medo — o Desassombrado, o Ídolo do culto; ⇄ O Desassombrado (2026-12-06)
   eloy, cindy, caio, franco, ale, caito, // PSIKOLERA (Hexatombe) — e o CAÍTO, o sacrifício da banda (classe Sacrifícios, 2026-12-12) — o baterista e fundador, a baixista, o vocalista, o guitarrista e o teclado (Alê)
   raziel, sabara, alvira, velisar, zefero, damirHexatombe, // Vampiros (Hexatombe) — e o DAMIR, o sacrifício da Culpa (classe Sacrifícios, 2026-12-12) — o líder, a batedora, a Primeira Vampira (2026-11-18), o Velisar e o Zéfero (2026-11-19)
+  escarlata, // Couraças (Hexatombe) — os donos do Ferro Velho: a líder primeiro (2026-12-26); a Ana e o Argano entram aqui
   bran, branInquebravelVersao, mael, maelHeroiVersao, gwayne, gwayneMortoVersao, zuri, zuriGuerreiraVersao, eileen, eileenFantasiaVersao, maedb, maedbAssombracaoVersao, fergus, fergusAssombracaoVersao, marban, marbanTuathaVersao, aed, aedAssombracaoVersao, // A Vigília (a Maedb, o Fergus, o Marban e o trio Aed · Cathal · Tadg: 2026-11-29) (Treb Ciach, 890) — o Bran (2026-11-27), o Mael, o Gwayne, a Zuri e a Eileen (2026-11-28)
   // (2026-10-27) PORTADORES ≠ RELÍQUIAS: quem CARREGA a Relíquia e quem É a Relíquia. As formas ainda acontecem na luta
   // (Henri → Juan (Portador) → Portador do Trono; Arnaldo → Anfitrião; Ferreiro → Deus da Morte), mas também dá para

@@ -12,6 +12,7 @@ export const TEAM_REF = {
   'Os Cinco': { one: 'um dos Cinco', group: 'os Cinco' },
   Mascarados: { one: 'um Mascarado', group: 'os Mascarados' },
   Transtornados: { one: 'um Transtornado', group: 'os Transtornados' },
+  'Couraças': { one: 'um Couraça', group: 'os Couraças' },
   PSIKOLERA: { one: 'alguém da PSIKOLERA', group: 'a PSIKOLERA' },
   Vampiros: { one: 'um vampiro', group: 'os Vampiros' },
   Portadores: { one: 'quem carrega uma Relíquia', group: 'os Portadores' },

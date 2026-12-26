@@ -125,10 +125,13 @@ export const BALANCE = {
   clarissa_calamidade: { dealt: 0.92, taken: 1.08 }, // 92% com 1.1/0.92, 50% assim
   aaron: { dealt: 0.96, taken: 1.03 }, // novo (2026-12-25): 36 vitórias em 72 lutas contra 12 adversários
   nando: { dealt: 1.22, taken: 0.84 }, // novo (2026-12-25): 12% (16) com 1.0/1.0; 50% assim (36)
+  escarlata: { dealt: 1.15, taken: 0.9 }, // nova (2026-12-26): 39% em 44 lutas (±15) com 1.1/0.92; subiu um pouco, sem medir de novo
   giovanni: { dealt: 1.04, taken: 0.98 }, // novo (v7.22): 75% (12 lutas) com 1.1/0.92; 41% assim (32)
+  calisto: { dealt: 1.3, taken: 0.8 }, // v7.27: 8% sem ajuste → 52% (64 lutas cada)
+  calisto_enigma: { dealt: 0.93, taken: 1.04 }, // v7.27: 70% sem ajuste (64) → 45% (44), já com o especial que travava a luta consertado
   cleo: { dealt: 1.18, taken: 0.86 }, // novo (v7.22): 27% (15) com 1.1/0.92; 44% assim (32)
   tarrafa: { dealt: 1.23, taken: 0.83 }, // novo (v7.22): 12% (16) com 1.1/0.92; 45% assim (31)
-  thiago_iniciacao: { dealt: 1.26, taken: 0.8 }, // novo (v7.22): 16% (32) só com o multiplicador; kit com mais dano: 44% (36)
+  thiago_iniciacao: { dealt: 1, taken: 1 }, // 44% (36) na v7.22. A linha antiga (1.26/0.8) nunca valeu: ele usava a do Thiago; valendo, dava 95% (44)
   miguel: { dealt: 1.15, taken: 0.9 }, // novo (v7.19): 9% sem ajuste (22 lutas); 68% com 1.2/0.86 (116); 62% assim (116)
   carente: { dealt: 1.17, taken: 0.88 }, // novo (v7.19): 5% sem ajuste (37 lutas) → 44% (118 lutas)
   kenan_thomas: { dealt: 1.2, taken: 0.86 }, // novo (v7.16): 8% sem ajuste (60 lutas) → 56% (62 lutas)
@@ -144,7 +147,7 @@ export const BALANCE = {
 export function balanceOf(f) {
   if (!f || !f.def) return null;
   if (f.def.selectableForm && !f.baseForm) return BALANCE[f.def.id] || null;
-  if (!f.baseForm && f.def.ownBalance) return BALANCE[f.def.id] || null; // versão com kit próprio (as Liz)
+  if (!f.baseForm && (f.def.ownBalance || BALANCE[f.def.id])) return BALANCE[f.def.id] || null; // versão com kit próprio (as Liz) ou com linha própria
   const id = f.baseForm && f.baseForm.def ? f.baseForm.def.id : f.def.baseId || f.def.id;
   return BALANCE[id] || null;
 }

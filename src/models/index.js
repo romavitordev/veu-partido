@@ -102,6 +102,7 @@ const BLENDER_MODELS = {
   samantha: { url: 'models/samantha.glb', props: addSamanthaProps },
   clarissa_calamidade: { url: 'models/clarissa_calamidade.glb', props: addClarissaCalamidadeProps },
   nando: { url: 'models/nando.glb', props: addNandoProps }, // Nando Salles (Transtornados, Sacrifício do Orgulho): a pistola no arame (transtornadosProps.js)
+  escarlata: { url: 'models/escarlata.glb' }, // Couraças: a coroa, as garras e a saia-gaiola vêm no corpo
   giovanni: { url: 'models/giovanni.glb', props: addGiovanniProps }, // Transtornados: o revólver de arame e os punhos (transtornadosProps.js)
   cleo: { url: 'models/cleo.glb', props: addCleoProps },
   tarrafa: { url: 'models/tarrafa.glb', props: addTarrafaProps },

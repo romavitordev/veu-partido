@@ -15,6 +15,7 @@ import { addBloodPool } from './bloodPools.js';
 import { inscribe } from './kianPowers.js';
 import { TRANSTORNADOS_VISUALS } from './transtornadosPowers.js';
 import { ESPIAS_VISUALS } from './espiasPowers.js';
+import { COURACAS_VISUALS } from './couracasPowers.js';
 import { LOCO_KICKS } from '../anim/locomotionClips.js';
 
 // Gerencia projéteis (balas, faca arremessada, ondas de corte, ondas de impacto).
@@ -23,6 +24,7 @@ import { LOCO_KICKS } from '../anim/locomotionClips.js';
 const VISUALS = {
   ...ESPIAS_VISUALS, // a faca no cabo da Samantha
   ...TRANSTORNADOS_VISUALS, // o arpão e a rede do Tarrafa
+  ...COURACAS_VISUALS, // as hastes da coroa da Escarlata
   // Lodo da Morte (Nubi): uma massa compacta de Lodo Preto, brilho molhado, com tentáculos curtos que se mexem no voo
   lodoMass(color) {
     const g = new THREE.Group();

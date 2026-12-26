@@ -12,7 +12,7 @@ A comparação item a item fica só no computador do dono.
 
 - [x] (próxima versão) 🐞 **Contorno dos personagens e das criaturas**: a espessura de quem carregava primeiro valia para todos (faltava `customProgramCacheKey` em `glbRig.js` e `npcRig.js`).
 - [x] **Floresta**: lanterna que mede a distância; som abafado de longe, atrás da câmera e do outro lado da parede; eco próprio na sala do bar. PROPOSTA: a pata da Aracnasita entrando pela porta do bar. (v7.25.0)
-- [ ] **Som abafado e eco por sala** no Labirinto, no Hotel, na Mansão e no bunker.
+- [x] (v7.27.0) **Som abafado e eco por sala** no Labirinto, no Hotel, na Mansão e no bunker (`src/pve/eco.js`); também nas Minas, na Caverna e nas casas.
 - [ ] **Olhos que seguem o jogador** na Aracnasita, no Estrangeiro, no Anfitrião e no Carente.
 - [ ] **Blender**: osso auxiliar de ombro para corpos largos; mão que fecha até tocar a arma.
 - [ ] **Retratos por acúmulo de quadros** (sombra macia, borda lisa).

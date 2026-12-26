@@ -40,6 +40,12 @@ export const ACOUSTICS = {
   // a mata fechada: folha e tronco seguram o agudo; o quartinho do bar é madeira e lata (pve/florestaPatio.js liga lá dentro)
   floresta_aranhas: { time: 0.7, wet: 0.08, damp: 0.75 },
   floresta_bar: { time: 0.45, wet: 0.24, damp: 0.5 },
+  // lugares dentro de uma fase (pve/eco.js liga quando o jogador entra)
+  minas: { time: 1.9, wet: 0.22, damp: 0.45 }, // galeria estreita de pedra e madeira
+  bunker: { time: 1.3, wet: 0.26, damp: 0.3 }, // concreto e metal
+  labirinto: { time: 0.35, wet: 0.05, damp: 0.85 }, // as sebes engolem o som: silêncio de corredor
+  hotel: { time: 1.0, wet: 0.17, damp: 0.6 }, // tapete e madeira
+  casa: { time: 0.5, wet: 0.13, damp: 0.6 }, // taverna, ferraria e as outras casas
   sertao: OUTDOOR,
   sertao_dia: OUTDOOR,
 };

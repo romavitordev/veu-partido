@@ -96,3 +96,15 @@ test('gravação quebrada não derruba a Torre', () => {
   mem.set('arena_torre_elenco', '{quebrado');
   assert.deepEqual(loadRoster(ROSTER).free, []);
 });
+
+test('armazenamento cheio: o liberado vale até fechar o jogo', () => {
+  mem.clear();
+  const grava = globalThis.localStorage.setItem;
+  globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  try {
+    assert.ok(freeByWin(loadRoster(ROSTER), ROSTER, byId('verissimo'), 'normal'));
+    assert.ok(isFree(loadRoster(ROSTER), 'verissimo'));
+  } finally { globalThis.localStorage.setItem = grava; }
+  freeByWin(loadRoster(ROSTER), ROSTER, byId('porteiro'), 'normal'); // voltou a caber: grava tudo
+  assert.ok(JSON.parse(mem.get('arena_torre_elenco')).free.includes('verissimo'));
+});

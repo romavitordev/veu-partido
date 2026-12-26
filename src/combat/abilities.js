@@ -112,6 +112,7 @@ import { FLORESTA_TYPES, marteloFloresta } from './florestaPowers.js';
 import { MIGUEL_TYPES } from './miguelPowers.js';
 import { TRANSTORNADOS_TYPES } from './transtornadosPowers.js';
 import { NANDO_TYPES } from './nandoPowers.js';
+import { COURACAS_TYPES } from './couracasPowers.js';
 import { AARON_TYPES, linkAaron } from './aaronPowers.js';
 import { ESPIAS_TYPES, linkEspias } from './espiasPowers.js';
 import { CARENTE_TYPES } from './carentePowers.js';
@@ -5348,6 +5349,7 @@ Object.assign(ABILITY_TYPES, JOUI_TYPES); // o Joui: o iai do Tomado pelo Ódio 
 Object.assign(ABILITY_TYPES, SANTO_BERCO_TYPES); // Thiago, Minerador, Porteiro e Succ (combat/santoBercoPowers.js)
 Object.assign(ABILITY_TYPES, FLORESTA_TYPES, { marteloFloresta: marteloFloresta(ABILITY_TYPES) }); // a Mariana e o trio da Floresta (combat/florestaPowers.js)
 Object.assign(ABILITY_TYPES, TRANSTORNADOS_TYPES); // o Giovanni: Passarinho na Gaiola
+Object.assign(ABILITY_TYPES, COURACAS_TYPES); // a Escarlata: o fio, a ordem, a saia e os espinhos (combat/couracasPowers.js)
 Object.assign(ABILITY_TYPES, NANDO_TYPES); // o Nando: o desafio, o estigma que passa, a aposta e as notas
 Object.assign(ABILITY_TYPES, AARON_TYPES); // o Aaron: o tiro no braço, o gancho, o cabo e a fumaça (combat/aaronPowers.js)
 linkAaron(createMistZone);

@@ -3,7 +3,7 @@
 // no shader, preso à posição LOCAL do vértice (acompanha o esqueleto): o metal ESCOVADO (fios verticais), os RISCOS de
 // batalha, a mancha de desgaste e um BRILHO que corre pela placa quando a câmera ou o lutador se movem (a faixa de
 // horizonte do reflexo, o jeito clássico de ler metal) com o contorno claro na borda.
-export const ORDO_METAL = /^armor_(veritus|nero|faustus|marius|cornelius|karise|marcellus|cascadia|celestine|amalia|amphitruo)(_dark)?$/;
+export const ORDO_METAL = /^armor_(veritus|nero|faustus|marius|cornelius|karise|marcellus|cascadia|celestine|amalia|amphitruo|escarlata)(_dark)?$/;
 
 const NOISE = /* glsl */ `
 varying vec3 vMetalP;

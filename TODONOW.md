@@ -22,7 +22,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Novos**
 - [ ] **Equipe dos Couraças** (Hexatombe, donos do Ferro Velho): pedida em 2026-12-26. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`; ordem e kits propostos no
-      `TODO.md`. Próximo passo: modelos de Escarlata, Ana e Argano, com o Blender aberto e conectado (nada modelado ainda). **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
+      `TODO.md`. Escarlata entrou na v7.27.0. Próximo passo: Ana e Argano, com o Blender aberto e conectado. **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
 - [ ] **Samuel Norte**, para fechar a fileira do Jaser e da Mia. O dono disse "agora não". Aparência, kit e ligações já planejados no `TODO.md`.
 - [ ] **Aracnasita jogável**, equipe Outro Lado, ao lado do Carente.
 - [ ] **Nova ordem das equipes na seleção**: só quando todos acima estiverem prontos, senão ficam buracos.
@@ -41,8 +41,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Kits**
 - [ ] Lista dos kits antigos que ficaram para trás, para o dono escolher por onde começar. **[dono]**
-- [ ] Bateria de balanço do Calisto, as duas versões.
-- [ ] Torre: gravação com o armazenamento cheio: hoje o jogo anuncia o liberado, mas não grava (achado do Juiz).
 - [ ] Kaiser: a C.R.I.S (Joui, Beatrice e Gal já estão resolvidos no código).
 
 **Falas e vozes**
@@ -64,6 +62,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Minerador (braços curtos, picareta) e Minerador em fúria (caco do olho, veias) · [ ] Succ (calombos, língua que estica) · [ ] Porteiro (mangas, colete)
 - [ ] Taverneiro (bigode, mancha do avental) · [ ] Fazendeira (peitilho, chapéu) · [ ] Jennifer (cicatriz, versão da graphic novel)
 - [ ] Rancor e Mosto (ombros e costas de boneco) · [ ] Dara (dobras; pesada demais) · [ ] Damir de Hexatombe (rasgos, bandagem) · [ ] Espreitador · [ ] Carniçal
+- [ ] Escarlata (1ª versão): cabelo em gomos nas costas, botas baixas, pouco sangue e ferrugem, contorno grosso nas hastes, cabeça grande e pernas curtas perto da arte
 - [ ] Thiago: animação própria da espada longa.
 
 **Cenários**
@@ -79,7 +78,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Revisão das melhorias: achar as fracas, as repetidas e as que nunca compensam. Medir antes de mexer.
 - [ ] Novas melhorias permanentes para a loja da Aghata: levar a lista ao dono. **[dono]**
 - [ ] Olhos que seguem o jogador no Estrangeiro, no Anfitrião e no Carente.
-- [ ] Som abafado e eco por sala no Labirinto, no Hotel, na Mansão e no bunker.
 - [ ] Ato 1 de Santo Berço: a cena do Ferreiro na Ferraria e os favores.
 - [ ] Requisitos secretos de fase: quais fases e quais requisitos. **[dono]**
 - [ ] Painel do baú: passa sozinho de item em item ou o jogador escolhe? **[dono]**
@@ -117,8 +115,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Torneio online; luta em equipe pela rede local.
 - [ ] Medir cada fase no celular, com meta de 16 ms por quadro.
 - [ ] Dividir os arquivos gigantes: `abilities.js` (5.472 linhas), `weapons.js` (4.420), `Dungeon.js` (4.220) e `Fighter.js` (3.939).
-- [ ] Teste automático de todos os kits: habilidades, especiais, agarrões e transformações sem erro.
-- [ ] `npm run balance`: a bateria de balanço sem abrir o navegador.
 - [ ] Retratos por acúmulo de quadros: sombra macia e borda lisa.
 - [ ] Não atualizar o three.js para a 0.188 sem trocar a oclusão e a biblioteca de efeitos.
 - [ ] Mais para a frente: atualização automática no PC, cenário que quebra, painel para o `balance.js`, WebGPU, itch.io e Steam.

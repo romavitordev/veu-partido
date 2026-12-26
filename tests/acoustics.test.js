@@ -50,3 +50,25 @@ test('som abafado: longe, atrás da câmera e do outro lado de uma parede perde 
   assert.ok(lado.lp > 9000);
   assert.equal(parede({ x: 0, z: 8 }, { x: 0, z: 0 }, [{ ...caixas[0], h: 0.8 }]), false, 'caixa baixa não abafa');
 });
+
+test('fases: o eco muda com o lugar e volta, e a parede abafa com as caixas de agora', async () => {
+  const { EcoDaFase } = await import('../src/pve/eco.js');
+  const { INTERIORS } = await import('../src/pve/vilaInteriors.js');
+  const fora = ACOUSTICS.santo_berco_campo_noite, p = { x: 9999, z: 9999 };
+  const audio = { acoustics: fora, paredes: null, setAcoustics(a) { this.acoustics = a; } };
+  const d = { world: { audio, arena: { boxes: [1] } }, eye: () => ({ p: { pos: p } }), vila: {} };
+  const eco = new EcoDaFase(d);
+  eco.update();
+  assert.equal(audio.acoustics, fora);
+  d.vila = null; d.minas = {}; eco.update();
+  assert.equal(audio.acoustics, ACOUSTICS.minas);
+  d.labirinto = {}; d.minas = null; eco.update();
+  assert.equal(audio.acoustics, ACOUSTICS.labirinto);
+  d.labirinto = null; d.vila = {}; eco.update();
+  assert.equal(audio.acoustics, fora);
+  d.world.arena.boxes = [1, 2];
+  assert.equal(audio.paredes.caixas.length, 2);
+  eco.dispose();
+  assert.equal(audio.paredes, null);
+  assert.ok(INTERIORS.hotel);
+});

@@ -75,6 +75,7 @@ export const PALCO_LINES = {
     samantha: ['Ruiva, alta e com um plano! Plateia, façam silêncio: ela já escreveu o final. Eu rasguei.'],
     clarissa_calamidade: ['Que olhar! Que casaco! Plateia, guardem os lenços: a dor desta aqui não é figurino.'],
     nando: ['Um INVESTIDOR no meu palco! Plateia, segurem o ingresso com as DUAS mãos!'],
+    escarlata: ['Que COROA! Plateia, de pé para a rainha do ferro velho! Cuidado com a saia: ela morde!'],
     giovanni: ['Um colega de casa de espetáculos! A gaiola é linda, meu caro. A bilheteria, uma vergonha!'],
     cleo: ['Senhora policial! Prometo que o coelho saiu da cartola por vontade própria!'],
     tarrafa: ['Um pescador no meu palco! Plateia, segurem as carteiras e as sardinhas!'],

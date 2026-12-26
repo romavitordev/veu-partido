@@ -97,6 +97,7 @@ import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
 import { pickScene, sceneById, SPEAKERS } from './scenes.js';
 import { playerVoice } from '../audio/voices.js';
+import { EcoDaFase } from './eco.js';
 import { TaskList } from './tasks.js';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { t, tl, tPhrase } from '../i18n/index.js';
@@ -3419,6 +3420,7 @@ export class Dungeon {
     this.lastDt = dt;
     if (this.endQueued) { this.flushEnd(); return; }
     if (this.phase === 'loading' || this.phase === 'over' || this.disposed) return;
+    if (this.world) (this.eco ||= new EcoDaFase(this)).update();
     this.updateMusic();
     // a cena de entrada do Espreitador: o mundo anda (animações, câmera), mas ninguém luta
     if (this.bossIntro) {
@@ -4151,6 +4153,7 @@ export class Dungeon {
   }
 
   dispose() {
+    this.eco?.dispose();
     document.body.classList.remove('pve-talking', 'pve-blind');
     this.audio.stopVoice();
     if (this.dialogue) { this.dialogue.close(); this.dialogue = null; }

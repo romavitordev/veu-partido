@@ -5,6 +5,7 @@ import { kenanCpuPrior } from '../combat/kenanPowers.js';
 import { FLORESTA_CPU, florestaCpuPrior } from '../combat/florestaPowers.js';
 import { miguelCpuPrior } from '../combat/miguelPowers.js';
 import { CARENTE_CPU, carenteCpuPrior } from '../combat/carentePowers.js';
+import { COURACAS_CPU, couracasCpuPrior } from '../combat/couracasPowers.js';
 import { Episode, stateKey, choose, observePlayer, observePlayerMove, playerMoveRate, playerTendency, saveLearned, noteGame } from './learner.js';
 
 // Adversário controlado pelo computador. Gera o mesmo tipo de entrada que um jogador
@@ -190,6 +191,7 @@ export function abilityUsePrior(a, f, opp, { distance, lowHp, opening, threat, l
   if (a.type === 'flankStep' && distance > 5) return 0; // Estrategista: o passo até o flanco é curto
   if (a.type === 'boaConversa') return miguelCpuPrior(a, f, { distance, threat }); // o Miguel
   if (CARENTE_CPU.has(a.type)) return carenteCpuPrior(a, f, opp, { distance, threat, opening }); // o Carente
+  if (COURACAS_CPU.has(a.type)) return couracasCpuPrior(a, f, opp, { distance, threat }); // a Escarlata
   if (FLORESTA_CPU.has(a.type)) return florestaCpuPrior(a, f, { distance, threat }); // a Mariana e o trio da Floresta
   if (a.type === 'demoCharge' || a.type === 'demoDetonate' || a.type === 'demoRetreat') return kenanCpuPrior(a, f, { distance, threat }); // o Kenan: as cargas
   if (a.type === 'scannerMine' && distance > 6) return 0.2; // a mina vale onde o adversário vai pisar
