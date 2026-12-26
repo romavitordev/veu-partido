@@ -1,24 +1,26 @@
-// Dono, 2026-12-25: nenhum chefe pode só pintar o chão e dar dano. Toda marca diz em `ver` o que se mexe em cima dela.
+// Dono, 2026-12-25: ninguém pode só pintar o chão e dar dano, nem chefe nem criatura comum. Toda marca diz em `ver` o que se mexe em cima dela.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import * as THREE from 'three';
-import { CORPOS, vestir } from '../src/pve/golpesVisiveis.js';
+import { CORPOS, ESTOURO, vestir } from '../src/pve/golpesVisiveis.js';
 import { Golpes } from '../src/pve/cavernaGolpes.js';
 
-const dir = new URL('../src/pve/', import.meta.url);
 test('golpes: toda marca no chão tem um golpe que se vê', () => {
-  const sem = [];
-  let n = 0;
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) {
-    const src = readFileSync(new URL(f, dir), 'utf8');
-    for (const m of src.matchAll(/shape: '(?:circle|strip)'[^\n]*/g)) {
-      n++;
-      const ver = /\bver: '(\w+)'/.exec(m[0]);
-      if (!ver || !CORPOS.includes(ver[1])) sem.push(`${f}:${src.slice(0, m.index).split('\n').length}`);
+  const sem = [], n = {};
+  for (const pasta of ['pve', 'combat']) {
+    const dir = new URL(`../src/${pasta}/`, import.meta.url);
+    n[pasta] = 0;
+    for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+      const src = readFileSync(new URL(f, dir), 'utf8');
+      for (const m of src.matchAll(/shape: '(?:circle|strip)'[^\n]*/g)) {
+        n[pasta]++;
+        const ver = /\bver: '(\w+)'/.exec(m[0]);
+        if (!ver || !CORPOS.includes(ver[1])) sem.push(`${pasta}/${f}:${src.slice(0, m.index).split('\n').length}`);
+      }
     }
   }
-  assert.ok(n > 15, 'o teste não achou as marcas');
+  assert.ok(n.pve > 15 && n.combat >= 5, `o teste não achou as marcas: ${JSON.stringify(n)}`);
   assert.deepEqual(sem, []);
 });
 
@@ -37,6 +39,41 @@ test('golpes: cada corpo se mexe durante o aviso, acaba sozinho e some', () => {
     c.tira();
     assert.equal(g.children.length, 0);
   }
+});
+
+// `ver: 'corpo'` tem de ser verdade: quando o dano sai, o corpo já chegou na marca, e chegou andando, não de um quadro para o outro
+test('golpes: a adulta e a cega investem e chegam na marca na hora do dano', async () => {
+  const { AranhaAdulta, ADULTA } = await import('../src/combat/aranhaAdulta.js'), { Cega, MATA } = await import('../src/combat/aranhasMata.js');
+  const mundo = { audio: { at() {} } }, passo = (z, anda, quando) => { let maior = 0; for (let t = 0; t < quando - 1e-6; t += 1 / 60) { const a = z.pos.z; anda(1 / 60); maior = Math.max(maior, Math.abs(z.pos.z - a)); } return maior; };
+  let marca = null;
+  const act = (p) => ({ preyFor: () => p, nearestPlayer: () => ({ p, d: p.pos.z }), golpes: { add: (o) => (marca = o) } });
+  const S = ADULTA.slam, a = Object.assign(Object.create(AranhaAdulta.prototype), { pos: { x: 0, y: 0, z: 0 }, yaw: 0, slamCd: 0, webCd: 9, state: 'chase', world: mundo, act: act({ pos: { x: 0, z: 4 } }) });
+  a.escolhe();
+  const pulo = passo(a, (dt) => a.golpeia(dt), S.wind);
+  assert.ok(Math.abs(a.pos.z + S.mao - marca.z) < 0.05, `as mãos caem a ${(marca.z - a.pos.z - S.mao).toFixed(2)} m do meio da marca`);
+  assert.ok(pulo > 0.05 && pulo < 0.3, `a adulta investe, não aparece lá: ${pulo.toFixed(2)} m num quadro`);
+  const C = MATA.cega, c = Object.assign(Object.create(Cega.prototype), { pos: { x: 0, y: 0, z: 0 }, yaw: 0, cd: 0, t: 0, world: mundo, act: act({ pos: { x: 0, z: 1.5 } }) });
+  c.vive(1 / 60);
+  const salto = passo(c, (dt) => c.vive(dt), C.wind);
+  assert.ok(Math.abs(c.pos.z - C.avanca) < 0.02 && marca.z - c.pos.z < marca.r, `a cega avançou ${c.pos.z.toFixed(2)} m até o dano`);
+  assert.ok(salto < 0.2, `a cega pulou ${salto.toFixed(2)} m num quadro`);
+});
+
+test('golpes: a prenhe estoura antes, a gosma cobre a marca na hora do dano, e morta antes ela não estoura', async () => {
+  const { Prenhe, MATA } = await import('../src/combat/aranhasMata.js'), C = MATA.prenhe;
+  const G = new Golpes({ group: new THREE.Group(), d: { players: [] } }), z = Object.assign(Object.create(Prenhe.prototype), { pos: { x: 0, y: 0, z: 0 }, yaw: 0, som() {}, act: { golpes: G, nearestPlayer: () => ({ p: { pos: { x: 0, z: 1 } }, d: 1 }) } });
+  let foi = null, t = 0;
+  z.kill = () => { foi ??= t; };
+  z.vive(1 / 60);
+  const o = G.list[0], m = G.act.group.children.flatMap((q) => q.children).find((q) => q.isInstancedMesh), longe = () => { let r = 0; for (let i = 0; i < m.count; i++) r = Math.max(r, Math.hypot(m.instanceMatrix.array[i * 16 + 12], m.instanceMatrix.array[i * 16 + 14])); return r; };
+  while (o.t < o.wind - ESTOURO - 0.05) { t += 1 / 60; z.vive(1 / 60); G.update(1 / 60); }
+  assert.ok(longe() < 1.2, 'no aviso a gosma só pinga em volta dela');
+  while (o.t < o.wind) { t += 1 / 60; if (foi === null) z.vive(1 / 60); G.update(1 / 60); }
+  assert.ok(foi !== null && Math.abs(C.incha - foi - ESTOURO) < 0.05, `estourou em ${foi}`);
+  assert.ok(longe() > C.r * 0.95, `a gosma chega a ${longe().toFixed(2)} m de ${C.r}`);
+  const H = new Golpes({ group: new THREE.Group(), d: { players: [] } }), q = H.add({ shape: 'circle', ver: 'estouro', x: 0, z: 0, r: 2.5, wind: 1, dmg: 0 });
+  H.update(0.3); H.drop(q); H.update(1 / 60);
+  assert.equal(H.corpos.length, 0);
 });
 
 test('golpes: a onda acerta no contato, uma vez, e quem pula escapa', () => {

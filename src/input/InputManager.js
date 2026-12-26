@@ -1,6 +1,6 @@
-import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PLAYER_DEVICES } from '../config/controls.js';
+import { KEYBOARD_LAYOUTS, GAMEPAD_LAYOUT, GAMEPAD_LAYOUTS, GAMEPAD_DEADZONE, PLAYER_DEVICES, QUICK_KEYS, quickKey } from '../config/controls.js';
 
-const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock'];
+const ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock', 'quick6', 'quick7', 'quick8', 'quick9'];
 const DIRS = ['up', 'down', 'left', 'right'];
 const cameraStickAxis = (value) => {
   const magnitude = Math.abs(value || 0);
@@ -230,10 +230,10 @@ export class InputManager {
       if (this.mouseHeld.has(0) || taps.has('Mouse0')) held.physical = true;
       if (this.mouseHeld.has(2) || taps.has('Mouse2')) held.ranged = true;
     }
-    // TECLADO + MOUSE SIMPLES (Outro Lado, pedido do dono 2026-11-06): cada habilidade numa tecla só — 1 a 5 as
+    // TECLADO + MOUSE SIMPLES (Outro Lado, pedido do dono 2026-11-06): cada habilidade numa tecla só — 1 a 9 as
     // habilidades, Z o especial, G o agarrão, C também carrega a sanidade; as assistências ficam só no Q e no R
     if (i === 0 && this.freeLook) {
-      for (let k = 1; k <= 5; k++) held['quick' + k] = kbHeld(['Digit' + k]);
+      for (let k = 1; k <= QUICK_KEYS; k++) held['quick' + k] = kbHeld([quickKey(k)]);
       held.quickSp = kbHeld(['KeyZ']);
       held.grab = kbHeld(['KeyG']);
       held.interact = kbHeld(layout.interact || ['KeyE']); // INTERAGIR (portas, gavetas, baús): a Dungeon decide se vira defesa

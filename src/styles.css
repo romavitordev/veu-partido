@@ -335,6 +335,12 @@ body.pve-talking #npcbark { display: none; }
 #hostline span { padding: 6px 14px; background: rgba(8, 5, 12, .78); border-top: 2px solid var(--c, #b48cff); border-bottom: 2px solid var(--c, #b48cff); font-size: 16px; line-height: 1.3; color: #f2eef8; font-style: italic; }
 #hud.intro-scene #hostline { display: none; }
 @media (max-width: 700px) { #hostline b { font-size: 16px; } #hostline span { font-size: 13px; padding: 4px 10px; } }
+/* celular, com os botões na tela: as falas da luta ficam na faixa livre entre o joystick e os botões (medida em touchControls.layout) */
+body.touch-falas #hostline { left: var(--faixa-e); right: var(--faixa-d); width: auto; transform: translateY(6px); }
+body.touch-falas #hostline.on { transform: none; }
+body.touch-falas #subtitle { left: var(--faixa-e); right: var(--faixa-d); bottom: 3%; }
+body.touch-falas #hostline b, body.touch-falas #subtitle b { font-size: 16px; }
+body.touch-falas #hostline span, body.touch-falas #subtitle span { font-size: 13px; line-height: 1.25; padding: 4px 10px; }
 #hud.intro-scene .panel, #hud.intro-scene #center, #hud.intro-scene #npcbar,
 #hud.intro-scene .dmg, #hud.intro-scene #vignette, #hud.intro-scene #banner { display: none; }
 #callout.show { animation: callout var(--call, 1.2s) ease-out forwards; }

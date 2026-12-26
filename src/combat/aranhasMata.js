@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import { angleDiff } from '../core/util.js';
 import { BloodZombie } from './npcs.js';
 import { Desovada, DESOVADA, buildDesovada } from './desovada.js';
+import { bote } from './aranhaAdulta.js';
+import { ESTOURO } from '../pve/golpesVisiveis.js';
 import { Passada, aranhaRig, posar } from '../models/aranhaRig.js';
 
 const base = { duration: 12, restY: 0, element: 'morte', fxColor: 0x8a8f86, poolColor: 0x0a080c, noPool: true, attacks: {} };
@@ -18,7 +20,7 @@ export const MATA = {
   tecela: { ...base, name: 'TECELÃ', hp: 120, speed: 2, radius: 0.6, height: 1, alto: 2.85, baixo: 1.2, ve: 7, desce: [2, 4.5], fica: 2.4, passa: 1.25, wind: 0.6, r: 1.25, dmg: 0.05, prende: 1.5, volta: 1.3, cd: 3.4, zonza: 2.8 },
   cuspideira: { ...base, name: 'CUSPIDEIRA', hp: 110, speed: 0, radius: 0.6, height: 1, alto: 1.45, ate: 13, wind: 0.85, vel: 11, dmg: 0.04, cd: 4.6, bola: 0.62 },
   prenhe: { ...base, name: 'PRENHE', hp: 190, speed: 1.55, radius: 0.85, height: 1.3, perto: 2.1, incha: 1, r: 2.5, dmg: 0.07, filhas: 5, longe: 5.5 },
-  cega: { ...base, name: 'CEGA', hp: 260, speed: 5.4, radius: 0.75, height: 1.4, ouve: 14, acha: 2.3, wind: 0.5, dmg: 0.2, cd: 1.8, fareja: 2.4 },
+  cega: { ...base, name: 'CEGA', hp: 260, speed: 5.4, radius: 0.75, height: 1.4, ouve: 14, acha: 2.3, wind: 0.5, bote: 0.14, avanca: 0.8, dmg: 0.2, cd: 1.8, fareja: 2.4 },
 };
 export const TAMANHO = { tecela: 0.62, cuspideira: 0.6, prenhe: 0.8, cega: 0.88 }; // os .glb têm o corpo a 1 m do chão
 export const ROSTO = [0, 1.6, 0.17]; // onde a do rosto se agarra: [lado, altura, frente]
@@ -120,7 +122,7 @@ export class Tecela extends DaMata {
       }
       if (this.modo === 'espera' && this.cd <= 0 && d < C.passa && p.onGround) {
         this.modo = 'arma'; this.bote = true; this.som('creak', 0.8, 1.5);
-        this.aviso = A.golpes.add({ shape: 'circle', x: L.x, z: L.z, r: C.r, wind: C.wind, dmg: C.dmg, stun: 0, color: 0xdfe6e8, onHit: (q) => A.prende(q, C.prende), onFire: () => { this.aviso = null; this.modo = 'baque'; this.zz = 0.7; this.pos.y = 0.12; A.poeira(this.pos, 8); this.som('impact', 0.6, 1.2); } });
+        this.aviso = A.golpes.add({ shape: 'circle', ver: 'corpo', x: L.x, z: L.z, r: C.r, wind: C.wind, dmg: C.dmg, stun: 0, color: 0xdfe6e8, onHit: (q) => A.prende(q, C.prende), onFire: () => { this.aviso = null; this.modo = 'baque'; this.zz = 0.7; this.pos.y = 0.12; A.poeira(this.pos, 8); this.som('impact', 0.6, 1.2); } });
         this.zz = 0;
       }
     } else if (this.modo === 'arma') { // solta o fio e cai na hora do golpe
@@ -195,12 +197,12 @@ export class Prenhe extends DaMata {
   vive(dt) {
     const C = MATA.prenhe, A = this.act, { p, d } = A.nearestPlayer(this.pos);
     this.target = p; this.anda = false;
-    if (this.incha) { if ((this.incha += dt) >= C.incha) this.estoura(true); return; }
+    if (this.incha) { if ((this.incha += dt) >= C.incha - ESTOURO) this.estoura(true); return; } // estoura, e a gosma chega à beira da marca na hora do dano
     if (!p) return;
     this.vira(p.pos, Math.min(1, dt * 3));
     if (d < C.perto) {
       this.incha = 0.001; this.som('scream', 0.5, 0.8);
-      this.aviso = A.golpes.add({ shape: 'circle', x: this.pos.x, z: this.pos.z, r: C.r, wind: C.incha, dmg: C.dmg, stun: 0.4, color: 0xff5a3a, onFire: () => { this.aviso = null; } });
+      this.aviso = A.golpes.add({ shape: 'circle', ver: 'estouro', x: this.pos.x, z: this.pos.z, r: C.r, wind: C.incha, dmg: C.dmg, stun: 0.4, color: 0xff5a3a, onFire: () => { this.aviso = null; } });
       return;
     }
     this.anda = true;
@@ -238,9 +240,11 @@ export class Cega extends DaMata {
     this.lar ||= { x: this.pos.x, z: this.pos.z };
     this.target = p; this.anda = false;
     if (this.arma) {
+      const v = (bote(this.arma + dt, C) - bote(this.arma, C)) * C.avanca; // a investida acaba na hora do dano
       this.arma += dt;
-      if (this.arma < C.wind) return;
-      if (!this.mordeu) { this.mordeu = true; this.pos.x += Math.sin(this.yaw) * 0.8; this.pos.z += Math.cos(this.yaw) * 0.8; this.som('bloodClaw', 0.9, 0.7); }
+      if (!v && !this.mordeu) return;
+      this.pos.x += Math.sin(this.yaw) * v; this.pos.z += Math.cos(this.yaw) * v;
+      if (!this.mordeu) { this.mordeu = true; this.som('bloodClaw', 0.9, 0.7); }
       if (this.arma > C.wind + 0.55) { this.arma = 0; this.mordeu = false; this.cd = C.cd; }
       return;
     }
@@ -248,7 +252,7 @@ export class Cega extends DaMata {
     if (p && d < C.acha && this.cd <= 0 && (this.vai || d < 1.6)) {
       this.vira(p.pos); this.arma = 0.001; this.vai = null; this.fareja = C.fareja;
       const x = this.pos.x + Math.sin(this.yaw) * 1.6, z = this.pos.z + Math.cos(this.yaw) * 1.6;
-      this.aviso = A.golpes.add({ shape: 'circle', x, z, r: 1.35, wind: C.wind, dmg: C.dmg, stun: 0.5, color: 0xff5a3a, onFire: () => { this.aviso = null; } });
+      this.aviso = A.golpes.add({ shape: 'circle', ver: 'corpo', x, z, r: 1.35, wind: C.wind, dmg: C.dmg, stun: 0.5, color: 0xff5a3a, onFire: () => { this.aviso = null; } });
       return;
     }
     const alvo = this.vai || (this.fareja > 0 ? null : this.lar);
@@ -263,7 +267,7 @@ export class Cega extends DaMata {
   jeito() {
     const C = MATA.cega, k = this.arma ? Math.min(1, this.arma / C.wind) : 0, bate = this.mordeu;
     return { low: this.vai ? 0.1 : 0.3, tilt: bate ? 0.2 : -0.28 * k, hx: bate ? 0.4 : -0.35 * k, hy: this.fareja > 0 ? Math.sin(this.t * 4) * 0.5 : 0, jaw: k ? 0.95 : 0.3, fast: bate ? 30 : 11,
-      legs: (l) => (k && !bate && l.i === 0 ? { lift: 0.95 * k, swing: 0.4, k: 1 } : !this.anda && !k && l.i === 0 ? { lift: 0.32 + Math.sin(this.t * 5 + l.s) * 0.14, swing: 0.3, k: 0.9 } : null) }; // parada, tateia o ar com as da frente
+      legs: (l) => (bate && l.i === 0 && this.arma < C.wind + 0.12 ? { lift: 0.4, bend: -0.1, swing: 0.4, k: 1 } : k && !bate && l.i === 0 ? { lift: 0.95 * k, swing: 0.4, k: 1 } : !this.anda && !k && l.i === 0 ? { lift: 0.32 + Math.sin(this.t * 5 + l.s) * 0.14, swing: 0.3, k: 0.9 } : null) }; // parada, tateia o ar com as da frente
   }
 }
 

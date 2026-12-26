@@ -35,7 +35,7 @@ import { evaluate as evalAchievements, recordWin, recordFeat } from './achieveme
 import { fmtTime } from './pveHud.js';
 import { spin, bossIngredients } from './economy.js';
 import { TREE, FUSIONS, RELICS } from './upgrades.js';
-import { AGHATA_LINES, pickLine, buyLine } from './aghataShop.js';
+import { AGHATA_LINES, pickLine, buyLine, falada } from './aghataShop.js';
 import { emptyData, loadPve, savePve, clearPve, profileOf, buyRank, refundTree, newAttempt, rewardBoss, endAttemptByDeath, discover, exportPve, parseBackup, describePve } from './save.js';
 import { ingrSvg, coinSvg } from '../ui/lootIcons.js';
 
@@ -846,7 +846,8 @@ export function createPveFlow(ctx) {
         const back = refundTree(data);
         save();
         audio.play('confirm');
-        game.screen.say(pickLine(AGHATA_LINES.refund).replace('{n}', `${back.ingredients} ${tl('ingredientes')}`) + (back.coins ? ` ${tl('E {n} moedas das melhorias antigas.', { n: back.coins })}` : ''));
+        const fala = pickLine(AGHATA_LINES.refund);
+        game.screen.say(fala.replace('{n}', `${back.ingredients} ${tl('ingredientes')}`) + (back.coins ? ` ${tl('E {n} moedas das melhorias antigas.', { n: back.coins })}` : ''), falada(fala));
         game.screen.render();
       }
       else if (c.startsWith('buy:')) {

@@ -121,6 +121,40 @@ test('a Tecelã desce ao alcance, e tiro e golpe no ar a acertam pendurada', asy
   assert.ok(dicas.length, 'avisa que ela desceu');
 });
 
+// Juiz, 2026-12-26: a bola saía de trás da câmera e só aparecia no fim, sem tempo de reagir. A câmera e a corrida são as do jogo
+test('perseguição: quem foge vê a teia passar por cima pelo menos 0,7 s antes de ela cair, e ouve o estalo atrás', async () => {
+  const [THREE, { Fuga, ARA }, { Golpes }, { TRECHOS }] = await Promise.all([import('three'), import('../src/pve/florestaChefe.js'), import('../src/pve/cavernaGolpes.js'), import('../src/pve/florestaMapa.js')]);
+  const PASSO = 7.2, cam = new THREE.PerspectiveCamera(58, 16 / 9, 0.1, 300), v = new THREE.Vector3(), sons = [];
+  for (const gap of [5, 9, 13]) {
+    let s = TRECHOS.fuga[0] + 8, onde = null;
+    const p = { pos: { x: 0, y: 0, z: 0 }, vel: { x: 0, z: PASSO }, state: 'idle', maxHealth: 100, levou: 0, takeDamage(n) { this.levou += n; }, isInvulnerable: () => false };
+    const poe = () => { const q = ponto(s); Object.assign(p.pos, { x: q.x, z: q.z }); const a = ponto(s - 4.9), b = ponto(s + 2.2); cam.position.set(a.x, 2.3, a.z); cam.lookAt(b.x, 1.25, b.z); cam.updateMatrixWorld(); };
+    poe();
+    const act = { group: new THREE.Group(), d: { players: [p] }, sDe: () => s, seda() {}, tremorPerto() {}, chama() {}, mata: { solta: () => null } }, G = act.golpes = new Golpes(act);
+    const F = { pos: { set() {} }, yaw: 0, t: 0, olha() {}, em: (f, y) => { const q = ponto(f2.s + f); return v.clone().set(q.x, y, q.z); } };
+    const f2 = Object.assign(Object.create(Fuga.prototype), { act, F, d: {}, k: 0.94, s: s - gap, zonza: 0, golpe: 0, frente: 9, pegos: 0, w: { audio: { at: (q, fn) => { onde = q; fn(); }, play: (n) => sons.push([n, onde, { ...p.pos }]) } } });
+    let viu = null, o = null, t = 0;
+    for (; !o || o.t < o.wind; t += 1 / 60) {
+      f2.golpe = Math.max(f2.golpe, o ? 1 : 0);
+      f2.update(1 / 60, [p]); G.update(1 / 60);
+      o ??= G.list[0];
+      s += PASSO / 60; poe();
+      const m = G.act.group.children.flatMap((c) => c.children).find((c) => c.isInstancedMesh);
+      if (!m || o.t >= o.wind) continue;
+      const e = m.instanceMatrix.array, r = Math.hypot(e[0], e[1], e[2]), frente = -v.set(e[12], e[13], e[14]).applyMatrix4(cam.matrixWorldInverse).z;
+      v.set(e[12], e[13], e[14]).project(cam);
+      if (viu === null && r > 0.2 && frente > 0.3 && Math.abs(v.x) < 1 && Math.abs(v.y) < 1) viu = o.t;
+    }
+    assert.ok(viu !== null && o.wind - viu >= 0.7, `com ela a ${gap} m, a bola fica ${viu === null ? 0 : (o.wind - viu).toFixed(2)} s na tela`);
+    assert.ok(p.levou > 0, 'quem corre reto é acertado: a marca continua valendo');
+    assert.ok(o.r + 0.2 < PASSO * 0.4, 'dá para sair de lado em menos de meio segundo');
+    const estalo = sons.find((q) => q[0] === 'whip');
+    assert.ok(estalo, 'o estalo do lançamento'); sons.length = 0;
+    assert.ok(noCaminho(estalo[1].x, estalo[1].z).s < noCaminho(estalo[2].x, estalo[2].z).s, 'o estalo vem de trás');
+  }
+  assert.ok(ARA.fuga.every > ARA.fuga.wind, 'uma teia de cada vez');
+});
+
 test('trecho novo (cena): casulo, bolas de teia, casulos caindo e avisos no chão somem', async () => {
   const some = [], p = { state: 'grabbed', buffered: 1, setState(s) { this.state = s; } };
   const coisa = (n) => ({ removeFromParent: () => some.push(n) });

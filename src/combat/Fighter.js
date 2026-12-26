@@ -7,6 +7,7 @@ import { recordTrail } from './miaPowers.js';
 import { inkTentacle, inkSplash } from '../fx/inkFx.js';
 import { tAlert } from '../i18n/index.js';
 import { COMBAT } from '../config/combat.js';
+import { QUICK_KEYS } from '../config/controls.js';
 import { buildModel } from '../models/index.js';
 import { Animator } from '../anim/Animator.js';
 import { LOCO_KICKS } from '../anim/locomotionClips.js';
@@ -1409,12 +1410,12 @@ export class Fighter {
     return !!this.input.pressed.dodge && this.cooldowns.dodge <= 0 && this.onGround;
   }
 
-  // TECLAS SIMPLES (Outro Lado com teclado + mouse): 1 a 5 = as habilidades na ordem da HUD, Z = especial, G = agarrão
+  // TECLAS SIMPLES (Outro Lado com teclado + mouse): 1 a 9 = as habilidades na ordem da HUD, Z = especial, G = agarrão
   tryQuick() {
     const inp = this.input;
     const pr = inp.pressed || {};
     const abs = this.def.abilities || [];
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < QUICK_KEYS; k++) {
       if (!pr['quick' + (k + 1)]) continue;
       if (abs[k]) this.useAbility(abs[k]);
       return true;

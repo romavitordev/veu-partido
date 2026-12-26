@@ -76,6 +76,26 @@ const wordWidth = (w) => { measureCtx.font = '800 10px Inter, sans-serif'; retur
 // Escala sem piso exagerado: em telas compactas o layout também reduz os raios dos anéis.
 // Os botões de ação mantêm área tocável mínima mesmo em aparelhos estreitos.
 const scaleFor = () => { const { w, h } = viewSize(); return Math.max(0.68, Math.min(1.18, Math.min(h / 390, w / 844))) * (SETTINGS.touchSize / 100); };
+
+// ONDE FICAM OS BOTÕES DA DIREITA: ATAQUE no canto, anel de comandos em volta e as habilidades em um ou dois arcos por fora.
+// w: largura da tela; k: escala; n: quantas habilidades. x e y são o centro, medidos do canto; d é o diâmetro.
+// Os raios saem do tamanho dos botões: vizinhos nunca se encostam, em nenhuma tela nem tamanho escolhido (tests/touch-botoes.test.js).
+export function arcos(w, k, n) {
+  const compact = w < 700, d = Math.max(compact ? 42 : 44, 56 * k);
+  const semTocar = (r, graus) => Math.max(r, (d + 1) / (2 * Math.sin((graus * Math.PI) / 360)));
+  const passo = compact ? 21.5 : 19.5; // graus entre habilidades
+  const dentro = semTocar((compact ? 82 : 98) * k, 34); // 34: o passo do RING
+  const fora = semTocar(Math.max((compact ? 145 : 172) * k, dentro + d + 1), passo);
+  const cx = Math.max((compact ? 68 : 80) * k, 0.439 * dentro + d / 2 + 2), cy = Math.max((compact ? 72 : 84) * k, 0.343 * dentro + d / 2 + 2, compact ? 0 : 0.31 * fora + d / 2 + 2); // centro do ATAQUE: a DEF (64°), o PULO (200°) e a 6ª habilidade (198°) cabem na tela
+  const em = (graus, r, tam = d) => ({ x: cx - Math.cos((graus * Math.PI) / 180) * r, y: cy + Math.sin((graus * Math.PI) / 180) * r, d: tam });
+  const cabem = compact ? 4 : 6; // o resto vai para o segundo arco, de baixo para cima: longe das barras de vida
+  return {
+    atk: em(0, 0, Math.max(compact ? 62 : 68, 88 * k)),
+    anel: RING.map((b) => em(b[3], dentro)),
+    sp: em(81, fora),
+    habs: Array.from({ length: n }, (_, i) => (i < cabem ? em((compact ? 103 : 100.5) + passo * i, fora) : em(compact ? 184 - 16 * (i - cabem) : 164 - 15 * (i - cabem), fora + d + (compact ? 3 : 8)))),
+  };
+}
 const LOOK_GAIN = 2.4; // arrastar o dedo → pixels de mouse da câmera livre (meia tela ≈ 170°)
 
 // CELULAR DE VERDADE (dedo como ponteiro principal): no primeiro toque o jogo pede tela cheia e deita a tela
@@ -206,44 +226,30 @@ export class TouchControls {
     this.T.queue.push(step);
   }
 
-  // posições dos botões da direita: ATAQUE no canto, anel de dentro e anel de fora (habilidades), na escala da tela
+  // põe os botões da direita onde `arcos` manda, na escala da tela
   layout() {
-    const { w } = viewSize();
     const k = scaleFor();
     this.k = k;
-    const compact = w < 700;
-    const cx = (compact ? 68 : 80) * k; // centro do ATAQUE, medido da direita
-    const cy = (compact ? 72 : 84) * k; // e de baixo
     const mirror = !!SETTINGS.touchMirror; // canhoto: ataque à esquerda, joystick à direita
     const side = mirror ? 'left' : 'right';
     this.root.classList.toggle('mirror', mirror);
     document.body.classList.toggle('touch-mirror', mirror);
     this.root.style.setProperty('--ta', SETTINGS.touchAlpha / 100);
-    const put = (el, ang, r, size) => {
-      const rad = (ang * Math.PI) / 180;
-      const x = cx - Math.cos(rad) * r;
-      const y = cy + Math.sin(rad) * r;
-      const diameter = Math.max(compact ? 42 : 44, size);
-      el.style.width = el.style.height = `${diameter}px`;
+    const put = (el, b) => {
+      el.style.width = el.style.height = `${b.d}px`;
       el.style.left = el.style.right = '';
-      el.style[side] = `${x - diameter / 2}px`;
-      el.style.bottom = `${y - diameter / 2}px`;
+      el.style[side] = `${b.x - b.d / 2}px`;
+      el.style.bottom = `${b.y - b.d / 2}px`;
     };
-    const attackSize = Math.max(compact ? 62 : 68, 88 * k);
-    const innerSize = Math.max(compact ? 42 : 44, 56 * k);
-    const outerSize = Math.max(compact ? 42 : 44, 56 * k);
-    put(this.root.querySelector('.c-atk'), 0, 0, attackSize);
-    const innerRadius = compact ? Math.max(72, 82 * k) : 98 * k;
-    for (const [a, , , ang] of RING) put(this.ringEls[a], ang, innerRadius, innerSize);
-    // anel de fora: abre o arco e aproxima os botões em telas estreitas para liberar área de jogo.
-    const step = compact ? 22 : 19.5;
-    const radius = compact ? Math.max(118, 145 * k) : 172 * k;
-    const size = outerSize;
-    put(this.spBtn, 81, radius, size);
-    this.abilBtns.forEach((b, i) => {
-      const angle = compact ? 100 + 15 * i : 81 + step * (i + 1);
-      put(b, angle, radius, size);
-    });
+    const G = arcos(viewSize().w, k, this.abilBtns.length), size = G.sp.d;
+    put(this.root.querySelector('.c-atk'), G.atk);
+    RING.forEach(([a], i) => put(this.ringEls[a], G.anel[i]));
+    put(this.spBtn, G.sp);
+    this.abilBtns.forEach((b, i) => put(b, G.habs[i]));
+    // a faixa livre embaixo, entre o joystick e os botões: é onde as falas da luta aparecem no celular (styles.css, touch-falas)
+    const dedos = Math.max(...[G.atk, ...G.anel, G.sp, ...G.habs].map((b) => b.x + b.d / 2)) + 8, joy = 28 + 132 * k; // 28: a margem do joystick + 8
+    document.body.style.setProperty('--faixa-e', `${mirror ? dedos : joy}px`);
+    document.body.style.setProperty('--faixa-d', `${mirror ? joy : dedos}px`);
     this.root.style.setProperty('--k', k);
     // nomes: o maior tamanho de letra que cabe (a largura útil do círculo é menor que o diâmetro)
     for (const b of [this.spBtn, ...this.abilBtns]) {
@@ -261,7 +267,7 @@ export class TouchControls {
     this.boundDef = f ? f.def : null;
     this.abilBox.innerHTML = '';
     this.abilBtns = [];
-    this.abilities = f ? (f.def.abilities || []).filter((a) => CHORDS[a.input]).sort((x, y) => ORDER.indexOf(x.input) - ORDER.indexOf(y.input)).slice(0, 6) : [];
+    this.abilities = f ? (f.def.abilities || []).filter((a) => CHORDS[a.input]).sort((x, y) => ORDER.indexOf(x.input) - ORDER.indexOf(y.input)).slice(0, 9) : [];
     const labels = abilityLabels(this.abilities.map((a) => a.name));
     this.abilities.forEach((a, i) => {
       const b = document.createElement('button');
@@ -533,6 +539,7 @@ export class TouchControls {
     if (f !== this.fighter || (f && f.def !== this.boundDef)) this.bindFighter(f);
     if (f && !this.hidden) this.paint();
     this.root.classList.toggle('menu-mode', showBack);
+    document.body.classList.toggle('touch-falas', fight && !scene && !this.hidden);
     this.root.classList.toggle('team', !!teamMode);
     const src = this.input.players[0].source;
     if (!this.hidden && (src === 'keyboard' || src === 'gamepad') && this.input.anyPressed) this.setHidden(true);

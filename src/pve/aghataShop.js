@@ -37,3 +37,6 @@ export const AGHATA_LINES = {
 
 export const pickLine = (list) => tl(list[Math.floor(Math.random() * list.length)]);
 export const buyLine = (id) => pickLine(AGHATA_LINES.buy[id] || AGHATA_LINES.buy._);
+
+// a quantia muda a cada vez: a legenda mostra o número e a voz diz "tudo" (tools/voices.mjs grava assim)
+export const falada = (s) => s.replace('{n}', 'Tudo');

@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.25.0';
+export const VERSION = '7.25.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,20 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.25.1',
+    date: '2026-12-26',
+    title: "Olha Pra Cima",
+    items: [
+      "BÔNUS CONTRA CHEFES: \"Caça aos Chefes\" e \"Olho da Fresta\" só funcionavam no Hospital. Agora valem contra todo chefe com barra de vida do Outro Lado, do Quibungo à Aracnasita.",
+      "O KERBEROS: Ficou com mais vida, para compensar esse bônus.",
+      "TECLAS 6 A 9: No Outro Lado, quem tem mais de cinco habilidades agora tem uma tecla para cada uma, como o Dante e o Labirinto de elmo.",
+      "BOTÕES NO CELULAR: Toda habilidade tem botão, até nove. Antes faltavam a Glock do Dante e golpes de Gal Sal, da Magistrada, do Anfitrião e do Estrangeiro. Em telas estreitas, um botão não fica mais em cima do outro.",
+      "FALAS NO CELULAR: As falas durante a luta, como as do Anfitrião no Palco, aparecem entre o joystick e os botões, sem ficar escondidas.",
+      "FLORESTA DAS ARANHAS: Na perseguição, a bola de teia da Aracnasita passa por cima de você e cai à frente, com sombra no chão: dá tempo de ver e desviar. O bote da Cega, a pancada da Aranha Adulta e o estouro da Prenhe agora chegam mesmo na marca vermelha.",
+      "AGHATA: As duas falas de reembolso que estavam mudas ganharam voz.",
+    ],
+  },
   {
     v: '7.25.0',
     date: '2026-12-26',

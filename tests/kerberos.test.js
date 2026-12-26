@@ -124,3 +124,11 @@ test('a fúria libera os golpes por etapa', () => {
   for (const n of ['charge', 'rain', 'howl']) { assert.ok(!calmo.has(n), n); assert.ok(louco.has(n), n); }
   assert.ok(calmo.has('trio'));
 });
+
+test('Caça aos Chefes e Olho da Fresta valem contra o chefe que é criatura, e só contra chefe', () => {
+  const quem = { pos: new THREE.Vector3(), notify: noop, pveMods: { bossDealt: 0.27 } };
+  const tira = (bossBar, by) => { const { kb } = luta(); kb.bossBar = bossBar; const hp = kb.hp; kb.hitBy(by, 100); return Math.round(hp - kb.hp); };
+  assert.equal(tira(true, quem), 127);
+  assert.equal(tira(false, quem), 100);
+  assert.equal(tira(true, { pos: new THREE.Vector3(), notify: noop }), 100, 'fora do Outro Lado não há bônus');
+});

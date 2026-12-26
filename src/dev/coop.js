@@ -25,6 +25,17 @@ export function stateOf(g) {
   if (C) o.fuga = [C.state, C.leg, n2(C.guide.pos.x), n2(C.guide.pos.z), C.sprung.size, C.back].join(' ');
   if (m.farm?.cow) o.vaca = n2(m.farm.cow.hp);
   if (m.vila) o.vila = [m.views.map((V) => `${!!V.busy} ${!!V.passing}`).join(), [...m.vila.hortas.got].join(), m.vila.forja, m.pveHud.side ? `${m.pveHud.side.rules.want} ${n2(m.pveHud.side.count)}` : '', m.players.map((p) => p.maxHealth).join()].join(' | ');
+  // os invocados de cada um (clones, zumbis, a prateleira do Samuel…): quem são, onde estão e quanto têm de vida
+  o.invocados = (m.world?.npcs || []).map((z) => [z.foe || '', z.state || '', n2(z.pos?.x), n2(z.pos?.z), n2(z.hp)].join(' ')).join(' | ');
+  if (m.inferno) { const B = m.inferno.kerberos || m.inferno.quib; o.chefe = [m.inferno.kerberos ? 'kerberos' : 'quibungo', B?.state, n2(B?.hp), n2(B?.pos.x), n2(B?.pos.z), n2(B?.rage || 0), n2(B?.power || 0), B?.atk?.id || '', (B?.spikes || []).length].join(' '); }
+  const T = m.floresta;
+  if (T) {
+    const F = T.fight, P = T.patio;
+    o.floresta = [T.stage, n2(T.far), T.serie || 0, (T.bolas || []).map((b) => `${n2(b.p.x)} ${n2(b.p.z)}`).join(','), T.golpes.list.map((q) => `${q.shape} ${n2(q.x)} ${n2(q.z)} ${n2(q.t)}`).join(','), T.golpes.rings.length].join(' ; ');
+    if (T.fuga) o.fuga = [n2(T.fuga.s), n2(T.fuga.t || 0), !!T.fuga.E].join(' ');
+    if (F) o.chefe = [F.passo || '', n2(F.boss?.hp), n2(F.boss?.pos.x), n2(F.boss?.pos.z), n2(F.open || 0), F.ultimo || '', !!F.move, !!F.presa].join(' ');
+    if (P) o.patio = [n2(P.t), P.n, P.chave, P.aberta, P.pegou, P.tabuas, P.gasolina, n2(P.luz), n2(P.fogo), P.pata ? `${P.pata.passo} ${n2(P.pata.t)}` : ''].join(' ');
+  }
   const A = m.caverna;
   if (A) {
     o.caverna = [A.stage, A.opened.size, A.charges.size, !!A.kenan, A.hug ? `${A.hug.n} ${n2(A.hug.t)}` : '', A.fuse ? n2(A.fuse.t) : '', A.pulseRing ? n2(A.pulseRing.r) : '', A.ended].join(' ');
@@ -53,7 +64,7 @@ async function frame(lang, i) {
   return w;
 }
 
-export async function open({ langs = ['pt-BR', 'pt-BR'], picks = ['arthur', 'dante'], seed = 4242, difficulty = 'normal', outro = { graphics: 'low', blood: false, reduceFx: true, fightLines: false, mudo: true } } = {}) {
+export async function open({ langs = ['pt-BR', 'pt-BR'], picks = ['arthur', 'dante'], phase = 'santo_berco', seed = 4242, difficulty = 'normal', outro = { graphics: 'low', blood: false, reduceFx: true, fightLines: false, mudo: true } } = {}) {
   document.body.innerHTML = '';
   const before = localStorage.getItem('arena-paranormal:lang');
   const W = [];
@@ -122,7 +133,7 @@ export async function open({ langs = ['pt-BR', 'pt-BR'], picks = ['arthur', 'dan
   // desenha as duas telas (o laço do jogo está parado, então quem tira o fundo do menu é o teste)
   C.draw = () => C.G.forEach((g, i) => { W[i].document.body.classList.remove('static-bg'); g.match.render(); });
   // a fase começa no mesmo quadro nos dois
-  C.G.forEach((g) => { g.pveChar = picks[0]; g.pveTeam = []; g.pveCoopPick = { charId: picks[1], team: [] }; g.pveDiff = difficulty; g.simRandom && g.pve.beginPhase('santo_berco'); });
+  C.G.forEach((g) => { g.pveChar = picks[0]; g.pveTeam = []; g.pveCoopPick = { charId: picks[1], team: [] }; g.pveDiff = difficulty; g.simRandom && g.pve.beginPhase(phase); });
   for (let k = 0; k < 900 && !C.G.every((g) => g.netLoaded); k++) await pause(100);
   C.log.push(C.G.every((g) => g.netLoaded) ? 'ok  os dois carregaram' : 'FALHOU carregar');
   await C.until((m) => m?.isDungeon && C.G[0].state === 'fight', 10, 'começou');
@@ -413,12 +424,102 @@ export function* tower(X) {
 }
 
 // atalho do console: `const { go } = await import('/src/dev/coop.js'); go('cave', { carrier: 'p2' }); await see()`
-const SCRIPTS = { chase, cave, village, tower };
+// A FLORESTA a dois: o robô de floresta.js nos dois jogadores, andando pela posição. opts.de: 'trilha' | 'clareira' | 'brilho' | 'patio';
+// opts.sec: quanto tempo de jogo, no máximo. Cada jogo usa os módulos DELE (open: g.mapa e g.dentro), nunca os desta página
+export function* floresta(X) {
+  const { m, g, opts } = X, { ponto, noCaminho, TRECHOS, CORTINA, TOTAL } = g.mapa;
+  yield* till(X, () => m.floresta && m.phase === 'explore' && !m.dialogue, 60, 'a mata');
+  const A = m.floresta, de = opts.de || 'trilha';
+  if (de !== 'trilha') {
+    A.comecou = true; A.first = true;
+    if (de !== 'clareira') { A.limpa = true; A.achados.achou = true; A.achados.cargas = 3; CORTINA.off = true; A.mata.cortina.visible = false; A.moradoras.length = 0; }
+    const q = ponto({ clareira: TRECHOS.clareira[0], brilho: TRECHOS.brilho[0] - 6, patio: TRECHOS.patio[0] + 5 }[de]);
+    m.players.forEach((p, i) => put(p, q.x + i, q.z));
+    if (de === 'patio') { A.fera ||= new g.dentro.Fera(A); A.entraPatio(); }
+  }
+  let st = '', inv = 0;
+  const usou = [new Set(), new Set()], olha = (p, x, z) => { p.yaw = Math.atan2(x - p.pos.x, z - p.pos.z); const R = m.views.find((v) => v.p === p)?.rig; if (R) R.yaw = p.yaw + Math.PI; }; // o golpe sai para onde a câmera de cada um olha
+  const joga = (p, i) => {
+    const f = X.f + i * 37, held = {}, T = A.talkers(p).sort((a, b) => Math.hypot(a.pos.x - p.pos.x, a.pos.z - p.pos.z) - Math.hypot(b.pos.x - p.pos.x, b.pos.z - p.pos.z)), acha = (re) => T.find((o) => re.test(o.verb));
+    if (p.state === 'ko' || p.coffin) return K();
+    p.energy = p.maxEnergy;
+    if (p.state === 'ability' && p.lastAbilityId) usou[i].add(p.lastAbilityId);
+    if (p.state === 'special') usou[i].add('ESPECIAL');
+    const F = A.fight, E = A.st(p).casulo?.E || A.fuga?.E || F?.E, anel = (F?.montado?.R || F?.M?.R)?.R;
+    if (anel) return K({ held: anel.t >= anel.time - 0.08 ? { physical: true } : {} });
+    if (E) return K({ held: f % 4 < 2 ? { [E.R.want]: true } : {} });
+    if (A.presas(p).length) return K({ held: f % 12 < 3 ? { physical: true } : {} });
+    const segura = (o, folga = 0.4) => { if (step(p, o.pos, 0.1, Math.max(0.3, o.reach - folga)) < o.reach - folga + 0.1) held.interact = true; return K({ held }); };
+    const z = [...A.vivas(), ...A.adultas()].filter((o) => o.state !== 'cling' && o.state !== 'daze').map((o) => [Math.hypot(o.pos.x - p.pos.x, o.pos.z - p.pos.z), o]).sort((a, b) => a[0] - b[0])[0] || (F?.boss?.alive ? [Math.hypot(F.boss.pos.x - p.pos.x, F.boss.pos.z - p.pos.z), F.boss] : null);
+    const luta = () => { // uma habilidade (ou o especial, ou o agarrão) por segundo, com um combo curto no meio
+      if (z) { step(p, z[1].pos, 0.09, 1.7 + (z[1].radius || 0.4)); olha(p, z[1].pos.x, z[1].pos.z); }
+      const n = Math.floor(f / 60) % 9, t = f % 60;
+      if (t < 3) { held[n < 7 ? `quick${n + 1}` : n === 7 ? 'quickSp' : 'grab'] = true; } else if (t > 8 && t < 30 && t % 12 < 3) held.physical = true;
+      return K({ held });
+    };
+    const anda = () => {
+      const s = noCaminho(p.pos.x, p.pos.z).s, a = ponto(Math.min(TOTAL - 0.5, s + 2));
+      step(p, a, A.stage === 'fuga' ? 0.125 : 0.1, 0.2); olha(p, a.x, a.z);
+      if (f % 50 < 3) held.jump = true;
+      return K({ held });
+    };
+    if (A.stage === 'patio') {
+      const P = A.patio, alvo = !P || P.pegou ? null : P.aberta ? acha(/cartuchos/) : P.chave ? acha(/destrancar/) : i ? acha(/tábuas|gerador|gasolina|rádio/) : T.find((o) => /procurar/.test(o.verb));
+      if (P?.pegou) { step(p, { x: -1.2, z: -402.5 }, 0.1, 0.4); return K(); }
+      if (P?.aberta && p.pos.z > -404.4 && Math.abs(p.pos.x + 1.2) > 0.3) { step(p, { x: -1.2, z: -404.2 }, 0.1, 0.2); return K(); }
+      return z && z[0] < 1.9 && !P?.aberta ? luta() : alvo ? segura(alvo) : luta();
+    }
+    if (A.stage === 'clareira' || A.stage === 'duelo') {
+      const a = F?.passo === 'fim' ? (i ? null : acha(F.rasgada ? /mirar|atirar/ : /rasgar/)) : F?.presa || F?.open > 0.8 ? acha(/arrancar|subir/) : null;
+      return a ? segura(a, 0.5) : luta();
+    }
+    if (z && z[0] < 3 && A.stage === 'trilha') return luta();
+    const sinal = A.stage === 'trilha' && A.limpa && !A.achados.achou ? acha(/pisca/) || { pos: { ...A.achados.sinal(), y: 0 }, reach: 0.5 } : null, tiro = acha(/queimar|disparar|atirar para/);
+    return sinal ? segura(sinal) : tiro && !i ? segura(tiro, 0.1) : anda();
+  };
+  for (let k = 0; k < (opts.sec || 420) * 60 && A.stage !== 'fim' && m.phase !== 'bossDown'; k++) {
+    if (A.stage !== st) { st = A.stage; X.note(`    ${st}`); }
+    inv = Math.max(inv, m.world.npcs.filter((n) => m.players.includes(n.owner) && !m.copias.includes(n)).length);
+    yield m.players.map(joga);
+  }
+  X.note(`${A.stage === 'fim' || m.phase === 'bossDown' ? 'ok ' : opts.sec ? '    parou em' : 'FALHOU parou em'} ${A.stage} · ${usou.map((s, i) => `P${i + 1}: ${[...s].join(', ')}`).join(' · ')} · até ${inv} invocados juntos`);
+}
+// O KERBEROS a dois, na Aniquilação: direto à última onda (como src/dev/kerberos.js); opts.sec de luta. A vida nunca acaba (play)
+export function* kerberos(X) {
+  const { m, opts, g } = X;
+  yield* till(X, () => m.waves && m.phase !== 'intro' && !m.dialogue, 60, 'o Sertão');
+  m.waves.n = m.waves.total - 1; m.waves.wait = 0;
+  yield* till(X, () => m.inferno, 20, 'o Quibungo');
+  for (let k = 0; k < 60 * 60 && !m.inferno.kerberos; k++) { if (m.inferno.quib.state !== 'rise') m.inferno.t = g.gatilho; yield null; }
+  const kb = m.inferno.kerberos;
+  X.note(`${kb ? 'ok ' : 'FALHOU'} ele nasceu`);
+  if (!kb) return;
+  const golpes = new Set(), usou = [new Set(), new Set()], hp0 = kb.hp;
+  let inv = 0;
+  for (let k = 0; k < (opts.sec || 130) * 60 && kb.alive; k++) {
+    if (kb.state === 'attack' && kb.atk) golpes.add(kb.atk.name);
+    inv = Math.max(inv, m.world.npcs.filter((n) => m.players.includes(n.owner)).length);
+    yield m.players.map((p, i) => {
+      if (p.state === 'ko' || p.coffin) return K();
+      p.energy = p.maxEnergy;
+      if (p.state === 'ability' && p.lastAbilityId) usou[i].add(p.lastAbilityId);
+      const f = X.f + i * 37, t = f % 60, n = Math.floor(f / 60) % 9, held = {};
+      step(p, kb.pos, 0.09, 2.4); p.yaw = Math.atan2(kb.pos.x - p.pos.x, kb.pos.z - p.pos.z);
+      const R = m.views.find((v) => v.p === p)?.rig; if (R) R.yaw = p.yaw + Math.PI;
+      if (t < 3) held[n < 7 ? `quick${n + 1}` : n === 7 ? 'quickSp' : 'dodge'] = true; else if (t > 8 && t < 30 && t % 12 < 3) held.physical = true;
+      return K({ held });
+    });
+  }
+  X.note(`ok  ${golpes.size} golpes dele: ${[...golpes].join(', ')} · tiraram ${Math.round(hp0 - kb.hp)} de ${Math.round(hp0)} · ${usou.map((s, i) => `P${i + 1}: ${[...s].join(', ')}`).join(' · ')} · até ${inv} invocados`);
+}
+const SCRIPTS = { chase, cave, village, tower, floresta, kerberos };
 export function go(script, opts = {}, o = {}) {
   window.R = null; window.C = null;
   (async () => {
     const { FARM } = await import('../pve/santoBercoFarmLayout.js');
-    window.C = await open({ langs: ['pt-BR', 'de'], picks: ['arthur', 'aguiar'], ...o });
+    window.C = await open({ langs: ['pt-BR', 'de'], picks: ['arthur', 'aguiar'], ...(script === 'floresta' ? { phase: 'floresta_aranhas', picks: ['dante', 'labirinto'] } : script === 'kerberos' ? { phase: 'sertao', picks: ['dante', 'labirinto'], difficulty: 'annihilation' } : {}), ...o });
+    if (script === 'floresta') for (let i = 0; i < 2; i++) Object.assign(window.C.G[i], { mapa: await window.C.W[i].eval("import('/src/pve/florestaMapa.js')"), dentro: await window.C.W[i].eval("import('/src/pve/florestaChefe.js')") });
+    if (script === 'kerberos') for (let i = 0; i < 2; i++) window.C.G[i].gatilho = (await window.C.W[i].eval("import('/src/pve/kerberosInferno.js')")).INFERNO.trigger;
     window.R = await play(window.C, SCRIPTS[script], 900, { route: FARM.chase.route, ...opts });
   })().catch((e) => { window.R = { e: e.stack }; });
 }

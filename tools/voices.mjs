@@ -125,9 +125,9 @@ export async function collect(lost = []) {
   }
   const lab = /export const LAB_WHISPER = \{([\s\S]*?)\n\};/.exec(readFileSync(join(dir, 'labirinto.js'), 'utf8'));
   if (lab) for (const s of lab[1].matchAll(str)) { add('thiago', un(s[1])); add('bearer', un(s[1])); } // quem leva o Símbolo
-  const { AGHATA_LINES } = await imp('src/pve/aghataShop.js');
+  const { AGHATA_LINES, falada } = await imp('src/pve/aghataShop.js');
   const all = (v) => (Array.isArray(v) ? v : Object.values(v).flatMap(all));
-  for (const s of all(AGHATA_LINES)) add('aghata', s);
+  for (const s of all(AGHATA_LINES)) add('aghata', falada(s));
   for (const [who, L] of Object.entries((await imp('src/pve/allyAid.js')).LINES)) for (const s of Object.values(L)) add(who, s);
   for (const k of [1, 2, 3]) add('fazendeira', pt[`farm.mourn.${k}`]);
   add('thiago', pt['farm.mourn.4']);

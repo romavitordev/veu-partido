@@ -228,7 +228,7 @@ export function applyHit(world, attacker, victim, o) {
   // OUTRO LADO (PvE): as melhorias da tentativa e da árvore permanente (pve/upgrades.js → computeMods)
   if (attacker.pveMods) {
     mult *= attacker.pveMods.dealt[o.kind] ?? 1;
-    if (attacker.pveMods.bossDealt && victim.pveBoss) mult *= 1 + attacker.pveMods.bossDealt; // Olho da Fresta
+    if (attacker.pveMods.bossDealt && victim.pveBoss) mult *= 1 + attacker.pveMods.bossDealt; // Olho da Fresta e Caça aos Chefes; o chefe que é criatura: Marionette.hitBy (npcs.js)
     // as cartas do KIT: o golpe que causou (a habilidade pelo id; senão o tiro, o combo ou o especial)
     const kd = attacker.pveMods.kitDmg;
     if (kd) mult *= kd[o.kind === 'ability' ? (o.ability || attacker.lastAbilityId) : o.kind] ?? 1;

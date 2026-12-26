@@ -44,3 +44,13 @@ test('o coletor entende quem fala em todos os formatos das fases', async () => {
 test('a Aghata usa uma voz que só fala português', () => {
   assert.match(CAST.aghata.voice, /^pt-BR-(?!.*Multilingual)/);
 });
+
+// 2026-12-26: a devolução leva uma quantia na legenda, e por isso ficava muda
+test('a Aghata fala também quando devolve os ingredientes', async () => {
+  const { AGHATA_LINES, falada } = await import('../src/pve/aghataShop.js');
+  for (const s of AGHATA_LINES.refund) {
+    assert.ok(s.includes('{n}'), s);
+    assert.ok(!falada(s).includes('{'), s);
+    assert.equal(hasVoice('aghata', falada(s)), true, s);
+  }
+});

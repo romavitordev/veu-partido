@@ -2,14 +2,17 @@
 // algo, apenas dão dano em quem está naquela area/cone/retangulo vermelho"). Toda marca de pve/cavernaGolpes.js diz em `ver`
 // o que se mexe em cima dela; `corpo` é quando o próprio chefe (ou a coisa que cai) passa por ali. tests/golpes-visiveis.test.js acusa quem esquecer.
 //   bola       sai da mão (o.de) e cai no círculo; o.seda: teia     maos       mãos de Lodo sobem do chão e fecham
+//              o.voo (s no ar): passa por cima da pessoa, perde a força e cai na frente dela, com a sombra crescendo na marca; o.malha: a bola é esta peça
 //   onda       a crista corre pela faixa (o.corre m/s)         chicote    o tentáculo sobe e desce na faixa
 //   corrente   o mesmo, de elos de ferro                       redemoinho o chão é sugado para o meio; o.vento: só o ar
+//   estouro    pinga dela no aviso e, ESTOURO s antes, voa do meio para todos os lados: cai na marca na hora do dano
 // Só desenho: nada aqui decide dano (quem decide é Golpes). Por isso usa localRandom.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { localRandom } from '../core/localRandom.js';
 
-export const CORPOS = ['corpo', 'bola', 'maos', 'onda', 'chicote', 'corrente', 'redemoinho'];
+export const CORPOS = ['corpo', 'bola', 'maos', 'onda', 'chicote', 'corrente', 'redemoinho', 'estouro'];
+export const ESTOURO = 0.22; // s que a gosma leva do corpo que estourou até a beira da marca
 const FIM = 0.5; // quanto o corpo fica depois do golpe
 const lento = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1), D = new THREE.Vector3();
@@ -20,8 +23,13 @@ const lodo = () => peca('lodo', () => new THREE.MeshToonMaterial({ color: 0x352a
 const carne = () => peca('carne', () => new THREE.MeshToonMaterial({ color: 0x6a2420, emissive: 0x160404 }));
 const ferro = () => peca('ferro', () => new THREE.MeshStandardMaterial({ color: 0x9aa0aa, metalness: 0.6, roughness: 0.4 }));
 const seda = () => peca('seda', () => new THREE.MeshToonMaterial({ color: 0xcfcabb, emissive: 0x24221c }));
+const gosma = () => peca('gosma', () => new THREE.MeshToonMaterial({ color: 0xa8621c, emissive: 0x3a1a04 }));
+// a bola de teia no ar passa por cima do facho da lanterna: mais clara que a peça do cenário, senão some no escuro. Uma só por fase
+let claro = null;
+const clara = (m) => { if (m !== claro?.de && m !== claro?.c) { claro?.c.dispose(); claro = { de: m, c: m.clone() }; claro.c.emissive?.set(0x8a8676); claro.c.emissiveIntensity = 0.75; } return claro.c; };
 const vento = () => peca('vento', () => new THREE.MeshBasicMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.38, depthWrite: false }));
 const gota = () => peca('gota', () => new THREE.IcosahedronGeometry(1, 2));
+const sombra = () => new THREE.Mesh(peca('sombraG', () => new THREE.CircleGeometry(1, 32).rotateX(-Math.PI / 2)), peca('sombraM', () => new THREE.MeshBasicMaterial({ color: 0x05030a, transparent: true, opacity: 0.62, depthWrite: false, fog: false })));
 
 // uma mão aberta com o antebraço, em pé, o pulso em y = 0.62: a palma, quatro dedos tortos e o polegar
 function mao() {
@@ -43,16 +51,25 @@ function crista(half) {
 
 const FAZ = {
   bola(o, g) {
-    const m = new THREE.InstancedMesh(gota(), o.seda ? seda() : lodo(), 5), de = o.de || { x: o.x, y: 6, z: o.z }, voo = Math.min(0.6, o.wind * 0.65);
+    const m = new THREE.InstancedMesh(gota(), o.seda ? seda() : lodo(), 5), de = o.de || { x: o.x, y: 6, z: o.z }, voo = o.voo ?? Math.min(0.6, o.wind * 0.65);
+    const lob = !!o.voo, chao = lob ? sombra() : null; // chao: a sombra dela em cima da marca
     g.add(m);
+    if (chao) { chao.renderOrder = 4; chao.position.set(o.x, 0.11, o.z); m.frustumCulled = false; g.add(chao); }
+    if (o.malha) { o.malha.matrixAutoUpdate = true; o.malha.traverse((q) => { if (q.isMesh) q.material = clara(q.material); }); g.add(o.malha); }
+    const onde = (q, V) => { // onde ela está em q (0..1 do voo)
+      const a = lob ? 1 - (1 - q) ** 3 : q, y = lob ? de.y + (0.2 - de.y) * q * q + Math.sin(Math.PI * q) * 0.7 : de.y + (0.2 - de.y) * q + Math.sin(Math.PI * q) * 3.2;
+      return V.set(de.x + (o.x - de.x) * a, y, de.z + (o.z - de.z) * a);
+    };
     return (k, t) => {
-      const v = lento(Math.max(0, (t - (o.wind - voo)) / voo) * 0.5) * 2, junta = Math.min(1, t / Math.max(0.1, o.wind - voo));
+      const x = Math.min(1, Math.max(0, (t - (o.wind - voo)) / voo)), v = lob ? x : lento(x * 0.5) * 2, junta = Math.min(1, t / Math.max(0.1, o.wind - voo));
       for (let i = 0; i < 5; i++) { // a bola e os pingos que ela larga atrás
-        const q = Math.max(0, v - i * 0.055), r = (i ? 0.2 - i * 0.025 : 0.42) * junta * (o.gros ?? 1);
-        P.set(de.x + (o.x - de.x) * q, de.y + (0.2 - de.y) * q + Math.sin(Math.PI * q) * 3.2, de.z + (o.z - de.z) * q);
+        const q = Math.max(0, v - i * 0.055), r = (o.malha ? 0 : i ? 0.2 - i * 0.025 : 0.42) * junta * (o.gros ?? 1);
+        onde(q, P);
+        if (o.malha && !i) { o.malha.position.copy(P); o.malha.quaternion.setFromUnitVectors(Z, onde(q + 0.02, D).sub(P).normalize()); o.malha.rotateZ(t * 4); o.malha.scale.setScalar(0.68 * junta * (o.gros ?? 1)); } // os fios (−z da peça) ficam para trás; 0,68: ela tem 0,62 m de raio
         S.set(r, r * (1 + v * 0.35), r); E.set(t * 5 + i, t * 3, i); m.setMatrixAt(i, M.compose(P, Q.setFromEuler(E), S));
       }
       m.instanceMatrix.needsUpdate = true;
+      chao?.scale.setScalar(o.r * (0.12 + 0.68 * x));
       return k < 1; // caiu: o respingo é do onFire
     };
   },
@@ -97,6 +114,27 @@ const FAZ = {
       }
       m.instanceMatrix.needsUpdate = true;
       return k < 1;
+    };
+  },
+  estouro(o, g) {
+    const n = Math.round(o.r * 16), m = new THREE.InstancedMesh(gota(), gosma(), n), L = [];
+    for (let i = 0; i < n; i++) L.push({ a: i * 2.4 + localRandom() * 0.4, r: o.r * Math.sqrt((i + 1) / n), alto: 0.5 + localRandom() * 0.7, s: 0.09 + localRandom() * 0.09, f: localRandom() });
+    m.castShadow = true; m.frustumCulled = false;
+    g.add(m);
+    return (k, t) => {
+      const sai = (t - (o.wind - ESTOURO)) / ESTOURO, fim = lento((t - o.wind) / FIM);
+      L.forEach((q, i) => {
+        if (sai < 0) { // pinga em volta dela, cada vez mais
+          const c = (q.f + t * (0.9 + k)) % 1, s = i < n * (0.15 + 0.35 * k) ? q.s * 0.6 : 0;
+          P.set(o.x + Math.sin(q.a) * (0.35 + q.f * 0.45), 0.75 * (1 - c * c), o.z + Math.cos(q.a) * (0.35 + q.f * 0.45)); S.set(s, s * 1.4, s);
+        } else { // voa e se esborracha no chão
+          const v = Math.min(1, sai), s = q.s * (1 - fim), chato = sai >= 1;
+          P.set(o.x + Math.sin(q.a) * q.r * v, 0.7 * (1 - v) + 0.05 + Math.sin(Math.PI * v) * q.alto, o.z + Math.cos(q.a) * q.r * v); S.set(s * (chato ? 1.2 + (i % 3) * 0.35 : 1), s * (chato ? 0.35 : 1.2), s * (chato ? 1.9 - (i % 3) * 0.35 : 1));
+        }
+        m.setMatrixAt(i, M.compose(P, Q.identity(), S));
+      });
+      m.instanceMatrix.needsUpdate = true;
+      return t < o.wind + FIM && !(o.m && !o.m.parent && o.t < o.wind); // morta antes de estourar: a marca sai do chão e a gosma também
     };
   },
 };

@@ -144,7 +144,14 @@ export const REMAP_ACTIONS = {
 export const RESERVED_KEYS = ['Escape', 'Enter', 'Backspace', 'Tab', 'F5', 'F11', 'F12'];
 export const RESERVED_BUTTONS = [8, 9];
 // no Outro Lado, o P1 no teclado ainda tem estas teclas fixas (uma tecla por habilidade): avisamos se repetir
-export const OUTRO_LADO_KEYS = { Digit1: 'quick1', Digit2: 'quick2', Digit3: 'quick3', Digit4: 'quick4', Digit5: 'quick5', KeyZ: 'quickSp', KeyG: 'grab', KeyC: 'carga', KeyF: 'lock' };
+export const QUICK_KEYS = 9; // uma tecla numérica por habilidade, na ordem da ficha (o Anfitrião e o Estrangeiro têm 9)
+export const OUTRO_LADO_KEYS = { Digit1: 'quick1', Digit2: 'quick2', Digit3: 'quick3', Digit4: 'quick4', Digit5: 'quick5', Digit6: 'quick6', Digit7: 'quick7', Digit8: 'quick8', Digit9: 'quick9', KeyZ: 'quickSp', KeyG: 'grab', KeyC: 'carga', KeyF: 'lock' };
+
+// no Outro Lado as assistências e as trocas do P1 ficam fixas (Q/R, sem troca): ali elas não brigam com 1–4
+const FIXED_IN_OUTRO = ['assist1', 'assist2', 'switch1', 'switch2'];
+// 6 a 9 chegaram depois da tela de troca (as de 1 a 5 sempre avisaram): quem já tinha posto uma delas em outra ação continua só com a ação
+const quickTaken = (code) => Object.entries(KEYBOARD_LAYOUTS).some(([k, L]) => Object.keys(L).some((a) => L[a].includes(code) && !(k === 'left' && FIXED_IN_OUTRO.includes(a))));
+export const quickKey = (k) => (k > 5 && quickTaken('Digit' + k) ? null : 'Digit' + k);
 
 const kbName = (i) => PLAYER_DEVICES[i].keyboard;
 
@@ -215,9 +222,8 @@ export function bindingConflicts(device, player, action, code) {
       if (currentBinding(device, p, a).includes(code)) out.push({ player: p, action: a });
     }
   }
-  // no Outro Lado as assistências e as trocas do P1 ficam fixas (Q/R, sem troca): ali elas não brigam com 1–4
-  const FIXED_IN_OUTRO = ['assist1', 'assist2', 'switch1', 'switch2'];
-  if (device === 'kb' && player === 0 && OUTRO_LADO_KEYS[code] && OUTRO_LADO_KEYS[code] !== action && !FIXED_IN_OUTRO.includes(action)) out.push({ player: 0, action: OUTRO_LADO_KEYS[code], outroLado: true });
+  // de 6 a 9 não há repetição: a habilidade cede a tecla (quickKey)
+  if (device === 'kb' && player === 0 && OUTRO_LADO_KEYS[code] && OUTRO_LADO_KEYS[code] !== action && !FIXED_IN_OUTRO.includes(action) && !/^Digit[6-9]$/.test(code)) out.push({ player: 0, action: OUTRO_LADO_KEYS[code], outroLado: true });
   return out;
 }
 

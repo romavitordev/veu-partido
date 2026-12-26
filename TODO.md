@@ -142,6 +142,33 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] 🐞 **Aghata ainda mistura inglês**: "Moeda eu não aceito mais pra isso. Trouxe ingredientes…". (v7.25.0) Falta o dono ouvir.
 - [x] **Retrato da Aracnasita** na tela de carregamento da fase ("faltou o retrato do boss aracnasita na tela de carregamento da fase"). (v7.25.0)
 
+### O que ficou da v7.25.0 ("siga com oque faltou", dono, 2026-12-26)
+
+**Entregue na v7.25.1 (Olha Pra Cima)**
+- [x] 🐞 **Bônus contra chefes valia só no Hospital**: "Caça aos Chefes" e "Olho da Fresta" agora contam em todo chefe com barra de vida (Quibungo, Kerberos,
+      Aracnasita, Manancial, Minerador…).
+- [x] **Kerberos** com 12% mais vida (12000 → 13440), para compensar esse bônus: com ele a build cheia passou de 3 em 6 para 5 em 6 vitórias do robô.
+- [x] 🐞 **Da 6ª habilidade em diante não havia tecla**: teclas 6 a 9, também no coop em rede.
+- [x] 🐞 **Celular: só 6 habilidades tinham botão** (faltava a Glock do Dante e habilidades de Gal Sal, Magistrada, Anfitrião, Estrangeiro e formas). Agora até 9,
+      em dois arcos, sem um botão encostar no outro nem sair da tela (teste em 8 telas, 3 tamanhos; medido no jogo em 4 telas, destro e canhoto, em equipe).
+- [x] 🐞 **Celular: os botões cobriam as falas da luta**, como as do Anfitrião no Palco. Agora elas aparecem na faixa livre entre o joystick e os botões.
+- [x] **Aghata fala o reembolso** (as 2 frases mudas): a voz diz "tudo", a legenda mostra a quantia. Falta o dono ouvir (TODONOW).
+- [x] **Bola de teia da perseguição**: passa por cima e cai à frente, com sombra e som. Fica 0,9 s na tela antes de cair (antes, no máximo 0,07 s).
+- [x] **Golpes das aranhas comuns que se veem**: a pancada da adulta, o bote da cega e o estouro da prenhe agora chegam na marca; o teste lê também `src/combat`.
+
+**Conferido**
+- [x] **Computador usa os golpes novos** do Labirinto e do Dante: todos saem pelo menos 1,8 vez por luta (o Aparar, 5). Não precisou mexer.
+- [x] **Equilíbrio do Labirinto** com o kit novo: 43 vitórias em 96 lutas (45%) contra 24 adversários, na mesma faixa de antes (43 a 47%). Sem ajuste.
+- [x] **Coop em rede** da Floresta inteira (14.797 quadros, já com a bola de teia nova) e do Kerberos (8.671 quadros), com Dante e Labirinto e até 4 invocados: os dois jogos ficaram iguais
+      em todos os quadros. Dois jogos ligados no mesmo computador (`src/dev/coop.js`, `go('floresta')` e `go('kerberos')`); falta entre duas máquinas.
+- [ ] Árvores no caminho das aranhas: as da Floresta não desviam dos troncos (`src/combat/npcs.js:308`, `src/pve/Dungeon.js:2167`); a adulta pode entrar 0,4 m
+      num tronco. Na clareira, único lugar onde ela nasce, não há tronco no meio. Achado do Juiz, sem pressa.
+- [ ] Celular de 640 px, já era assim: a pausa pega 4 px da vida do adversário; canhoto em equipe, a 2ª assistência pega 13 px da barra de equipe. Em "grande",
+      o ESPECIAL cobre as barras de transformação e de equipe.
+- [x] **Juiz**: aprovou o Kerberos, as traduções refeitas, o retrato da Aracnasita, a Faca do Dante, a câmera do 2º jogador, a bola de teia, as aranhas
+      comuns e as teclas 6 a 9. Reprovou os botões do celular (encostavam 1 a 4 px e cobriam a barra de guarda; depois, a fala do Palco): refeitos.
+- [x] Floresta no **Difícil** do começo ao fim com o robô: 2 partidas completas, sem erro; em cada uma ele teria caído uma vez, na trilha ou na clareira.
+
 ## Floresta das Aranhas: a reforma (dono, 2026-12-25) — plano aprovado em 2026-12-25
 
 > O dono jogou a fase e pediu a lista abaixo; depois: "não precisa ser feito agora, por enquanto só planeje". ✅ = cânone conferido na wiki
@@ -164,7 +191,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] Jogar a fase com o robô (`src/dev/floresta.js`), fotografar cada trecho e completar esta lista.
 
 **Etapa 1 — consertos**
-- [x] **Câmera**: aranha pequena, grudada, morrendo ou fugindo não puxa o olhar; a mira travada também pula as grudadas. Tremor menor na perseguição. Repetir a medição. (v7.25.0)
+- [x] **Câmera**: aranha pequena, grudada, morrendo ou fugindo não puxa o olhar; a mira travada também pula as grudadas. Tremor menor na perseguição. Medido de novo em 26/12: 4 aranhinhas grudadas por 30 s, parado, no máximo 10°/s (antes, 79). (v7.25.0)
 - [x] **Falas**: o gerador passa a ler os quatro formatos; gerar as 14 e as da Caverna e do Hotel; o teste de vozes acusa fala sem arquivo. (v7.25.0)
 - [x] **Madeiras sólidas** em todos os trechos, seguindo o ângulo do tronco: pula-se por cima ou para-se nelas. Conferir caçamba, freezer, caixotes e a pilha da saída. (v7.25.0)
 - [x] **Depois da aranha**: cena curta em que o fogo derruba a pilha e a câmera mostra a trilha aberta; seta até o arco. (v7.25.0)

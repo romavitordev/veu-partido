@@ -782,6 +782,7 @@ export class Marionette {
 
   hitBy(attacker, dmg) {
     if (!this.alive || this.state === 'die' || this.state === 'leave') return;
+    if (this.bossBar) dmg *= 1 + (attacker?.pveMods?.bossDealt || 0); // Caça aos Chefes e Olho da Fresta: o chefe que é criatura também conta (damage.js cuida dos de luta)
     this.hp -= dmg;
     this.flash = 0.1;
     this.world.fx.impact(new THREE.Vector3(this.pos.x, this.pos.y + this.height * 0.55, this.pos.z), this.cfg.fxColor, 1);

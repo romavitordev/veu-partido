@@ -5,28 +5,21 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Como usar:** terminou uma tarefa? Apague a linha daqui e marque `[x]` com a versão no `TODO.md`. Pedido novo entra nos dois.
 
-- **Lançada:** v7.25.0 (Abre a Boca).
+- **Lançada:** v7.25.1 (Olha Pra Cima).
 - **PROPOSTA** = ideia nossa, o dono pode mudar.
 - **[dono]** = depende de uma decisão, de um aparelho ou de uma conta do dono.
 
 ---
 
-## 1. Floresta das Aranhas: o que ficou da reforma
+## 1. Conferir jogando
 
-A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
-- [ ] Jogar à mão do começo ao fim, com controle, no celular e em dupla pela internet. **[dono]**
+- [ ] Floresta à mão do começo ao fim, com controle e no celular. **[dono]**
 - [ ] Ouvir a Aghata e as vozes regravadas. **[dono]**
-- [ ] As 2 falas de reembolso da Aghata seguem mudas (têm número no meio).
-- [ ] A bola de teia da perseguição só aparece no último instante; dar mais tempo de vê-la.
-- [ ] As marcas das aranhas comuns ainda não passam pelo teste dos golpes que se veem (5 marcas em `src/combat/`).
+- [ ] Coop entre dois computadores de verdade: Floresta e Kerberos (no mesmo computador, dois jogos ligados ficaram iguais). **[dono]**
+- [ ] Labirinto e Dante com controle e toque de verdade; os botões novos no celular. **[dono]**
+- [ ] Pequenos, sem pressa: aranhas que não desviam de tronco; barras cobertas no celular de 640 px (detalhes no `TODO.md`, "O que ficou da v7.25.0").
 
-## 2. Kits novos: conferir jogando
-
-- [ ] Labirinto: controle e toque de verdade; a 6ª habilidade do elmo não tem tecla numérica; o computador quase não usa o Aparar.
-- [ ] Dante: quanto o computador usa cada golpe novo.
-- [ ] Coop pela internet com invocados, Dante, Labirinto e Kerberos.
-
-## 3. Personagens
+## 2. Personagens
 
 **Novos**
 - [ ] **Samuel Norte**, para fechar a fileira do Jaser e da Mia. O dono disse "agora não". Aparência, kit e ligações já planejados no `TODO.md`.
@@ -60,7 +53,7 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] Trocar o serviço de voz por um com licença clara. Outro projeto do dono usa o Piper, com duas vozes masculinas em português. **[dono]** ouvir uma amostra;
       precisa baixar uns 60 MB por voz.
 
-## 4. Modelos a refazer ou polir
+## 3. Modelos a refazer ou polir
 
 **Refazer do zero**
 - [ ] Eloy, Carina, Veríssimo, Fantasma e Ferreiro.
@@ -83,7 +76,7 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] Osso auxiliar de ombro e pesos espalhados para corpos largos: Ferreiro, Mosto, Rancor.
 - [ ] Mão que fecha até tocar a arma. Começar pelas de cena de perto: revólver, sinalizador, espadas.
 
-## 5. Outro Lado
+## 4. Outro Lado
 
 - [ ] Revisão das melhorias: achar as fracas, as repetidas e as que nunca compensam. Medir antes de mexer.
 - [ ] Novas melhorias permanentes para a loja da Aghata: levar a lista ao dono. **[dono]**
@@ -97,7 +90,7 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] Samhain: inimigos fantasiados, em que acertar um aldeão de verdade custa caro.
 - [ ] Mais para a frente: uma fase só do Carente, dupla online com até 4 jogadores, fusões do kit do personagem, outros mapas de ondas.
 
-## 6. Cenários de luta
+## 5. Cenários de luta
 
 - [ ] Polir: Palco do Anfitrião, Santo Berço, Coliseu, Orfanato, Igreja e a arena da Torre.
 - [ ] Orfanato: reconstruir o arquivo do cenário quando os kits do Kenney estiverem na pasta.
@@ -105,14 +98,14 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] Outros: Lua da Benquerença, Granja Abobrinha, Mansão Leone.
 - [ ] Bandeirolas e Árvore Anciã ao norte de Treb Ciach; criaturas vagando na borda do pântano e de Santo Berço à noite.
 
-## 7. Idiomas
+## 6. Idiomas
 
 - [ ] Ainda só em português: falas do narrador no Palco do Anfitrião, frase e descrição dos personagens na seleção, lista de golpes e os diálogos de entrada
       e de vitória.
 - [ ] Conferir em alemão os objetivos das ondas, as dicas de carregamento e as conquistas.
 - [ ] Idiomas futuros: holandês, sueco, tcheco, árabe e hindi.
 
-## 8. Só o dono consegue testar
+## 7. Só o dono consegue testar
 
 - [ ] **[dono]** Celular de verdade: fluidez, aquecimento, tela cheia e giro. Vale para as lutas, o Explorar e cada fase do Outro Lado.
 - [ ] **[dono]** Dois controles de verdade, e a troca de botões com um controle ligado.
@@ -120,7 +113,7 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] **[dono]** Dificuldade sentida jogando: chefes no Super Difícil e na Aniquilação, os dois da Caverna, a escolha do Símbolo em dupla, a morte da Jennifer.
 - [ ] Câmera da Caverna com mira travada, na tela dividida e no segundo jogador online.
 
-## 9. Online, desempenho e código
+## 8. Online, desempenho e código
 
 - [ ] Servidor de conexão para jogar pela internet. **[dono]** onde hospedar e em que conta.
 - [ ] Rollback no lugar do atraso fixo (decisão do dono: depois).
@@ -133,7 +126,7 @@ A reforma saiu na v7.25.0. Falta só o que precisa de gente ou de aparelho:
 - [ ] Não atualizar o three.js para a 0.188 sem trocar a oclusão e a biblioteca de efeitos.
 - [ ] Mais para a frente: atualização automática no PC, cenário que quebra, painel para o `balance.js`, WebGPU, itch.io e Steam.
 
-## 10. Ideias aprovadas pelo dono (2026-12-25)
+## 9. Ideias aprovadas pelo dono (2026-12-25)
 
 - [ ] **Sons gravados de verdade para a Floresta** (passos na mata, galho, vento), de uma biblioteca livre. Lista de 10 arquivos pronta em `docs/equipe/relatorios/2026-12-25-referencias.md`; falta o dono autorizar baixar.
 - [ ] **Perfil com estatísticas**: vitórias por personagem, mais usado, maior combo, tempo jogado.

@@ -15,7 +15,7 @@ import { BAR, TRECHOS, noCaminho, ponto } from './florestaMapa.js';
 
 export const ARA = {
   scale: 2.5,
-  fuga: { speed: 9.8, slow: 4.2, gap: 5, folga: 9, start: 10, pega: 2.7, escape: { need: 4, miss: 2, time: 1.15, min: 0.6 }, dmg: 0.22, recua: 6, queimada: 2.6, wind: 0.85, every: 2.6, r: 1.35, golpe: 0.1 },
+  fuga: { speed: 9.8, slow: 4.2, gap: 5, folga: 9, start: 10, pega: 2.7, escape: { need: 4, miss: 2, time: 1.15, min: 0.6 }, dmg: 0.22, recua: 6, queimada: 2.6, wind: 1.5, arma: 0.25, every: 2.6, r: 1.35, golpe: 0.1 }, // arma: s com a bola presa no abdômen; o resto do wind ela voa por cima de quem foge
   diff: { easy: 0.86, normal: 0.94, hard: 1, superhard: 1.04, annihilation: 1.08 }, // o passo dela atrás do grupo
   de_pe: 0.42, atras: 1, caida: 1.6, longe: 0.75, // quanto do dano entra: de pé, na barriga por trás, caída, de longe
   estocada: { wind: 0.95, len: 6.8, half: 0.8, dmg: 0.13, stun: 0.7, presa: 3.6, hold: 1, tira: 0.06, crava: { need: 3, miss: 2, time: 1.15, min: 0.6 }, fim: 0.1 },
@@ -188,14 +188,16 @@ export class Fuga {
     F.pos.set(q.x, 0, q.z);
     F.yaw += angleDiff(F.yaw, q.yaw) * Math.min(1, dt * 6);
     F.olha(vai.pos, dt);
-    F.P = this.zonza > 0 ? { low: 0.3, jaw: 0.8, hx: -0.3 } : { jaw: 0.6 + Math.sin(F.t * 6) * 0.25, tilt: 0.06, hx: -0.12, ...(this.bate > 0 ? { belly: 1.2 } : null) };
+    F.P = this.zonza > 0 ? { low: 0.3, jaw: 0.8, hx: -0.3 } : { jaw: 0.6 + Math.sin(F.t * 6) * 0.25, tilt: 0.06, hx: -0.12, ...(this.bate > 0 ? { belly: this.teia ? 1.2 : 1.5, fast: 20 } : null) };
     if (this.bate > 0) this.bate -= dt;
+    // a bola fica na ponta do abdômen até sair; quem foge está de costas para ela: ouve o estalo atrás e vê a sombra crescer na frente
+    if (this.teia) { const b = F.em(0.6, 3.5); if (this.teia.t < X.arma) Object.assign(this.teia.de, { x: b.x, y: b.y, z: b.z }); else { this.teia = null; this.w.audio.at(b, () => this.w.audio.play('whip', { volume: 1.3, pitch: 0.85 })); } }
     // sem parar de correr, ergue o abdômen e lança a teia onde a pessoa vai pisar
     if ((this.golpe -= dt) <= 0 && gap < 18 && !this.zonza) { // de longe também: quem só corre não passava por golpe nenhum
-      this.golpe = X.every; this.bate = X.wind;
-      const u = ponto(last + Math.max(1.5, Math.hypot(vai.vel.x, vai.vel.z) * X.wind * 0.9), (Math.random() - 0.5) * 2.4);
+      this.golpe = X.every; this.bate = X.arma + 0.2;
+      const u = ponto(last + Math.max(1.5, Math.hypot(vai.vel.x, vai.vel.z) * (X.wind - 0.08)), (Math.random() - 0.5) * 2.4);
       const boca = F.em(0.6, 3.5);
-      act.golpes.add({ shape: 'circle', ver: 'bola', seda: true, gros: 1.3, de: { x: boca.x, y: boca.y, z: boca.z }, x: u.x, z: u.z, r: X.r, wind: X.wind, dmg: X.golpe, stun: 0.4, color: 0xff5a3a, onFire: () => { this.w.audio.at({ x: u.x, y: 0, z: u.z }, () => this.w.audio.play('impact', { volume: 1, pitch: 0.7 })); act.seda(u.x, u.z, 14); act.tremorPerto(v3(u.x, 0, u.z), 0.16); } });
+      this.teia = act.golpes.add({ shape: 'circle', ver: 'bola', seda: true, gros: 1.3, voo: X.wind - X.arma, malha: act.mata.solta('bola_teia', new THREE.Matrix4()), de: { x: boca.x, y: boca.y, z: boca.z }, x: u.x, z: u.z, r: X.r, wind: X.wind, dmg: X.golpe, stun: 0.4, color: 0xff5a3a, onFire: () => { this.w.audio.at({ x: u.x, y: 0, z: u.z }, () => this.w.audio.play('impact', { volume: 1, pitch: 0.7 })); act.seda(u.x, u.z, 14); act.tremorPerto(v3(u.x, 0, u.z), 0.16); } });
     }
     // as pequenas que vêm de frente
     const marcos = [TRECHOS.fuga[0] + 38, TRECHOS.fuga[0] + 74];
@@ -205,14 +207,14 @@ export class Fuga {
   // um cartucho na cara: ela recua e leva um tempo para achar o rastro de novo
   queimada() {
     const F = this.F;
-    this.zonza = ARA.fuga.queimada; this.s = Math.max(0, this.s - ARA.fuga.recua); this.bate = 0;
+    this.zonza = ARA.fuga.queimada; this.s = Math.max(0, this.s - ARA.fuga.recua); this.bate = 0; this.teia = null;
     this.act.golpes.clear();
     F.grito(0.8, 0.9);
     this.w.fx.burst(F.em(2.6, 1.8), { count: 40, color: 0xff7a3a, speed: 5, up: 3, life: 0.7, size: 0.22 });
     this.act.callout('ELA RECUOU', '#7dffb0');
   }
   pega(p) {
-    this.preso = p; this.pegos++;
+    this.preso = p; this.pegos++; this.teia = null;
     p.cancelAction?.();
     p.setState('grabbed');
     p.anim?.play('hit', { restart: true });

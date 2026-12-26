@@ -161,7 +161,7 @@ const FOE_HP = { desovada: DESOVADA.hp, aranhaAdulta: ADULTA.hp, ...Object.fromE
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
   // dono, 2026-11-28: "deixe ele mais forte … ainda deve ser possivel derrota-lo mas só talvez depois de upar tudo do
   // jogo e pegar os personagens mais fortes" (antes 3400; ×1,4 do QUIB_HARD no Aniquilação)
-  kerberos: 12000 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
+  kerberos: 13440 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
 // feedback do dono (2026-11-05): as salas acabavam rápido demais; os Devorados ficaram mais fortes para durar mais
 // (2026-12-23, dono: "eles estão com muito mais vida que os outros mobs") o Devorado que luta inteiro tinha 820; agora é a
 // vida do Zumbi FORTE da Escola. E sem barra no alto: só chefe tem barra ali
@@ -3575,7 +3575,7 @@ export class Dungeon {
           this.phase = 'explore';
           this.hud.banner(this.D.name.toUpperCase(), this.D.color);
           if (this.D.waves) { this.pveHud.hint(this.D.exploreHint || this.D.aboutShort); this.hintT = 6; this.waveObjective(); break; }
-          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : this.player.input?.source === 'touch' || (typeof document !== 'undefined' && document.body.classList.contains('touch-ui')) ? 'Arraste a metade direita para olhar · ▤ mapa e build · ◎ trava a mira · perto de porta ou baú aparece o botão de interagir' : 'Clique esq. golpe · clique dir. tiro · 1–5 habilidades · Z especial · G agarrão · E defesa · Shift esquiva · C (segure) sanidade · Q/R assistências · F liga/desliga a trava de mira');
+          this.pveHud.hint(this.player.input?.source === 'gamepad' ? (this.D.exploreHint || 'Explore a mansão →') : this.player.input?.source === 'touch' || (typeof document !== 'undefined' && document.body.classList.contains('touch-ui')) ? 'Arraste a metade direita para olhar · ▤ mapa e build · ◎ trava a mira · perto de porta ou baú aparece o botão de interagir' : 'Clique esq. golpe · clique dir. tiro · 1–9 habilidades · Z especial · G agarrão · E defesa · Shift esquiva · C (segure) sanidade · Q/R assistências · F liga/desliga a trava de mira');
           this.hintT = 8;
         }
         break;

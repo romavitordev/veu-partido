@@ -1,5 +1,18 @@
 # Registro administrativo de alterações
 
+## v7.25.1 — Olha Pra Cima
+
+- Pedido do dono (2026-12-26): "siga com oque faltou", as pendências da v7.25.0. Três agentes e o coordenador; o Juiz fez quatro rodadas (`docs/equipe/relatorios/2026-12-26-juiz.md`).
+- Bônus contra chefes: `Marionette.hitBy` (`src/combat/npcs.js`) passa a somar `pveMods.bossDealt`; antes só os chefes `pveBoss` (Hospital) contavam, em `damage.js`. Até +27% com tudo comprado.
+- Kerberos: vida base 12000 → 13440 (`src/pve/Dungeon.js`). Robô com build cheia: 5 de 6 vitórias com o bônus e a vida antiga, 2 de 3 com a nova; sem a árvore completa, nenhuma.
+- Teclas 6 a 9: `src/config/controls.js`, `src/input/InputManager.js`, `Fighter.tryQuick`; em rede, 4 comandos novos no fim de `NET_ACTIONS` (os dois lados precisam da mesma versão).
+- Celular: `arcos()` em `src/ui/touchControls.js` calcula os botões pelo tamanho deles, em um ou dois arcos; `tests/touch-botoes.test.js` confere 8 telas, 3 tamanhos e 0 a 9 habilidades. As falas usam a faixa livre (`touch-falas` no `styles.css`).
+- Floresta: teia da fuga com 1,5 s de aviso (era 0,85) em `src/pve/florestaChefe.js`; investidas em `src/combat/{aranhaAdulta,aranhasMata}.js`; `tests/golpes-visiveis.test.js` lê também `src/combat`.
+- Aghata: a voz do reembolso diz "tudo" e a legenda mostra a quantia (`falada`, em `src/pve/aghataShop.js`). 626 de 626 falas com áudio.
+- Só para medir: `src/dev/coop.js` (dois jogos ligados: Floresta com 14.797 quadros e Kerberos com 8.671, iguais nos dois lados) e `src/dev/toque.js` (botões e falas).
+- Conferido: 313 testes, check, build e smoke; a Floresta no Difícil do começo ao fim duas vezes com o robô; Labirinto em 45% de vitórias (96 lutas), sem ajuste. O Juiz não rejulgou o conserto das falas no celular. Não testado: celular de verdade, controle físico e dois computadores; ninguém ouviu ainda as 2 falas novas.
+- Ficou anotado no `TODO.md`: aranhas que não desviam de tronco; no tamanho "grande", o especial cobre a barra de transformação ou a de equipe; em 640 px, a pausa pega 4 px da vida do adversário.
+
 ## v7.25.0 — Abre a Boca
 
 - Pedidos do dono (2026-12-25 e 26): a reforma da Floresta das Aranhas (plano aprovado), o Kerberos, os kits do Dante e do Labirinto, os invocados, a voz da Aghata, o retrato da Aracnasita e o trabalho em equipe de agentes.

@@ -679,7 +679,7 @@ export class Lobby {
 // comandos de um quadro em formato compacto: movimento (-100..100) e botões (bits)
 // (as teclas simples e o interagir do Outro Lado no fim; a CÂMERA LIVRE vai junto quando existe: analógico direito em
 // centésimos, o mouse em pixels e o botão de travar a mira — cada computador simula a câmera dos dois)
-export const NET_ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock']; // lock no fim: os bits antigos não mudam
+export const NET_ACTIONS = ['physical', 'ranged', 'carga', 'jump', 'block', 'dodge', 'start', 'select', 'assist1', 'assist2', 'switch1', 'switch2', 'pageL', 'pageR', 'quick1', 'quick2', 'quick3', 'quick4', 'quick5', 'quickSp', 'grab', 'interact', 'lock', 'quick6', 'quick7', 'quick8', 'quick9']; // os novos sempre no fim: os bits antigos não mudam (o limite são 31)
 const clampI = (v, m) => Math.max(-m, Math.min(m, Math.round(v || 0)));
 export function packInput(mx, my, held, flags = 0, look = null) {
   let b = 0;

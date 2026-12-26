@@ -101,10 +101,11 @@ export class PveTreeScreen {
   }
 
   // a fala da Aghata no balcão (o flow.js chama depois de cada compra)
-  say(text) {
+  // voz: o que ela diz, quando a legenda leva uma quantia que não dá para gravar
+  say(text, voz = text) {
     const p = this.el.querySelector('.pt-say');
     p.textContent = text;
-    this.audio?.voice('aghata', text);
+    this.audio?.voice('aghata', voz);
     p.classList.remove('pop');
     void p.offsetWidth; // reinicia a animação
     p.classList.add('pop');
