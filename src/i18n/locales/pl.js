@@ -2050,7 +2050,7 @@ export default {
   "av.163": "ZNÓW NA NOGACH",
   "av.164": "Trumna zostaje w miejscu upadku — przytrzymaj przy niej przycisk, aby ożywić ({n} monet)",
   "av.165": "Z POWROTEM Z TRUMNY",
-  "av.166": "{x} umiera — podejdź i PRZYTRZYMAJ przycisk interakcji ({n} s)",
+  "av.166": "{x} umiera — podejdź i PRZYTRZYMAJ {y} ({n} s)",
   "av.167": "BIEGNIJ DO PRASTAREGO DRZEWA!",
   "av.168": "Omijaj czerwone pasy i kamienie ({x})",
   "av.169": "←/→, unik",

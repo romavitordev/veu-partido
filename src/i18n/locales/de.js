@@ -2050,7 +2050,7 @@ export default {
   "av.163": "WIEDER AUF DEN BEINEN",
   "av.164": "Der Sarg bleibt am Sturzort — halte in seiner Nähe die Taste zum Wiederbeleben ({n} Münzen)",
   "av.165": "ZURÜCK AUS DEM SARG",
-  "av.166": "{x} stirbt — geh hin und HALTE die Interaktionstaste ({n} s)",
+  "av.166": "{x} stirbt — geh hin und HALTE {y} ({n} s)",
   "av.167": "LAUF ZUM URALTEN BAUM!",
   "av.168": "Weiche den roten Streifen und den Steinen aus ({x})",
   "av.169": "←/→, Ausweichen",

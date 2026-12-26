@@ -4,7 +4,8 @@
 
 - **SALA DO SINO NO MODO DE LUTA:** O alto da Torre da TV Varminho, onde o Estrangeiro espera, virou cenário de luta: o sino pendurado, o poço no meio para contornar e a luz verde das cápsulas.
 - **BIBLIOTECA NOSTRADAMUS NO MODO DE LUTA:** A biblioteca da Escola também entrou: estantes altas, mesas de leitura e a passagem secreta para o bunker. São 27 cenários para escolher.
-- **FLORESTA DAS ARANHAS:** As aranhas não atravessam mais os troncos: elas dão a volta na árvore para chegar em você.
+- **FLORESTA DAS ARANHAS:** As aranhas que andam no chão agora dão a volta nas árvores para chegar em você.
+- **SALVAR O AMIGO:** No controle, salvar o amigo caído agora é no RT (R2). O B fica livre para arrancar as aranhas, e dá para fazer os dois ao mesmo tempo.
 - **BARRAS NO CELULAR:** Nas lutas em equipe, a barra do Poder em Equipe não fica mais escondida em telas pequenas.
 
 ## v7.25.1 — Olha Pra Cima

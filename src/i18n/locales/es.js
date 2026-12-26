@@ -2050,7 +2050,7 @@ export default {
   "av.163": "DE PIE OTRA VEZ",
   "av.164": "El ataúd queda donde cayó — mantén el botón cerca para revivir ({n} monedas)",
   "av.165": "DE VUELTA DEL ATAÚD",
-  "av.166": "{x} se está muriendo — acércate y MANTÉN el botón de interactuar ({n} s)",
+  "av.166": "{x} se está muriendo — acércate y MANTÉN {y} ({n} s)",
   "av.167": "¡CORRE AL ÁRBOL ANCIANO!",
   "av.168": "Esquiva las franjas rojas y las piedras ({x})",
   "av.169": "←/→, esquiva",

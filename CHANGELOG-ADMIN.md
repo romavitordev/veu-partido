@@ -8,7 +8,9 @@
 - Floresta: `src/pve/desvio.js` contorna os troncos lembrando o lado; depois de 1,6 s presa, a aranha passa por cima. 0 presas em 11.820 simulações; dupla em rede com 12.996 quadros iguais.
 - Celular: as barras de transformação e de equipe cabem fora dos botões em 4 telas, 3 tamanhos e as duas mãos (`src/styles.css`, `tests/touch-botoes.test.js`).
 - Couraças: pesquisa guardada em `lore/EQUIPES-HEXATOMBE.md` e ordem proposta no `TODO.md`. Nada deles no jogo ainda.
-- Conferido: 316 testes, check, build e smoke. Não testado: celular de verdade, controle físico e dois computadores.
+- Salvar o amigo (dono, 2026-12-26: "mudar o botao de salvar o amigo para RT porque quando tem aranhas em cima de você não da pra salvar"): `querSalvar` em `src/pve/coopRescue.js` conta a defesa e o interagir, mas não o B do controle, que é interagir e golpe juntos; a conta não olha o aparelho, para a rede não divergir. Testado no jogo com controle simulado.
+- O commit `ec85814f` ("Atualização do Véu Partido", 15h24) levou a versão ao site antes do botão; o lançamento fecha por cima dele.
+- Conferido: 318 testes, check, build e smoke. Não testado: celular de verdade, controle físico e dois computadores.
 
 ## v7.25.1 — Olha Pra Cima
 

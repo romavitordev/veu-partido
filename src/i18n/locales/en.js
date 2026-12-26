@@ -2050,7 +2050,7 @@ export default {
   "av.163": "BACK ON YOUR FEET",
   "av.164": "The coffin stays where they fell — hold the button near it to revive ({n} coins)",
   "av.165": "BACK FROM THE COFFIN",
-  "av.166": "{x} is dying — get close and HOLD the interact button ({n} s)",
+  "av.166": "{x} is dying — get close and HOLD {y} ({n} s)",
   "av.167": "RUN TO THE ELDER TREE!",
   "av.168": "Avoid the red strips and the rocks ({x})",
   "av.169": "←/→, dodge",

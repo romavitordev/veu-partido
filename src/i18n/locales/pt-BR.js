@@ -2050,7 +2050,7 @@ export default {
   "av.163": "DE PÉ DE NOVO",
   "av.164": "O caixão fica onde caiu — segure o botão perto dele para reviver ({n} moedas)",
   "av.165": "DE VOLTA DO CAIXÃO",
-  "av.166": "{x} está morrendo — chegue perto e SEGURE o botão de interagir ({n} s)",
+  "av.166": "{x} está morrendo — chegue perto e SEGURE {y} ({n} s)",
   "av.167": "CORRA PARA A ÁRVORE ANCIÃ!",
   "av.168": "Desvie das faixas vermelhas e das pedras ({x})",
   "av.169": "←/→, esquiva",

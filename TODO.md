@@ -161,6 +161,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] **Equilíbrio do Labirinto** com o kit novo: 43 vitórias em 96 lutas (45%) contra 24 adversários, na mesma faixa de antes (43 a 47%). Sem ajuste.
 - [x] **Coop em rede** da Floresta inteira (14.797 quadros, já com a bola de teia nova) e do Kerberos (8.671 quadros), com Dante e Labirinto e até 4 invocados: os dois jogos ficaram iguais
       em todos os quadros. Dois jogos ligados no mesmo computador (`src/dev/coop.js`, `go('floresta')` e `go('kerberos')`); falta entre duas máquinas.
+- [x] 🐞 **Salvar o amigo no RT/R2** (v7.26.0): o B, que arranca as aranhas, começava o resgate e apagava o próprio aperto. Agora dá para fazer os dois juntos.
 - [x] **Sala do Sino e Biblioteca Nostradamus no modo de luta** (v7.26.0; o dono: "Só os dois fáceis"). Também dariam: a Área do Santo, da Caverna (48 × 52 m), e a
       clareira da Floresta das Aranhas.
 - [x] 🐞 **Aranhas contornam as árvores** da Floresta, em vez de atravessar (v7.26.0). Só ligar a colisão deixava mais da metade presa atrás do

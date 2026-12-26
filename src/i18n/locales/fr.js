@@ -2050,7 +2050,7 @@ export default {
   "av.163": "DE NOUVEAU DEBOUT",
   "av.164": "Le cercueil reste là où il est tombé — maintenez le bouton à côté pour ranimer ({n} pièces)",
   "av.165": "REVENU DU CERCUEIL",
-  "av.166": "{x} se meurt — approchez et MAINTENEZ le bouton d'interaction ({n} s)",
+  "av.166": "{x} se meurt — approchez et MAINTENEZ {y} ({n} s)",
   "av.167": "COUREZ JUSQU'À L'ARBRE ANCIEN !",
   "av.168": "Évitez les bandes rouges et les pierres ({x})",
   "av.169": "←/→, esquive",

@@ -2050,7 +2050,7 @@ export default {
   "av.163": "DI NUOVO IN PIEDI",
   "av.164": "La bara resta dov'è caduto — tieni premuto il pulsante lì vicino per rianimare ({n} monete)",
   "av.165": "TORNATO DALLA BARA",
-  "av.166": "{x} sta morendo — avvicinati e TIENI PREMUTO il pulsante di interazione ({n} s)",
+  "av.166": "{x} sta morendo — avvicinati e TIENI PREMUTO {y} ({n} s)",
   "av.167": "CORRI ALL'ALBERO ANTICO!",
   "av.168": "Evita le strisce rosse e le pietre ({x})",
   "av.169": "←/→, schivata",

@@ -91,7 +91,7 @@ import { actionLabel, deviceOf } from '../ui/labels.js';
 import { EstrangeiroIntro, RastropodaIntro, BiluIntro } from './torreIntros.js';
 import { AmigoInkIntro } from './amigoInkIntro.js';
 import { GoldFever, rollFever } from './goldFever.js';
-import { CoopRescue, RESCUE } from './coopRescue.js';
+import { CoopRescue, RESCUE, botaoSalvar } from './coopRescue.js';
 import { Music } from '../audio/music.js';
 import { feedback } from './feedback.js';
 import { INGR_ICON, COIN_ICON, XP_ICON } from '../ui/lootIcons.js';
@@ -2729,7 +2729,7 @@ export class Dungeon {
         // (dono, 2026-11-19) quem caiu fica MORRENDO no chão, se arrastando: o amigo tem RESCUE.bleed s para chegar e
         // segurar o botão; senão vira caixão (pve/coopRescue.js). A sala limpa ou a próxima sala ainda o põem de pé
         this.rescue.down(f);
-        this.hint(`${f === this.player ? 'P1' : 'P2'} está morrendo — chegue perto e SEGURE o botão de interagir (${RESCUE.bleed} s)`);
+        this.hint(`${f === this.player ? 'P1' : 'P2'} está morrendo — chegue perto e SEGURE ${botaoSalvar(this.views.find((v) => v.p !== f))} (${RESCUE.bleed} s)`);
         this.hintT = 5;
         return;
       }

@@ -2050,7 +2050,7 @@ export default {
   "av.163": "YENİDEN AYAKTA",
   "av.164": "Tabut düştüğü yerde kalır — canlandırmak için yanında düğmeyi basılı tut ({n} jeton)",
   "av.165": "TABUTTAN DÖNÜŞ",
-  "av.166": "{x} ölüyor — yaklaş ve etkileşim düğmesini BASILI TUT ({n} sn)",
+  "av.166": "{x} ölüyor — yaklaş ve {y} tuşunu BASILI TUT ({n} sn)",
   "av.167": "KADİM AĞAÇ'A KOŞ!",
   "av.168": "Kırmızı şeritlerden ve taşlardan kaçın ({x})",
   "av.169": "←/→, kaçınma",

@@ -1,7 +1,7 @@
 // COOP: CAÍDO, RESGATE E CAIXÃO (pedido do dono, 2026-11-19; tempos e preço: PROPOSTA)
 //  · quem cai com o amigo ainda de pé fica no chão MORRENDO: se arrasta bem devagar (pode ir até o amigo) e tem
 //    BLEED segundos para ser salvo;
-//  · o amigo chega perto e SEGURA o botão de interagir: dá a mão, puxa o caído para cima e, ao levantar, uma aura
+//  · o amigo chega perto e SEGURA o botão de salvar (RT/R2 no controle): dá a mão, puxa o caído para cima e, ao levantar, uma aura
 //    empurra os inimigos em volta;
 //  · o tempo acabou: morre de vez e fica um CAIXÃO onde caiu; a tela volta a ser de um jogador só;
 //  · o amigo pode pagar METADE do preço da ressurreição para reviver do caixão — segurando bem mais tempo que o
@@ -30,6 +30,17 @@ export const RESCUE = {
   decay: 0.35, // segundos de progresso perdidos por segundo sem ninguém segurando
   shout: { radius: 3.2, knockback: 7, cooldown: 8 }, // o brado ao começar
 };
+
+// QUEM ESTÁ SEGURANDO PARA SALVAR (dono, 2026-12-26): RT/R2 no controle, a tecla de interagir no teclado, o ☟ no celular. O B
+// fica livre, porque é ele que arranca as aranhas. No controle o B é interagir E golpe juntos, e é por isso que ele não conta;
+// a conta usa só os botões, não o aparelho: em rede os dois lados precisam chegar ao mesmo resultado
+export const querSalvar = (held, ja = false) => !!(held.block || (held.interact && (ja || !held.physical)));
+
+// o nome desse botão para quem salva (pode ter sido trocado nas Opções)
+export function botaoSalvar(V) {
+  const dev = deviceOf(V.inp?.source);
+  return actionLabel(V.i, dev === 'gamepad' ? 'block' : 'interact', dev);
+}
 
 const v1 = new THREE.Vector3();
 const distXZ = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -116,8 +127,8 @@ export class CoopRescue {
     const inp = V.inp;
     const held = inp.held || {};
     const pr = inp.pressed || {};
-    const on = !!(held.interact || held.block || held.physical);
-    const btn = actionLabel(V.i, 'interact', deviceOf(inp.source)); // a tecla/botão de INTERAGIR de cada um (pode ter sido trocado nas Opções)
+    const on = querSalvar(held, !!V.rescue);
+    const btn = botaoSalvar(V);
     const coffin = !!mate.coffin;
     const price = coffin ? this.coffinPrice() : 0;
     const coins = d.coinsOf(V.i);
@@ -125,7 +136,7 @@ export class CoopRescue {
     const at = v1.set(target.pos.x, 0, target.pos.z);
     V.prompt.show(at.clone(), coffin ? 1.3 : 0.9, broke ? `${btn}|Reviver: ${price} moedas (você tem ${coins})` : coffin ? `${btn}|Segure para reviver (${price} moedas)` : `${btn}|Segure para levantar`);
     if (!on || broke) {
-      if (on && broke && pr.interact) d.audio.play('denied');
+      if (on && broke && (pr.interact || pr.block)) d.audio.play('denied');
       this.release(V);
       V.prompt.progress?.(0);
       return true;
@@ -136,7 +147,8 @@ export class CoopRescue {
       d.popup(V.i, 'RESGATE INTERROMPIDO', '#ff8a4a');
     }
     // segurando: o botão não vira defesa nem golpe
-    held.block = false; pr.block = false; pr.physical = false; pr.interact = false;
+    held.block = false; pr.block = false; pr.interact = false;
+    if (!d.floresta?.presas(q).length) pr.physical = false; // com aranha no corpo o golpe passa: dá para arrancá-la e salvar ao mesmo tempo
     V.interactLatch = true;
     if (!V.rescue && !['idle', 'walk', 'run', 'block'].includes(q.state)) return true; // ainda apanhando: espera se recompor
     if (!V.rescue || V.rescue.target !== mate) {

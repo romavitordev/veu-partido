@@ -5,7 +5,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Como usar:** terminou uma tarefa? Apague a linha daqui e marque `[x]` com a versão no `TODO.md`. Pedido novo entra nos dois.
 
-- **Lançada:** v7.26.0 (Badala o Sino).
+- **Lançada:** v7.26.0 (Badala o Sino), 2026-12-26.
 - **PROPOSTA** = ideia nossa, o dono pode mudar.
 - **[dono]** = depende de uma decisão, de um aparelho ou de uma conta do dono.
 
