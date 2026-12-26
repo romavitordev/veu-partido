@@ -731,6 +731,7 @@ export const DUNGEONS = {
     element: 'morte', storyOrder: 4.5,
     name: 'A Floresta das Aranhas', place: 'Carpazinha', cardName: 'A Floresta das Aranhas', color: '#8a9a8c',
     arena: 'suvaco', // o bar do posto (trechos 1 e 7); a mata entra por cima dele (Dungeon.startWaves)
+    chestSkin: 'floresta', // o baú enrolado em teia, com as mãozinhas segurando a tampa (pve/lootModels.js)
     models: ['thiago_iniciacao', 'liz'], boss: null, bossName: 'A ARACNASITA', restricted: [], // quem está na bolsa: o Thiago ou, se ele joga, a Liz
     waves: { foes: 'floresta', forest: true, count: { normal: 1 }, rest: 6, firstDelay: 5 },
     about: 'O SEGREDO NA FLORESTA, PARTE 1. Alguém da equipe sumiu nos fundos de um bar de estrada, e o rastro entra na mata. Atravesse a trilha no escuro, ache a Aracnasita e chegue ao outro lado.',
@@ -740,10 +741,11 @@ export const DUNGEONS = {
       '<b>O barulho chama.</b> Correr e lutar atraem mais aranhas. Ande quando puder.',
       'Se uma aranha <b>subir em você</b>, aperte o botão da tela sem parar para arrancá-la.',
       '<b>A Aracnasita:</b> desvie da estocada. A pata fica presa no chão, e é a hora de bater nela.',
-      'O sinalizador tem <b>um tiro só</b>. Rasgue a bolsa antes de atirar.',
+      '<b>O sinalizador</b> afasta as pequenas, ilumina e queima teia. A última carga é para a Aracnasita.',
+      '<b>Casulo que se mexe</b> tem bicho dentro. Os quietos podem ter moedas, XP ou alguém que não voltou.',
     ],
     minDepth: 3, minions: 'zumbi',
-    drops: { heal: { chance: 0.12, amount: 0.12 } }, xp: { desovada: 8, aranhaAdulta: 60, aracnasita: 0, zumbi: 10, zumbiForte: 20, devorado: 20, copia: 8, boss: 260 },
+    drops: { heal: { chance: 0.12, amount: 0.12 } }, xp: { desovada: 8, rosto: 12, tecela: 22, cuspideira: 22, prenhe: 34, cega: 45, aranhaAdulta: 60, aracnasita: 0, zumbi: 10, zumbiForte: 20, devorado: 20, copia: 8, boss: 260 },
     exploreHint: 'Ande com calma. Segurar a esquiva faz correr, e correr faz barulho', deathText: 'A MATA FICOU COM VOCÊ',
     endTitle: ['VOCÊ CAIU NA FLORESTA', 'VOCÊS CAÍRAM NA FLORESTA'], killsLabel: 'Aranhas', bossDownText: 'A FLORESTA SILENCIOU', exitCallout: null,
     route: { rooms: [0, 0], monsters: [0, 0] }, start: 'trilha', bossModule: 'trilha',

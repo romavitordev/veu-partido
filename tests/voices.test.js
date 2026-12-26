@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
-import { collect, spoken } from '../tools/voices.mjs';
+import { CAST, collect, spoken } from '../tools/voices.mjs';
 import { VOICE_LINES } from '../src/audio/voiceLines.js';
-import { playerVoice, hasVoice } from '../src/audio/voices.js';
+import { playerVoice, hasVoice, voiceKey } from '../src/audio/voices.js';
 
 test('cada fala de NPC de Santo Berço tem voz (node tools/voices.mjs gera as que faltam)', async () => {
   const lines = await collect();
@@ -25,4 +25,22 @@ test('o Aaron nunca fala: a fala de quem joga fica sem voz com ele', async () =>
   assert.equal(hasVoice(playerVoice('kaiser').who, l.text), true);
   assert.equal(playerVoice('aaron'), null);
   for (const who of ['player', 'team', 'bearer', 'aaron']) assert.equal(hasVoice(who, l.text), false);
+});
+
+// os formatos de src/pve que já calaram fala (ternário, this.dele, `who` numa variável, as listas do caminho)
+test('o coletor entende quem fala em todos os formatos das fases', async () => {
+  const lost = [], lines = await collect(lost);
+  assert.deepEqual(lost, []);
+  const has = (who, text) => assert.ok(lines.has(voiceKey(who, text)), `${who}: ${text}`);
+  has('thiago', 'Pronto. Agora.'); // { who, text }, cavernaFights
+  has('voz_f', 'Eu te devo uma. Das grandes.'); // [m, 'vitima', this.dele(…)]: a Liz fala com a voz de quem joga
+  has('thiago', 'Eu te devo um cigarro. E um pulmão novo.');
+  has('thiago', 'Que barulho foi es… sai de perto dele!'); // bark com H.fala
+  has('crianca', 'Mamãe, tá escuro aqui.'); // CHAMADOS
+  has('minerador', 'Fica parado que dói menos.'); // FURY_BARKS
+  has('carente', 'MAMÃE.');
+});
+
+test('a Aghata usa uma voz que só fala português', () => {
+  assert.match(CAST.aghata.voice, /^pt-BR-(?!.*Multilingual)/);
 });

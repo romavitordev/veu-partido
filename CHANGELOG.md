@@ -1,5 +1,19 @@
 # Changelog
 
+## v7.25.0 — Abre a Boca
+
+- **FLORESTA DAS ARANHAS REFEITA:** A mata agora tem vinte casulos, no chão, nos troncos e pendurados. Os que se mexem têm bicho dentro; os quietos podem guardar moedas, experiência ou alguém que não voltou. São cinco baús enrolados em teia, troncos caídos que você precisa pular e, depois da luta, a câmera mostra a saída.
+- **A ARACNASITA REFEITA DO ZERO:** Ela apoia mão por mão para andar, joga teia, agarra e salta. Quem ela pegou vai na bolsa, na parte de trás. O golpe na cabeça e o tiro do sinalizador são no tempo certo: espere ela abrir a boca. O retrato dela entrou na tela de carregamento.
+- **CINCO ARANHAS NOVAS:** A do Rosto pula na sua cara, a Tecelã desce pelo fio, a Cuspideira prende de longe, a Prenhe estoura em filhotes e a Cega só acha quem pisa na teia ou faz barulho. A Aranha Adulta e a Desovada também foram refeitas.
+- **OS FUNDOS DO BAR:** Procure a chave, ligue o gerador, pregue as tábuas e ponha fogo na gasolina para segurar as ondas. O bar abre: lá dentro há baú, rádio e munição. E ela sabe que você entrou.
+- **O SINALIZADOR:** Você o acha mais cedo, com três cargas. Ele espanta as pequenas, ilumina o caminho e queima teia. Guarde a última para a Aracnasita.
+- **O KERBEROS:** Na Aniquilação do Sertão do Quibungo, ele ficou muito mais agressivo: as três cabeças mordem em sequência, ele investe, faz chover espinhos e uiva. A cura dele não apaga mais o seu dano: só a mordida que acerta cura. Quanto mais você dura, mais dói. Matá-lo é para muito poucos.
+- **LABIRINTO:** Cinco golpes novos: Ritual Guardado, Aparar com a Parabólica, Capturar Momento, o laço de arame do Mapa Sanguíneo e a Fincada do Cabo. Com o elmo, eles mudam.
+- **DANTE:** Quatro golpes novos: o Mergulho Mental, que prende o adversário num transe, a Leitura Psíquica, que desvia o próximo golpe e responde, a Glock e a faca.
+- **INVOCADOS MAIS ESPERTOS:** No Outro Lado, os clones do Dante, os Zumbis de Sangue e as outras invocações se separam, e cada um vai atrás de uma criatura diferente.
+- **CHEFES DO OUTRO LADO:** Quando o chão fica vermelho, agora dá para ver o golpe chegar: a mão desce, o corpo avança, a corrente passa ou o ar explode, e o dano só sai no contato.
+- **SOM E VOZES:** As falas da Floresta, da Caverna e do Hotel que estavam mudas foram gravadas, e a Aghata deixou de misturar inglês. Na mata, o som fica abafado de longe, atrás de você e do outro lado da parede.
+
 ## v7.24.3 — Agora Ela Morde
 
 - **ARANHA DO TAMANHO DE GENTE:** Na Floresta das Aranhas, ela sumia cerca de um segundo depois de cair da árvore. Agora fica em pé, persegue e morde, como devia desde o começo.

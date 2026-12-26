@@ -92,6 +92,7 @@ export class ExistidoMorte extends BloodZombie {
       // DISTORÇÃO TEMPORAL: o tempo do alvo anda devagar (movimento mais lento)
       const inArc = Math.abs(angleDiff(this.yaw, yawTo(this.pos, tg.pos))) <= (a.arc * DEG) / 2;
       if (!(d <= a.range && inArc) || tg.isInvulnerable()) return true;
+      if (tg.npc) { tg.hurt(a.damage, this); return true; } // criatura: só o dano (alvos.js)
       const res = applyHit(this.world, this.owner, tg, { damage: a.damage, kind: 'ability', element: 'morte', knockback: 0, reaction: false, sound: 'drain', color: 0x8a8490, scale: 0.8 });
       if (typeof res === 'number' && tg.state !== 'ko' && tg.addBuff && !tg.findBuff('timeWarp')) {
         tg.addBuff({ type: 'timeWarp', name: 'TEMPO DISTORCIDO', time: a.slow.time, duration: a.slow.time, speedMult: a.slow.mult });
@@ -466,7 +467,7 @@ export class SphinxGhoul extends Marionette {
     const A = this.cfg.attacks;
     const tg = this.target;
     // ENIGMA: a vida passou de uma das marcas da barra
-    if (this.riddleDue > 0 && canRiddle(this.world, tg)) return 'riddle';
+    if (this.riddleDue > 0 && !tg.isPrey && canRiddle(this.world, tg)) return 'riddle';
     if (d > 3.2 && d < 9.5 && c.leap <= 0) {
       A.leap.dash = Math.min(16, Math.max(0, (d - 1.3) / A.leap.active));
       return 'leap';
@@ -544,7 +545,8 @@ export class SphinxGhoul extends Marionette {
       const at = new THREE.Vector3(this.pos.x + F.x * reach, 0.04, this.pos.z + F.z * reach);
       this.lodoPool(at, a.pool);
       const inArc = Math.abs(angleDiff(this.yaw, yawTo(this.pos, tg.pos))) <= (a.arc * DEG) / 2;
-      if (d <= a.range && inArc && !tg.isInvulnerable()) {
+      if (tg.npc) { if (d <= a.range && inArc) tg.hurt(a.damage, this); }
+      else if (d <= a.range && inArc && !tg.isInvulnerable()) {
         applyHit(w, this.owner, tg, { damage: a.damage, kind: 'ability', element: 'morte', knockback: a.knockback, dir: F, sound: 'drain', color: 0x14101a, scale: 1 });
       }
       return true;

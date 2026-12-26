@@ -3,6 +3,7 @@
 // PROPOSTA: os números.
 import * as THREE from 'three';
 import { actionLabel, deviceOf } from '../ui/labels.js';
+import { parede, vestir } from './golpesVisiveis.js';
 
 export const alive = (p) => p && p.state !== 'ko';
 export const dist2 = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
@@ -35,9 +36,11 @@ export class Golpes {
     this.pct = pct; // o dano na dificuldade (pve/minas.js CAVE_RAGE)
     this.list = [];
     this.rings = [];
+    this.corpos = []; // o que se mexe em cima das marcas (golpesVisiveis.js)
   }
 
-  // { shape, wind, dmg, stun, color, jump: dá para pular, ghost: só avisa, onHit(p), onFire(o) }; quem chama pode mexer em x/z/yaw
+  // { shape, wind, dmg, stun, color, ver: o que se vê bater (golpesVisiveis.js), jump: dá para pular, ghost: só avisa, onHit(p),
+  // onFire(o) }; quem chama pode mexer em x/z/yaw. Com `corre` (m/s) a faixa bate no contato: a frente anda e acerta por onde passa
   add(o) {
     const geo = () => (o.shape === 'circle' ? new THREE.CircleGeometry(o.r, 40) : new THREE.PlaneGeometry(o.half * 2, o.len));
     o.t = 0;
@@ -54,6 +57,8 @@ export class Golpes {
     }
     this.list.push(o);
     this.draw(o);
+    const corpo = vestir(o, this.act.group);
+    if (corpo) this.corpos.push(corpo);
     return o;
   }
   draw(o) {
@@ -72,14 +77,28 @@ export class Golpes {
   // a ONDA DE CHOQUE: um anel que cresce pelo chão; no ar, passa por baixo
   ring(o) {
     const m = floorMark(this.act.group, new THREE.RingGeometry(0.92, 1, 72), o.color ?? 0xff8a30, 0.85);
+    m.userData.parede = parede(o.color ?? 0xff8a30);
+    this.act.group.add(m.userData.parede);
     this.rings.push({ from: 0.6, speed: 10, dmg: 0.1, stun: 0.35, ...o, r: o.from ?? 0.6, m, hit: new Set() });
   }
 
   update(dt) {
+    for (const c of [...this.corpos]) if (!c.passo(dt)) { c.tira(); this.corpos.splice(this.corpos.indexOf(c), 1); }
     for (const o of [...this.list]) {
       o.t += dt;
       this.draw(o);
       if (o.t < o.wind) continue;
+      if (o.corre) { // a frente anda pela faixa e acerta no contato, uma vez cada um
+        if (o.frente === undefined) { o.frente = 0; o.once ??= new Set(); o.onFire?.(o); }
+        o.frente += o.corre * dt;
+        const s = Math.sin(o.yaw), c = Math.cos(o.yaw);
+        for (const p of this.act.d.players) {
+          const f = (p.pos.x - o.x) * s + (p.pos.z - o.z) * c;
+          if (!o.once.has(p) && Math.abs(f - 0.9 - o.frente) < 0.55 + o.corre * dt && inShape(o, p.pos) && this.hurt(p, o.dmg, o)) { o.once.add(p); o.onHit?.(p); }
+        }
+        if (o.frente >= o.len) this.drop(o);
+        continue;
+      }
       this.drop(o);
       o.onFire?.(o);
       if (!o.ghost) for (const p of this.act.d.players) if (!o.once?.has(p) && inShape(o, p.pos) && this.hurt(p, o.dmg, o)) { o.once?.add(p); o.onHit?.(p); } // once: as faixas de um leque se cruzam perto do chefe e contam um golpe só
@@ -89,17 +108,20 @@ export class Golpes {
       R.m.position.set(R.x, 0.09, R.z);
       R.m.scale.setScalar(R.r);
       R.m.material.opacity = 0.85 * (1 - (R.r / R.to) * 0.6);
+      const W = R.m.userData.parede;
+      W.position.set(R.x, 0.02, R.z); W.scale.set(R.r, 1.15 - (R.r / R.to) * 0.6, R.r); W.material.opacity = R.m.material.opacity;
       for (const p of this.act.d.players) {
         if (R.hit.has(p) || Math.abs(dist2(p.pos, R) - R.r) > 0.45) continue;
         R.hit.add(p);
         this.hurt(p, R.dmg, { stun: R.stun, jump: true });
       }
-      if (R.r > R.to) { freeMark(R.m); this.rings.splice(this.rings.indexOf(R), 1); }
+      if (R.r > R.to) { this.dropRing(R); this.rings.splice(this.rings.indexOf(R), 1); }
     }
   }
 
   drop(o) { freeMark(o.m); const i = this.list.indexOf(o); if (i >= 0) this.list.splice(i, 1); }
-  clear() { for (const o of [...this.list]) this.drop(o); for (const R of this.rings) freeMark(R.m); this.rings = []; }
+  dropRing(R) { const W = R.m.userData.parede; W.parent?.remove(W); W.material.dispose(); freeMark(R.m); }
+  clear() { for (const o of [...this.list]) this.drop(o); for (const R of this.rings) this.dropRing(R); for (const c of this.corpos) c.tira(); this.rings = []; this.corpos = []; }
 }
 
 // ESCAPAR DO AGARRÃO, sem tela (tests/caverna.test.js): um botão por vez, cada vez mais rápido. Errar ou demorar conta falha

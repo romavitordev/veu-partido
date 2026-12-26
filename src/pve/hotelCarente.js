@@ -183,7 +183,7 @@ export class CarenteFight extends BossFight {
   // O FERRÃO: a boca abre, ele atravessa a sala com o ferrão na frente e, se pega, SUGA
   * ferrao(p) {
     const X = CARENTE.ferrao, G = this.guide, B = this.boss, wind = X.windup * this.k;
-    const o = this.golpes.add({ shape: 'strip', ghost: true, x: B.pos.x, z: B.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, color: 0xff5a3a });
+    const o = this.golpes.add({ shape: 'strip', ver: 'corpo', ghost: true, x: B.pos.x, z: B.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, color: 0xff5a3a });
     this.play('charge');
     this.mood({ tenta: 1, louva: 1 });
     this.w.audio.play('fearGaze', { volume: 0.5, pitch: 1.3 });
@@ -239,7 +239,7 @@ export class CarenteFight extends BossFight {
       this.mood({ cauda: -0.6 });
       this.again('db_claw_r');
       const wind = X.windup * this.k;
-      this.golpes.add({ shape: 'strip', x: B.pos.x, z: B.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, dmg: X.dmg, stun: 0.45, color: 0xff7a4a,
+      this.golpes.add({ shape: 'strip', ver: 'chicote', alto: 1.5, x: B.pos.x, z: B.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, dmg: X.dmg, stun: 0.45, color: 0xff7a4a,
         onFire: () => { this.mood({ cauda: 1.8 }); this.w.audio.play('whip', { volume: 0.9, pitch: 0.8 }); this.w.cameraRig?.shake?.(0.12, 0.15); },
         onHit: (q) => { q.vel.x += Math.sin(G.yaw) * 6; q.vel.z += Math.cos(G.yaw) * 6; } });
       yield* this.wait(wind + X.gap * this.k);
@@ -253,7 +253,7 @@ export class CarenteFight extends BossFight {
     const X = CARENTE.rasteira, B = this.boss;
     this.play('charge');
     this.mood({ cauda: 1 });
-    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: 1.6, wind: X.windup * this.k, color: 0xff8a30 });
+    this.golpes.add({ shape: 'circle', ver: 'corpo', ghost: true, x: B.pos.x, z: B.pos.z, r: 1.6, wind: X.windup * this.k, color: 0xff8a30 });
     if (!this.toldJump) { this.toldJump = true; this.act.hint('Pule a rasteira do tentáculo', 4); }
     yield* this.wait(X.windup * this.k);
     this.again('slash_h');
@@ -270,7 +270,7 @@ export class CarenteFight extends BossFight {
   // O SALTO: some no escuro do teto e cai em cima
   * salto(p) {
     const X = CARENTE.salto, B = this.boss, wind = X.windup * this.k;
-    const o = this.golpes.add({ shape: 'circle', x: p.pos.x, z: p.pos.z, r: X.r, wind, dmg: X.dmg, stun: 0.8 });
+    const o = this.golpes.add({ shape: 'circle', ver: 'corpo', x: p.pos.x, z: p.pos.z, r: X.r, wind, dmg: X.dmg, stun: 0.8 });
     const from = { x: B.pos.x, z: B.pos.z };
     this.play('charge');
     this.mood({ foice: 1, garra: 1 });
@@ -303,14 +303,14 @@ export class CarenteFight extends BossFight {
     this.play('charge');
     this.mood({ foice: 1, garra: 1, louva: 1 });
     this.w.audio.play('bloodClaw', { volume: 0.7, pitch: 0.7 });
-    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: X.r, wind, color: 0xff4a30 });
+    this.golpes.add({ shape: 'circle', ver: 'corpo', ghost: true, x: B.pos.x, z: B.pos.z, r: X.r, wind, color: 0xff4a30 });
     yield* this.wait(wind);
     for (let i = 0; i < X.hits; i++) {
       this.again(i % 2 ? 'db_claw_l' : 'db_claw_r');
       this.mood(i % 2 ? { foice: 1.4, louva: -0.6 } : { garra: 1.4, louva: 1.4 });
       this.w.audio.play('clawHit', { volume: 0.6, pitch: 0.8 + i * 0.08 });
       for (let a = 0; a < 3; a++) this.w.fx.slash(new THREE.Vector3(B.pos.x, 1 + a * 0.5, B.pos.z), B.yaw + a * 2.1 + i, { color: 0xa01a1a, radius: X.r, arc: 2.2, life: 0.18, width: 0.3, roll: a * 0.3 - 0.3 });
-      this.golpes.add({ shape: 'circle', x: B.pos.x, z: B.pos.z, r: X.r, wind: 0.02, dmg: X.dmg, stun: 0.3, color: 0xff4a30 });
+      this.golpes.add({ shape: 'circle', ver: 'corpo', x: B.pos.x, z: B.pos.z, r: X.r, wind: 0.02, dmg: X.dmg, stun: 0.3, color: 0xff4a30 });
       yield* this.wait(X.gap);
     }
     this.mood();
@@ -349,7 +349,7 @@ export class CarenteFight extends BossFight {
       return;
     }
     this.again('idle');
-    this.golpes.add({ shape: 'circle', x: B.pos.x, z: B.pos.z, r: X.r, wind: X.grow * this.k, dmg: X.burst, stun: 0.9, color: 0xff3a2a });
+    this.golpes.add({ shape: 'circle', ver: 'corpo', x: B.pos.x, z: B.pos.z, r: X.r, wind: X.grow * this.k, dmg: X.burst, stun: 0.9, color: 0xff3a2a });
     this.w.audio.play('scream', { volume: 0.7, pitch: 1.2 });
     yield* this.wait(X.grow * this.k);
     this.forma(false);

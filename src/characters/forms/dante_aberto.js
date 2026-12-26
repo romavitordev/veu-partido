@@ -97,7 +97,24 @@ export default {
       color: PALE,
       ai: { max: 9 },
     },
-    { ...byId.rotura, input: 'ranged+back' }, // ← + □
+    {
+      // cânone (Desconjuração, depois de transcender): concentrando-se no Símbolo, o alvo APODRECE e se desintegra —
+      // "tal como a Decadência e a Cicatrização" (a mecânica das espirais que apertam)
+      id: 'rotura',
+      name: 'Destruição Temporal "Rotura"',
+      input: 'ranged+back', // ← + □
+      type: 'decadence',
+      description: 'Concentra-se no Símbolo: espirais de Morte surgem em volta do alvo, apertam e ele APODRECE (dano de Morte e uma decomposição que continua). Dá para esquivar quando as espirais fecham.',
+      energyCost: 25,
+      cooldown: 14,
+      cast: 0.62,
+      range: 9,
+      damage: 58,
+      decay: { dps: 5, duration: 3 },
+      element: 'morte',
+      color: 0x2a2632,
+      ai: { max: 8.5 },
+    },
   ],
   special: { ...base.special, ranged: true }, // a Marionete com o Dante de olhos abertos: os Fios do Luto (puxam a vítima até a foice)
   passives: [...base.passives, { type: 'deathMarked', mult: 0.8 }],

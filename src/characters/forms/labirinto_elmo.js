@@ -4,11 +4,14 @@
 // peito. Cânone (wiki, "Capacete do ???"): os rituais viram Tempestade Caótica (raio mais forte que a Rajada),
 // Labirinto Abissal (o alvo anda para onde O LABIRINTO escolhe), Consumir Momento (espiral que deteriora e estoura ao
 // estalar os dedos) e Revelação Sanguínea (o mapa de sangue mostra posição, intenção e saúde de todos).
+// Os golpes da Antena (combat/labirintoAbilities.js) vêm junto e mais fortes: a Tempestade é o Ritual Guardado do elmo, Consumir
+// Momento é o Capturar Momento do elmo; o arame, o Aparar e a Fincada estão aqui embaixo.
 import base from '../labirinto.js';
 
 const BONE = 0xd8c8a8;
 const boost = (s, name) => ({ ...s, ...(name ? { name } : {}), damage: Math.round(s.damage * 1.25), trail: s.trail ? { ...s.trail, color: BONE } : s.trail });
 const M = base.melee;
+const A = (id) => base.abilities.find((a) => a.id === id);
 
 export default {
   ...base,
@@ -122,14 +125,19 @@ export default {
       name: 'Revelação Sanguínea',
       input: 'block+carga', // R2 + △ / RT + Y
       type: 'predatorScent',
-      description: 'O mapa de gotas de sangue revela posição, intenção e saúde da vítima: por um bom tempo ele a caça — mais rápido e batendo bem mais forte nela.',
+      description: 'O arame farpado sai mais longe, corta mais fundo e arrasta a vítima até ele. Laçada, o mapa de gotas de sangue revela posição, intenção e saúde: por um bom tempo ele a caça, mais rápido e batendo bem mais forte nela.',
       energyCost: 20,
-      cooldown: 18,
+      cooldown: 15,
       duration: 10,
+      range: 8,
+      element: 'sangue',
+      arame: { damage: 55, cast: 0.3, fly: 0.15, drag: 0.26, bleed: { dps: 8, duration: 3 } },
       damageMult: 1.22,
       speedMult: 1.1,
       color: 0xb0101c,
     },
+    { ...A('apararParabolica'), window: [0.06, 0.74], recovery: 0.3, devolve: { damage: 68, hit: 0.18, time: 0.5 }, color: 0xc8a0ff },
+    { ...A('fincadaCabo'), damage: 82, radius: 3.2, range: 3.4, run: 0.3, color: 0xc8a0ff },
   ],
 
   // O LABIRINTO É A RESPOSTA com o capacete: o labirinto é maior e mais cruel

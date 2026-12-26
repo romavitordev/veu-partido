@@ -61,7 +61,7 @@ export const DEUS = {
   echo: { away: 4.2, windup: 0.85, gap: 0.55, len: 8.5, half: 1.15, dmg: 0.15 },
   hands: { n: 3, windup: 0.8, gap: 0.6, r: 1.6, dmg: 0.08, stun: 0.6, drain: 0.15, dead: 2 },
   chain: { windup: 1, len: 8.5, time: 1.25, dmg: 0.17 },
-  flood: { windup: 1.2, fan: 0.42, len: 17, half: 1, dmg: 0.18 },
+  flood: { corre: 15, windup: 1.2, fan: 0.42, len: 17, half: 1, dmg: 0.18 },
   still: { each: 5, windup: 4, r: 2.2, dmg: 0.25 },
   remake: { time: 2.6, hp: 0.9, speed: 1.2, heal: 0.35 },
   regen: { every: 8, amount: 0.07 },
@@ -267,7 +267,7 @@ export class FerreiroFight extends BossFight {
   * talho(p) {
     const X = FERREIRO.strike, G = this.guide, wind = X.windup * this.k;
     const once = new Set();
-    const S = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => ({ a, o: this.golpes.add({ shape: 'strip', once, x: G.pos.x, z: G.pos.z, yaw: G.yaw + a, len: X.len, half: X.half, wind, dmg: X.dmg, onFire: (o) => this.sparks(o) }) }));
+    const S = (this.pleaded ? FERREIRO.fury.fan : [0]).map((a) => ({ a, o: this.golpes.add({ shape: 'strip', ver: 'corpo', once, x: G.pos.x, z: G.pos.z, yaw: G.yaw + a, len: X.len, half: X.half, wind, dmg: X.dmg, onFire: (o) => this.sparks(o) }) }));
     this.play('charge');
     this.w.audio.play('chargeHum', { volume: 0.6 });
     for (let t = 0; t < wind; t += this.dt) {
@@ -291,7 +291,7 @@ export class FerreiroFight extends BossFight {
   // A INVESTIDA DE OMBRO: não para até bater. Num tentáculo, a armadura racha e o coração sente
   * investida(p) {
     const X = FERREIRO.rush, G = this.guide, B = this.boss, wind = X.windup * this.k;
-    const o = this.golpes.add({ shape: 'strip', ghost: true, x: G.pos.x, z: G.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, color: 0xffa040 });
+    const o = this.golpes.add({ shape: 'strip', ver: 'corpo', ghost: true, x: G.pos.x, z: G.pos.z, yaw: G.yaw, len: X.len, half: X.half, wind, color: 0xffa040 });
     this.play('charge');
     this.w.audio.play('fearGaze', { volume: 0.5, pitch: 0.7 });
     for (let t = 0; t < wind; t += this.dt) {
@@ -331,7 +331,7 @@ export class FerreiroFight extends BossFight {
   // O SALTO: cai em cima do círculo, e a pancada corre pelo chão
   * salto(p) {
     const X = FERREIRO.leap, G = this.guide, B = this.boss, wind = X.windup * this.k;
-    const o = this.golpes.add({ shape: 'circle', x: p.pos.x, z: p.pos.z, r: X.r, wind, dmg: X.dmg, stun: 0.8 });
+    const o = this.golpes.add({ shape: 'circle', ver: 'corpo', x: p.pos.x, z: p.pos.z, r: X.r, wind, dmg: X.dmg, stun: 0.8 });
     const from = { x: B.pos.x, z: B.pos.z };
     this.play('charge');
     for (let t = 0; t < wind; t += this.dt) {
@@ -366,7 +366,7 @@ export class FerreiroFight extends BossFight {
       for (const p of this.d.players.filter(alive)) {
         this.look(p.pos);
         const x = p.pos.x + (p.vel?.x || 0) * 0.45, z = p.pos.z + (p.vel?.z || 0) * 0.45;
-        this.golpes.add({ shape: 'circle', x, z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: 0.4, color: 0x8a5cff, onFire: (o) => { this.act.splat(o.x, o.z, X.r); this.lodo(o, 12, 0.3); } });
+        this.golpes.add({ shape: 'circle', ver: 'bola', gros: 1.15, de: { x: this.guide.pos.x, y: 2.1, z: this.guide.pos.z }, x, z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: 0.4, color: 0x8a5cff, onFire: (o) => { this.act.splat(o.x, o.z, X.r); this.lodo(o, 12, 0.3); } });
       }
       yield* this.wait(0.55);
     }
@@ -409,7 +409,7 @@ export class FerreiroFight extends BossFight {
   // (com o lodo) A ESPIRAL debaixo do peitoral puxa todo mundo para perto dele; corra para fora do círculo
   * espiral() {
     const X = FERREIRO.pull, B = this.boss;
-    this.golpes.add({ shape: 'circle', x: B.pos.x, z: B.pos.z, r: X.r, wind: X.time, dmg: X.dmg, stun: 0.9, color: 0xff5ad0 });
+    this.golpes.add({ shape: 'circle', ver: 'redemoinho', x: B.pos.x, z: B.pos.z, r: X.r, wind: X.time, dmg: X.dmg, stun: 0.9, color: 0xff5ad0 });
     this.play('charge');
     this.act.callout('A ESPIRAL PUXA', '#ff4a3a');
     this.w.audio.play('ritual', { volume: 0.7, pitch: 0.6 });
@@ -695,14 +695,14 @@ export class DeusFight extends BossFight {
     this.play('dm_point');
     this.w.audio.play('fearGaze', { volume: 0.7, pitch: 0.5 });
     this.act.callout('ELE ESCOLHEU ALGUÉM', '#d8d4e4');
-    const m = this.golpes.add({ shape: 'circle', ghost: true, x: p.pos.x, z: p.pos.z, r: 0.95, wind: X.mark * this.k, color: 0xd8d4e4 });
+    const m = this.golpes.add({ shape: 'circle', ver: 'corpo', ghost: true, x: p.pos.x, z: p.pos.z, r: 0.95, wind: X.mark * this.k, color: 0xd8d4e4 });
     for (let t = 0; t < X.mark * this.k; t += this.dt) { m.x = p.pos.x; m.z = p.pos.z; yield; }
     if (!alive(p)) return;
     const a = p.yaw + (Math.random() < 0.5 ? -1 : 1) * (0.5 + Math.random() * 0.6); // de lado, mas à vista: nas costas ele tapava a câmera
     this.blink(p.pos.x + Math.sin(a) * 2, p.pos.z + Math.cos(a) * 2, p.pos);
     this.guide.clip = '';
     this.play('dm_grab');
-    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: X.r, wind: X.windup * this.k, color: 0xe8e4f4 });
+    this.golpes.add({ shape: 'circle', ver: 'corpo', ghost: true, x: B.pos.x, z: B.pos.z, r: X.r, wind: X.windup * this.k, color: 0xe8e4f4 });
     yield* this.wait(X.windup * this.k);
     const q = this.d.players.filter((o) => alive(o) && dist2(o.pos, B.pos) <= X.r && !o.isInvulnerable()).sort((u, v) => dist2(u.pos, B.pos) - dist2(v.pos, B.pos))[0];
     if (!q) { this.open = X.miss; yield* this.wait(X.miss); return; } // errou: a brecha
@@ -801,7 +801,7 @@ export class DeusFight extends BossFight {
       const wind = X.windup * this.k;
       E.clip = '';
       this.playOn(E, 'dm_charge');
-      this.golpes.add({ shape: 'strip', x: v.x, z: v.z, yaw, len: X.len, half: X.half, wind, dmg: X.dmg, stun: 0.45, color: 0xb8b0e0, onFire: () => { this.playOn(E, 'dm_hook'); this.w.audio.play('swing', { volume: 0.8, pitch: 0.5 }); } });
+      this.golpes.add({ shape: 'strip', ver: 'corrente', x: v.x, z: v.z, yaw, len: X.len, half: X.half, wind, dmg: X.dmg, stun: 0.45, color: 0xb8b0e0, onFire: () => { this.playOn(E, 'dm_hook'); this.w.audio.play('swing', { volume: 0.8, pitch: 0.5 }); } });
       yield* this.wait(X.gap * this.k);
     }
     yield* this.wait(X.windup * this.k);
@@ -817,7 +817,7 @@ export class DeusFight extends BossFight {
     this.act.callout('OS MORTOS OBEDECEM', '#b48aff');
     for (let n = 0; n < X.n + (this.form === 2 ? 1 : 0); n++) {
       for (const p of this.d.players.filter(alive)) this.golpes.add({
-        shape: 'circle', x: p.pos.x, z: p.pos.z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: X.stun, jump: true, color: 0x8a5cff,
+        shape: 'circle', ver: 'maos', x: p.pos.x, z: p.pos.z, r: X.r, wind: X.windup * this.k, dmg: X.dmg, stun: X.stun, jump: true, color: 0x8a5cff,
         onHit: (q) => q.drainEnergy(q.maxEnergy * X.drain),
         onFire: (o) => { this.lodo(o, 10, 0.4); this.w.audio.play('drain', { volume: 0.5, pitch: 0.8 }); if (n % 2) this.act.splat(o.x, o.z, X.r, 8); },
       });
@@ -833,7 +833,7 @@ export class DeusFight extends BossFight {
   // AS CORRENTES da cintura: uma volta inteira rente ao chão; pule quando ela passar
   * correntes() {
     const X = DEUS.chain, B = this.boss, turns = this.form === 2 ? 2 : 1;
-    this.golpes.add({ shape: 'circle', ghost: true, x: B.pos.x, z: B.pos.z, r: X.len, wind: X.windup * this.k, color: 0x9aa0b0 });
+    this.golpes.add({ shape: 'circle', ver: 'corpo', ghost: true, x: B.pos.x, z: B.pos.z, r: X.len, wind: X.windup * this.k, color: 0x9aa0b0 });
     this.play('dm_charge');
     this.w.audio.play('chargeHum', { volume: 0.6, pitch: 0.7 });
     yield* this.wait(X.windup * this.k);
@@ -875,7 +875,7 @@ export class DeusFight extends BossFight {
     this.w.audio.play('ritual', { volume: 0.7, pitch: 0.7 });
     const once = new Set();
     for (let i = -2; i <= 2; i++) this.golpes.add({
-      shape: 'strip', once, x: B.pos.x, z: B.pos.z, yaw: B.yaw + i * X.fan, len: X.len, half: X.half, wind: X.windup * this.k, dmg: X.dmg, color: 0x8a5cff,
+      shape: 'strip', ver: 'onda', corre: X.corre, jump: true, once, x: B.pos.x, z: B.pos.z, yaw: B.yaw + i * X.fan, len: X.len, half: X.half, wind: X.windup * this.k, dmg: X.dmg, color: 0x8a5cff,
       onFire: (o) => { if (i % 2 === 0) for (const f of [6, 11]) { const x = o.x + Math.sin(o.yaw) * f, z = o.z + Math.cos(o.yaw) * f; if (this.act.inside(x, z)) this.act.splat(x, z, 1.8, 9); } this.lodo({ x: o.x + Math.sin(o.yaw) * 4, z: o.z + Math.cos(o.yaw) * 4 }, 12, 0.4); },
     });
     yield* this.wait(X.windup * this.k);
@@ -895,7 +895,7 @@ export class DeusFight extends BossFight {
     this.act.callout('O TEMPO VAI PARAR', '#ff5a3a');
     this.act.hint('Corra para os círculos verdes, atrás dos tentáculos', 4);
     this.w.audio.play('scream', { volume: 0.7, pitch: 0.35 });
-    const safe = shelter().map(([x, z]) => ({ shape: 'circle', ghost: true, x: at(x, z).x, z: at(x, z).z, r: X.r, wind, color: 0x3aff9a }));
+    const safe = shelter().map(([x, z]) => ({ shape: 'circle', ver: 'corpo', ghost: true, x: at(x, z).x, z: at(x, z).z, r: X.r, wind, color: 0x3aff9a }));
     for (const s of safe) {
       this.golpes.add(s);
       // a coluna: o abrigo fica atrás do tentáculo e o círculo sozinho some de longe

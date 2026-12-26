@@ -115,6 +115,7 @@ import { NANDO_TYPES } from './nandoPowers.js';
 import { AARON_TYPES, linkAaron } from './aaronPowers.js';
 import { ESPIAS_TYPES, linkEspias } from './espiasPowers.js';
 import { CARENTE_TYPES } from './carentePowers.js';
+import { LABIRINTO_TYPES, linkLabirinto } from './labirintoAbilities.js';
 import { SACRIFICE_TYPES } from './sacrificePowers.js';
 import { ExistidoMorte, InkBeast } from './beasts.js';
 import { inkSplash, inkTentacle } from '../fx/inkFx.js';
@@ -4789,7 +4790,7 @@ export function applySelfBuff(f, a, world) {
 
 // REJEITAR NÉVOA (Kian): o que não é ritual não passa pela conjuração contínua — técnicas de arma, granadas, armadilhas
 // mecânicas, golpes de força e o Especial em Equipe. `a.ritual === false` numa habilidade também tira ela da regra.
-const NOT_RITUAL = new Set(['brutalCharge', 'alienFlight', 'throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper', 'ritualCopy', 'latchBite']);
+const NOT_RITUAL = new Set(['brutalCharge', 'alienFlight', 'throwProjectile', 'bearTrap', 'heavyBlow', 'sweepStrike', 'calmEvade', 'arenaGrab', 'stompQuake', 'arenaCounterStance', 'teamSpecial', 'rejectMist', 'verOrders', 'guardBreach', 'interceptStance', 'flankStep', 'chargedBlow', 'trapezeVault', 'helmetForm', 'grenadeBelt', 'cookedGrenade', 'arnStance', 'rehearsedFall', 'formation', 'paramedic', 'scannerMine', 'energyScan', 'suppressFire', 'arenaGlory', 'revolverDrum', 'peritaMark', 'imposingSpeech', 'codeWhisper', 'ritualCopy', 'latchBite', 'danteGlock', 'danteKnife']);
 
 // os estados ruins que o Mateo (Joui com a Shi no Kage) fecha na hora
 const CLEANSE = new Set(['silenced', 'bleed', 'noHeal', 'dying', 'aging', 'burn', 'blind', 'deaf', 'ritualWeak', 'curseSlow', 'lodoWeak', 'withered', 'deathMark', 'impaled', 'grabSlow', 'chaosSlow']);
@@ -5354,6 +5355,8 @@ Object.assign(ABILITY_TYPES, ESPIAS_TYPES); // as três Espiãs e a Clarissa de 
 linkEspias(blindFighter);
 Object.assign(ABILITY_TYPES, MIGUEL_TYPES); // o Miguel: a Boa Conversa (combat/miguelPowers.js)
 Object.assign(ABILITY_TYPES, CARENTE_TYPES); // o Carente: ferrão, rasteira, braços, forma infantil e o abraço (combat/carentePowers.js)
+Object.assign(ABILITY_TYPES, LABIRINTO_TYPES); // o Labirinto: os golpes da Antena (combat/labirintoAbilities.js)
+linkLabirinto(ABILITY_TYPES);
 Object.assign(ABILITY_TYPES, KENAN_TYPES); // o Kenan: cargas, detonador e Recuo Minado (combat/kenanPowers.js)
 Object.assign(ABILITY_TYPES, CARNICAL_TYPES); // o Carniçal: o bote que gruda e morde (combat/carnicalPowers.js)
 Object.assign(ABILITY_TYPES, CALISTO_TYPES); // o Calisto de Enigma do Medo: o ritual Explosão (combat/calistoPowers.js)

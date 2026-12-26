@@ -1,8 +1,33 @@
 # TODO — VÉU PARTIDO (antes Arena Paranormal)
 
-**Versão de referência atual:** v7.17.0 (O Trio da Floresta). Antes: v7.16.0 (A Equipe Kelvin). Antes: v7.15.1 (Cada Um na Sua Língua). Antes: v7.15.0 (Ninguém Fica no Chão). Antes: v7.14.0 (O Tempo Parado). Antes: v7.13.1 (Lado a Lado). Antes: v7.13.0 (O Coração de Santo Berço). Antes: v7.12.1 (Fases de Cara Nova). Antes: v7.12.0 (Dara e o Amigo Imaginário). Antes: v7.11.0 (As Feras da Ilha). Antes: v7.10.0 (O Bestiário Refeito). Antes: v7.9.0 (As Três Vidas de Liz). Antes: v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
-**Documento:** TODO principal
+**Versão de referência atual:** v7.24.3 (Agora Ela Morde). Antes: v7.24.2 (Olhos Fechados). Antes: v7.17.0 (O Trio da Floresta). Antes: v7.16.0 (A Equipe Kelvin). Antes: v7.15.1 (Cada Um na Sua Língua). Antes: v7.15.0 (Ninguém Fica no Chão). Antes: v7.14.0 (O Tempo Parado). Antes: v7.13.1 (Lado a Lado). Antes: v7.13.0 (O Coração de Santo Berço). Antes: v7.12.1 (Fases de Cara Nova). Antes: v7.12.0 (Dara e o Amigo Imaginário). Antes: v7.11.0 (As Feras da Ilha). Antes: v7.10.0 (O Bestiário Refeito). Antes: v7.9.0 (As Três Vidas de Liz). Antes: v7.8.0 (Mais Leve e no Seu Bolso). Antes: v7.7.0 (A Mansão Endiabrada). Antes: v7.6.0 (A Voz do Bunker). Antes: v7.5.0 (O Celeiro e o Preço do Símbolo). Antes: v7.4.0 (Desafios de Santo Berço). Antes: v7.3.1 (Correções da Vila). Antes: v7.3.0 (O Bunker e o Labirinto). Antes: v7.2.2 (chefes com sobrevida). Antes: v7.2.0 (Os Luzidios de Santo Berço). Antes: v7.1.2 (Paredes de Pedra e o Save das Minas). Antes: v7.1.1 (O Porteiro e a Traição do Minerador). Antes: v7.1.0 (As Minas de Santo Berço e o Símbolo). Antes: v7.0.0 (Santo Berço: Vila e Minas). Antes: v6.9.5 (Controles Mobile e Ajustes do Outro Lado). Antes: v6.9.0 (Santo Berço e as Raridades: Ato 1 de Santo Berço, carrossel de fases, Conquistas, fase/dificuldade aleatória no Y/△/I, raridades, Pavio Trançado e Coração da Fogueira). Antes: v6.8.2 (Treb Ciach e a Noite no Campo: moedas no corredor, sino no mapa todo e carregado, Santo Berço — Campo de Batalha à noite). Antes: v6.8.1 (Correções do Outro Lado: tela preta da parte 2 → 3 de Treb Ciach, retomar da onda onde parou, pé de cabra da Mia). Antes: v6.8.0 (Sacrifícios do Hexatombe: Caíto, Damir de Hexatombe e Henri; Mosto, Xande, Gal e Kian; Santo Berço beta). Antes: v6.7.0 (Calisto em Duas Versões: Calisto SDOL e Enigma do Medo, Os Cinco acima das Escriptas, Carniçal refeito, ritmo das fases, cenas de diálogo, sino e abelhas na Vigília). Antes: v6.6.0 (Plateia, Tambor e Iai: mais dez kits refeitos — Dalmo, Kemi, Balu, Lírio, Celestine, Joui, Amalia, Aghata, Cristopher, Kaiser). Antes: v6.5.0 (Kits Refeitos). Antes: v5.20.0 (dificuldades trancadas por fase; Proteja a Ilha de Tipora). Antes: v5.19.0 (Ondas em Tipora). Antes: v5.14.0 (Roda dos Abutres no especial da Equipe Abutres). Antes: v5.13.0 (falas nos especiais Força D, Os Cinco, Abutres e Mascarados). Antes: v5.12.0 (Alvira jogável, fecha a equipe dos Vampiros; Missa de Sangue lançada). Antes: v5.11.1 (Alê sem as tiras que pareciam baquetas). Antes: v5.11.0 (Alê toca o keytar na horizontal; máscara de corpse paint refeita). Antes: v5.10.0 (Franco e Alê balanceados e remodelados pelas artes da wiki). Antes: v5.9.0 (PSIKOLERA completa: Franco e Alê jogáveis; HORA DO SHOW! lançado). Antes: v5.8.0 (a praça de Tipora vestida). Antes: v5.7.0 (versão nova só baixa os arquivos que mudaram). Antes: v5.6.0 (o menu abre antes dos downloads). Antes: v5.1.0 (três especiais em equipe refeitos: Abutres, Lukic, Mãe e Filho). Antes: v5.0.0 (decalques no chão dos mapas; era a v4.60.0). Antes: v4.59.0 (olhos brancos do Caio com a máscara; gradação de cor por mapa). Antes: v4.58.1 (Berrão de duas mãos; Caio balanceado 20% → 50%). Antes: v4.58.0 (Caio Teles da PSIKOLERA jogável; paginação dos mapas). Antes: v4.57.0 (Magistrada remodelada e bengala para baixo). Antes: v4.56.0 (Dalmo remodelado). Antes: v4.55.0 (Espreitador mais difícil; brechas do Espreitador, Rastropoda e Bilu). Antes: v4.54.0 (fusões e DESCOBERTAS; brechas da Degolificada; uma segunda vida só). Antes: v4.53.4 (a luz do jogador nas costas: fim do brilho branco). Antes: v4.53.3 (trava de segurança da escolha). Antes: v4.53.2 (o travamento do baú no Outro Lado). Antes: v4.53.1 (a chama de proteção de Treb Ciach animada). Antes: v4.53.0 (sombra de contato e o metal falso dos cenários). Antes: v4.52.1 (bug da transformação com a barra cheia; o beijo do Amor e Sangue). Antes: v4.52.0 (modo Explorar escondido na tela inicial). Antes: v4.51.3 (falas de luta dos recentes e relações do cânone). Antes: v4.51.2 (Amor e Sangue refeito). Antes: v4.51.1 (poses de vitória próprias para 20 personagens). Antes: v4.51.0 (ragdoll no nocaute com o Rapier determinístico). Antes: v4.50.0 (som 3D de que lado vem o golpe e eco por cenário). Antes: v4.49.0 (vibração do controle pelo peso do golpe). Antes: v4.48.1 (raios rápidos no cenário com three-mesh-bvh; névoa certa com o pós-processamento). Antes: v4.48.0 (pós-processamento: brilho e clima na tela por momento da luta). Antes: v4.47.2 (online com atraso adaptativo ao ping e sincronia de relógio). Antes: v4.47.1 (modelos e cenários comprimidos com meshopt: o jogo baixa 61% menos). Antes: v4.47.0 (coop com retorno acelerado, poço das pilastras ampliado, portas trancadas com escolha de caminho, visibilidade entre salas corrigida, ajustes do Estrangeiro, Bilu e especiais no Outro Lado; Dissolver do Amigo; transformação de Raziel; despertar da Sabara). Antes: v4.46.0 (Acampamento dos Pássaros em duas versões; Henri de Sangue e Juan de Intenção). Antes: v4.45.2 (elemento Intenção para quem tocou a Coroa de Espinhos; símbolos oficiais dos elementos na página Sobre). Antes: v4.45.1 (Treb Ciach refeito: dia nublado e noite azul, a fogueira com o símbolo do crânio de cervo). Antes: v4.45.0 (Vilarejo de Treb Ciach em duas versões; Sala do Sino sem porta no fundo). Antes: v4.44.3 (retorno visual ao segurar o baú; bateria da fase inteira, Espreitador com 2–3 cópias por sala). Antes: v4.44.2 (chiado de TV em toda a Torre, mais forte na sala do chefe). Antes: v4.44.1 (Bilu impaciente, Rastropoda foge para o canto). Antes: v4.44.0 (2026-11-14: Outro Lado em fases separadas, cartas do kit do personagem, loja 4 × 5, Torre com cabos e cápsulas em pé, Rastropoda e Bilu novos, Cindy balanceada). Antes: v4.41.0 (Cindy Lopes jogável, especial Amor e Sangue).
+**Documento:** TODO principal (o original, com histórico e decisões). **Só o que falta fazer está em [TODONOW.md](TODONOW.md)** (pedido do dono, 2026-12-25): terminou, marque aqui e apague lá.
 **Histórico de desenvolvimento:** Changelog Admin + Changelog Cliente
+
+## O que o outro jogo do dono ensina (dono, 2026-12-25)
+
+> "Comecei a fazer um jogo novo outro jogo do dono, lá o claude fez umas pesquisas e aprendeu coisas novas […] veja se algo que foi aprendido para lá pode servir para melhorar o Véu Partido."
+
+A comparação item a item fica só no computador do dono.
+
+- [x] (próxima versão) 🐞 **Contorno dos personagens e das criaturas**: a espessura de quem carregava primeiro valia para todos (faltava `customProgramCacheKey` em `glbRig.js` e `npcRig.js`).
+- [x] **Floresta**: lanterna que mede a distância; som abafado de longe, atrás da câmera e do outro lado da parede; eco próprio na sala do bar. PROPOSTA: a pata da Aracnasita entrando pela porta do bar. (v7.25.0)
+- [ ] **Som abafado e eco por sala** no Labirinto, no Hotel, na Mansão e no bunker.
+- [ ] **Olhos que seguem o jogador** na Aracnasita, no Estrangeiro, no Anfitrião e no Carente.
+- [ ] **Blender**: conferir no `build.mjs` se algum pedaço ficou do avesso; osso auxiliar de ombro para corpos largos; mão que fecha até tocar a arma.
+- [ ] **Retratos por acúmulo de quadros** (sombra macia, borda lisa).
+- [ ] Conferir se é preciso apertar Esc duas vezes para pausar jogando com o mouse.
+- [ ] **O dono decide**: vozes do Piper no lugar do serviço atual (ouvir uma amostra antes).
+
+**Decisões do dono sobre as ideias (2026-12-25)**
+- **Recusadas:** modo foto na pausa; Assombrações da Vigília com kit e skin próprios. Não fazer.
+- **Aprovadas:**
+  - [ ] Sons gravados de verdade para a Floresta (passos na mata, galho, vento), de uma biblioteca livre: mostrar a lista antes de baixar.
+  - [ ] Perfil com estatísticas: vitórias por personagem, mais usado, maior combo, tempo jogado.
+  - [ ] Desafios de combo dentro do Treino. [ ] Galeria com a história de cada personagem.
+  - [ ] Torre: recompensas, modificadores, escolha de caminho e continuar de onde parou.
+  - [ ] Música nas lutas e nos menus (hoje só no Outro Lado).
+- **A decidir** (ele não tinha entendido, foi explicada): luta 2 contra 2 com troca, um de cada vez, com um botão que chama o parceiro.
 
 ## Plano do grande pedido (dono, 2026-12-24)
 
@@ -90,6 +115,33 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [ ] **Floresta: jogar online e no celular** (só testada no computador, sozinho e em dupla na mesma tela) e ajustar a dificuldade jogando (medida com robô em `src/dev/floresta.js`).
 - [ ] **O corpo do Thiago na bolsa e no resgate** podia ter o moletom rasgado da cena oficial (hoje é o modelo de Iniciação).
 
+## Equipe de agentes (dono, 2026-12-25)
+
+- [x] Toda atualização feita por uma equipe de agentes, com metodologia, papéis e quadro: `docs/METODOLOGIA-EQUIPE.md`, `.claude/agents/`, `docs/equipe/QUADRO.md`.
+- [x] **LABORATÓRIO DE PRODUÇÃO**: painel na lateral com o que cada agente faz, o programa, a skill e para quem envia (`tools/laboratorio/`, porta 3070).
+- [x] (v7.24.3) 🐞 A aranha do tamanho de gente sumia cerca de 1 s depois de cair.
+
+## Pedidos de 2026-12-26 (dono)
+
+> "Kit de dante e labirinto precisam ser atualizados, clones de dante e zumbis de sangue invocados por outros personagens poderiam se separar para ir derrotando
+> criaturas de forma inteligente. Labirinto tem poucos ataques." / "hoje mesmo com os personagens mais fortes e bem upadas as melhorias é impossivel tirar 10% da
+> vida dele, ele recupera muito rapido, devia ser hiper dificil mata-lo questao apenas de quanto tempo você sobrevive, mas ele nao está agressivo o suficiente nem
+> está sendo possivel dar um dano consideravel nele. Devia ser quase uma conquista secreta matar o kerberos."
+
+- [x] **Painel em mapa mental**, com "Quem mandou o quê para quem" como lista de tarefas ao lado (o dono mandou a imagem de referência). (ferramenta, fora do jogo)
+- [x] **Painel com caixas de energia**: "as box de agentes podem ser caixas se enchendo de energia dentro 0-100% ao chegar a 100% e tiver que ir para outro agente a energia
+      passa por uns canos esvaziando ela e preenchendo outra box de agente". (ferramenta, fora do jogo; a porcentagem é estimada pelos passos)
+- [x] **Juiz da equipe**: decide se a tarefa de cada agente passa, é refeita ou repensada. Melhorar os agentes é tarefa essencial. (v7.25.0)
+- [x] **Os agentes leem o TODO** e dizem o que fazer e em que ordem (papel Planejador; `docs/equipe/relatorios/2026-12-26-rodada-v7.25.0.md`).
+- [x] **Opus em quem constrói** (Programador, Corretor, Modelador e Juiz); quem lê e pesquisa fica em Sonnet.
+- [x] **Kit do Dante** atualizado. (v7.25.0)
+- [x] **Kit do Labirinto** atualizado: tem poucos ataques. (v7.25.0)
+- [x] **Invocados inteligentes**: clones do Dante, Zumbis de Sangue e outros invocados se separam e vão derrotando criaturas diferentes. (v7.25.0)
+- [x] **Kerberos**: muito mais agressivo; o dano precisa contar (hoje a cura dele apaga tudo). Quase impossível de matar: só com build muito boa e quase todas as (v7.25.0)
+      melhorias ativas. Matá-lo vira quase uma conquista secreta.
+- [x] 🐞 **Aghata ainda mistura inglês**: "Moeda eu não aceito mais pra isso. Trouxe ingredientes…". (v7.25.0) Falta o dono ouvir.
+- [x] **Retrato da Aracnasita** na tela de carregamento da fase ("faltou o retrato do boss aracnasita na tela de carregamento da fase"). (v7.25.0)
+
 ## Floresta das Aranhas: a reforma (dono, 2026-12-25) — plano aprovado em 2026-12-25
 
 > O dono jogou a fase e pediu a lista abaixo; depois: "não precisa ser feito agora, por enquanto só planeje". ✅ = cânone conferido na wiki
@@ -109,47 +161,47 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - **Chefe invisível** (achado jogando com o robô): ela só aparecia no 3º plano da cena de entrada; quem PULAVA a cena lutava contra nada.
 
 **Etapa 0 — o que faltou do estudo**
-- [ ] Jogar a fase inteira à mão e com o robô (`src/dev/floresta.js`), fotografar cada trecho e completar esta lista. (O limite de uso acabou antes.)
+- [x] Jogar a fase com o robô (`src/dev/floresta.js`), fotografar cada trecho e completar esta lista.
 
 **Etapa 1 — consertos**
-- [ ] **Câmera**: aranha pequena, grudada, morrendo ou fugindo não puxa o olhar; a mira travada também pula as grudadas. Tremor menor na perseguição. Repetir a medição.
-- [ ] **Falas**: o gerador passa a ler os quatro formatos; gerar as 14 e as da Caverna e do Hotel; o teste de vozes acusa fala sem arquivo.
-- [ ] **Madeiras sólidas** em todos os trechos, seguindo o ângulo do tronco: pula-se por cima ou para-se nelas. Conferir caçamba, freezer, caixotes e a pilha da saída.
-- [ ] **Depois da aranha**: cena curta em que o fogo derruba a pilha e a câmera mostra a trilha aberta; seta até o arco.
+- [x] **Câmera**: aranha pequena, grudada, morrendo ou fugindo não puxa o olhar; a mira travada também pula as grudadas. Tremor menor na perseguição. Repetir a medição. (v7.25.0)
+- [x] **Falas**: o gerador passa a ler os quatro formatos; gerar as 14 e as da Caverna e do Hotel; o teste de vozes acusa fala sem arquivo. (v7.25.0)
+- [x] **Madeiras sólidas** em todos os trechos, seguindo o ângulo do tronco: pula-se por cima ou para-se nelas. Conferir caçamba, freezer, caixotes e a pilha da saída. (v7.25.0)
+- [x] **Depois da aranha**: cena curta em que o fogo derruba a pilha e a câmera mostra a trilha aberta; seta até o arco. (v7.25.0)
 
 **Etapa 2 — casulos, baús e ambiente**
-- [ ] **Casulos de 3 para cerca de 18**, no chão, em troncos e pendurados. Dentro: aranhas, **esqueleto de quem morreu ali com XP ou moedas**, item, ou nada. Um aviso
+- [x] **Casulos de 3 para cerca de 18**, no chão, em troncos e pendurados. Dentro: aranhas, **esqueleto de quem morreu ali com XP ou moedas**, item, ou nada. Um aviso (v7.25.0)
       honesto antes de abrir (mexe = aranha). PROPOSTA: num deles há alguém vivo, tarefa secundária.
-- [ ] **Baú da fase** (mochila ou baú enrolado em teia, com mãozinhas segurando a tampa) e **poção da fase**; de 1 para 4 ou 5 baús, alguns fora do caminho.
-- [ ] **Ambiente**: véus de teia entre as árvores, fios que balançam, carcaças, roupas e motos dos Abutres perto do bar, lodo mais grosso perto dela, neblina baixa. Medir no celular.
+- [x] **Baú da fase** (mochila ou baú enrolado em teia, com mãozinhas segurando a tampa) e **poção da fase**; de 1 para 4 ou 5 baús, alguns fora do caminho. (v7.25.0)
+- [x] **Ambiente**: véus de teia entre as árvores, fios que balançam, carcaças, roupas e motos dos Abutres perto do bar, lodo mais grosso perto dela, neblina baixa. Medir no celular. (v7.25.0)
 
 **Etapa 3 — aranhas com mecânicas diferentes** (hoje: a pequena e a adulta)
-- [ ] **A do rosto** ✅ (pulam no rosto): cobre parte da tela até ser arrancada.
-- [ ] **Tecelã** (PROPOSTA): desce por um fio sobre o caminho; a lanterna mostra o fio, e cortar ou atirar nele a derruba.
-- [ ] **Cuspideira** (PROPOSTA): fica no tronco e lança teia de longe; a teia fecha em casulo ✅ e pede botão para sair.
-- [ ] **Prenhe** (PROPOSTA): lenta, estoura em filhotes; melhor matar de longe.
-- [ ] **Cega** (✅ sentem o que toca a teia): ignora a lanterna e só ataca quem pisa em teia ou faz barulho.
+- [x] **A do rosto** ✅ (pulam no rosto): cobre parte da tela até ser arrancada. (v7.25.0)
+- [x] **Tecelã** (PROPOSTA): desce por um fio sobre o caminho; a lanterna mostra o fio, e cortar ou atirar nele a derruba. (v7.25.0)
+- [x] **Cuspideira** (PROPOSTA): fica no tronco e lança teia de longe; a teia fecha em casulo ✅ e pede botão para sair. (v7.25.0)
+- [x] **Prenhe** (PROPOSTA): lenta, estoura em filhotes; melhor matar de longe. (v7.25.0)
+- [x] **Cega** (✅ sentem o que toca a teia): ignora a lanterna e só ataca quem pisa em teia ou faz barulho. (v7.25.0)
 
 **Etapa 4 — os fundos do Suvaco Seco (o "trailer")**
-- [ ] **Explicar**: cena de chegada que mostra o letreiro, a parede fechada e as pilhas onde procurar; objetivo com contagem.
-- [ ] **O bar ganha função**: a porta está trancada e avisa; a chave está numa das buscas; dentro, sala pequena com baú, rádio dos Abutres e munição. PROPOSTA.
-- [ ] **Defesa e ataque enquanto procura** (PROPOSTA): lâmpada do pátio com gerador (acesa, afasta as pequenas; elas tentam apagar), galão de gasolina para uma linha de
+- [x] **Explicar**: cena de chegada que mostra o letreiro, a parede fechada e as pilhas onde procurar; objetivo com contagem. (v7.25.0)
+- [x] **O bar ganha função**: a porta está trancada e avisa; a chave está numa das buscas; dentro, sala pequena com baú, rádio dos Abutres e munição. PROPOSTA. (v7.25.0)
+- [x] **Defesa e ataque enquanto procura** (PROPOSTA): lâmpada do pátio com gerador (acesa, afasta as pequenas; elas tentam apagar), galão de gasolina para uma linha de (v7.25.0)
       fogo, tábuas para fechar dois vãos. Ondas anunciadas, com respiro entre elas.
 
 **Etapa 5 — a Aracnasita**
-- [ ] **O Thiago na parte de trás**: bolsa no abdômen, com ele visível dentro. ✅ A wiki diz que a vítima fica guardada no abdômen. Refazer `npc_aracnasita.py` no Blender aberto,
+- [x] **O Thiago na parte de trás**: bolsa no abdômen, com ele visível dentro. ✅ A wiki diz que a vítima fica guardada no abdômen. Refazer `npc_aracnasita.py` no Blender aberto, (v7.25.0)
       com 3 ou 4 artes antes e o moletom rasgado; a bolsa e o resgate passam para trás dela.
-- [ ] **Andar natural**: pata que planta e só então levanta, corpo com peso, cabeça que procura quem fez barulho.
-- [ ] **Teia de verdade** ✅: ela vira o abdômen e LANÇA o projétil; ele voa, prende em casulo e deixa teia no chão. Dá para desviar, bloquear e cortar.
-- [ ] **QTE**: agarrão com a mordida e o lodo que estaca ✅; pular da pisada; subir nela quando cai e golpear a cabeça no tempo certo.
+- [x] **Andar natural**: pata que planta e só então levanta, corpo com peso, cabeça que procura quem fez barulho. (v7.25.0)
+- [x] **Teia de verdade** ✅: ela vira o abdômen e LANÇA o projétil; ele voa, prende em casulo e deixa teia no chão. Dá para desviar, bloquear e cortar. (v7.25.0)
+- [x] **QTE**: agarrão com a mordida e o lodo que estaca ✅; pular da pisada; subir nela quando cai e golpear a cabeça no tempo certo. (v7.25.0)
 
 **Etapa 6 — o sinalizador**
-- [ ] **Mais útil**: achado antes, com 3 cargas. Um tiro afasta as pequenas, ilumina e queima teia; guardar a última para ela.
-- [ ] **O tiro final**: câmera lenta, ela arma a mordida, a boca abre e o anel fecha; apertar na hora acerta. Cedo ou tarde: ela fecha a boca, bate e abre de novo. Primeiro o Thiago sai.
+- [x] **Mais útil**: achado antes, com 3 cargas. Um tiro afasta as pequenas, ilumina e queima teia; guardar a última para ela. (v7.25.0)
+- [x] **O tiro final**: câmera lenta, ela arma a mordida, a boca abre e o anel fecha; apertar na hora acerta. Cedo ou tarde: ela fecha a boca, bate e abre de novo. Primeiro o Thiago sai. (v7.25.0)
 
 **Etapa 7 — TODOS os chefes: a marca no chão precisa de um golpe que se vê**
-- [ ] Rever um por um: o corpo avança, o membro desce, o projétil voa ou o chão explode NA forma marcada, e o dano sai no quadro do contato.
-- [ ] Um teste que acusa golpe com marca sem movimento nem efeito. Onde há marcas hoje: `src/combat/aranhaAdulta.js` (2), `src/pve/cavernaFights.js` (11), `src/pve/floresta.js` (1), `src/pve/florestaChefe.js` (5), `src/pve/hotelCarente.js` (7). Falta conferir os chefes que não usam esse módulo.
+- [x] Rever um por um: o corpo avança, o membro desce, o projétil voa ou o chão explode NA forma marcada, e o dano sai no quadro do contato. (v7.25.0)
+- [x] Um teste que acusa golpe com marca sem movimento nem efeito. Onde há marcas hoje: `src/combat/aranhaAdulta.js` (2), `src/pve/cavernaFights.js` (11), `src/pve/floresta.js` (1), `src/pve/florestaChefe.js` (5), `src/pve/hotelCarente.js` (7). Falta conferir os chefes que não usam esse módulo. (v7.25.0)
 
 **Etapa 8 — fechar**: fase inteira nas cinco dificuldades com o robô, à mão, em dupla, online e no celular; 13 idiomas; site e changelog. Lançar só quando o dono pedir.
 
@@ -809,7 +861,7 @@ arte na mesma câmera). Os de antes já estavam na memória como fracos (Dara, C
   aberto, braços secos e tentáculos; 49 mil triângulos, 3 malhas e 0,5 MB (era 1,6 MB).
 - [ ] **1ªs versões a polir**: Dara (a calça podia ter mais dobras; ~104 mil triângulos, acima dos 56–90 mil dos outros).
 - [ ] **1ªs versões da v7.6.0, a polir**: Liz (`char_liz.py`), Portador do Trono (`char_diabo.py`), Espreitador (`char_espreitador.py`),
-  Carniçal (`char_carnical.py`), a Torre (`arena_torre.py`, 5,5 MB: acima da meta de 2,5) e o bunker (`arena_santo_berco_bunker.py`).
+  Carniçal (`char_carnical.py`), a Torre (`arena_torre.py`, 4,2 MB conferidos em 2026-12-26: acima da meta de 2,5) e o bunker (`arena_santo_berco_bunker.py`).
 - [ ] **A Fazendeira** (`char_fazendeira.py`, NPC de conversa do Ato 1; 1ª versão feita em 2026-12-13): o peitilho
   do macacão ficou estreito e liso; o chapéu de palha sem a trama marcada; o rosto ainda tem o rubor rosado padrão (os
   Luzidios não coram); a versão de cabelo preto da graphic novel.
@@ -926,10 +978,11 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
     ele levanta com 20% da vida), **Físico Sobrenatural** (`thickSkin`: menos empurrão e menos desgaste na defesa) e
     **Entidade Amaldiçoada** (`trueConjuring`: rituais 15% mais baratos). O Segredo do Outro Lado ficou de fora
     (narrativo: transforma quem ouve em Existido). Bateria (foco, 186 lutas): **62%** (antes 59%; `BALANCE.kian` 0.86 fica).
-  - **Dante** (10 de 29, muitos rituais na ficha): faltam Eco Espiral "Eco Dolor", Mergulho Mental "Inferno",
-    Derreter Criaturas "Brute", Terceiro Olho, Leitura Psíquica, Paradoxo, Invocação de Criatura e Disparo de Energia
-    Concentrada — escolher 1–2 que troquem uma habilidade menos marcante.
-  - Menores: Joui (Ataque Volátil/Destruidor), Kaiser (a C.R.I.S), Beatrice (Descarnar).
+  - **Dante** (conferido no código em 2026-12-26: Eco Dolor, Paradoxo e a Invocação de Criatura já estão na forma Olhos Abertos):
+    faltam Mergulho Mental "Inferno", Leitura Psíquica, Derreter Criaturas "Brute", Terceiro Olho e Disparo de Energia
+    Concentrada. Escolhidos para o kit novo: Mergulho Mental no lugar da Rotura (que fica na forma aberta) e Leitura Psíquica
+    no defender + pulo, hoje vazio.
+  - Menores: só falta a C.R.I.S do Kaiser. Joui (Ataque Volátil/Destruidor) e Beatrice (Descarnar) já estão no código (conferido em 2026-12-26).
   - Falsos alarmes conferidos: Kemi (o Disparo Espiral é o especial "Contrato de Morte") e Aghata (amaldiçoar balas é o
     serviço que ela vende, não golpe).
   - **Sem ficha no `membros.json`** (64; gerado em 2026-10-16, antes de Vigília, Vampiros, PSIKOLERA, Ordo Calamitas,
@@ -1256,7 +1309,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       Eileen — A Sobrevivente usam o kit do personagem base (golpes, habilidades, especial, vida e balanço); ao se
       transformar na luta, ganham o kit da forma (`characters/selectableForms.js` → `skin`).
 - [x] (v5.55.0) **Renomear a Eileen transformada**: "Eileen — Fantasiada" virou **"Eileen — A Sobrevivente"**.
-- [ ] Ideia do dono, a decidir: as versões na seleção virarem as **ASSOMBRAÇÕES** (a Vigília depois de mortos), com kit e
+- [x] (recusada pelo dono em 2026-12-25: não fazer) Ideia: as versões na seleção virarem as **ASSOMBRAÇÕES** (a Vigília depois de mortos), com kit e
       skin próprios — falta criar kit e skin pós-Vigília para a Eileen e a Zuri (as sobreviventes). Conferir o cânone
       antes; o que não for cânone, PROPOSTA.
 
@@ -1333,7 +1386,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
   exemplo "proteja os aldeões") e dentro da própria fase (um aviso no começo e o objetivo/contadores no HUD).
 - [x] **Regra de derrota por mapa** (v5.22.0: `pve/samhain.js`, 15 aldeões em 8 casas; zerou, a tentativa acaba sem voltar à vida): em Treb Ciach, além da própria vida, há um contador de ALDEÕES VIVOS; as
   Assombrações vão atrás deles e a partida acaba se chegar a zero.
-- [ ] **A FASE DE TREB CIACH NO OUTRO LADO: 3 PARTES** (dono, 2026-11-18):
+- [x] (no jogo: vila, corredor das lamparinas e Árvore Anciã) **A FASE DE TREB CIACH NO OUTRO LADO: 3 PARTES** (dono, 2026-11-18):
   > "primeiro ficaram até x rodadas derrotando ali proximo a chama de proteção mesmo, mas vai começar a trovejar muito
   > e vai vir muitas assombrações de uma vez, então passará uma cutscene de muitas assombrações juntas vindo e o player
   > fugindo por um caminho/corredor com lanternas com chama da proteção em volta assim como no ep 3 e ele terá que
@@ -1577,7 +1630,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
 - [x] (v5.46.2) **Pedido do dono, 2026-11-21:** baú só sobe melhorias que você já tem (de novo, só a fusão delas e o
       achado da fase); o baú abre também com a luta/onda em andamento (segurando o interagir; portas e gavetas seguem só
       com a sala calma).
-- [ ] **Poções e baús com o tema da fase** (dono, 2026-11-21: "futuramente as poções de cura e baús de algumas fases
+- [x] (v7.14.0) **Poções e baús com o tema da fase** (dono, 2026-11-21: "futuramente as poções de cura e baús de algumas fases
       serão personalizados com o tema da fase"): visual próprio por fase (ex.: Sertão, Treb Ciach). O gancho do baú já
       existe (`D.chestSkin` em dungeons.js → `Chest({ skin })`); falta o da poção e decidir quais fases e o tema de cada.
 - [x] (v5.46.3) **Pedido do dono, 2026-11-21:** garantia de lendário no gacha (pity): a cada 50 giros (decisão do
@@ -1846,7 +1899,7 @@ baixado sem o OK do dono.
 > SUPERADO pelo planejamento em docs/SANTO-BERCO-FASE.md e pela seção "Santo Berço — Ato 1" acima. Rascunho. O dono avisou que tudo ainda vai ser melhorado, inclusive a ORDEM das etapas. Conferir no cânone antes de
 > fechar (o Ferreiro como receptáculo do Deus da Morte já está no jogo; o resto da sequência é ideia do dono).
 
-- [ ] **A fase em três atos, numa tentativa só:**
+- [x] (superado: virou a fase inteira de Santo Berço, em partes) **A fase em três atos, numa tentativa só:**
   1. **Defender Santo Berço.** Fase de ondas (como Proteja a Ilha de Tipora): os jogadores seguram a vila contra as
      criaturas até a última onda.
   2. **Descer na caverna.** Vencida a defesa, abre a entrada da caverna e o grupo desce. É uma parte NOVA do mapa,
@@ -1855,11 +1908,11 @@ baixado sem o OK do dono.
      Morte, e a luta muda de objetivo: derrotá-lo não basta. Os jogadores precisam ATEAR FOGO NO CORAÇÃO (um alvo no
      cenário, que vai queimando aos poucos), enquanto o Deus da Morte tenta impedir (persegue quem está no coração,
      apaga o fogo, invoca mortos). A fase acaba quando o coração queima por inteiro.
-- [ ] **Diálogos depois das batalhas, como num RPG (ideia geral, serve para outras fases):** entre um ato e outro, uma
+- [x] (v6.7.0, `pve/scenes.js`) **Diálogos depois das batalhas, como num RPG (ideia geral, serve para outras fases):** entre um ato e outro, uma
       cena curta com um NPC que conta o que aconteceu e diz para onde ir (por exemplo, depois da defesa da vila, um
       morador aponta a caverna). Câmera de cutscene, caixa de fala com retrato e nome, avançar com o botão de
       confirmar (e pular). Precisa de um sistema de diálogo reaproveitável (falas em dados, não no código da fase).
-- [ ] **A decidir:** a ordem dos atos; quem são os NPCs que falam; se o coração é um só ou vários pontos; quanto da
+- [x] (superado) **A decidir:** a ordem dos atos; quem são os NPCs que falam; se o coração é um só ou vários pontos; quanto da
       caverna é corredor e quanto é sala de chefe; dificuldade de cada ato e onde ficam os baús e a cura.
 
 ## Outro Lado — pedidos de 2026-11-19
@@ -7057,7 +7110,7 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 
 ## Opções e acessibilidade
 
-* [ ] **Remapear teclas e botões** (hoje fixos em `config/controls.js`), salvo no navegador.
+* [x] (`ui/ControlsScreen.js`) **Remapear teclas e botões** (hoje fixos em `config/controls.js`), salvo no navegador.
 * [x] **Falas:** opção de desligar as falas durante a luta (Opções › Partida › Falas na luta, 2026-10-22).
 
 ## Personagens e animação

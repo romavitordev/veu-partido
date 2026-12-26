@@ -24,7 +24,9 @@ export const INFERNO = {
 // Dono, 2026-11-28: "tá dando muito dinheiro o kerberos, aumente o tempo" — antes 4 moedas a cada 10 s (+2 a cada 30 s);
 // agora 2 a cada 20 s (+1 a cada 60 s), e a fúria sobe mais rápido e mais alto. MATAR o Kerberos (só com a árvore cheia
 // e os mais fortes) paga o bônus `kill` de uma vez (também passa pela dificuldade).
-export const SURVIVE = { every: 20, coins: 2, grow: 1, step: 60, rageEvery: 25, rageStep: 0.15, rageMax: 2, kill: 150 };
+// `power` (dono, 2026-12-26: "hiper dificil mata-lo, questao apenas de quanto tempo você sobrevive"): a cada passo da fúria os
+// golpes doem 10% a mais que no passo anterior, sem teto (os golpes novos que ela libera estão em KERBEROS, combat/sertaoBeasts.js). PROPOSTA.
+export const SURVIVE = { every: 20, coins: 2, grow: 1, step: 60, rageEvery: 25, rageStep: 0.15, rageMax: 2, power: 1.1, kill: 150 };
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 const RED_SKY = [[0, '#0e0204'], [0.45, '#3a0608'], [0.8, '#7a1010'], [1, '#a82018']];
 const RED_FOG = new THREE.Color(0x5a0a0c);
@@ -222,7 +224,8 @@ export class KerberosInferno {
         d.giveCoins(SURVIVE.kill);
         const bonus = d.stats.coins - before;
         d.hud.callout(`KERBEROS DERROTADO · +${bonus} MOEDAS`, '#ffc040');
-        setTimeout(() => d.hud && d.hud.callout(`AGUENTOU ${fmt(this.surviveT || 0)} · +${this.surviveCoins || 0} MOEDAS`, '#ffc040'), 1800);
+        d.world.after(1.8, () => d.hud && d.hud.callout(`AGUENTOU ${fmt(this.surviveT || 0)} · +${this.surviveCoins || 0} MOEDAS`, '#ffc040'));
+        d.onTaskDone && d.onTaskDone('sertao', 'ser_kerberos'); // a conquista secreta (pve/achievements.js)
       }
       return;
     }
@@ -237,7 +240,9 @@ export class KerberosInferno {
       this.surviveCoins += d.stats.coins - before;
     }
     // a fúria: anda e recarrega mais rápido conforme o tempo passa
-    const rage = Math.min(S.rageMax, 1 + S.rageStep * Math.floor(this.surviveT / S.rageEvery));
+    const step = Math.floor(this.surviveT / S.rageEvery);
+    const rage = Math.min(S.rageMax, 1 + S.rageStep * step);
+    kb.power = S.power ** step;
     if (rage > (kb.rage || 1)) {
       kb.rage = rage;
       d.hud.callout('O KERBEROS SE ENFURECE', '#ff2a2a');

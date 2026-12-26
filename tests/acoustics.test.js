@@ -37,3 +37,16 @@ test('eco: todo cenário de luta tem sala definida, e a igreja ecoa mais que o a
   assert.ok(acousticsFor('igreja').time > acousticsFor('acampamento').time);
   assert.ok(acousticsFor('nao_existe').wet > 0); // desconhecido: ar livre
 });
+
+test('som abafado: longe, atrás da câmera e do outro lado de uma parede perde o agudo', async () => {
+  const { parede } = await import('../src/audio/acoustics.js');
+  const c = cam(), perto = spatialize(c, new THREE.Vector3(0, 1, 0)), longe = spatialize(c, new THREE.Vector3(0, 1, -40));
+  assert.ok(perto.lp > 9000, 'de perto e na frente não passa por filtro nenhum');
+  assert.ok(longe.lp < 3000 && longe.far > 0.8);
+  assert.ok(spatialize(c, new THREE.Vector3(0, 3, 16)).lp <= SPATIAL.costas);
+  const caixas = [{ minX: -2, maxX: 2, minZ: 3, maxZ: 4, h: 3 }], muros = { caixas, de: () => ({ x: 0, z: 8 }) };
+  const atras = spatialize(c, new THREE.Vector3(0, 1, 0), muros), lado = spatialize(c, new THREE.Vector3(6, 1, 7), muros);
+  assert.ok(atras.lp <= SPATIAL.parede && atras.gain < perto.gain);
+  assert.ok(lado.lp > 9000);
+  assert.equal(parede({ x: 0, z: 8 }, { x: 0, z: 0 }, [{ ...caixas[0], h: 0.8 }]), false, 'caixa baixa não abafa');
+});

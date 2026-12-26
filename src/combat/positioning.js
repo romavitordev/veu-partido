@@ -37,10 +37,44 @@ export function isSpotFree(arena, x, z, radius, others = []) {
   for (const b of arena.boxes || []) {
     if (hitsBox(b, x, z, radius + 0.08)) return false;
   }
+  for (const o of arena.obbs || []) if (pushObb(o, { x, y: 0, z }, radius + 0.08)) return false;
   for (const o of others) {
     if (Math.hypot(x - o.x, z - o.z) < (o.r ?? 0.5) + radius) return false;
   }
   return true;
+}
+
+// as CAIXAS GIRADAS com altura (arena.obbs: os troncos caídos e as coisas do pátio da Floresta das Aranhas):
+// { x, z, yaw, hx, hz, h, off? }. Quem está por cima não é empurrado: pula-se em cima, e o topo é chão (topoObb)
+const DEGRAU = 0.25;
+function noObb(o, x, z) {
+  const s = Math.sin(o.yaw), c = Math.cos(o.yaw), dx = x - o.x, dz = z - o.z;
+  return { u: dx * c - dz * s, v: dx * s + dz * c, s, c };
+}
+export function pushObb(o, pos, radius) {
+  if (o.off || (pos.y || 0) >= o.h - DEGRAU) return false;
+  const q = noObb(o, pos.x, pos.z), cu = Math.max(-o.hx, Math.min(o.hx, q.u)), cv = Math.max(-o.hz, Math.min(o.hz, q.v));
+  let du = q.u - cu, dv = q.v - cv;
+  const d = Math.hypot(du, dv);
+  if (d >= radius) return false;
+  if (d > 1e-5) { q.u = cu + (du / d) * radius; q.v = cv + (dv / d) * radius; } else {
+    // o meio do corpo já entrou: sai pelo lado mais perto
+    du = o.hx - Math.abs(q.u); dv = o.hz - Math.abs(q.v);
+    if (du < dv) q.u = (q.u < 0 ? -1 : 1) * (o.hx + radius); else q.v = (q.v < 0 ? -1 : 1) * (o.hz + radius);
+  }
+  pos.x = o.x + q.u * q.c + q.v * q.s;
+  pos.z = o.z - q.u * q.s + q.v * q.c;
+  return true;
+}
+// a altura do que está embaixo deste ponto. y: de onde se olha (null: a altura do que houver ali)
+export function topoObb(arena, x, z, y = null, pad = 0) {
+  let h = 0;
+  for (const o of arena.obbs || []) {
+    if (o.off || o.h <= h || (y !== null && y < o.h - DEGRAU)) continue;
+    const q = noObb(o, x, z);
+    if (Math.abs(q.u) <= o.hx + pad && Math.abs(q.v) <= o.hz + pad) h = o.h;
+  }
+  return h;
 }
 
 /**
@@ -164,6 +198,7 @@ export function resolveBody(arena, pos, radius) {
       }
     }
   }
+  for (const o of arena.obbs || []) pushObb(o, pos, radius);
   if (arena.bounds && arena.bounds.rects) {
     if (!inBounds(arena, pos.x, pos.z, radius)) {
       // ponto mais próximo dentro da união de retângulos
@@ -198,5 +233,5 @@ export function blocksPointGeneric(arena, p, r = 0) {
   for (const b of arena.boxes || []) {
     if (p.y < (b.h ?? 3) && hitsBox(b, p.x, p.z, r)) return true;
   }
-  return false;
+  return topoObb(arena, p.x, p.z, null, r) > p.y;
 }

@@ -33,6 +33,7 @@ import { resolveTeamActionSlots } from './teamInput.js';
 import { telegraphFor, startTelegraph, updateTelegraph, stopTelegraph, telegraphMissed, TELEGRAPH } from './specials/telegraph.js';
 import { hasPassive, PASSIVES, openScene, tryEncore } from './passives.js';
 import { deathGuardSave } from './cincoPowers.js';
+import { antenaCarrega, antenaSolta } from './labirintoAbilities.js';
 import { ELEMENTS } from '../config/elements.js';
 import { updateForm, revertForm } from './forms.js';
 import { buildBloodArmor } from '../models/bloodArmor.js';
@@ -2785,7 +2786,10 @@ export class Fighter {
     // Estrangeiro, do Jaser, do Raziel e da Magistrada nunca saíam). A direção é a do adversário; se ela não tem
     // habilidade, vale a da tela (o analógico para cima = frente, para baixo = trás)
     if (!variant && intent.kind !== 'neutral') {
-      const on = (k) => (this.def.abilities || []).find((x) => x.input === `ranged+${k}`);
+      // a.near (a Fincada do Cabo, golpe de perto): de longe e no chão, □ andando para trás continua sendo o □
+      const alvo = this.aimYaw != null ? this.aimTarget(8) : this.opponent;
+      const longe = (x) => x.near && this.onGround && !(alvo && distXZ(this.pos, alvo.pos) <= x.near);
+      const on = (k) => (this.def.abilities || []).find((x) => x.input === `ranged+${k}` && !longe(x));
       const y = this.input.moveY;
       const ab = on(intent.kind) || (y > 0.5 ? on('forward') : y < -0.5 ? on('back') : null);
       if (ab) variant = { ability: ab.id };
@@ -2915,7 +2919,8 @@ export class Fighter {
     let t = 0;
     let fullT = 0;
     let wasFull = false;
-    const finish = () => { bar.dispose(); self.holdChannel = false; };
+    const luz = H.antena ? antenaCarrega(this, r.color) : null; // o Ritual Guardado do Labirinto: a parabólica acende em camadas
+    const finish = () => { bar.dispose(); if (luz) luz.stop(); self.holdChannel = false; };
     this.seq = {
       update(dt) {
         t += dt;
@@ -2927,6 +2932,7 @@ export class Fighter {
         bar.set(k);
         bar.perfect = !!(S && k >= 1 && fullT <= S.window); // a janela do TIRO PERFEITO: a barra fica dourada e cresce
         bar.update(dt);
+        if (luz) luz.passo(k, dt);
         if (k >= 1) {
           fullT += dt;
           if (!wasFull) { wasFull = true; self.world.audio.play('ready', { volume: 0.7 }); self.world.fx.flash(self.chestPos(), { color: H.color ?? 0xffc840, size: 1.6, life: 0.15 }); }
@@ -2960,6 +2966,7 @@ export class Fighter {
           impactScale: (r.impactScale || 1) * (1 + 0.6 * q),
           hitstun: (r.hitstun || 0.4) * (full ? H.fullHitstun ?? 1.4 : 1),
           charged: q,
+          ...(H.antena ? antenaSolta(k) : null),
         };
         if (perfect) { self.notify(S.label || 'TIRO PERFEITO!', true); self.world.fx.flash(self.chestPos(), { color: S.color ?? 0xffffff, size: 2.2, life: 0.18 }); self.world.audio.play('perfectBlock', { volume: 0.6, pitch: 1.4 }); }
         else if (full && H.label !== false) self.notify(H.label || 'ARREMESSO CARREGADO!', true);

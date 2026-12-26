@@ -2,6 +2,15 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "laboratorio",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/laboratorio/servidor.mjs",
+        "3070"
+      ],
+      "port": 3070
+    },
+    {
       "name": "arena-blood",
       "runtimeExecutable": "npx",
       "runtimeArgs": [

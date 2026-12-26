@@ -92,6 +92,7 @@ function outlineMaterial(thickness) {
       #endif`,
     );
   };
+  m.customProgramCacheKey = () => `contornoPele${thickness.toFixed(4)}`; // sem isto, a espessura do primeiro lutador valia para todos
   return m;
 }
 

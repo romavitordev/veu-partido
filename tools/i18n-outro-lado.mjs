@@ -65,7 +65,7 @@ const PIECES = new RegExp('^(' + ['A boca se abriu', 'Ela absorveu a vítima', '
   'as estátuas', 'fardo de feno', 'LAMPARINAS? ACESAS?', 'lamparinas? (acesas?|fracas?)', 'NÍVEIS', 'NÍVEL 7', 'NOVA FUSÃO', 'NOVO ACHADO', 'Falar com 7', '7 OFUSCADA7', '\\+7 INGREDIENTE7', ' \\((FINAL|GIGANTE|REVOADA|caído)\\)', ' ?abre portas, baús e gavetas.*',
   'FRESTA TRANCADA \\(7 aberta7\\)', 'RESGATE: 7 7', '7 7 no caminho: .*', '7 7: fique parado.*', '(Sala de |Escritório |Estúdio |Laboratório |Os Becos: (sala|o quarto)).*', 'Caverna Central'].join('|') + ')$');
 // as criaturas e os chefes das fases moram no combate (a Esfinge e a Marionete são poderes de personagem: outra etapa)
-const CREATURES = ['sertaoBeasts', 'lodoBeasts', 'assombracao', 'healers', 'amigoPowers', 'outroLadoAbilities', 'carnicalPowers', 'santoBercoPowers', 'bloodPools', 'bees'].map((x) => `../combat/${x}.js`);
+const CREATURES = ['sertaoBeasts', 'lodoBeasts', 'assombracao', 'healers', 'amigoPowers', 'outroLadoAbilities', 'carnicalPowers', 'santoBercoPowers', 'bloodPools', 'bees', 'aranhasMata', 'aranhaAdulta'].map((x) => `../combat/${x}.js`);
 export async function avisosTexts() {
   const { parseAst } = await import('rollup/parseAst');
   const D = await import(pathToFileURL('src/pve/dungeons.js').href);
@@ -84,7 +84,7 @@ export async function avisosTexts() {
       if (x.type === 'TemplateLiteral') s = x.quasis.map((q) => q.value.cooked).join('7');
       if (s) {
         s = s.replace(/^7+\|/, '').replace(/^Minerador: /, '');
-        if ((!creature || s === s.toUpperCase()) && (/[à-úÀ-Ú]/.test(s) || /[a-zA-Z]{2,} [a-zA-Z]{2,}/.test(s) || /^[^a-z]*[A-Z]{4,}[^a-z]*$/.test(s)) && !/[<>{};]|=>|rgba?\(|px |^\.|^#|vec3|gl_|^(sans|bold|import|use)|_/.test(s)) S.add(s);
+        if ((!creature || /aranha/.test(f) || s === s.toUpperCase()) && (/[à-úÀ-Ú]/.test(s) || /[a-zA-Z]{2,} (?:[a-z] )?[a-zA-Z]{2,}/.test(s) || /^Segure: /.test(s) || /^[^a-z]*[A-Z]{4,}[^a-z]*$/.test(s)) && !/[<>{};]|=>|rgba?\(|px |^\.|^#|vec3|gl_|^(sans|bold|import|use)|_/.test(s)) S.add(s);
       }
       for (const k in x) if (!['type', 'start', 'end'].includes(k)) walk(x[k]);
     };

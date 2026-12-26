@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório de Produção</title>
+<meta name="description" content="Os agentes do Claude trabalhando no Véu Partido, ao vivo.">
+<style>
+:root {
+  --fundo: #16202b; --chapa: #1d2936; --chapa-viva: #24384c; --risco: #40566c; --texto: #e0eaf3; --mudo: #9db2c6; --sinal: #86c3f0; --claro: #cfe9fc; --feito: #8fc9ba; --aviso: #e9bf80;
+  color-scheme: dark; font-family: Bahnschrift, "DIN Alternate", "Segoe UI Variable Text", "Segoe UI", sans-serif; font-variant-numeric: tabular-nums;
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: radial-gradient(#2a3b4c 1px, transparent 1.5px) 0 0 / 26px 26px, radial-gradient(90% 70% at 38% 45%, #223548, var(--fundo)); background-attachment: fixed; color: var(--texto); font-size: 14px; line-height: 1.35; min-height: 100vh; padding: 16px 18px 24px; }
+main { max-width: 1500px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 18px; }
+h1 { font-size: clamp(22px, 3.4vw, 36px); font-weight: 700; font-stretch: 75%; line-height: 1; text-transform: uppercase; }
+header p { color: var(--mudo); margin-top: 6px; } #hora { font-size: 26px; font-weight: 300; line-height: 1; color: var(--sinal); }
+#bancada { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 22px; align-items: start; }
+
+/* o mapa: coordenador no meio, a equipe em volta */
+#mapa { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr); column-gap: clamp(34px, 6.5vw, 92px); min-height: min(820px, calc(100vh - 112px)); }
+.coluna { display: flex; flex-direction: column; justify-content: space-around; gap: 24px; position: relative; z-index: 1; min-width: 0; }
+#meio { justify-content: space-between; }
+#fiacao { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+/* os canos: casca, oco e o que corre dentro */
+#fiacao path { fill: none; stroke-linejoin: round; } #fiacao rect { fill: #5b748b; }
+.casca { stroke: #4a6178; stroke-width: 15; } .oco { stroke: #111b25; stroke-width: 10; } .pressao { stroke: var(--sinal); stroke-width: 2; stroke-dasharray: 2 14; stroke-linecap: round; opacity: .75; animation: flui 1.5s linear infinite; }
+.jato { stroke: #62b4f2; stroke-width: 10; stroke-linecap: round; } .jato.luz { stroke: #dff2ff; stroke-width: 3; }
+@keyframes flui { to { stroke-dashoffset: -16; } }
+/* a caixa: o líquido sobe por trás do texto; --n é a porcentagem */
+.tanque { position: absolute; inset: 0; border-radius: 10.5px; overflow: hidden; }
+.agua { position: absolute; left: 0; right: 0; top: 100%; height: 100%; transform: translateY(calc(var(--n, 0) * -1%)); background: linear-gradient(#2f6a99, #234f75 45%, #1d4263); }
+.onda { position: absolute; left: 0; bottom: calc(100% - 1px); width: calc(100% + 120px); height: 9px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='9'%3E%3Cpath d='M0 5Q15 0 30 5T60 5T90 5T120 5V9H0Z' fill='%232f6a99'/%3E%3Cpath d='M0 5Q15 0 30 5T60 5T90 5T120 5' fill='none' stroke='%235d9ccd' stroke-width='1.4'/%3E%3C/svg%3E") 0 0 / 120px 9px; }
+.vivo .onda, .corre .onda { animation: marola 3.2s linear infinite; } @keyframes marola { to { transform: translateX(-120px); } }
+.seca .agua { visibility: hidden; }
+.regua { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; background: repeating-linear-gradient(to top, transparent 0 calc(25% - 1.5px), #6d8aa4 calc(25% - 1.5px) 25%); }
+.carga { position: absolute; right: 13px; top: 17px; z-index: 2; font-size: 17px; font-weight: 700; font-stretch: 80%; color: var(--claro); } #coord .carga { font-size: 26px; top: 22px; right: 18px; } .livre .carga, .seca .carga, .livre .regua, .fim .regua { display: none; } #coord .regua { display: block; }
+.vivo .corpo > :not(.aba) { text-shadow: 0 1px 2px #14283a, 0 0 5px #14283a; } .vivo .mudo, .vivo dt, .vivo dd.nada { color: #c6d8e7; }
+.corpo > :not(.aba) { position: relative; z-index: 1; } .aba { z-index: 2; } .nome { padding-right: 46px; } .livre .nome { padding-right: 0; }
+.cheia { border-color: var(--claro); box-shadow: 0 0 0 3px #86c3f055; }
+
+.posto { position: relative; background: var(--chapa); border: 1.5px solid var(--risco); border-radius: 12px; padding: 20px 13px 12px; }
+.livre { background: #1a2531; border-color: #31445a; }
+.vivo { background: var(--chapa-viva); border-color: var(--sinal); }
+.fim { border-color: #56808a; } .espera { border-color: var(--aviso); }
+.aba { position: absolute; top: -11px; left: 50%; transform: translateX(-50%); padding: 2px 11px; border-radius: 11px; background: #31445a; color: #c4d4e2; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.vivo .aba { background: var(--sinal); color: #10202e; } .fim .aba { background: #4a7480; color: #f0faf8; } .espera .aba { background: var(--aviso); color: #2a1f0d; }
+.nome { display: flex; align-items: center; gap: 8px; } .nome svg { flex: none; width: 24px; height: 24px; color: var(--mudo); } .vivo .nome svg { color: var(--claro); }
+h2 { font-size: 16px; font-weight: 600; line-height: 1.15; }
+.acao { margin-top: 7px; font-size: 15px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.mudo { color: var(--mudo); margin-top: 5px; overflow-wrap: anywhere; }
+dl { margin-top: 8px; display: grid; grid-template-columns: auto 1fr; gap: 2px 9px; } dt { color: var(--mudo); } dd { font-weight: 600; overflow-wrap: anywhere; } dd.nada { font-weight: 400; color: var(--mudo); }
+.traco { display: block; width: 100%; height: 20px; margin-top: 8px; } .traco path { fill: none; stroke: var(--sinal); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+#coord { padding: 24px 18px 16px; border-width: 2.5px; } #coord h2 { font-size: 22px; } #coord .nome svg { width: 30px; height: 30px; } #coord .acao { font-size: 18px; font-weight: 300; }
+/* equipe grande */
+.cheio .coluna { gap: 20px; } .cheio .posto:not(#coord):not(#voce) { padding: 16px 12px 9px; } .cheio .livre:not(#voce) .mudo, .cheio .vivo .nada { display: none; }
+.cheio .posto:not(#coord) .nome svg { width: 20px; height: 20px; } .cheio .posto:not(#coord) dl { margin-top: 5px; font-size: 13px; gap: 0 8px; } .cheio .posto:not(#coord) .acao { -webkit-line-clamp: 2; font-size: 14px; margin-top: 4px; } .cheio .posto:not(#coord) .mudo { margin-top: 2px; font-size: 13px; } .cheio .traco { height: 14px; margin-top: 5px; }
+.juizo { display: inline-block; margin-top: 7px; padding: 1px 8px; border-radius: 4px; font-weight: 600; background: #2c5a56; color: #d3f3ea; } .juizo.nao { background: #5d4826; color: #ffe2b4; }
+.pacote { position: absolute; left: 0; top: 0; z-index: 3; padding: 3px 10px; border-radius: 12px; background: var(--claro); color: #10202e; font-size: 13px; font-weight: 700; white-space: nowrap; pointer-events: none; offset-rotate: 0deg; }
+
+/* a lista: cada envio é uma tarefa que se marca quando volta */
+aside { background: #1a2632; border: 1.5px solid var(--risco); border-radius: 12px; overflow: hidden; }
+aside h2 { padding: 12px 14px; background: #24374a; }
+ol { list-style: none; padding: 0; max-height: calc(100vh - 206px); overflow-y: auto; }
+li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; padding: 9px 14px; border-top: 1px solid #293a4a; }
+li:first-child { border-top: 0; } li b { font-weight: 600; } li p { color: var(--mudo); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cx { width: 16px; height: 16px; margin-top: 1px; border-radius: 4px; border: 2px solid var(--sinal); position: relative; } .cx::after { content: ""; position: absolute; inset: 3px; border-radius: 1px; background: var(--sinal); }
+.ok .cx { background: var(--feito); border-color: var(--feito); } .ok .cx::after { inset: 0 3px 3px; background: none; border: solid #14262a; border-width: 0 2px 2px 0; transform: rotate(42deg); border-radius: 0; }
+.ok p.que { text-decoration: line-through; text-decoration-color: #6d8497; } li.novo { animation: chega 1.8s ease-out; } @keyframes chega { from { background: #38577a; } }
+#conta { padding: 10px 14px; border-top: 1px solid var(--risco); color: var(--mudo); }
+#queda { display: none; background: #3a3226; color: #f2d9b0; padding: 10px 14px; margin-bottom: 14px; border-radius: 8px; } .fora #queda { display: block; } .fora #bancada { opacity: .45; }
+
+@media (max-width: 860px) { #bancada { grid-template-columns: minmax(0, 1fr); } #mapa { min-height: 0; column-gap: 30px; } ol { max-height: none; } }
+@media (max-width: 640px) { #mapa { grid-template-columns: 1fr 1fr; gap: 34px 22px; } #meio { grid-column: 1 / -1; order: -1; } .coluna { justify-content: flex-start; } }
+@media (prefers-reduced-motion: reduce) { li.novo, .pressao, .posto .onda { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+  <header><div><h1>Laboratório de Produção</h1><p id="resumo">Procurando os agentes</p></div><div id="hora" aria-hidden="true"></div></header>
+  <p id="queda" role="status">O sinal caiu: o servidor do laboratório parou. Peça ao Claude: “abra o laboratório”.</p>
+  <div id="bancada">
+    <div id="mapa"><svg id="fiacao" aria-hidden="true"><g id="canos"></g><g id="correnteza"></g></svg><div class="coluna" id="esq"></div><div class="coluna" id="meio"></div><div class="coluna" id="dir"></div></div>
+    <aside><h2>Quem mandou o quê para quem</h2><ol id="fios"></ol><p id="conta"></p></aside>
+  </div>
+</main>
+<script type="module">
+const $ = (q) => document.querySelector(q), mapa = $('#mapa'), calmo = matchMedia('(prefers-reduced-motion: reduce)');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const tempo = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`; };
+const relogio = (t, seg) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', ...(seg && { second: '2-digit' }) });
+const MODELO = (m) => { const q = /(opus|sonnet|haiku|fable)-?(\d+)?-?(\d+)?/.exec(m || ''); return q ? `${q[1][0].toUpperCase()}${q[1].slice(1)}${q[2] ? ` ${q[2]}${q[3] && q[3].length < 3 ? `.${q[3]}` : ''}` : ''}` : 'Claude'; };
+const vivo = (a) => a.estado === 'trabalha' || a.estado === 'pensa';
+// o desenho do cartão é o do programa que o agente está usando agora
+const G = {
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>', editor: '<path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/>', busca: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', navegador: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.5h.01M9.5 6.5h.01"/>', blender: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
+  testes: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8"/>', git: '<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 5-12 2-12 7"/>', claude: '<circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
+  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>', juiz: '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 7h6zM19 7l-3 7h6z"/>',
+};
+const DO = { Terminal: 'terminal', 'Node.js': 'terminal', Python: 'terminal', Vite: 'terminal', 'Gerador de vozes': 'terminal', 'Editor de código': 'editor', 'Busca no código': 'busca', 'Busca na web': 'web', 'Navegador do app': 'navegador', Blender: 'blender', 'Testes do jogo': 'testes', 'Git e GitHub': 'git' };
+const icone = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[n] || G.claude}</svg>`;
+const LIVRE = { pesquisador: 'web', 'estudioso-de-skills': 'busca', modelador: 'blender', 'analista-de-modelo': 'blender', planejador: 'editor', programador: 'editor', 'analista-de-codigo': 'busca', corretor: 'testes', juiz: 'juiz' };
+
+let nomes = {}, papelDe = {}, visto = null, fila = 0;
+const nome = (id) => (id === 'voce' ? 'Você' : id === 'coordenador' ? 'Coordenador' : nomes[id] || 'Agente');
+function traco(v) { // cada pico é um passo que o agente deu naquele momento
+  const M = Math.max(3, ...v); let d = 'M0 18';
+  v.forEach((n, i) => { const x = i * 10; d += n ? ` L${x + 2} 18 L${x + 5} ${(18 - (n / M) * 16).toFixed(1)} L${x + 8} 18` : ` L${x + 10} 18`; });
+  return `<svg class="traco" viewBox="0 0 600 20" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+const dados = (a, para) => `<dl><dt>Programa</dt><dd>${esc(a.programa || 'Claude Code')}</dd><dt${a.skills.length ? '' : ' class="nada"'}>Skill</dt><dd${a.skills.length ? '' : ' class="nada"'}>${a.skills.length ? esc(a.skills.slice(-2).join(', ')) + (a.skills.length > 2 ? ` e mais ${a.skills.length - 2}` : '') : 'nenhuma ainda'}</dd><dt>Envia para</dt><dd>${esc(para)}</dd></dl>`;
+const JUIZO = { passa: 'O juiz aprovou', refazer: 'O juiz mandou refazer', repensar: 'O juiz mandou repensar' };
+function cartao(p, a, E) {
+  const topo = (aba, ic) => `<span class="aba">${aba}</span><div class="nome">${icone(ic)}<h2>${esc(p.nome)}</h2></div>`, J = E.juizo[p.id];
+  if (!a) return ['livre', `${topo('livre', LIVRE[p.id])}<p class="mudo">${esc(p.oque)}</p>`];
+  if (vivo(a)) return ['vivo', `${topo(a.estado === 'pensa' ? 'pensando' : `trabalhando, ${tempo(E.agora - a.inicio)}`, p.id === 'juiz' ? 'juiz' : DO[a.programa])}<p class="acao">${esc(a.acao || 'Lendo a tarefa')}</p><p class="mudo">${esc(a.tarefa)}</p>${dados(a, nome(a.para || 'coordenador'))}${traco(a.traco)}`];
+  const selo = J && J.t > a.inicio ? `<span class="juizo${J.v === 'passa' ? '' : ' nao'}">${JUIZO[J.v]}</span>` : '';
+  return [a.estado === 'concluiu' ? 'fim' : 'livre', `${topo(a.estado === 'concluiu' ? `entregou às ${relogio(a.fim)}` : 'parado', LIVRE[p.id])}<p class="acao">${esc(a.tarefa)}</p><p class="mudo">${a.passos} passos, ${MODELO(a.modelo)}</p>${selo}`];
+}
+function poe(id, classe, html, energia) {
+  let e = document.getElementById(id); const nova = !e && visto === null;
+  if (!e) { e = document.createElement('article'); e.id = id; }
+  if (e._classe !== classe) { e._classe = classe; e.className = `${classe}${e._n < 0.5 || !e._corpo ? ' seca' : ''}`; }
+  if (!e._corpo) { e.innerHTML = '<div class="tanque"><div class="agua"><div class="onda"></div></div><div class="regua"></div></div><span class="carga"></span><div class="corpo"></div>'; e._corpo = e.lastElementChild; e._carga = e._corpo.previousElementSibling; e._n = 0; e._alvo = 0; }
+  if (e._h !== html) { e._h = html; e._corpo.innerHTML = html; }
+  if (energia !== undefined && !(e._preso > performance.now())) { e._alvo = energia; e._v = 28; } // enquanto a energia viaja, quem manda no nível é a viagem
+  if (nova && e._n === 0 && energia > 0 && !e._preso) e._n = energia;
+  return e;
+}
+// O NÍVEL anda até o alvo (_v pontos por segundo); o número e o líquido são a mesma conta
+let ultimo = performance.now();
+function enchendo(agora) {
+  const dt = Math.min(0.1, (agora - ultimo) / 1000); ultimo = agora;
+  for (const e of mapa.querySelectorAll('.posto')) {
+    if (!e._corpo) continue;
+    const d = e._alvo - e._n;
+    e._n = calmo.matches ? e._alvo : e._n + Math.sign(d) * Math.min(Math.abs(d), (e._v || 28) * dt);
+    const v = e._n.toFixed(1);
+    if (v === e._pintado) continue;
+    e._pintado = v; e.style.setProperty('--n', v); e._carga.textContent = `${Math.round(e._n)}%`;
+    e.classList.toggle('seca', e._n < 0.5); e.classList.toggle('cheia', e._n > 99.5);
+  }
+  requestAnimationFrame(enchendo);
+}
+requestAnimationFrame(enchendo);
+const enche = (col, L) => { L.forEach((e, i) => { if (col.children[i] !== e) col.insertBefore(e, col.children[i] || null); }); while (col.children.length > L.length) col.lastElementChild.remove(); };
+
+function desenha(E) {
+  const T = E.postos.flatMap((p) => p.agentes), equipe = T.filter(vivo).length, C = E.coord, L = { esq: [], centro: [], dir: [] };
+  nomes = {}; papelDe = E.nomes; for (const [id, papel] of Object.entries(E.nomes)) nomes[id] = E.postos.find((p) => p.id === papel)?.nome || 'Apoio';
+  for (const p of E.postos) for (const a of p.agentes.length ? p.agentes : [null]) { const [c, h] = cartao(p, a, E); L[p.lado].push(poe(a ? `a-${a.id}` : `p-${p.id}`, `posto ${c}`, h, a ? a.energia : 0)); }
+  const pedido = E.fios.filter((f) => f.de === 'voce').at(-1), P = E.plano, feitas = P.filter((q) => q.s === 'completed').length, atual = P.find((q) => q.s === 'in_progress');
+  const voce = poe('voce', 'posto livre', `<span class="aba">quem pede</span><div class="nome">${icone('pessoa')}<h2>Você</h2></div><p class="mudo">${pedido ? `${relogio(pedido.t)}: ${esc(pedido.texto)}` : 'Nenhum pedido nesta conversa'}</p>`), M = [voce];
+  if (C) {
+    const on = vivo(C), dorme = C.estado === 'espera' && !equipe;
+    M.push(poe('coord', `posto ${on ? 'vivo' : dorme ? 'espera' : 'fim'}`, `<span class="aba">${on ? (C.estado === 'pensa' ? 'pensando' : 'trabalhando') : dorme ? 'esperando você' : 'esperando a equipe'}</span><div class="nome">${icone('claude')}<h2>Coordenador</h2></div>
+      <p class="acao">${esc(on ? C.acao || 'Lendo o pedido' : dorme ? 'Pronto para o próximo pedido' : 'Aguardando os relatórios')}</p>${dados(C, equipe ? 'equipe e você' : 'você')}${P.length ? `<p class="mudo">${feitas} de ${P.length} tarefas prontas${atual ? `. Agora: ${esc(atual.texto)}` : ''}</p>` : ''}`, P.length ? Math.round((feitas / P.length) * 100) : 0));
+  }
+  // equipe grande: as colunas dividem os cartões e eles encolhem, para o mapa caber na tela
+  const peso = (l) => l.reduce((s, e) => s + (e._classe.includes('vivo') ? 2.2 : 1), 0);
+  for (const [a, b] of [[L.dir, L.esq], [L.esq, L.dir]]) for (let i = a.length - 1; i >= 0 && peso(a) > peso(b) + 1.5; i--) if (!a[i]._classe.includes('vivo') || !a.some((e) => !e._classe.includes('vivo'))) b.push(...a.splice(i, 1));
+  mapa.classList.toggle('cheio', T.filter(vivo).length > 3);
+  enche($('#esq'), L.esq); enche($('#meio'), [...M, ...L.centro]); enche($('#dir'), L.dir);
+  const total = equipe + (C && vivo(C) ? 1 : 0);
+  $('#resumo').textContent = `Véu Partido. ${total === 0 ? 'Ninguém trabalhando agora' : equipe === 0 ? 'O coordenador está trabalhando' : `${total} trabalhando agora`}`;
+  document.title = total ? `(${total}) Laboratório de Produção` : 'Laboratório de Produção';
+  liga(); lista(E, T);
+}
+// a lista: a tarefa enviada fica aberta até o relatório voltar
+function lista(E, T) {
+  const topo = Math.max(0, ...E.fios.map((f) => f.n));
+  if (visto > topo) visto = null; // o servidor recomeçou
+  const novos = visto === null ? [] : E.fios.filter((f) => f.n > visto && E.agora - f.t < 60e3), I = [];
+  E.fios.forEach((f, i) => {
+    const depois = (q) => E.fios.slice(i + 1).find(q);
+    if (f.tipo === 'relatório' || f.tipo === 'resposta') return;
+    const volta = f.tipo === 'tarefa' ? E.fios.findLast((q) => q.tipo === 'relatório' && q.de === f.para && q.t > f.t) : f.tipo === 'pedido' ? depois((q) => q.tipo === 'resposta') : f;
+    const parado = f.tipo === 'tarefa' && !volta && !T.some((a) => a.id === f.para && vivo(a));
+    I.push({ f, ok: !!volta, novo: novos.includes(f) || novos.includes(volta), fim: parado ? 'sem resposta' : !volta ? 'em andamento' : volta === f ? 'enviada' : f.tipo === 'pedido' ? `respondido às ${relogio(volta.t)}` : `entregue às ${relogio(volta.t)}` });
+  });
+  const V = I.slice(-30).reverse(), abertas = V.filter((q) => !q.ok).length;
+  $('#fios').innerHTML = V.map((q) => `<li class="${q.ok ? 'ok' : ''}${q.novo ? ' novo' : ''}"><span class="cx"></span><div><b>${esc(nome(q.f.de))} para ${esc(nome(q.f.para))}</b><p class="que">${esc(q.f.texto)}</p><p>${relogio(q.f.t)}, ${q.fim}</p></div></li>`).join('') || '<li><span></span><p>Nada foi enviado ainda.</p></li>';
+  $('#conta').textContent = `${V.length - abertas} concluídas, ${abertas} em andamento. A energia de cada agente é uma estimativa pelos passos dados; chega a 100% só na entrega. A do Coordenador é a parte pronta da lista dele.`;
+  visto = topo;
+  for (const f of novos) setTimeout(() => corre(f), 900 * fila++);
+  if (novos.length) setTimeout(() => { fila = 0; }, 900 * fila);
+}
+// os fios do mapa: do coordenador até cada cartão, pelo lado mais perto
+const caixa = (e) => { const r = e.getBoundingClientRect(), m = mapa.getBoundingClientRect(); return { x: r.left - m.left, y: r.top - m.top, w: r.width, h: r.height, cx: r.left - m.left + r.width / 2, cy: r.top - m.top + r.height / 2 }; };
+// O CANO sai reto da caixa, dobra num tronco no meio do vão e entra reto na outra: { d: o caminho, p: as duas bocas [x, y, deitado] }
+const dobra = 13;
+function rota(a, b) {
+  const A = caixa(a), B = caixa(b);
+  if (B.x > A.x + A.w || B.x + B.w < A.x) {
+    const s = B.cx > A.cx ? 1 : -1, x1 = s > 0 ? A.x + A.w : A.x, x2 = s > 0 ? B.x : B.x + B.w, m = (x1 + x2) / 2, v = Math.sign(B.cy - A.cy) || 1, r = Math.min(dobra, Math.abs(B.cy - A.cy) / 2, Math.abs(x2 - x1) / 2);
+    return { d: `M${x1} ${A.cy}H${m - s * r}Q${m} ${A.cy} ${m} ${A.cy + v * r}V${B.cy - v * r}Q${m} ${B.cy} ${m + s * r} ${B.cy}H${x2}`, p: [[x1 + s * 4, A.cy, 1], [x2 - s * 4, B.cy, 1]] };
+  }
+  if (Math.abs(B.cx - A.cx) > 30) { // painel estreito: um tronco entre as duas colunas
+    const s = B.cx > A.cx ? 1 : -1, x2 = s > 0 ? B.x : B.x + B.w, y1 = A.y + A.h, r = Math.min(dobra, Math.abs(x2 - A.cx) / 2);
+    return { d: `M${A.cx} ${y1}V${B.cy - r}Q${A.cx} ${B.cy} ${A.cx + s * r} ${B.cy}H${x2}`, p: [[A.cx, y1 + 4, 0], [x2 - s * 4, B.cy, 1]] };
+  }
+  const s = B.cy > A.cy ? 1 : -1, y1 = s > 0 ? A.y + A.h : A.y, y2 = s > 0 ? B.y : B.y + B.h, x = (A.cx + B.cx) / 2;
+  return { d: `M${x} ${y1}V${y2}`, p: [[x, y1 + s * 4, 0], [x, y2 - s * 4, 0]] };
+}
+let antes = '';
+function liga() {
+  const c = $('#coord'); if (!c) return;
+  const R = [...mapa.querySelectorAll('.posto')].filter((e) => e !== c).map((e) => ({ ...(e.id === 'voce' ? rota(e, c) : rota(c, e)), on: e.classList.contains('vivo') }));
+  const camada = (k, L = R) => L.map((r) => `<path class="${k}" d="${r.d}"/>`).join('');
+  const h = camada('casca') + camada('oco') + camada('pressao', R.filter((r) => r.on)) + R.flatMap((r) => r.p).map(([x, y, deitado]) => (deitado ? `<rect x="${x - 4}" y="${y - 11}" width="8" height="22" rx="2"/>` : `<rect x="${x - 11}" y="${y - 4}" width="22" height="8" rx="2"/>`)).join('');
+  if (h !== antes) { antes = h; $('#canos').innerHTML = h; }
+}
+// A ENTREGA: a caixa de quem manda completa 100%, a energia corre pelo cano esvaziando uma e enchendo a outra
+const no = (id) => (id === 'voce' ? $('#voce') : id === 'coordenador' ? $('#coord') : document.getElementById(`a-${id}`));
+const VIAGEM = 2600;
+function corre(f) {
+  const A = no(f.de), B = no(f.para), entrega = f.tipo === 'relatório';
+  if (!A || !B) return;
+  const nivel = (e, n, v, prende) => { if (!e._corpo || e.id === 'voce') return; e._alvo = n; e._v = v; e._preso = performance.now() + prende; e.classList.toggle('corre', prende > 0); };
+  const enche = entrega ? 900 : 0, base = B._alvo || 0;
+  if (entrega) { A._n = Math.max(A._n, 70); nivel(A, 100, 60, enche + VIAGEM); } // o último gole antes de entregar
+  else nivel(B, 0, 200, VIAGEM * 0.6);
+  setTimeout(() => {
+    if (!A.isConnected || !B.isConnected) return;
+    const { d } = A.id === 'coord' || A.id === 'voce' ? rota(A, B) : rota(B, A), volta = !(A.id === 'coord' || A.id === 'voce');
+    if (entrega) nivel(A, 0, 100 / (VIAGEM * 0.00062), VIAGEM);
+    const jatos = ['jato', 'jato luz'].map((k) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('class', k); p.setAttribute('d', d); $('#correnteza').append(p); return p; });
+    const L = jatos[0].getTotalLength(), G = L * 0.62;
+    for (const p of jatos) {
+      p.style.strokeDasharray = `${G} ${L * 3}`;
+      const q = [{ strokeDashoffset: G }, { strokeDashoffset: -L }]; if (volta) q.reverse();
+      p.animate(calmo.matches ? [{ opacity: 1, strokeDashoffset: 0 }, { opacity: 0, strokeDashoffset: 0 }] : q, { duration: VIAGEM, easing: 'cubic-bezier(.4,0,.45,1)' }).onfinish = () => p.remove();
+    }
+    const e = document.createElement('span'); e.className = 'pacote'; e.textContent = f.tipo; e.style.offsetPath = `path("${d}")`; mapa.append(e);
+    const v = (x) => `${volta ? 100 - x : x}%`, q = calmo.matches ? [{ offsetDistance: '50%', opacity: 1 }, { offsetDistance: '50%', opacity: 0 }] : [{ offsetDistance: v(0), opacity: 0 }, { offsetDistance: v(6), opacity: 1, offset: 0.12 }, { offsetDistance: v(94), opacity: 1, offset: 0.85 }, { offsetDistance: v(100), opacity: 0 }];
+    e.animate(q, { duration: VIAGEM, easing: 'cubic-bezier(.4,0,.45,1)' }).onfinish = () => e.remove();
+    // quem recebe enche quando o jato chega; depois volta ao próprio nível
+    setTimeout(() => { if (B.isConnected) nivel(B, Math.min(100, base + (entrega ? 22 : 12)), 26, 1500); }, VIAGEM * 0.55);
+    setTimeout(() => { for (const x of [A, B]) x.classList.remove('corre'); }, VIAGEM + 1500);
+  }, enche);
+}
+async function ciclo() {
+  try { const r = await fetch('/estado'); if (!r.ok) throw r.status; desenha(await r.json()); document.body.classList.remove('fora'); } catch (e) { document.body.classList.add('fora'); if (e instanceof Error && !/fetch/i.test(e.message)) console.error(e); }
+  setTimeout(ciclo, 1000);
+}
+const bate = () => { $('#hora').textContent = relogio(Date.now(), true); };
+new ResizeObserver(liga).observe(mapa); setInterval(bate, 1000); bate(); ciclo();
+window.__corre = corre;
+</script>
+</body>
+</html>

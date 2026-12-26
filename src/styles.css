@@ -3206,3 +3206,43 @@ body.touch-ui #tsetup .ts-hint { display: none; }
   body.touch-capable .pve-shop .ps-sign { display: none; }
   body.touch-capable .pve-shop .ps-clerk .pt-say { position: fixed; left: 68px; top: 8px; width: calc(100vw - min(560px, 100vw - var(--clerk) - var(--cx) - 40px) - 100px); padding: 6px 9px; font-size: 11.5px; line-height: 1.25; }
 }
+
+/* FLORESTA DAS ARANHAS: a que agarra o rosto cobre parte da tela (com "sem aranhas" ligado, é lodo) */
+#pvehud .pv-rosto { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; opacity: 0; transform: translateY(-34%) scale(1.25); transition: opacity .16s, transform .22s cubic-bezier(.2, .9, .3, 1.2); }
+#pvehud .pv-rosto.on { opacity: 1; transform: translateY(calc(var(--solta, 0) * -26%)) scale(calc(1 + var(--solta, 0) * .16)); }
+#pvehud .pv-rosto.split { inset: 0 auto 0 var(--at, 0%); width: 50%; }
+#pvehud .pv-rosto svg { display: block; width: 100%; height: 100%; fill: #0b0a0d; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .65)); animation: rostoTreme .3s steps(2) infinite; }
+#pvehud .pv-rosto .olhos { fill: #a83226; }
+#pvehud .pv-rosto.lodo i { position: absolute; background: #0b0a0d; border-radius: 46% 54% 60% 40% / 52% 44% 56% 48%; }
+#pvehud .pv-rosto.lodo i:nth-child(1) { left: -6%; top: -14%; width: 52%; height: 46%; }
+#pvehud .pv-rosto.lodo i:nth-child(2) { right: -8%; top: -16%; width: 58%; height: 40%; transform: rotate(14deg); }
+#pvehud .pv-rosto.lodo i:nth-child(3) { left: 36%; top: -10%; width: 26%; height: 44%; transform: rotate(-9deg); }
+#pvehud .pv-rosto.lodo i:nth-child(4) { left: -7%; bottom: -12%; width: 27%; height: 40%; }
+#pvehud .pv-rosto.lodo i:nth-child(5) { right: -7%; bottom: -14%; width: 25%; height: 42%; transform: rotate(20deg); }
+@keyframes rostoTreme { 50% { transform: translate(3px, 2px); } }
+
+/* o golpe no tempo certo (pve/ritmo.js): o anel fecha em volta do botão */
+#pvehud .pv-ritmo { position: absolute; left: var(--at, 50%); top: 46%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 46px; width: max-content; max-width: 300px; pointer-events: none; }
+#pvehud .pv-ritmo .rt-alvo { position: relative; display: grid; place-items: center; width: 92px; height: 92px; border: 4px solid #fff; border-radius: 50%; background: rgba(12, 6, 7, .72); }
+#pvehud .pv-ritmo .rt-anel { position: absolute; inset: -4px; border: 5px solid #ff9a4a; border-radius: 50%; opacity: 0; will-change: transform; }
+#pvehud .pv-ritmo b { max-width: 84px; color: #fff; font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 38px; line-height: 1; text-align: center; }
+#pvehud .pv-ritmo svg.mouse { display: block; width: 38px; height: 54px; fill: none; stroke: #fff; stroke-width: 4; }
+#pvehud .pv-ritmo svg.mouse path { fill: #ffd84a; stroke: none; }
+#pvehud .pv-ritmo p { margin: 0; padding: 7px 14px; border-radius: 6px; background: rgba(12, 6, 7, .86); color: #fff; font-size: 16px; font-weight: 600; line-height: 1.25; text-align: center; }
+#pvehud .pv-ritmo > span { display: flex; gap: 9px; margin-top: -36px; }
+#pvehud .pv-ritmo > span:empty { display: none; }
+#pvehud .pv-ritmo > span i { width: 14px; height: 14px; border: 2px solid #fff; background: rgba(12, 6, 7, .8); transform: rotate(45deg); }
+#pvehud .pv-ritmo > span i.on { background: #ffd84a; }
+#pvehud .pv-ritmo.hora .rt-alvo { border-color: #ffd84a; background: rgba(120, 66, 10, .82); }
+#pvehud .pv-ritmo.hora .rt-anel { border-color: #ffd84a; }
+#pvehud .pv-ritmo.ok .rt-alvo { animation: ritmoOk .32s; }
+#pvehud .pv-ritmo.bad .rt-alvo { animation: ritmoBad .34s; }
+@keyframes ritmoOk { 0% { border-color: #ffd84a; transform: scale(1.28); } 100% { transform: none; } }
+@keyframes ritmoBad { 0%, 50% { border-color: #ff4a3a; transform: translateX(-9px); } 25%, 75% { border-color: #ff4a3a; transform: translateX(9px); } }
+@media (max-width: 720px), (max-height: 460px) {
+  #pvehud .pv-ritmo { gap: 34px; }
+  #pvehud .pv-ritmo .rt-alvo { width: 72px; height: 72px; }
+  #pvehud .pv-ritmo b { font-size: 29px; }
+  #pvehud .pv-ritmo p { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #pvehud .pv-rosto { transition: opacity .1s; } #pvehud .pv-rosto svg, #pvehud .pv-ritmo.bad .rt-alvo, #pvehud .pv-ritmo.ok .rt-alvo { animation: none; } }

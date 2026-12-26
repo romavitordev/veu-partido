@@ -9,6 +9,7 @@ import { buildBloodZombie, buildInkZombie } from '../models/bloodZombie.js';
 import { addBloodPool } from './bloodPools.js';
 import { inkSplash, inkTrail } from '../fx/inkFx.js';
 import { resolveBody } from './positioning.js';
+import { alvoDoInvocado, invocadoDoJogador, inimigos } from './alvos.js';
 
 // NPCs: entidades que existem no campo além dos dois lutadores (clones do Trinitá, a Marionete).
 // Interface usada pelo mundo e pelos golpes:
@@ -83,7 +84,7 @@ export class DanteClone {
     if (!this.alive) return;
     this.t += dt;
     const w = this.world;
-    const target = this.owner.opponent;
+    const target = alvoDoInvocado(this, dt); // no Outro Lado os de quem joga dividem os alvos (alvos.js)
     // sobe da sombra (Máscaras)
     if (this.riseT > 0) { this.riseT = Math.max(0, this.riseT - dt); this.rig.body.position.y = -1.8 * (this.riseT / 0.45); }
     if (this.t >= this.life || this.owner.state === 'ko' || !target) { this.kill(); return; }
@@ -121,7 +122,8 @@ export class DanteClone {
         if (dTarget - target.radius <= a.range && inArc && !target.isInvulnerable() && w.time >= (target.cloneHitLock || 0)) {
           a.hit = true;
           target.cloneHitLock = w.time + CLONE.targetLock; // vários clones não acertam juntos
-          applyHit(w, this.owner, target, {
+          if (target.npc) target.hurt(Math.round(a.damage * (this.o.damageMult ?? CLONE.damageMult)), this);
+          else applyHit(w, this.owner, target, {
             damage: Math.round(a.damage * (this.o.damageMult ?? CLONE.damageMult)), kind: 'melee', element: this.o.element, knockback: 1.2, hitstun: 0.28,
             dir: forwardFromYaw(this.yaw, new THREE.Vector3()), sound: 'punch', color: 0x9a94ae, scale: 0.8, strike: { damage: a.damage, noPassive: true },
           });
@@ -136,7 +138,7 @@ export class DanteClone {
         if (this.anim.currentName !== this.anim.resolve('run') && dist > 0.6) this.anim.play('run');
       } else if (this.anim.currentName !== this.anim.resolve('idle')) this.anim.play('idle', { blend: 0.15 });
       this.cd -= dt;
-      if (S && this.cd <= 0 && dTarget < (S.range ?? 14) && target.state !== 'ko') {
+      if (S && this.cd <= 0 && dTarget < (S.range ?? 14) && target.state !== 'ko' && !target.volta) {
         this.attack = { ranged: true, t: 0, windup: S.windup ?? 0.35, dur: (S.windup ?? 0.35) + 0.35, fired: false };
         this.anim.play(S.anim || 'throw_r', { restart: true, duration: this.attack.dur }); // S.anim: quem atira com arma (Homens de Terno: 'point')
       } else if (!S && this.cd <= 0 && dTarget < 2.4 && target.state !== 'downed' && target.state !== 'ko') {
@@ -401,7 +403,7 @@ export class Marionette {
     if (d < 2.6 && c.heavy <= 0 && Math.random() < 0.35) return 'heavy';
     if (d < 2.8 && c.quick <= 0) return 'quick';
     // de longe: FIOS DO LUTO (puxa a vítima para a foice)
-    if (!(this.confusionLeft > 0) && this.ranged && this.target !== this.owner && d > 3.5 && d < this.cfg.attacks.strings.range - 1 && c.strings <= 0) return 'strings';
+    if (!(this.confusionLeft > 0) && this.ranged && this.target !== this.owner && !this.target?.isPrey && d > 3.5 && d < this.cfg.attacks.strings.range - 1 && c.strings <= 0) return 'strings';
     if (d > 4 && d < 10 && c.lunge <= 0) return 'lunge';
     return null;
   }
@@ -458,6 +460,8 @@ export class Marionette {
       this.chooseTarget();
       if (!(this.confusionLeft > 0)) this.pickPrey();
     }
+    // o invocado de quem joga escolhe o dele a cada passo (a Marionete que se voltou contra o dono continua nele)
+    if (this.state === 'chase' && this.target !== this.owner && !(this.confusionLeft > 0) && invocadoDoJogador(this)) this.target = alvoDoInvocado(this, dt);
     const tg = this.target;
     if (!tg) return;
     // o Dante abriu os olhos com ela em campo: passa a cortar à distância (avisa uma vez)
@@ -1064,7 +1068,9 @@ export class InterfloradoNest {
     for (const r of this.roots) r.rotation.y += dt * 0.6;
     if (this.flash > 0) this.flash -= dt;
     if (this.t >= a.life || this.owner.state === 'ko') { this.wither(); return; }
-    const near = this.enemies().find((e) => distXZ(e.pos, this.pos) <= a.near);
+    // no Outro Lado as criaturas também fazem brotar (o ninho de quem joga)
+    const vistos = invocadoDoJogador(this) ? inimigos(this.world) : this.enemies();
+    const near = vistos.find((e) => distXZ(e.pos, this.pos) <= a.near);
     if (near && this.cd <= 0 && this.brood.length < a.max) {
       this.cd = a.every;
       this.spawn(near);

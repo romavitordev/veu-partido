@@ -165,9 +165,10 @@ export function posePortrait(rig, bones) {
 }
 
 // Retrato de um NPC feito no Blender (um modelo fora do elenco jogável), usado no carregamento das fases de ondas.
-export async function renderNpcPortrait(id, renderer, { w = 300, h = 400, turn = 0.35 } = {}) {
+// zoom < 1: mais perto (o bicho de patas compridas); ergue: a câmera mais alta; mira: o ponto olhado, em frações do tamanho [lado, altura]; pose(rig)
+export async function renderNpcPortrait(id, renderer, { w = 300, h = 400, turn = 0.35, zoom = 1, ergue = 0.08, mira = [0, 0], noOutline = ['vein', 'fang', 'claw', 'gum', 'maw', 'spine', 'glow'], pose = null } = {}) {
   await ensureNpcModels([id]);
-  const rig = buildNpcModel(id, { outline: 0.016, noOutline: ['vein', 'fang', 'claw', 'gum', 'maw', 'spine', 'glow'] });
+  const rig = buildNpcModel(id, { outline: 0.016, noOutline });
   if (!rig) return null;
 
   const target = new THREE.WebGLRenderTarget(w, h, { samples: 4 });
@@ -181,6 +182,7 @@ export async function renderNpcPortrait(id, renderer, { w = 300, h = 400, turn =
   rim.position.set(-3, 2, -3);
   scene.add(rim);
   const root = rig.root;
+  pose?.(rig);
   root.rotation.y = turn;
   scene.add(root);
   root.updateMatrixWorld(true);
@@ -189,8 +191,9 @@ export async function renderNpcPortrait(id, renderer, { w = 300, h = 400, turn =
   const center = bounds.getCenter(new THREE.Vector3());
   const span = Math.max(size.x, size.y, size.z, 1);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, span * 8);
-  const distance = (span * 0.62) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
-  cam.position.set(center.x + distance * 0.16, center.y + size.y * 0.08, center.z + distance);
+  const distance = (span * 0.62 * zoom) / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+  center.x += mira[0] * size.x; center.y += mira[1] * size.y;
+  cam.position.set(center.x + distance * 0.16, center.y + size.y * ergue, center.z + distance);
   cam.lookAt(center.x, center.y, center.z);
 
   const canvas = document.createElement('canvas');

@@ -99,6 +99,12 @@ const POTIONS = {
     glass: [[0, 0], [0.05, 0.005], [0.14, 0.06], [0.18, 0.14], [0.15, 0.22], [0.08, 0.29], [0.04, 0.34], [0.05, 0.385], [0.05, 0.4], [0, 0.4]],
     liquid: [[0, 0.012], [0.045, 0.016], [0.125, 0.065], [0.163, 0.14], [0.14, 0.2], [0, 0.2]],
   },
+  // a Floresta das Aranhas: a garrafinha de estrada dos Abutres, enrolada em seda e deixada para depois
+  floresta: {
+    tint: 0xa8b0a0, opacity: 0.4, silk: true, cap: [0.05, 0x7a4a34],
+    glass: [[0, 0], [0.12, 0], [0.145, 0.03], [0.15, 0.16], [0.13, 0.24], [0.06, 0.29], [0.042, 0.37], [0.055, 0.385], [0.055, 0.4], [0, 0.4]],
+    liquid: [[0, 0.015], [0.11, 0.018], [0.132, 0.04], [0.136, 0.17], [0, 0.17]],
+  },
 };
 export function pickupModel(kind, skin = null) {
   const g = new THREE.Group();
@@ -134,6 +140,10 @@ export function pickupModel(kind, skin = null) {
       body.add(tag);
       for (const [w, h] of [[0.06, 0.018], [0.018, 0.06]]) { const m = sharedMesh(once(`g:cross${w}`, () => new THREE.BoxGeometry(w, h, 0.01)), toon('cross', { color: 0xc02a2a })); m.position.set(0, 0.13, 0.143); body.add(m); }
     }
+    if (P.silk) [[0.05, 0.18, 0.02, 1], [0.12, -0.25, 0.14, 1], [0.17, 0.3, -0.1, 0.97], [0.23, -0.16, 0.2, 0.88], [0.09, 0.42, 0.3, 1.02]].forEach(([y, a, b, q], i) => {
+      const f = sharedMesh(once('g:silk', () => new THREE.TorusGeometry(0.153, 0.0075, 5, 26).rotateX(Math.PI / 2)), toon('silk', { color: 0xc4c0b2 }));
+      f.position.y = y; f.rotation.set(a, i, b); f.scale.set(q, 1, q); body.add(f);
+    });
     if (P.claws) for (let i = 0; i < 4; i++) {
       const claw = sharedMesh(once('g:claw', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, -0.02, 0.05], [0, 0.03, 0.16], [0, 0.14, 0.195], [0, 0.23, 0.155], [0.02, 0.28, 0.1]].map((v) => new THREE.Vector3(...v))), 14, 0.018, 6)), toon('lodo', { color: 0x15161c }));
       const vein = sharedMesh(once('g:vein', () => new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.01, 0.03, 0.182], [0.004, 0.14, 0.216], [0.012, 0.22, 0.178]].map((v) => new THREE.Vector3(...v))), 8, 0.005, 5)), basic('vein', { color: 0xff4a2a }));
@@ -218,6 +228,8 @@ const SKINS = {
   labirinto: { body: 0xd8dade, lid: 0xe6e8ea, metal: 0xaab0b8, metalE: 0x14161a, feet: true, spiral: 0xd02a1c },
   // Caverna Central: a arca que o lodo engoliu: tentáculos abraçando a madeira preta, veias acesas e a Espiral na tampa
   caverna: { body: 0x241e22, lid: 0x1c181c, metal: 0x3a3238, metalE: 0x0c0608, lodo: true, spiral: 0xff4a2a },
+  // Floresta das Aranhas: o baú de viagem dos Abutres, enrolado em seda; quem segura a tampa são as mãozinhas das Desovadas
+  floresta: { body: 0x3a2c22, lid: 0x33261e, metal: 0x6a665c, straps: 0x241812, web: true, hands: true },
 };
 
 // o baú: devolve as peças que a animação do Chest mexe (a tampa, a luz de dentro e o brilho)
@@ -317,6 +329,14 @@ export function chestModel(skin) {
     // o lodo escorrendo da tampa
     for (const [x, h] of [[-0.36, 0.16], [-0.05, 0.1], [0.22, 0.2], [0.4, 0.12]]) { const m = add(g, new THREE.CapsuleGeometry(0.028, h, 4, 8), goo, x, 0.5 - h / 2, 0.3); m.scale.z = 0.6; }
   }
+  if (S.web) {
+    // as voltas de seda no corpo e os fios até o chão
+    const silk = T({ color: 0x9a968a }), fio = (par, list, r, n = 18) => add(par, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map((v) => new THREE.Vector3(...v))), n, r, 5), silk, 0, 0, 0);
+    for (let i = 0; i < 7; i++) { const y0 = 0.08 + i * 0.062, d = ((i * 37) % 11) / 55 - 0.1, w = 0.47, p = 0.315; fio(g, [[-w, y0, -0.1], [-w, y0 + d * 0.4, p * 0.8], [-w * 0.6, y0 + d, p + 0.01], [0, y0 - d * 0.5, p + 0.014], [w * 0.6, y0 + d * 0.7, p + 0.01], [w, y0 - d * 0.3, p * 0.8], [w, y0, -0.1]], 0.007 + (i % 3) * 0.004, 26); }
+    for (const [x, z, a] of [[-0.42, 0.3, -0.5], [0.42, 0.3, 0.45], [0.05, 0.31, 0.1], [-0.46, -0.2, -1.4], [0.46, -0.2, 1.5]]) fio(g, [[x, 0.42, z], [x + Math.sin(a) * 0.18, 0.18, z + Math.cos(a) * 0.16], [x + Math.sin(a) * 0.5, 0.005, z + Math.cos(a) * 0.42]], 0.006, 10);
+    // o retalho de seda grossa num canto
+    const pano = add(g, new THREE.SphereGeometry(0.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), silk, 0.36, 0.0, 0.26); pano.scale.set(1.15, 0.9, 0.6);
+  }
   if (S.vigilia) {
     const rope = T({ color: 0xb89a62 });
     for (const z of [-0.31, 0.31]) box(g, 0.94, 0.04, 0.04, rope, 0, 0.36, z);
@@ -349,6 +369,18 @@ export function chestModel(skin) {
   const lock = box(lid, 0.14, 0.16, 0.05, metal, 0, -0.02, 0.62);
   box(lid, 0.025, 0.05, 0.01, dark, 0, -0.04, 0.648);
   void lock;
+  if (S.hands) {
+    // mãozinhas de lodo agarradas na beirada: abrem junto com a tampa
+    const goo = new THREE.MeshStandardMaterial({ color: 0x15120f, roughness: 0.38, metalness: 0.1 }), silk = T({ color: 0x9a968a });
+    const tubo = (list, r, n = 10) => add(lid, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(list.map((v) => new THREE.Vector3(...v))), n, r, 6), goo, 0, 0, 0);
+    for (const [x, s] of [[-0.27, 1], [0.2, -1], [0.37, 1]]) {
+      tubo([[x + s * 0.05, 0.19, 0.3], [x + s * 0.02, 0.17, 0.46], [x, 0.085, 0.575]], 0.02); // o braço vem de cima
+      add(lid, new THREE.SphereGeometry(0.036, 10, 8), goo, x, 0.06, 0.598).scale.set(1.15, 0.95, 0.6);
+      for (let k = 0; k < 4; k++) { const f = (k - 1.5) * 0.021; tubo([[x + f, 0.05, 0.612], [x + f * 1.5, 0.008, 0.632], [x + f * 1.7, -0.045 - (k === 1 || k === 2 ? 0.014 : 0), 0.618]], 0.0085, 8); }
+      tubo([[x - s * 0.03, 0.06, 0.605], [x - s * 0.062, 0.035, 0.622], [x - s * 0.068, 0.0, 0.62]], 0.0095, 8);
+    }
+    for (const [a, b, c] of [[-0.4, 0.1, 0.02], [-0.1, 0.35, 0.05], [0.15, -0.2, 0.09]]) { const f = add(lid, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[a, 0.02, 0.605], [a * 0.6 + b * 0.4, 0.13 + c * 0.4, 0.5], [(a + b) / 2, 0.192, 0.3], [b, 0.12, 0.1]].map((v) => new THREE.Vector3(...v))), 16, 0.008, 5), silk, 0, 0, 0); f.position.y = 0.004; }
+  }
   if (S.ink) {
     // respingos de tinta preta na tampa e no corpo (manchas achatadas)
     const inkMat = new THREE.MeshBasicMaterial({ color: 0x0c0606 });

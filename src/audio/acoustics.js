@@ -35,6 +35,9 @@ export const ACOUSTICS = {
   acampamento: { time: 0.5, wet: 0.05, damp: 0.6 },
   passaros: { time: 0.5, wet: 0.05, damp: 0.6 },
   passaros_noite: { time: 0.5, wet: 0.05, damp: 0.6 },
+  // a mata fechada: folha e tronco seguram o agudo; o quartinho do bar é madeira e lata (pve/florestaPatio.js liga lá dentro)
+  floresta_aranhas: { time: 0.7, wet: 0.08, damp: 0.75 },
+  floresta_bar: { time: 0.45, wet: 0.24, damp: 0.5 },
   sertao: OUTDOOR,
   sertao_dia: OUTDOOR,
 };
@@ -43,17 +46,39 @@ export const acousticsFor = (arenaId) => ACOUSTICS[arenaId] || OUTDOOR;
 
 // SOM 3D: de onde o som vem em relação à câmera. Devolve { pan -1..1, gain 0..1 } — barato (StereoPanner, sem HRTF),
 // para a luta continuar clara: o lado conta, a distância só abafa quem está longe (Outro Lado, monstros fora da tela).
-export const SPATIAL = { panMax: 0.8, near: 12, minGain: 0.35 };
+// ABAFADO: `lp` é o corte do agudo em Hz. De longe o ar come o agudo e sobra o eco; atrás da câmera
+// perde um pouco; do outro lado de uma parede (audio.paredes, quem tem é o cenário) sobra só o grave.
+export const SPATIAL = { panMax: 0.8, near: 12, minGain: 0.35, claro: 18000, longe: 2400, some: 45, costas: 5200, parede: 850, atrasDaParede: 0.62 };
 
-export function spatialize(cam, pos) {
+// a linha reta de a até b cruza uma destas caixas { minX, maxX, minZ, maxZ, h }? (visto de cima; caixa baixa não abafa)
+export function parede(a, b, caixas) {
+  const dx = b.x - a.x, dz = b.z - a.z;
+  for (const c of caixas) {
+    if ((c.h ?? 9) < 2) continue;
+    let t0 = 0, t1 = 1;
+    for (const [p, d, lo, hi] of [[a.x, dx, c.minX, c.maxX], [a.z, dz, c.minZ, c.maxZ]]) {
+      if (Math.abs(d) < 1e-6) { if (p < lo || p > hi) t0 = 2; continue; }
+      const u = (lo - p) / d, v = (hi - p) / d;
+      t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v));
+    }
+    if (t0 <= t1) return true;
+  }
+  return false;
+}
+
+export function spatialize(cam, pos, muros = null) {
   if (!cam || !pos || !cam.matrixWorldInverse) return null;
-  const e = cam.matrixWorldInverse.elements;
-  const x = e[0] * pos.x + e[4] * pos.y + e[8] * pos.z + e[12];
-  const y = e[1] * pos.x + e[5] * pos.y + e[9] * pos.z + e[13];
-  const z = e[2] * pos.x + e[6] * pos.y + e[10] * pos.z + e[14];
+  const e = cam.matrixWorldInverse.elements, py = pos.y ?? 1; // um ponto do mapa sem altura também vale
+  const x = e[0] * pos.x + e[4] * py + e[8] * pos.z + e[12];
+  const y = e[1] * pos.x + e[5] * py + e[9] * pos.z + e[13];
+  const z = e[2] * pos.x + e[6] * py + e[10] * pos.z + e[14];
   const dist = Math.hypot(x, y, z);
   const ahead = Math.max(3, -z); // a câmera olha para -z; perto dela o lado vale menos
   const pan = Math.max(-SPATIAL.panMax, Math.min(SPATIAL.panMax, (x / ahead) * 0.9));
-  const gain = dist <= SPATIAL.near ? 1 : Math.max(SPATIAL.minGain, SPATIAL.near / dist);
-  return { pan, gain };
+  let gain = dist <= SPATIAL.near ? 1 : Math.max(SPATIAL.minGain, SPATIAL.near / dist);
+  const far = Math.min(1, Math.max(0, (dist - SPATIAL.near) / (SPATIAL.some - SPATIAL.near)));
+  let lp = SPATIAL.claro * (SPATIAL.longe / SPATIAL.claro) ** far; // em oitavas, como o ouvido percebe
+  if (z > 1.5) lp = Math.min(lp, SPATIAL.costas);
+  if (muros?.caixas && parede(muros.de?.() || cam.position, pos, muros.caixas)) { lp = Math.min(lp, SPATIAL.parede); gain *= SPATIAL.atrasDaParede; }
+  return { pan, gain, lp, far };
 }

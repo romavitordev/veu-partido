@@ -507,6 +507,7 @@ export class Drawer {
 }
 
 // o AVISO do botão ("E · Abrir"), flutuando em cima do que dá para usar
+const PC = new THREE.Vector3();
 export class InteractPrompt {
   constructor(world) {
     this.w = world;
@@ -525,6 +526,8 @@ export class InteractPrompt {
       this.sprite = promptSprite(btn, verb);
       this.sprite.material.depthTest = false; // o aviso aparece mesmo atrás do móvel
       this.sprite.renderOrder = 9;
+      // com a câmera em cima (sala pequena, câmera virada), o aviso não cresce além do tamanho que tem a 3 m
+      this.sprite.onBeforeRender = function (r, s, cam) { const k = Math.min(1, PC.setFromMatrixPosition(cam.matrixWorld).distanceTo(this.position) / 3); this.matrixWorld.compose(this.position, this.quaternion, PC.copy(this.scale).multiplyScalar(k)); };
       if (this.layer) this.sprite.layers.set(this.layer);
       this.w.scene.add(this.sprite);
     }

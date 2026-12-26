@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { entalha } from './entalhe.js';
 import { loadGLBRetry } from './glbRig.js';
 import { toon } from './rig.js';
 
@@ -48,10 +49,15 @@ export const NPC_MODELS = {
   coracao_santo: 'npcs/coracao_santo.glb', // o coração suspenso: J_heart bate; J_tent0…3 recebem as cargas
   armadura_ferreiro: 'npcs/armadura_ferreiro.glb', // a armadura do Ferreiro chefe (tools/blender/npc_armadura_ferreiro.py): J_* em cada osso, sai voando ao quebrar
   arvore_oca: 'npcs/arvore_oca.glb', // o esconderijo do Manancial no Ato 1 (tools/blender/npc_arvore_oca.py; pve/manancial.js)
-  // A FLORESTA DAS ARANHAS (O Segredo na Floresta, parte 1): as três aranhas (npc_aranha_lib.py) e as peças da mata (npc_mata.py)
+  // A FLORESTA DAS ARANHAS (O Segredo na Floresta, parte 1): as aranhas (aranhas_kit.py) e as peças da mata (npc_mata.py)
   aracnasita: 'npcs/aracnasita.glb',
   aranha_adulta: 'npcs/aranha_adulta.glb',
   desovada: 'npcs/desovada.glb',
+  aranha_rosto: 'npcs/aranha_rosto.glb', // as cinco com um jeito próprio (tools/blender/npc_aranha_<jeito>.py; combat/aranhasMata.js)
+  aranha_tecela: 'npcs/aranha_tecela.glb',
+  aranha_cuspideira: 'npcs/aranha_cuspideira.glb',
+  aranha_prenhe: 'npcs/aranha_prenhe.glb',
+  aranha_cega: 'npcs/aranha_cega.glb',
   mata: 'npcs/mata.glb',
   kerberos: 'npcs/kerberos.glb', // a 2ª forma do Quibungo no Aniquilação: 6 patas e 3 cabeças (tools/blender/npc_kerberos.py)
   // ARMAS feitas no Blender (peças rígidas, mesmo carregador): models/weapons.js usa o .glb e, sem ele, a versão em código
@@ -97,12 +103,13 @@ function outlineMat(thickness) {
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n  transformed += normal * ${thickness.toFixed(4)};`);
   };
+  m.customProgramCacheKey = () => `contorno${thickness.toFixed(4)}`; // sem isto, a primeira espessura compilada valia para todos (o texto da função é igual)
   return m;
 }
 
 // instância nova do modelo `id` (ou null): { root, joint(name), meshes }
 // noOutline: trechos do nome do material sem contorno (fitas finas: cabelo, pano, cordas, brilho)
-export function buildNpcModel(id, { outline = 0.012, noOutline = ['hair', 'cloth', 'rope', 'glow'] } = {}) {
+export function buildNpcModel(id, { outline = 0.012, noOutline = ['hair', 'cloth', 'rope', 'glow', 'bolsa'] } = {}) {
   const gltf = loaded[id];
   if (!gltf) return null;
   const scene = gltf.scene.clone(true);
@@ -128,6 +135,7 @@ export function buildNpcModel(id, { outline = 0.012, noOutline = ['hair', 'cloth
       map: src.map || null, // textura do .glb (o Existido de Morte: a pele toda coberta de escrita)
     });
     o.material.name = name;
+    if (name.includes('entalhe')) entalha(o.material);
     o.material.userData.glow = glow;
     o.castShadow = true;
     meshes.push(o);

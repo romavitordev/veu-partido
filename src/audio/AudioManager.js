@@ -32,6 +32,7 @@ export class AudioManager {
     // não precisam passar a posição; quem quiser, passa opts.pos
     this.listener = null;
     this.emitter = null;
+    this.paredes = null; // { caixas, de() } do cenário que abafa através da parede; de: quem ouve (acoustics.js)
     this.acoustics = null;
   }
 
@@ -46,15 +47,22 @@ export class AudioManager {
   _route(bus, ch, opts) {
     const pos = opts.pos || this.emitter;
     if (ch !== 'sfx' || !pos || !this.listener) return bus;
-    const s = spatialize(this.listener, pos);
+    const s = spatialize(this.listener, pos, this.paredes);
     if (!s) return bus;
     const g = this.ctx.createGain();
     g.gain.value = s.gain;
+    let sai = g;
+    if (s.lp < 9000) {
+      sai = this.ctx.createBiquadFilter();
+      sai.type = 'lowpass'; sai.frequency.value = s.lp; sai.Q.value = 0.5;
+      g.connect(sai);
+      if (s.far > 0.3 && this.reverbSend) sai.connect(this.reverbSend); // de longe chega mais eco do que som direto
+    }
     if (this.ctx.createStereoPanner && Math.abs(s.pan) > 0.02) {
       const p = this.ctx.createStereoPanner();
       p.pan.value = s.pan;
-      g.connect(p).connect(bus);
-    } else g.connect(bus);
+      sai.connect(p).connect(bus);
+    } else sai.connect(bus);
     return g;
   }
 

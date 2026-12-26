@@ -37,10 +37,21 @@ export const CAST = {
   // QUEM JOGA: uma voz feminina e uma masculina; o tom de cada personagem vem do jogo (audio/voices.js playerVoice)
   voz_f: { voice: 'en-US-AvaMultilingualNeural', rate: '+4%', size: 1 },
   voz_m: { voice: 'en-US-AndrewMultilingualNeural', rate: '+6%', size: 0.97 },
-  aghata: { voice: 'en-US-EmmaMultilingualNeural', rate: '+0%', size: 0.95 }, // a loja
+  // a loja. Voz SÓ de português (dono, 2026-12-26: a multilíngue lia metade da frase em inglês); adulta, calma e irônica
+  aghata: { voice: FRANCISCA, rate: '-6%', size: 0.97 },
+  // o Carente no "MAMÃE." do chão que cede (cânone: é a única coisa que ele fala)
+  carente: { voice: ANTONIO, rate: '-20%', size: 0.76, fx: 'aecho=0.8:0.7:70:0.3' },
   // o painel da Porta: máquina
   porta: { voice: ANTONIO, rate: '-10%', size: 0.94, fx: 'highpass=f=260,lowpass=f=3400,aecho=0.8:0.8:11|19:0.7|0.5,tremolo=f=44:d=0.55' },
 };
+
+// falas que o detector de idioma (tools/ouvir_idioma.py) estranhou na voz multilíngue: saem na voz só de português do
+// mesmo gênero, com o tom de sempre (o arquivo é o mesmo; para refazer uma: --who <hash>)
+const SO_PTBR = new Set([
+  'c34cs7', '7e1yfb', 'r7ao4k', '1h7xy5l', 'sbw8ph', // voz_f: "CORRE!", "Thiago...", "Bichos que te conhecem…", "Para a Ferraria, então.", "Perto da luz. Entendido."
+  'wzf6v', '1j28u4r', // voz_m: "Equipe E. Basta.", "Bichos que te conhecem…"
+  '4z80j2', // kenan: "Que ano é?…"
+]);
 
 // [arquivo de tools/fitas, início, fim]: cortado no meio das pausas (silencedetect), no trecho que a legenda resume
 const TAPES = {
@@ -50,13 +61,31 @@ const TAPES = {
 };
 
 // ---------------------------------------------------------------- quem fala o quê
-export async function collect() {
+// as variáveis que aparecem em `who:` nas cenas de src/pve e quem elas podem ser
+const VARS = { who: ['thiago', 'bearer'], left: ['player', 'team2', 'thiago'], ally: ['thiago', 'player'], id: ['liz', 'thiago'], 'vitima.id': ['liz', 'thiago'] };
+
+// a expressão que começa em `i`, até a vírgula ou o fecho que não é dela
+function expr(src, i) {
+  let j = i, depth = 0;
+  for (let q = ''; j < src.length; j++) {
+    const c = src[j];
+    if (q) { if (c === '\\') j++; else if (c === q) q = ''; } else if (c === "'" || c === '`' || c === '"') q = c;
+    else if ('([{'.includes(c)) depth++;
+    else if (')]}'.includes(c)) { if (!depth--) break; } else if (c === ',' && !depth) break;
+  }
+  return src.slice(i, j).trim();
+}
+
+// quem não se entendeu fica em `lost` (tests/voices.test.js acusa: fala nova num formato que o coletor não lê ficaria muda)
+export async function collect(lost = []) {
   const { SCENES } = await imp('src/pve/scenes.js');
   const pt = (await imp('src/i18n/locales/pt-BR.js')).default;
   const out = new Map();
   const add = (who, text, key) => {
     if (/^(player|team|bearer)2?$/.test(who)) { add('voz_f', text, key); add('voz_m', text, key); return; }
-    if (CAST[who] && text && !text.includes('${') && !/\{\w+\}/.test(text)) out.set(voiceKey(who, text), { who, text, key });
+    if (who === 'liz') who = 'voz_f'; // no jogo ela fala com a voz de quem joga (Dungeon.speakerOf: é do elenco)
+    if (!CAST[who]) { if (who !== 'aaron') lost.push(`sem voz no CAST: ${who}: ${text}`); return; }
+    if (text && !text.includes('${') && !/\{\w+\}/.test(text)) out.set(voiceKey(who, text), { who, text, key });
   };
   for (const s of SCENES) for (const l of s.lines) add(l.who.split('|').pop(), pt[l.key], l.key); // 'liz|player': a Liz do grupo ou quem joga, com a voz de quem joga
   const str = /'((?:[^'\\]|\\.)*)'/g;
@@ -64,15 +93,36 @@ export async function collect() {
   const dir = join(root, 'src/pve');
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'scenes.js')) {
     const src = readFileSync(join(dir, f), 'utf8').replace(/(^|[\s;,{])\/\/ .*$/gm, '$1'); // sem os comentários
-    for (const m of src.matchAll(/who: '(\w+)', text: '((?:[^'\\]|\\.)*)'/g)) add(m[1], un(m[2])); // as cenas filmadas
-    for (const m of src.matchAll(/(?:bark|say)\('(\w+)', (.+)/g)) for (const s of m[2].matchAll(/t[bm]\('((?:[^'\\]|\\.)*)'\)/g)) add(m[1], un(s[1]));
+    const strs = (e) => [...e.replace(/[!=]==? *'\w+'/g, '').matchAll(str)].map((x) => un(x[1]));
+    // as cenas filmadas: `{ who: …, text: … }`, com ternário, `this.dele(o, a)`, `who` abreviado ou uma variável
+    for (const m of src.matchAll(/\{ *who(?=[:,])(: *)?/g)) {
+      const w = m[1] ? expr(src, m.index + m[0].length) : 'who';
+      let i = m.index + m[0].length + (m[1] ? w.length : 0);
+      const t = /^\s*,\s*text: */.exec(src.slice(i));
+      if (!t) continue;
+      const text = expr(src, i + t[0].length), texts = strs(text);
+      let whos = strs(w);
+      if (/\bvitima\.id\b/.test(w)) whos.push(...VARS['vitima.id']);
+      else if (!whos.length) whos = VARS[w] || [];
+      if (!whos.length || !texts.length) { lost.push(`${f}: { who: ${w}, text: ${text}`); continue; }
+      const cond = (e) => /^([\w.]+) \?/.exec(e)?.[1];
+      const par = cond(w) && cond(w) === cond(text) && whos.length === texts.length; // o mesmo ternário nos dois
+      if (par) texts.forEach((x, k) => add(whos[k], x)); else for (const q of whos) for (const x of texts) add(q, x);
+    }
+    // as falas soltas do caminho da Floresta: [metros, 'vitima' | 'player', fala ou this.dele(do Thiago, da Liz)]
+    for (const m of src.matchAll(/\[\d+, '(vitima|player)', /g)) {
+      const texts = strs(expr(src, m.index + m[0].length));
+      if (m[1] === 'player') texts.forEach((x) => add('player', x));
+      else VARS['vitima.id'].forEach((q) => add(q, texts.length > 1 ? texts[q === 'thiago' ? 0 : 1] : texts[0]));
+    }
+    for (const m of src.matchAll(/(?:bark|say)\('(\w+)', (.+)/g)) for (const s of m[2].matchAll(/\b(?:t[bmv]|dizer|fala)\('((?:[^'\\]|\\.)*)'\)/g)) add(m[1], un(s[1]));
+    // as listas que se sorteiam: o Minerador na luta e a criança que bate na porta do Hotel
+    for (const m of src.matchAll(/const (?:CALM|FURY)_BARKS = \[(.*)\];/g)) strs(m[1]).forEach((x) => add('minerador', x));
+    for (const m of src.matchAll(/const CHAMADOS = \[(.*)\];/g)) strs(m[1]).forEach((x) => add('crianca', x));
     for (const m of src.matchAll(/['`][^'`]*?Minerador: ((?:[^'`\\$]|\\.)+)['`]/g)) add('minerador', un(m[1])); // minas.js say()
     // as listas que o Minerador sorteia: `Minerador: ${[...]…}` e o L[…] da luta dele
     for (const m of src.matchAll(/Minerador: (?:\$\{|' \+ )(\[[^\]]+\])/g)) for (const s of m[1].matchAll(str)) add('minerador', un(s[1]));
   }
-  const fights = readFileSync(join(dir, 'minasFights.js'), 'utf8');
-  const L = /const L = \[([\s\S]*?)\];[\s\S]{0,300}?'Minerador: ' \+ L\[/.exec(fights);
-  if (L) for (const s of L[1].matchAll(str)) add('minerador', un(s[1]));
   const lab = /export const LAB_WHISPER = \{([\s\S]*?)\n\};/.exec(readFileSync(join(dir, 'labirinto.js'), 'utf8'));
   if (lab) for (const s of lab[1].matchAll(str)) { add('thiago', un(s[1])); add('bearer', un(s[1])); } // quem leva o Símbolo
   const { AGHATA_LINES } = await imp('src/pve/aghataShop.js');
@@ -99,7 +149,7 @@ const run = (cmd, args) => new Promise((ok, no) => {
 const SAY = [[/\bH+m+\b/gi, 'Hum'], [/\bSh+\b/gi, 'Xiiu'], [/\bHa\b/g, 'Rá'], [/\bDr\./g, 'Doutor'], [/\b01\b/g, 'zero um']];
 export const spoken = (t) => SAY.reduce((s, [re, to]) => s.replace(re, to), t.replace(/["“”()]/g, '').replace(/…/g, '...')).trim();
 // tools/falar_ptbr.py: o edge-tts pedindo pt-BR (a linha de comando dele pede inglês e as vozes multilíngues erravam frases curtas)
-const speak = (C, text, file) => run('python', [join(root, 'tools/falar_ptbr.py'), C.voice, C.rate, file, text]);
+const speak = (voice, rate, text, file) => run('python', [join(root, 'tools/falar_ptbr.py'), voice, rate, file, text]);
 
 async function make(key, { who, text, key: line }, dir) {
   const C = CAST[who];
@@ -110,7 +160,8 @@ async function make(key, { who, text, key: line }, dir) {
     return;
   }
   const raw = join(tmpdir(), `voz_${key}.mp3`);
-  for (let i = 0; ; i++) { try { await speak(C, spoken(text), raw); break; } catch (e) { if (i >= 3) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } }
+  const voice = SO_PTBR.has(key) ? (/Ava|Emma/.test(C.voice) ? FRANCISCA : ANTONIO) : C.voice;
+  for (let i = 0; ; i++) { try { await speak(voice, C.rate, spoken(text), raw); break; } catch (e) { if (i >= 3) throw e; await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } }
   const chain = ['silenceremove=start_periods=1:start_threshold=-45dB'];
   if (C.size !== 1) chain.push(`asetrate=${Math.round(24000 * C.size)}`, 'aresample=24000', `atempo=${(1 / C.size).toFixed(4)}`);
   if (C.fx) chain.push(C.fx);
@@ -129,8 +180,8 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     const dir = join(root, 'public/voices/pt-BR');
     mkdirSync(dir, { recursive: true });
     const w = process.argv.indexOf('--who');
-    const redo = w > 0 ? process.argv[w + 1].split(',') : []; // --who aghata,kenan: refaz as falas deles
-    const todo = [...lines].filter(([k, l]) => redo.includes(l.who) || !existsSync(join(dir, `${k}.mp3`)));
+    const redo = w > 0 ? process.argv[w + 1].split(',') : []; // --who aghata,kenan (ou hashes): refaz essas falas
+    const todo = [...lines].filter(([k, l]) => redo.includes(l.who) || redo.includes(k) || !existsSync(join(dir, `${k}.mp3`)));
     for (const f of readdirSync(dir)) if (!lines.has(f.replace('.mp3', ''))) rmSync(join(dir, f));
     let n = 0, bad = 0;
     const work = async () => { for (let j; (j = todo.pop());) { try { await make(...j, dir); n++; } catch (e) { bad++; console.warn(j[1].text, e.message); } } };

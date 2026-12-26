@@ -28,6 +28,7 @@
 // PROPOSTA: todos os números e as falas (paráfrases do ep. 13, não citações).
 import { warnK } from './bossBase.js';
 import { deviceOf } from '../ui/labels.js';
+import { vestir } from './golpesVisiveis.js';
 import * as THREE from 'three';
 import { DialogueBox } from '../ui/DialogueBox.js';
 import { tPhrase } from '../i18n/index.js';
@@ -281,6 +282,8 @@ export class SuccFight {
     this.modeT = X.windup * this.k + X.time;
     this.hold(true);
     this.ringMark = ring(this.m.group, 0x9fd7ff, 0.9);
+    this.ar = { ver: 'redemoinho', vento: true, x: this.z.pos.x, z: this.z.pos.z, r: X.radius / 1.5, wind: this.modeT }; // o ar da sala correndo para a boca
+    this.arCorpo = vestir(this.ar, this.m.group);
     this.w.audio?.play?.('wind', { volume: 0.8, pitch: 0.7 });
     this.m.callout('O SUCC PUXA O AR DA SALA', '#9fd7ff');
     this.m.warn('succVacuum', 'Minerador: ele vai puxar o ar! Corram para longe dele, contra o vento!');
@@ -293,6 +296,8 @@ export class SuccFight {
     const R = this.ringMark;
     const pulling = this.modeT <= X.time;
     R.position.set(z.pos.x, (z.pos.y || 0) + 0.05, z.pos.z);
+    this.ar.x = z.pos.x; this.ar.z = z.pos.z;
+    if (this.arCorpo && !this.arCorpo.passo(dt)) { this.arCorpo.tira(); this.arCorpo = null; }
     // o anel encolhe até a boca enquanto puxa; antes, pulsa no tamanho do alcance
     const s = pulling ? X.radius * (0.35 + 0.65 * (this.modeT / X.time)) : X.radius;
     R.scale.set(s, 1, s);
@@ -401,6 +406,8 @@ export class SuccFight {
     freeMesh(this.m.group, this.ringMark);
     this.mark = null;
     this.ringMark = null;
+    this.arCorpo?.tira();
+    this.arCorpo = null;
   }
 
   dispose() {

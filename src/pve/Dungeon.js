@@ -34,6 +34,7 @@ import { dishMods, storyBuffs } from './bonuses.js';
 import { Luzidio } from '../combat/luzidioFoe.js';
 import { Desovada, DESOVADA } from '../combat/desovada.js';
 import { AranhaAdulta, ADULTA, AracnasitaFoe } from '../combat/aranhaAdulta.js';
+import { DA_MATA, MATA } from '../combat/aranhasMata.js';
 import { createFloresta, FlorestaAct } from './floresta.js';
 import { CarrierSight } from './carrierSight.js';
 import { createCaverna, preloadCaverna, CavernaAct, CAVERNA } from './caverna.js';
@@ -47,7 +48,7 @@ import { TreeDefense, TREE } from './arvore.js';
 import { SamhainItems } from './itensSamhain.js';
 import { SertaoLanterns } from './lamparinas.js';
 import { Assist } from '../combat/assists.js';
-import { resolveBody } from '../combat/positioning.js';
+import { resolveBody, topoObb } from '../combat/positioning.js';
 // a marcação das conversas (stageTalk): distância mínima e máxima de quem fala até o NPC, e o espaço entre os do grupo
 const TALK_STAGE = { near: 1.7, far: 3.2, gap: 1.1 };
 import { distXZ } from '../core/util.js';
@@ -154,13 +155,13 @@ const DOPPEL_GUN = estrangeiroDef.abilities.find((a) => a.id === 'homensDeTerno'
 const NEST = estrangeiroDef.abilities.find((a) => a.id === 'ninhoInterflorados');
 const ZOMBIE_HP = { weak: 150, strong: 380 }; // os Zumbis de Sangue da escola (o bombeiro Jorge e os outros)
 // os INFECTADOS DA ILHA (Tipora): a vida-base de cada tipo nas ondas e nas invocações do Amigo (PROPOSTA)
-const FOE_HP = { desovada: DESOVADA.hp, aranhaAdulta: ADULTA.hp, aracnasita: 2900, luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
+const FOE_HP = { desovada: DESOVADA.hp, aranhaAdulta: ADULTA.hp, ...Object.fromEntries(Object.entries(MATA).map(([k, C]) => [k, C.hp])), aracnasita: 2900, luzidio: 130, carenteChefe: 2500, manancial: 520, zumbiLodo: 200, ferreiroChefe: 2300, deusMorteChefe: 3600, mineradorChefe: 2600, labra: 900, succ: 1700, vulto: 110, cobraLodo: 170, toupeiraLodo: 125, nidere: 150, cavaloLodo: 420, // Santo Berço, Ato 1 (combat/lodoBeasts.js; PROPOSTA)
   zumbi: 150, forte: 380, tinta: 170, javali: 260, cao: 110, cobra: 150, assombracao: 140, assombracaoForte: 300,
   // o Sertão do Quibungo (PROPOSTA): as araras têm pouca vida (voam e somem do alcance), os felinos andam em bando
   araraDevorada: 90, araraInfernal: 200, felinoDevorado: 140, felinoInfernal: 320, quibungo: 2600,
   // dono, 2026-11-28: "deixe ele mais forte … ainda deve ser possivel derrota-lo mas só talvez depois de upar tudo do
   // jogo e pegar os personagens mais fortes" (antes 3400; ×1,4 do QUIB_HARD no Aniquilação)
-  kerberos: 11000 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
+  kerberos: 12000 }; // a 2ª forma do Quibungo no Aniquilação (pve/kerberosInferno.js)
 // feedback do dono (2026-11-05): as salas acabavam rápido demais; os Devorados ficaram mais fortes para durar mais
 // (2026-12-23, dono: "eles estão com muito mais vida que os outros mobs") o Devorado que luta inteiro tinha 820; agora é a
 // vida do Zumbi FORTE da Escola. E sem barra no alto: só chefe tem barra ali
@@ -284,7 +285,8 @@ export class Dungeon {
       if (f.onStairs) return this.stairHeight(f);
       if (this.pillars && this.players.includes(f)) return this.pillars.ground(f);
       const T = w.arena && w.arena.terrain;
-      return T ? T.groundAt(f.pos.x, f.pos.z, f.pos.y) : 0;
+      if (T) return T.groundAt(f.pos.x, f.pos.z, f.pos.y);
+      return w.arena?.obbs ? topoObb(w.arena, f.pos.x, f.pos.z, f.pos.y) : 0; // em cima de um tronco caído
     };
     // pontos que a câmera enquadra além do jogador; visible + chestPos: as paredes na frente deles também ficam transparentes
     const camPt = () => { const o = { pos: new THREE.Vector3(), size: 1, visible: true, chestPos: (v = new THREE.Vector3()) => v.set(o.pos.x, 1.2, o.pos.z) }; return o; };
@@ -2144,6 +2146,7 @@ export class Dungeon {
     else if (type === 'zumbiLodo') z = new ZumbiLodo(e, this.world, pos, opts);
     else if (type === 'luzidio') z = new Luzidio(e, this.world, pos, opts);
     else if (type === 'desovada') { z = new Desovada(e, this.world, pos, opts); z.act = this.floresta; }
+    else if (DA_MATA[type]) { z = new DA_MATA[type](e, this.world, pos, opts); z.act = this.floresta; }
     else if (type === 'aranhaAdulta') { z = new AranhaAdulta(e, this.world, pos, opts); z.act = this.floresta; }
     else if (type === 'aracnasita') z = new AracnasitaFoe(e, this.world, pos, opts);
     else if (type === 'ferreiroChefe' || type === 'deusMorteChefe' || type === 'manancial' || type === 'carenteChefe') z = new LodoBeast(e, this.world, pos, { ...opts, kind: type === 'manancial' ? type : type === 'carenteChefe' ? 'carente' : type === 'ferreiroChefe' ? 'ferreiro' : 'deusMorte' });
@@ -2968,7 +2971,7 @@ export class Dungeon {
     const out = [];
     if (e.visible && !e.lurking && !e.standIn && e.state !== 'intro' && e.state !== 'ko' && distXZ(p.pos, e.pos) < LOCK_RANGE && this.sees(p.pos, e.pos)) out.push(e);
     for (const n of this.world.npcs) {
-      if (!n.alive || n.isCloset || this.players.includes(n.owner) || !n.pos) continue;
+      if (!n.alive || n.isCloset || n.semFoco || this.players.includes(n.owner) || !n.pos) continue; // semFoco: pequena demais para puxar a câmera (as aranhas da Floresta)
       if (distXZ(n.pos, p.pos) < LOCK_RANGE && this.sees(p.pos, n.pos)) out.push(n);
     }
     return out;
@@ -3003,7 +3006,7 @@ export class Dungeon {
   validLock(t, p) {
     if (!t) return false;
     if (t === this.enemy) return t.visible && !t.lurking && !t.standIn && t.state !== 'ko' && t.state !== 'intro' && distXZ(t.pos, p.pos) < LOCK_RANGE + 3 && this.sees(p.pos, t.pos);
-    return t.alive && distXZ(t.pos, p.pos) < LOCK_RANGE + 3 && this.sees(p.pos, t.pos);
+    return t.alive && !t.semFoco && distXZ(t.pos, p.pos) < LOCK_RANGE + 3 && this.sees(p.pos, t.pos);
   }
 
   // o alvo na direção `side` (−1 esquerda, +1 direita) a partir do atual; sem side: o mais perto do centro da tela
@@ -3081,7 +3084,7 @@ export class Dungeon {
     const e = this.enemy;
     // CÂMERA LIVRE: o jogador gira a câmera (mouse / analógico direito) e o personagem mira para onde ela aponta
     const out = { player: p, focus: null, free: !this.bossIntro && this.phase !== 'exit', look: V.inp.look };
-    if (this.floresta?.stage === 'duelo') { out.dist = 7.2; out.height = 3.5; } // a Aracnasita é enorme: mais longe, para as patas caberem na tela
+    if (this.floresta) this.floresta.camera(out); // a distância é uma só no trecho inteiro: nenhuma aranha puxa a câmera
     // o LABIRINTO DOS BECOS: vista de cima (CameraRig TOPDOWN_CFG)
     if (this.maze && !this.bossIntro && this.phase !== 'exit') { out.topDown = true; out.free = false; return out; }
     // o corredor: a câmera atrás, olhando o caminho (o jogador não gira a câmera)
@@ -3094,6 +3097,7 @@ export class Dungeon {
       if (distXZ(p.pos, t) > 0.8) { out.yaw = Math.atan2(p.pos.x - t.x, p.pos.z - t.z); out.lockRate = 7; }
       return out;
     }
+    if (this.floresta) return out;
     if (e.visible && !e.lurking && !e.standIn && e.state !== 'intro' && distXZ(p.pos, e.pos) < 16) { out.focus = e.pos; return out; }
     let near = null; let nd = 9;
     for (const n of this.world.npcs) {

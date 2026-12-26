@@ -25,7 +25,7 @@ export const BALANCE = {
   kemi: { dealt: 0.97 }, // 56 → 54 → 63 → 43%
   juan: { dealt: 1.0, taken: 0.98 }, // v6.8 com o Estigma: 66% com 1.06/0.95 → 52% com 1.0/0.98 (189 lutas) | 62 → 65 → 46 → 57% | v4.13: 36 → 18% (o Henri; o Portador selecionável é a linha juan_odio) → 42% → 57%
   ferreiro: { dealt: 0.97 }, // 63 → 65 → 49 → 59%
-  dante: { dealt: 0.94, taken: 1.02 }, // 86 → 59 → 56 → 57% | v4.13: 34% → 39% → 41% → 36%
+  dante: { dealt: 1.02, taken: 0.98 }, // 86 → 59 → 56 → 57% | v4.13: 34% → 39% → 41% → 36% | v7.25 (kit novo): 39% com 0.94/1.02
   joui: { dealt: 1, taken: 0.97 }, // 73 → 59 → 48 → 48% | v4.13: 29% → 38% → 42% → 45%
   gal_sal: { dealt: 0.97 }, // 66 → 46 → 59 → 52%
   erin: { dealt: 1.04, taken: 0.97 }, // 26 → 59 → 57 → 52%

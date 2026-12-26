@@ -223,8 +223,8 @@ export function applyHit(world, attacker, victim, o) {
   if (weak > 1 && !o.noWeakFx) victim.notify('FRAQUEZA!', true);
   mult *= weak;
   // vantagem do nível Super Difícil (CpuController.attach): a CPU bate mais e aguenta mais, como um chefe
-  if (attacker.cpuEdge) mult *= attacker.cpuEdge.dealt;
-  if (victim.cpuEdge) mult *= victim.cpuEdge.taken;
+  if (attacker.cpuEdge) mult *= attacker.cpuEdge.dealt ?? 1;
+  if (victim.cpuEdge) mult *= victim.cpuEdge.taken ?? 1;
   // OUTRO LADO (PvE): as melhorias da tentativa e da árvore permanente (pve/upgrades.js → computeMods)
   if (attacker.pveMods) {
     mult *= attacker.pveMods.dealt[o.kind] ?? 1;

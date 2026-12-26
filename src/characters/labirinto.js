@@ -3,6 +3,8 @@
 // de ferro, usada como lança e para disparar rituais). Rituais (cânone): Rajada Caótica, Labirinto Mental, Mapa
 // Sanguíneo e Capturar Momento. O CAPACETE DO ??? só aparece na Transformação (forms/labirinto_elmo.js) e troca tudo:
 // Tempestade Caótica, Labirinto Abissal, Consumir Momento e Revelação Sanguínea.
+// Os golpes da Antena (2026-12-26, combat/labirintoAbilities.js): o Ritual Guardado, o arame do Mapa e a espiral do Momento são do
+// cânone; Aparar com a Parabólica, Fincada do Cabo e todos os números são PROPOSTA.
 export default {
   id: 'labirinto',
   name: 'LABIRINTO',
@@ -39,9 +41,12 @@ export default {
     air: { name: 'Antena do alto', anim: 'air_slash', dur: 0.42, active: [0.14, 0.3], damage: 36, range: 2.4, arc: 110, knockback: 3, slam: 15, vertical: 2.3, sound: 'swing', hitSound: 'heavyPunch', trail: { color: 0x9a6aff, roll: 1.3 } },
   },
 
-  // □: Rajada Caótica — a Antena guarda o ritual e dispara um raio de Energia
+  // □: Rajada Caótica — a Antena guarda o ritual e dispara um raio de Energia. SEGURADO é o RITUAL GUARDADO (cânone: a Antena
+  // guarda o ritual e solta sem conjurar): a parabólica enche e sai um raio em zigue-zague de até 100 de dano, com coice
   ranged: {
     name: 'Rajada Caótica',
+    description: 'Toque: a rajada comum. SEGURE: a parabólica acende em três camadas e, ao soltar, sai o Ritual Guardado, um raio em zigue-zague mais forte quanto mais tempo segurou.',
+    hold: { name: 'Ritual Guardado', max: 0.95, anim: 'lab_carrega', release: 'lab_dispara', releaseWindup: 0.1, damage: 1.786, speed: 1, knockback: 1.7, radius: 1.1, guardCrushAtMax: 16, auto: 1, color: 0xff4fc4, label: 'RITUAL GUARDADO!', antena: true },
     type: 'projectile',
     anim: 'point',
     origin: 'chest',
@@ -87,9 +92,12 @@ export default {
       name: 'Mapa Sanguíneo',
       input: 'carga+physical', // △ + ○ / Y + B
       type: 'predatorScent',
-      description: 'Desenha um mapa com gotas de sangue que mostra onde a vítima está: por alguns segundos ele a rastreia, anda mais rápido e os ataques contra ela ficam mais fortes. Com o capacete vira Revelação Sanguínea.',
+      description: 'Puxa o arame farpado da Antena como a corda de um arco e laça a vítima: corta, arrasta até ele e deixa sangrando. Laçada, ela entra no mapa: por alguns segundos ele a rastreia, anda mais rápido e bate mais forte nela. Com o capacete vira Revelação Sanguínea.',
       energyCost: 20,
-      cooldown: 20,
+      cooldown: 16,
+      range: 6,
+      element: 'sangue',
+      arame: { damage: 40, cast: 0.34, fly: 0.14, drag: 0.24, bleed: { dps: 5, duration: 3 } },
       duration: 7,
       damageMult: 1.12,
       speedMult: 1.06,
@@ -100,12 +108,57 @@ export default {
       name: 'Capturar Momento',
       input: 'carga+dodge', // △ + L2 / Y + LT
       type: 'blessing',
-      description: 'Marca o lugar com um símbolo que capta imagens e sons: ele vê o que vem — recupera 2 esquivas e fica mais atento por alguns segundos.',
+      description: 'Risca no chão um símbolo em espiral de lodo que capta imagens e sons: ele vê o que vem, recupera 2 esquivas e fica mais atento. Quem pisar na espiral abre um olho debaixo dos pés, e ele estoura. Uma por vez.',
       energyCost: 25,
-      cooldown: 22,
+      cooldown: 16,
       duration: 6,
       damageMult: 1.05,
       dodges: 2,
+      damage: 55,
+      radius: 1.5,
+      element: 'morte',
+      ai: { max: 5 },
+      momento: { time: 0.7, distance: 1.9, arm: 0.5, open: 0.34, life: 14 },
+      color: 0x9a6aff,
+    },
+    {
+      id: 'apararParabolica',
+      name: 'Aparar com a Parabólica',
+      input: 'block+jump', // R2 + × / RT + A
+      type: 'arenaCounterStance', // a postura do "Pode Vir!"; a resposta é a haste (labirintoAbilities.js hasteDevolve)
+      contra: 'hasteDevolve',
+      ritual: false,
+      description: 'A parabólica gira na frente dele. Se um golpe de perto bater nela, ele devolve com a ponta de ferro da haste, de baixo para cima. Se ninguém bater, fica aberto.',
+      energyCost: 10,
+      cooldown: 9,
+      window: [0.08, 0.62],
+      recovery: 0.34,
+      reach: 3.3,
+      stanceAnim: 'lab_prato',
+      prato: true,
+      label: 'APARAR COM A PARABÓLICA',
+      devolve: { damage: 50, hit: 0.2, time: 0.55 },
+      color: 0x9a6aff,
+    },
+    {
+      id: 'fincadaCabo',
+      name: 'Fincada do Cabo',
+      input: 'ranged+back', // trás + □ (no ar, ou no chão com o adversário a menos de `near` m)
+      type: 'fincadaCabo',
+      ritual: false,
+      near: 4.2,
+      description: 'No ar, desce com a ponta de ferro da Antena no chão; de perto, no chão, salta primeiro. Um labirinto de muretas corre em volta e lança quem estiver em cima. De longe, no chão, o comando é a Rajada.',
+      energyCost: 15,
+      cooldown: 10,
+      damage: 65,
+      radius: 2.5,
+      range: 2.8, // até onde a CPU usa
+      hop: 9,
+      drop: 24,
+      step: 5,
+      run: 0.26,
+      wall: 0.42,
+      recovery: 0.62,
       color: 0x9a6aff,
     },
   ],

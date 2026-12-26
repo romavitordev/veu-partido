@@ -1,6 +1,7 @@
-// DANTE — ocultista da Morte (Ordo Realitas). Sem armas: palmas carregadas de Lodo Preto e rituais.
+// DANTE — ocultista da Morte (Ordo Realitas): palmas carregadas de Lodo Preto e rituais; a faca e a Glock como apoio.
 // Rituais do cânone: Decadência "Decadenza", Embaralhar "Trinitá", Tentáculos de Lodo,
-// Cicatrização "Paradiso" e Destruição Temporal "Rotura" (especial).
+// Cicatrização "Paradiso", Mergulho Mental "Inferno" e Leitura Psíquica.
+// (A Destruição Temporal "Rotura" repetia a Decadenza: ficou só na forma de Olhos Abertos.)
 export default {
   id: 'dante',
   name: 'DANTE',
@@ -10,7 +11,7 @@ export default {
   element: 'morte', // afinidade elemental (ver config/elements.js)
   energyColor: 0x9a94ae, // cinza-cinza do Lodo (o preto puro some no cenário escuro)
   info: {
-    weapon: 'Rituais (sem armas)',
+    weapon: 'Rituais, faca e Glock',
     style: 'Ocultista: palmas com Lodo Preto, chutes e rituais de Morte',
     identity: 'Ocultista da Morte: decadência, cópias, lodo e cura',
     tagline: 'É ironia do destino.',
@@ -100,23 +101,86 @@ export default {
       color: 0x2a2632,
     },
     {
-      // cânone (Desconjuração, depois de transcender): concentrando-se no Símbolo, o alvo APODRECE e se desintegra —
-      // "tal como a Decadência e a Cicatrização" (a mecânica das espirais que apertam). Substitui a antiga "Poça de
-      // Lodo", que não existia na wiki.
-      id: 'rotura',
-      name: 'Destruição Temporal "Rotura"',
+      // cânone (wiki "Rituais"): Mergulho Mental "Inferno" — ele fura os dedos na testa da pessoa e os dois entram em
+      // transe. Os números e a visão do inferno são PROPOSTA. Janela de esquiva: o preparo e o avanço.
+      id: 'mergulho',
+      name: 'Mergulho Mental "Inferno"',
       input: 'carga+dodge', // △ + L2 / Y + LT
-      type: 'decadence',
-      description: 'Concentra-se no Símbolo: espirais de Morte surgem em volta do alvo, apertam e ele APODRECE (dano de Morte e uma decomposição que continua). Dá para esquivar quando as espirais fecham.',
-      energyCost: 25,
+      type: 'mindDive',
+      description: 'Avança e crava os dedos na testa do alvo: os dois entram em transe, ele vê o INFERNO, perde sanidade e cai. Atravessa a defesa, mas dá para esquivar no avanço; se errar, Dante fica exposto.',
+      energyCost: 30,
       cooldown: 14,
-      cast: 0.62,
-      range: 9,
-      damage: 58,
-      decay: { dps: 5, duration: 3 },
+      windup: 0.28,
+      distance: 4.5,
+      speed: 15,
+      reach: 1.1, // folga além do corpo do alvo para os dedos alcançarem
+      touch: 18, // dano quando os dedos entram
+      damage: 54, // dano quando o transe acaba
+      drain: 30, // sanidade tirada do alvo
+      trance: 1.1,
+      whiff: 0.75, // parado e exposto quando erra
       element: 'morte',
+      color: 0x6a0c10,
+      ai: { max: 5 },
+    },
+    {
+      // cânone: Leitura Psíquica (prevê a intenção). Como ela vira desvio e resposta é PROPOSTA.
+      id: 'leitura',
+      name: 'Leitura Psíquica',
+      input: 'block+jump', // R2 + × / RT + A
+      type: 'psychicRead',
+      description: 'Lê a intenção do adversário: por 4 s, o próximo golpe (menos especial e agarrão) é evitado e Dante responde com uma palma de Lodo.',
+      energyCost: 25,
+      cooldown: 18,
+      cast: 0.35,
+      window: 4,
+      damage: 55, // a resposta
+      dashSpeed: 22,
+      dashTime: 0.4,
+      color: 0xc4bfd2,
+      ai: { max: 9 },
+    },
+    {
+      // a Glock do cânone (Desconjuração); o recuo com dois tiros é PROPOSTA
+      id: 'glock',
+      name: 'Glock',
+      input: 'ranged+back', // ← + □
+      type: 'danteGlock',
+      description: 'Dá um passo para trás, saca a Glock e atira duas vezes.',
+      energyCost: 10,
+      cooldown: 7,
+      windup: 0.2,
+      interval: 0.16,
+      shots: 2,
+      recovery: 0.3,
+      step: 1.6, // metros que recua
+      projectile: { damage: 22, range: 24, speed: 80, radius: 0.26, knockback: 0.8, hitstun: 0.25, visual: 'bullet', color: 0xffe08a, hitSound: 'impact', kind: 'ability' },
+      ai: { when: 'far', min: 3.5 },
+    },
+    {
+      // a faca do cânone (Calamidade); o bote com o corte que sangra é PROPOSTA
+      id: 'faca',
+      name: 'Faca',
+      input: 'ranged+forward', // → + □
+      type: 'danteKnife',
+      description: 'Puxa a faca e dá o bote: o corte sangra.',
+      energyCost: 15,
+      cooldown: 8,
+      near: 5.5, // longe disso, → + □ é o tiro comum: o bote não sai no vazio
+      windup: 0.18,
+      distance: 4,
+      speed: 20,
+      range: 1.7,
+      recovery: 0.34,
+      damage: 46,
+      knockback: 2.4,
+      hitstun: 0.6,
+      bleed: { dps: 4, duration: 3 },
       color: 0x2a2632,
-      ai: { max: 8.5 },
+      anim: 'dash_slash',
+      startSound: 'swing',
+      hitSound: 'bladeHit',
+      ai: { max: 5 },
     },
   ],
 

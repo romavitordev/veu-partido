@@ -57,6 +57,9 @@ export function buildAchievements() {
   list.push({ id: 'flo_leve', group: 'tarefas', icon: '☽', name: 'Pé leve', desc: 'A Floresta das Aranhas: saia da mata sem se prender em nenhuma teia.', secret: true, check: ({ data }) => task(data.campaign, 'floresta_aranhas', 'flo_leve') });
   list.push({ id: 'flo_aracnofobia', group: 'tarefas', icon: '✺', name: 'Aracnofobia', desc: 'A Floresta das Aranhas: vença sem nenhuma aranha subir em você.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'floresta_aranhas', 'flo_aracnofobia') });
 
+  // O KERBEROS (dono, 2026-12-26: "Devia ser quase uma conquista secreta matar o kerberos"; o nome e o texto são PROPOSTA)
+  list.push({ id: 'ser_kerberos', group: 'tarefas', icon: 'skull2', name: 'Focinheira para três', desc: 'Sertão do Quibungo: derrote o Kerberos.', secret: true, tier: 'gold', check: ({ data }) => task(data.campaign, 'sertao', 'ser_kerberos') });
+
   // TREB CIACH (v6.9.0; dono, 2026-12-13: "mais ideias de conquistas")
   list.push({ id: 'treb_all', group: 'tarefas', icon: '♨', name: 'Nenhuma vela apagada', desc: 'Treb Ciach: vença com todos os aldeões vivos ao deixar a vila.', tier: 'gold', check: ({ data }) => feat(data.campaign, 'treb_all') });
   list.push({ id: 'bell5', group: 'tarefas', icon: '⍾', name: 'Badaleiro', desc: 'Treb Ciach: crave o Sino Amaldiçoado 5 vezes numa só tentativa.', check: ({ data }) => feat(data.campaign, 'bell5') });

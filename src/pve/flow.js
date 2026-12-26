@@ -551,8 +551,13 @@ export function createPveFlow(ctx) {
         console.warn('Outro Lado: retrato das Criaturas do Lodo', e);
       }
     }
+    // A FLORESTA (a Aracnasita não é lutadora): ela inteira, encarando quem entra (o dono, 2026-12-26: "faltou o retrato do boss aracnasita")
+    if (D.waves && D.waves.foes === 'floresta' && !portraits.aracnasita) {
+      try { portraits.aracnasita = await renderNpcPortrait('aracnasita', renderer, { turn: 0.2, zoom: 0.4, ergue: 0.3, mira: [0, 0.05] }); }
+      catch (e) { console.warn('Outro Lado: retrato da Aracnasita', e); }
+    }
     const foes = D.waves && D.waves.foes;
-    loading.setOpponentPortrait(foes === 'sertao' ? portraits.quibungo : foes === 'fazenda' ? portraits._lodo : D.boss ? portraits[D.boss] : portraits._samhain);
+    loading.setOpponentPortrait(foes === 'sertao' ? portraits.quibungo : foes === 'fazenda' ? portraits._lodo : foes === 'floresta' ? portraits.aracnasita : D.boss ? portraits[D.boss] : portraits._samhain);
     loading.progress(0.8);
     if (game.state !== 'loading' || game.screen !== loading) return;
     if (net0 && !online()) return; // a conexão caiu durante o carregamento

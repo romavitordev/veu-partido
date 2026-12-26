@@ -51,6 +51,17 @@ A curva sobe em dente de serra: depois de cada pico há um respiro, senão o med
 - **Como o jogador percebe:** vinheta de galhos que vai virando teia, coração, sons finos do lado de onde elas vêm. Sem barra.
 - **A regra que segura tudo:** quem joga com calma quase não luta. Quem corre luta muito, mas não perde a fase por isso.
 
+**A lanterna mede a cena** (`FL.light` em `src/pve/floresta.js`): `mede(p)` acha quantos metros há até a primeira coisa na frente do facho, e a força
+cai de perto e sobe de longe (1x a 7,5 m, entre 0,17x e 1,3x). Assim a parede a um palmo não estoura e o fundo da trilha aparece.
+
+**O som tem lugar** (`SPATIAL` em `src/audio/acoustics.js`): perde o brilho com a distância, atrás da câmera e do outro lado da parede do bar
+(`audio.paredes`). A mata é quase seca; a sala do bar tem eco próprio (`floresta_bar`).
+
+**A pata na porta** (`Pata` em `src/pve/florestaPatio.js`, PROPOSTA): 3 s depois de pegar a munição, a perna dela entra pela porta do bar, até três vezes.
+Marca o chão por 1,05 s, crava e fica presa 0,85 s; bater a menos de 2 m manda a pata embora (+25 XP). No primeiro golpe a câmera se vira para a porta.
+
+**A perseguição**: ela atira teia de até 18 m e corre 22% mais quando fica a mais de 9 m, para nunca deixar a corrida vazia.
+
 ## Os inimigos
 
 1. **Aranha Desovada (pequena).** Mãozinhas no lugar das patas ✅. Salta e se agarra. Cada uma deixa o passo mais lento e tira um pouco de

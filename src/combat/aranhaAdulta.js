@@ -4,14 +4,14 @@
 import * as THREE from 'three';
 import { BloodZombie } from './npcs.js';
 import { buildDesovada } from './desovada.js';
-import { aranhaRig, posar } from '../models/aranhaRig.js';
+import { Passada, aranhaRig, posar } from '../models/aranhaRig.js';
 
 export const ADULTA = {
   name: 'ARANHA ADULTA', hp: 320, duration: 12, speed: 3.5, radius: 0.8, height: 1.5, restY: 0,
   element: 'morte', fxColor: 0x8a8f86, poolColor: 0x0a080c, noPool: true,
   attacks: { bite: { windup: 0.5, active: 0.18, recovery: 0.6, range: 2.7, arc: 120, damage: 17, cd: 2.4, knockback: 2.4 } }, firstCd: { bite: 1.2 },
   slam: { first: 2, every: 5.2, near: 4.6, wind: 0.95, r: 2.1, ahead: 1.9, dmg: 0.15, stun: 0.6, rest: 0.8 },
-  web: { first: 4, every: 8.5, from: 3.6, to: 11, wind: 0.85, len: 11, half: 0.7, dmg: 0.03, hold: 1.7, rest: 0.6 },
+  web: { first: 4, every: 8.5, from: 3.6, to: 11, wind: 0.85, len: 11, half: 0.7, dmg: 0.03, hold: 1.7, rest: 0.6, vel: 15 },
 };
 
 export class AranhaAdulta extends BloodZombie {
@@ -45,6 +45,7 @@ export class AranhaAdulta extends BloodZombie {
     this.world.fx.burst(new THREE.Vector3(this.pos.x, 0.4, this.pos.z), { count: 26, color: 0x15121a, speed: 3, up: 2, life: 0.7, size: 0.2, gravity: 8 });
   }
   get awake() { return this.alive && !['rise', 'leave', 'die'].includes(this.state); }
+  get semFoco() { return !this.awake; }
   swingFx(a) { this.world.fx.slash(new THREE.Vector3(this.pos.x, 0.9, this.pos.z), this.yaw, { color: 0x2a2c28, radius: a.range, arc: 1.6, life: 0.2, width: 0.3, roll: 0.2 }); }
   attackSound() { return 'bloodClaw'; }
   // sem isto valia a escolha do Zumbi de Sangue, que pede uma garra que ela não tem: dava erro, e a aranha sumia do jogo ao perseguir
@@ -77,7 +78,11 @@ export class AranhaAdulta extends BloodZombie {
     } else if (this.webCd <= 0 && d > C.web.from && d < C.web.to) {
       const S = C.web;
       this.own = { kind: 'web', t: 0, end: S.wind + S.rest };
-      this.own.o = G.add({ shape: 'strip', x: this.pos.x, z: this.pos.z, yaw: this.yaw, len: S.len, half: S.half, wind: S.wind, dmg: S.dmg, stun: 0, color: 0xdfe6e8, onHit: (p) => this.act.prende(p, S.hold), onFire: () => { this.own.o = null; this.act.fio(this.pos, this.yaw, S.len); } });
+      this.own.o = G.add({ shape: 'strip', x: this.pos.x, z: this.pos.z, yaw: this.yaw, len: S.len, half: S.half, wind: S.wind, dmg: S.dmg, stun: 0, color: 0xdfe6e8, ghost: true, onFire: () => { // a faixa só avisa: quem prende é a bola de teia que voa por ela
+        this.own.o = null; const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
+        this.world.audio.at(this.pos, () => this.world.audio.play('whip', { volume: 0.9, pitch: 1.2 }));
+        this.act.bolaDeTeia(new THREE.Vector3(this.pos.x + s * 0.7, 1.3, this.pos.z + c * 0.7), { x: this.pos.x + s * S.len, y: 0.7, z: this.pos.z + c * S.len }, S.vel, S.half, (p) => { this.act.golpes.hurt(p, S.dmg, { stun: 0 }); this.act.prende(p, S.hold); });
+      } });
       this.webCd = S.every;
       this.world.audio.at(this.pos, () => this.world.audio.play('whip', { volume: 0.5, pitch: 1.5 }));
     }
@@ -90,10 +95,12 @@ export class AranhaAdulta extends BloodZombie {
     this.model.root.rotation.y = this.yaw;
     const S = this.model.spider;
     if (!S) { this.updateFlash(); return; }
+    const W = this.state === 'rise' ? null : (this.passada ||= new Passada(S, { alto: 0.26 }));
+    W?.update(1 / 60, this.pos, this.yaw);
     const O = this.own, a = this.state === 'attack' ? this.atk : null, rise = this.state === 'rise';
     const slam = O?.kind === 'slam' ? (O.o ? Math.min(1, O.t / 0.55) : -0.35) : 0, bite = a ? (this.stateT < a.windup ? this.stateT / a.windup : -0.6) : 0, web = O?.kind === 'web' && O.o;
     posar(S, {
-      t: this.t + this.seed, ph: this.gait * 3.1, walk: this.state === 'chase' && !O ? 1 : 0, dt: 1 / 60, fast: slam < 0 || bite < 0 ? 30 : 12,
+      passada: W, t: this.t + this.seed, ph: this.gait * 3.1, walk: this.state === 'chase' && !O ? 1 : 0, dt: 1 / 60, fast: slam < 0 || bite < 0 ? 30 : 12,
       low: web ? 0.35 : bite < 0 ? 0.25 : 0, tilt: slam > 0 ? -0.34 * slam : slam < 0 ? 0.16 : bite * -0.25, hx: bite > 0 ? -0.3 * bite : bite < 0 ? 0.35 : 0, jaw: bite || web ? 0.85 : 0.35, belly: web ? 0.7 : 0,
       legs: (l) => (rise ? { lift: -0.5, bend: 0.5, k: 1 } : slam && l.i === 0 ? { lift: slam > 0 ? 1.15 * slam : -0.15, bend: slam > 0 ? 0.35 : -0.1, swing: 0.35, k: 1 } : slam > 0 && l.i === 1 ? { lift: 0.35 * slam, k: 0.6 } : bite && l.i === 0 ? { lift: bite > 0 ? 0.5 * bite : 0.05, swing: 0.3, k: 1 } : null),
     });

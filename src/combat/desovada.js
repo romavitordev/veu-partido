@@ -79,6 +79,9 @@ export class Desovada extends BloodZombie {
   }
   get awake() { return this.alive && !['rise', 'leave', 'die'].includes(this.state); }
 
+  get semFoco() { return true; } // pequena demais para puxar a câmera ou a mira
+  // foge da luz? a que vai morder o gerador do pátio, não
+  foge() { return !this.bold && this.act.patio?.sabota !== this && this.act.lit(this.pos); }
   release() { this.host = null; } // (a base solta quem segura ao morrer: aqui é ela que se solta)
   hitBy(attacker, dmg, info) {
     if (this.host && attacker === this.host && !info?.arranca) return; // quem está com ela no corpo não se acerta: tem de arrancar
@@ -104,7 +107,7 @@ export class Desovada extends BloodZombie {
     if (this.state === 'cling') {
       const h = this.host;
       if (!h || h.state === 'ko') { if (h) this.cai(h); else this.setState('chase'); } else {
-        const [x, y, z] = PEGAS[this.slot % PEGAS.length], s = Math.sin(h.yaw), c = Math.cos(h.yaw), k = h.size || 1;
+        const [x, y, z] = this.pega || PEGAS[this.slot % PEGAS.length], s = Math.sin(h.yaw), c = Math.cos(h.yaw), k = h.size || 1;
         this.pos.set(h.pos.x + (c * x + s * z) * k, h.pos.y + y * k, h.pos.z + (-s * x + c * z) * k);
         this.yaw = Math.atan2(h.pos.x - this.pos.x, h.pos.z - this.pos.z);
       }
@@ -116,7 +119,7 @@ export class Desovada extends BloodZombie {
     if (tg && this.state === 'chase') this.ronda(dt, tg);
     else if (tg && this.state === 'crouch') {
       this.yaw = Math.atan2(tg.pos.x - this.pos.x, tg.pos.z - this.pos.z);
-      if (!this.bold && A.lit(this.pos)) this.assusta();
+      if (this.foge()) this.assusta();
       else if (this.stateT >= C.crouch) {
         const d = Math.max(0.1, Math.hypot(tg.pos.x - this.pos.x, tg.pos.z - this.pos.z)), v = Math.min(13, (d + 0.2) / C.leap);
         this.jump = { x: Math.sin(this.yaw) * v + (tg.vel?.x || 0) * 0.7, z: Math.cos(this.yaw) * v + (tg.vel?.z || 0) * 0.7 };
@@ -136,9 +139,9 @@ export class Desovada extends BloodZombie {
 
   ronda(dt, tg) {
     const C = DESOVADA, A = this.act, dx = tg.pos.x - this.pos.x, dz = tg.pos.z - this.pos.z, d = Math.hypot(dx, dz) || 1;
-    if (!this.bold && A.lit(this.pos)) this.assusta();
+    if (this.foge()) this.assusta();
     this.fear = Math.max(0, (this.fear || 0) - dt);
-    let gx, gz, v = C.speed;
+    let gx, gz, v = this.cfg.speed;
     if (this.fear > 0) { // foge para fora do facho: para o lado e para trás
       gx = -dx / d + (-dz / d) * this.side * 1.4; gz = -dz / d + (dx / d) * this.side * 1.4; v = C.flee;
       if (d > 13) this.fear = 0;

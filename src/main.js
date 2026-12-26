@@ -800,6 +800,7 @@ const perfScene = () => (game.match && game.match.world ? game.match.world.scene
 const loadPerf = () => import('./dev/perf.js').then((mod) => { perf = perf || mod.createPerf(renderer, perfScene); });
 if (new URLSearchParams(location.search).has('perf')) loadPerf();
 if (import.meta.env.DEV && new URLSearchParams(location.search).get('fase') === 'floresta') import('./dev/floresta.js').then((m) => m.jogar()); // a fase escondida, com o save travado
+if (import.meta.env.DEV && new URLSearchParams(location.search).has('serie')) setTimeout(() => import('./dev/floresta.js').then((m) => m.serie()), 6000); // o robô em várias dificuldades
 if (import.meta.env.DEV) addEventListener('keydown', (e) => { if (e.code === 'F8') { if (perf) perf.toggle(); else loadPerf(); } });
 function frame(now) {
   // LIMITE DE QUADROS (OPÇÕES; 60 de fábrica): antes o PC desenhava tudo o que o monitor pedia — num de 144 Hz, mais que o

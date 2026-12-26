@@ -1,5 +1,20 @@
 # Registro administrativo de alterações
 
+## v7.25.0 — Abre a Boca
+
+- Pedidos do dono (2026-12-25 e 26): a reforma da Floresta das Aranhas (plano aprovado), o Kerberos, os kits do Dante e do Labirinto, os invocados, a voz da Aghata, o retrato da Aracnasita e o trabalho em equipe de agentes.
+- Floresta: `src/pve/{floresta,florestaMapa,florestaCenario,florestaChefe,florestaAchados,florestaPatio,ritmo}.js`, aranhas em `src/combat/{aranhasMata,aranhaAdulta,desovada}.js`, corpo e andar em `src/models/aranhaRig.js`. Planta e regras em `docs/FLORESTA-DAS-ARANHAS.md`.
+- Modelos: Aracnasita, Aranha Adulta e Desovada refeitas; do Rosto, Tecelã, Cuspideira, Prenhe e Cega novas (`tools/blender/npc_*.py`, base `aranhas_kit.py`).
+- Golpes que se veem: `src/pve/golpesVisiveis.js`, ligado em todos os chefes das fases; `tests/golpes-visiveis.test.js` acusa marca no chão sem corpo.
+- Kerberos (`src/combat/sertaoBeasts.js`, `src/pve/kerberosInferno.js`): cura de 120–161 para 8–14 por segundo, vida base 11000 → 12000, dano +10% a cada 25 s, conquista secreta. Robô: build cheia tira 10% em 20–32 s e venceu 3 de 6; cartas fortes sem a árvore, 0 de 7. PROPOSTA: os números, os golpes e o nome da conquista.
+- Kits: `src/characters/{dante,labirinto}.js`, `src/combat/{danteAbilities,labirintoAbilities}.js`, `src/anim/labirintoClips.js`. Dante em 1.02/0.98 no `balance.js`: 47% em 64 lutas de robô (era 39%). PROPOSTA: números e comandos; os poderes seguem o cânone.
+- Invocados: `src/combat/alvos.js` reparte os alvos; no 1 contra 1 nada muda.
+- Vozes: `tools/voices.mjs` lê todos os formatos de fala; 624 de 624 falas com áudio. A Aghata usa uma voz só de português (a anterior era multilíngue). Ainda mudas: as 2 falas de reembolso dela, que têm número no meio.
+- Idiomas: 114 textos novos em 13 línguas. O teste passou a ver frases curtas e verbos soltos, que escapavam.
+- PROPOSTA (não é cânone): os fundos do bar com gerador e gasolina, a pata que entra pela porta, a Tecelã, a Cuspideira e a Prenhe.
+- Equipe de agentes: `.claude/agents/`, `docs/METODOLOGIA-EQUIPE.md` e o painel LABORATÓRIO DE PRODUÇÃO (`tools/laboratorio/`), que não vai para o jogo.
+- Conferido: 304 testes, check, build e smoke. O robô jogou a Floresta nas cinco dificuldades e em dupla na mesma tela, sem erro. Não testado: online, celular de verdade e controle físico; ninguém ouviu ainda as vozes regravadas.
+
 ## v7.24.3 — Agora Ela Morde
 
 - Correção pequena, pedida pelo dono em 2026-12-25; a reforma da Floresta das Aranhas segue fora do ar.

@@ -3,10 +3,12 @@ import { Marionette, BloodZombie, BLOOD_ZOMBIE } from './npcs.js';
 import { InkBeast } from './beasts.js';
 import { applyHit } from './damage.js';
 import { yawTo, angleDiff, DEG, forwardFromYaw, distXZ } from '../core/util.js';
+import { localRandom } from '../core/localRandom.js';
 import { buildNpcModel } from '../models/npcRig.js';
 import { buildInkBeast } from '../models/beasts.js';
 import { buildBloodZombie } from '../models/bloodZombie.js';
 import { resolveBody } from './positioning.js';
+import { addBloodPool, splatGeo } from './bloodPools.js';
 
 // ================================================================== O BESTIÁRIO DO SERTÃO DO QUIBUNGO
 // Hexatombe ep. 5 (wiki "Araras Devoradas", "Felinos Devorados", "Quibungo"): os animais da Coroa de Espinhos tomados
@@ -970,20 +972,36 @@ const KB_SCALE = 1.35;
 export const KERBEROS = {
   // dono, 2026-11-28: "mais forte e agressivo" — mais dano e recargas ainda menores (antes bite 40/0,95; tail 44/3,6;
   // spikes 18/4; pounce 62/5; speed 6,2)
-  name: 'KERBEROS', hp: 11000, duration: Infinity, speed: 6.8, radius: 1.9, height: 3.4,
+  name: 'KERBEROS', hp: 12000, duration: Infinity, speed: 6.8, radius: 1.9, height: 3.4,
   element: 'sangue', fxColor: BLOOD, poolColor: 0x5a0008, noPool: true,
   attacks: {
-    // as três cabeças mordem juntas; a mordida que pega DEVORA (cura o Kerberos)
-    bite: { windup: 0.32, active: 0.16, recovery: 0.32, range: 4.6, arc: 130, damage: 50, cd: 0.8, knockback: 3.5, devour: 0.03 },
+    // as três cabeças mordem juntas; a mordida que pega DEVORA (cura uma parte do dano fresco: KB_HEAL)
+    bite: { windup: 0.32, active: 0.16, recovery: 0.32, range: 4.6, arc: 130, damage: 40, cd: 0.8, knockback: 3.5, devour: 0.25, then: 'tail' },
     // a cauda varre em volta (o ataque flexível)
-    tail: { windup: 0.45, active: 0.3, recovery: 0.45, range: 5.8, arc: 360, damage: 56, cd: 3, knockback: 7, knockdown: true },
+    tail: { windup: 0.45, active: 0.3, recovery: 0.45, range: 5.8, arc: 360, damage: 44, cd: 3, knockback: 7, knockdown: true, then: 'pounce' },
     // o DISPARO DE ESPINHOS: as costas se eriçam e uma rajada de espinhos sai em leque
-    spikes: { windup: 0.55, active: 0.3, recovery: 0.5, range: 16, arc: 80, damage: 22, cd: 3.4, knockback: 1.5, volley: 11 },
+    spikes: { windup: 0.55, active: 0.3, recovery: 0.5, range: 16, arc: 80, damage: 22, cd: 3.4, knockback: 1.5, volley: 11, then: 'pounce' },
     // DERRUBAR E DEVORAR: o bote de longe; quem é pego cai e é mordido (cura)
-    pounce: { windup: 0.5, active: 0.45, recovery: 0.6, range: 3.6, arc: 160, damage: 78, cd: 4.2, knockback: 5, knockdown: true, dash: 21, devour: 0.05 },
+    pounce: { windup: 0.5, active: 0.45, recovery: 0.6, range: 3.6, arc: 160, damage: 70, cd: 4.2, knockback: 5, knockdown: true, dash: 21, devour: 0.4 },
+    // ---- OS GOLPES DA FÚRIA (dono, 2026-12-26: "ele nao está agressivo o suficiente"). `rage`: a fúria que libera o golpe
+    // UMA CABEÇA DE CADA VEZ: o verme, a canina e a insetoide mordem em sequência, andando atrás do alvo
+    trio: { windup: 0.5, active: 1.05, recovery: 0.75, hits: [0.5, 0.95, 1.45], range: 4.4, arc: 110, damage: 30, cd: 6, knockback: 1.5, dash: 5.5, devour: 0.15 },
+    // A INVESTIDA: abaixa as cabeças, raspa o chão e atravessa a arena pela faixa marcada; errou, bate na borda (`miss`)
+    charge: { rage: 1.15, windup: 1, aimUntil: 0.7, run: 24, recovery: 0.8, miss: 1.5, active: 0, range: 3, damage: 88, cd: 9, knockback: 11 },
+    // A CHUVA DE ESPINHOS: as costas atiram os espinhos para o alto, e cada um cai na sua marca (`drops` por leva)
+    rain: { rage: 1.3, windup: 0.7, active: 0.9, recovery: 1, hits: [0.7, 1.1, 1.5], drops: 4, fall: 1.05, r: 1.35, range: 16, damage: 52, cd: 11, knockback: 2 },
+    // O UIVO: as três cabeças uivam, o sangue do chão ferve e jorra em pontas; a poça que fica atola quem pisa
+    howl: { rage: 1.6, windup: 0.9, active: 0.5, recovery: 0.9, drops: 5, gush: true, fall: 1.1, r: 1.9, range: 16, damage: 66, cd: 14, knockback: 4 },
   },
-  firstCd: { bite: 0.4, tail: 3, spikes: 2.5, pounce: 1.5 },
+  firstCd: { bite: 0.4, tail: 3, spikes: 2.5, pounce: 1.5, trio: 4, charge: 0, rain: 1, howl: 1 },
 };
+// A CURA (dono, 2026-12-26: "é impossivel tirar 10% da vida dele, ele recupera muito rapido"; antes cada mordida dava 3% da
+// vida TODA, mesmo desviada: ~160/s, tudo o que a melhor build tirava). Agora só a mordida que PEGA cura, uma parte
+// (`devour`) do dano que ele levou nos últimos `fresh` s, até `cap` da vida por mordida, e cada `mark` (10%) perdido não
+// volta mais. PROPOSTA.
+export const KB_HEAL = { fresh: 4, cap: 0.006, mark: 0.1 };
+// ENCADEIA um golpe leve no seguinte (`then`) sem parar; a chance sobe com a fúria. Os pesados sempre deixam a abertura. PROPOSTA.
+const KB_CHAIN = { rage: 1.15, base: 0.3, perRage: 0.4 };
 
 export class Kerberos extends InkBeast {
   configFor() { return KERBEROS; }
@@ -998,6 +1016,9 @@ export class Kerberos extends InkBeast {
     this.barOwner = '';
     this.barStyle = 'blood';
     this.spikes = [];
+    this.falls = []; // o que cai ou jorra nas marcas do chão (rain, howl)
+    this.wounds = []; // o dano fresco (KB_HEAL)
+    this.low = 1; // o ponto mais baixo a que a vida já chegou
     const m = buildNpcModel('kerberos', { outline: 0.014, noOutline: ['vein', 'fang', 'claw', 'gum', 'maw', 'spine', 'bone'] });
     if (!m) {
       const b = buildInkBeast('cao');
@@ -1019,11 +1040,19 @@ export class Kerberos extends InkBeast {
   restY() { return 0; }
   bob() { return Math.abs(Math.sin(this.gait * 1.6)) * 0.08; }
   stepSpeed(d) { return this.cfg.speed * (d > 7 ? 1.35 : 1) * (this.rage || 1); }
-  attackSound(name) { return name === 'tail' ? 'whip' : name === 'spikes' ? 'drain' : name === 'pounce' ? 'jump' : 'bloodClaw'; }
+  attackSound(name) { return name === 'tail' ? 'whip' : name === 'spikes' || name === 'rain' ? 'drain' : name === 'pounce' ? 'jump' : name === 'charge' || name === 'howl' ? 'fearGaze' : 'bloodClaw'; }
 
   pickAttack(d) {
     const c = this.cds;
     const A = this.cfg.attacks;
+    const n = this.nextAtk;
+    this.nextAtk = null;
+    if (n && d < (A[n].dash ? 13 : A[n].range - 0.3)) return n;
+    const can = (k) => c[k] <= 0 && (this.rage || 1) >= (A[k].rage || 1);
+    if (can('howl') && d < 14) return 'howl';
+    if (can('rain')) return 'rain';
+    if (d > 4.5 && can('charge')) return 'charge';
+    if (d < 6 && can('trio')) return 'trio';
     if (d > 6 && d < 13 && c.pounce <= 0 && Math.random() < 0.75) return 'pounce';
     if (d > 5 && d < A.spikes.range - 1 && c.spikes <= 0) return 'spikes';
     if (d < A.tail.range - 0.4 && c.tail <= 0 && Math.random() < 0.35) return 'tail';
@@ -1053,12 +1082,47 @@ export class Kerberos extends InkBeast {
     bloodMelt(this, k, restY, KB_SCALE);
   }
 
+  // a FORÇA da fúria (`power`, pve/kerberosInferno.js): os golpes doem mais quanto mais a luta dura
+  setState(s) {
+    if (s === 'attack') this.atk.damage *= this.power || 1;
+    super.setState(s);
+  }
+
+  // só os golpes leves encadeiam
+  endAttack() {
+    const a = this.atk;
+    super.endAttack();
+    const R = this.rage || 1;
+    if (a.then && R >= KB_CHAIN.rage && Math.random() < KB_CHAIN.base + KB_CHAIN.perRage * (R - 1)) this.nextAtk = a.then;
+  }
+
+  hitBy(attacker, dmg, info) {
+    const hp = this.hp;
+    super.hitBy(attacker, dmg, info);
+    if (this.hp < hp) this.wounds.push({ t: this.t, n: hp - this.hp });
+    this.low = Math.min(this.low, this.hp / this.maxHp);
+  }
+
+  // DEVORAR: devolve uma parte do dano fresco (KB_HEAL); o que curou não cura de novo
+  devour(k) {
+    const H = KB_HEAL;
+    this.wounds = this.wounds.filter((x) => this.t - x.t < H.fresh);
+    const fresh = this.wounds.reduce((s, x) => s + x.n, 0);
+    const top = this.maxHp * Math.min(1, Math.ceil(this.low / H.mark - 1e-6) * H.mark);
+    const n = Math.max(0, Math.min(fresh * k, this.maxHp * H.cap, top - this.hp));
+    if (!(n > 0)) return 0;
+    for (const x of this.wounds) x.n *= 1 - n / fresh;
+    this.hp += n;
+    return n;
+  }
+
   strike(a, tg, d) {
     if (a.volley) { this.fireSpikes(a, tg); return true; }
+    if (a.drops) { this.dropAll(a, tg); return true; }
+    const hp = tg.health, guard = tg.state === 'block';
     const hit = Marionette.prototype.strike.call(this, a, tg, d);
-    // DEVORAR: a mordida que pega cura (uma fração da vida máxima)
-    if (hit && a.devour && this.hp > 0) {
-      this.hp = Math.min(this.maxHp, this.hp + this.maxHp * a.devour);
+    // DEVORAR: só a mordida que pega (desviada ou defendida, não cura)
+    if (hit && a.devour && this.hp > 0 && tg.health < hp && !guard && this.devour(a.devour) > 0) {
       this.world.fx.burst(new THREE.Vector3(this.pos.x, 2.4, this.pos.z), { count: 10, color: 0xff3040, speed: 2, up: 2, life: 0.6, size: 0.25 });
       if (!this.devourWarned) { this.devourWarned = true; tg.notify && tg.notify('O KERBEROS DEVORA: ELE SE CURA', true); }
     }
@@ -1105,19 +1169,175 @@ export class Kerberos extends InkBeast {
     this.spikes = this.spikes.filter((s) => !s.dead);
   }
 
+  // quem ele pode acertar (no coop, os dois)
+  rivals() { return this.world.fighters.filter((f) => f !== this.owner && !f.lurking && f.state !== 'ko' && f.visible !== false); }
+
+  // A CHUVA e O UIVO: uma marca embaixo de cada um e o resto em volta do alvo, sem sair da arena
+  dropAll(a, tg) {
+    const at = this.rivals().map((f) => [f.pos.x, f.pos.z]).slice(0, a.drops);
+    const R = (this.world.arena.radius || 18) - 1;
+    for (let i = at.length; i < a.drops; i++) {
+      const ang = Math.random() * Math.PI * 2, r = a.r * 1.6 + Math.random() * 4.5;
+      const x = tg.pos.x + Math.sin(ang) * r, z = tg.pos.z + Math.cos(ang) * r, k = Math.min(1, R / (Math.hypot(x, z) || 1));
+      at.push([x * k, z * k]);
+    }
+    at.forEach(([x, z], i) => this.drop(a, x, z, a.fall + i * 0.07));
+  }
+
+  // uma marca no chão com o que vem nela: o espinho que cai do alto, ou o sangue que ferve e jorra
+  drop(a, x, z, time) {
+    const g = new THREE.Group();
+    g.position.set(x, 0, z);
+    const flat = (geo, color, opacity, y) => {
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.y = y;
+      m.renderOrder = 4;
+      g.add(m);
+      return m;
+    };
+    const fill = flat(a.gush ? splatGeo(x, z) : new THREE.CircleGeometry(1, 28), a.gush ? 0x8a0410 : 0xff2a2a, a.gush ? 0.85 : 0.4, 0.05);
+    const edge = flat(new THREE.RingGeometry(a.r - 0.1, a.r, 40), 0xff3a30, 0.9, 0.06);
+    let body;
+    if (a.gush) {
+      // uma COROA de pontas de sangue: as pontas furam a poça no aviso e disparam na hora
+      body = new THREE.Group();
+      const geo = new THREE.ConeGeometry(0.24, 1, 6).translate(0, 0.5, 0), mat = new THREE.MeshToonMaterial({ color: 0x9a0c18, emissive: 0x3a0006 });
+      for (let i = 0; i < 9; i++) {
+        const m = new THREE.Mesh(geo, mat), an = (i / 8) * Math.PI * 2 + x, out = i < 8 ? 1 : 0;
+        m.position.set(Math.sin(an) * a.r * 0.55 * out, 0, Math.cos(an) * a.r * 0.55 * out);
+        m.rotation.set(Math.cos(an) * 0.4 * out, 0, -Math.sin(an) * 0.4 * out); // abertas para fora
+        m.scale.y = out ? 1.7 + 0.5 * (i % 3) : 3.4;
+        body.add(m);
+      }
+    } else body = new THREE.Mesh(new THREE.ConeGeometry(0.26, 3, 7).rotateX(Math.PI).translate(0, 1.5, 0), new THREE.MeshToonMaterial({ color: 0xd8c4a0, emissive: 0x3a0a08 }));
+    g.add(body);
+    this.world.scene.add(g);
+    const h = { g, fill, edge, body, a, x, z, r: a.r, t: 0, time, hit: false };
+    this.falls.push(h);
+    this.fallPose(h);
+  }
+
+  fallPose(h) {
+    const k = Math.min(1, h.t / h.time), u = Math.max(0, h.t - h.time) / 0.8;
+    h.fill.scale.setScalar(Math.max(0.05, h.r * k));
+    if (h.a.gush) {
+      // ferve, e dispara nos últimos instantes: no contato (que congela a imagem) as pontas já estão de fora
+      const e = Math.max(0, Math.min(1, (h.t - h.time) / 0.07 + 1));
+      h.body.scale.y = Math.max(0.02, (0.03 + 0.16 * k + Math.sin(h.t * 22) * 0.03 * k) * (1 - e) + e * Math.min(1, (1 - u) * 2.5));
+    } else h.body.position.y = u > 0 ? -0.5 - 2.6 * Math.max(0, u - 0.5) * 2 : 17 * (1 - k * k) - 0.5 * k;
+    if (u > 0) { h.edge.material.opacity = 0; h.fill.material.opacity *= 0.9; }
+  }
+
+  // o dano sai no contato: quando o espinho crava ou o sangue jorra
+  updateFalls(dt) {
+    const W = this.world;
+    for (const h of this.falls) {
+      h.t += dt;
+      this.fallPose(h);
+      if (!h.hit && h.t >= h.time) {
+        h.hit = true;
+        const at = new THREE.Vector3(h.x, 0.3, h.z);
+        for (const f of this.rivals()) {
+          if (distXZ(f.pos, at) > h.r + 0.2 || f.pos.y > (h.a.gush ? 3.4 : 2.2) || f.isInvulnerable()) continue;
+          const dir = new THREE.Vector3(f.pos.x - h.x, 0, f.pos.z - h.z);
+          applyHit(W, this.owner, f, { damage: h.a.damage, kind: 'ability', element: 'sangue', knockback: h.a.knockback, launch: !!h.a.gush, dir: dir.lengthSq() > 0.01 ? dir.normalize() : forwardFromYaw(this.yaw, dir), sound: h.a.gush ? 'heavyPunch' : 'bladeHit', color: BLOOD, scale: 1.4 });
+        }
+        W.fx.burst(at, h.a.gush ? { count: 22, color: 0xa01018, speed: 4, up: 6, life: 0.8, size: 0.24, gravity: 10 } : { count: 8, color: DUST, kind: 'smoke', speed: 3, up: 0.6, life: 0.5, size: 0.7 });
+        W.audio.play(h.a.gush ? 'explosion' : 'heavyPunch', { volume: 0.35, pitch: h.a.gush ? 0.7 : 1.2 });
+        W.cameraRig && W.cameraRig.shake(h.a.gush ? 0.2 : 0.12, 0.2);
+        if (h.a.gush) addBloodPool(W, this.owner, h.x, h.z, { radius: h.r * 0.8, life: 6 });
+      }
+      if (h.t >= h.time + 0.8) this.clearFall(h);
+    }
+    this.falls = this.falls.filter((h) => !h.gone);
+  }
+
+  clearFall(h) {
+    h.gone = true;
+    this.world.scene.remove(h.g);
+    h.g.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
+  }
+
+  // A INVESTIDA: a faixa e o caminho até a borda são os do Quibungo; aqui ele não fica zonzo, só demora mais a se recompor
+  updateRun(dt) {
+    const a = this.atk, W = this.world, Q = Quibungo.prototype;
+    this.t += dt;
+    this.stateT += dt;
+    for (const k in this.cds) this.cds[k] = Math.max(0, this.cds[k] - dt);
+    if (this.flash > 0) this.flash -= dt;
+    const px = this.pos.x, pz = this.pos.z, st = this.stateT;
+    if (st < a.windup) {
+      if (this.target && st < a.aimUntil) this.yaw = yawTo(this.pos, this.target.pos);
+      const f = forwardFromYaw(this.yaw, new THREE.Vector3());
+      Q.updateChargeMark.call(this, Q.chargeLength.call(this, f));
+      if (localRandom() < 0.4) W.fx.burst(new THREE.Vector3(this.pos.x - f.x * 1.8, 0.2, this.pos.z - f.z * 1.8), { count: 3, color: DUST, kind: 'smoke', speed: 2.5, up: 0.7, life: 0.5, size: 0.7 });
+    } else if (a.endT === undefined) {
+      if (!a.ran) { a.ran = []; W.audio.play('dash', { volume: 1, pitch: 0.45 }); W.cameraRig && W.cameraRig.shake(0.3, 0.4); }
+      const f = forwardFromYaw(this.yaw, new THREE.Vector3()), step = a.run * dt;
+      this.pos.addScaledVector(f, step);
+      resolveBody(this.bounds, this.pos, this.radius);
+      for (const p of this.rivals()) {
+        if (a.ran.includes(p) || distXZ(p.pos, this.pos) > this.radius + 0.9 || Math.abs(p.pos.y - this.pos.y) > 2.6) continue;
+        a.ran.push(p);
+        if (p.isInvulnerable()) continue;
+        a.caught = true;
+        const dir = new THREE.Vector3(p.pos.x - this.pos.x, 0, p.pos.z - this.pos.z).normalize().multiplyScalar(0.6).addScaledVector(f, 1.5).normalize();
+        applyHit(W, this.owner, p, { damage: a.damage, kind: 'ability', element: 'sangue', knockback: a.knockback, launch: true, dir, sound: 'heavyPunch', color: BLOOD, scale: 2 });
+      }
+      if (localRandom() < 0.7) W.fx.burst(new THREE.Vector3(px, 0.25, pz), { count: 3, color: DUST, kind: 'smoke', speed: 2.5, up: 0.8, life: 0.6, size: 0.9 });
+      if ((this.pos.x - px) * f.x + (this.pos.z - pz) * f.z < step * 0.5 || st > a.windup + 2) {
+        a.endT = st;
+        Q.clearChargeMark.call(this);
+        W.fx.burst(new THREE.Vector3(this.pos.x + f.x * this.radius, 1.6, this.pos.z + f.z * this.radius), { count: 20, color: DUST, kind: 'smoke', speed: 4, up: 1.4, life: 0.8, size: 1 });
+        W.audio.play('explosion', { volume: 0.5, pitch: 0.6 });
+        W.cameraRig && W.cameraRig.shake(0.4, 0.4);
+      }
+    } else if (st - a.endT >= (a.caught ? a.recovery : a.miss)) this.endAttack();
+    this.finishTick(px, pz);
+  }
+
   update(dt) {
     if (this.spikes.length) this.updateSpikes(dt);
+    const run = this.state === 'attack' && this.atk.run;
+    if (this.chargeMark && !run) Quibungo.prototype.clearChargeMark.call(this);
+    if (this.falls.length) { if (this.state === 'die') { this.falls.forEach((h) => this.clearFall(h)); this.falls = []; } else this.updateFalls(dt); }
+    if (run && this.alive && !this.frozen) { this.updateRun(dt); return; }
     return super.update(dt);
   }
 
   dispose() {
     for (const s of this.spikes) this.world.scene.remove(s.mesh);
     this.spikes = [];
+    this.falls.forEach((h) => this.clearFall(h));
+    this.falls = [];
+    Quibungo.prototype.clearChargeMark.call(this);
     super.dispose();
   }
 
-  swingFx(a) {
+  swingFx(a, i) {
     const W = this.world;
+    if (a.drops) {
+      if (a.gush) {
+        W.audio.play('fearGaze', { volume: 1, pitch: 0.35 });
+        W.cameraRig && W.cameraRig.shake(0.35, 0.8);
+        W.fx.ring(new THREE.Vector3(this.pos.x, 0.5, this.pos.z), { color: 0xc0202c, radius: 9, life: 0.6, inner: 0.9 });
+        return;
+      }
+      // os espinhos saem das costas para o alto
+      W.audio.play('swing', { volume: 0.8, pitch: 0.45 });
+      for (let k = 0; k < 6; k++) {
+        const from = new THREE.Vector3(this.pos.x + (localRandom() - 0.5) * 1.6, 3, this.pos.z + (localRandom() - 0.5) * 1.6);
+        W.fx.tracer(from, from.clone().add(new THREE.Vector3((localRandom() - 0.5) * 4, 11, (localRandom() - 0.5) * 4)), { color: 0xd8c4a0, life: 0.22, width: 0.07 });
+      }
+      return;
+    }
+    if (a.name === 'trio') {
+      const s = [1, 0, -1][i];
+      W.audio.play('bloodClaw', { volume: 0.7, pitch: 0.8 + i * 0.15 });
+      W.fx.slash(new THREE.Vector3(this.pos.x, 1.8, this.pos.z), this.yaw + s * 0.35, { color: 0xd02030, radius: a.range, arc: 1.3, life: 0.2, width: 0.4, roll: s * 0.6 });
+      return;
+    }
     if (a.volley) {
       W.fx.burst(new THREE.Vector3(this.pos.x, 3, this.pos.z), { count: 14, color: 0xd8c4a0, speed: 3, up: 2, life: 0.4, size: 0.15 });
       return;
@@ -1146,6 +1366,8 @@ export class Kerberos extends InkBeast {
     let neckX = 0, jaw = 0.15 + Math.abs(Math.sin(t * 5)) * 0.1, torsoX = 0, tailX = Math.sin(t * 2.1) * 0.12;
     const tailY = Math.sin(t * 1.6) * 0.35;
     const a = this.state === 'attack' ? this.atk : null;
+    const each = [0, 0, 0]; // cada pescoço por si (trio)
+    let gallop = walk, paw = 0;
     if (a) {
       const st = this.stateT;
       const k = Math.min(1, st / a.windup);
@@ -1164,13 +1386,39 @@ export class Kerberos extends InkBeast {
         neckX = -0.45 * k;
         jaw = 0.8 * k;
         if (!after && Math.random() < 0.4) this.world.fx.burst(new THREE.Vector3(this.pos.x, 3, this.pos.z), { count: 2, color: 0xa01018, speed: 1, up: 2, life: 0.4, size: 0.12 });
+      } else if (a.name === 'trio') {
+        // a cabeça da vez recua armada e dá o bote; as outras esperam erguidas
+        jaw = end ? 0.2 : 0.8;
+        gallop = end ? 0 : 0.8;
+        a.hits.forEach((h, i) => {
+          const u = st - h;
+          each[i] = u < -0.4 ? -0.15 : u < -0.1 ? -0.15 - 0.6 * (u + 0.4) / 0.3 : u < 0 ? -0.75 + 1.45 * (u + 0.1) / 0.1 : u < 0.16 ? 0.7 : 0.7 * Math.max(0, 1 - (u - 0.16) / 0.3);
+        });
+      } else if (a.name === 'charge') {
+        const over = a.endT !== undefined;
+        neckX = over ? 0.55 + Math.sin(t * 9) * 0.08 : 0.5 * k;
+        torsoX = over ? 0.12 : 0.16 * k;
+        jaw = over ? 0.5 : 0.9 * k;
+        tailX = -0.5 * k;
+        gallop = after && !over ? 1.5 : 0;
+        paw = after ? 0 : Math.sin(t * 16) * 0.55 * k; // raspa o chão
+      } else if (a.name === 'rain') {
+        // encolhe as cabeças e arqueia as costas; cada leva dá um tranco
+        const kick = after && !end ? Math.max(0, 1 - ((st - a.windup) % 0.4) / 0.25) : 0;
+        torsoX = end ? 0 : 0.22 * k - 0.2 * kick;
+        neckX = end ? 0.1 : 0.55 * k;
+        tailX = end ? 0 : -0.9 * k;
+      } else if (a.name === 'howl') {
+        neckX = end ? 0.3 : -0.95 * k;
+        jaw = end ? 0.2 : k + Math.sin(t * 40) * 0.08 * k;
+        torsoX = end ? 0.05 : -0.14 * k;
       }
     }
     if (this.state === 'rise') { neckX = -0.6; jaw = 0.9 + Math.sin(t * 30) * 0.1; }
     const tremble = Math.sin(t * 31) * 0.012;
     J.torso.rotation.set(torsoX + tremble, 0, Math.sin(ph) * 0.03 * walk);
     J.necks.forEach((n, i) => {
-      if (n) n.rotation.set(neckX + Math.sin(t * (2.1 + i * 0.7) + i) * 0.1, Math.sin(t * (1.3 + i * 0.4) + i * 2) * 0.18, 0);
+      if (n) n.rotation.set(neckX + each[i] + Math.sin(t * (2.1 + i * 0.7) + i) * 0.1, Math.sin(t * (1.3 + i * 0.4) + i * 2) * 0.18, 0);
     });
     const [jL, jC, jR] = J.jaws;
     if (jC) jC.rotation.x = jaw;
@@ -1180,8 +1428,8 @@ export class Kerberos extends InkBeast {
     if (J.tail2) J.tail2.rotation.set(Math.sin(t * 2.6 + 1) * 0.2, tailY * 0.8, 0);
     J.legs.forEach((l, i) => {
       const s = Math.sin(ph + ([0, 3, 4].includes(i) ? 0 : Math.PI));
-      l.hip.rotation.x = s * 0.5 * walk;
-      if (l.knee) l.knee.rotation.x = Math.max(0, -s) * 0.6 * walk * (i < 4 ? -1 : 1);
+      l.hip.rotation.x = s * 0.5 * gallop + (i < 2 ? (i ? -paw : paw) : 0);
+      if (l.knee) l.knee.rotation.x = Math.max(0, -s) * 0.6 * gallop * (i < 4 ? -1 : 1);
     });
     this.updateFlash();
   }
