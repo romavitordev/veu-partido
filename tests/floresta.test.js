@@ -35,3 +35,17 @@ test('com aranha no corpo o B arranca, a esquiva também serve, e nenhum dos doi
     assert.equal(aperta(), true, `${botao}: sem aranha no corpo o botão volta a ser golpe`);
   }
 });
+
+// v7.24.3: a adulta herdava a escolha do Zumbi de Sangue, que pede uma garra que ela não tem: dava erro ao perseguir e ela sumia do jogo
+test('Floresta das Aranhas: a aranha adulta só escolhe golpes que ela tem', async () => {
+  const { AranhaAdulta } = await import('../src/combat/aranhaAdulta.js');
+  const z = Object.create(AranhaAdulta.prototype), golpes = z.configFor().attacks;
+  Object.assign(z, { cfg: { attacks: golpes }, cds: { bite: 0 } });
+  let mordeu = 0;
+  for (let d = 0; d < 14; d += 0.1) for (let i = 0; i < 20; i++) {
+    const pick = z.pickAttack(d);
+    assert.ok(pick === null || golpes[pick], `golpe inexistente a ${d.toFixed(1)} m: ${pick}`);
+    if (pick === 'bite') mordeu++;
+  }
+  assert.ok(mordeu > 0, 'de perto ela morde');
+});

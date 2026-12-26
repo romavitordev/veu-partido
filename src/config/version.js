@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.24.2';
+export const VERSION = '7.24.3';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,14 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.24.3',
+    date: '2026-12-25',
+    title: "Agora Ela Morde",
+    items: [
+      "ARANHA DO TAMANHO DE GENTE: Na Floresta das Aranhas, ela sumia cerca de um segundo depois de cair da árvore. Agora fica em pé, persegue e morde, como devia desde o começo.",
+    ],
+  },
   {
     v: '7.24.2',
     date: '2026-12-25',

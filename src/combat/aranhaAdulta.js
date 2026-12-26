@@ -47,6 +47,8 @@ export class AranhaAdulta extends BloodZombie {
   get awake() { return this.alive && !['rise', 'leave', 'die'].includes(this.state); }
   swingFx(a) { this.world.fx.slash(new THREE.Vector3(this.pos.x, 0.9, this.pos.z), this.yaw, { color: 0x2a2c28, radius: a.range, arc: 1.6, life: 0.2, width: 0.3, roll: 0.2 }); }
   attackSound() { return 'bloodClaw'; }
+  // sem isto valia a escolha do Zumbi de Sangue, que pede uma garra que ela não tem: dava erro, e a aranha sumia do jogo ao perseguir
+  pickAttack(d) { return d < this.cfg.attacks.bite.range - 0.2 && this.cds.bite <= 0 ? 'bite' : null; }
 
   update(dt) {
     if (!this.alive) return;

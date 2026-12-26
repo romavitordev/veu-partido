@@ -1,5 +1,13 @@
 # Registro administrativo de alterações
 
+## v7.24.3 — Agora Ela Morde
+
+- Correção pequena, pedida pelo dono em 2026-12-25; a reforma da Floresta das Aranhas segue fora do ar.
+- Causa: `AranhaAdulta` (`src/combat/aranhaAdulta.js`) herdava `pickAttack` do Zumbi de Sangue, que lê `attacks.claw`; ela não tem garra, o erro acontecia ao perseguir e o inimigo era retirado do jogo. Agora ela escolhe só a mordida.
+- Teste novo em `tests/floresta.test.js`: falha na v7.24.2 e passa aqui.
+- Efeito: a clareira e as caçadas ficam mais difíceis do que eram, porque a adulta agora luta de verdade.
+- Conferido: 258 testes, check, build e smoke; o robô jogou da trilha ao fim no Normal, com o Arthur, sem erro (as adultas viveram mais de 25 s e morderam 6 vezes). Não testado nas outras dificuldades, online nem no celular.
+
 ## v7.24.2 — Olhos Fechados
 
 - Pedidos do dono em 2026-12-25; a reforma da Floresta das Aranhas segue em andamento e NÃO está nesta versão.

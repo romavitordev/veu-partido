@@ -2,6 +2,10 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.24.3 — Agora Ela Morde
+
+- **ARANHA DO TAMANHO DE GENTE:** Na Floresta das Aranhas, ela sumia cerca de um segundo depois de cair da árvore. Agora fica em pé, persegue e morde, como devia desde o começo.
+
 ## v7.24.2 — Olhos Fechados
 
 - **DANTE REFEITO DO ZERO:** Esculpido de novo pelas artes de Calamidade, também de Olhos Abertos: pintas de onça e espirais num braço, as fórmulas do cientista no outro. Retratos novos.
