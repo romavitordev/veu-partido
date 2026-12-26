@@ -6,8 +6,37 @@ import * as THREE from 'three';
 // vão acima das portas é fechado e entra um teto com vigas. As cópias são OCC (ficam transparentes quando tampam a
 // luta), como as paredes de baixo.
 //   cfg.shell = { prefix: 'OCC_bunker_', layers: 1, ceiling: 0x2a2826, beams: { color, every, axis: 'x'|'z', depth },
-//                 trim: { color, h } }
+//                 trim: { color, h }, lift: { rect, minY, dy } }
+// as luminárias penduradas no teto de 3,2 m do Outro Lado sobem com o forro: sem isso, as hastes ficam soltas no ar e
+// elas passam entre a câmera e a luta. Mexe numa cópia dos vértices (o .glb em cache é o mesmo da fase)
+function lift(group, { rect, minY, dy }) {
+  group.updateMatrixWorld(true);
+  const v = new THREE.Vector3(), inv = new THREE.Matrix4();
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    const pos = o.geometry.attributes.position;
+    let out = null;
+    for (let i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      if (v.y < minY || v.x < rect.minX || v.x > rect.maxX || v.z < rect.minZ || v.z > rect.maxZ) continue;
+      if (!out) {
+        out = new Float32Array(pos.count * 3);
+        for (let k = 0; k < pos.count; k++) { out[k * 3] = pos.getX(k); out[k * 3 + 1] = pos.getY(k); out[k * 3 + 2] = pos.getZ(k); }
+        inv.copy(o.matrixWorld).invert();
+      }
+      v.y += dy;
+      v.applyMatrix4(inv).toArray(out, i * 3);
+    }
+    if (!out) return;
+    o.geometry = o.geometry.clone();
+    o.geometry.setAttribute('position', new THREE.BufferAttribute(out, 3));
+    o.geometry.computeBoundingBox();
+    o.geometry.computeBoundingSphere();
+  });
+}
+
 export function buildRoomShell(group, occluders, s) {
+  if (s.lift) lift(group, s.lift);
   const walls = [];
   group.traverse((o) => {
     if (!o.isMesh) return;

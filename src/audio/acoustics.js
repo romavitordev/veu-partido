@@ -12,6 +12,8 @@ export const ACOUSTICS = {
   mansao_luta: { time: 1.6, wet: 0.22, damp: 0.55 },
   escola: { time: 1.4, wet: 0.24, damp: 0.4 }, // corredores e o bunker de concreto
   escola_luta: { time: 1.4, wet: 0.26, damp: 0.35 },
+  biblioteca_luta: { time: 1.1, wet: 0.18, damp: 0.6 }, // os livros comem o eco
+  torre_luta: { time: 2.2, wet: 0.24, damp: 0.25 },
   torre: { time: 2.2, wet: 0.24, damp: 0.25 }, // a torre de metal e concreto
   suvaco: { time: 0.9, wet: 0.16, damp: 0.6 }, // bar pequeno, cheio de gente e madeira
   circo: { time: 1.1, wet: 0.12, damp: 0.6 }, // a lona

@@ -5,7 +5,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 
 **Como usar:** terminou uma tarefa? Apague a linha daqui e marque `[x]` com a versão no `TODO.md`. Pedido novo entra nos dois.
 
-- **Lançada:** v7.25.1 (Olha Pra Cima).
+- **Lançada:** v7.26.0 (Badala o Sino).
 - **PROPOSTA** = ideia nossa, o dono pode mudar.
 - **[dono]** = depende de uma decisão, de um aparelho ou de uma conta do dono.
 
@@ -17,16 +17,21 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Ouvir a Aghata e as vozes regravadas. **[dono]**
 - [ ] Coop entre dois computadores de verdade: Floresta e Kerberos (no mesmo computador, dois jogos ligados ficaram iguais). **[dono]**
 - [ ] Labirinto e Dante com controle e toque de verdade; os botões novos no celular. **[dono]**
-- [ ] Pequenos, sem pressa: aranhas que não desviam de tronco; barras cobertas no celular de 640 px (detalhes no `TODO.md`, "O que ficou da v7.25.0").
 
 ## 2. Personagens
 
+**Começado**
+- [ ] **Cenas dos especiais em equipe** (Transtornados, Kelvin e Varredura): o código está guardado no computador (`git stash`, "Cenas dos especiais em equipe"). Falta terminar,
+      traduzir as falas, ver as cenas e passar pelo Juiz.
+
 **Novos**
+- [ ] **Equipe dos Couraças** (Hexatombe, donos do Ferro Velho): pedida em 2026-12-26. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`; ordem e kits propostos no
+      `TODO.md`. Próximo passo: modelos de Escarlata, Ana e Argano. **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
 - [ ] **Samuel Norte**, para fechar a fileira do Jaser e da Mia. O dono disse "agora não". Aparência, kit e ligações já planejados no `TODO.md`.
 - [ ] **Aracnasita jogável**, equipe Outro Lado, ao lado do Carente.
 - [ ] **Nova ordem das equipes na seleção**: só quando todos acima estiverem prontos, senão ficam buracos.
 - [ ] **Skin do Kaiser de Desconjuração**, sem a cicatriz.
-- [ ] Mais para a frente: equipe dos Couraças, protagonistas de O Segredo na Ilha, os outros membros da Vigília, versões por temporada, Daniel Hartmann
+- [ ] Mais para a frente: protagonistas de O Segredo na Ilha, os outros membros da Vigília, versões por temporada, Daniel Hartmann
       (ideia nossa).
 
 **Especiais em equipe com cena própria** (hoje usam a cena padrão)
@@ -95,6 +100,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Polir: Palco do Anfitrião, Santo Berço, Coliseu, Orfanato, Igreja e a arena da Torre.
 - [ ] Orfanato: reconstruir o arquivo do cenário quando os kits do Kenney estiverem na pasta.
 - [ ] Mapas da Vigília: Árvore Anciã em chamas, Arsenal, Torre por dentro, Treb Ciach em 2023, Pântano dos Afogados, Igreja abandonada, Lago.
+- [ ] Salas das fases que ainda dariam cenário de luta: a Área do Santo, da Caverna, e a clareira da Floresta das Aranhas.
 - [ ] Outros: Lua da Benquerença, Granja Abobrinha, Mansão Leone.
 - [ ] Bandeirolas e Árvore Anciã ao norte de Treb Ciach; criaturas vagando na borda do pântano e de Santo Berço à noite.
 

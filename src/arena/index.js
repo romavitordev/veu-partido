@@ -1,10 +1,10 @@
 import { createGLBArena, preloadArena } from './glbArena.js';
 import { createBattlefieldArena } from './battlefield.js';
 import { SANTO_BERCO_CAMPO, SANTO_BERCO_CAMPO_NOITE } from './santoBercoCampo.js';
-import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
+import { ORFANATO, SUVACO, COLISEU, SANTO_BERCO, SANTO_BERCO_NOITE, ACAMPAMENTO, IGREJA, PALCO, TIPORA, MANSAO, ESCOLA, TORRE, MANSAO_LUTA, ESCOLA_LUTA, TORRE_LUTA, BIBLIOTECA_LUTA, FERRO_VELHO, CIRCO, FERRO_VELHO_DIA, CIRCO_NOITE, IGREJA_DIA, ORFANATO_NOITE, TREB_CIACH, TREB_CIACH_TEMPESTADE, PASSAROS, PASSAROS_NOITE, SERTAO, SERTAO_DIA } from './configs.js';
 
 // cenários do Blender carregados no início do jogo
-const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo_berco: SANTO_BERCO, acampamento: ACAMPAMENTO, igreja: IGREJA, palco: PALCO, tipora: TIPORA, mansao_luta: MANSAO_LUTA, escola_luta: ESCOLA_LUTA, ferro_velho: FERRO_VELHO, circo: CIRCO, treb_ciach: TREB_CIACH, passaros: PASSAROS, sertao: SERTAO };
+const GLB_ARENAS = { orfanato: ORFANATO, suvaco: SUVACO, coliseu: COLISEU, santo_berco: SANTO_BERCO, acampamento: ACAMPAMENTO, igreja: IGREJA, palco: PALCO, tipora: TIPORA, mansao_luta: MANSAO_LUTA, escola_luta: ESCOLA_LUTA, torre_luta: TORRE_LUTA, biblioteca_luta: BIBLIOTECA_LUTA, ferro_velho: FERRO_VELHO, circo: CIRCO, treb_ciach: TREB_CIACH, passaros: PASSAROS, sertao: SERTAO };
 // variantes de horário (mesmo .glb, outra luz): não carregam de novo, só seguem a disponibilidade do original
 const VARIANTS = { orfanato: ['orfanato_noite'], santo_berco: ['santo_berco_noite'], santo_berco_campo: ['santo_berco_campo_noite'], ferro_velho: ['ferro_velho_dia'], circo: ['circo_noite'], igreja: ['igreja_dia'], treb_ciach: ['treb_ciach_tempestade'], passaros: ['passaros_noite'], sertao: ['sertao_dia'] };
 // a ficha do .glb de um cenário (as variantes de horário dividem o arquivo do mapa)
@@ -257,6 +257,22 @@ ARENAS.escola_luta = {
   thumbCamera: { pos: [81, 4.2, 8], look: [81, 0.6, -4] },
   create: () => createGLBArena(ESCOLA_LUTA),
 };
+ARENAS.biblioteca_luta = {
+  name: 'Biblioteca Nostradamus',
+  description: 'A biblioteca da Escola Nostradamus: as estantes altas, as mesas de leitura e a passagem secreta que desce para o bunker.',
+  colors: ['#020304', '#4a3a2a', '#e8d8a8'],
+  available: true,
+  thumbCamera: { pos: [50, 4.2, 9], look: [50, 1, -6] },
+  create: () => createGLBArena(BIBLIOTECA_LUTA),
+};
+ARENAS.torre_luta = {
+  name: 'Sala do Sino',
+  description: 'O alto da Torre da TV Varminho, onde o Estrangeiro espera: o sino pendurado sobre o poço, as cápsulas e os cabos na luz verde.',
+  colors: ['#020403', '#2e4a2a', '#8acf4a'],
+  available: true,
+  thumbCamera: { pos: [82, 3.6, 10], look: [82, 3.2, -6] },
+  create: () => createGLBArena(TORRE_LUTA),
+};
 // (dono, 2026-12-23: "as casas parecem ter bugado em santo berço") a busca é a MESMA de ensureArena: a cópia que ficava
 // aqui não conhecia o Santo Berço, devolvia null calada e a vila era montada com os blocos cinza
 export async function preloadPveArena(id) {
@@ -265,5 +281,5 @@ export async function preloadPveArena(id) {
   return preloadArena(cfg);
 }
 
-export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'santo_berco_campo', 'santo_berco_campo_noite', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta'];
+export const ARENA_ORDER = ['orfanato', 'orfanato_noite', 'suvaco', 'coliseu', 'santo_berco', 'santo_berco_noite', 'santo_berco_campo', 'santo_berco_campo_noite', 'acampamento', 'igreja', 'igreja_dia', 'palco', 'tipora', 'ferro_velho', 'ferro_velho_dia', 'circo', 'circo_noite', 'passaros', 'passaros_noite', 'sertao', 'sertao_dia', 'treb_ciach', 'treb_ciach_tempestade', 'mansao_luta', 'escola_luta', 'biblioteca_luta', 'torre_luta'];
 export const DEFAULT_ARENA = 'ferro_velho';

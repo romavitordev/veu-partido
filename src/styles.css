@@ -1105,7 +1105,7 @@ body.touch-ui .hint { display: none; }
 /* luta no celular: as habilidades (recarga, sanidade, especial, esquivas, assistências) aparecem nos próprios botões da
    tela — a HUD fica só com o nome e as barras, e sobra espaço para ver a luta */
 body.touch-ui .panel .abilities, body.touch-ui .panel .row, body.touch-ui .panel .buff, body.touch-ui .panel .assists { display: none; }
-body.touch-ui .panel { width: min(36vw, 440px); }
+body.touch-ui .panel { width: min(36vw, 440px, calc(50vw - 96px)); } /* 96: a pausa fica entre o relógio e a vida do adversário */
 body.touch-ui #achievementToast { top: max(56px, calc(env(safe-area-inset-top) + 50px)); max-width: min(280px, 44vw); padding: 6px 9px; font-size: 10px; }
 body.touch-ui #pvetasks { top: max(58px, calc(env(safe-area-inset-top) + 52px)); right: max(8px, env(safe-area-inset-right)); width: min(190px, 31vw); max-height: min(106px, 34vh); overflow-x: hidden; overflow-y: auto; font-size: 10px; }
 body.touch-ui #pvetasks .tk { gap: 5px; margin-bottom: 3px; padding: 4px 5px; }
@@ -1135,7 +1135,16 @@ body.touch-ui #pvetasks .tk-t { line-height: 1.2; }
 @media (max-height: 520px), (max-width: 760px) {
   .panel { top: 6px; width: min(44vw, 420px); }
   .panel .name { font-size: 18px; gap: 6px; }
-  .panel .bar { height: 12px; margin-top: 2px; }
+  /* cada barra com a sua altura: com 12 px em todas, a pilha descia até os botões do celular */
+  .panel .bar { margin-top: 2px; }
+  .panel .bar.health { height: 12px; }
+  .panel .bar.energy { height: 9px; }
+  .panel .bar.guard, .panel .bar.storm, .panel .bar.teamg { margin-top: 2px; }
+  /* no celular a barra de equipe fica ao lado da de transformação, do lado do relógio: longe dos botões */
+  body.touch-ui .panel .bar.teamg { width: 36%; margin-top: -7px; }
+  body.touch-ui .panel:not(:has(.bar.storm)) .bar.teamg { margin-top: -5px; } /* sem transformação: na linha da guarda, sem encostar na energia */
+  body.touch-ui .panel.p1 .bar.teamg { margin-left: auto; }
+  body.touch-ui .panel.p2 .bar.teamg { margin-left: 0; }
   .panel .buff, .panel .row { display: none; }
   /* habilidades compactas: só o comando (△·○, R2+△...), o contorno de pronta e a recarga — o nome não cabe */
   .panel .abilities { gap: 3px; margin-top: 3px; }

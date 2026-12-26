@@ -197,6 +197,8 @@ export const DECALS = {
   treb_ciach_tempestade: { items: [['puddle', 6, 1.4, 2.8], ['mud', 4, 2, 3], ['leaves', 3, 1.0, 1.6]], leaves: LEAF_AUTUMN },
   mansao_luta: { items: [['blood', 2, 0.6, 1.2], ['scratch', 3, 1.0, 1.8]] }, // o assoalho do quarto
   escola_luta: { items: [['blood', 3, 0.8, 1.4], ['crack', 3, 1.2, 2.0], ['scorch', 2, 1.0, 1.6]] }, // o bunker do ritual
+  biblioteca_luta: { items: [['scratch', 3, 1.0, 1.8], ['blood', 2, 0.6, 1.2]] },
+  torre_luta: { items: [['scorch', 2, 1.0, 1.6], ['crack', 3, 1.2, 2.0]] }, // em volta do poço
 };
 
 // os desenhos ficam guardados (uma vez por tipo e cor) e passam de uma luta para a outra

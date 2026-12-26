@@ -76,8 +76,29 @@ Culto desorganizado que busca o pacto com o Diabo pela dor; arame farpado, costu
 - **Mosto** (grande, costuras, símbolo do Diabo no braço): avental de açougueiro, SACO DE PÃO na cabeça, arame farpado,
   **cutelo**. Habilidade **Trocação Justa** (sem o saco: luta franca na mão, golpes certeiros). Morto no ep. 5.
 - **Tarrafa** (magro, curvado, pele acinzentada, Símbolo do Pacto no peito, anzol): **Arpão do Pescador** (hoje com o
-  Aguiar) e faca curva. Morto no ep. 3 (empalado pela moto da Chispa, finalizado por Jae).
+  Aguiar) e faca curva. Morto no ep. 3 (empalado pela handbike do Chispa, finalizado por Jae).
 - **Cristino** (no jogo) e **Nando Salles** (sacrifício). Carrara morreu antes do tributo.
+
+## COURAÇAS (pesquisa de 2026-12-26, para a equipe jogável)
+Fontes: páginas "Couraças", "Escarlata", "Ana Delgado dos Santos", "Argano", "Chispa", "Torvo" e "Miasma" da wiki, com as artes de cada uma. Resumos com
+as nossas palavras. Base: o Ferro Velho. Uma relação de vários em torno da Escarlata; cada um tem a sua armadura, e as armaduras parecem ter vontade
+própria. Sem uniforme nem símbolo comum confirmado. Nenhum está no jogo ainda.
+- **Escarlata** (Camila Perez, líder): ruiva abaixo dos ombros, olhos mel, pintura vermelha em cruzes, cortes e costuras. Coroa de espinhos em hastes,
+  gola de metal, corselete com saia-gaiola aberta na frente, cota de malha, luvas de garras longas e douradas, botas de salto diferentes entre si.
+  Sedutora e mandona. Transfusão Vital (se cura com a dor do Torvo); faz os outros se apaixonarem e obedecerem. Morre queimada pelo Labirinto.
+- **Ana Delgado dos Santos** (batedora): alta, atlética, loira de cabelo raspado, olhos azuis, cicatrizes na cabeça, sangue como lágrimas. Armadura preta
+  "Camélia": peito em costelas, gola alta, espinhos por tudo, tiras de couro. Florete enferrujado e maça de espinhos. Calma e tímida; perto da Escarlata, um
+  soldado. Morta pelo Mutilador Noturno.
+- **Argano** (Zacarías, guardião): 36 a 40 anos, enorme, quase tão largo quanto alto; cabeça pequena afundada numa gola redonda, agulhas no rosto. Armadura
+  preta e dourada, ombreiras de espinhos, correntes, o coração exposto no peito. Maça-lança com correntes. Fala pouco. O Crânio Dominador prende e puxa.
+  Sobrevive; a versão desertor é careca, queimada, com dois crânios no peito.
+- **Chispa** (Castel del Toro, batedor e mecânico): 20 a 30 anos, moreno, dentes pontudos, dreads com os lados raspados, sem as pernas. Peitoral com um cavalo
+  de xadrez vermelho, óculos, escapamentos. Handbike a motor com uma lança enorme e espingarda de dois canos. Controle por Correntes; Motor Sanguíneo.
+- **Torvo** (Tadeo Fausto): cadavérico, careca, cinzento, descalço, de armadura dourada, amarrado a uma cruz com arame: a fonte dos rituais da equipe. Implora
+  para morrer. Morto pela dinamite do Aguiar.
+- **Miasma**: o sacrifício, na cabine da grua (já no cenário do Ferro Velho).
+- **Momento da equipe**: a guerra contra os Mascarados e a PSIKOLERA; o carro blindado de espinhos, com "Chispa" em amarelo, dois X e a placa 666.
+- **Não confirmado**: alturas em números, elemento das armaduras e da Transfusão Vital, vozes.
 
 ## Pesquisa de combate: ELOY e SABARA (2026-11-13, para os personagens novos)
 Fontes: páginas "Eloy Furtado", "Sabara" e "Hexatombe - Episódio 4" da wiki, as artes do Arsenal e as artes de cena

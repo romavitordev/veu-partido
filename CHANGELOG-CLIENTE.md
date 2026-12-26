@@ -2,6 +2,13 @@
 
 Este arquivo reúne as mesmas novidades exibidas no menu do jogo.
 
+## v7.26.0 — Badala o Sino
+
+- **SALA DO SINO NO MODO DE LUTA:** O alto da Torre da TV Varminho, onde o Estrangeiro espera, virou cenário de luta: o sino pendurado, o poço no meio para contornar e a luz verde das cápsulas.
+- **BIBLIOTECA NOSTRADAMUS NO MODO DE LUTA:** A biblioteca da Escola também entrou: estantes altas, mesas de leitura e a passagem secreta para o bunker. São 27 cenários para escolher.
+- **FLORESTA DAS ARANHAS:** As aranhas não atravessam mais os troncos: elas dão a volta na árvore para chegar em você.
+- **BARRAS NO CELULAR:** Nas lutas em equipe, a barra do Poder em Equipe não fica mais escondida em telas pequenas.
+
 ## v7.25.1 — Olha Pra Cima
 
 - **BÔNUS CONTRA CHEFES:** "Caça aos Chefes" e "Olho da Fresta" só funcionavam no Hospital. Agora valem contra todo chefe com barra de vida do Outro Lado, do Quibungo à Aracnasita.

@@ -770,6 +770,43 @@ export const ESCOLA_LUTA = {
   },
 };
 
+const sala = (base, minX, maxZ) => base.bounds.rects.find((r) => r.minX === minX && r.maxZ === maxZ);
+// a Sala do Sino (dono, 2026-12-26: "Só os dois fáceis"): o sino pendurado sobre o poço, que fica no meio e se contorna.
+// As paredes sobem 3 camadas porque o sino vai até 7 m
+export const TORRE_LUTA = {
+  ...fightRoom(TORRE, 'torre_luta', sala(TORRE, 70.3, 10.7), { spawns: [{ x: 77, z: 0 }, { x: 87, z: 0 }], fog: 0.012, center: [82, 0, 0], fill: 0x9ad88a }),
+  dressing: { doors: [{ x: 70.02, z: 0, face: Math.PI / 2, w: 3.1 }] }, // a do corredor de cabos, fechada
+  shell: {
+    prefix: 'OCC_sino_', layers: 2, ceiling: 0x141a14, beams: { color: 0x2a322a, every: 3.4, axis: 'z', depth: 0.45 }, trim: { color: 0x1e261e, h: 0.22 },
+    // os cabos da emissora descendo do teto e correndo pelas paredes, e as lâmpadas de emergência (PROPOSTA)
+    props: [
+      { pipe: [82, 8.3, 0], r: 0.09, len: 2.6, axis: 'y', color: 0x3a3a34, metal: 0.7 },
+      { pipe: [82, 4.6, -10.86], r: 0.1, len: 23, axis: 'x', color: 0x1e3a1e, metal: 0.2 },
+      { pipe: [82, 4.9, -10.9], r: 0.06, len: 23, axis: 'x', color: 0x2a2a26, metal: 0.4 },
+      { pipe: [82, 4.6, 10.86], r: 0.1, len: 23, axis: 'x', color: 0x1e3a1e, metal: 0.2 },
+      { pipe: [93.86, 4.6, 0], r: 0.1, len: 21, axis: 'z', color: 0x1e3a1e, metal: 0.2 },
+      ...[[75, -10.9, 1], [89, -10.9, 1], [75, 10.9, 1], [89, 10.9, 1], [93.9, -5, 0], [93.9, 5, 0], [70.1, -5, 0], [70.1, 5, 0]].map(([x, z, f]) =>
+        ({ box: [x, 3.9, z], size: f ? [0.5, 0.22, 0.14] : [0.14, 0.22, 0.5], color: 0xc8ffb0, emissive: 0x8aff6a, ei: 2.5 })),
+    ],
+  },
+};
+// a Biblioteca da Escola: o meio livre entre as mesas de leitura e as estantes
+export const BIBLIOTECA_LUTA = {
+  ...fightRoom(ESCOLA, 'biblioteca_luta', sala(ESCOLA, 38.3, 9.8), { spawns: [{ x: 45, z: -1.5 }, { x: 55, z: -1.5 }], fog: 0.012, center: [50, 0, 0], fill: 0xffe0b0 }),
+  dressing: {
+    doors: [DEG.modules.biblioteca.entry.door, { x: 61.98, z: 0, face: -Math.PI / 2, w: 2.5 }], // a do corredor e a passagem secreta, fechadas
+    drawers: DEG.modules.biblioteca.drawers, // o fichário
+  },
+  shell: {
+    prefix: 'OCC_biblio_', layers: 1, lift: { rect: { minX: 39, maxX: 61, minZ: -9.4, maxZ: 9.4 }, minY: 2.7, dy: 3.2 }, // as luminárias vão ao forro
+    ceiling: 0x2a2620, beams: { color: 0x3a2e22, every: 3.2, axis: 'z', depth: 0.35 }, trim: { color: 0x2e241a, h: 0.22 },
+    props: [ // os quadros dos diretores no alto das paredes (PROPOSTA)
+      ...portrait(44, 4.7, -10.44, 0, 1.3, 1.6), ...portrait(50, 4.8, -10.44, 0, 1.7, 2.0), ...portrait(56, 4.7, -10.44, 0, 1.3, 1.6),
+      ...portrait(44, 4.7, 10.44, Math.PI, 1.3, 1.6), ...portrait(56, 4.7, 10.44, Math.PI, 1.3, 1.6),
+    ],
+  },
+};
+
 // VILAREJO DE TREB CIACH (A Vigília; pedido do dono, 2026-11-14: "duas versões, uma normal do vilarejo e uma dele em
 // forma pós tempestade"). tools/blender/arena_treb_ciach.py; docs/REFERENCIAS-MAPAS.md §8.
 // O dia do SAMHAIN, nublado e na névoa, com a grande fogueira (a chama de proteção e o símbolo do crânio de cervo).

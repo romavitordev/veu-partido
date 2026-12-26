@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.26.0 — Badala o Sino
+
+- Pedidos do dono (2026-12-26): "siga o TODONOW", "veja se não tem uns mapas que já estão prontos e poderiam ser adicionados para o modo de luta" e "Só os dois fáceis".
+- Cenários: `TORRE_LUTA` e `BIBLIOTECA_LUTA` em `src/arena/configs.js` (receita `fightRoom` da Mansão e do bunker, mesmos .glb das fases), com som, cor, marcas no chão e prévia. `lift` em `src/arena/roomShell.js` sobe as luminárias da Biblioteca até o forro.
+- Medido nos cenários: 2 lutas de 70 s na Sala do Sino, uma de 70 s e uma de 30 s na Biblioteca (CPU contra CPU), ninguém dentro do poço nem fora da sala.
+- Floresta: `src/pve/desvio.js` contorna os troncos lembrando o lado; depois de 1,6 s presa, a aranha passa por cima. 0 presas em 11.820 simulações; dupla em rede com 12.996 quadros iguais.
+- Celular: as barras de transformação e de equipe cabem fora dos botões em 4 telas, 3 tamanhos e as duas mãos (`src/styles.css`, `tests/touch-botoes.test.js`).
+- Couraças: pesquisa guardada em `lore/EQUIPES-HEXATOMBE.md` e ordem proposta no `TODO.md`. Nada deles no jogo ainda.
+- Conferido: 316 testes, check, build e smoke. Não testado: celular de verdade, controle físico e dois computadores.
+
 ## v7.25.1 — Olha Pra Cima
 
 - Pedido do dono (2026-12-26): "siga com oque faltou", as pendências da v7.25.0. Três agentes e o coordenador; o Juiz fez quatro rodadas (`docs/equipe/relatorios/2026-12-26-juiz.md`).

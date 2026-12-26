@@ -164,3 +164,36 @@ test('trecho novo (cena): casulo, bolas de teia, casulos caindo e avisos no chã
   assert.deepEqual(some.sort(), ['avisos', 'bola', 'botão', 'caindo', 'casulo']);
   assert.equal(p.state, 'idle'); assert.equal(q.casulo, null); assert.equal(A.bolas.length + A.caindo.length, 0); assert.equal(q.web + q.hold, 0);
 });
+
+test('Floresta das Aranhas: quem anda no chão contorna as árvores e nunca fica presa atrás delas', async () => {
+  const { contorna, CORPO } = await import('../src/pve/desvio.js');
+  const col = troncos().filter((t) => { const n = noCaminho(t.x, t.z); return n.d < n.hw + 1.4; });
+  let n = 0, cruzou = 0;
+  for (const [v, torto] of [[3.5, 0.25], [5.4, 0]]) for (const c of col) for (let k = 0; k < 6; k++) {
+    const a = k / 6 * Math.PI * 2, alvo = { x: c.x + Math.sin(a) * 4, z: c.z + Math.cos(a) * 4 }, q = noCaminho(alvo.x, alvo.z);
+    if (q.d >= q.hw) continue;
+    const p = { x: c.x - Math.sin(a) * 4, z: c.z - Math.cos(a) * 4 }, mem = {}, perto = col.filter((o) => Math.hypot(o.x - c.x, o.z - c.z) < 14);
+    let t = 0, miolo = false;
+    for (; t < 9 && Math.hypot(alvo.x - p.x, alvo.z - p.z) > 1.6; t += 1 / 60) {
+      const ant = { ...p }, y = Math.atan2(alvo.x - p.x, alvo.z - p.z) + torto;
+      p.x += Math.sin(y) * v / 60; p.z += Math.cos(y) * v / 60;
+      contorna(mem, p, ant, perto, 1 / 60);
+      if (Math.hypot(p.x - c.x, p.z - c.z) < c.r + CORPO * 0.5) miolo = true;
+    }
+    assert.ok(t < 9, `presa no tronco ${c.x.toFixed(1)}, ${c.z.toFixed(1)}`);
+    n++; if (miolo) cruzou++;
+  }
+  assert.ok(n > 500 && cruzou / n < 0.1, `atravessou o tronco em ${cruzou} de ${n}`);
+});
+
+test('Floresta das Aranhas: no meio do golpe a aranha não desvia, senão erra a própria marca; a Tecelã fica na árvore', async () => {
+  const nova = (foe, extra) => ({ foe, alive: true, awake: true, state: 'chase', pos: { x: 0.3, z: 0 }, model: { root: { position: { x: 0.3, z: 0 } } }, ...extra });
+  const A = await ato({ A: { colliders: [{ x: 0, z: 0, r: 0.4 }] } });
+  const casos = [[nova('aranhaAdulta'), true], [nova('desovada'), true], [nova('aranhaAdulta', { own: {} }), false], [nova('cega', { arma: 0.2 }), false], [nova('desovada', { state: 'cling' }), false], [nova('tecela'), false]];
+  A.d = { copias: casos.map(([z]) => Object.assign(z, { act: A })) };
+  A.desvia(1 / 60);
+  for (const [z, move] of casos) {
+    assert.equal(z.pos.x !== 0.3 || z.pos.z !== 0, move, `${z.foe} ${z.own || z.arma ? 'golpeando' : z.state}`);
+    assert.equal(z.model.root.position.x, z.pos.x, 'o corpo que se vê acompanha');
+  }
+});

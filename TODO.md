@@ -91,7 +91,7 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] (v7.22.0) **Thiago de Iniciação** (dono, 2026-12-24), versão nova ao lado do Thiago de O Segredo na Floresta, que já se chama THIAGO FRITZ (OSNF). Wiki e 3–4 artes antes;
       entra em `VERSION_GROUPS` como `['thiago_iniciacao', 'thiago']`, na ordem da história.
 - [x] (v7.22.0) **Transtornados que faltam**: Giovanni Opspor, Cleo Brisa e Tarrafa. A equipe está completa (Cristino, Mosto e os três).
-- [ ] **Coreografia própria do especial em equipe dos Transtornados** (hoje usa a cena padrão).
+- [ ] **Coreografia própria do especial em equipe dos Transtornados** (hoje usa a cena padrão); meio feita em 2026-12-26, junto da Kelvin e da Varredura, guardada fora da v7.26.0 (o dono: "Lançar sem elas").
 - [x] (v7.21.0) **Especial em equipe da Equipe E** com Arthur, Joui e Cesar de O Segredo na Floresta. `equipe_e` em `config/teamLinks.js` ganha as
       versões novas; `combat/equipeE.js` troca as armas (Joui de katana, Cesar de Desert Eagle, Arthur de Magnum).
 
@@ -161,10 +161,12 @@ Ordem sugerida: **A** (v7.17.0) → **B** e **C** (v7.18) → **D** (v7.19) → 
 - [x] **Equilíbrio do Labirinto** com o kit novo: 43 vitórias em 96 lutas (45%) contra 24 adversários, na mesma faixa de antes (43 a 47%). Sem ajuste.
 - [x] **Coop em rede** da Floresta inteira (14.797 quadros, já com a bola de teia nova) e do Kerberos (8.671 quadros), com Dante e Labirinto e até 4 invocados: os dois jogos ficaram iguais
       em todos os quadros. Dois jogos ligados no mesmo computador (`src/dev/coop.js`, `go('floresta')` e `go('kerberos')`); falta entre duas máquinas.
-- [ ] Árvores no caminho das aranhas: as da Floresta não desviam dos troncos (`src/combat/npcs.js:308`, `src/pve/Dungeon.js:2167`); a adulta pode entrar 0,4 m
-      num tronco. Na clareira, único lugar onde ela nasce, não há tronco no meio. Achado do Juiz, sem pressa.
-- [ ] Celular de 640 px, já era assim: a pausa pega 4 px da vida do adversário; canhoto em equipe, a 2ª assistência pega 13 px da barra de equipe. Em "grande",
-      o ESPECIAL cobre as barras de transformação e de equipe.
+- [x] **Sala do Sino e Biblioteca Nostradamus no modo de luta** (v7.26.0; o dono: "Só os dois fáceis"). Também dariam: a Área do Santo, da Caverna (48 × 52 m), e a
+      clareira da Floresta das Aranhas.
+- [x] 🐞 **Aranhas contornam as árvores** da Floresta, em vez de atravessar (v7.26.0). Só ligar a colisão deixava mais da metade presa atrás do
+      tronco; agora escolhem um lado e seguem por ele (`src/pve/desvio.js`): 0 presas em 11.820 simulações, e o robô no Difícil não viu nenhuma dentro de tronco.
+- [x] 🐞 **Celular: barras fora de baixo dos botões** (v7.26.0): cada barra voltou à sua altura, a de equipe foi para o lado da de transformação e a
+      pausa tem espaço próprio. Medido em 4 telas, 3 tamanhos, destro e canhoto, em equipe: nada coberto.
 - [x] **Juiz**: aprovou o Kerberos, as traduções refeitas, o retrato da Aracnasita, a Faca do Dante, a câmera do 2º jogador, a bola de teia, as aranhas
       comuns e as teclas 6 a 9. Reprovou os botões do celular (encostavam 1 a 4 px e cobriam a barra de guarda; depois, a fala do Palco): refeitos.
 - [x] Floresta no **Difícil** do começo ao fim com o robô: 2 partidas completas, sem erro; em cada uma ele teria caído uma vez, na trilha ou na clareira.
@@ -1082,7 +1084,12 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
 ### Personagens que podem entrar (levantamento de 2026-12-12, pela regra de fechar equipes)
 - **Elizabeth Webber** — entrou na v7.6.0 com a roupa de Santo Berço (Equipe E, não Força D); as versões de Iniciação e de Desconjuração entraram na v7.9.0.
 - **Transtornados**: completos (Cristino, Mosto, Giovanni Opspor, Cleo Brisa e Tarrafa). Notas em `lore/EQUIPES-HEXATOMBE.md`.
-- **Couraças** (futuro, pedido de 2026-11-13): os donos do Ferro Velho; falta ler a wiki da equipe e de cada membro.
+- [ ] **Couraças** (pedido de 2026-11-13; em 2026-12-26 o dono trouxe para agora: "tem que fazer os couraças também pesquise sobre eles"): os donos do
+      Ferro Velho, em Hexatombe. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`. Falta: plano aprovado → modelos do zero no Blender → código → Juiz.
+      PROPOSTA de ordem: **Escarlata, Ana e Argano** (andam a pé e já formam um trio) → **Chispa** (na handbike, pede esqueleto próprio) → **Torvo**, preso à cruz:
+      lutador ou apoio da Escarlata? O dono decide. PROPOSTA de kits, só com o que é da série: Escarlata com garras, Transfusão Vital e ordem a um aliado; Ana com
+      florete e maça; Argano com a maça-lança e a corrente que puxa; Chispa com a investida de lança, a espingarda e o Motor Sanguíneo. Especial em equipe: o
+      carro de espinhos atropela e o Argano fecha.
 - **Luzidios** (futuro, pedido do dono de 2026-12-13): o povo de Santo Berço como equipe jogável — **Minerador**,
   **Fazendeira**, **Porteiro** e **Ferreiro**. Hoje o Ferreiro já é jogável (em "Relíquias") e o Minerador e a
   Fazendeira só existem como NPCs do Ato 1 (`minerador.glb`, `fazendeira.glb`); falta o modelo do Porteiro (o

@@ -34,6 +34,8 @@ export const GRADE = {
   treb_ciach_tempestade: { sat: 0.8, contrast: 1.06, gain: [0.95, 0.99, 1.05], lift: [0, 0.006, 0.016] },
   mansao_luta: { sat: 0.9, contrast: 1.08, gain: [1.05, 0.98, 0.9], lift: [0.01, 0.004, 0] }, // a luz amarela
   escola_luta: { sat: 0.84, contrast: 1.08, gain: [0.98, 1.0, 0.98], lift: [0.004, 0.006, 0.006] }, // o bunker
+  biblioteca_luta: { sat: 0.9, contrast: 1.08, gain: [1.03, 0.99, 0.92], lift: [0.008, 0.005, 0.002] },
+  torre_luta: { sat: 0.95, contrast: 1.08, gain: [0.94, 1.05, 0.94], lift: [0.002, 0.008, 0.003] }, // a luz verde da emissora
   mansao: { sat: 0.9, contrast: 1.08, gain: [1.05, 0.98, 0.9], lift: [0.01, 0.004, 0] },
   escola: { sat: 0.84, contrast: 1.08, gain: [0.98, 1.0, 0.98], lift: [0.004, 0.006, 0.006] },
   torre: { sat: 0.88, contrast: 1.08, gain: [0.95, 1.04, 0.95], lift: [0, 0.01, 0.004] }, // o verde da TV

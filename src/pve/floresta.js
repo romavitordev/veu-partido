@@ -26,6 +26,7 @@ import { Achados } from './florestaAchados.js';
 import { Patio } from './florestaPatio.js';
 import { AracnasitaFight, Fera, Fuga, cenaBrilho } from './florestaChefe.js';
 import { Tensao, juntar } from './tensao.js';
+import { contorna } from './desvio.js';
 export { createFloresta } from './florestaCenario.js';
 
 // PROPOSTA: todos os números
@@ -55,6 +56,7 @@ const MORADORAS = [
 ];
 const EXTRA = { hard: [['cega', 150, 4.5]], superhard: [['cega', 150, 4.5], ['tecela', 184, 0]], annihilation: [['cega', 150, 4.5], ['tecela', 184, 0], ['prenhe', 134, 3], ['cuspideira', 180, 1]] };
 
+const ANDAM = new Set(['desovada', 'rosto', 'aranhaAdulta', 'prenhe', 'cega']); // as que contornam as árvores: a Tecelã e a Cuspideira moram nelas
 const tm = (text) => tPhrase('sb3.', text);
 
 // um ponto do caminho em 3D: s, para o lado, altura
@@ -468,6 +470,7 @@ export class FlorestaAct {
     for (const V of d.views) { this.placa(V); this.mascara(V); }
     this.desenrola(dt);
     this.voam(dt);
+    this.desvia(dt);
     this.sobe();
     if (!busy && group.length && d.phase !== 'dead') {
       this.stats.t += dt;
@@ -636,7 +639,19 @@ export class FlorestaAct {
   // o mesmo objeto a cada quadro: quem segura o botão segura sempre o mesmo alvo
   item(id, o) { const m = (this.itens ||= {}); return Object.assign(m[id] ||= { isAltar: true, strict: true, charge() {} }, { guia: undefined }, o); }
 
-  // as aranhas sobem nos troncos e nas coisas em vez de atravessar
+  // as que andam no chão contornam as árvores. No meio do golpe não: o corpo tem que chegar à marca vermelha
+  desvia(dt) {
+    for (const z of this.d.copias) {
+      if (z.act !== this || !z.alive || !ANDAM.has(z.foe)) continue;
+      const m = (z.contorno ||= { ant: { x: z.pos.x, z: z.pos.z } }), x = z.pos.x, q = z.pos.z;
+      if (z.awake && !z.own && !z.arma && !z.incha && !['leap', 'cling'].includes(z.state) && contorna(m, z.pos, m.ant, this.A.colliders, dt)) {
+        z.model.root.position.x += z.pos.x - x; z.model.root.position.z += z.pos.z - q;
+      }
+      m.ant.x = z.pos.x; m.ant.z = z.pos.z;
+    }
+  }
+
+  // as aranhas sobem nos troncos caídos e nas coisas em vez de atravessar
   sobe() {
     for (const z of this.d.copias) {
       if (z.act !== this || !z.awake || z.lar && z.foe !== 'cega' || ['leap', 'cling'].includes(z.state)) continue;
