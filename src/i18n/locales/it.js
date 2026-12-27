@@ -424,6 +424,7 @@ export default {
   "tower.freed": "SBLOCCATO",
   "tower.free_n": "{n} da sbloccare",
   "tower.free_none": "nessuno da sbloccare",
+  "tower.pool": "Possono apparire",
   "tower.char_locked": "vinci questo scontro nella Torre a {v} o superiore per sbloccare",
   "tower.new_char": "NUOVO NELLA TORRE: {name}",
   "tower.coins": "+{n} MONETE PER L'ALTRO LATO",

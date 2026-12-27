@@ -88,7 +88,7 @@ export default {
   ],
 
   special: {
-    name: 'Manchete', banner: 'Amanhã você é a capa.', type: 'manchete',
+    name: 'Manchete dos Jornais', banner: 'Amanhã você é a capa.', type: 'manchete',
     energyCost: 50, cooldown: 14, color: WINE, sound: 'specialStart',
   },
   awakening: {

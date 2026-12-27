@@ -424,6 +424,7 @@ export default {
   "tower.freed": "ОТКРЫТ",
   "tower.free_n": "можно открыть: {n}",
   "tower.free_none": "открывать некого",
+  "tower.pool": "Могут появиться",
   "tower.char_locked": "победите в этом бою в Башне на уровне {v} или выше, чтобы открыть",
   "tower.new_char": "НОВИЧОК В БАШНЕ: {name}",
   "tower.coins": "+{n} МОНЕТ ДЛЯ ДРУГОЙ СТОРОНЫ",

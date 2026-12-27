@@ -8,7 +8,7 @@ import { guestsOfTeam } from '../config/teamLinks.js';
 import { COMBAT } from '../config/combat.js';
 
 // formas que só existem no meio da luta: começam no personagem de base e trocam antes do especial
-const BASE = { cathal: 'aed', tadg: 'aed', carina_leone: 'carina', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', quibungo_kerberos: 'quibungo' };
+const BASE = { cathal: 'aed', tadg: 'aed', carina_leone: 'carina', mia_outro_final: 'mia', jaser_desassombrado: 'jaser', thiago_luzidio: 'thiago', quibungo_kerberos: 'quibungo' };
 
 const errors = [];
 for (const k of ['error', 'warn']) {

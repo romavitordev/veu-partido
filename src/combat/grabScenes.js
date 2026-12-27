@@ -318,6 +318,7 @@ GRAB_SCENES.fergus_assombracao = GRAB_SCENES.fergus; // a Assombração agarra c
 GRAB_SCENES.marban_tuatha = GRAB_SCENES.marban; // a forma real agarra como o Marban
 GRAB_SCENES.mia_outro_final = GRAB_SCENES.mia;
 GRAB_SCENES.jaser_desassombrado = GRAB_SCENES.jaser;
+GRAB_SCENES.thiago_luzidio = GRAB_SCENES.thiago;
 GRAB_SCENES.mosto_sem_mascara = GRAB_SCENES.mosto; // sem o saco, agarra do mesmo jeito // o Desassombrado agarra como o Jaser
 GRAB_SCENES.aed_assombracao = GRAB_SCENES.aed; // a Assombração agarra como o Aed
 GRAB_SCENES.eileen_fantasia = GRAB_SCENES.eileen; // a Eileen fantasiada agarra como a Eileen

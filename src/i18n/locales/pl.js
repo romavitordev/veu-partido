@@ -424,6 +424,7 @@ export default {
   "tower.freed": "ODBLOKOWANO",
   "tower.free_n": "do odblokowania: {n}",
   "tower.free_none": "nikogo do odblokowania",
+  "tower.pool": "Mogą się pojawić",
   "tower.char_locked": "wygraj tę walkę w Wieży na poziomie {v} lub wyższym, aby odblokować",
   "tower.new_char": "NOWOŚĆ W WIEŻY: {name}",
   "tower.coins": "+{n} MONET NA DRUGĄ STRONĘ",

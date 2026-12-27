@@ -82,12 +82,14 @@ export const kenanVelhoVersao = {
   info: { ...kenanThomas.info, identity: 'O velho da cela branca: trinta e seis anos depois, a mochila ainda estava onde ele escondeu (mesmo kit do Kenan jovem)', tagline: 'Trinta e seis anos sem apertar um botão. Que saudade.' },
 };
 // OS MASCARADOS DE MÁSCARA (dono, 2026-12-24: "Mascarados transformados devem ter na loja de personagens do outro lado"):
-// a mesma regra da Vigília — o assassino já com a máscara, com os golpes do personagem; na Transformação entra o kit da forma
-export const colossoVersao = skin(dalmo, colosso);
-export const mutiladorVersao = skin(aguiar, aguiarMutilador);
-export const jaeXVersao = skin(jae, jaeX);
-export const fantasmaVersao = skin(kemi, fantasma);
-export const labirintoElmoVersao = skin(labirinto, labirintoElmo);
+// o assassino já de máscara, com o kit da forma e SEM se transformar outra vez (dono, 2026-12-26: "mesmo transformados estao
+// conseguindo se transformar novamente"). A vida é a do personagem: a extra da forma vem da Transformação
+const mascarado = (form, base) => selectable(form, { stats: { ...form.stats, maxHealth: base.stats?.maxHealth }, awakening: null });
+export const colossoVersao = mascarado(colosso, dalmo);
+export const mutiladorVersao = mascarado(aguiarMutilador, aguiar);
+export const jaeXVersao = mascarado(jaeX, jae);
+export const fantasmaVersao = mascarado(fantasma, kemi);
+export const labirintoElmoVersao = mascarado(labirintoElmo, labirinto);
 export const branInquebravelVersao = skin(bran, branInquebravel);
 export const maelHeroiVersao = skin(mael, maelHeroi);
 export const gwayneMortoVersao = skin(gwayne, gwayneMorto);

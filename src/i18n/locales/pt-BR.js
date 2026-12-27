@@ -424,6 +424,7 @@ export default {
   "tower.freed": "LIBERADO",
   "tower.free_n": "{n} para liberar",
   "tower.free_none": "ninguém para liberar",
+  "tower.pool": "Podem aparecer",
   "tower.char_locked": "derrote na Torre no {v} ou acima para liberar",
   "tower.new_char": "NOVO NA TORRE: {name}",
   "tower.coins": "+{n} MOEDAS PARA O OUTRO LADO",

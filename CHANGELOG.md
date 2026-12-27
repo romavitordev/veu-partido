@@ -1,5 +1,13 @@
 # Changelog
 
+## v7.27.1 — Cada Torre, Sua Gente
+
+- **TORRES COM LISTA PRÓPRIA:** Cada torre tem os seus adversários, da Gente Comum na primeira às Relíquias na sétima, e o vilão do topo fica mais forte a cada torre. Ao entrar, você vê quem pode aparecer e quem ainda falta liberar.
+- **MASCARADOS DE MÁSCARA:** ???, Colosso, Mutilador Noturno, X e A Fantasma já começam com os golpes da transformação e não se transformam outra vez.
+- **MÁSCARA NO SEGUNDO ROUND:** Quem começava de máscara voltava sem ela depois de se transformar. Corrigido, também na Vigília.
+- **THIAGO LUZIDIO:** O Thiago de O Segredo na Floresta agora vira luzidio na transformação.
+- **MANCHETE DOS JORNAIS:** É o novo nome do especial do Thiago de Iniciação.
+
 ## v7.27.0 — Quem Cai, Sobe
 
 - **ESCARLATA:** A líder dos Couraças entra no jogo e abre a equipe nova. Garras longas e douradas, coroa de espinhos e saia-gaiola de ferro. Ela se cura com a dor do adversário e dá ordens que ele cumpre.

@@ -191,8 +191,16 @@ export default {
   awakening: {
     name: 'O Símbolo nas Costas',
     banner: 'Eu sei o caminho. Confia em mim.',
-    type: 'awakenMode',
-    mult: 1.12, affects: ['melee', 'ability'], cdRate: 1.25, takenMult: 0.9, speedMult: 1.08, heal: 0.1, aura: 'flame', color: GOLD,
+    type: 'maskTransform',
+    form: 'thiago_luzidio', // dono, 2026-12-26: ele vira o Luzidio (forms/thiago_luzidio.js)
+    formBanner: 'THIAGO LUZIDIO',
+    anim: 'concentrate',
+    startSound: 'ritual',
+    sound: 'powerUp',
+    tint: 0x2fd862,
+    duration: 0, // até o fim do round
+    bonusHealth: 80,
+    color: 0x2fd862,
   },
 
   passives: [

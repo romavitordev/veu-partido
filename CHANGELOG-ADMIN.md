@@ -1,5 +1,12 @@
 # Registro administrativo de alterações
 
+## v7.27.1 — Cada Torre, Sua Gente
+
+- Pedidos do dono de 2026-12-26: formas que voltavam ao normal no 2º round e se transformavam de novo; lista de adversários por torre; nome do especial do Thiago (Iniciação); Thiago de OSNF luzidio.
+- `maskTransform.js` devolve ao corpo de base o estado em que ele entrou na cena (antes tirava sempre a máscara). Os cinco Mascarados usam `selectable()` com `awakening: null` e a vida do personagem; linhas próprias em `balance.js`.
+- `poolOf` (`towerRoster.js`): todo lutador está em uma torre, e só em uma (`tests/tower-listas.test.js`). PROPOSTA: temas, vilões por torre e `bossBuff` de 0,92 a 1,18. No Normal, só a Torre I libera lutadores.
+- `forms/thiago_luzidio.js` usa o modelo da história. A Vigília fantasiada continua se transformando (pedido de 2026-11-28).
+
 ## v7.27.0 — Quem Cai, Sobe
 
 - Pedidos do dono (2026-12-26): a Torre de vencer para liberar ("Pode fazer"), "faça os itens do TODONOW" e "faça tudo que falta e lance a versão, planeje oque cabe dentro do limite".

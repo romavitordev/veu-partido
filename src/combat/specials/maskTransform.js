@@ -175,6 +175,9 @@ export const maskTransform = {
     const tl = new Timeline();
     const col = sp.color ?? f.def.energyColor ?? 0xffffff;
     const scene = sp.scene || null;
+    // como o corpo entrou na cena: é assim que ele volta no próximo round (as versões da Vigília já começam de máscara)
+    const antes = [sp.prop, ...(sp.swap || []).map(([p]) => p)].filter((p) => p && f.rig.props[p]).map((p) => [p, f.rig.props[p].visible !== false]);
+    const devolve = (rig) => antes.forEach(([p, v]) => rig.showProp(p, v));
     const tint = sp.tint ?? RED;
     world.beginCinematic(f, null);
     f.vel.set(0, 0, 0);
@@ -1073,8 +1076,7 @@ export const maskTransform = {
       transform(f, sp.form, { duration: sp.duration, health: f.health + bonus, bonusHealth: bonus, banner: sp.formBanner, onEnd });
       // o modelo base fica guardado para o próximo round: a máscara mostrada na cena tem que sair dele, senão o
       // personagem volta mascarado (a forma tem a máscara no próprio modelo)
-      if (sp.prop && baseRig.props[sp.prop]) baseRig.showProp(sp.prop, false);
-      for (const [p, v] of sp.swap || []) if (baseRig.props[p]) baseRig.showProp(p, !v);
+      devolve(baseRig);
       f.invuln = Math.max(f.invuln, 0.8);
       f.energy = Math.max(f.energy, sp.energy ?? 40);
       // a aura da Intenção de Assassino (vermelha) fica em volta até o fim do round (os GIFs: contorno vermelho em
@@ -1129,8 +1131,7 @@ export const maskTransform = {
       cancel: () => {
         cleanup();
         world.endCinematic();
-        if (!done && prop) f.rig.showProp(sp.prop, false); // cena interrompida: não fica mascarado sem transformar
-        if (!done) for (const [p, v] of sp.swap || []) if (f.rig.props[p]) f.rig.showProp(p, !v);
+        if (!done) devolve(f.rig); // cena interrompida: não fica mascarado sem transformar
       },
     };
   },

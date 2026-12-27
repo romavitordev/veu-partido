@@ -424,6 +424,7 @@ export default {
   "tower.freed": "FREIGESCHALTET",
   "tower.free_n": "{n} freizuschalten",
   "tower.free_none": "niemand freizuschalten",
+  "tower.pool": "Können erscheinen",
   "tower.char_locked": "gewinne diesen Kampf im Turm auf {v} oder höher, um freizuschalten",
   "tower.new_char": "NEU IM TURM: {name}",
   "tower.coins": "+{n} MÜNZEN FÜR DIE ANDERE SEITE",

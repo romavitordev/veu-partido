@@ -38,6 +38,7 @@ import tadg from './tadg.js';
 import aedAssombracao from './aed_assombracao.js';
 import miaOutroFinal from './mia_outro_final.js';
 import jaserDesassombrado from './jaser_desassombrado.js';
+import thiagoLuzidio from './thiago_luzidio.js';
 import mostoSemMascara from './mosto_sem_mascara.js';
 import caitoOdio from './caito_odio.js';
 import { cathalAssombracao, tadgAssombracao } from './vigilia_ghosts.js';
@@ -53,4 +54,4 @@ export function getForm(id) {
   return FORMS[id];
 }
 
-[deusMorte, diabo, fantasma, labirintoElmo, aguiarMutilador, erinCaos, anfitriao, jaeX, colosso, guizoEt, kianCalamidade, juanOdio, guizoBombado, guizoVelho, cristinoDesertor, danteAberto, jouiShinokage, razielVerdadeiro, celestineMagistrada, amphitruo, carinaLeone, beatriceExistida, luciano, veritusKian, quibungoKerberos, branInquebravel, maelHeroi, gwayneMorto, zuriGuerreira, eileenFantasia, maedbAssombracao, fergusAssombracao, marbanTuatha, cathal, tadg, aedAssombracao, miaOutroFinal, jaserDesassombrado, cathalAssombracao, tadgAssombracao, mostoSemMascara, caitoOdio].forEach(registerForm);
+[deusMorte, diabo, fantasma, labirintoElmo, aguiarMutilador, erinCaos, anfitriao, jaeX, colosso, guizoEt, kianCalamidade, juanOdio, guizoBombado, guizoVelho, cristinoDesertor, danteAberto, jouiShinokage, razielVerdadeiro, celestineMagistrada, amphitruo, carinaLeone, beatriceExistida, luciano, veritusKian, quibungoKerberos, branInquebravel, maelHeroi, gwayneMorto, zuriGuerreira, eileenFantasia, maedbAssombracao, fergusAssombracao, marbanTuatha, cathal, tadg, aedAssombracao, miaOutroFinal, thiagoLuzidio, jaserDesassombrado, cathalAssombracao, tadgAssombracao, mostoSemMascara, caitoOdio].forEach(registerForm);

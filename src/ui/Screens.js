@@ -1356,7 +1356,7 @@ export class TowerSelectScreen {
 //   done:  topo alcançado ('done')
 // left(dificuldade): quantos ainda dá para liberar nela; prize: { coins, title, freed: [nomes] } ao zerar
 export class TowerScreen {
-  constructor(root, { mode, run, stage, portraits, cpuLabel: label = cpuLabel, difficulties = [], best = null, newBest = false, unlockedNext = null, left = () => 0, prize = null }) {
+  constructor(root, { mode, run, stage, portraits, cpuLabel: label = cpuLabel, difficulties = [], best = null, newBest = false, unlockedNext = null, left = () => 0, prize = null, pool = [] }) {
     this.mode = mode;
     this.run = run;
     this.stage = stage;
@@ -1371,7 +1371,9 @@ export class TowerScreen {
     let opts = [];
     if (mode === 'intro') {
       opts = [['pick', t('tower.pick_fighter')], ['back', t('ui.back')]];
-      panel = `<div class="tw-panel tw-center">${head}</div>`;
+      const lista = pool.length ? `<div class="tw-pool"><b>${T.tema}</b><small>${t('tower.pool')} · 🔓 ${pool.filter((c) => c.free).length}/${pool.length}</small>
+        <div>${pool.map((c) => `<img class="${c.free ? '' : 'preso'}" src="${portraits[c.id] || ''}" alt="${c.name}" title="${c.name}">`).join('')}</div></div>` : '';
+      panel = `<div class="tw-panel tw-center">${head}${lista}</div>`;
     } else if (mode === 'diff') {
       const P = run.player;
       opts = difficulties.map((d) => [`diff:${d}`, `${label(d)}${d === best ? ' ★' : ''}<small>${left(d) ? `🔓 ${t('tower.free_n', { n: left(d) })}` : t('tower.free_none')}</small>`]).concat([['reselect', t('ui.back')]]);

@@ -15,27 +15,29 @@ export const BOSS_BUFF = [
   { hp: 2.2, dealt: 1.5, taken: 0.75 },
 ];
 
-// Vilões possíveis no topo (formas fortes). Com poucos personagens por enquanto, o vilão de cada torre é SORTEADO a
-// cada subida (pedido do usuário) — a torre muda de cor/tamanho, o chefe varia. Só a Torre de Babel é fixa.
+// Vilões possíveis no topo (formas fortes): SORTEADO a cada subida entre os da torre (`bosses`). Só a Torre de Babel é fixa.
 export const VILLAINS = ['anfitriao', 'fantasma', 'aguiar_mutilador', 'labirinto_elmo', 'erin_caos', 'diabo', 'deus_morte', 'colosso'];
 
+// tema/bosses/bossBuff (dono, 2026-12-26: "Deveria ter uma lista de personagens possiveis de aparecer por torre"): quem aparece
+// nos andares de cada uma está em towerRoster.js (poolOf); o vilão fica mais forte a cada torre. PROPOSTA: temas e números
 // floors: andares ANTES do topo. gauntlet: os andares são esses vilões e o topo é fixo (Torre de Babel); bossBuff: extra
 export const TOWERS = [
-  { id: 't1', numeral: 'I', color: '#d4a63a', floors: 4 },
-  { id: 't2', numeral: 'II', color: '#7ad0e8', floors: 4 },
-  { id: 't3', numeral: 'III', color: '#b0302a', floors: 5 },
-  { id: 't4', numeral: 'IV', color: '#5a8a4a', floors: 5 },
-  { id: 't5', numeral: 'V', color: '#c040c0', floors: 6 },
-  { id: 't6', numeral: 'VI', color: '#e0203a', floors: 6 },
-  { id: 't7', numeral: 'VII', color: '#8a8494', floors: 7, bossBuff: 1.05 },
-  { id: 'babel', numeral: 'VIII', boss: 'deus_morte', color: '#f0e0a0', gauntlet: ['anfitriao', 'fantasma', 'aguiar_mutilador', 'labirinto_elmo', 'erin_caos', 'diabo'], bossBuff: 1.15 },
+  { id: 't1', numeral: 'I', color: '#d4a63a', floors: 4, tema: 'Gente Comum', bosses: ['erin_caos', 'colosso'], bossBuff: 0.92 },
+  { id: 't2', numeral: 'II', color: '#7ad0e8', floors: 4, tema: 'Agentes da Ordem', bosses: ['erin_caos', 'fantasma'] },
+  { id: 't3', numeral: 'III', color: '#b0302a', floors: 5, tema: 'Páginas e Pesadelos', bosses: ['fantasma', 'aguiar_mutilador'], bossBuff: 1.03 },
+  { id: 't4', numeral: 'IV', color: '#5a8a4a', floors: 5, tema: 'Hexatombe', bosses: ['colosso', 'aguiar_mutilador'], bossBuff: 1.05 },
+  { id: 't5', numeral: 'V', color: '#c040c0', floors: 6, tema: 'A Vigília', bosses: ['labirinto_elmo', 'anfitriao'], bossBuff: 1.08 },
+  { id: 't6', numeral: 'VI', color: '#e0203a', floors: 6, tema: 'Os Mascarados', bosses: ['labirinto_elmo', 'fantasma', 'diabo'], bossBuff: 1.1 },
+  { id: 't7', numeral: 'VII', color: '#8a8494', floors: 7, tema: 'Relíquias e Calamidades', bosses: ['anfitriao', 'diabo', 'deus_morte'], bossBuff: 1.13 },
+  { id: 'babel', numeral: 'VIII', boss: 'deus_morte', color: '#f0e0a0', gauntlet: ['anfitriao', 'fantasma', 'aguiar_mutilador', 'labirinto_elmo', 'erin_caos', 'diabo'], bossBuff: 1.18 },
 ];
 
 // vilão desta subida: o fixo da torre ou um sorteado
 export function pickBoss(tower, seed = Date.now()) {
   if (tower.boss) return tower.boss;
   const r = rng(seed ^ 0x5bd1e995)();
-  return VILLAINS[Math.floor(r * VILLAINS.length)];
+  const list = tower.bosses || VILLAINS;
+  return list[Math.floor(r * list.length)];
 }
 
 export const towerFloorCount = (tower) => (tower.gauntlet ? tower.gauntlet.length : tower.floors) + 1;

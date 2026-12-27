@@ -44,7 +44,7 @@ test('a lista do menu traz todos os bônus, e cada tarefa aponta para um que exi
 test('os Mascarados com a máscara estão na loja do Outro Lado', () => {
   for (const [id, of] of [['colosso', 'dalmo'], ['aguiar_mutilador', 'aguiar'], ['jae_x', 'jae'], ['fantasma', 'kemi'], ['labirinto_elmo', 'labirinto']]) {
     const c = ROSTER.find((x) => x.id === id);
-    assert.ok(c && c.skinOf === of && !pveBanned(c), id);
+    assert.ok(c && c.selectableForm && c.baseId === of && !c.awakening && !pveBanned(c), id); // já de máscara: não se transforma outra vez
     assert.equal(priceOf(id), 900, id);
   }
 });

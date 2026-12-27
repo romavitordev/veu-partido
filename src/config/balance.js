@@ -127,6 +127,8 @@ export const BALANCE = {
   nando: { dealt: 1.22, taken: 0.84 }, // novo (2026-12-25): 12% (16) com 1.0/1.0; 50% assim (36)
   escarlata: { dealt: 1.15, taken: 0.9 }, // nova (2026-12-26): 39% em 44 lutas (±15) com 1.1/0.92; subiu um pouco, sem medir de novo
   giovanni: { dealt: 1.04, taken: 0.98 }, // novo (v7.22): 75% (12 lutas) com 1.1/0.92; 41% assim (32)
+  // os Mascarados já de máscara (2026-12-26): kit da forma desde o começo, uns 20% mais forte, então o ajuste é menor
+  colosso: { dealt: 0.9, taken: 1 }, aguiar_mutilador: { dealt: 0.83, taken: 1.06 }, jae_x: { dealt: 0.8, taken: 1.06 }, fantasma: { dealt: 0.76, taken: 1.04 }, labirinto_elmo: { dealt: 0.94, taken: 0.95 },
   calisto: { dealt: 1.3, taken: 0.8 }, // v7.27: 8% sem ajuste → 52% (64 lutas cada)
   calisto_enigma: { dealt: 0.93, taken: 1.04 }, // v7.27: 70% sem ajuste (64) → 45% (44), já com o especial que travava a luta consertado
   cleo: { dealt: 1.18, taken: 0.86 }, // novo (v7.22): 27% (15) com 1.1/0.92; 44% assim (32)
@@ -147,7 +149,7 @@ export const BALANCE = {
 export function balanceOf(f) {
   if (!f || !f.def) return null;
   if (f.def.selectableForm && !f.baseForm) return BALANCE[f.def.id] || null;
-  if (!f.baseForm && (f.def.ownBalance || BALANCE[f.def.id])) return BALANCE[f.def.id] || null; // versão com kit próprio (as Liz) ou com linha própria
+  if (!f.baseForm && (f.def.ownBalance || (!f.def.form && BALANCE[f.def.id]))) return BALANCE[f.def.id] || null; // versão com kit próprio (as Liz) ou com linha própria
   const id = f.baseForm && f.baseForm.def ? f.baseForm.def.id : f.def.baseId || f.def.id;
   return BALANCE[id] || null;
 }

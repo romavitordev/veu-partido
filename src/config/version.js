@@ -1,6 +1,6 @@
 // Versão semântica do jogo e NOVIDADES (changelog).
 // Para uma nova atualização: atualize VERSION e acrescente a entrada no TOPO de CHANGELOG.
-export const VERSION = '7.27.0';
+export const VERSION = '7.27.1';
 export const VERSION_LABEL = `v${VERSION}`;
 
 export function formatVersion(version) {
@@ -11,6 +11,18 @@ export function formatVersion(version) {
 }
 
 export const CHANGELOG = [
+  {
+    v: '7.27.1',
+    date: '2026-12-26',
+    title: 'Cada Torre, Sua Gente',
+    items: [
+      "TORRES COM LISTA PRÓPRIA: Cada torre tem os seus adversários, da Gente Comum na primeira às Relíquias na sétima, e o vilão do topo fica mais forte a cada torre. Ao entrar, você vê quem pode aparecer e quem ainda falta liberar.",
+      "MASCARADOS DE MÁSCARA: ???, Colosso, Mutilador Noturno, X e A Fantasma já começam com os golpes da transformação e não se transformam outra vez.",
+      "MÁSCARA NO SEGUNDO ROUND: Quem começava de máscara voltava sem ela depois de se transformar. Corrigido, também na Vigília.",
+      "THIAGO LUZIDIO: O Thiago de O Segredo na Floresta agora vira luzidio na transformação.",
+      "MANCHETE DOS JORNAIS: É o novo nome do especial do Thiago de Iniciação.",
+    ],
+  },
   {
     v: '7.27.0',
     date: '2026-12-26',

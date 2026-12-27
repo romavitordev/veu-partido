@@ -1087,7 +1087,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       → Visão do Jaser a cada 13 s (era 16) e três rodadas: com 1.2/0.9 e 1.12/0.92 deu Mia 59% e Jaser 64%; ficou
       `BALANCE.mia` 1.15/0.93 → **52%** e `BALANCE.jaser` 1.06/0.96 → **61%** (ruído de ±4% com 184 lutas).
 - [x] (já feito: linha `jaser_desassombrado`) O Desassombrado como forma selecionável ainda não tem linha própria no `BALANCE` (usa 1.0/1.0); medir.
-- [ ] Bateria do Calisto (as duas versões), que segue pendente desde a v6.7.0.
+- [x] (v7.27.0) Bateria do Calisto (as duas versões), que segue pendente desde a v6.7.0.
 - 🐞 **Achado nesta sessão (já corrigido):** `src/render/grade.js` estava com 0 bytes no disco (o jogo nem abria: "does
   not provide an export named NEUTRAL") e dois objetos do Git estavam vazios (`src/anim/clips.js` e
   `src/ai/CpuController.js` no commit fa1283d). Os dois arquivos do disco estavam íntegros (o hash bate com o commit):
@@ -1100,9 +1100,21 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
 - [ ] **Couraças** (pedido de 2026-11-13; em 2026-12-26 o dono trouxe para agora: "tem que fazer os couraças também pesquise sobre eles"): os donos do
       Ferro Velho, em Hexatombe. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`. Falta: plano aprovado → modelos do zero no Blender → código → Juiz.
       PROPOSTA de ordem: **Escarlata, Ana e Argano** (andam a pé e já formam um trio) → **Chispa** (na handbike, pede esqueleto próprio) → **Torvo**, preso à cruz:
-      lutador ou apoio da Escarlata? O dono decide. PROPOSTA de kits, só com o que é da série: Escarlata com garras, Transfusão Vital e ordem a um aliado; Ana com
+      **lutador próprio** (decisão do dono, 2026-12-26). PROPOSTA de kits, só com o que é da série: Escarlata com garras, Transfusão Vital e ordem a um aliado; Ana com
       florete e maça; Argano com a maça-lança e a corrente que puxa; Chispa com a investida de lança, a espingarda e o Motor Sanguíneo. Especial em equipe: o
       carro de espinhos atropela e o Argano fecha.
+      **Veículos** (pedido do dono, 2026-12-26: "os couraças devem ter um ataque onde usam seus carros, pode servir como o do chris que só atropela, ou como
+      transformação que dura X tempo onde ele pode usar o carro que dá uma leve sobrevida e tem uns ataques proprios"). Quem tem, pela wiki:
+  - [ ] **Modelo do carro da equipe** (um só para todos; artes `Carro_Equipe_Couraças.jpg`, 4 vistas, e `Arte_Carro_dos_Couraças_em_Hexatombe.png`): chapas soldadas e
+        ferrugem, "Chispa" em amarelo com dois X no capô, pneus e para-choques com espinhos, faróis amarelos, placa 666 na frente, coração e "Escarlata" atrás.
+  - [ ] **Escarlata**: na série ela manda o carro sozinho, por um ritual. Vira golpe: o carro vem sem motorista e atropela (`stuntCar` com `vehicle: 'couracas'`).
+        PROPOSTA: entra no lugar do Caminho de Espinhos, que é invenção nossa.
+  - [ ] **Ana**: é a motorista. A transformação dela é entrar no carro: forma com `formDuration` (~12 s), `bonusHealth` (~15%) e golpes próprios. PROPOSTA de
+        golpes: arrancada que atropela, cavalo de pau em volta, ré com os espinhos de trás, buzina que quebra a guarda; especial ao volante. Acabou o tempo ou a
+        vida extra: ela salta do carro.
+  - [ ] **Chispa**: luta sempre na handbike, que é o corpo dele. A transformação é o Motor Sanguíneo (mais rápido, investida de lança mais longa). PROPOSTA: no
+        especial, o carro da equipe vem puxado pelo Controle por Correntes.
+  - **Argano e Torvo**: não têm veículo na série. O Argano abre os portões para a Ana; ficam sem carro, menos no especial em equipe.
 - **Luzidios** (futuro, pedido do dono de 2026-12-13): o povo de Santo Berço como equipe jogável — **Minerador**,
   **Fazendeira**, **Porteiro** e **Ferreiro**. Hoje o Ferreiro já é jogável (em "Relíquias") e o Minerador e a
   Fazendeira só existem como NPCs do Ato 1 (`minerador.glb`, `fazendeira.glb`); falta o modelo do Porteiro (o
@@ -6056,8 +6068,8 @@ O sistema de introdução deve permanecer separado das frases de vitória.
 
 ## Estrutura
 
-* [ ] `INTRO_DIALOGUES`
-* [ ] `VICTORY_LINES`
+* [x] `INTRO_DIALOGUES` (conferido em 2026-12-26)
+* [x] `VICTORY_LINES` (conferido em 2026-12-26)
 
 Nunca misturar os dois.
 
@@ -6143,7 +6155,7 @@ A dificuldade deve melhorar comportamento, não apenas aumentar dano.
 
 Após finalizar alterações relevantes dos kits:
 
-* [ ] Rodar `npm run balance` (o script ainda não existe — ver §76.5)
+* [x] (v7.27.0) Rodar `npm run balance`
 * [x] CPU × CPU (v4.13.1, `src/dev/balance.js`)
 * [ ] 2–3 partidas por confronto
 * [x] Registrar vitórias
@@ -6750,7 +6762,7 @@ TOPO
 * [x] Definir dificuldade
 * [x] Definir chefes
 * [x] Definir chefe final
-* [ ] Definir recompensas
+* [x] (v7.27.0) Definir recompensas
 * [ ] Definir condições especiais
 
 ---
@@ -6779,7 +6791,7 @@ Podem existir:
 
 * [ ] Encontros especiais
 
-* [ ] Chefes
+* [x] (v7.27.0) Chefes
 
 ---
 
@@ -6825,7 +6837,7 @@ Definir:
 * [ ] HUD
 * [ ] Música
 * [ ] Dificuldade
-* [ ] Recompensa
+* [x] (v7.27.0) Recompensa
 * [ ] Chefe final
 
 ---
@@ -6868,19 +6880,19 @@ Não criar um sistema enorme de recompensas antes de definir o escopo.
 
 # 63. TREINO
 
-* [ ] Bot parado
-* [ ] Regeneração
-* [ ] Reset
-* [ ] Reset de posição
-* [ ] Reset de vida
-* [ ] Reset de PE
-* [ ] Reset de cooldown
+* [x] Bot parado (conferido em 2026-12-26)
+* [x] Regeneração (conferido em 2026-12-26)
+* [x] Reset (conferido em 2026-12-26)
+* [x] Reset de posição (conferido em 2026-12-26)
+* [x] Reset de vida (conferido em 2026-12-26)
+* [x] Reset de PE (conferido em 2026-12-26)
+* [x] Reset de cooldown (conferido em 2026-12-26)
 * [ ] Mostrar dano
 * [ ] Mostrar combo
-* [ ] Testar transformações
-* [ ] Testar especiais
-* [ ] Testar grabs
-* [ ] Testar assists
+* [x] Testar transformações (conferido em 2026-12-26)
+* [x] Testar especiais (conferido em 2026-12-26)
+* [x] Testar grabs (conferido em 2026-12-26)
+* [x] Testar assists (conferido em 2026-12-26)
 
 ---
 
@@ -6894,8 +6906,8 @@ Não criar um sistema enorme de recompensas antes de definir o escopo.
 * [ ] Início automático
 * [ ] Reinício
 * [ ] Estatísticas
-* [ ] Telemetria
-* [ ] Múltiplas partidas
+* [x] Telemetria (conferido em 2026-12-26)
+* [x] Múltiplas partidas (conferido em 2026-12-26)
 
 ---
 
@@ -6923,8 +6935,8 @@ NOVOS MODOS
 # 66. BATALHA EM EQUIPE
 
 * [ ] 2×2
-* [ ] Troca
-* [ ] Assistência
+* [x] Troca (conferido em 2026-12-26)
+* [x] Assistência (conferido em 2026-12-26)
 * [ ] HUD
 * [ ] Câmera
 * [ ] IA
@@ -7196,7 +7208,7 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
   Playwright) dentro do `npm test`.
 * [ ] **Mais testes de sistema:** só 28 testes hoje; faltam Barra de Transformação, Despertar, volta da forma no fim do
   round, cutscene do agarrão e o aprendizado da CPU.
-* [ ] **Script `npm run balance`:** o §32 manda rodar, mas ele não existe no `package.json` — rodar o `runBalance` num
+* [x] (v7.27.0) **Script `npm run balance`:** o §32 manda rodar, mas ele não existe no `package.json` — rodar o `runBalance` num
   navegador sem tela e salvar a tabela em arquivo.
 
 ## Online

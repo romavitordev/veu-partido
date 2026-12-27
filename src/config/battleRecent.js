@@ -211,6 +211,7 @@ export const BATTLE_RECENT = {
     marban_tuatha: '(o velho se estica, a pele fica cinza, os dedos crescem) Marbán quer dizer cadáver.',
     aed_assombracao: '(o rapaz se curva e flutua, azul e frio) Maedb... abre a porta...',
     jaser_desassombrado: 'Isso... nunca acontece. ISSO NUNCA ACONTECE!', // (cânone)
+    thiago_luzidio: 'Eu sei o caminho. Confia em mim.',
   },
 };
 

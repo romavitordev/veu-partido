@@ -7,7 +7,7 @@ import { HUD } from './ui/HUD.js';
 import { HomeScreen, BattleConfigScreen, VictoryScreen, MODES, SelectScreen, MenuScreen, StageSelectScreen, LoadingScreen, CommandsScreen, ChangelogScreen, LanScreen, TowerScreen, TowerSelectScreen, TournamentSetupScreen, TournamentScreen, NET_UI } from './ui/Screens.js';
 import { createTournament, nextMatch, setWinner, isCpuMatch, simulateMatch } from './game/tournament.js';
 import { buildTower, pickBoss, towerFloorCount, isTowerUnlocked, bestDifficulty, saveTowerClear, TOWERS, TOWER_DIFFICULTIES, VILLAINS } from './game/tower.js';
-import { TITLES, needOf, loadRoster, isFree, wouldFree, leftFor, freeByWin, rewardClear } from './game/towerRoster.js';
+import { poolOf, TITLES, needOf, loadRoster, isFree, wouldFree, leftFor, freeByWin, rewardClear } from './game/towerRoster.js';
 import { TowerStage } from './ui/towerStage.js';
 import { soltarMouse, aoPerderMouse } from './input/mouse.js';
 import { getForm } from './characters/forms/index.js';
@@ -492,7 +492,7 @@ function toTowerMenu(index = 0) {
       color: tw.color,
       floorCount: towerFloorCount(tw),
       title: tw.gauntlet ? t('tower.babel') : t('tower.name', { n: tw.numeral }),
-      villain: tw.boss ? getForm(tw.boss).name : t('tower.random_villain'),
+      villain: tw.boss ? getForm(tw.boss).name : tw.tema,
       unlocked: isTowerUnlocked(i),
       best: best ? cpuLabel(best) : null,
     };
@@ -511,7 +511,7 @@ function openTower(index) {
   const seed = Date.now();
   const boss = pickBoss(tower, seed);
   game.towerIndex = index;
-  game.towerRun = buildTower({ tower, player: null, roster: ROSTER, getForm, arenas: towerArenas(), difficulty: 'normal', seed, boss });
+  game.towerRun = buildTower({ tower, player: null, roster: poolOf(tower, ROSTER), getForm, arenas: towerArenas(), difficulty: 'normal', seed, boss });
   closeTowerStage();
   game.towerStage = new TowerStage({ color: tower.color, floors: game.towerRun.floors.length - 1 });
   game.towerStage.setFloors(game.towerRun.floors, portraits, !tower.gauntlet);
@@ -534,7 +534,8 @@ function toTowerView(mode, extra = {}) {
     mode, run, stage, portraits, cpuLabel,
     difficulties: TOWER_DIFFICULTIES,
     best: bestDifficulty(tower.id),
-    left: (d) => leftFor(loadRoster(ROSTER), ROSTER, d),
+    left: (d) => leftFor(loadRoster(ROSTER), tower.gauntlet ? ROSTER.filter((c) => run.floors.some((f) => f.def.id === c.id)) : poolOf(tower, ROSTER), d),
+    pool: (tower.gauntlet ? [] : poolOf(tower, ROSTER)).map((c) => ({ id: c.id, name: c.name, free: isFree(loadRoster(ROSTER), c.id) })),
     ...extra,
   }));
 }
@@ -543,7 +544,7 @@ function toTowerView(mode, extra = {}) {
 function startTowerRun(difficulty) {
   const old = game.towerRun;
   const data = loadRoster(ROSTER);
-  game.towerRun = buildTower({ tower: old.tower, player: old.player, roster: ROSTER, getForm, arenas: towerArenas(), difficulty, seed: old.seed, boss: old.boss, frees: (def) => wouldFree(data, ROSTER, def, difficulty) });
+  game.towerRun = buildTower({ tower: old.tower, player: old.player, roster: poolOf(old.tower, ROSTER), getForm, arenas: towerArenas(), difficulty, seed: old.seed, boss: old.boss, frees: (def) => wouldFree(data, ROSTER, def, difficulty) });
   game.towerRun.freed = [];
   game.towerStage.setFloors(game.towerRun.floors, portraits);
   toTowerView('map');

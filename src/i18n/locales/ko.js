@@ -424,6 +424,7 @@ export default {
   "tower.freed": "해금됨",
   "tower.free_n": "해금 가능 {n}명",
   "tower.free_none": "해금할 상대 없음",
+  "tower.pool": "등장 가능",
   "tower.char_locked": "타워에서 {v} 이상으로 이 전투를 이기면 해금됩니다",
   "tower.new_char": "타워에 새로 등장: {name}",
   "tower.coins": "저편에서 쓸 코인 +{n}",

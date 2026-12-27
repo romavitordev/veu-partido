@@ -424,6 +424,7 @@ export default {
   "tower.freed": "已解锁",
   "tower.free_n": "可解锁 {n} 人",
   "tower.free_none": "没有可解锁的角色",
+  "tower.pool": "可能出现",
   "tower.char_locked": "在塔中以 {v} 或更高难度赢下这场战斗即可解锁",
   "tower.new_char": "塔中新角色：{name}",
   "tower.coins": "+{n} 枚另一侧的金币",

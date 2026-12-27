@@ -3292,3 +3292,11 @@ body.touch-ui #tsetup .ts-hint { display: none; }
   #pvehud .pv-ritmo p { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { #pvehud .pv-rosto { transition: opacity .1s; } #pvehud .pv-rosto svg, #pvehud .pv-ritmo.bad .rt-alvo, #pvehud .pv-ritmo.ok .rt-alvo { animation: none; } }
+
+/* TORRE: quem pode aparecer nos andares (apagado = ainda preso) */
+.tw-pool { margin-top: 10px; text-align: left; }
+.tw-pool b { display: block; font-size: 15px; letter-spacing: .06em; }
+.tw-pool small { opacity: .75; }
+.tw-pool div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 34vh; overflow-y: auto; }
+.tw-pool img { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; background: #1a1424; }
+.tw-pool img.preso { filter: grayscale(1) brightness(.45); }

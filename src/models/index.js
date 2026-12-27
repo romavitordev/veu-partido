@@ -93,6 +93,7 @@ const BLENDER_MODELS = {
   liz_desconjuracao: { url: 'models/liz_desconjuracao.glb', props: addLizDesconjuracaoProps }, // de sobretudo: a faca, a Glock, a Faca Sanguinária e o sinalizador
   liz: { url: 'models/liz.glb', props: addLizProps }, // a Liz com a roupa de Santo Berço: as duas foices, a Desert Eagle e o sinalizador (lizProps.js)
   thiago_luta: { url: 'models/thiago.glb', props: addThiagoProps },
+  thiago_luzidio_luta: { url: 'models/thiago_luzidio.glb', props: addThiagoProps }, // a Transformação do Thiago (OSNF): luzidio, com a espada
   kenan_jovem: { url: 'models/kenan_jovem.glb', props: addKenanProps }, // Equipe Kelvin (v7.16): a pistola, as cargas, o detonador e o molotov (kenanProps.js)
   kenan_luta: { url: 'models/kenan.glb', props: addKenanProps }, // o Kenan velho da cela, no modo de luta
   mariana: { url: 'models/mariana.glb', props: addMarianaProps }, // Equipe Kelvin: a lança, a faca e as duas pistolas (florestaProps.js)

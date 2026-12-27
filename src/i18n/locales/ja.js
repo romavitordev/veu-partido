@@ -424,6 +424,7 @@ export default {
   "tower.freed": "解放済み",
   "tower.free_n": "解放できる数：{n}",
   "tower.free_none": "解放できる相手なし",
+  "tower.pool": "登場する可能性",
   "tower.char_locked": "タワーの{v}以上でこの戦いに勝つと解放",
   "tower.new_char": "タワーに新登場：{name}",
   "tower.coins": "アザーサイド用コイン +{n}",

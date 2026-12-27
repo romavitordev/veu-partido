@@ -22,6 +22,22 @@ export function needOf(def) {
   return COMMON.has(def.id) ? 'normal' : BY_ORIGIN[def.origin] || 'hard';
 }
 
+// QUEM PODE APARECER em cada torre: a I é a gente comum (tudo que se libera no Normal, mais os 8 do começo); as outras vão
+// por equipe, das mais fáceis de liberar às mais difíceis. Personagem novo entra sozinho pela equipe dele
+const EQUIPES = {
+  t2: ['Ordo Realitas', 'Os Cinco'],
+  t3: ['Escriptas', 'Transtornados', 'Culto do Medo'],
+  t4: ['Vampiros', 'Couraças', 'PSIKOLERA'],
+  t5: ['A Vigília'],
+  t6: ['Mascarados'],
+  t7: ['Ordo Calamitas', 'Relíquias', 'Outro Lado', 'Santo Berço'],
+};
+export function poolOf(tower, roster) {
+  const comum = (c) => !needOf(c) || needOf(c) === 'normal';
+  if (tower.id === 't1') return roster.filter(comum);
+  return EQUIPES[tower.id] ? roster.filter((c) => !comum(c) && EQUIPES[tower.id].includes(c.origin)) : roster;
+}
+
 const rank = (difficulty) => TOWER_DIFFICULTIES.indexOf(difficulty);
 
 // vencer numa dificuldade MAIOR também vale

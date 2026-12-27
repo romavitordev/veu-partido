@@ -18,11 +18,14 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Coop entre dois computadores de verdade: Floresta e Kerberos (no mesmo computador, dois jogos ligados ficaram iguais). **[dono]**
 - [ ] Labirinto e Dante com controle e toque de verdade; os botões novos no celular. **[dono]**
 
+- [ ] A Vigília fantasiada também para de se transformar, como os Mascarados? **[dono]**
+
 ## 2. Personagens
 
 **Novos**
 - [ ] **Equipe dos Couraças** (Hexatombe, donos do Ferro Velho): pedida em 2026-12-26. Pesquisa pronta em `lore/EQUIPES-HEXATOMBE.md`; ordem e kits propostos no
-      `TODO.md`. Escarlata entrou na v7.27.0. Próximo passo: Ana e Argano, com o Blender aberto e conectado. **[dono]** Torvo, preso à cruz: lutador ou apoio da Escarlata?
+      `TODO.md`. Escarlata entrou na v7.27.0. Torvo será lutador próprio. Ordem: carro da equipe + golpe da Escarlata → Ana (transformação no
+      volante) → Argano → Chispa (handbike) → Torvo. Só a Ana, o Chispa e a Escarlata usam veículo. Precisa do Blender aberto e conectado.
 - [ ] **Samuel Norte**, para fechar a fileira do Jaser e da Mia. O dono disse "agora não". Aparência, kit e ligações já planejados no `TODO.md`.
 - [ ] **Aracnasita jogável**, equipe Outro Lado, ao lado do Carente.
 - [ ] **Nova ordem das equipes na seleção**: só quando todos acima estiverem prontos, senão ficam buracos.
@@ -125,7 +128,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] **Perfil com estatísticas**: vitórias por personagem, mais usado, maior combo, tempo jogado.
 - [ ] **Desafios de combo** dentro do Treino.
 - [ ] **Galeria** com a história de cada personagem.
-- [ ] **Torre**: recompensas, modificadores, escolha de caminho e continuar de onde parou.
+- [ ] **Torre**: modificadores, escolha de caminho e continuar de onde parou.
 - [ ] **Música nas lutas e nos menus** (hoje só no Outro Lado).
 
 **A decidir**

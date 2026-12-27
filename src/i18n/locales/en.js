@@ -424,6 +424,7 @@ export default {
   "tower.freed": "UNLOCKED",
   "tower.free_n": "{n} to unlock",
   "tower.free_none": "no one to unlock",
+  "tower.pool": "May appear",
   "tower.char_locked": "defeat in the Tower on {v} or higher to unlock",
   "tower.new_char": "NEW IN THE TOWER: {name}",
   "tower.coins": "+{n} COINS FOR THE OTHER SIDE",

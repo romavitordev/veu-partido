@@ -424,6 +424,7 @@ export default {
   "tower.freed": "AÇILDI",
   "tower.free_n": "açılacak: {n}",
   "tower.free_none": "açılacak kimse yok",
+  "tower.pool": "Çıkabilecekler",
   "tower.char_locked": "açmak için bu dövüşü Kulede {v} veya üstünde kazan",
   "tower.new_char": "KULEDE YENİ: {name}",
   "tower.coins": "ÖTEKİ TARAF İÇİN +{n} JETON",

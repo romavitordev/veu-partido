@@ -97,6 +97,8 @@ própria. Sem uniforme nem símbolo comum confirmado. Nenhum está no jogo ainda
 - **Torvo** (Tadeo Fausto): cadavérico, careca, cinzento, descalço, de armadura dourada, amarrado a uma cruz com arame: a fonte dos rituais da equipe. Implora
   para morrer. Morto pela dinamite do Aguiar.
 - **Miasma**: o sacrifício, na cabine da grua (já no cenário do Ferro Velho).
+- **Veículos**: um carro só para a equipe, dirigido pela Ana (batedora) com o Chispa ao lado, que também conserta; a Escarlata já o mandou sozinho, por
+  um ritual. Chispa tem a handbike própria. Argano, Torvo e Miasma não dirigem (o Miasma opera a grua). O carro seria um caminhão F4000 no plano original.
 - **Momento da equipe**: a guerra contra os Mascarados e a PSIKOLERA; o carro blindado de espinhos, com "Chispa" em amarelo, dois X e a placa 666.
 - **Não confirmado**: alturas em números, elemento das armaduras e da Transfusão Vital, vozes.
 

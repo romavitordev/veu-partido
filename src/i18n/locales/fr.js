@@ -424,6 +424,7 @@ export default {
   "tower.freed": "DÉBLOQUÉ",
   "tower.free_n": "{n} à débloquer",
   "tower.free_none": "personne à débloquer",
+  "tower.pool": "Peuvent apparaître",
   "tower.char_locked": "gagne ce combat dans la Tour en {v} ou plus pour débloquer",
   "tower.new_char": "NOUVEAU DANS LA TOUR : {name}",
   "tower.coins": "+{n} PIÈCES POUR L'AUTRE CÔTÉ",
