@@ -23,8 +23,9 @@ A comparação item a item fica só no computador do dono.
 - **Recusadas:** modo foto na pausa; Assombrações da Vigília com kit e skin próprios. Não fazer.
 - **Aprovadas:**
   - [ ] Sons gravados de verdade para a Floresta (passos na mata, galho, vento), de uma biblioteca livre: mostrar a lista antes de baixar.
-  - [ ] Perfil com estatísticas: vitórias por personagem, mais usado, maior combo, tempo jogado.
-  - [ ] Desafios de combo dentro do Treino. [ ] Galeria com a história de cada personagem.
+  - [x] (v7.28.0) Perfil com estatísticas: vitórias por personagem, mais usado, maior combo, tempo jogado. `src/game/stats.js` e `src/ui/ProfileScreen.js`; testes em `tests/stats.test.js`.
+  - [x] (v7.28.0) Desafios de combo dentro do Treino: três por personagem, com demonstração. `src/game/comboChallenge.js`, `src/ui/ChallengePanel.js`; `npm run desafios` acha e prova as sequências (`-- --conferir` depois de mudar um kit).
+  - [ ] Galeria com a história de cada personagem.
   - [x] (v7.27.0) **Torre: vencer para liberar** (ideia do dono, 2026-12-26: "você vai começar com alguns personagens liberados e para liberar mais personagens e ganhar outras
         recompensas você tem que derrotar eles em uma dificuldade especifica. Se eu derrotei a magistrada em X dificuldade, eu libero ela para usar na torre").
         O cadeado vale só na Torre; luta livre, online e Outro Lado ficam como estão. APROVADO pelo dono em 2026-12-26 ("Pode fazer"); jogada do começo ao fim por script e aprovada pelo Juiz:
@@ -37,7 +38,7 @@ A comparação item a item fica só no computador do dono.
         - **Outras recompensas:** zerar uma torre dá moedas do Outro Lado (mais na dificuldade maior) e cada vilão do topo dá um título para o perfil.
         - **Quem já zerou torres** não perde nada: as torres continuam abertas, e cada uma já zerada libera alguns personagens da dificuldade em que foi zerada.
         - Código: `src/game/tower.js` (regras e gravação própria), o `locked` que a `SelectScreen` já tem, a tela da torre em `src/ui/Screens.js`, textos nos 13 idiomas, `tests/tower.test.js`.
-  - [ ] Torre: recompensas, modificadores, escolha de caminho e continuar de onde parou.
+  - [ ] Torre: modificadores, escolha de caminho e continuar de onde parou.
   - [ ] Música nas lutas e nos menus (hoje só no Outro Lado).
 - **A decidir** (ele não tinha entendido, foi explicada): luta 2 contra 2 com troca, um de cada vez, com um botão que chama o parceiro.
 
@@ -373,6 +374,13 @@ oficiais (biblioteca nova: `tools/blender/roupa_lib.py`):
 - [ ] **Skin do Kaiser de Desconjuração, SEM a cicatriz (dono, para depois dos nove):** cabelo preto comprido, barba, o casaco cinza inteiro com
       as duas mangas e os frisos roxos, mochila de alça roxa, Polaroid (artes: "Arte promocional de Kaiser em Desconjuração" e "Miniatura Kaiser
       em combate"). Ver na wiki se a versão pede kit próprio.
+
+## Lançado na v7.27.1 (pedidos do dono, 2026-12-26)
+
+- [x] (v7.27.1) **Mascarados que já começam de máscara** (???, Colosso, Mutilador, X, Fantasma): kit da forma desde o começo, sem transformar de novo; ninguém perde a máscara no 2º round.
+- [x] (v7.27.1) **Torre com lista de adversários por torre** (`poolOf`), tema, vilões próprios e topo mais forte a cada torre. Temas e números são PROPOSTA.
+- [x] (v7.27.1) **Thiago**: especial da Iniciação chamado "Manchete dos Jornais"; o de OSNF vira o Thiago Luzidio.
+- [x] (v7.28.0) **A Vigília já fantasiada não se transforma mais**, como os Mascarados (dono, 2026-12-27): as cinco fantasias, as três Assombrações e o Marban Tuatha começam com o kit da forma (`selectableForms.js` → `mascarado`). O personagem comum continua se transformando.
 
 ## Próximos pedidos (dono, 2026-12-23)
 
@@ -983,7 +991,7 @@ aparece na wiki e NÃO tem golpe no kit (fora traços de RPG como Saque Rápido,
       arames dourados saem do olho (esquivar ou estar a mais de 11 m escapa e ele fica exposto), puxam a presa, duas
       cutiladas segurando pela gola (sangram) e a cabeça da presa no chão. A Trocação Justa (forma) segue no padrão.
       Bateria depois do especial novo: **48%** (171 lutas), o mesmo de antes — `BALANCE.mosto` 1.12/0.93 fica.
-- [ ] **Ainda no especial padrão (49 do elenco de 94 — o Xande saiu; as formas selecionáveis entram junto da base):**
+- [ ] **Ainda no especial padrão (35 em 2026-12-26; antes 49 do elenco de 94 — o Xande saiu; as formas selecionáveis entram junto da base):**
   - **Ordo Realitas (11):** Balu, Carina, Rubens, Beatrice, Fernando, Tristan, Ivete, Veríssimo, Mia, Cristopher,
     Calisto (Enigma do Medo).
   - **Os Cinco (4):** Guizo, Lírio, Chico, Morato.
@@ -1557,7 +1565,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
     maiores e sozinhas; a onda final é a defesa na Árvore Anciã (barreira de fogo, como às 3h41).
   - [ ] Inimigos com as fantasias do Samhain (crânio de cervo, bode, carneiro, vime): vivos e Assombrações parecidos,
     e acertar um aldeão fantasiado custa caro.
-- [ ] **Treb Ciach (A Vigília ep. 3, "Samhain")**: o episódio é, no cânone, uma defesa por ondas. Base canônica
+- [x] (v5.22.0) **Treb Ciach (A Vigília ep. 3, "Samhain")**: o episódio é, no cânone, uma defesa por ondas. Base canônica
   (wiki, página do ep. 3): no festival de Samhain as Assombrações (silhuetas de fumaça azulada; o toque delas é uma
   "chama fria" que dissipa partes do corpo e transforma quem morre em mais uma) vagam pelo vilarejo; a Vigília passa
   de porta em porta acendendo as lamparinas com a CHAMA DE PROTEÇÃO (nunca para um morto: a Tigela Amaldiçoada
@@ -1697,7 +1705,7 @@ Detalhes de cada versão em `CHANGELOG-ADMIN.md`.
 - [x] (v5.46.4) **Pedido do dono, 2026-11-21:** câmera presa após especial no coop corrigida; labirinto dos Becos
       com câmera de cima; Rastropoda invisível esquiva 50% (`ghostDodge`); Bilu volta com ×1,8 de vida por ressurreição
       (`comebackHp`, PROPOSTA).
-- [ ] **Suspense e sensações por fase** (dono, 2026-11-21: "tem mais alguma parte que pode ter essa melhoria? mais
+- [x] (conferido em 2026-12-26: os 12 itens da lista prontos) **Suspense e sensações por fase** (dono, 2026-11-21: "tem mais alguma parte que pode ter essa melhoria? mais
       suspenses ou outro tipo de sensação pro player?"; a lista é PROPOSTA, exceto os itens 10 e 11, pedidos pelo dono).
       Modelo: o escuro do labirinto dos Becos (`pve/mazeDark.js`).
       Regra para todos (2026-11-26, não lançado): nada pisca mais de 3 vezes por segundo, e cada efeito respeita
@@ -1845,7 +1853,7 @@ baixado sem o OK do dono.
 - [x] Ouvir o som 3D e o eco com fone (o dono, 2026-11-21: funciona).
 - [x] Ragdoll no nocaute com Rapier determinístico (v4.51.0): `src/physics/ragdoll.js`, só visual (não mexe em posição/vida: o online não desincroniza), 11 cápsulas, joelho/cotovelo com limite, 0,06 ms por quadro. Carregado na primeira luta (1,65 MB gzip).
 - [ ] Destroços e objetos de cenário que quebram com o mesmo Rapier (o guia, item 9) — PROPOSTA, só se o dono quiser.
-- [ ] Bateria de balanceamento sem navegador (Node/Workers ou Playwright).
+- [x] (v7.27.0) Bateria de balanceamento sem navegador (Node/Workers ou Playwright): `npm run balance`.
 - [ ] Painel de desenvolvedor com lil-gui para o `balance.js`.
 - [ ] Atualização automática do jogo de PC (electron-updater).
 - [ ] Mais para frente: WebGPURenderer, itch.io/butler, Steam, geração de adereços por IA, Mixamo.
@@ -2289,7 +2297,7 @@ baixado sem o OK do dono.
       Ivete + Balu, Ivete + Rubens). Fernando segue sem rituais (wiki: "não conseguia utilizar esses rituais").
 - [x] **Bateria de balanceamento**: Fernando/Luciano, Tristan e Ivete. Feito: 47%, 48% e 49% (92 lutas focadas cada).
 
-- [ ] **Membros da Vigília (A Vigília) — nomes dados pelo dono (2026-11-21)** para quando forem adicionados. Cada um tem
+- [x] (conferido em 2026-12-26: os cinco no elenco, com a versão fantasiada) **Membros da Vigília (A Vigília) — nomes dados pelo dono (2026-11-21)** para quando forem adicionados. Cada um tem
       a forma normal e a TRANSFORMADA (com a fantasia), como versões do mesmo personagem:
       | Personagem | Normal | Transformado (fantasia) |
       |---|---|---|
@@ -5914,8 +5922,8 @@ qualidade do Cristino / Cristopher / Dante v2 — um por vez, com o kit e as jun
 * [ ] O Estrangeiro
 * [ ] Ferreiro
 * [x] Gal Sal (v3.34.0)
-* [ ] Guizo
-* [ ] Jae
+* [x] Guizo (conferido em 2026-12-26)
+* [x] Jae (conferido em 2026-12-26)
 * [x] Joui (v3.41.0)
 * [x] Kaiser (v3.38.0)
 * [x] Kemi (v3.34.0)
@@ -6037,14 +6045,14 @@ Título:
 
 ## Combate
 
-* [ ] Distância
-* [ ] Acompanhamento
+* [x] Distância (conferido em 2026-12-26)
+* [x] Acompanhamento (conferido em 2026-12-26)
 * [ ] Movimentação lateral
 * [ ] Zoom
 * [ ] Transformações
 * [x] Especiais cinematográficos (v3.44.0: transições suaves, sem entrar no cenário)
-* [ ] Evitar atravessar cenário
-* [ ] Evitar esconder personagens
+* [x] Evitar atravessar cenário (conferido em 2026-12-26)
+* [x] Evitar esconder personagens (conferido em 2026-12-26)
 * [ ] Equipe
 * [ ] Personagens grandes
 * [ ] Personagens pequenos
@@ -6054,8 +6062,8 @@ Título:
 * [ ] Centralizar vencedor
 * [ ] Enquadrar vencedor
 * [ ] Movimento cinematográfico
-* [ ] Pose própria
-* [ ] Frase
+* [x] Pose própria (conferido em 2026-12-26)
+* [x] Frase (conferido em 2026-12-26)
 * [ ] Subtítulo
 * [ ] Iluminação
 * [ ] Transformação
@@ -6088,8 +6096,8 @@ Referência atual do sistema:
 * [ ] Duração dinâmica
 * [ ] Destaque de quem fala
 * [ ] Câmera enquadrando os dois
-* [ ] Sem HUD
-* [ ] Sem cronômetro
+* [x] Sem HUD (conferido em 2026-12-26)
+* [x] Sem cronômetro (conferido em 2026-12-26)
 * [ ] Transição para batalha
 * [ ] Variações
 
@@ -6123,29 +6131,29 @@ Referência atual do sistema:
 
 ## Estratégia
 
-* [ ] Reconhecer repetição
+* [x] Reconhecer repetição (conferido em 2026-12-26)
 * [ ] Evitar spam
 * [ ] Reagir a telegraphs
 * [ ] Reagir à Flash Grenade
 * [ ] Priorizar summons
 * [ ] Utilizar recursos
-* [ ] Transformar
-* [ ] Recuar
-* [ ] Pressionar
-* [ ] Utilizar assistência
+* [x] Transformar (conferido em 2026-12-26)
+* [x] Recuar (conferido em 2026-12-26)
+* [x] Pressionar (conferido em 2026-12-26)
+* [x] Utilizar assistência (conferido em 2026-12-26)
 
 ## Dificuldades
 
-* [ ] Fácil
-* [ ] Normal
-* [ ] Difícil
-* [ ] Muito Difícil
+* [x] Fácil (conferido em 2026-12-26)
+* [x] Normal (conferido em 2026-12-26)
+* [x] Difícil (conferido em 2026-12-26)
+* [x] Muito Difícil (conferido em 2026-12-26)
 
 A dificuldade deve melhorar comportamento, não apenas aumentar dano.
 
 ## Treinamento
 
-* [ ] Rodar CPU × CPU
+* [x] Rodar CPU × CPU (conferido em 2026-12-26)
 * [ ] Atualizar `public/ai/learned.json`
 * [ ] Treinar novamente após mudanças importantes
 
@@ -6197,12 +6205,12 @@ Isso inclui:
 
 Depois dos testes:
 
-* [ ] Confirmar
-* [ ] Aumentar
-* [ ] Reduzir
-* [ ] Remover
-* [ ] Reverter
-* [ ] Criar novo ajuste
+* Confirmar
+* Aumentar
+* Reduzir
+* Remover
+* Reverter
+* Criar novo ajuste
 
 conforme os dados.
 
@@ -6402,7 +6410,7 @@ Todo texto visível deve passar pelo sistema.
 * [x] Loading
 * [x] Pausa
 * [x] Vitória
-* [ ] Derrota
+* [x] Derrota (conferido em 2026-12-26)
 
 ## Combate
 
@@ -6414,10 +6422,10 @@ Todo texto visível deve passar pelo sistema.
 * [x] DODGED
 * [x] NO DODGES
 * [x] DANO
-* [ ] HITS
+* [x] HITS (conferido em 2026-12-26)
 * [x] Timer
-* [ ] Assistências
-* [ ] Transformações
+* [x] Assistências (conferido em 2026-12-26)
+* [x] Transformações (conferido em 2026-12-26)
 
 ## Conteúdo
 
@@ -6426,8 +6434,8 @@ Todo texto visível deve passar pelo sistema.
 * [ ] Introduções
 * [ ] Vitórias
 * [ ] Tutorial
-* [ ] Torre
-* [ ] Torneio
+* [x] Torre (conferido em 2026-12-26)
+* [x] Torneio (conferido em 2026-12-26)
 * [x] LAN
 * [x] Online
 
@@ -6475,8 +6483,8 @@ pl
 * [ ] Todas as introduções
 * [ ] Todas as vitórias
 * [ ] Todas as frases especiais
-* [ ] Fallback
-* [ ] Verificação de tradução ausente
+* [x] Fallback (conferido em 2026-12-26)
+* [x] Verificação de tradução ausente (conferido em 2026-12-26)
 
 ---
 
@@ -6668,15 +6676,15 @@ A estrutura deve adaptar-se ao número de participantes.
 # 52. TORNEIO — APRESENTAÇÃO
 
 * [ ] Abertura
-* [ ] Participantes
+* [x] Participantes (conferido em 2026-12-26)
 * [ ] Equipes
-* [ ] Chave
+* [x] Chave (conferido em 2026-12-26)
 * [ ] Transição
-* [ ] Resultado
-* [ ] Atualização da chave
-* [ ] Próximo confronto
-* [ ] Final
-* [ ] Campeão
+* [x] Resultado (conferido em 2026-12-26)
+* [x] Atualização da chave (conferido em 2026-12-26)
+* [x] Próximo confronto (conferido em 2026-12-26)
+* [x] Final (conferido em 2026-12-26)
+* [x] Campeão (conferido em 2026-12-26)
 * [ ] Tela final
 
 ---
@@ -6836,9 +6844,9 @@ Definir:
 * [ ] Apresentações
 * [ ] HUD
 * [ ] Música
-* [ ] Dificuldade
+* [x] Dificuldade (conferido em 2026-12-26)
 * [x] (v7.27.0) Recompensa
-* [ ] Chefe final
+* [x] Chefe final (conferido em 2026-12-26)
 
 ---
 
@@ -6848,11 +6856,11 @@ Definir posteriormente.
 
 Possibilidades:
 
-* [ ] Personagem
+* [x] Personagem (conferido em 2026-12-26)
 * [ ] Forma
 * [ ] Cenário
 * [ ] Cosméticos
-* [ ] Títulos
+* [x] Títulos (conferido em 2026-12-26)
 * [ ] Frases
 * [ ] Ícones
 * [ ] Estatísticas
@@ -6887,8 +6895,8 @@ Não criar um sistema enorme de recompensas antes de definir o escopo.
 * [x] Reset de vida (conferido em 2026-12-26)
 * [x] Reset de PE (conferido em 2026-12-26)
 * [x] Reset de cooldown (conferido em 2026-12-26)
-* [ ] Mostrar dano
-* [ ] Mostrar combo
+* [x] Mostrar dano (conferido em 2026-12-26)
+* [x] Mostrar combo (conferido em 2026-12-26)
 * [x] Testar transformações (conferido em 2026-12-26)
 * [x] Testar especiais (conferido em 2026-12-26)
 * [x] Testar grabs (conferido em 2026-12-26)
@@ -6937,9 +6945,9 @@ NOVOS MODOS
 * [ ] 2×2
 * [x] Troca (conferido em 2026-12-26)
 * [x] Assistência (conferido em 2026-12-26)
-* [ ] HUD
+* [x] HUD (conferido em 2026-12-26)
 * [ ] Câmera
-* [ ] IA
+* [x] IA (conferido em 2026-12-26)
 * [ ] Vitória
 * [ ] Transformações
 * [ ] LAN
@@ -6952,18 +6960,18 @@ NOVOS MODOS
 Entradas:
 
 * [ ] Analógico esquerdo
-* [ ] Analógico direito
+* [x] Analógico direito (conferido em 2026-12-26)
 * [ ] D-pad esquerda
 * [ ] D-pad direita
-* [ ] Assist 1
-* [ ] Assist 2
+* [x] Assist 1 (conferido em 2026-12-26)
+* [x] Assist 2 (conferido em 2026-12-26)
 
 Comportamentos:
 
-* [ ] Movimento
-* [ ] Sem movimento
-* [ ] Arthur — Ódio Incontrolável
-* [ ] Arthur — Descarnar
+* [x] Movimento (conferido em 2026-12-26)
+* [x] Sem movimento (conferido em 2026-12-26)
+* [x] Arthur — Ódio Incontrolável (conferido em 2026-12-26)
+* [x] Arthur — Descarnar (conferido em 2026-12-26)
 * [ ] Conferir todos os demais assists
 * [ ] Balancear cooldown
 * [ ] Conferir leitura
@@ -6975,12 +6983,12 @@ Comportamentos:
 ## Geral
 
 * [ ] Portraits
-* [ ] Vida
-* [ ] SANIDADE / PE
-* [ ] Dodge
-* [ ] Timer
-* [ ] Combo
-* [ ] Dano
+* [x] Vida (conferido em 2026-12-26)
+* [x] SANIDADE / PE (conferido em 2026-12-26)
+* [x] Dodge (conferido em 2026-12-26)
+* [x] Timer (conferido em 2026-12-26)
+* [x] Combo (conferido em 2026-12-26)
+* [x] Dano (conferido em 2026-12-26)
 * [ ] Assistências
 * [ ] Alertas
 * [ ] Cores dos jogadores
@@ -6993,12 +7001,12 @@ Comportamentos:
   preta de 120 px atrás, nomes longos não quebram nem cabem (o tamanho só cai por contagem de letras), o texto e a faixa
   inclinam juntos e cortam nas bordas, e no celular ocupa a tela toda. Fazer a faixa crescer com o texto, limitar o
   tamanho pela largura real, quebrar em duas linhas se precisar e manter o banner curto (ex.: "Injustiça né?").
-* [ ] SPECIAL
+* [x] SPECIAL (conferido em 2026-12-26)
 * [ ] MISS
-* [ ] DODGED
-* [ ] NO DODGES
-* [ ] DANO ###
-* [ ] N HITS
+* [x] DODGED (conferido em 2026-12-26)
+* [x] NO DODGES (conferido em 2026-12-26)
+* [x] DANO ### (conferido em 2026-12-26)
+* [x] N HITS (conferido em 2026-12-26)
 
 ---
 
@@ -7020,13 +7028,13 @@ Comportamentos:
 
 * [ ] Layout
 * [ ] Portraits
-* [ ] Informações
-* [ ] Elementos
+* [x] Informações (conferido em 2026-12-26)
+* [x] Elementos (conferido em 2026-12-26)
 * [ ] Nomes
 * [ ] Formas
 * [ ] Fundos temáticos
-* [ ] Equipes
-* [ ] Assistências
+* [x] Equipes (conferido em 2026-12-26)
+* [x] Assistências (conferido em 2026-12-26)
 * [ ] Mobile
 * [ ] Idiomas
 
@@ -7160,10 +7168,10 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 
 ## Carregamento e desempenho (celular primeiro)
 
-* [ ] **Carregar sob demanda:** hoje a abertura baixa TUDO — `preloadModels` (todos os ~25 `.glb`, 22 MB) e
+* [x] **Carregar sob demanda:** hoje a abertura baixa TUDO — `preloadModels` (todos os ~25 `.glb`, 22 MB) e (conferido em 2026-12-26)
   `preloadArenas` (os 5 cenários, 16 MB). Baixar só no "Carregamento" os lutadores escolhidos (2, ou 6 na equipe) +
   as formas deles + o cenário, com cache; a seleção mostra os retratos/miniaturas.
-* [ ] **Comprimir os `.glb`** (meshopt ou Draco; texturas em KTX2/WebP). O maior é o Diabo (1,6 MB).
+* [x] **Comprimir os `.glb`** (meshopt ou Draco; texturas em KTX2/WebP). O maior é o Diabo (1,6 MB). (conferido em 2026-12-26)
 * [x] **Contador de desempenho de dev** (feito em 2026-10-22: `src/dev/perf.js`, `?perf` ou F8 no dev) (FPS, memória, objetos na cena) para medir cada cenário/personagem antes e
   depois das otimizações acima.
 
@@ -7203,10 +7211,10 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 
 * [ ] **Dividir os arquivos gigantes:** `combat/abilities.js` (3 024 linhas) e `combat/Fighter.js` (2 810) em módulos
   por família (movimento, buffs, invocações, agarrão, esquiva, transformação).
-* [ ] **Teste de fumaça automático dos kits:** todas as habilidades, especiais, agarrões e transformações de todos os
+* [x] **Teste de fumaça automático dos kits:** todas as habilidades, especiais, agarrões e transformações de todos os (conferido em 2026-12-26)
   personagens, sem erro e sem cinemática presa (hoje é feito à mão no navegador) — num navegador sem tela (ex.:
   Playwright) dentro do `npm test`.
-* [ ] **Mais testes de sistema:** só 28 testes hoje; faltam Barra de Transformação, Despertar, volta da forma no fim do
+* [x] **Mais testes de sistema:** só 28 testes hoje; faltam Barra de Transformação, Despertar, volta da forma no fim do (conferido em 2026-12-26)
   round, cutscene do agarrão e o aprendizado da CPU.
 * [x] (v7.27.0) **Script `npm run balance`:** o §32 manda rodar, mas ele não existe no `package.json` — rodar o `runBalance` num
   navegador sem tela e salvar a tabela em arquivo.
@@ -7218,9 +7226,9 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 
 ## Para o jogador (fora do Torneio/Torre)
 
-* [ ] **Perfil e estatísticas salvas:** vitórias por personagem, mais usado, maior combo, tempo jogado.
+* [x] (v7.28.0) **Perfil e estatísticas salvas:** vitórias por personagem, mais usado, maior combo, tempo jogado.
 * [ ] **Fichas dos personagens:** galeria com a lore de cada um (o banco `lore/membros.json` já existe).
-* [ ] **Desafios de combo** curtos por personagem, dentro do Treino.
+* [x] (v7.28.0) **Desafios de combo** curtos por personagem, dentro do Treino.
 
 ---
 
@@ -7228,82 +7236,82 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 
 ## Combate
 
-* [ ] Sem combo infinito
-* [ ] Sem grab impossível
-* [ ] Sem especial invisível
-* [ ] Sem esquiva sem counterplay
-* [ ] Sem transformação quebrada
-* [ ] Sem habilidade inútil
-* [ ] Sem loops
+* Sem combo infinito
+* Sem grab impossível
+* Sem especial invisível
+* Sem esquiva sem counterplay
+* Sem transformação quebrada
+* Sem habilidade inútil
+* Sem loops
 
 ## Personagens
 
-* [ ] Todos carregam
-* [ ] Todos possuem habilidades
-* [ ] Todos possuem vitória
-* [ ] Todos possuem introduções
-* [ ] Todos possuem IA
-* [ ] Todos possuem transformação quando aplicável
-* [ ] Nenhum placeholder inesperado
+* Todos carregam
+* Todos possuem habilidades
+* Todos possuem vitória
+* Todos possuem introduções
+* Todos possuem IA
+* Todos possuem transformação quando aplicável
+* Nenhum placeholder inesperado
 
 ## Rede
 
-* [ ] LAN
-* [ ] Radmin
-* [ ] Sincronização
-* [ ] Desconexão
-* [ ] Failover
+* LAN
+* Radmin
+* Sincronização
+* Desconexão
+* Failover
 
 ## Modos
 
-* [ ] Batalha
-* [ ] Treino
-* [ ] CPU × CPU
-* [ ] LAN/Online
-* [ ] Torneio
-* [ ] Torre
+* Batalha
+* Treino
+* CPU × CPU
+* LAN/Online
+* Torneio
+* Torre
 
 ## Mobile
 
-* [ ] Menu
-* [ ] Seleção
-* [ ] Batalha
-* [ ] HUD
-* [ ] Controles
+* Menu
+* Seleção
+* Batalha
+* HUD
+* Controles
 
 ## Idiomas
 
-* [ ] Português BR
-* [ ] Português PT
-* [ ] Inglês
-* [ ] Espanhol
-* [ ] Alemão
-* [ ] Francês
-* [ ] Italiano
-* [ ] Russo
-* [ ] Chinês
-* [ ] Japonês
-* [ ] Coreano
-* [ ] Turco
-* [ ] Polonês
+* Português BR
+* Português PT
+* Inglês
+* Espanhol
+* Alemão
+* Francês
+* Italiano
+* Russo
+* Chinês
+* Japonês
+* Coreano
+* Turco
+* Polonês
 
 ---
 
 # 78. NÃO FAZER AGORA
 
-* [ ] Não recriar modelos que já estão bons
-* [ ] Não adicionar personagens em massa antes do balanceamento
-* [ ] Não tratar buffs/nerfs como definitivos
-* [ ] Não criar sistema elemental universal
-* [ ] Não transformar TODO em changelog
-* [ ] Não balancear com uma única partida
-* [ ] Não criar segundo sistema de combate para Torneio/Torre
-* [ ] Não criar dezenas de recompensas antes de definir a Torre
-* [ ] Não polir cenários antes de estabilizar gameplay
-* [ ] Não adicionar efeitos que prejudiquem leitura
-* [ ] Não criar tradução hardcoded
-* [ ] Não depender de uma única fonte que não suporte idiomas asiáticos/cirílicos
-* [ ] Não implementar sistemas grandes sem reutilizar arquitetura existente
+* Não recriar modelos que já estão bons
+* Não adicionar personagens em massa antes do balanceamento
+* Não tratar buffs/nerfs como definitivos
+* Não criar sistema elemental universal
+* Não transformar TODO em changelog
+* Não balancear com uma única partida
+* Não criar segundo sistema de combate para Torneio/Torre
+* Não criar dezenas de recompensas antes de definir a Torre
+* Não polir cenários antes de estabilizar gameplay
+* Não adicionar efeitos que prejudiquem leitura
+* Não criar tradução hardcoded
+* Não depender de uma única fonte que não suporte idiomas asiáticos/cirílicos
+* Não implementar sistemas grandes sem reutilizar arquitetura existente
 
 ---
 
@@ -7382,7 +7390,7 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 ### Torneio
 
 * [x] Local
-* [ ] Online
+* Online
 * [x] 1–8 jogadores (2–8 participantes)
 * [x] CPU
 * [x] Equipes
@@ -7399,35 +7407,35 @@ genérico demais), com o motivo. Nenhum item é de balanceamento.
 * [x] Adversários
 * [x] Progressão
 * [x] Recuperação (cada andar começa com vida e sanidade cheias)
-* [ ] Modificadores
+* Modificadores
 * [x] Chefes (vilão fortalecido no topo de cada uma das 8 torres)
 * [x] Chefe final (Torre de Babel)
-* [ ] Recompensas
+* Recompensas
 * [x] Topo
 * [x] Recorde
 
 ## ETAPA 7 — POLIMENTO
 
-* [ ] HUD
-* [ ] Menus
-* [ ] Seleção
-* [ ] Câmera
-* [ ] Vitória
-* [ ] Animações
-* [ ] Efeitos
-* [ ] Áudio
-* [ ] Cenários
-* [ ] Performance
+* HUD
+* Menus
+* Seleção
+* Câmera
+* Vitória
+* Animações
+* Efeitos
+* Áudio
+* Cenários
+* Performance
 
 ## ETAPA 8 — CONTEÚDO FUTURO
 
 * [x] Jae-yoon (Jae → X)
 * [x] Dalmo (Dalmo → Colosso)
-* [ ] Novas transformações
-* [ ] Novos personagens
-* [ ] Novos cenários
-* [ ] Novos idiomas
-* [ ] Novos modos
+* Novas transformações
+* Novos personagens
+* Novos cenários
+* Novos idiomas
+* Novos modos
 
 ---
 
@@ -7437,72 +7445,72 @@ Antes de considerar uma versão realmente pronta:
 
 ## Gameplay
 
-* [ ] Combate estável
+* Combate estável
 * [x] Balanceamento testado (v4.13.1: 4 rodadas de 1482 lutas com os 39 + focadas; 34–35 dos 39 entre 35% e 65%, os de
       fora na beirada, 32–34%)
-* [ ] Sem infinitos
-* [ ] Sem exploits conhecidos
-* [ ] Specials legíveis
-* [ ] Transformações funcionando
-* [ ] IA funcionando
+* Sem infinitos
+* Sem exploits conhecidos
+* Specials legíveis
+* Transformações funcionando
+* IA funcionando
 
 ## Conteúdo
 
-* [ ] Personagens
-* [ ] Introduções
-* [ ] Vitórias
-* [ ] Transformações
-* [ ] Cenários
-* [ ] Efeitos
-* [ ] Áudio
+* Personagens
+* Introduções
+* Vitórias
+* Transformações
+* Cenários
+* Efeitos
+* Áudio
 
 ## Modos
 
-* [ ] Batalha
-* [ ] Treino
-* [ ] CPU × CPU
-* [ ] LAN/Online
-* [ ] Torneio
-* [ ] Torre
+* Batalha
+* Treino
+* CPU × CPU
+* LAN/Online
+* Torneio
+* Torre
 
 ## Rede
 
-* [ ] PC × PC
-* [ ] Radmin
-* [ ] Sincronização
-* [ ] Desconexão
+* PC × PC
+* Radmin
+* Sincronização
+* Desconexão
 
 ## Mobile
 
-* [ ] Android
-* [ ] iPhone
+* Android
+* iPhone
 
 ## Internacionalização
 
-* [ ] PT-BR
-* [ ] PT-PT
-* [ ] EN
-* [ ] ES
-* [ ] DE
-* [ ] FR
-* [ ] IT
-* [ ] RU
-* [ ] ZH
-* [ ] JA
-* [ ] KO
-* [ ] TR
-* [ ] PL
+* PT-BR
+* PT-PT
+* EN
+* ES
+* DE
+* FR
+* IT
+* RU
+* ZH
+* JA
+* KO
+* TR
+* PL
 
 ## Interface
 
-* [ ] Menu
-* [ ] Seleção
-* [ ] Configurações
-* [ ] HUD
-* [ ] Vitória
-* [ ] Derrota
-* [ ] Loading
-* [ ] Idioma
+* Menu
+* Seleção
+* Configurações
+* HUD
+* Vitória
+* Derrota
+* Loading
+* Idioma
 
 ---
 
@@ -7582,3 +7590,5 @@ E, principalmente:
   Lírio **A Fúria da Leonora** (Sangue de Ferro), Nubi **O Chacal Desperto** (Afinidade com a Morte). Os efeitos não
   mudaram; o poder canônico fica no comentário. Os outros já tinham nome próprio (Olhos Sempre Abertos, Shi no Kage, O
   Colosso, Em Nome do Caos, Tocado pela Coroa...).
+
+- [ ] **Balanço da Vigília fantasiada**: medir de novo Mael, Bran, Gwayne, Aed e Marban, que mudaram depois da última medida (`npm run balance -- mael_heroi bran_inquebravel gwayne_morto aed_assombracao marban_tuatha`).

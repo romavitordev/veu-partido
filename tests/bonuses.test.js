@@ -41,6 +41,14 @@ test('a lista do menu traz todos os bônus, e cada tarefa aponta para um que exi
   assert.deepEqual(runBonuses({}), []);
 });
 
+test('a Vigília já fantasiada começa com o kit da forma e não se transforma outra vez', () => {
+  for (const [id, of] of [['bran_inquebravel', 'bran'], ['mael_heroi', 'mael'], ['gwayne_morto', 'gwayne'], ['zuri_guerreira', 'zuri'], ['eileen_fantasia', 'eileen'], ['maedb_assombracao', 'maedb'], ['fergus_assombracao', 'fergus'], ['aed_assombracao', 'aed'], ['marban_tuatha', 'marban']]) {
+    const c = ROSTER.find((x) => x.id === id), base = ROSTER.find((x) => x.id === of);
+    assert.ok(c && c.selectableForm && c.baseId === of && !c.awakening && c.abilities !== base.abilities, id);
+    assert.ok(base.awakening, of); // o personagem de sempre continua se transformando
+  }
+});
+
 test('os Mascarados com a máscara estão na loja do Outro Lado', () => {
   for (const [id, of] of [['colosso', 'dalmo'], ['aguiar_mutilador', 'aguiar'], ['jae_x', 'jae'], ['fantasma', 'kemi'], ['labirinto_elmo', 'labirinto']]) {
     const c = ROSTER.find((x) => x.id === id);

@@ -58,11 +58,8 @@ export const deusMorteReliquia = selectable(deusMorte, { origin: 'Relíquias', t
 // o Anfitrião das Relíquias é o AMPHITRUO (o Gaius consumido; 2026-10-29) — mantém o id anfitriao (falas, Torre, Destronar)
 export const anfitriaoReliquia = selectable(amphitruo, { id: 'anfitriao', origin: 'Relíquias', teams: [], relic: 'energia' });
 
-// A VIGÍLIA — a fantasia do Samhain como SKIN (dono, 2026-11-28: "não faz sentido ter os personagens da Vigília versão
-// transformados à parte, transforme como se fosse uma skin diferente, vai ter os mesmos golpes, e quando se transformar
-// adquire as habilidades da versão transformada"). A versão na seleção é o PERSONAGEM BASE (mesmos golpes, habilidades,
-// especial, vida e balanço) com o modelo, o nome e o retrato da fantasia; a Transformação continua trocando para o kit
-// da forma (forms/*.js). Mantém o id da forma: retrato, falas (BASE_CHARACTER), agarrão e desbloqueio já apontam para ele.
+// SKIN: o personagem base (golpes, habilidades, especial, vida e balanço) com o modelo, o nome e o retrato da forma.
+// Mantém o id da forma: retrato, falas (BASE_CHARACTER), agarrão e desbloqueio já apontam para ele.
 const skin = (base, form) => ({
   ...base,
   id: form.id,
@@ -90,12 +87,14 @@ export const mutiladorVersao = mascarado(aguiarMutilador, aguiar);
 export const jaeXVersao = mascarado(jaeX, jae);
 export const fantasmaVersao = mascarado(fantasma, kemi);
 export const labirintoElmoVersao = mascarado(labirintoElmo, labirinto);
-export const branInquebravelVersao = skin(bran, branInquebravel);
-export const maelHeroiVersao = skin(mael, maelHeroi);
-export const gwayneMortoVersao = skin(gwayne, gwayneMorto);
-export const zuriGuerreiraVersao = skin(zuri, zuriGuerreira);
-export const eileenFantasiaVersao = skin(eileen, eileenFantasia);
-export const maedbAssombracaoVersao = skin(maedb, maedbAssombracao); // a Assombração de Maedb (a arte da wiki)
-export const fergusAssombracaoVersao = skin(fergus, fergusAssombracao); // a Assombração de Fergus (a arte da wiki)
-export const aedAssombracaoVersao = skin(aed, aedAssombracao); // a Assombração de Aed (a arte da wiki)
-export const marbanTuathaVersao = skin(marban, marbanTuatha); // Marban na forma real dos Tuatha Dé Danann (o cadáver do ep. 2)
+// A VIGÍLIA já fantasiada (dono, 2026-12-27): segue a regra dos Mascarados. Começa com o kit da forma e não se transforma
+// outra vez (de 2026-11-28 até a v7.27.1 era skin: o kit do base, com a Transformação)
+export const branInquebravelVersao = mascarado(branInquebravel, bran);
+export const maelHeroiVersao = mascarado(maelHeroi, mael);
+export const gwayneMortoVersao = mascarado(gwayneMorto, gwayne);
+export const zuriGuerreiraVersao = mascarado(zuriGuerreira, zuri);
+export const eileenFantasiaVersao = mascarado(eileenFantasia, eileen);
+export const maedbAssombracaoVersao = mascarado(maedbAssombracao, maedb); // a Assombração de Maedb (a arte da wiki)
+export const fergusAssombracaoVersao = mascarado(fergusAssombracao, fergus); // a Assombração de Fergus (a arte da wiki)
+export const aedAssombracaoVersao = mascarado(aedAssombracao, aed); // a Assombração de Aed (a arte da wiki)
+export const marbanTuathaVersao = mascarado(marbanTuatha, marban); // Marban na forma real dos Tuatha Dé Danann (o cadáver do ep. 2)

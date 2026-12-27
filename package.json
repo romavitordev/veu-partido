@@ -1,6 +1,6 @@
 {
   "name": "arena-paranormal",
-  "version": "7.27.1",
+  "version": "7.28.0",
   "private": true,
   "description": "Jogo de luta 3D em arena com temática paranormal (protótipo).",
   "author": "Vitor Roma",
@@ -15,6 +15,7 @@
     "check": "node tools/check-roster.mjs",
     "smoke": "node tools/smoke.mjs",
     "kits": "node tools/kits.mjs",
+    "desafios": "node tools/desafios.mjs",
     "balance": "node tools/balance.mjs",
     "export:dialogues": "node tools/export-dialogues.mjs",
     "moves": "node tools/gen-moves.mjs",

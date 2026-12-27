@@ -1,5 +1,15 @@
 # Registro administrativo de alterações
 
+## v7.28.0 — Não Deixa Cair
+
+- Pedidos do dono (2026-12-27): "Pode começar" (Perfil), "Sim e teste se A Vigília fantasiada também para de se transformar, como os Mascarados" e "finalize e já lance a versão".
+- Perfil: `src/game/stats.js` (gravação `arena_perfil`, só no aparelho) e `src/ui/ProfileScreen.js`. CPU contra CPU e quem assiste não contam; treino e Outro Lado somam só tempo. Conferido em luta, equipe, torneio, fase e online (dois jogos ligados no mesmo computador).
+- Desafios: `src/game/comboChallenge.js` (regras e a mão da demonstração), `src/ui/ChallengePanel.js`, `src/config/comboChallenges.js` (gerado). `npm run desafios` procura as sequências jogando de verdade com três tempos de reação; `npm run desafios -- --conferir` repete todas depois de mudar um kit.
+- Vigília fantasiada: as nove versões passaram de `skin()` para `mascarado()` em `selectableForms.js`, com linhas próprias em `balance.js`. Substitui o pedido de 2026-11-28 (skin com o kit do personagem). O personagem comum continua se transformando.
+- Balanço medido (44 a 64 lutas): Eileen 48%, Zuri 52%, Maedb 55%, Fergus 56%. Mael (36%), Bran (61%) e Gwayne (36%) tiveram um último ajuste, sem nova medida; Aed e Marban (38%) também foram ajustados e não medidos de novo.
+- O smoke pegou um defeito antes do envio: a estatística do Perfil derrubava a fase aberta sem passar pelo menu. Corrigido.
+- Feito sem a equipe de agentes e sem o Juiz, para caber no limite semanal.
+
 ## v7.27.1 — Cada Torre, Sua Gente
 
 - Pedidos do dono de 2026-12-26: formas que voltavam ao normal no 2º round e se transformavam de novo; lista de adversários por torre; nome do especial do Thiago (Iniciação); Thiago de OSNF luzidio.

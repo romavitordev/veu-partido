@@ -80,7 +80,9 @@ const homeOptions = () => [
   { id: 'training', group: 'practice', label: t('menu.training'), desc: t('menu.training.desc'), sub: [
     { id: 'solo:training', label: t('training.solo'), desc: t('training.solo.desc') },
     { id: 'team:training', label: t('training.team'), desc: t('training.team.desc') },
+    { id: 'solo:challenge', label: t('training.challenge'), desc: t('training.challenge.desc') },
   ] },
+  { id: 'profile', group: 'game', label: t('menu.profile'), desc: t('menu.profile.desc') },
   { id: 'news', group: 'game', label: t('menu.news'), desc: t('menu.news.desc', { v: VERSION_LABEL }) },
   { id: 'options', group: 'game', label: t('menu.options'), desc: t('menu.options.desc') },
   { id: 'about', group: 'game', label: t('menu.about'), desc: t('menu.about.desc') },
@@ -326,6 +328,7 @@ export const MODES = {
   cvc: { title: 'CPU VS CPU', slots: ['CPU 1', 'CPU 2'], single: true },
   get training() { return { title: t('menu.training'), slots: ['P1', t('mode.target')], single: true }; },
   get tutorial() { return { title: t('menu.tutorial'), slots: ['P1', t('mode.target')], single: true }; },
+  get challenge() { return { title: t('training.challenge'), slots: ['P1', t('mode.target')], single: true, soloPick: true }; },
   get tower() { return { title: t('menu.tower'), slots: ['P1', 'CPU'], single: true, soloPick: true }; },
   get tournament() { return { title: t('menu.tournament'), slots: ['P1', 'CPU'], single: true, soloPick: true }; },
   get pve() { return { title: t('menu.pve'), slots: ['P1', tHud('CHEFE')], single: true, soloPick: true }; },

@@ -766,6 +766,8 @@ table.moves td span { display: block; color: var(--muted); font-size: 12px; marg
     background: linear-gradient(90deg, rgba(6,4,10,.94), rgba(6,4,10,.86) 70%, rgba(6,4,10,.5)); border-left: 2px solid rgba(164,107,255,.45); box-shadow: 18px 0 30px rgba(6,4,10,.45); }
   #home.menu-on .hopt { text-align: left; padding: 3px 26px; font-size: clamp(20px, 3.3vh, 28px); background: none; border: 0; }
   #home.menu-on .hopt.small { font-size: clamp(16px, 2.5vh, 21px); padding-top: 1px; padding-bottom: 1px; }
+  #home.menu-on .hsec:not(:first-child) { margin-top: 7px; }
+  #home.menu-on .hopt .mk { line-height: 1; } /* os 38px da linha do ◆ esticavam cada opção: o menu passava da borda em 720p */
   #home.menu-on .hopt.on { letter-spacing: .14em; background: linear-gradient(90deg, rgba(120,70,190,.55), transparent); box-shadow: inset 3px 0 0 #c9a8ff; }
   #home.menu-on .hcrumb { text-align: left; padding: 0 26px 6px; }
   #home.menu-on .hdesc { width: 260px; margin-top: 14px; padding: 14px 16px; text-align: left; font-size: 13px; line-height: 1.5; color: #cfc5e3;
@@ -3300,3 +3302,90 @@ body.touch-ui #tsetup .ts-hint { display: none; }
 .tw-pool div { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; max-height: 34vh; overflow-y: auto; }
 .tw-pool img { width: 38px; height: 38px; object-fit: cover; border-radius: 4px; background: #1a1424; }
 .tw-pool img.preso { filter: grayscale(1) brightness(.45); }
+
+/* ---------------- PERFIL (ui/ProfileScreen.js): o combo usa o letreiro da luta (.dmg) */
+.prof { width: min(94vw, 1000px); max-height: min(100%, 660px); display: flex; flex-direction: column; }
+.pf-head { display: flex; align-items: baseline; gap: 14px; }
+.pf-head span { font-size: 12px; letter-spacing: .08em; color: #b8a8e0; }
+.pf-x { margin-left: auto; align-self: center; width: 40px; height: 40px; border: 0; background: none; color: #b8a8e0; font-size: 18px; cursor: pointer; }
+.pf-x:hover, .pf-x:focus-visible { color: #fff; }
+.pf-body { display: grid; grid-template: minmax(0, 1fr) / 300px minmax(0, 1fr); gap: 26px; min-height: 0; flex: 1; margin-top: 10px; }
+.pf-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.pf-side small, .pf-list h4 { display: block; margin: 0; font: 800 11px Inter, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #b8a8e0; }
+.pf-nums { display: flex; gap: 22px; }
+.pf-nums b i { font-style: normal; font-size: .6em; color: #a99dc0; }
+.pf-nums b { display: block; font: 400 32px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .04em; color: #fff; margin-bottom: 4px; }
+.pf-combo strong { display: block; font: 400 58px/.95 'Bebas Neue', Impact, sans-serif; letter-spacing: .02em; color: #ffd84a; text-shadow: 3px 3px 0 #000, 0 0 18px rgba(255, 120, 40, .55); margin: 6px 0 4px; }
+.pf-side p { margin: 0; font-size: 13px; line-height: 1.4; color: #cfc6e6; overflow-wrap: anywhere; }
+.pf-top { display: flex; align-items: center; gap: 14px; margin-top: auto; padding-top: 16px; border-top: 1px solid #3a3346; }
+.pf-top img { width: 104px; height: 104px; object-fit: cover; border-radius: 6px; border-bottom: 4px solid var(--c); background: #1a1424; }
+.pf-top b { display: block; font: 400 26px/1.05 'Bebas Neue', Impact, sans-serif; letter-spacing: .05em; color: #fff; margin: 4px 0; }
+.pf-list { display: flex; flex-direction: column; min-height: 0; }
+.pf-list ol { list-style: none; margin: 8px 0 0; padding: 0 8px 0 0; overflow-y: auto; min-height: 0; flex: 1; scrollbar-width: thin; scrollbar-color: #6a58a0 transparent; }
+.pf-list li { display: grid; grid-template-columns: 46px minmax(0, 1fr) 104px 92px; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid rgba(255, 255, 255, .07); }
+.pf-list img { width: 46px; height: 46px; object-fit: cover; border-radius: 4px; background: #1a1424; }
+.pf-list .nm { display: block; font: 400 20px/1.1 'Bebas Neue', Impact, sans-serif; letter-spacing: .06em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pf-list .vd { display: flex; height: 5px; margin-top: 4px; background: rgba(255, 255, 255, .06); }
+.pf-list .vd .w { background: var(--c); }
+.pf-list .vd .l { background: rgba(255, 255, 255, .22); }
+.pf-list .wl { font-size: 12px; color: #a99dc0; text-align: right; white-space: nowrap; }
+.pf-list .wl b { font-size: 16px; color: #fff; }
+.pf-list .tm { font-size: 13px; color: #cfc6e6; text-align: right; white-space: nowrap; }
+.pf-empty { padding: 48px 12px; text-align: center; font-size: 16px; color: #cfc6e6; }
+/* com espaço, o mais usado ocupa o resto da coluna */
+@media (min-height: 521px) and (min-width: 621px) {
+  .pf-top { flex: 1; min-height: 0; flex-direction: column; align-items: stretch; gap: 10px; margin: 0; }
+  .pf-top img { width: 100%; height: 0; flex: 1 1 0; min-height: 0; object-position: 50% 12%; }
+}
+@media (max-height: 520px) {
+  .pf-body { grid-template-columns: 210px minmax(0, 1fr); gap: 16px; margin-top: 2px; }
+  .pf-side { gap: 8px; }
+  .pf-nums { gap: 5px 12px; flex-wrap: wrap; } .pf-nums b { font-size: 20px; margin-bottom: 1px; white-space: nowrap; }
+  .pf-combo strong { font-size: 34px; margin: 2px 0 0; }
+  .pf-side p { font-size: 11px; line-height: 1.25; } .pf-side small, .pf-list h4 { font-size: 9px; }
+  .pf-top { padding-top: 6px; gap: 10px; } .pf-top img { width: 54px; height: 54px; } .pf-top b { font-size: 18px; margin: 1px 0; }
+  .pf-list li { grid-template-columns: 34px minmax(0, 1fr) 84px 74px; gap: 8px; padding: 3px 0; }
+  .pf-list img { width: 34px; height: 34px; } .pf-list .nm { font-size: 16px; } .pf-list .wl b { font-size: 14px; } .pf-list .tm { font-size: 11px; }
+}
+@media (max-width: 620px) {
+  .prof { max-height: 100%; }
+  .pf-body { display: block; overflow-y: auto; }
+  .pf-top { margin: 0 0 16px; }
+  .pf-list ol { overflow: visible; }
+  .pf-list li { grid-template-columns: 40px minmax(0, 1fr) auto; } .pf-list img { width: 40px; height: 40px; } .pf-list .tm { display: none; }
+}
+
+/* DESAFIOS DE COMBO (ui/ChallengePanel.js): a fita da sequência, embaixo das barras de vida */
+#challenge-panel { position: absolute; left: 50%; top: 190px; transform: translateX(-50%); z-index: 6; pointer-events: none; width: max-content; max-width: calc(100vw - 32px); }
+#challenge-panel .ch-top { display: flex; align-items: center; gap: 12px; min-height: 20px; margin-bottom: 6px; font-size: 12px; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+#challenge-panel .ch-top b { font-family: 'Bebas Neue', sans-serif; font-weight: 400; font-size: 19px; letter-spacing: .08em; color: #fff; }
+#challenge-panel .ch-top span { display: flex; gap: 5px; }
+#challenge-panel .ch-top span i { width: 9px; height: 9px; transform: rotate(45deg); border: 1px solid #c9a8ff; background: rgba(10, 6, 18, .7); }
+#challenge-panel .ch-top span i.ok { background: #ffd84a; border-color: #ffd84a; }
+#challenge-panel .ch-top span i.at { outline: 1px solid #fff; outline-offset: 2px; }
+#challenge-panel .ch-top em { margin-left: auto; font-style: normal; font-weight: 700; color: #ece4fb; }
+#challenge-panel ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; padding: 0; list-style: none; }
+#challenge-panel li { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 74px; max-width: 132px; padding: 7px 10px 6px; background: rgba(10, 6, 18, .84); border-bottom: 3px solid #4a3f63; }
+#challenge-panel li.now { background: rgba(58, 32, 96, .92); border-color: #fff; }
+#challenge-panel li.ok { border-color: #ffd84a; }
+#challenge-panel li.ok .n { color: #ffd84a; }
+#challenge-panel .k { display: flex; align-items: center; gap: 3px; min-height: 24px; white-space: nowrap; color: #fff; }
+#challenge-panel .k b { font-size: 14px; }
+#challenge-panel .k em { margin-left: 3px; font-style: normal; font-weight: 800; font-size: 13px; color: #c9a8ff; }
+#challenge-panel kbd { min-width: 22px; padding: 2px 6px; text-align: center; font: 700 13px 'Inter', sans-serif; color: #fff; background: #2a2040; border: 1px solid #6a58a0; border-radius: 4px; }
+#challenge-panel .n { flex: 1; font-size: 11px; line-height: 1.2; text-align: center; color: #cfc6e6; }
+#challenge-panel .p { display: flex; gap: 3px; }
+#challenge-panel .p i { width: 14px; height: 3px; background: #4a3f63; }
+#challenge-panel .p i.on { background: #ffd84a; }
+#challenge-panel.won .ch-top em { color: #ffd84a; }
+#challenge-panel.fell .ch-top em { color: #ff8a7a; }
+#challenge-panel.demo .ch-top em { color: #8fd8ff; }
+/* no computador a fita fica embaixo, longe dos lutadores; no toque os botões da tela ocupam esse lugar */
+@media (min-height: 521px) { body:not(.touch-ui) #challenge-panel { top: auto; bottom: 34px; } }
+@media (max-height: 520px) {
+  #challenge-panel { top: 96px; }
+  #challenge-panel .ch-top { margin-bottom: 3px; font-size: 11px; } #challenge-panel .ch-top b { font-size: 15px; }
+  #challenge-panel li { min-width: 54px; max-width: 96px; padding: 4px 6px; gap: 2px; }
+  #challenge-panel .n { font-size: 9.5px; } #challenge-panel kbd { font-size: 11px; padding: 1px 5px; } #challenge-panel .k { min-height: 19px; }
+}
+@media (max-width: 620px) { #challenge-panel { width: calc(100vw - 20px); max-width: none; } }

@@ -17,8 +17,7 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 - [ ] Ouvir a Aghata e as vozes regravadas. **[dono]**
 - [ ] Coop entre dois computadores de verdade: Floresta e Kerberos (no mesmo computador, dois jogos ligados ficaram iguais). **[dono]**
 - [ ] Labirinto e Dante com controle e toque de verdade; os botões novos no celular. **[dono]**
-
-- [ ] A Vigília fantasiada também para de se transformar, como os Mascarados? **[dono]**
+- [ ] **Balanço da Vigília fantasiada**: medir de novo Mael, Bran, Gwayne, Aed e Marban, que mudaram depois da última medida (`npm run balance -- mael_heroi bran_inquebravel gwayne_morto aed_assombracao marban_tuatha`).
 
 ## 2. Personagens
 
@@ -125,8 +124,6 @@ detalhes de cada pedido. Aqui fica só o que ainda não foi feito, em ordem de p
 ## 9. Ideias aprovadas pelo dono (2026-12-25)
 
 - [ ] **Sons gravados de verdade para a Floresta** (passos na mata, galho, vento), de uma biblioteca livre. Lista de 10 arquivos pronta em `docs/equipe/relatorios/2026-12-25-referencias.md`; falta o dono autorizar baixar.
-- [ ] **Perfil com estatísticas**: vitórias por personagem, mais usado, maior combo, tempo jogado.
-- [ ] **Desafios de combo** dentro do Treino.
 - [ ] **Galeria** com a história de cada personagem.
 - [ ] **Torre**: modificadores, escolha de caminho e continuar de onde parou.
 - [ ] **Música nas lutas e nos menus** (hoje só no Outro Lado).

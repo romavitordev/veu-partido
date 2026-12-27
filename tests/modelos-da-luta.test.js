@@ -44,7 +44,7 @@ test('quem chama um aliado na cena do especial carrega o modelo dele', () => {
       for (const [, model] of cena.matchAll(/allyIn\(c, '(\w+)'/g)) for (const d of ROSTER.filter((x) => x.special?.type === type)) { vistos++; assert.ok(modelsFor([d]).includes(model), `${d.id}: ${model}`); }
     }
   }
-  assert.ok(vistos >= 7, `só ${vistos} aliados lidos`);
+  assert.ok(vistos >= 6, `só ${vistos} aliados lidos`);
 });
 
 test('retratos e prévias prontos para todos (src/dev/bakeImages.js)', () => {

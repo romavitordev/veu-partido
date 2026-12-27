@@ -1,5 +1,12 @@
 # Changelog
 
+## v7.28.0 — Não Deixa Cair
+
+- **DESAFIOS DE COMBO:** No Treinamento, até três sequências por personagem, com os golpes dele, da mais curta à mais longa. São 383 no total; só o Deus da Morte ficou sem, porque nenhum golpe dele emenda no outro. Uma fita mostra os botões e acende a cada golpe que acerta; se o combo cai, ela volta ao começo. Na pausa, dá para ver a demonstração.
+- **PERFIL:** No menu, em JOGO: vitórias e derrotas de cada personagem, o mais usado, o seu maior combo, o tempo jogado e quantos desafios você já fez. Começa a contar a partir desta versão.
+- **VIGÍLIA FANTASIADA:** O Inquebrável, o Herói da Vigília, o Morto que Caminha, a Guerreira da Vigília, A Sobrevivente, as Assombrações de Maedb, Fergus e Aed e o Marban dos Tuatha já começam com os golpes da transformação e não se transformam outra vez. Os nove passaram por ajuste de força.
+- **MENU PRINCIPAL:** As opções ficaram mais juntas e cabem inteiras em telas de 720p.
+
 ## v7.27.1 — Cada Torre, Sua Gente
 
 - **TORRES COM LISTA PRÓPRIA:** Cada torre tem os seus adversários, da Gente Comum na primeira às Relíquias na sétima, e o vilão do topo fica mais forte a cada torre. Ao entrar, você vê quem pode aparecer e quem ainda falta liberar.

@@ -7,6 +7,8 @@ import { HUD } from './ui/HUD.js';
 import { HomeScreen, BattleConfigScreen, VictoryScreen, MODES, SelectScreen, MenuScreen, StageSelectScreen, LoadingScreen, CommandsScreen, ChangelogScreen, LanScreen, TowerScreen, TowerSelectScreen, TournamentSetupScreen, TournamentScreen, NET_UI } from './ui/Screens.js';
 import { createTournament, nextMatch, setWinner, isCpuMatch, simulateMatch } from './game/tournament.js';
 import { buildTower, pickBoss, towerFloorCount, isTowerUnlocked, bestDifficulty, saveTowerClear, TOWERS, TOWER_DIFFICULTIES, VILLAINS } from './game/tower.js';
+import { StatsTracker } from './game/stats.js';
+import { ProfileScreen } from './ui/ProfileScreen.js';
 import { poolOf, TITLES, needOf, loadRoster, isFree, wouldFree, leftFor, freeByWin, rewardClear } from './game/towerRoster.js';
 import { TowerStage } from './ui/towerStage.js';
 import { soltarMouse, aoPerderMouse } from './input/mouse.js';
@@ -29,6 +31,8 @@ import { CpuController } from './ai/CpuController.js';
 import { ARENAS, ARENA_ORDER, DEFAULT_ARENA, ensureArena, arenaCfg } from './arena/index.js';
 import { SETTINGS, cycleSetting, saveSettings, TIMER_OPTIONS, timerLabel, cpuLabel, LANGUAGE_OPTIONS, languageLabel, FX_OPTIONS, BLOOD_OPTIONS, RUMBLE_OPTIONS, LINES_OPTIONS, GFX_OPTIONS, FPS_OPTIONS, TOUCH_SIZES, TOUCH_ALPHAS, TOUCH_LOOKS, fpsLabel, gfxLabel, gfxProfile, autoGraphics } from './config/settings.js';
 import { TutorialMode } from './ui/Tutorial.js';
+import { ChallengePanel } from './ui/ChallengePanel.js';
+import { CHALLENGE_TARGET, challengesOf } from './game/comboChallenge.js';
 import { VERSION } from './config/version.js';
 import { t, tAlert, setLanguage } from './i18n/index.js';
 import { ControlsScreen } from './ui/ControlsScreen.js';
@@ -303,11 +307,12 @@ async function startMatch() {
   // os do menu têm o fundo colorido do time, que cobria o painel
   hud.cutPortraits = game.mode.team && game.pick.teams ? renderPortraits(game.pick.teams.flat().filter(Boolean), renderer, { background: false }) : {};
   const match = new Match({
-    renderer, audio, input, hud, mode: game.mode.kind === 'tutorial' ? 'training' : game.mode.kind === 'tower' ? 'cpu' : game.mode.kind === 'tournament' ? (game.mode.cpu ? 'cpu' : 'pvp') : game.mode.kind, teams: game.mode.team ? game.pick.teams : null, dialogue: game.mode.kind !== 'training' && game.mode.kind !== 'tutorial',
+    renderer, audio, input, hud, mode: game.mode.kind === 'tutorial' || game.mode.kind === 'challenge' ? 'training' : game.mode.kind === 'tower' ? 'cpu' : game.mode.kind === 'tournament' ? (game.mode.cpu ? 'cpu' : 'pvp') : game.mode.kind, teams: game.mode.team ? game.pick.teams : null, dialogue: game.mode.kind !== 'training' && game.mode.kind !== 'tutorial',
     defs: [p1, p2],
     arenaId: game.arenaId || DEFAULT_ARENA,
     onEnd: ({ winner, def, loser, team }) => {
       if (game.mode.kind === 'tournament' && game.tourMatch) game.tourMatch.winner = winner; // lado que venceu (0/1)
+      if (stats.match === match) stats.end(winner);
       // TORRE: vencer libera o adversário na hora, mesmo que a torre se perca depois
       const freed = game.mode.kind === 'tower' && winner === 0 && towerFree();
       // torneio com as Lutas da CPU = RODAR: sem tela de vitória — volta para a chave mostrando quem venceu
@@ -382,13 +387,39 @@ function beginLoadedMatch(match) {
     Object.assign(match.trainingOpts, { life: 'infinite', energy: true, noCooldown: true, dummy: 'still' });
     game.tutorial = new TutorialMode(document.getElementById('app') || document.body, match);
   }
+  if (game.mode.kind === 'challenge') { // desafios de combo: nada acaba, o alvo fica parado
+    Object.assign(match.trainingOpts, { life: 'infinite', energy: true, noCooldown: true, noAwaken: true, dummy: 'still' });
+    game.challenge = new ChallengePanel(document.getElementById('app') || document.body, match, input.players[0]);
+  }
   setScreen('fight', null);
   match.beginIntro();
 }
 
+// PERFIL (game/stats.js): de quem é cada lado da luta, visto uma vez, no primeiro quadro. Só lê: nada volta para a luta
+const stats = new StatsTracker();
+window.addEventListener('pagehide', () => stats.flush());
+function trackStats(dt) {
+  const m = game.match;
+  if (!m) return;
+  const mode = game.mode || {}; // fase ou luta aberta sem passar pelo menu (smoke, ?dev): conta assim mesmo
+  const kind = mode.kind;
+  const alone = kind === 'training' || kind === 'tutorial' || kind === 'challenge';
+  const fighters = m.isDungeon ? m.players : m.fighters;
+  if (stats.match !== m) {
+    const sides = game.net ? (game.net.role === 'watch' ? [] : [game.net.slot]) : alone ? [0] : [0, 1].filter((i) => fighters[i] && !input.players[i].cpu);
+    const teams = mode.team && game.pick.teams;
+    const picks = [0, 1].map((i) => (m.isDungeon ? [fighters[i] && fighters[i].def.id] : teams ? teams[i].filter(Boolean).map((d) => d.id) : [game.pick[i ? 'p2' : 'p1'].id]));
+    stats.begin(m, { sides, picks, versus: !alone && !m.isDungeon });
+  }
+  stats.tick(dt, fighters);
+}
+
 function endMatch() {
+  stats.flush();
+  stats.match = null;
   restorePauseController();
   if (game.tutorial) { game.tutorial.dispose(); game.tutorial = null; }
+  if (game.challenge) { game.challenge.dispose(); game.challenge = null; }
   game.tutorialEnded = false;
   if (game.match) game.match.dispose();
   game.match = null;
@@ -433,7 +464,7 @@ function setupControllers(match) {
   }
   const level = floor ? floor.level : SETTINGS.cpuLevel; // TORRE: a dificuldade é do andar
   p2.cpu = kind === 'cpu' || kind === 'cvc' || kind === 'tower' ? new CpuController({ level }) : null;
-  if (kind === 'training' || kind === 'tutorial') p2.setVirtual({ moveX: 0, moveY: 0, held: {} }); // o alvo fica parado (muda na pausa)
+  if (kind === 'training' || kind === 'tutorial' || kind === 'challenge') p2.setVirtual({ moveX: 0, moveY: 0, held: {} }); // o alvo fica parado (muda na pausa)
   if (p1.cpu) p1.cpu.attach(match.fighters[0]);
   if (p2.cpu) p2.cpu.attach(match.fighters[1]);
   // TORRE: o vilão do topo vem fortalecido só para essa luta (mais vida, bate mais, apanha menos)
@@ -725,12 +756,13 @@ function openPause(by = game.pausedBy) {
   suspendPauseController(by);
   audio.stopAllLoops();
   const tut = game.tutorial;
-  const tr = !tut && game.match && game.match.training ? game.match.trainingOpts : null;
+  const ch = game.challenge;
+  const tr = !tut && !ch && game.match && game.match.training ? game.match.trainingOpts : null;
   const dungeon = game.match && game.match.isDungeon;
   soltarMouse(); // câmera livre: solta o mouse para o menu
   setOverlay('pause', new MenuScreen(screens, {
     audio,
-    title: tut ? t('menu.tutorial') : tr ? t('menu.training') : t('pause.title'),
+    title: tut ? t('menu.tutorial') : ch ? t('training.challenge') : tr ? t('menu.training') : t('pause.title'),
     subtitle: tr ? t('pause.training_sub') : t('pause.sub', { n: by + 1 }),
     owner: by,
     options: [
@@ -738,6 +770,11 @@ function openPause(by = game.pausedBy) {
       ...(tut ? [
         { id: 'tut_skip', label: t('pause.tut_skip') },
         { id: 'rematch', label: t('pause.tut_restart') },
+      ] : []),
+      ...(ch ? [
+        { id: 'ch_demo', label: t('ch.show') },
+        { id: 'ch_next', label: t('ch.next') },
+        { id: 'ch_prev', label: t('ch.prev') },
       ] : []),
       ...(tr ? [
         { id: 'tr_life', label: () => t('pause.tr_life', { v: t({ regen: 'pause.regen', infinite: 'pause.infinite', normal: 'pause.normal' }[tr.life]) }) },
@@ -747,7 +784,7 @@ function openPause(by = game.pausedBy) {
         { id: 'tr_reset', label: t('pause.tr_reset') },
       ] : []),
       { id: 'commands', label: t('pause.commands') },
-      ...(tut || dungeon ? [] : [{ id: 'time', label: timeLabel }, { id: 'rematch', label: t('pause.restart') }]),
+      ...(tut || ch || dungeon ? [] : [{ id: 'time', label: timeLabel }, { id: 'rematch', label: t('pause.restart') }]),
       dungeon ? { id: 'pve_quit', label: game.net ? 'SAIR DA EXPEDIÇÃO ONLINE' : 'SAIR DA DUNGEON (A TENTATIVA FICA SALVA)' } : game.mode.kind === 'tower' ? { id: 'tower_quit', label: t('tower.quit') } : game.mode.kind === 'tournament' ? { id: 'tour_quit', label: t('tour.quit') } : { id: 'select', label: tut ? t('pause.other_char') : t('ui.char_select') },
       { id: 'main', label: t('ui.main_menu') },
     ],
@@ -1145,6 +1182,7 @@ function tick(dt) {
   installHint.sync(game.state);
   updateHint.sync(game.state);
   if (game.tutorial) game.tutorial.el.style.display = game.state === 'fight' ? '' : 'none';
+  if (game.challenge) game.challenge.el.style.display = game.state === 'fight' && game.match.phase === 'fight' ? '' : 'none';
   input.update(dt);
   if (input.netFrame) applyNetTaps();
   if (input.anyPressed) audio.unlock();
@@ -1185,6 +1223,7 @@ function tick(dt) {
         }
       }
       else if (c === 'news') { audio.play('confirm'); setOverlay('news', new ChangelogScreen(screens)); }
+      else if (c === 'profile') { audio.play('confirm'); setOverlay('profile', new ProfileScreen(screens, { roster: ROSTER, portraits })); }
       else if (c === 'explore') { audio.play('confirm'); toExploreStage(); }
       else if (c === 'lan') { audio.play('confirm'); openOnline(); }
       else if (c === 'tournament') {
@@ -1254,9 +1293,13 @@ function tick(dt) {
         game.pick = pick;
         if (game.mode.kind === 'tower') { game.towerRun.player = pick.p1; toTowerView('diff'); }
         else if (game.mode.kind === 'pve') pve.onSelect(pick);
-        else if (game.mode.kind === 'tutorial') {
+        else if (game.mode.kind === 'challenge' && !challengesOf(pick.p1.id).length) { // o Deus da Morte: nenhum golpe emenda no outro
+          netToast(t('ch.none', { name: pick.p1.name }));
+          toSelect();
+        } else if (game.mode.kind === 'tutorial' || game.mode.kind === 'challenge') {
           // tutorial: direto para a luta, sem configuração nem escolha de cenário
           game.arenaId = DEFAULT_ARENA;
+          if (game.mode.kind === 'challenge') game.pick = { ...pick, p2: ROSTER.find((c) => c.id === CHALLENGE_TARGET) };
           startMatch();
         } else toConfig();
       }
@@ -1371,7 +1414,9 @@ function tick(dt) {
         openPause(pauser);
         break;
       }
+      if (game.challenge && game.match.phase === 'fight') game.challenge.update(dt);
       game.match.update(dt);
+      trackStats(dt);
       if (game.tutorial && game.match.phase === 'fight' && game.tutorial.update(dt) === 'done' && !game.tutorialEnded) {
         game.tutorialEnded = true;
         audio.play('armed');
@@ -1396,6 +1441,11 @@ function tick(dt) {
         // ficava presa por cima da luta — dono, 2026-11-14)
         const defs = (game.match.isDungeon && game.match.players ? game.match.players : game.match.fighters).map((f) => f.def);
         setOverlay('commands', new CommandsScreen(screens, { defs, owner: game.pausedBy }));
+      } else if (choice === 'ch_demo' || choice === 'ch_next' || choice === 'ch_prev') {
+        restorePauseController(); // antes: pausou no meio de uma demonstração
+        if (choice === 'ch_demo') game.challenge.demo();
+        else { game.challenge.go(game.challenge.i + (choice === 'ch_next' ? 1 : -1)); game.match.resetTraining(true); }
+        setOverlay('fight', null);
       } else if (choice === 'tut_skip') {
         if (game.tutorial) game.tutorial.skip();
         restorePauseController();
@@ -1431,6 +1481,7 @@ function tick(dt) {
       if (game.overlay.update(input) === 'back') openPause();
       break;
     case 'news':
+    case 'profile':
       if (game.overlay.update(input) === 'back') {
         audio.play('select');
         setOverlay('mainmenu', null);

@@ -387,15 +387,15 @@ export class Match {
       if (o.noCooldown) for (const as of p.assists) if (as && !as.active) as.cooldown = Math.min(as.cooldown, 0.05);
     }
     // treino com sanidade infinita: a Barra de Transformação fica cheia e não precisa da vida baixa
-    if (o.energy && p.def.awakening && !p.baseForm) { p.storm = 100; p.trainingAwaken = true; }
+    if (o.energy && !o.noAwaken && p.def.awakening && !p.baseForm) { p.storm = 100; p.trainingAwaken = true; }
   }
 
   // Treino: volta os dois para o começo, com vida cheia (Select na luta ou opção da pausa)
-  resetTraining() {
+  resetTraining(quiet = false) {
     this.world.resetRound();
     this.regenWait = 0;
     for (const f of this.fighters) f.setState('idle');
-    this.hud.callout(t('combat.reset'), '#ffd84a');
+    if (!quiet) this.hud.callout(t('combat.reset'), '#ffd84a');
   }
 
   dispose() {

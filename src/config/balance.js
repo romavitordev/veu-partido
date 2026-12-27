@@ -129,6 +129,16 @@ export const BALANCE = {
   giovanni: { dealt: 1.04, taken: 0.98 }, // novo (v7.22): 75% (12 lutas) com 1.1/0.92; 41% assim (32)
   // os Mascarados já de máscara (2026-12-26): kit da forma desde o começo, uns 20% mais forte, então o ajuste é menor
   colosso: { dealt: 0.9, taken: 1 }, aguiar_mutilador: { dealt: 0.83, taken: 1.06 }, jae_x: { dealt: 0.8, taken: 1.06 }, fantasma: { dealt: 0.76, taken: 1.04 }, labirinto_elmo: { dealt: 0.94, taken: 0.95 },
+  // A Vigília já fantasiada (2026-12-27): kit da forma desde o começo, como os Mascarados
+  bran_inquebravel: { dealt: 1.06, taken: 0.91 }, // 36% (64) com 1.04/0.92, 61% (44) com 1.08/0.9 → no meio
+  mael_heroi: { dealt: 1.15, taken: 0.83 }, // 0% (64 lutas) com 0.89/1.05 → 36% (44) com 1.12/0.85; um passo acima, sem medir de novo
+  gwayne_morto: { dealt: 0.68, taken: 1.21 }, // 73% (44) com 0.73/1.16, 36% (44) com 0.64/1.27 → no meio; a queimadura não passa pelo ajuste
+  zuri_guerreira: { dealt: 1.07, taken: 0.89 },
+  eileen_fantasia: { dealt: 1.08, taken: 0.92 },
+  maedb_assombracao: { dealt: 1.01, taken: 0.97 },
+  fergus_assombracao: { dealt: 1.08, taken: 0.91 },
+  aed_assombracao: { dealt: 1.03, taken: 0.94 },
+  marban_tuatha: { dealt: 1.11, taken: 0.9 },
   calisto: { dealt: 1.3, taken: 0.8 }, // v7.27: 8% sem ajuste → 52% (64 lutas cada)
   calisto_enigma: { dealt: 0.93, taken: 1.04 }, // v7.27: 70% sem ajuste (64) → 45% (44), já com o especial que travava a luta consertado
   cleo: { dealt: 1.18, taken: 0.86 }, // novo (v7.22): 27% (15) com 1.1/0.92; 44% assim (32)
